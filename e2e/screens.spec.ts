@@ -43,12 +43,21 @@ async function shot(page: Page, name: string, project: string, lang: Lang) {
   // The "works offline" notice hides content in full-page shots; it stays until closed.
   const close = page.locator('.toast').getByRole('button', { name: T[lang].pwa.close });
   if (await close.isVisible()) await close.click();
+  // Full-page shots draw the sticky rail and the fixed tab bar where the page is scrolled to; start at the top.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `screenshots/${project}-${lang}-${name}.png`, fullPage: true });
 }
 
 /** The page's own status line (the offline notice is a status too). */
 const weekStatus = (page: Page) => page.locator('section[aria-labelledby="week-title"] > [role="status"]');
 const placesStatus = (page: Page) => page.locator('section[aria-labelledby="places-title"] > [role="status"]');
+
+/** A tab of the main navigation (bottom bar on phones, side rail on tablets), matched by its exact name. */
+const tab = (page: Page, name: string) =>
+  page
+    .getByRole('navigation', { name: de.nav.label })
+    .or(page.getByRole('navigation', { name: en.nav.label }))
+    .getByRole('link', { name, exact: true });
 
 /** WCAG 2.2 2.4.2 Page Titled: each view names itself in the tab. */
 const title = (page: string) => `${page} – Weekbeat`;
@@ -224,9 +233,22 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.manualLog.save }).click();
       await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
 
+      // Heute: today's sessions (none on Wednesday) and how much of the week's plan is done.
+      await tab(page, t.nav.today).click();
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
+      await expect(page.getByText(t.today.nothing)).toBeVisible();
+      await expect(
+        page.getByRole('img', { name: t.today.weekDone.replace('{{done}}', '0').replace('{{total}}', '1') }),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '4d-today', project, lang);
+
       // Settings: add a second person, switch to them
-      await page.getByRole('link', { name: t.nav.settings }).click();
-      await expect(page).toHaveTitle(title(t.nav.settings));
+      await tab(page, t.nav.me).click();
+      await expect(page).toHaveTitle(title(t.nav.me));
       await page.getByRole('button', { name: t.settings.addPerson }).click();
       await page.getByLabel(t.profile.name).fill('Sam');
       await page.getByLabel(t.profile.sessionMin).fill('0');
@@ -253,7 +275,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '5-settings', project, lang);
 
       // Two people now: the household view lists everyone's sessions, read-only.
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.week).click();
       await expect(page).toHaveTitle(title(t.nav.week));
       await expect(page.locator('.day')).toHaveCount(7);
       await page.getByRole('button', { name: t.household.all }).click();
@@ -261,7 +283,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.household .session')).toHaveCount(1);
       await expectAccessible(page);
       await shot(page, '5b-household', project, lang);
-      await page.getByRole('link', { name: t.nav.settings }).click();
+      await tab(page, t.nav.me).click();
 
       // Export, then import the same file again (replaces data after confirmation)
       const downloadP = page.waitForEvent('download');
@@ -362,7 +384,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '8-value', project, lang);
 
       // Alex adds the Coach plan in Settings: weights at Studio Nord, Coach set to Monday and Thursday.
-      await page.getByRole('link', { name: t.nav.settings }).click();
+      await tab(page, t.nav.me).click();
       await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
       for (let i = 0; i < 3; i++) await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await page.getByRole('radio', { name: t.coach.yes }).check();
@@ -378,7 +400,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.interview.finish }).click();
 
       // Next week: the Coach sessions go to Studio Nord, and the card says what to set in the Coach.
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.week).click();
       await page.getByRole('button', { name: t.plan.nextWeek }).click();
       // Alex plans automatically, so the empty week shows its proposal by itself ("make" exists only while loading).
       await expect(page.getByRole('button', { name: t.plan.remake })).toBeVisible();
@@ -390,7 +412,8 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '9-coach', project, lang);
 
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
-      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await tab(page, t.nav.path).click();
+      await expect(page).toHaveTitle(title(t.nav.path));
       const game = page.locator('.card.game');
       await expect(game.getByRole('heading', { name: t.game.title.replace('{{name}}', 'Alex') })).toBeVisible();
       await expect(game).toContainText(t.game.ofTarget.replace('{{done}}', '1').replace('{{target}}', '3'));
@@ -402,20 +425,20 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '10-game', project, lang);
 
       // Settings: the household plays together; the week view then shows the shared line.
-      await page.getByRole('link', { name: t.nav.settings }).click();
+      await tab(page, t.nav.me).click();
       await page.getByRole('radio', { name: t.settings.game.modes.cooperative }).check();
       await expect(page.getByRole('checkbox', { name: 'Sam' })).toBeChecked();
       await page.getByRole('heading', { name: t.settings.game.title }).scrollIntoViewIfNeeded();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '11-game-settings', project, lang);
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.path).click();
       await expect(page.locator('.card.game')).toContainText(
         t.game.household.replace('{{met}}', '0').replace('{{active}}', '2'),
       );
 
       // Settings → health and pause: Sam repeats the check with a yes, the plan rests until a doctor's OK.
-      await page.getByRole('link', { name: t.nav.settings }).click();
+      await tab(page, t.nav.me).click();
       await page.getByRole('button', { name: t.health.again.replace('{{name}}', 'Sam') }).click();
       await answerHealth(page, lang, 'no', 1);
       await expect(page.getByRole('heading', { name: t.health.flaggedTitle })).toBeFocused();
@@ -441,18 +464,18 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '13-pause', project, lang);
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.week).click();
       await expect(page.locator('.pause-banner')).toBeVisible();
       await shot(page, '14-week-paused', project, lang);
-      await page.getByRole('link', { name: t.nav.settings }).click();
+      await tab(page, t.nav.me).click();
       await alex.getByRole('button', { name: t.health.pauseEnd }).click();
       await expect(alex.getByRole('status')).toHaveText(t.health.pauseEnded);
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.week).click();
       await expect(page.locator('.day')).toHaveCount(7);
       await expect(page.locator('.pause-banner')).toHaveCount(0);
 
       await page.getByLabel(t.nav.person).selectOption({ label: 'Sam' });
-      await page.getByRole('link', { name: t.nav.week }).click();
+      await tab(page, t.nav.week).click();
       await expect(page.locator('.day').nth(0)).not.toContainText('18:00');
       // Sam skipped the interview: no automatic proposal; planning by hand explains what is missing.
       await expect(page.locator('.session')).toHaveCount(0);
@@ -464,6 +487,19 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await expect(page.getByLabel(t.nav.person)).toHaveValue(/.+/);
       await expect(page.getByRole('heading', { name: t.setup.title })).toHaveCount(0);
+
+      // Heute on Saturday morning: Alex's accepted session as the big card, ready to mark as done.
+      await page.clock.setFixedTime(new Date(2026, 10, 21, 10, 0));
+      await page.getByLabel(t.nav.person).selectOption({ label: 'Alex' });
+      await page.reload();
+      await tab(page, t.nav.today).click();
+      const hero = page.locator('.hero').first();
+      await expect(hero).toContainText(t.today.at.replace('{{time}}', '09:'));
+      await expect(hero.getByRole('button', { name: t.plan.done })).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '15-today-session', project, lang);
     });
 
     test(`privacy page before setup (${lang})`, async ({ page }, info) => {

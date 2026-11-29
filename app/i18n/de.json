@@ -62,9 +62,32 @@
   "nav": {
     "label": "Hauptnavigation",
     "week": "Woche",
-    "settings": "Einstellungen",
     "person": "Person",
-    "places": "Orte"
+    "places": "Orte",
+    "today": "Heute",
+    "path": "Pfad",
+    "me": "Ich"
+  },
+  "today": {
+    "hello": "Hallo {{name}}",
+    "at": "Heute, {{time}}",
+    "minutes": "{{count}} Min.",
+    "nothing": "Für heute ist nichts geplant.",
+    "toWeek": "Zur Woche",
+    "inWeek": "In der Woche ansehen",
+    "doneLabel": "{{activity}} als erledigt markieren",
+    "weekDone": "{{done}} von {{total}} Einheiten erledigt",
+    "weekNone": "Diese Woche ist noch nichts geplant.",
+    "weekDetail": "KW {{week}}"
+  },
+  "path": {
+    "title": "Pfad",
+    "intro": "Dein Fortschritt über die Wochen.",
+    "gameOff": "Das Spiel ist ausgeschaltet. Du kannst es unter „Ich“ einschalten.",
+    "toMe": "Zu „Ich“"
+  },
+  "me": {
+    "more": "Mehr"
   },
   "setup": {
     "step": "Schritt {{n}} von {{of}}",
