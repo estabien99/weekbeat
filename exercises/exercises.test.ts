@@ -35,6 +35,7 @@ describe('exercise library', () => {
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s is attributed and licensed', (_id, e) => {
     const s = e.source;
     expect(s.kind).toBe('wger');
+    if (s.kind !== 'wger') return;
     expect(s.uuid).toMatch(uuid);
     expect(s.url).toBe(`https://wger.de/en/exercise/${s.wgerId}/view/`);
     expect(EXERCISE_LICENCES).toContain(s.licence);
@@ -77,8 +78,9 @@ describe('exercise library', () => {
   });
 
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s has a review date', (_id, e) => {
-    expect(e.lastReviewed).toMatch(isoDate);
-    expect(new Date(e.lastReviewed).getTime()).toBeLessThanOrEqual(today);
-    expect(e.source.retrieved <= e.lastReviewed).toBe(true);
+    const reviewed = e.lastReviewed ?? '';
+    expect(reviewed).toMatch(isoDate);
+    expect(new Date(reviewed).getTime()).toBeLessThanOrEqual(today);
+    if (e.source.kind === 'wger') expect(e.source.retrieved <= reviewed).toBe(true);
   });
 });
