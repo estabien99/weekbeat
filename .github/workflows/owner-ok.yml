@@ -1,0 +1,116 @@
+# "Owner OK": a required check that holds PRs touching design, build, architecture, planner, knowledge or policy
+# files until the maintainer approves the `owner-approval` environment (one tap on the PR's checks).
+# Everything else passes at once, so auto-merge can complete when CI, CodeQL and review threads are green.
+# See CLAUDE.md → "Audit and review" → "Merging".
+# - pull_request_target: the workflow and the path list always come from `main`, so a PR cannot weaken its own gate.
+#   This workflow never checks out or runs code from the PR; it only reads the list of changed files.
+# - Each new push to a protected PR asks for approval again, so the approval covers the final state.
+# - Dependabot patch/minor updates are exempt (they auto-merge, see dependabot-auto-merge.yml); majors need the owner.
+name: Owner OK
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: owner-ok-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    name: Classify changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      protected: ${{ steps.paths.outputs.protected }}
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Match changed files against the protected paths
+        id: paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          set -euo pipefail
+          if [ "$UPDATE_TYPE" = version-update:semver-patch ] || [ "$UPDATE_TYPE" = version-update:semver-minor ]; then
+            echo "Dependabot $UPDATE_TYPE: no owner approval needed." >> "$GITHUB_STEP_SUMMARY"
+            echo protected=false >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # In [[ == ]] patterns, * also matches "/", so "app/pages/*" covers everything below app/pages/.
+          patterns=(
+            '.github/*'
+            'app/components/*' 'app/pages/*' 'app/i18n/*' 'app/*.css'
+            'app/App.tsx' 'app/main.tsx' 'app/PwaPrompt.tsx' 'app/db.ts' 'index.html' 'public/*'
+            'core/index.ts' 'core/model/*' 'core/planner/*' 'core/game/*'
+            'knowledge/*' 'exercises/*'
+            'package.json' 'package-lock.json' '.nvmrc' '*.config.*' 'tsconfig*.json'
+            '.prettierrc.json' '.prettierignore' '.editorconfig' '.gitignore'
+            '*.md' 'LICENSE*' 'NOTICE'
+          )
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          protected=false
+          hits=()
+          while IFS= read -r f; do
+            for p in "${patterns[@]}"; do
+              # shellcheck disable=SC2053 # $p is a glob on purpose
+              if [[ $f == $p ]]; then hits+=("$f"); protected=true; break; fi
+            done
+          done < files.txt
+          # The files API lists at most 3000 files; if it listed fewer than the PR changes, play safe.
+          listed=$(sort -u files.txt | wc -l)
+          if [ "$listed" -lt "$CHANGED" ]; then protected=true; hits+=("(file list incomplete)"); fi
+          {
+            if [ "$protected" = true ]; then
+              echo '### Owner approval needed'
+              printf -- '- `%s`\n' "${hits[@]}"
+            else
+              echo 'No protected paths changed: no owner approval needed.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "protected=$protected" >> "$GITHUB_OUTPUT"
+
+  approval:
+    name: Owner approval
+    needs: classify
+    if: needs.classify.outputs.protected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    # Required reviewer: the maintainer. Deployment branches: main only.
+    environment: owner-approval
+    steps:
+      - run: echo "Approved by the owner."
+
+  owner-ok:
+    # This job's name is the required status check.
+    name: Owner OK
+    needs: [classify, approval]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          CLASSIFY: ${{ needs.classify.result }}
+          PROTECTED: ${{ needs.classify.outputs.protected }}
+          APPROVAL: ${{ needs.approval.result }}
+        run: |
+          if [ "$CLASSIFY" != success ]; then echo "::error::Path check failed."; exit 1; fi
+          if [ "$PROTECTED" = true ] && [ "$APPROVAL" != success ]; then
+            echo "::error::Protected paths changed and the owner has not approved."; exit 1
+          fi
+          echo "Owner OK."
