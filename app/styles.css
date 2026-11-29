@@ -1362,3 +1362,69 @@ a.btn {
     width: 2rem;
   }
 }
+
+/* Exercises (Ich → Übungen): filters, two-line list entries, steps, facts and the sources list. */
+textarea {
+  font: inherit;
+  min-height: 88px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  color: var(--text);
+  min-width: 0;
+  resize: vertical;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+.exercise-list a > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.exercise-list .muted {
+  font-weight: 400;
+}
+.steps {
+  margin: 8px 0 0;
+  padding-left: 1.5em;
+  display: grid;
+  gap: 6px;
+}
+.pre-line {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.muscle-facts {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.muscle-facts dt {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.muscle-facts dd {
+  margin: 0;
+}
+.source-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+}
+.source-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.source-list a {
+  display: inline-block;
+  min-height: 24px;
+}

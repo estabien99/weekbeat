@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
 import en from '../app/i18n/en.json' with { type: 'json' };
+import library from '../exercises/exercises.json' with { type: 'json' };
 
 const T = { de, en } as const;
 type Lang = keyof typeof T;
@@ -641,6 +642,109 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4d-review', info.project.name, lang);
+    });
+  });
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const ex = t.exercises;
+
+  test.describe(`${lang} exercises`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`library, detail, sources and own exercises (${lang})`, async ({ page }, info) => {
+      test.setTimeout(90_000);
+      const project = info.project.name;
+      const pushUp = library.find((e) => e.id === 'push-up')!.name[lang];
+      const kneePushUp = library.find((e) => e.id === 'knee-push-up')!.name[lang];
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      // Quick setup: nothing picked, Monday evenings only.
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await slot(page, lang, 'monday', 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await expect(page.locator('.yes-no')).toHaveCount(5);
+      await answerHealth(page, lang, 'no');
+      await expect(page).toHaveTitle(title(t.nav.today));
+
+      // Ich → Übungen: the whole library, filterable.
+      await tab(page, t.nav.me).click();
+      await page.getByRole('main').getByRole('link', { name: ex.title }).click();
+      await expect(page.getByRole('heading', { name: ex.title, level: 2 })).toBeFocused();
+      await expect(page).toHaveTitle(title(ex.title));
+      await expect(tab(page, t.nav.me)).toHaveAttribute('aria-current', 'page');
+      const list = page.locator('.exercise-list li');
+      await expect(list).toHaveCount(library.length);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '20-exercises', project, lang);
+
+      await page.getByLabel(ex.muscle).selectOption({ label: t.muscleGroups.chest });
+      await expect(page.getByText(ex.count_other.replace('{{count}}', String(await list.count())))).toBeVisible();
+      await expect(page.locator('.exercise-list strong').getByText(pushUp, { exact: true })).toBeVisible();
+      await page.getByLabel(ex.equipmentFilter).selectOption({ label: t.equipment.kettlebell });
+      await expect(page.getByText(ex.noMatch)).toBeVisible();
+      await page.getByRole('button', { name: ex.resetFilters }).click();
+      await expect(list).toHaveCount(library.length);
+
+      // Detail: steps, muscles, the easier variant and the attribution; no doses.
+      await page.locator('.exercise-list strong').getByText(pushUp, { exact: true }).click();
+      await expect(page.getByRole('heading', { name: pushUp, level: 2 })).toBeFocused();
+      await expect(page).toHaveTitle(title(pushUp));
+      await expect(page.getByRole('heading', { name: ex.howTo })).toBeVisible();
+      await expect(page.getByText(ex.changes.adapted)).toBeVisible();
+      await expect(page.getByRole('link', { name: /wger/ }).first()).toHaveAttribute('href', /^https:\/\/wger\.de\//);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '21-exercise', project, lang);
+      await page.getByRole('link', { name: ex.easier.replace('{{name}}', kneePushUp) }).click();
+      await expect(page.getByRole('heading', { name: kneePushUp, level: 2 })).toBeFocused();
+
+      // Sources: every library entry with its authors and licence.
+      await page.getByRole('link', { name: ex.sourcesLink }).click();
+      await expect(page.getByRole('heading', { name: ex.sources.title, level: 2 })).toBeFocused();
+      await expect(page).toHaveTitle(title(ex.sources.title));
+      await expect(page.locator('.source-list li')).toHaveCount(library.length);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '22-exercise-sources', project, lang);
+
+      // An own exercise: name required, then saved, edited and removed.
+      await page.getByRole('link', { name: `‹ ${ex.back}` }).click();
+      await page.getByRole('button', { name: ex.addOwn }).click();
+      await expect(page.getByRole('heading', { name: ex.form.new })).toBeFocused();
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(ex.form.nameMissing);
+      await page.getByLabel(ex.form.name).fill('Treppensteigen');
+      await page.locator('form').getByLabel(ex.form.category).selectOption({ label: t.exerciseCategories.cardio });
+      await page.getByRole('checkbox', { name: t.muscleGroups.calves }).check();
+      await page.getByLabel(ex.form.steps).fill('Langsam hoch\nLangsam runter');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '23-own-exercise', project, lang);
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.common.saved })).toBeVisible();
+      await expect(list).toHaveCount(library.length + 1);
+
+      await page.getByRole('link', { name: /^Treppensteigen/ }).click();
+      await expect(page.getByRole('heading', { name: 'Treppensteigen', level: 2 })).toBeFocused();
+      await expect(page.getByText(ex.ownSource)).toBeVisible();
+      await expect(page.locator('.steps li')).toHaveText(['Langsam hoch', 'Langsam runter']);
+      await page.getByRole('button', { name: t.common.editNamed.replace('{{name}}', 'Treppensteigen') }).click();
+      await page.getByLabel(ex.form.note).fill('Im Treppenhaus');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText('Im Treppenhaus')).toBeVisible();
+      await page.getByRole('button', { name: t.common.removeNamed.replace('{{name}}', 'Treppensteigen') }).click();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByRole('heading', { name: ex.title, level: 2 })).toBeVisible();
+      await expect(page.getByRole('status').filter({ hasText: 'Treppensteigen' })).toBeVisible();
+      await expect(list).toHaveCount(library.length);
     });
   });
 }
