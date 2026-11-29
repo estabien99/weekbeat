@@ -112,18 +112,12 @@ next starts. No dates yet.
   the point or reply why it isn't one, then resolve the conversation.
 - **Branch rules:** `main` is protected. Work only via PRs, squash merge; CI (lint/typecheck, screenshots, DCO),
   CodeQL and "Owner OK" must be green and all review conversations resolved.
-- **Merging (decided 29.11.2026, limited 29.11.2026, #70):** enable auto-merge (squash) on PRs from the user's own
-  branches in this repo (our sessions' PRs) once they are opened; Dependabot has its own workflow. PRs from forks or
-  other authors never get auto-merge from us: they wait for the user, and "Owner OK" always holds a fork PR. The
-  required "Owner OK" check (`.github/workflows/owner-ok.yml`) holds any PR that touches a protected path until the
-  user approves the `owner-approval` environment: design and UI (`app/components`, `app/pages`, `app/i18n`, CSS,
-  `App.tsx`, `index.html`, `public/`), dependencies and build config, `.github/`, data model and DB schema,
-  `core/planner`, `core/game`, `connectors/`, `app/legal.ts`, `knowledge/`, `exercises/`, all Markdown docs and
-  licences. The list lives in the workflow and in `CODEOWNERS`;
-  keep both in sync. Everything else merges by itself when green. On top of that, hold any PR for the user's OK in
-  chat (draft, no auto-merge) when it does something "Ask before" lists or the concept doc decides, even if no
-  protected path changes. Never approve the environment, change the path list to get a PR through, or merge
-  around the gate; changes to the gate itself are protected paths.
+- **Merging (decided 29.11.2026, simplified 30.11.2026, #70):** the required "Owner OK" check
+  (`.github/workflows/owner-ok.yml`) holds every PR until the user approves the `owner-approval` environment.
+  Only Dependabot patch/minor updates from this repo pass without approval. Enable auto-merge (squash) only on PRs
+  from the user's own branches in this repo (our sessions' PRs); never on PRs from forks or other authors. Hold a PR
+  as a draft without auto-merge when it does something "Ask before" lists or the concept doc decides. Never approve
+  the environment, never change the gate to get a PR through, never merge around it.
 
 ## Dependency security
 
