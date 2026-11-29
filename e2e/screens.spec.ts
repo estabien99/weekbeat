@@ -59,6 +59,26 @@ const tab = (page: Page, name: string) =>
     .or(page.getByRole('navigation', { name: en.nav.label }))
     .getByRole('link', { name, exact: true });
 
+/** The guided setup's own status line (tile count, swaps). */
+const setupStatus = (page: Page) => page.locator('.setup [role="status"]');
+
+/** A tile of setup step 1, matched by its label (its accessible name continues with the short hint). */
+const tile = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label} `) });
+
+const DAY_NAMES = {
+  de: { monday: 'Montag', saturday: 'Samstag' },
+  en: { monday: 'Monday', saturday: 'Saturday' },
+} as const;
+
+/** A cell of setup step 2 ("Montag abends"). */
+const slot = (page: Page, lang: Lang, day: 'monday' | 'saturday', part: 'morning' | 'noon' | 'evening') =>
+  page.getByRole('button', {
+    name: T[lang].setup.times.slot
+      .replace('{{day}}', DAY_NAMES[lang][day])
+      .replace('{{part}}', T[lang].setup.times.parts[part]),
+    exact: true,
+  });
+
 /** WCAG 2.2 2.4.2 Page Titled: each view names itself in the tab. */
 const title = (page: string) => `${page} – Weekbeat`;
 
@@ -91,58 +111,94 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
 
-      // Step 1: household and first person
+      // Name first, then three taps: what Alex likes, when it fits, the first week.
       await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
       await expect(page).toHaveTitle(t.setup.title);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '1-setup', project, lang);
-
       await page.getByRole('button', { name: t.common.next }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.household);
-
-      await page.getByLabel(t.setup.household).fill('Unser Nest');
-      await page.getByLabel(t.profile.name).fill('Alex');
+      await expect(page.getByRole('alert')).toHaveText(t.errors.name);
+      await page.getByLabel(t.setup.name).fill('Alex');
       await page.getByRole('button', { name: t.common.next }).click();
 
-      // Step 2: health self-check (own wording, only the outcome is stored); every question needs an answer
-      await expect(page.getByRole('heading', { name: t.health.title })).toBeVisible();
+      // Step 1: tiles; nothing picked means sessions at home
+      await expect(page.getByRole('heading', { name: t.setup.likes.title })).toBeFocused();
+      await expect(setupStatus(page)).toHaveText(t.setup.likes.none);
+      await tile(page, t.setup.tiles.mtb.label).click();
+      await tile(page, t.setup.tiles.yoga.label).click();
+      await expect(tile(page, t.setup.tiles.mtb.label)).toHaveAttribute('aria-pressed', 'true');
+      await expect(setupStatus(page)).toHaveText(t.setup.likes.picked_other.replace('{{count}}', '2'));
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '1b-likes', project, lang);
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+
+      // Step 2: day × time of day, and how often
+      await expect(page.getByRole('heading', { name: t.setup.times.title })).toBeFocused();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.setup.times.none);
+      await slot(page, lang, 'monday', 'evening').click();
+      await slot(page, lang, 'saturday', 'morning').click();
+      await expect(slot(page, lang, 'monday', 'evening')).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '3') }).click();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '2-times', project, lang);
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+
+      // Step 3: the first proposal at once (Wednesday 10:00: only Saturday morning is left), swap per session
+      await expect(page.getByRole('heading', { name: t.setup.week.title })).toBeFocused();
+      const first = page.locator('.setup-session');
+      await expect(first).toHaveCount(3);
+      await expect(first.first()).toContainText('06:00');
+      await expect(first.first().locator('.why')).not.toBeEmpty();
+      await first.first().locator('.swap').click();
+      await expect(setupStatus(page)).toContainText(t.setup.week.swapped.split('{{to}}')[0]!);
+      await expect(first).toHaveCount(3);
+      await expect(
+        page.getByRole('img', {
+          name: t.setup.week.ringLabel.replace('{{minutes}}', '150').replace('{{target}}', '150'),
+        }),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '3-first-week', project, lang);
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+
+      // Then the health self-check (own wording, only the outcome is stored); every question needs an answer
+      await expect(page.getByRole('heading', { name: t.setup.healthTitle })).toBeFocused();
       await expect(page.locator('.yes-no')).toHaveCount(5);
       await page.getByRole('button', { name: t.health.submit }).click();
       await expect(page.getByRole('alert')).toHaveText(t.health.answerAll);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
-      await shot(page, '1b-health', project, lang);
+      await shot(page, '3b-health', project, lang);
       await answerHealth(page, lang, 'no');
 
-      // Step 3: availability
-      await expect(
-        page.getByRole('heading', { name: t.setup.availabilityTitle.replace('{{name}}', 'Alex') }),
-      ).toBeVisible();
-      await page.getByLabel(t.availability.day).selectOption('1');
-      await page.getByRole('button', { name: t.common.add, exact: true }).click();
-      await page.getByLabel(t.availability.day).selectOption('6');
-      await page.getByLabel(t.availability.from).fill('09:00');
-      await page.getByLabel(t.availability.to).fill('11:00');
-      await page.getByRole('button', { name: t.common.add, exact: true }).click();
-      await expect(page.locator('.windows li')).toHaveCount(2);
-      await expectAccessible(page);
-      await shot(page, '2-availability', project, lang);
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      // Setup ends on "Heute" with the first week accepted.
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
 
-      // Step 4: optional interview (hobbies, session length, automatic proposal)
-      await expect(page.getByRole('heading', { name: t.setup.prefsTitle })).toBeVisible();
+      // The optional details now live under "Ich": length, membership, Coach and automatic proposals.
+      await tab(page, t.nav.me).click();
+      await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
       const q1 = t.interview.hobbies.title.replace('{{name}}', 'Alex');
       await expect(page.getByRole('heading', { name: q1 })).toBeFocused();
+      // The setup's tiles are already ticked.
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
-      await page.getByRole('checkbox', { name: mtb }).check();
-      await page.getByRole('checkbox', { name: 'Yoga', exact: true }).check();
+      await expect(page.getByRole('checkbox', { name: mtb })).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: 'Yoga', exact: true })).toBeChecked();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
-      await shot(page, '3-interview', project, lang);
+      await shot(page, '3c-interview', project, lang);
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await expect(page.getByRole('heading', { name: t.interview.length.title })).toBeFocused();
+      await expect(page.getByLabel(t.profile.sessionMin)).toHaveValue('50');
       await page.getByLabel(t.profile.sessionMin).fill('45');
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       // Membership question: provider list with names only; details appear once a provider is chosen.
@@ -156,7 +212,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.membership.share).fill('0');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
-      await shot(page, '3b-membership', project, lang);
+      await shot(page, '3d-membership', project, lang);
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       // Freeletics Coach: weights need a place; there is none yet, so Alex answers "no" for now.
       await expect(
@@ -171,42 +227,31 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
-      await shot(page, '3c-coach', project, lang);
+      await shot(page, '3e-coach', project, lang);
       await page.getByRole('radio', { name: t.coach.no }).check();
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await page.getByRole('radio', { name: t.interview.auto.yes }).check();
       await expectAccessible(page);
       await page.getByRole('button', { name: t.interview.finish }).click();
+      await tab(page, t.nav.week).click();
 
-      // Week view shows the free windows and, with automatic proposals on, the proposal right away
+      // Week view shows the free windows and the first week from the setup, already accepted
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '47'));
       await expect(page.locator('.day')).toHaveCount(7);
       await expect(page.locator('[aria-current="date"]')).toHaveCount(1);
-      await expect(page.locator('.day').nth(0)).toContainText('18:00–19:30');
-      await expect(page.locator('.day').nth(5)).toContainText('09:00–11:00');
-      // Wednesday 10:00: only Saturday's window is left; nothing is proposed in the past.
-      const proposed = page.locator('.session.proposed');
-      await expect(proposed).toHaveCount(2);
-      await expect(page.locator('.day').nth(5).locator('.session.proposed')).toHaveCount(2);
-      await expect(proposed.first().locator('.why')).not.toBeEmpty();
-      await expect(page.locator('.notes')).toContainText(lang === 'de' ? '2 von 3' : '2 of 3');
-      // Planned rest on Sunday (no time window there, so the proposal stays the same)
+      await expect(page.locator('.day').nth(0)).toContainText('17:30–21:00');
+      await expect(page.locator('.day').nth(5)).toContainText('06:00–09:00');
+      await expect(page.locator('.day').nth(5).locator('.session.accepted')).toHaveCount(3);
+      await expect(page.locator('.session.proposed')).toHaveCount(0);
+      // Planned rest on Sunday (no time window there, so the plan stays the same)
       await page.getByRole('button', { name: t.rest.planLabel.replace('{{day}}', sunday[lang]) }).click();
       await expect(page.locator('.day').nth(6).locator('.rest-day')).toContainText(t.rest.is);
       await expect(
         page.getByRole('button', { name: t.rest.removeLabel.replace('{{day}}', sunday[lang]) }),
       ).toBeVisible();
-      await expect(proposed).toHaveCount(2);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4-week', project, lang);
-
-      await page.getByRole('button', { name: t.plan.acceptAll }).click();
-      await expect(
-        page.getByRole('status').filter({ hasText: t.plan.accepted_other.replace('{{count}}', '2') }),
-      ).toBeVisible();
-      await expect(page.locator('.session.accepted')).toHaveCount(2);
-      await expect(proposed).toHaveCount(0);
 
       // Moving a session offers alternatives (keyboard and screen-reader friendly, no drag and drop)
       await page.locator('.session.accepted').first().getByRole('button', { name: t.plan.move }).click();
@@ -218,7 +263,7 @@ for (const lang of ['de', 'en'] as const) {
       const letGo = lang === 'de' ? 'Diesmal auslassen – kein Problem.' : 'Let it go this time – no problem.';
       await page.getByRole('button', { name: letGo }).click();
       await expect(page.getByRole('status').filter({ hasText: t.plan.saved })).toBeVisible();
-      await expect(page.locator('.session.accepted')).toHaveCount(1);
+      await expect(page.locator('.session.accepted')).toHaveCount(2);
 
       // Log something unplanned: it shows up in the week's counts and the form closes with a confirmation.
       await page.getByRole('button', { name: t.manualLog.open }).click();
@@ -239,7 +284,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
       await expect(page.getByText(t.today.nothing)).toBeVisible();
       await expect(
-        page.getByRole('img', { name: t.today.weekDone.replace('{{done}}', '0').replace('{{total}}', '1') }),
+        page.getByRole('img', { name: t.today.weekDone.replace('{{done}}', '0').replace('{{total}}', '2') }),
       ).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -280,7 +325,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.day')).toHaveCount(7);
       await page.getByRole('button', { name: t.household.all }).click();
       await expect(page.getByRole('list', { name: t.household.title })).toBeVisible();
-      await expect(page.locator('.household .session')).toHaveCount(1);
+      await expect(page.locator('.household .session')).toHaveCount(2);
       await expectAccessible(page);
       await shot(page, '5b-household', project, lang);
       await tab(page, t.nav.me).click();
@@ -476,7 +521,7 @@ for (const lang of ['de', 'en'] as const) {
 
       await page.getByLabel(t.nav.person).selectOption({ label: 'Sam' });
       await tab(page, t.nav.week).click();
-      await expect(page.locator('.day').nth(0)).not.toContainText('18:00');
+      await expect(page.locator('.day').nth(0)).not.toContainText('17:30');
       // Sam skipped the interview: no automatic proposal; planning by hand explains what is missing.
       await expect(page.locator('.session')).toHaveCount(0);
       await page.getByRole('button', { name: t.plan.make }).click();
@@ -494,7 +539,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await tab(page, t.nav.today).click();
       const hero = page.locator('.hero').first();
-      await expect(hero).toContainText(t.today.at.replace('{{time}}', '09:'));
+      await expect(hero).toContainText(t.today.at.replace('{{time}}', '06:'));
       await expect(hero.getByRole('button', { name: t.plan.done })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -557,16 +602,18 @@ for (const lang of ['de', 'en'] as const) {
       await page.clock.setFixedTime(new Date(2026, 10, 22, 10, 0));
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');
-      await page.getByLabel(t.setup.household).fill('Unser Nest');
-      await page.getByLabel(t.profile.name).fill('Alex');
+      // Quick setup: nothing picked, Monday evenings only, so nothing fits the rest of this Sunday.
+      await page.getByLabel(t.setup.name).fill('Alex');
       await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await slot(page, lang, 'monday', 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await expect(page.getByText(t.setup.week.empty)).toBeVisible();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
       await expect(page.locator('.yes-no')).toHaveCount(5); // wait for the step before answering
       await answerHealth(page, lang, 'no');
-      await expect(
-        page.getByRole('heading', { name: t.setup.availabilityTitle.replace('{{name}}', 'Alex') }),
-      ).toBeVisible();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click(); // no times
-      await page.getByRole('button', { name: t.setup.skip }).click(); // interview later
+      await expect(page).toHaveTitle(title(T[lang].nav.today));
+      await tab(page, t.nav.week).click();
       await expect(page.locator('.day')).toHaveCount(7);
 
       // Nothing done yet: the review says so plainly, without blame.

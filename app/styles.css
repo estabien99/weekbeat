@@ -24,6 +24,8 @@
   --hero-chip: #0e7a71;
   --hero-text: #ffffff;
   --hero-muted: #d8f1ed;
+  /* Error text on teal (6.3:1); stays the same in dark mode, like the other hero colours. */
+  --hero-error: #ffe7d3;
   --error: #b42318;
 
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -1054,4 +1056,307 @@ a.btn {
   content: '›';
   color: var(--muted);
   font-size: 1.25rem;
+}
+
+/* Guided setup (issue #61): teal in both themes like the hero card; tap tiles, a day × time grid and the first
+   week. Unpicked controls without text (grid cells) keep a light outline for 3:1 against the teal. */
+.setup {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 640px;
+  padding: var(--s-6) var(--s-5) var(--s-5);
+  border-radius: var(--r-xl);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+.setup-body {
+  display: grid;
+  gap: var(--s-4);
+}
+.setup h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--hero-text);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.setup .lead,
+.setup .small {
+  margin: 0;
+  color: var(--hero-muted);
+}
+.setup .lead {
+  font-size: 0.9375rem;
+}
+.setup .center {
+  text-align: center;
+}
+.setup label {
+  font-weight: 600;
+}
+.setup .error {
+  margin: 0;
+  color: var(--hero-error);
+}
+.setup :focus-visible {
+  outline-color: var(--warm);
+}
+.setup button.ghost {
+  background: transparent;
+  color: var(--hero-text);
+  border-color: var(--hero-text);
+}
+.step-bars {
+  display: flex;
+  gap: 6px;
+}
+.step-bars span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hero-chip);
+}
+.step-bars span.on {
+  background: var(--warm);
+}
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.setup-actions button {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.setup-actions .cta {
+  flex: 1 1 180px;
+  font-size: 1.0625rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
+  min-height: 72px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid var(--hero-chip);
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  text-align: left;
+}
+.tile[aria-pressed='true'] {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: var(--on-warm);
+}
+.tile-label,
+.tile-sub {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.tile-label {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.tile-sub {
+  padding-right: 22px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+/* The tick (not only the colour) shows a picked tile; bottom right, so labels keep the full width. */
+.tile .check {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: 2.75rem repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+.slot-head {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--hero-muted);
+}
+.slot-day {
+  font-weight: 700;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--r-md);
+  border: 2px solid var(--hero-muted);
+  background: transparent;
+  color: var(--on-warm);
+}
+.slot[aria-pressed='true'] {
+  background: var(--warm);
+  border-color: var(--warm);
+}
+.freq {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.freq legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.freq-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.freq-options button {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--hero-text);
+  border-color: var(--hero-muted);
+}
+.freq-options button[aria-pressed='true'] {
+  background: var(--hero-text);
+  color: var(--hero-bg);
+  border-color: var(--hero-text);
+  font-weight: 700;
+}
+
+.setup-week {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setup-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+.setup-session .when {
+  display: grid;
+  justify-items: center;
+  width: 2.75rem;
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.setup-session .when strong {
+  font-family: var(--font-head);
+  font-size: 1.125rem;
+  color: var(--text);
+}
+.setup-session .what {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.setup-session .meta,
+.setup-session .why {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.setup .setup-session button.ghost.swap {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--accent-text);
+  border-color: var(--field-line);
+}
+.setup .setup-session :focus-visible {
+  outline-color: var(--accent);
+}
+.setup-notes {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--hero-muted);
+  font-size: 0.875rem;
+}
+.setup-empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--hero-chip);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--hero-chip);
+}
+.who p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.who .ring-track {
+  stroke: var(--hero-bg);
+}
+.who .ring-value {
+  stroke: var(--warm);
+}
+/* The self-check reads best on a plain panel: its choices and links use the normal colours. */
+.setup-panel {
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+.setup .setup-panel .small,
+.setup .setup-panel .muted {
+  color: var(--muted);
+}
+.setup .setup-panel :focus-visible {
+  outline-color: var(--accent);
+}
+.setup .setup-panel button.ghost {
+  background: var(--surface);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.setup .setup-panel .error {
+  color: var(--error);
+}
+/* Narrow phones (320 px): more room for the session text. */
+@media (max-width: 379.98px) {
+  .setup {
+    padding: var(--s-5) var(--s-3) var(--s-4);
+  }
+  .setup-session {
+    gap: 8px;
+    padding: 10px;
+  }
+  .setup-session .when {
+    width: 2rem;
+  }
 }

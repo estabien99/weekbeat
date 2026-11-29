@@ -17,9 +17,12 @@ export function HealthCheck({
   profile,
   onDone,
   onCancel,
+  onSave,
 }: {
   profile: Profile;
   onDone: () => void;
+  /** Stores the outcome instead of the default (the guided setup saves everything at once at the end). */
+  onSave?: (flagged: boolean) => Promise<void>;
   /** Shown as a cancel button next to submit (not on the result). */
   onCancel?: () => void;
 }) {
@@ -29,6 +32,7 @@ export function HealthCheck({
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [error, setError] = useState(false);
   const [flagged, setFlagged] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const result = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (flagged) result.current?.focus();
@@ -41,7 +45,12 @@ export function HealthCheck({
       return;
     }
     const yes = QUESTIONS.some((q) => answers[q.id]);
-    await saveHealthCheck(db, profile.id, toIsoDate(new Date()), yes);
+    try {
+      await (onSave ? onSave(yes) : saveHealthCheck(db, profile.id, toIsoDate(new Date()), yes));
+    } catch (err) {
+      setSaveError(String(err));
+      return;
+    }
     if (yes) setFlagged(true);
     else onDone();
   };
@@ -87,6 +96,11 @@ export function HealthCheck({
       {error && (
         <p className="error" role="alert">
           {t('health.answerAll')}
+        </p>
+      )}
+      {saveError && (
+        <p className="error" role="alert">
+          {saveError}
         </p>
       )}
       <p className="muted small">
