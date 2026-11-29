@@ -63,6 +63,7 @@ jobs:
           never=(
             'app/db.ts' 'app/legal.ts' 'app/main.tsx' 'app/PwaPrompt.tsx'
             'app/pages/Privacy.tsx' 'app/pages/Imprint.tsx'
+            'app/components/DataCard.tsx' 'app/components/HealthCheck.tsx' 'app/components/HealthPauseCard.tsx'
           )
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".
           # Everything not listed here waits for the owner, including new folders.
@@ -85,6 +86,10 @@ jobs:
               # shellcheck disable=SC2053 # $p is a glob on purpose
               if [[ $f == $p ]]; then held+=("$f"); continue 2; fi
             done
+            # A new app/ subfolder always waits: only these three app/ subfolders may auto-pass.
+            if [[ $f == app/*/* && $f != app/components/* && $f != app/pages/* && $f != app/i18n/* ]]; then
+              held+=("$f"); continue
+            fi
             ok=false
             for p in "${auto[@]}"; do
               # shellcheck disable=SC2053
