@@ -72,13 +72,20 @@
     "hello": "Hallo {{name}}",
     "at": "Heute, {{time}}",
     "minutes": "{{count}} Min.",
-    "nothing": "Für heute ist nichts geplant.",
     "toWeek": "Zur Woche",
     "inWeek": "In der Woche ansehen",
     "doneLabel": "{{activity}} als erledigt markieren",
-    "weekDone": "{{done}} von {{total}} Einheiten erledigt",
     "weekNone": "Diese Woche ist noch nichts geplant.",
-    "weekDetail": "KW {{week}}"
+    "minutesOf": "{{done}} von {{target}} Minuten",
+    "strength_one": "Kraft: {{done}} von {{count}} Tag",
+    "strength_other": "Kraft: {{done}} von {{count}} Tagen",
+    "daysLeft_one": "noch {{count}} Tag",
+    "daysLeft_other": "noch {{count}} Tage",
+    "restTitle": "Heute ist Ruhetag",
+    "restText": "Erholung gehört zum Training. Genieß den Tag.",
+    "next": "Als Nächstes: {{day}}, {{time}}",
+    "notToday": "Klappt heute nicht",
+    "notTodayLabel": "{{activity}}: Klappt heute nicht, Alternativen zeigen"
   },
   "path": {
     "title": "Pfad",

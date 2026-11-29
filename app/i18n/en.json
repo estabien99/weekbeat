@@ -72,13 +72,20 @@
     "hello": "Hi {{name}}",
     "at": "Today, {{time}}",
     "minutes": "{{count}} min",
-    "nothing": "Nothing is planned for today.",
     "toWeek": "Go to the week",
     "inWeek": "See it in the week",
     "doneLabel": "Mark {{activity}} as done",
-    "weekDone": "{{done}} of {{total}} sessions done",
     "weekNone": "Nothing is planned this week yet.",
-    "weekDetail": "Week {{week}}"
+    "minutesOf": "{{done}} of {{target}} minutes",
+    "strength_one": "Strength: {{done}} of {{count}} day",
+    "strength_other": "Strength: {{done}} of {{count}} days",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "restTitle": "Rest day today",
+    "restText": "Recovery is part of training. Enjoy your day.",
+    "next": "Next: {{day}}, {{time}}",
+    "notToday": "Can't make it today",
+    "notTodayLabel": "{{activity}}: Can't make it today, show alternatives"
   },
   "path": {
     "title": "Path",

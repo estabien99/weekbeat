@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   acceptSessions,
@@ -25,11 +25,12 @@ import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../conn
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
+import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { WeekReview } from '../components/WeekReview.tsx';
 import { useDateText } from '../useDateText.ts';
 import { db } from '../db.ts';
-import { localeOf, weekdayNames } from '../format.ts';
+import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
 import { loadPlanInput } from '../planInput.ts';
 
@@ -37,12 +38,6 @@ const HIDDEN = new Set(['moved', 'skipped']);
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-
-function endOf(s: PlannedSession): string {
-  const [h = 0, m = 0] = s.start.slice(11, 16).split(':').map(Number);
-  const end = h * 60 + m + s.durationMin;
-  return `${pad(Math.floor(end / 60) % 24)}:${pad(end % 60)}`;
-}
 
 interface Replanning {
   session: PlannedSession;
@@ -348,19 +343,6 @@ export function WeekView({ profile }: { profile: Profile }) {
                           {replanning?.session.id === s.id && (
                             <ReplanPanel
                               offers={replanning.offers}
-                              describe={(o) => {
-                                if (o.kind === 'skip') return { title: o.text[lang] };
-                                const when = {
-                                  day: dayName(o.session.start),
-                                  from: o.session.start.slice(11, 16),
-                                  to: endOf(o.session),
-                                };
-                                return {
-                                  title: t(o.kind === 'new-slot' ? 'plan.newSlot' : 'plan.fallbackTitle', when),
-                                  // The fallback's why line says the same as its title.
-                                  detail: o.kind === 'new-slot' ? o.session.why[lang] : undefined,
-                                };
-                              }}
                               onChoose={(o) => void choose(o)}
                               onCancel={() => setReplanning(null)}
                             />
@@ -414,7 +396,7 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
       <p className="session-title">
         <strong>{name}</strong>{' '}
         <span className="muted">
-          {t('plan.time', { from: s.start.slice(11, 16), to: endOf(s) })}
+          {t('plan.time', { from: s.start.slice(11, 16), to: endTime(s.start, s.durationMin) })}
           {place ? ` · ${place}` : ''}
         </span>
       </p>
@@ -464,45 +446,5 @@ function CoachCard({
       </ul>
       <p className="muted small">{t('coach.checklist.note')}</p>
     </section>
-  );
-}
-
-function ReplanPanel({
-  offers,
-  describe,
-  onChoose,
-  onCancel,
-}: {
-  offers: ReplanOffer[];
-  describe: (o: ReplanOffer) => { title: string; detail?: string };
-  onChoose: (o: ReplanOffer) => void;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  return (
-    <div className="subcard replan" role="group" aria-labelledby="replan-title">
-      <h4 id="replan-title" ref={heading} tabIndex={-1}>
-        {t('plan.replanTitle')}
-      </h4>
-      <ul className="offers">
-        {offers.map((o, i) => {
-          const { title, detail } = describe(o);
-          return (
-            <li key={o.kind === 'skip' ? 'skip' : o.session.id}>
-              {/* The best offer first and highlighted; the others look secondary. */}
-              <button type="button" className={i === 0 ? undefined : 'ghost'} onClick={() => onChoose(o)}>
-                <span className="offer-title">{title}</span>
-                {detail && <span className="offer-detail">{detail}</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <button type="button" className="ghost" onClick={onCancel}>
-        {t('common.cancel')}
-      </button>
-    </div>
   );
 }

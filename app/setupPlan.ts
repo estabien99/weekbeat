@@ -206,11 +206,12 @@ export function swapSession(
 }
 
 /**
- * The first week against the WHO target: moderate-equivalent minutes (light sessions don't count, vigorous count
- * double per the target's own ranges) and days with strength training.
+ * A week against the WHO target: moderate-equivalent minutes (light sessions don't count, vigorous count double per
+ * the target's own ranges) and days with strength training. Takes planned sessions (setup's first week) or logs
+ * (what Heute counts).
  */
 export function weekSummary(
-  sessions: readonly PlannedSession[],
+  sessions: readonly Pick<PlannedSession, 'activityTypeId' | 'start' | 'durationMin'>[],
   catalogue: readonly ActivityType[],
   rules: KnowledgeRule[],
 ): { minutes: number; target: number; strengthDays: number; strengthDaysMin?: number } {

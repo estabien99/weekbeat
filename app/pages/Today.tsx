@@ -1,29 +1,42 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  applyReplan,
   completeSession,
   healthHold,
-  isoWeek,
+  mergedSessions,
+  replan,
   toIsoDate,
   weekOf,
   type Lang,
   type PlannedSession,
   type Profile,
+  type ReplanOffer,
 } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { loadPlanInput } from '../planInput.ts';
+import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const COUNTED = new Set<PlannedSession['status']>(['accepted', 'done']);
 
+interface Replanning {
+  session: PlannedSession;
+  reason: 'missed' | 'moved';
+  offers: ReplanOffer[];
+}
+
 /**
- * Heute (#60 shell, finished in #62): today's saved sessions as big cards and how much of this week's plan is
- * done. Only what the person accepted is shown; planning stays in the week view.
+ * Heute (#62): today's sessions as big cards (or, on a day without one, a rest-day note and the next session), and
+ * the week against the WHO target, counted from everything logged this week.
  */
 export function Today({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();
@@ -35,25 +48,105 @@ export function Today({ profile }: { profile: Profile }) {
   const days = weekOf(now);
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
-  const { week } = isoWeek(days[0]!);
   const dateText = useDateText();
+  const [replanning, setReplanning] = useState<Replanning | null>(null);
+  const [message, setMessage] = useState('');
 
   const sessions = useLiveQuery(
     () =>
       db.plannedSessions.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const logs = useLiveQuery(
+    () =>
+      db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
+    [profile.id, weekStart, weekEnd],
+  );
   const places = useLiveQuery(() => db.places.toArray(), []);
-  if (sessions === undefined) return null;
+  if (sessions === undefined || logs === undefined) return null;
 
-  const planned = sessions.filter((s) => COUNTED.has(s.status));
-  const todays = planned.filter((s) => s.start.startsWith(today)).sort((a, b) => a.start.localeCompare(b.start));
-  const done = planned.filter((s) => s.status === 'done').length;
+  const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
+  const todays = planned.filter((s) => s.start.startsWith(today));
+  const next = todays.length === 0 ? planned.find((s) => s.status === 'accepted' && s.start > nowIso) : undefined;
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const activityName = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
+  const activity = (id: string) => activityCatalogue.find((a) => a.id === id);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+
+  // The ring counts what happened (merged logs: done sessions and unplanned activity), not what is planned.
+  const sum = weekSummary(
+    mergedSessions(logs, sessions).map((m) => m.primary),
+    activityCatalogue,
+    knowledgeRules,
+  );
+  const daysLeft = 6 - days.findIndex((d) => toIsoDate(d) === today);
+  const detail = [
+    sum.strengthDaysMin !== undefined
+      ? t('today.strength', { count: sum.strengthDaysMin, done: sum.strengthDays })
+      : undefined,
+    daysLeft > 0 ? t('today.daysLeft', { count: daysLeft }) : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const openReplan = async (session: PlannedSession) => {
+    setMessage('');
+    const reason = session.start <= nowIso ? 'missed' : 'moved';
+    const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
+    setReplanning({ session, reason, offers });
+  };
+  const choose = async (offer: ReplanOffer) => {
+    if (!replanning) return;
+    await applyReplan(db, offer.kind === 'skip' ? { replaces: offer.replaces } : offer, replanning.reason);
+    setReplanning(null);
+    setMessage(t('plan.saved'));
+  };
+
+  const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
+    const name = activityName(s.activityTypeId);
+    return (
+      <SessionCard
+        key={s.id}
+        id={`today-${s.id}`}
+        eyebrow={eyebrow}
+        title={name}
+        meta={[t('today.minutes', { count: s.durationMin }), placeName(s.placeId)].filter(Boolean).join(' · ')}
+        chips={activity(s.activityTypeId)?.muscleGroups ?? []}
+        why={s.why[lang]}
+      >
+        {s.status === 'done' ? (
+          <p className="ok">{t('plan.statusDone')}</p>
+        ) : actions ? (
+          <>
+            <button
+              type="button"
+              className="cta"
+              aria-label={t('today.doneLabel', { activity: name })}
+              onClick={() => void completeSession(db, s.id)}
+            >
+              {t('plan.done')}
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              aria-label={t('today.notTodayLabel', { activity: name })}
+              aria-expanded={replanning?.session.id === s.id}
+              onClick={() => void openReplan(s)}
+            >
+              {t('today.notToday')}
+            </button>
+          </>
+        ) : (
+          <a className="btn" href="#/woche">
+            {t('today.inWeek')}
+          </a>
+        )}
+      </SessionCard>
+    );
+  };
 
   return (
     <section aria-labelledby="today-title" className="stack">
@@ -68,57 +161,67 @@ export function Today({ profile }: { profile: Profile }) {
         </p>
       )}
 
-      {todays.length === 0 ? (
-        <div className="card">
-          <p>{t('today.nothing')}</p>
-          <div className="actions">
-            <a className="btn" href="#/woche">
-              {t('today.toWeek')}
-            </a>
-          </div>
+      {todays.map((s) => (
+        <div key={s.id} className="stack">
+          {card(s, t('today.at', { time: s.start.slice(11, 16) }), true)}
+          {replanning?.session.id === s.id && (
+            <ReplanPanel
+              offers={replanning.offers}
+              onChoose={(o) => void choose(o)}
+              onCancel={() => setReplanning(null)}
+            />
+          )}
         </div>
-      ) : (
-        todays.map((s) => {
-          const name = activityName(s.activityTypeId);
-          const place = placeName(s.placeId);
-          const due = s.start <= nowIso;
-          return (
-            <SessionCard
-              key={s.id}
-              id={`today-${s.id}`}
-              eyebrow={t('today.at', { time: s.start.slice(11, 16) })}
-              title={name}
-              meta={[t('today.minutes', { count: s.durationMin }), place].filter(Boolean).join(' · ')}
-              why={s.why[lang]}
-            >
-              {s.status === 'done' ? (
-                <p className="ok">{t('plan.statusDone')}</p>
-              ) : due ? (
-                <button
-                  type="button"
-                  className="cta"
-                  aria-label={t('today.doneLabel', { activity: name })}
-                  onClick={() => void completeSession(db, s.id)}
-                >
-                  {t('plan.done')}
-                </button>
-              ) : (
-                <a className="btn cta" href="#/woche">
-                  {t('today.inWeek')}
-                </a>
-              )}
-            </SessionCard>
-          );
-        })
-      )}
+      ))}
+
+      {todays.length === 0 &&
+        !held &&
+        !pausedUntil &&
+        (planned.length > 0 ? (
+          <div className="card progress-card rest-card">
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="18" fill="var(--accent-soft)" />
+              <path d="M24 12a9 9 0 1 0 5 15 8 8 0 0 1-5-15z" fill="var(--accent)" />
+            </svg>
+            <div>
+              <strong>{t('today.restTitle')}</strong>
+              <span className="muted">{t('today.restText')}</span>
+            </div>
+          </div>
+        ) : (
+          <div className="card">
+            <p>{t('today.weekNone')}</p>
+            <div className="actions">
+              <a className="btn" href="#/woche">
+                {t('today.toWeek')}
+              </a>
+            </div>
+          </div>
+        ))}
+
+      {next &&
+        card(
+          next,
+          t('today.next', {
+            day: weekdayFmt.format(new Date(`${next.start.slice(0, 10)}T12:00`)),
+            time: next.start.slice(11, 16),
+          }),
+          false,
+        )}
+
+      <p role="status" className="ok">
+        {message}
+      </p>
 
       <div className="card progress-card">
-        <ProgressRing value={done} max={planned.length} label={t('today.weekDone', { done, total: planned.length })} />
+        <ProgressRing
+          value={sum.minutes}
+          max={sum.target}
+          label={t('today.minutesOf', { done: sum.minutes, target: sum.target })}
+        />
         <div>
-          <strong>
-            {planned.length > 0 ? t('today.weekDone', { done, total: planned.length }) : t('today.weekNone')}
-          </strong>
-          <span className="muted">{t('today.weekDetail', { week })}</span>
+          <strong>{t('today.minutesOf', { done: sum.minutes, target: sum.target })}</strong>
+          {detail && <span className="muted">{detail}</span>}
         </div>
       </div>
     </section>
