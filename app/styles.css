@@ -1,36 +1,67 @@
+/* Design tokens (#60). Teal ground with a warm accent; every text pair meets WCAG 2.2 AA (4.5:1, large text and
+   UI parts 3:1) in both themes. Components use these names only, never raw colours. */
 :root {
-  --bg: #f7f7f5;
+  --bg: #f3f6f5;
   --surface: #ffffff;
-  --text: #1c1c1a;
-  --muted: #5c5c57;
-  --line: #e2e1dc;
-  --accent: #0f766e;
-  --accent-soft: #ccfbf1;
+  --surface-2: #e9f0ee;
+  --text: #10201d;
+  --muted: #4a5c58;
+  --line: #d5e1de;
+  /* Borders of inputs and other controls must reach 3:1 (WCAG 1.4.11). */
+  --field-line: #6b7f7b;
+  --accent: #0b5f58;
+  --accent-soft: #e3f2ef;
   --on-accent: #ffffff;
-  --accent-text: #0f766e;
+  --accent-text: #0b5f58;
+  /* Warm accent: fills only (call to action, progress); text on it is --on-warm. */
+  --warm: #ffb26b;
+  --warm-strong: #ff8a3d;
+  --warm-soft: #ffe7d3;
+  --warm-text: #9a3412;
+  --on-warm: #10201d;
+  /* The big session card stays teal in both themes. */
+  --hero-bg: #0b5f58;
+  --hero-chip: #0e7a71;
+  --hero-text: #ffffff;
+  --hero-muted: #d8f1ed;
   --error: #b42318;
+
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Space Grotesk Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --shadow: 0 1px 2px rgb(16 32 29 / 0.06), 0 4px 12px rgb(16 32 29 / 0.06);
+
   color-scheme: light;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-body);
   line-height: 1.45;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141413;
-    --surface: #1f1f1d;
-    --text: #ecebe6;
-    --muted: #a6a59e;
-    --line: #34332f;
-    --accent: #2dd4bf;
-    --accent-soft: #134e4a;
-    --on-accent: #062b27;
-    --accent-text: #5eead4;
+    --bg: #0b1514;
+    --surface: #13211f;
+    --surface-2: #1a2c29;
+    --text: #e6f0ee;
+    --muted: #a3b8b4;
+    --line: #2b3f3b;
+    --field-line: #7e9591;
+    --accent: #5ed3c3;
+    --accent-soft: #123e39;
+    --on-accent: #04201c;
+    --accent-text: #7fe0d3;
+    --warm-soft: #3a2717;
+    --warm-text: #ffc48f;
     --error: #fda29b;
+    --shadow: none;
     color-scheme: dark;
   }
 }
@@ -39,14 +70,14 @@
   box-sizing: border-box;
 }
 
-/* WCAG 2.2 2.4.11 Focus Not Obscured: while the fixed notice is open (PwaPrompt sets --toast-space to its
-   height), focus scrolling keeps controls above it and the page can scroll its last content free. */
+/* WCAG 2.2 2.4.11 Focus Not Obscured: the fixed tab bar (phones, --nav-space) and the notice (PwaPrompt,
+   --toast-space) set their heights; focus scrolling keeps controls above them and the page scrolls free. */
 html {
-  scroll-padding-bottom: var(--toast-space, 0px);
+  scroll-padding-bottom: calc(var(--toast-space, 0px) + var(--nav-space, 0px));
 }
 body {
   margin: 0;
-  padding-bottom: var(--toast-space, 0px);
+  padding-bottom: calc(var(--toast-space, 0px) + var(--nav-space, 0px));
   background: var(--bg);
   color: var(--text);
 }
@@ -54,23 +85,33 @@ body {
 #root {
   max-width: 1200px;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) 16px 16px;
 }
 
 h1,
 h2 {
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.15;
+  font-family: var(--font-head);
+  font-weight: 700;
 }
 h1 {
-  font-size: 1.5rem;
-  color: var(--accent);
+  font-size: 1.375rem;
+  color: var(--accent-text);
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: 1.75rem;
+}
+h3,
+h4 {
+  font-family: var(--font-head);
+  font-weight: 700;
 }
 p {
   margin: 0;
+}
+a {
+  color: var(--accent-text);
 }
 .muted {
   color: var(--muted);
@@ -91,31 +132,40 @@ p {
 .top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 select,
 button {
   font: inherit;
   min-height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--field-line);
   background: var(--surface);
   color: var(--text);
 }
+/* Buttons: primary (default, teal), secondary (.ghost: outlined), call to action (.cta: warm). */
 button {
   background: var(--accent);
   color: var(--on-accent);
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
+  font-weight: 600;
   cursor: pointer;
 }
 button.ghost {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--line);
+  background: var(--surface);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+button.cta,
+a.cta {
+  background: var(--warm);
+  color: var(--on-warm);
+  border-color: var(--warm);
+  font-weight: 700;
 }
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -142,7 +192,7 @@ button.ghost {
 .day {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 12px;
   min-height: 72px;
 }
@@ -218,9 +268,10 @@ footer p {
 
 .toast {
   position: fixed;
+  z-index: 20;
   left: 16px;
   right: 16px;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-space, 0px) + 16px);
   max-width: 480px;
   margin: 0 auto;
   display: flex;
@@ -256,7 +307,7 @@ main {
   display: block;
 }
 h3 {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   margin: 8px 0 0;
 }
 h4 {
@@ -276,9 +327,10 @@ h4 {
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 16px;
   max-width: 640px;
+  box-shadow: var(--shadow);
 }
 .subcard {
   border-style: dashed;
@@ -358,27 +410,6 @@ select {
   gap: 12px;
 }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.tabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  color: var(--text);
-  text-decoration: none;
-  border: 1px solid var(--line);
-}
-.tabs a[aria-current='page'] {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
 .free {
   list-style: none;
   margin: 6px 0 0;
@@ -394,11 +425,13 @@ label.button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-text);
   cursor: pointer;
-  font-weight: 400;
+  font-weight: 600;
 }
 label.button:focus-within {
   outline: 3px solid var(--accent);
@@ -481,20 +514,26 @@ button.danger {
   gap: 8px;
   align-items: center;
 }
+/* Segmented choice: one visible group, the chosen part raised and outlined (not only coloured). */
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
 }
 .segmented button {
   background: transparent;
   color: var(--text);
-  border-color: var(--line);
+  border-color: transparent;
+  font-weight: 500;
 }
 .segmented button[aria-pressed='true'] {
-  background: var(--accent-soft);
+  background: var(--surface);
+  color: var(--accent-text);
   border-color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 p[role='status']:empty {
   display: none;
@@ -520,7 +559,7 @@ p[role='status']:empty {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--surface);
   min-width: 0;
   overflow-wrap: break-word;
@@ -614,10 +653,11 @@ a.button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  color: var(--text);
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
   text-decoration: none;
 }
 a.button:hover {
@@ -778,4 +818,240 @@ label.inline input {
 }
 .day > button.ghost {
   margin-top: 6px;
+}
+
+/* App shell (#60): bottom tab bar on phones, side rail from 900 px. */
+.tabbar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.tabbar a[aria-current='page'] {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  max-width: 100%;
+  height: 30px;
+  border-radius: 999px;
+}
+.tabbar a[aria-current='page'] .tab-icon {
+  background: var(--accent-soft);
+}
+@media (max-width: 899.98px) {
+  .tabbar {
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .tabbar ul {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+@media (min-width: 900px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .tabbar {
+    position: sticky;
+    top: 16px;
+  }
+  .tabbar ul {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .tabbar a {
+    min-height: 72px;
+  }
+}
+
+/* Page heading with a small line above it (date, week). */
+.page-head {
+  display: grid;
+  gap: 2px;
+}
+.page-head .eyebrow {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Big session card: the one thing to do next. Teal in both themes. */
+.hero {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  padding: 20px;
+  border-radius: var(--r-xl);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+.hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hero-head > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.hero .eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hero-muted);
+}
+.hero-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--hero-text);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.hero .meta,
+.hero .why {
+  color: var(--hero-muted);
+}
+.hero .chip {
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  border: none;
+}
+.hero-mark {
+  flex: none;
+}
+.hero .actions > * {
+  flex: 1 1 160px;
+}
+.hero :focus-visible {
+  outline-color: var(--warm);
+}
+.hero button.ghost {
+  background: transparent;
+  color: var(--hero-text);
+  border-color: var(--hero-text);
+}
+.hero .ok {
+  color: var(--hero-text);
+}
+
+/* Chips: short facts (muscle groups, places); "open" ones are dashed. */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.chip.open {
+  background: transparent;
+  border: 1px dashed var(--field-line);
+}
+
+/* Progress ring next to a label and a line of detail. */
+.progress-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.progress-card > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.progress-card strong {
+  font-size: 1.0625rem;
+}
+.ring {
+  flex: none;
+}
+.ring-track {
+  stroke: var(--surface-2);
+}
+.ring-value {
+  stroke: var(--accent);
+}
+
+/* Link styled as a button (e.g. "Zur Woche"), same 44 px target. */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* A list of links to sub-pages (Ich → places, privacy, imprint). */
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.link-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-list a::after {
+  content: '›';
+  color: var(--muted);
+  font-size: 1.25rem;
 }

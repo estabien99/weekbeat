@@ -8,3 +8,9 @@ Attribution 4.0 International licence (see knowledge/LICENSE).
 Weekbeat is not affiliated with or endorsed by any provider it works with
 (e.g. Wellpass, Freeletics, Garmin, Google, Apple). Names are used only to
 describe compatibility.
+
+The built app bundles the fonts Inter (Copyright 2016 The Inter Project Authors)
+and Space Grotesk (Copyright 2020 The Space Grotesk Project Authors), both under
+the SIL Open Font License 1.1, via the Fontsource packages
+@fontsource-variable/inter and @fontsource-variable/space-grotesk, which include
+the licence text.

@@ -41,6 +41,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
+      // The self-hosted fonts (app/fonts.css) work offline too.
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         name: 'Weekbeat – Wochenplaner für Bewegung',
         short_name: 'Weekbeat',
@@ -50,8 +52,8 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#0f766e',
-        background_color: '#f7f7f5',
+        theme_color: '#0b5f58',
+        background_color: '#f3f6f5',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

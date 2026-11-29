@@ -62,9 +62,32 @@
   "nav": {
     "label": "Main navigation",
     "week": "Week",
-    "settings": "Settings",
     "person": "Person",
-    "places": "Places"
+    "places": "Places",
+    "today": "Today",
+    "path": "Path",
+    "me": "Me"
+  },
+  "today": {
+    "hello": "Hi {{name}}",
+    "at": "Today, {{time}}",
+    "minutes": "{{count}} min",
+    "nothing": "Nothing is planned for today.",
+    "toWeek": "Go to the week",
+    "inWeek": "See it in the week",
+    "doneLabel": "Mark {{activity}} as done",
+    "weekDone": "{{done}} of {{total}} sessions done",
+    "weekNone": "Nothing is planned this week yet.",
+    "weekDetail": "Week {{week}}"
+  },
+  "path": {
+    "title": "Path",
+    "intro": "Your progress over the weeks.",
+    "gameOff": "The game is switched off. You can turn it on under “Me”.",
+    "toMe": "Go to “Me”"
+  },
+  "me": {
+    "more": "More"
   },
   "setup": {
     "step": "Step {{n}} of {{of}}",

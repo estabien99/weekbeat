@@ -23,9 +23,9 @@ import {
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
-import { GameCard } from '../components/GameCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
+import { Segmented } from '../components/ui/Segmented.tsx';
 import { WeekReview } from '../components/WeekReview.tsx';
 import { useDateText } from '../useDateText.ts';
 import { db } from '../db.ts';
@@ -176,13 +176,15 @@ export function WeekView({ profile }: { profile: Profile }) {
       </div>
 
       <div className="plan-bar">
-        <div role="group" aria-label={t('plan.weekSwitch')} className="segmented">
-          {([0, 1] as const).map((o) => (
-            <button key={o} type="button" aria-pressed={offset === o} onClick={() => switchWeek(o)}>
-              {t(o === 0 ? 'plan.thisWeek' : 'plan.nextWeek')}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label={t('plan.weekSwitch')}
+          options={[
+            { value: 0 as const, text: t('plan.thisWeek') },
+            { value: 1 as const, text: t('plan.nextWeek') },
+          ]}
+          value={offset}
+          onChange={switchWeek}
+        />
         {/* While proposals are open, accepting them is the main action; otherwise planning is. */}
         <button type="button" className={proposals.length > 1 ? 'ghost' : undefined} onClick={showPlan}>
           {shown ? t('plan.remake') : t('plan.make')}
@@ -196,13 +198,15 @@ export function WeekView({ profile }: { profile: Profile }) {
 
       <div className="plan-bar">
         {(people?.filter((p) => p.householdId === profile.householdId).length ?? 0) > 1 && (
-          <div role="group" aria-label={t('household.toggle')} className="segmented">
-            {(['me', 'household'] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {t(v === 'me' ? 'household.me' : 'household.all')}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={t('household.toggle')}
+            options={[
+              { value: 'me' as const, text: t('household.me') },
+              { value: 'household' as const, text: t('household.all') },
+            ]}
+            value={view}
+            onChange={setView}
+          />
         )}
         {!logging && (
           <button type="button" className="ghost" onClick={openLog}>
@@ -397,7 +401,6 @@ export function WeekView({ profile }: { profile: Profile }) {
           })}
         </ol>
       )}
-      {offset === 0 && <GameCard profile={profile} today={today} />}
 
       <p className="hint">{t('week.hint')}</p>
     </section>
