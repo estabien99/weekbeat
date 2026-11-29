@@ -4,6 +4,8 @@
  * dependency, and the schemas sit next to the model they check.
  */
 
+import { EQUIPMENT, EXERCISE_CATEGORIES, EXERCISE_LICENCES, MUSCLE_GROUPS } from './types.ts';
+
 type Check = (v: unknown, path: string) => string | null;
 
 const ok = null;
@@ -81,6 +83,58 @@ const goal = obj({ kind: oneOf('sessions', 'minutes'), target: num, categories: 
 const weekday = oneOf(1, 2, 3, 4, 5, 6, 7);
 const source = obj({ title: str, url: httpsUrl });
 const confidence = oneOf('low', 'medium', 'high');
+
+const exerciseLicence = oneOf(...EXERCISE_LICENCES);
+const authors: Check = (v, p) =>
+  arr(nonEmpty)(v, p) ?? (Array.isArray(v) && v.length ? ok : fail(p, 'expected an author'));
+const changes = oneOf('adapted', 'verbatim');
+const sourcesByKind: Record<string, Check> = {
+  wger: obj({
+    kind: str,
+    uuid: pattern(/^[0-9a-f-]{36}$/, 'expected a uuid'),
+    wgerId: positive,
+    url: httpsUrl,
+    licence: exerciseLicence,
+    authors,
+    changes,
+    retrieved: isoDate,
+  }),
+  pack: obj({
+    kind: str,
+    pack: nonEmpty,
+    url: opt(httpsUrl),
+    licence: exerciseLicence,
+    authors,
+    changes,
+    retrieved: isoDate,
+  }),
+  own: obj({ kind: str, createdBy: opt(nonEmpty), createdAt: isoDateTime }),
+};
+/** Attribution is required for everything that is not the person's own: the check picks the schema by `kind`. */
+const exerciseSource: Check = (v, p) => {
+  const kind = v && typeof v === 'object' ? (v as Record<string, unknown>).kind : undefined;
+  const check = typeof kind === 'string' && Object.hasOwn(sourcesByKind, kind) ? sourcesByKind[kind] : undefined;
+  return check ? check(v, p) : fail(`${p}.kind`, 'expected one of wger, pack, own');
+};
+const muscle = oneOf(...MUSCLE_GROUPS);
+
+/** An exercise row: own, imported from a pack, or (in a pack) a wger adaptation. */
+export const exerciseRow = obj({
+  id: nonEmpty,
+  name: obj({ de: nonEmpty, en: nonEmpty }),
+  steps: obj({ de: arr(nonEmpty), en: arr(nonEmpty) }),
+  category: oneOf(...EXERCISE_CATEGORIES),
+  primary: arr(muscle),
+  secondary: arr(muscle),
+  equipment: arr(oneOf(...EQUIPMENT)),
+  sides: opt(oneOf('each', 'alternating')),
+  level: opt(oneOf('beginner', 'intermediate', 'advanced')),
+  easierId: opt(nonEmpty),
+  harderId: opt(nonEmpty),
+  note: opt(str),
+  source: exerciseSource,
+  lastReviewed: opt(isoDate),
+});
 
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
 export const TABLE_SCHEMAS: Record<string, Check> = {
@@ -206,6 +260,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     ruleId: opt(nonEmpty),
   }),
   badges: obj({ id: nonEmpty, profileId: nonEmpty, key: str, earnedAt: isoDateTime }),
+  customExercises: exerciseRow,
   xpEvents: obj({
     id: nonEmpty,
     profileId: nonEmpty,

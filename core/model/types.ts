@@ -175,8 +175,8 @@ export type Equipment = (typeof EQUIPMENT)[number];
 export const EXERCISE_LICENCES = ['CC-BY-SA-4.0', 'CC-BY-SA-3.0', 'CC-BY-4.0', 'CC0-1.0'] as const;
 export type ExerciseLicence = (typeof EXERCISE_LICENCES)[number];
 
-/** Where an exercise text comes from. Attribution (authors, licence, link, changes) is shown in the app. */
-export interface ExerciseSource {
+/** A library entry adapted from wger. Attribution (authors, licence, link, changes) is shown in the app. */
+export interface WgerExerciseSource {
   kind: 'wger';
   /** wger exercise uuid and numeric id (the id builds the link). */
   uuid: string;
@@ -190,6 +190,28 @@ export interface ExerciseSource {
   /** Day the entry was read from the wger API. */
   retrieved: IsoDate;
 }
+
+/** An entry from an imported exercise pack: licence and attribution are required per entry. */
+export interface PackExerciseSource {
+  kind: 'pack';
+  /** Pack name as the file gives it. */
+  pack: string;
+  url?: string;
+  licence: ExerciseLicence;
+  authors: string[];
+  changes: 'adapted' | 'verbatim';
+  retrieved: IsoDate;
+}
+
+/** An exercise a person entered in their own words. It stays on the device and is part of export/import. */
+export interface OwnExerciseSource {
+  kind: 'own';
+  /** Profile that entered it. */
+  createdBy?: Id;
+  createdAt: IsoDateTime;
+}
+
+export type ExerciseSource = WgerExerciseSource | PackExerciseSource | OwnExerciseSource;
 
 /**
  * One exercise: what it is and how to do it. No doses (seconds, reps, rounds): those come from sourced rules in
@@ -210,8 +232,11 @@ export interface Exercise {
   level?: Level;
   easierId?: Id;
   harderId?: Id;
+  /** Own exercises: the person's note in their own words. */
+  note?: string;
   source: ExerciseSource;
-  lastReviewed: IsoDate;
+  /** Library and pack entries: when the text was last checked against its source. */
+  lastReviewed?: IsoDate;
 }
 
 /** An external plan with typical sessions, e.g. Freeletics Coach (no API needed). */

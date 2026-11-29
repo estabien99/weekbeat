@@ -34,6 +34,22 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
   knee push-up → push-up).
 - Images come later; each image's licence is checked separately.
 
+## Own exercises and exercise packs
+
+- **Own exercises** (`source.kind: "own"`) are stored on the device in the `customExercises` table and are part of
+  export/import (export version 2; version 1 files still import). The person writes them in one language, so
+  `name.de` and `name.en` hold the same text.
+- **Packs** are JSON files that the app imports after checking them (`parseExercisePack` in
+  `core/model/exercises.ts`):
+
+  ```json
+  { "format": "weekbeat-exercise-pack", "version": 1, "name": "…", "exercises": [ … ] }
+  ```
+
+  Every entry uses the `Exercise` schema with a `pack` or `wger` source: licence, authors, `changes` and an https
+  link are required. A pack is rejected as a whole if any entry is invalid, reuses a library or own id, links an
+  unknown variant, or points to Freeletics. Re-importing a pack updates its entries.
+
 ## Muscle groups
 
 Plain groups shown in the app (`MUSCLE_GROUPS` in `core/model/types.ts`), mapped from wger's muscles

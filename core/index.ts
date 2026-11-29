@@ -20,4 +20,5 @@ export * from './model/memberships.ts';
 export * from './model/programmes.ts';
 export * from './model/merge.ts';
 export * from './model/health.ts';
+export * from './model/exercises.ts';
 export * from './game/index.ts';
