@@ -12,6 +12,9 @@ export function Me({ profiles }: { profiles: Profile[] }) {
         <h3 id="me-more">{t('me.more')}</h3>
         <ul className="link-list">
           <li>
+            <a href="#/uebungen">{t('exercises.title')}</a>
+          </li>
+          <li>
             <a href="#/orte">{t('nav.places')}</a>
           </li>
           <li>

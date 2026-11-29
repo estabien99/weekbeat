@@ -623,5 +623,107 @@
       "text": "Weekbeat plans exercise and recovery for your week, for fitness and wellbeing. It is not intended to detect, prevent, monitor, treat or alleviate diseases or injuries, and it is not a medical device. The health self-check before the start makes no diagnosis: for every yes it recommends talking to a doctor before you train and rests the plan until then."
     },
     "basis": "Information under § 18(1) of the German Interstate Media Treaty (Medienstaatsvertrag, MStV)."
+  },
+  "exercises": {
+    "title": "Exercises",
+    "intro": "What an exercise is and how to do it. How long or how often is part of the workout, not this list.",
+    "filters": "Filters",
+    "category": "Type",
+    "muscle": "Muscle group",
+    "equipmentFilter": "Equipment",
+    "all": "All",
+    "count_one": "{{count}} exercise",
+    "count_other": "{{count}} exercises",
+    "noMatch": "No exercise matches these filters.",
+    "resetFilters": "Reset filters",
+    "own": "Own",
+    "addOwn": "Add your own exercise",
+    "sourcesLink": "Exercises: sources",
+    "back": "All exercises",
+    "notFound": "This exercise is not (or no longer) on this device.",
+    "howTo": "How to do it",
+    "noSteps": "No steps yet.",
+    "muscles": "Muscles",
+    "primary": "Mainly",
+    "secondary": "Also",
+    "noMuscles": "The source names no muscles.",
+    "equipment": "Equipment",
+    "sides": {
+      "each": "On both sides",
+      "alternating": "Alternate sides"
+    },
+    "variants": "Variations",
+    "easier": "Easier: {{name}}",
+    "harder": "Harder: {{name}}",
+    "note": "Your note",
+    "source": "Source",
+    "fromWger": "Based on a wger entry (exercise {{id}})",
+    "fromPack": "From the exercise pack “{{pack}}”",
+    "authors": "Original text by: {{list}}",
+    "licence": "Licence of the original:",
+    "changes": {
+      "adapted": "Adapted: shortened, split into steps, partly translated.",
+      "verbatim": "Used unchanged."
+    },
+    "sharedAs": "Our version is shared under CC BY-SA 4.0.",
+    "ownSource": "Your own exercise. It stays on this device and is part of the data export.",
+    "removeConfirm": "Remove “{{name}}”? This cannot be undone.",
+    "sources": {
+      "title": "Exercises: sources",
+      "intro": "The exercise texts are adapted from entries of the free exercise database wger: shortened, split into steps and translated into German or English, without health claims and without amounts. The muscle groups come from wger.",
+      "licence": "Our versions are shared under the CC BY-SA 4.0 licence. Each exercise lists the original authors, the licence of the original and the link.",
+      "wger": "wger.de",
+      "licenceLink": "CC BY-SA 4.0",
+      "library": "Library",
+      "pack": "Pack “{{pack}}”",
+      "original": "Original on wger"
+    },
+    "form": {
+      "new": "Add your own exercise",
+      "name": "Name",
+      "category": "Type",
+      "muscles": "Muscle groups (optional)",
+      "equipment": "Equipment (optional)",
+      "steps": "Steps (optional)",
+      "stepsHint": "One step per line, in your own words.",
+      "note": "Note (optional)",
+      "ownWords": "Write the exercise in your own words. Don’t copy texts from other apps.",
+      "nameMissing": "Give the exercise a name.",
+      "saveFailed": "The exercise could not be saved."
+    }
+  },
+  "exerciseCategories": {
+    "strength": "Strength",
+    "core": "Core",
+    "mobility": "Mobility",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "cardio": "Cardio"
+  },
+  "muscleGroups": {
+    "abs": "Abs",
+    "obliques": "Side abs",
+    "lowerBack": "Lower back",
+    "upperBack": "Upper back",
+    "chest": "Chest",
+    "shoulders": "Shoulders",
+    "arms": "Arms",
+    "glutes": "Glutes",
+    "hips": "Hips",
+    "quads": "Front thighs",
+    "hamstrings": "Back of thighs",
+    "calves": "Calves"
+  },
+  "equipment": {
+    "none": "No equipment",
+    "mat": "Mat",
+    "chair": "Chair",
+    "wall": "Wall",
+    "band": "Resistance band",
+    "kettlebell": "Kettlebell",
+    "dumbbell": "Dumbbell",
+    "pullUpBar": "Pull-up bar",
+    "bench": "Bench",
+    "swissBall": "Exercise ball"
   }
 }

@@ -623,5 +623,107 @@
       "text": "Weekbeat plant Bewegung und Erholung für deine Woche, für Fitness und Wohlbefinden. Die App ist nicht dafür gedacht, Krankheiten oder Verletzungen zu erkennen, ihnen vorzubeugen, sie zu überwachen, zu behandeln oder zu lindern, und sie ist kein Medizinprodukt. Der Gesundheits-Check vor dem Start stellt keine Diagnose: Bei jedem Ja empfiehlt er, vor dem Training ärztlich abzuklären, und lässt den Plan bis dahin ruhen."
     },
     "basis": "Angaben gemäß § 18 Abs. 1 Medienstaatsvertrag (MStV)."
+  },
+  "exercises": {
+    "title": "Übungen",
+    "intro": "Was eine Übung ist und wie sie geht. Wie lange oder wie oft, steht im Workout, nicht hier.",
+    "filters": "Filter",
+    "category": "Art",
+    "muscle": "Muskelgruppe",
+    "equipmentFilter": "Ausrüstung",
+    "all": "Alle",
+    "count_one": "{{count}} Übung",
+    "count_other": "{{count}} Übungen",
+    "noMatch": "Keine Übung passt zu diesen Filtern.",
+    "resetFilters": "Filter zurücksetzen",
+    "own": "Eigene",
+    "addOwn": "Eigene Übung anlegen",
+    "sourcesLink": "Übungen: Quellen",
+    "back": "Alle Übungen",
+    "notFound": "Diese Übung gibt es auf diesem Gerät nicht (mehr).",
+    "howTo": "So geht’s",
+    "noSteps": "Noch keine Schritte.",
+    "muscles": "Muskeln",
+    "primary": "Vor allem",
+    "secondary": "Auch",
+    "noMuscles": "Die Quelle nennt keine Muskeln.",
+    "equipment": "Ausrüstung",
+    "sides": {
+      "each": "Auf beiden Seiten",
+      "alternating": "Seiten abwechseln"
+    },
+    "variants": "Varianten",
+    "easier": "Leichter: {{name}}",
+    "harder": "Schwerer: {{name}}",
+    "note": "Deine Notiz",
+    "source": "Quelle",
+    "fromWger": "Nach einem Eintrag von wger (Übung {{id}})",
+    "fromPack": "Aus dem Übungspaket „{{pack}}“",
+    "authors": "Originaltext von: {{list}}",
+    "licence": "Lizenz des Originals:",
+    "changes": {
+      "adapted": "Bearbeitet: gekürzt, in Schritte gegliedert, teils übersetzt.",
+      "verbatim": "Unverändert übernommen."
+    },
+    "sharedAs": "Unsere Fassung steht unter CC BY-SA 4.0.",
+    "ownSource": "Deine eigene Übung. Sie bleibt auf diesem Gerät und ist Teil des Datenexports.",
+    "removeConfirm": "„{{name}}“ entfernen? Das lässt sich nicht rückgängig machen.",
+    "sources": {
+      "title": "Übungen: Quellen",
+      "intro": "Die Übungstexte sind nach Einträgen der freien Übungsdatenbank wger bearbeitet: gekürzt, in Schritte gegliedert und ins Deutsche oder Englische übertragen, ohne Gesundheitsversprechen und ohne Mengenangaben. Die Muskelgruppen stammen aus wger.",
+      "licence": "Unsere Fassungen stehen unter der Lizenz CC BY-SA 4.0. Bei jeder Übung steht, wer den Originaltext geschrieben hat, dazu die Lizenz des Originals und der Link.",
+      "wger": "wger.de",
+      "licenceLink": "CC BY-SA 4.0",
+      "library": "Bibliothek",
+      "pack": "Paket „{{pack}}“",
+      "original": "Original bei wger"
+    },
+    "form": {
+      "new": "Eigene Übung anlegen",
+      "name": "Name",
+      "category": "Art",
+      "muscles": "Muskelgruppen (freiwillig)",
+      "equipment": "Ausrüstung (freiwillig)",
+      "steps": "Schritte (freiwillig)",
+      "stepsHint": "Ein Schritt pro Zeile, in deinen eigenen Worten.",
+      "note": "Notiz (freiwillig)",
+      "ownWords": "Schreib die Übung in deinen eigenen Worten. Kopier keine Texte aus anderen Apps.",
+      "nameMissing": "Gib der Übung einen Namen.",
+      "saveFailed": "Die Übung konnte nicht gespeichert werden."
+    }
+  },
+  "exerciseCategories": {
+    "strength": "Kraft",
+    "core": "Rumpf",
+    "mobility": "Beweglichkeit",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "cardio": "Ausdauer"
+  },
+  "muscleGroups": {
+    "abs": "Bauch",
+    "obliques": "Seitlicher Bauch",
+    "lowerBack": "Unterer Rücken",
+    "upperBack": "Oberer Rücken",
+    "chest": "Brust",
+    "shoulders": "Schultern",
+    "arms": "Arme",
+    "glutes": "Po",
+    "hips": "Hüfte",
+    "quads": "Vordere Oberschenkel",
+    "hamstrings": "Hintere Oberschenkel",
+    "calves": "Waden"
+  },
+  "equipment": {
+    "none": "Ohne Ausrüstung",
+    "mat": "Matte",
+    "chair": "Stuhl",
+    "wall": "Wand",
+    "band": "Gummiband",
+    "kettlebell": "Kettlebell",
+    "dumbbell": "Kurzhantel",
+    "pullUpBar": "Klimmzugstange",
+    "bench": "Bank",
+    "swissBall": "Gymnastikball"
   }
 }

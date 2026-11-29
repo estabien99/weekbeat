@@ -8,14 +8,18 @@ import { TabBar, type Tab } from './components/ui/TabBar.tsx';
 import { Imprint } from './pages/Imprint.tsx';
 import { Me } from './pages/Me.tsx';
 import { Path } from './pages/Path.tsx';
+import { ExerciseDetail } from './pages/ExerciseDetail.tsx';
+import { ExerciseSources } from './pages/ExerciseSources.tsx';
+import { Exercises } from './pages/Exercises.tsx';
 import { Places } from './pages/Places.tsx';
 import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
 import { Today } from './pages/Today.tsx';
 import { WeekView } from './pages/WeekView.tsx';
 import { useActiveProfile } from './useActiveProfile.ts';
+import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 
-type Page = Tab | 'places' | 'privacy' | 'imprint';
+type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -26,26 +30,31 @@ const PAGES: Record<string, Page> = {
   '#/orte': 'places',
   '#/datenschutz': 'privacy',
   '#/impressum': 'imprint',
+  [EXERCISES_HASH]: 'exercises',
+  [SOURCES_HASH]: 'exerciseSources',
 };
 
-function pageFromHash(): Page {
-  return PAGES[location.hash] ?? 'today';
+function pageFromHash(hash: string): Page {
+  return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : 'today');
 }
 
+const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
 /** Which tab is current; sub-pages belong to "Ich". */
-const tabOf = (page: Page): Tab => (page === 'places' || page === 'privacy' || page === 'imprint' ? 'me' : page);
+const tabOf = (page: Page): Tab => (TABS.includes(page) ? (page as Tab) : 'me');
 
 export function App() {
   const { t } = useTranslation();
   // null = checked, no household yet; undefined = still loading.
   const household = useLiveQuery(async () => (await getHousehold(db)) ?? null, []);
   const { profiles, active, select } = useActiveProfile();
-  const [page, setPage] = useState<Page>(pageFromHash);
+  // The whole hash, so moving from one exercise to another (easier/harder links) re-renders.
+  const [hash, setHash] = useState(() => location.hash);
+  const page = pageFromHash(hash);
   // Keeps the setup on screen while it saves and shows the self-check result, after the household exists.
   const [setupActive, setSetupActive] = useState(false);
 
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => setHash(location.hash);
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -63,7 +72,12 @@ export function App() {
       places: t('nav.places'),
       privacy: t('privacy.title'),
       imprint: t('imprint.title'),
+      exercises: t('exercises.title'),
+      // The detail page names the tab after the exercise itself.
+      exercise: t('exercises.title'),
+      exerciseSources: t('exercises.sources.title'),
     };
+    if (page === 'exercise' && !inSetup) return;
     document.title =
       inSetup && page !== 'privacy' && page !== 'imprint' ? t('setup.title') : t('app.pageTitle', { page: name[page] });
   }, [t, page, inSetup]);
@@ -111,6 +125,12 @@ export function App() {
             />
           ) : page === 'me' ? (
             <Me profiles={profiles} />
+          ) : page === 'exercises' ? (
+            <Exercises activeId={active?.id} />
+          ) : page === 'exercise' ? (
+            <ExerciseDetail key={hash} exerciseId={exerciseIdFromHash(hash) ?? ''} activeId={active?.id} />
+          ) : page === 'exerciseSources' ? (
+            <ExerciseSources />
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (
