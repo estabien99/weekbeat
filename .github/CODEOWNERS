@@ -1,3 +1,3 @@
-# The maintainer reviews every change. Approval happens through the required "Owner OK" check
-# (.github/workflows/owner-ok.yml), which holds every PR except Dependabot patch/minor updates.
+# The maintainer reviews every change. What may merge without the owner is decided only by the required
+# "Owner OK" check (.github/workflows/owner-ok.yml, low-risk list); everything else waits for the owner.
 * @estabien99
