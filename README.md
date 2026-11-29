@@ -43,4 +43,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the folder layout and rules.
 ## Licence
 
 Code: [Apache-2.0](LICENSE). Knowledge base (`knowledge/`): [CC BY 4.0](knowledge/LICENSE).
+Exercise library (`exercises/`): [CC BY-SA 4.0](exercises/LICENSE), adapted from [wger](https://wger.de/) (authors per entry).
 Weekbeat is not affiliated with any provider it works with.

@@ -19,5 +19,5 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true
   },
-  "include": ["app", "core", "connectors", "knowledge"]
+  "include": ["app", "core", "connectors", "knowledge", "exercises"]
 }

@@ -39,6 +39,20 @@ export default tseslint.config(
     },
   },
   {
+    files: ['exercises/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: uiImports,
+          patterns: [
+            { group: ['**/app/**', '**/connectors/**'], message: 'exercises/ must not depend on app/ or connectors/.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['connectors/**/*.ts'],
     rules: {
       'no-restricted-imports': [

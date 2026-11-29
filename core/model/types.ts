@@ -134,6 +134,86 @@ export interface ActivityType {
 
 export type Confidence = 'low' | 'medium' | 'high';
 
+/**
+ * Plain muscle groups shown to people (labels live in app/i18n). Library entries map wger's anatomical muscles
+ * onto these (see exercises/README.md); `lowerBack` and `hips` have no wger muscle and are only set by people.
+ */
+export const MUSCLE_GROUPS = [
+  'abs',
+  'obliques',
+  'lowerBack',
+  'upperBack',
+  'chest',
+  'shoulders',
+  'arms',
+  'glutes',
+  'hips',
+  'quads',
+  'hamstrings',
+  'calves',
+] as const;
+export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
+
+export const EXERCISE_CATEGORIES = ['strength', 'core', 'mobility', 'yoga', 'pilates', 'cardio'] as const;
+export type ExerciseCategory = (typeof EXERCISE_CATEGORIES)[number];
+
+export const EQUIPMENT = [
+  'none',
+  'mat',
+  'chair',
+  'wall',
+  'band',
+  'kettlebell',
+  'dumbbell',
+  'pullUpBar',
+  'bench',
+  'swissBall',
+] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+/** Licences an exercise text may come under; everything in exercises/ is shared as CC BY-SA 4.0. */
+export const EXERCISE_LICENCES = ['CC-BY-SA-4.0', 'CC-BY-SA-3.0', 'CC-BY-4.0', 'CC0-1.0'] as const;
+export type ExerciseLicence = (typeof EXERCISE_LICENCES)[number];
+
+/** Where an exercise text comes from. Attribution (authors, licence, link, changes) is shown in the app. */
+export interface ExerciseSource {
+  kind: 'wger';
+  /** wger exercise uuid and numeric id (the id builds the link). */
+  uuid: string;
+  wgerId: number;
+  url: string;
+  licence: ExerciseLicence;
+  /** Authors as wger names them: the exercise's licence author plus the translation authors whose text we used. */
+  authors: string[];
+  /** How the text differs from the source (CC BY-SA requires indicating changes). */
+  changes: 'adapted' | 'verbatim';
+  /** Day the entry was read from the wger API. */
+  retrieved: IsoDate;
+}
+
+/**
+ * One exercise: what it is and how to do it. No doses (seconds, reps, rounds): those come from sourced rules in
+ * knowledge/ or from the person's own test. Library entries ship in exercises/ (CC BY-SA 4.0).
+ */
+export interface Exercise {
+  id: Id;
+  name: I18nText;
+  /** Short how-to, one step per line. */
+  steps: { de: string[]; en: string[] };
+  category: ExerciseCategory;
+  primary: MuscleGroup[];
+  secondary: MuscleGroup[];
+  equipment: Equipment[];
+  /** "each": do it on both sides; "alternating": switch sides every repetition. */
+  sides?: 'each' | 'alternating';
+  /** Only where a source states it. */
+  level?: Level;
+  easierId?: Id;
+  harderId?: Id;
+  source: ExerciseSource;
+  lastReviewed: IsoDate;
+}
+
 /** An external plan with typical sessions, e.g. Freeletics Coach (no API needed). */
 export interface Programme {
   id: Id;
