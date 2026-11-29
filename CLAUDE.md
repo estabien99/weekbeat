@@ -110,8 +110,17 @@ next starts. No dates yet.
   into public issues, PR texts or commit messages until the fix is merged.
 - **Review comments:** the auditor may leave review comments on PRs. Unresolved conversations block the merge: fix
   the point or reply why it isn't one, then resolve the conversation.
-- **Branch rules:** `main` is protected. Work only via PRs, squash merge; CI (lint/typecheck, screenshots, DCO) and
-  CodeQL must be green.
+- **Branch rules:** `main` is protected. Work only via PRs, squash merge; CI (lint/typecheck, screenshots, DCO),
+  CodeQL and "Owner OK" must be green and all review conversations resolved.
+- **Merging (decided 29.11.2026):** enable auto-merge (squash) on every PR once it is opened. The required "Owner OK"
+  check (`.github/workflows/owner-ok.yml`) holds any PR that touches a protected path until the user approves the
+  `owner-approval` environment: design and UI (`app/components`, `app/pages`, `app/i18n`, CSS, `App.tsx`, `index.html`,
+  `public/`), dependencies and build config, `.github/`, data model and DB schema, `core/planner`, `core/game`,
+  `knowledge/`, `exercises/`, all Markdown docs and licences. The list lives in the workflow and in `CODEOWNERS`;
+  keep both in sync. Everything else merges by itself when green. On top of that, hold any PR for the user's OK in
+  chat (draft, no auto-merge) when it does something "Ask before" lists or the concept doc decides, even if no
+  protected path changes. Never approve the environment, change the path list to get a PR through, or merge
+  around the gate; changes to the gate itself are protected paths.
 
 ## Dependency security
 

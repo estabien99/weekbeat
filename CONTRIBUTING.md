@@ -28,6 +28,9 @@ ESLint enforces the import rules.
 ## Pull requests
 
 - One topic per pull request; CI (lint, typecheck, tests, build, screenshots) must be green.
+- Pull requests that touch design, UI text, dependencies, build config, the data model, the planner, the game,
+  `knowledge/`, docs or licences (see `.github/CODEOWNERS`) also need the maintainer's approval through the
+  "Owner OK" check before they can merge.
 - Every user-visible string goes into **both** `app/i18n/de.json` and `app/i18n/en.json` (a test checks the keys match).
 - UI changes: attach the phone and tablet screenshots from `npm run e2e` (also uploaded by CI).
 - Knowledge rules: each change needs a primary source URL, a confidence and a `lastReviewed` date. No rule without a source.
