@@ -690,6 +690,32 @@
       "ownWords": "Write the exercise in your own words. Don’t copy texts from other apps.",
       "nameMissing": "Give the exercise a name.",
       "saveFailed": "The exercise could not be saved."
+    },
+    "pack": {
+      "title": "Import an exercise pack",
+      "explain": "An exercise pack is a JSON file of openly licensed exercises. Every exercise needs a licence and attribution, otherwise nothing is imported.",
+      "choose": "Choose pack",
+      "confirmTitle": "Import the pack “{{name}}”?",
+      "count_one": "{{count}} exercise.",
+      "count_other": "{{count}} exercises.",
+      "updated_one": "{{count}} of them is already here and will be updated.",
+      "updated_other": "{{count}} of them are already here and will be updated.",
+      "licences": "Licences: {{list}}",
+      "authors": "Original texts by: {{list}}",
+      "moreAuthors_one": "and {{count}} more person",
+      "moreAuthors_other": "and {{count}} more people",
+      "confirm": "Yes, import",
+      "imported_one": "“{{name}}”: {{count}} exercise imported.",
+      "imported_other": "“{{name}}”: {{count}} exercises imported.",
+      "errors": {
+        "not-json": "The file could not be read.",
+        "not-pack": "This is not a Weekbeat exercise pack.",
+        "too-new": "The pack comes from a newer Weekbeat version. Please update the app.",
+        "bad-entry": "An exercise in the pack is incomplete, has no licence or attribution, or its id is already taken. Nothing was imported."
+      },
+      "remove": "Remove the pack “{{name}}”",
+      "removeConfirm": "Remove all {{count}} exercises from “{{name}}”? You can import the pack again later.",
+      "removed": "Pack “{{name}}” removed."
     }
   },
   "exerciseCategories": {

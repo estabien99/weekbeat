@@ -690,6 +690,32 @@
       "ownWords": "Schreib die Übung in deinen eigenen Worten. Kopier keine Texte aus anderen Apps.",
       "nameMissing": "Gib der Übung einen Namen.",
       "saveFailed": "Die Übung konnte nicht gespeichert werden."
+    },
+    "pack": {
+      "title": "Übungspaket importieren",
+      "explain": "Ein Übungspaket ist eine JSON-Datei mit Übungen unter freier Lizenz. Jede Übung braucht Lizenz und Quellenangabe, sonst wird nichts importiert.",
+      "choose": "Paket wählen",
+      "confirmTitle": "Paket „{{name}}“ importieren?",
+      "count_one": "{{count}} Übung.",
+      "count_other": "{{count}} Übungen.",
+      "updated_one": "{{count}} davon ist schon da und wird aktualisiert.",
+      "updated_other": "{{count}} davon sind schon da und werden aktualisiert.",
+      "licences": "Lizenzen: {{list}}",
+      "authors": "Originaltexte von: {{list}}",
+      "moreAuthors_one": "und {{count}} weitere Person",
+      "moreAuthors_other": "und {{count}} weitere Personen",
+      "confirm": "Ja, importieren",
+      "imported_one": "„{{name}}“: {{count}} Übung importiert.",
+      "imported_other": "„{{name}}“: {{count}} Übungen importiert.",
+      "errors": {
+        "not-json": "Die Datei konnte nicht gelesen werden.",
+        "not-pack": "Das ist kein Weekbeat-Übungspaket.",
+        "too-new": "Das Paket stammt aus einer neueren Weekbeat-Version. Bitte aktualisiere die App.",
+        "bad-entry": "Eine Übung im Paket ist unvollständig, ohne Lizenz oder Quelle, oder ihre ID ist schon vergeben. Es wurde nichts importiert."
+      },
+      "remove": "Paket „{{name}}“ entfernen",
+      "removeConfirm": "Alle {{count}} Übungen aus „{{name}}“ entfernen? Du kannst das Paket später wieder importieren.",
+      "removed": "Paket „{{name}}“ entfernt."
     }
   },
   "exerciseCategories": {

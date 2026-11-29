@@ -10,6 +10,7 @@ import {
   type Lang,
   type MuscleGroup,
 } from '../../core/index.ts';
+import { ExercisePackImport } from '../components/ExercisePackImport.tsx';
 import { OwnExerciseForm } from '../components/OwnExerciseForm.tsx';
 import { SOURCES_HASH, exerciseHash, takeFlash, useExercises } from '../exerciseLibrary.ts';
 
@@ -172,6 +173,8 @@ export function Exercises({ activeId }: { activeId?: Id }) {
           </ul>
         )}
       </div>
+
+      <ExercisePackImport />
 
       <ul className="link-list">
         <li>

@@ -646,6 +646,39 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+/** Quick setup: nothing picked, Monday evenings only; ends on "Heute". */
+async function quickSetup(page: Page, lang: Lang) {
+  const t = T[lang];
+  await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+  await page.goto('/');
+  await page.getByLabel(t.setup.name).fill('Alex');
+  await page.getByRole('button', { name: t.common.next }).click();
+  await page.getByRole('button', { name: t.common.next, exact: true }).click();
+  await slot(page, lang, 'monday', 'evening').click();
+  await page.getByRole('button', { name: t.setup.times.next }).click();
+  await page.getByRole('button', { name: t.setup.week.accept }).click();
+  await expect(page.locator('.yes-no')).toHaveCount(5);
+  await answerHealth(page, lang, 'no');
+  await expect(page).toHaveTitle(title(t.nav.today));
+}
+
+/** A small exercise pack built from a library entry, as a file for the file picker. */
+function packFile(withLicence: boolean) {
+  const base = library.find((e) => e.id === 'wall-sit')!;
+  const source = {
+    kind: 'pack',
+    pack: 'Testpaket',
+    licence: 'CC0-1.0',
+    authors: ['Sam Beispiel'],
+    changes: 'verbatim',
+    retrieved: '2026-11-18',
+  };
+  if (!withLicence) delete (source as Partial<typeof source>).licence;
+  const exercise = { ...base, id: 'test-wall-sit', name: { de: 'Wandsitzen (Paket)', en: 'Wall sit (pack)' }, source };
+  const pack = { format: 'weekbeat-exercise-pack', version: 1, name: 'Testpaket', exercises: [exercise] };
+  return { name: 'pack.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack)) };
+}
+
 for (const lang of ['de', 'en'] as const) {
   const t = T[lang];
   const ex = t.exercises;
@@ -658,18 +691,7 @@ for (const lang of ['de', 'en'] as const) {
       const project = info.project.name;
       const pushUp = library.find((e) => e.id === 'push-up')!.name[lang];
       const kneePushUp = library.find((e) => e.id === 'knee-push-up')!.name[lang];
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
-      // Quick setup: nothing picked, Monday evenings only.
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await slot(page, lang, 'monday', 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.locator('.yes-no')).toHaveCount(5);
-      await answerHealth(page, lang, 'no');
-      await expect(page).toHaveTitle(title(t.nav.today));
+      await quickSetup(page, lang);
 
       // Ich → Übungen: the whole library, filterable.
       await tab(page, t.nav.me).click();
@@ -745,6 +767,42 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: ex.title, level: 2 })).toBeVisible();
       await expect(page.getByRole('status').filter({ hasText: 'Treppensteigen' })).toBeVisible();
       await expect(list).toHaveCount(library.length);
+    });
+
+    test(`exercise pack import and removal (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      await quickSetup(page, lang);
+      await page.goto('/#/uebungen');
+      const list = page.locator('.exercise-list li');
+      await expect(list).toHaveCount(library.length);
+      const picker = page.getByLabel(ex.pack.choose);
+
+      // An entry without a licence: the whole pack is refused, nothing is written.
+      await picker.setInputFiles(packFile(false));
+      await expect(page.getByRole('alert')).toContainText(ex.pack.errors['bad-entry']);
+      await expect(list).toHaveCount(library.length);
+
+      // A valid pack: preview with licence and authors, then confirm.
+      await picker.setInputFiles(packFile(true));
+      const dialog = page.getByRole('alertdialog');
+      await expect(dialog.locator('#pack-confirm')).toBeFocused();
+      await expect(dialog.locator('#pack-confirm')).toHaveText(ex.pack.confirmTitle.replace('{{name}}', 'Testpaket'));
+      await expect(dialog).toContainText(ex.pack.licences.replace('{{list}}', 'CC0 1.0'));
+      await expect(dialog).toContainText('Sam Beispiel');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '24-exercise-pack', info.project.name, lang);
+      await dialog.getByRole('button', { name: ex.pack.confirm }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Testpaket' })).toBeVisible();
+      await expect(list).toHaveCount(library.length + 1);
+
+      // The sources page lists the pack and can remove it again.
+      await page.getByRole('link', { name: ex.sourcesLink }).click();
+      await expect(page.getByRole('heading', { name: ex.sources.pack.replace('{{pack}}', 'Testpaket') })).toBeVisible();
+      await page.getByRole('button', { name: ex.pack.remove.replace('{{name}}', 'Testpaket') }).click();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Testpaket' })).toBeVisible();
+      await expect(page.locator('.source-list li')).toHaveCount(library.length);
     });
   });
 }
