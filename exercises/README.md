@@ -1,0 +1,63 @@
+# Exercise library
+
+What an exercise is and how to do it, in German and English. The planner and workouts pick exercises from here.
+Licensed under [CC BY-SA 4.0](LICENSE): the code is Apache-2.0 and `knowledge/` is CC BY 4.0. This folder is
+share-alike because its texts are adaptations of [wger](https://wger.de/) entries.
+
+## Files
+
+- `exercises.json`: the curated entries, each an `Exercise` (`core/model/types.ts`).
+- `SOURCES.md`: where the entries come from and how they were checked.
+- `exercises.test.ts`: enforces attribution, licence, both languages, the shared vocabularies, variant links, and
+  no health claims or doses.
+
+## Rules for every entry
+
+- **Curated, not bulk-imported.** Each entry is read and picked by hand. It is only included if the source text
+  has real steps and a licence we can share under CC BY-SA 4.0: CC BY-SA 4.0, CC BY-SA 3.0, CC BY 4.0 or CC0.
+- **Attribution in `source`:** wger uuid and id, link, licence, authors, `changes` and the retrieval date. The authors are
+  the exercise's licence author plus the author history of every translation whose text we used, exactly as wger
+  names them. The app shows this on the exercise detail and on the "Übungen: Quellen" page.
+- **Changes are marked.** `changes: "adapted"` means rewritten into short steps (German in the "du" form), translated
+  where wger had no usable German or English, with health claims and doses removed. CC BY-SA requires indicating
+  changes. CC BY-SA 3.0 entries may be shared as adaptations under 4.0 (CC BY-SA 3.0 legal code § 4(b), "a later
+  version of this License with the same License Elements").
+- **No doses.** Seconds, repetitions and rounds never come from here. They come from sourced rules in `knowledge/`
+  or from the person's own test.
+- **Not a medical device.** No claims that an exercise prevents, relieves or treats pain, injury or illness, and no
+  weight-loss claims. The test checks for the common words.
+- **No coach-app content.** Never import or copy Freeletics exercises, workouts or plans (Freeletics T&C § 14).
+  People can enter an exercise in their own words as an own exercise.
+- **Muscles only from the source.** `primary` and `secondary` come from wger's muscle lists via the table below.
+  An empty list means wger names none. `level` is only set where a source states it.
+- **Variants:** `easierId` / `harderId` link entries only where one is an obvious regression of the other (e.g.
+  knee push-up → push-up).
+- Images come later; each image's licence is checked separately.
+
+## Muscle groups
+
+Plain groups shown in the app (`MUSCLE_GROUPS` in `core/model/types.ts`), mapped from wger's muscles
+(`/api/v2/muscle/`, read 29.11.2026):
+
+| Group        | wger muscles (id)                                         |
+| ------------ | --------------------------------------------------------- |
+| `abs`        | Rectus abdominis (6)                                      |
+| `obliques`   | Obliquus externus abdominis (14)                          |
+| `upperBack`  | Latissimus dorsi (12), Trapezius (9)                      |
+| `chest`      | Pectoralis major (4)                                      |
+| `shoulders`  | Anterior deltoid (2), Serratus anterior (3)               |
+| `arms`       | Biceps brachii (1), Brachialis (13), Triceps brachii (5)  |
+| `glutes`     | Gluteus maximus (8)                                       |
+| `quads`      | Quadriceps femoris (10)                                   |
+| `hamstrings` | Biceps femoris (11)                                       |
+| `calves`     | Gastrocnemius (7), Soleus (15)                            |
+| `lowerBack`  | none in wger; only set for own exercises                  |
+| `hips`       | none in wger (no hip flexors); only set for own exercises |
+
+Serratus anterior moves the shoulder blade, so it counts as `shoulders`. That grouping is our choice
+(confidence medium).
+
+## Attribution when you reuse this folder
+
+Credit wger and the authors named in each entry's `source`, link the entry's `url`, name CC BY-SA 4.0 and say that
+the text was adapted. Share your changes under CC BY-SA 4.0 as well.

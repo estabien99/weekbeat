@@ -20,6 +20,7 @@ npx playwright install chromium && npm run e2e   # screenshots at phone and tabl
 | ------------------ | ---------------------------------------------------------- | ------------------------------------ |
 | `core/`            | data model, planner, game; pure TypeScript, no UI          | nothing from `app/` or `connectors/` |
 | `knowledge/`       | sourced training rules as JSON (CC BY 4.0)                 | `core/` types                        |
+| `exercises/`       | curated exercise library as JSON (CC BY-SA 4.0)            | `core/` types                        |
 | `connectors/<id>/` | one folder per connector, implements `connectors/types.ts` | `core/`                              |
 | `app/`             | React UI, i18n                                             | everything                           |
 
@@ -33,13 +34,15 @@ ESLint enforces the import rules.
   through the "Owner OK" check.
 - Every user-visible string goes into **both** `app/i18n/de.json` and `app/i18n/en.json` (a test checks the keys match).
 - UI changes: attach the phone and tablet screenshots from `npm run e2e` (also uploaded by CI).
+- Exercises: licence, authors and link per entry (see `exercises/README.md`); no doses, no health claims.
 - Knowledge rules: each change needs a primary source URL, a confidence and a `lastReviewed` date. No rule without a source.
 - Connectors: declare every host and what is sent in `permissions`; never commit keys, tokens or copied provider data.
 - Use provider names only descriptively ("works with Wellpass"); no logos.
 
 ## Licences and sign-off (DCO)
 
-Code contributions are licensed under Apache-2.0, contributions to `knowledge/` under CC BY 4.0.
+Code contributions are licensed under Apache-2.0, contributions to `knowledge/` under CC BY 4.0 and to `exercises/`
+under CC BY-SA 4.0.
 Every commit must be signed off under the [Developer Certificate of Origin](https://developercertificate.org/):
 
 ```sh
