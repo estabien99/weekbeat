@@ -163,7 +163,8 @@ button.ghost {
   border-color: var(--accent);
 }
 button.cta,
-a.cta {
+a.cta,
+a.btn.cta {
   background: var(--warm);
   color: var(--on-warm);
   border-color: var(--warm);
@@ -963,7 +964,8 @@ label.inline input {
 .hero :focus-visible {
   outline-color: var(--warm);
 }
-.hero button.ghost {
+.hero button.ghost,
+.hero a.btn:not(.cta) {
   background: transparent;
   color: var(--hero-text);
   border-color: var(--hero-text);

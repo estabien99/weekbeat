@@ -278,14 +278,15 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.manualLog.save }).click();
       await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
 
-      // Heute: today's sessions (none on Wednesday) and how much of the week's plan is done.
+      // Heute on Wednesday: no session today, so a rest day and the next session; the ring counts what was logged.
       await tab(page, t.nav.today).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
-      await expect(page.getByText(t.today.nothing)).toBeVisible();
-      await expect(
-        page.getByRole('img', { name: t.today.weekDone.replace('{{done}}', '0').replace('{{total}}', '2') }),
-      ).toBeVisible();
+      await expect(page.getByText(t.today.restTitle)).toBeVisible();
+      await expect(page.locator('.hero')).toHaveCount(1);
+      await expect(page.locator('.hero .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
+      const minutesOf = new RegExp(`^${t.today.minutesOf.replace('{{done}}', '\\d+').replace('{{target}}', '150')}$`);
+      await expect(page.getByRole('img', { name: minutesOf })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -545,6 +546,16 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '15-today-session', project, lang);
+
+      // "Klappt heute nicht" opens the replan offers below the card; cancel closes them again.
+      await hero.getByRole('button', { name: t.today.notToday }).click();
+      await expect(page.getByRole('heading', { name: t.plan.replanTitle })).toBeFocused();
+      await expectAccessible(page);
+      await shot(page, '15b-today-replan', project, lang);
+      await page.getByRole('button', { name: t.common.cancel }).click();
+      await expect(page.getByRole('heading', { name: t.plan.replanTitle })).toHaveCount(0);
+      await hero.getByRole('button', { name: t.plan.done }).click();
+      await expect(hero).toContainText(t.plan.statusDone);
     });
 
     test(`privacy page before setup (${lang})`, async ({ page }, info) => {
