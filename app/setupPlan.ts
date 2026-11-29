@@ -1,0 +1,271 @@
+import {
+  acceptSessions,
+  createHousehold,
+  intensityOf,
+  intensityThresholds,
+  moderateEquivalentMinutes,
+  normalizeWindows,
+  planWeek,
+  saveHealthCheck,
+  savePreferences,
+  setWindows,
+  type ActivityType,
+  type Id,
+  type IsoDate,
+  type IsoDateTime,
+  type KnowledgeRule,
+  type Lang,
+  type PlanInput,
+  type PlanNote,
+  type PlannedSession,
+  type Profile,
+  type TimeWindow,
+  type Weekday,
+  type WeeklyTargetData,
+} from '../core/index.ts';
+import type { WeekbeatDB } from '../core/model/db.ts';
+
+/**
+ * The guided setup (issue #61): what the person likes, when it fits, and the first week. Everything here is pure
+ * except `saveSetup`, which writes the whole result at once at the end (nothing is stored while the person is
+ * still choosing, so the app shell can't jump past a step).
+ */
+
+/** Tiles of step 1 and the catalogue activities each one stands for. */
+export const TILES = [
+  { id: 'mtb', activities: ['mtb'] },
+  { id: 'freeletics', activities: [], needs: 'coach' },
+  { id: 'run', activities: ['jogging'] },
+  { id: 'yoga', activities: ['yoga'] },
+  { id: 'swim', activities: ['swimming-laps'], needs: 'place' },
+  { id: 'gym', activities: ['weight-training'], needs: 'place' },
+  { id: 'home', activities: ['bodyweight-moderate'] },
+  { id: 'walk', activities: ['brisk-walking'] },
+] as const satisfies readonly { id: string; activities: readonly string[]; needs?: 'coach' | 'place' }[];
+export type TileId = (typeof TILES)[number]['id'];
+
+/** With nothing picked, Weekbeat suggests sessions at home (mockup "Setup 1"). */
+const HOME_TILE = 'home' satisfies TileId;
+
+/** Columns of step 2 and the time window each one stands for (user decision 29.11.2026; editable under "Ich"). */
+export const PARTS = {
+  morning: { from: '06:00', to: '09:00' },
+  noon: { from: '11:30', to: '14:00' },
+  evening: { from: '17:30', to: '21:00' },
+} as const;
+export type Part = keyof typeof PARTS;
+export const PART_IDS = Object.keys(PARTS) as Part[];
+export const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
+
+/** A chosen cell of the step-2 grid, e.g. "1-evening" for Monday evening. */
+export type Slot = `${Weekday}-${Part}`;
+export const slotOf = (day: Weekday, part: Part): Slot => `${day}-${part}`;
+
+/** "Weekbeat wählt" or a fixed number of sessions per week (the choices of the mockup). */
+export const FREQUENCIES = ['auto', 2, 3, 4] as const;
+export type Frequency = (typeof FREQUENCIES)[number];
+
+export interface SetupChoices {
+  name: string;
+  lang: Lang;
+  tiles: TileId[];
+  slots: Slot[];
+  frequency: Frequency;
+}
+
+/** Id of the person while the setup runs; replaced by the stored profile's id on save. */
+export const DRAFT_ID = 'setup-draft';
+
+/** Activity ids for the picked tiles; none picked → the home tile's (sessions at home). */
+export function hobbiesOf(tiles: readonly TileId[]): Id[] {
+  const ids = TILES.filter((t) => tiles.includes(t.id)).flatMap((t) => [...t.activities]);
+  const fallback = TILES.find((t) => t.id === HOME_TILE)!.activities;
+  return [...new Set(ids.length > 0 ? ids : fallback)].sort();
+}
+
+/** Picked tiles the planner can't use yet: the Coach plan and places are set up under "Ich". */
+export function needsOf(tiles: readonly TileId[]): { coach: boolean; place: boolean } {
+  const picked = TILES.filter((t) => tiles.includes(t.id));
+  const needs = picked.map((t) => ('needs' in t ? t.needs : undefined));
+  return { coach: needs.includes('coach'), place: needs.includes('place') };
+}
+
+export function windowsOf(slots: readonly Slot[]): TimeWindow[] {
+  return normalizeWindows(
+    slots.map((s) => {
+      const [day, part] = s.split('-') as [string, Part];
+      return { day: Number(day) as Weekday, ...PARTS[part] };
+    }),
+  );
+}
+
+/** The WHO weekly target for adults (knowledge base); the setup asks no age, so it uses the adult rule. */
+export function weeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTargetData {
+  const rule = rules.find((r) => r.id === 'who-weekly-targets-adults');
+  if (!rule || rule.part !== 'weekly-targets' || !rule.data.moderateMinutes) {
+    throw new Error('Knowledge base has no adult weekly target');
+  }
+  return rule.data;
+}
+
+/**
+ * Sessions per week and their length: the WHO weekly minimum split over the sessions (user decision 29.11.2026).
+ * "Weekbeat wählt" takes one session per free day, within the choices offered (2–4).
+ */
+export function goalOf(
+  frequency: Frequency,
+  slots: readonly Slot[],
+  rules: readonly KnowledgeRule[],
+): { sessions: number; sessionMin: number } {
+  const offered = FREQUENCIES.filter((f): f is Exclude<Frequency, 'auto'> => f !== 'auto');
+  const days = new Set(slots.map((s) => s.split('-')[0])).size;
+  const sessions =
+    frequency === 'auto' ? Math.min(Math.max(days, Math.min(...offered)), Math.max(...offered)) : frequency;
+  const minutes = weeklyTarget(rules).moderateMinutes!.min;
+  return { sessions, sessionMin: Math.round(minutes / sessions) };
+}
+
+/** The person as the planner sees them during setup (nothing stored yet). */
+export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): Profile {
+  const { sessions, sessionMin } = goalOf(c.frequency, c.slots, rules);
+  return {
+    id: DRAFT_ID,
+    householdId: DRAFT_ID,
+    name: c.name.trim(),
+    lang: c.lang,
+    level: 'beginner',
+    goals: [{ kind: 'sessions', target: sessions }],
+    hobbies: hobbiesOf(c.tiles),
+    limitations: [],
+    game: { enabled: true },
+    preferredSessionMin: sessionMin,
+    autoPlan: false,
+  };
+}
+
+/** Planner input for the first week: only what the setup knows (no places, memberships or programmes yet). */
+export function draftInput(
+  c: SetupChoices,
+  base: { weekStart: IsoDate; notBefore: IsoDateTime; catalogue: ActivityType[]; rules: KnowledgeRule[] },
+): PlanInput {
+  return {
+    ...base,
+    profiles: [draftProfile(c, base.rules)],
+    availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots), busy: [] }],
+    places: [],
+    memberships: [],
+    programmes: [],
+    anchors: [],
+    logs: [],
+  };
+}
+
+const byStart = (a: PlannedSession, b: PlannedSession) => a.start.localeCompare(b.start);
+
+/** The first proposal; `declined` are slots the person swapped away. */
+export function firstWeek(
+  input: PlanInput,
+  declined: readonly PlannedSession[] = [],
+): { sessions: PlannedSession[]; notes: PlanNote[] } {
+  const plan = planWeek({ ...input, anchors: [...declined] });
+  return { sessions: plan.proposals.map((p) => p.session).sort(byStart), notes: plan.notes };
+}
+
+/** How many alternatives a swap looks through for a different activity before it takes another slot. */
+const SWAP_TRIES = 20;
+
+const skipped = (s: PlannedSession): PlannedSession => ({ ...s, status: 'skipped' });
+
+/**
+ * Swaps one session of the proposal for the planner's next best one, preferring a different activity; the
+ * others stay as they are. Returns null when nothing else fits. The planner decides; this only tells it which
+ * slots the person declined.
+ */
+export function swapSession(
+  input: PlanInput,
+  sessions: readonly PlannedSession[],
+  index: number,
+  declined: readonly PlannedSession[],
+): { sessions: PlannedSession[]; declined: PlannedSession[] } | null {
+  const target = sessions[index];
+  if (!target) return null;
+  const kept = sessions.filter((_, i) => i !== index);
+  const base = [...declined, skipped(target)];
+  let tried = base;
+  for (let i = 0; i < SWAP_TRIES; i++) {
+    const next = planWeek({ ...input, anchors: [...kept, ...tried] }).proposals[0]?.session;
+    if (!next) break;
+    if (next.activityTypeId !== target.activityTypeId) {
+      return { sessions: [...kept, next].sort(byStart), declined: tried };
+    }
+    tried = [...tried, skipped(next)];
+  }
+  // Only the same activity fits: offer it in its next best slot.
+  const same = planWeek({ ...input, anchors: [...kept, ...base] }).proposals[0]?.session;
+  return same ? { sessions: [...kept, same].sort(byStart), declined: base } : null;
+}
+
+/**
+ * The first week against the WHO target: moderate-equivalent minutes (light sessions don't count, vigorous count
+ * double per the target's own ranges) and days with strength training.
+ */
+export function weekSummary(
+  sessions: readonly PlannedSession[],
+  catalogue: readonly ActivityType[],
+  rules: KnowledgeRule[],
+): { minutes: number; target: number; strengthDays: number; strengthDaysMin?: number } {
+  const target = weeklyTarget(rules);
+  const t = intensityThresholds(rules);
+  let moderate = 0;
+  let vigorous = 0;
+  const strength = new Set<string>();
+  for (const s of sessions) {
+    const a = catalogue.find((x) => x.id === s.activityTypeId);
+    if (!a) continue;
+    const band = intensityOf(a.met, t);
+    if (band === 'moderate') moderate += s.durationMin;
+    if (band === 'vigorous') vigorous += s.durationMin;
+    if (a.category === 'strength') strength.add(s.start.slice(0, 10));
+  }
+  return {
+    minutes: Math.round(moderateEquivalentMinutes(moderate, vigorous, target)),
+    target: target.moderateMinutes!.min,
+    strengthDays: strength.size,
+    ...(target.strengthDaysMin !== undefined ? { strengthDaysMin: target.strengthDaysMin } : {}),
+  };
+}
+
+/**
+ * Stores the setup in one go: household and person, time windows, hobbies and length, the self-check outcome
+ * and, unless it had a yes (then the plan rests), the first week as accepted. Returns the new person's id.
+ */
+export async function saveSetup(
+  db: WeekbeatDB,
+  c: SetupChoices,
+  rules: readonly KnowledgeRule[],
+  week: readonly PlannedSession[],
+  health: { today: IsoDate; flagged: boolean },
+): Promise<Id> {
+  const draft = draftProfile(c, rules);
+  const sessionMin = draft.preferredSessionMin!;
+  return db.transaction('rw', [db.households, db.profiles, db.availability, db.plannedSessions], async () => {
+    // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
+    const { profile } = await createHousehold(db, draft.name, {
+      name: draft.name,
+      lang: draft.lang,
+      level: draft.level,
+      goal: draft.goals[0]!,
+      sessionMin,
+    });
+    await setWindows(db, profile.id, windowsOf(c.slots));
+    await savePreferences(db, profile.id, { hobbies: draft.hobbies, sessionMin, autoPlan: false });
+    await saveHealthCheck(db, profile.id, health.today, health.flagged);
+    if (!health.flagged) {
+      await acceptSessions(
+        db,
+        week.map((s) => ({ ...s, id: s.id.replace(DRAFT_ID, profile.id), profileId: profile.id })),
+      );
+    }
+    return profile.id;
+  });
+}

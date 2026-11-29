@@ -1,0 +1,196 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { WeekbeatDB } from '../core/model/db.ts';
+import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
+import {
+  DRAFT_ID,
+  draftInput,
+  firstWeek,
+  goalOf,
+  hobbiesOf,
+  needsOf,
+  saveSetup,
+  swapSession,
+  weekSummary,
+  windowsOf,
+  type SetupChoices,
+} from './setupPlan.ts';
+
+const MON = '2026-11-23'; // date -d 2026-11-23 +%A → Monday
+const base = { weekStart: MON, notBefore: `${MON}T00:00`, catalogue: activityCatalogue, rules: knowledgeRules };
+const choices = (over: Partial<SetupChoices> = {}): SetupChoices => ({
+  name: ' Alex ',
+  lang: 'de',
+  tiles: ['mtb', 'home'],
+  slots: ['1-evening', '3-evening', '5-evening', '6-morning', '6-noon'],
+  frequency: 3,
+  ...over,
+});
+
+describe('setup choices', () => {
+  it('maps tiles to catalogue activities, and nothing picked to sessions at home', () => {
+    expect(hobbiesOf(['walk', 'mtb', 'freeletics'])).toEqual(['brisk-walking', 'mtb']);
+    expect(hobbiesOf([])).toEqual(['bodyweight-moderate']);
+    expect(hobbiesOf(['freeletics'])).toEqual(['bodyweight-moderate']);
+    const ids = new Set(activityCatalogue.map((a) => a.id));
+    for (const tile of ['mtb', 'run', 'yoga', 'swim', 'gym', 'home', 'walk'] as const) {
+      expect(hobbiesOf([tile]).every((id) => ids.has(id))).toBe(true);
+    }
+  });
+
+  it('names what still has to be set up under "Ich"', () => {
+    expect(needsOf(['mtb'])).toEqual({ coach: false, place: false });
+    expect(needsOf(['freeletics', 'gym'])).toEqual({ coach: true, place: true });
+    expect(needsOf(['swim'])).toEqual({ coach: false, place: true });
+  });
+
+  it('turns grid cells into time windows', () => {
+    expect(windowsOf(['6-noon', '1-evening', '6-morning'])).toEqual([
+      { day: 1, from: '17:30', to: '21:00' },
+      { day: 6, from: '06:00', to: '09:00' },
+      { day: 6, from: '11:30', to: '14:00' },
+    ]);
+  });
+
+  it('splits the WHO weekly minimum over the sessions', () => {
+    expect(goalOf(2, [], knowledgeRules)).toEqual({ sessions: 2, sessionMin: 75 });
+    expect(goalOf(3, [], knowledgeRules)).toEqual({ sessions: 3, sessionMin: 50 });
+    expect(goalOf(4, [], knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
+  });
+
+  it('"Weekbeat wählt" takes one session per free day, within 2–4', () => {
+    expect(goalOf('auto', ['1-morning', '1-evening'], knowledgeRules).sessions).toBe(2);
+    expect(goalOf('auto', ['1-evening', '3-evening', '5-evening'], knowledgeRules).sessions).toBe(3);
+    const all = ([1, 2, 3, 4, 5, 6, 7] as const).map((d) => `${d}-evening` as const);
+    expect(goalOf('auto', all, knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
+  });
+});
+
+describe('first week', () => {
+  const input = draftInput(choices(), base);
+
+  it('plans up to the goal inside the chosen windows, from the hobbies', () => {
+    const { sessions } = firstWeek(input);
+    expect(sessions).toHaveLength(3);
+    expect(sessions.every((s) => s.profileId === DRAFT_ID && s.durationMin === 50)).toBe(true);
+    expect([...sessions].sort((a, b) => a.start.localeCompare(b.start))).toEqual(sessions);
+    expect(sessions.every((s) => s.why.de.length > 0)).toBe(true);
+  });
+
+  it('is the same for the same choices', () => {
+    expect(firstWeek(input)).toEqual(firstWeek(input));
+  });
+
+  it('swaps one session for another activity and keeps the rest', () => {
+    const { sessions } = firstWeek(input);
+    const swapped = swapSession(input, sessions, 0, []);
+    expect(swapped).not.toBeNull();
+    expect(swapped!.sessions).toHaveLength(3);
+    for (const s of sessions.slice(1)) expect(swapped!.sessions).toContainEqual(s);
+    const added = swapped!.sessions.find((s) => !sessions.some((x) => x.id === s.id))!;
+    expect(added.activityTypeId).not.toBe(sessions[0]!.activityTypeId);
+    expect(swapped!.declined.some((d) => d.id === sessions[0]!.id && d.status === 'skipped')).toBe(true);
+  });
+
+  it('offers the same activity in another slot when nothing else fits', () => {
+    // Nothing picked: sessions at home only, Monday and Wednesday evening.
+    const only = draftInput(choices({ tiles: [], slots: ['1-evening', '3-evening'], frequency: 2 }), base);
+    const { sessions } = firstWeek(only);
+    const slot = (s: { start: string; activityTypeId: string }) => `${s.start} ${s.activityTypeId}`;
+    expect(sessions.map(slot)).toEqual([
+      '2026-11-23T17:30 bodyweight-moderate',
+      '2026-11-25T17:30 bodyweight-moderate',
+    ]);
+    const swapped = swapSession(only, sessions, 0, [])!;
+    expect(swapped.sessions.map(slot)).toEqual([
+      '2026-11-25T17:30 bodyweight-moderate',
+      '2026-11-25T18:45 bodyweight-moderate',
+    ]);
+    // Monday is declined now, Wednesday is full: nothing else fits.
+    expect(swapSession(only, swapped.sessions, 0, swapped.declined)).toBeNull();
+  });
+
+  it('returns null when nothing else fits or the index is wrong', () => {
+    const tight = draftInput(choices({ tiles: ['home'], slots: ['1-morning'], frequency: 2 }), base);
+    const { sessions } = firstWeek(tight);
+    expect(sessions).toHaveLength(2);
+    expect(swapSession(tight, sessions, 5, [])).toBeNull();
+    expect(swapSession(tight, sessions, 0, [])).toBeNull();
+  });
+});
+
+describe('week summary', () => {
+  it('counts moderate-equivalent minutes and strength days against the WHO target', () => {
+    const at = (day: string, activityTypeId: string, durationMin: number) => ({
+      id: `${day}-${activityTypeId}`,
+      profileId: DRAFT_ID,
+      activityTypeId,
+      start: `${day}T18:00`,
+      durationMin,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+    });
+    const s = weekSummary(
+      [
+        at('2026-11-23', 'mtb', 60), // vigorous (8.5 MET): counts double
+        at('2026-11-24', 'bodyweight-moderate', 30), // moderate strength
+        at('2026-11-25', 'yoga', 30), // light: doesn't count
+        at('2026-11-26', 'bodyweight-moderate', 30),
+        at('2026-11-26', 'unknown', 30),
+      ],
+      activityCatalogue,
+      knowledgeRules,
+    );
+    expect(s).toEqual({ minutes: 180, target: 150, strengthDays: 2, strengthDaysMin: 2 });
+  });
+});
+
+describe('saveSetup', () => {
+  let db: WeekbeatDB;
+  beforeEach(() => {
+    db = new WeekbeatDB(`setup-${crypto.randomUUID()}`);
+  });
+  afterEach(async () => {
+    db.close();
+    await db.delete();
+  });
+
+  it('stores household, person, windows, preferences, the check and the accepted week at once', async () => {
+    const input = draftInput(choices(), base);
+    const { sessions } = firstWeek(input);
+    const id = await saveSetup(db, choices(), knowledgeRules, sessions, { today: MON, flagged: false });
+    const [household] = await db.households.toArray();
+    expect(household!.name).toBe('Alex');
+    const p = (await db.profiles.get(id))!;
+    expect(p).toMatchObject({
+      name: 'Alex',
+      level: 'beginner',
+      goals: [{ kind: 'sessions', target: 3 }],
+      hobbies: ['bodyweight-moderate', 'mtb'],
+      preferredSessionMin: 50,
+      autoPlan: false,
+      health: { checkedOn: MON, flagged: false },
+    });
+    const avail = await db.availability.where('profileId').equals(id).first();
+    expect(avail!.windows).toHaveLength(5);
+    const stored = await db.plannedSessions.toArray();
+    expect(stored).toHaveLength(3);
+    expect(stored.every((s) => s.profileId === id && s.status === 'accepted' && !s.id.includes(DRAFT_ID))).toBe(true);
+  });
+
+  it('keeps the week unsaved when the self-check had a yes (the plan rests)', async () => {
+    const input = draftInput(choices(), base);
+    const { sessions } = firstWeek(input);
+    const id = await saveSetup(db, choices(), knowledgeRules, sessions, { today: MON, flagged: true });
+    expect((await db.profiles.get(id))!.health).toEqual({ checkedOn: MON, flagged: true });
+    expect(await db.plannedSessions.count()).toBe(0);
+  });
+
+  it('writes nothing when a step fails', async () => {
+    await expect(
+      saveSetup(db, choices({ name: '  ' }), knowledgeRules, [], { today: MON, flagged: false }),
+    ).rejects.toThrow();
+    expect(await db.households.count()).toBe(0);
+    expect(await db.profiles.count()).toBe(0);
+  });
+});

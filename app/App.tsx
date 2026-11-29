@@ -41,7 +41,7 @@ export function App() {
   const household = useLiveQuery(async () => (await getHousehold(db)) ?? null, []);
   const { profiles, active, select } = useActiveProfile();
   const [page, setPage] = useState<Page>(pageFromHash);
-  // Keeps the setup on screen for step 2, after the household already exists.
+  // Keeps the setup on screen while it saves and shows the self-check result, after the household exists.
   const [setupActive, setSetupActive] = useState(false);
 
   useEffect(() => {
@@ -105,8 +105,8 @@ export function App() {
               onDone={(id) => {
                 select(id);
                 setSetupActive(false);
-                // The first plan is made in the week view.
-                location.hash = '#/woche';
+                // The first week is planned and accepted in the setup: start on "Heute".
+                location.hash = '#/';
               }}
             />
           ) : page === 'me' ? (

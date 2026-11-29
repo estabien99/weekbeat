@@ -92,15 +92,87 @@
   "setup": {
     "step": "Step {{n}} of {{of}}",
     "title": "Welcome to Weekbeat",
-    "intro": "A few details, then you plan your first week. Everything stays on this device.",
-    "household": "Name of your household",
-    "householdPlaceholder": "e.g. Our nest",
-    "you": "About you",
-    "availabilityTitle": "When do you have time, {{name}}?",
-    "availabilityHint": "Add the time windows when exercise usually fits. You can change them any time.",
-    "prefsTitle": "Your preferences (optional)",
-    "prefsIntro": "A few short questions so Weekbeat can plan your week. You can skip them and answer later in the settings.",
-    "skip": "Skip"
+    "intro": "Three short steps and your first week is ready. Everything stays on this device.",
+    "name": "What's your name?",
+    "likes": {
+      "title": "What do you like doing?",
+      "intro": "Tap what belongs. Weekbeat builds the week around it.",
+      "picked_one": "{{count}} picked. You can change this any time.",
+      "picked_other": "{{count}} picked. You can change this any time.",
+      "none": "Nothing for you? That's fine: Weekbeat suggests sessions at home."
+    },
+    "tiles": {
+      "mtb": {
+        "label": "Mountain biking",
+        "sub": "outdoors, long"
+      },
+      "freeletics": {
+        "label": "Freeletics",
+        "sub": "coach app"
+      },
+      "run": {
+        "label": "Running",
+        "sub": "easy to brisk"
+      },
+      "yoga": {
+        "label": "Yoga",
+        "sub": "mobility"
+      },
+      "swim": {
+        "label": "Swimming",
+        "sub": "laps"
+      },
+      "gym": {
+        "label": "Gym",
+        "sub": "e.g. with Wellpass"
+      },
+      "home": {
+        "label": "At home",
+        "sub": "no equipment"
+      },
+      "walk": {
+        "label": "Walking",
+        "sub": "brisk"
+      }
+    },
+    "times": {
+      "title": "When does it suit you?",
+      "intro": "Rough is enough. You can fine-tune the times later under “Me”.",
+      "parts": {
+        "morning": "morning",
+        "noon": "midday",
+        "evening": "evening"
+      },
+      "slot": "{{day}} {{part}}",
+      "none": "Pick at least one time when exercise fits.",
+      "howOften": "How often a week?",
+      "auto": "Weekbeat picks",
+      "perWeek": "{{count}}×",
+      "autoHint": "“Weekbeat picks” follows the WHO weekly target and your free days.",
+      "next": "Show the week"
+    },
+    "week": {
+      "title": "Your first week",
+      "intro": "Built around {{list}}. Swap what doesn't fit.",
+      "introHome": "Sessions at home. Swap what doesn't fit.",
+      "empty": "Nothing fits your times this week any more. Plan the next one under “Week”.",
+      "listLabel": "Proposal for this week",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "swap": "Swap {{name}} on {{day}}",
+      "swapped": "Swapped: {{to}} instead of {{from}}.",
+      "noSwap": "Nothing else fits instead of {{name}} right now. You can keep it as it is.",
+      "ringLabel": "Planned: {{minutes}} of {{target}} minutes",
+      "whoReached": "{{minutes}} minutes planned (counted as moderate), the WHO weekly target of {{target}} is in.",
+      "whoBelow": "{{minutes}} of the {{target}} minutes of the WHO weekly target planned (counted as moderate). Every bit of movement counts.",
+      "strength_one": "Strength on {{count}} day (WHO: on {{min}} days).",
+      "strength_other": "Strength on {{count}} days (WHO: on {{min}} days).",
+      "needsCoach": "Freeletics: add your Coach days under “Me” and Weekbeat plans them in.",
+      "needsPlace": "Gym and swimming need a place: add it under “Me” → “Places”.",
+      "accept": "Looks good, let's go",
+      "healthNext": "One more thing first: {{count}} questions about your health."
+    },
+    "healthTitle": "A quick health check"
   },
   "profile": {
     "name": "First name",

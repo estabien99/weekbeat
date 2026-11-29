@@ -92,15 +92,87 @@
   "setup": {
     "step": "Schritt {{n}} von {{of}}",
     "title": "Willkommen bei Weekbeat",
-    "intro": "Ein paar Angaben, dann planst du deine erste Woche. Alles bleibt auf diesem Gerät.",
-    "household": "Name eures Haushalts",
-    "householdPlaceholder": "z. B. Unser Nest",
-    "you": "Über dich",
-    "availabilityTitle": "Wann hast du Zeit, {{name}}?",
-    "availabilityHint": "Trag die Zeitfenster ein, in denen Bewegung meistens passt. Du kannst sie jederzeit ändern.",
-    "prefsTitle": "Deine Vorlieben (optional)",
-    "prefsIntro": "Ein paar kurze Fragen, damit Weekbeat deine Woche planen kann. Du kannst sie überspringen und später in den Einstellungen beantworten.",
-    "skip": "Überspringen"
+    "intro": "Drei kurze Schritte, dann steht deine erste Woche. Alles bleibt auf diesem Gerät.",
+    "name": "Wie heißt du?",
+    "likes": {
+      "title": "Was machst du gern?",
+      "intro": "Antippen, was dazugehört. Weekbeat baut die Woche drumherum.",
+      "picked_one": "{{count}} ausgewählt. Später jederzeit änderbar.",
+      "picked_other": "{{count}} ausgewählt. Später jederzeit änderbar.",
+      "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor."
+    },
+    "tiles": {
+      "mtb": {
+        "label": "Mountainbiken",
+        "sub": "draußen, lang"
+      },
+      "freeletics": {
+        "label": "Freeletics",
+        "sub": "Coach-App"
+      },
+      "run": {
+        "label": "Laufen",
+        "sub": "locker bis zügig"
+      },
+      "yoga": {
+        "label": "Yoga",
+        "sub": "Beweglichkeit"
+      },
+      "swim": {
+        "label": "Schwimmen",
+        "sub": "Bahnen"
+      },
+      "gym": {
+        "label": "Studio",
+        "sub": "z. B. mit Wellpass"
+      },
+      "home": {
+        "label": "Zu Hause",
+        "sub": "ohne Geräte"
+      },
+      "walk": {
+        "label": "Gehen",
+        "sub": "zügig"
+      }
+    },
+    "times": {
+      "title": "Wann passt es dir?",
+      "intro": "Grob reicht. Genaue Zeiten kannst du später unter „Ich“ feinstellen.",
+      "parts": {
+        "morning": "morgens",
+        "noon": "mittags",
+        "evening": "abends"
+      },
+      "slot": "{{day}} {{part}}",
+      "none": "Wähl mindestens eine Zeit, in der Bewegung passt.",
+      "howOften": "Wie oft pro Woche?",
+      "auto": "Weekbeat wählt",
+      "perWeek": "{{count}}×",
+      "autoHint": "„Weekbeat wählt“ richtet sich nach dem WHO-Wochenziel und deinen freien Tagen.",
+      "next": "Woche zeigen"
+    },
+    "week": {
+      "title": "Deine erste Woche",
+      "intro": "Gebaut um {{list}}. Tausch, was nicht passt.",
+      "introHome": "Einheiten für zu Hause. Tausch, was nicht passt.",
+      "empty": "Diese Woche passt nichts mehr in deine Zeiten. Unter „Woche“ planst du die nächste.",
+      "listLabel": "Vorschlag für diese Woche",
+      "minutes_one": "{{count}} Min.",
+      "minutes_other": "{{count}} Min.",
+      "swap": "{{name}} am {{day}} tauschen",
+      "swapped": "Getauscht: {{to}} statt {{from}}.",
+      "noSwap": "Für {{name}} passt gerade nichts anderes. Du kannst es auch so lassen.",
+      "ringLabel": "Geplant: {{minutes}} von {{target}} Minuten",
+      "whoReached": "{{minutes}} Minuten geplant (moderat gerechnet), das WHO-Wochenziel von {{target}} ist drin.",
+      "whoBelow": "{{minutes}} von {{target}} Minuten des WHO-Wochenziels geplant (moderat gerechnet). Jede Bewegung zählt.",
+      "strength_one": "Kraft an {{count}} Tag (WHO: an {{min}} Tagen).",
+      "strength_other": "Kraft an {{count}} Tagen (WHO: an {{min}} Tagen).",
+      "needsCoach": "Freeletics: Trag deine Coach-Tage unter „Ich“ ein, dann plant Weekbeat sie mit.",
+      "needsPlace": "Studio und Schwimmen brauchen einen Ort: Leg ihn unter „Ich“ → „Orte“ an.",
+      "accept": "Passt, los geht's",
+      "healthNext": "Vorher noch kurz: {{count}} Fragen zur Gesundheit."
+    },
+    "healthTitle": "Kurz zur Gesundheit"
   },
   "profile": {
     "name": "Vorname",
