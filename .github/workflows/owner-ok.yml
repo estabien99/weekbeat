@@ -1,14 +1,17 @@
-# "Owner OK": a required check that holds every PR until the maintainer approves the `owner-approval`
-# environment (one tap on the PR's checks). Exception: Dependabot patch/minor updates from this repo, which
-# auto-merge (see dependabot-auto-merge.yml). PRs from forks or other authors always need approval.
+# "Owner OK": a required check. A PR passes without the owner only if ALL of this is true:
+# - it is Dependabot patch/minor, or: it comes from a branch in this repo, opened by the maintainer's account,
+#   without the `owner-review` label, and EVERY changed file is on the low-risk list below and none is on the
+#   never-auto list. Anything else (forks, other authors, unknown or new paths, the gate, CLAUDE.md, docs,
+#   dependencies, data model, connectors, knowledge, legal/privacy) waits until the maintainer approves the
+#   `owner-approval` environment. Fail closed: when in doubt, hold.
 # - pull_request_target: the workflow always comes from `main`, so a PR cannot weaken its own gate.
-#   It never checks out or runs code from the PR.
-# - Each new push asks for approval again, so the approval covers the final state.
+#   It never checks out or runs code from the PR; it only reads the PR's file list and labels.
+# - Each new push or label change re-runs the check; a new push asks for approval again.
 name: Owner OK
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 
 permissions: {}
 
@@ -35,15 +38,66 @@ jobs:
       - name: Decide
         id: decide
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER_LOGIN: estabien99
+          HOLD_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'owner-review') }}
           UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
         run: |
           set -euo pipefail
+          hold() { echo "### Owner approval needed: $1" >> "$GITHUB_STEP_SUMMARY"; echo protected=true >> "$GITHUB_OUTPUT"; exit 0; }
+          pass() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo protected=false >> "$GITHUB_OUTPUT"; exit 0; }
+
           if [ "$UPDATE_TYPE" = version-update:semver-patch ] || [ "$UPDATE_TYPE" = version-update:semver-minor ]; then
-            echo "Dependabot $UPDATE_TYPE: no owner approval needed." >> "$GITHUB_STEP_SUMMARY"
-            echo protected=false >> "$GITHUB_OUTPUT"
-          else
-            echo '### Owner approval needed' >> "$GITHUB_STEP_SUMMARY"
+            pass "Dependabot $UPDATE_TYPE: no owner approval needed."
+          fi
+          [ "$HEAD_REPO" = "$REPO" ] || hold "PR from a fork"
+          [ "$AUTHOR" = "$OWNER_LOGIN" ] || hold "PR by another author"
+          [ "$HOLD_LABEL" = false ] || hold "the PR asks for owner review (label owner-review)"
+
+          # Never auto-merged, even though they match the low-risk list below.
+          never=(
+            'app/db.ts' 'app/legal.ts' 'app/main.tsx' 'app/PwaPrompt.tsx'
+            'app/pages/Privacy.tsx' 'app/pages/Imprint.tsx'
+          )
+          # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".
+          # Everything not listed here waits for the owner, including new folders.
+          auto=(
+            'app/components/*' 'app/pages/*' 'app/i18n/*' 'app/*.css' 'app/*.ts' 'app/*.tsx'
+            'core/planner/*' 'core/game/*'
+            'core/week.ts' 'core/week.test.ts' 'core/knowledge.ts' 'core/knowledge.test.ts'
+            'e2e/*'
+          )
+
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          listed=$(sort -u files.txt | wc -l)
+          # The files API lists at most 3000 files; if it listed fewer than the PR changes, hold.
+          [ "$listed" -ge "$CHANGED" ] || hold "file list incomplete"
+
+          held=()
+          while IFS= read -r f; do
+            for p in "${never[@]}"; do
+              # shellcheck disable=SC2053 # $p is a glob on purpose
+              if [[ $f == $p ]]; then held+=("$f"); continue 2; fi
+            done
+            ok=false
+            for p in "${auto[@]}"; do
+              # shellcheck disable=SC2053
+              if [[ $f == $p ]]; then ok=true; break; fi
+            done
+            if [ "$ok" = false ]; then held+=("$f"); fi
+          done < files.txt
+
+          if [ "${#held[@]}" -gt 0 ]; then
+            { echo '### Owner approval needed'; printf -- '- `%s`\n' "${held[@]}"; } >> "$GITHUB_STEP_SUMMARY"
             echo protected=true >> "$GITHUB_OUTPUT"
+          else
+            pass "Only low-risk paths changed: no owner approval needed."
           fi
 
   approval:
