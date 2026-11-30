@@ -11,7 +11,15 @@
     "empty": "Noch nichts geplant",
     "hint": "Weekbeat schlägt deine Woche vor, mit einem Satz, warum. Du entscheidest, was du übernimmst.",
     "free": "Zeit: {{from}}–{{to}}",
-    "freeTime": "Freie Zeitfenster"
+    "freeTime": "Freie Zeitfenster",
+    "prev": "Vorige Woche",
+    "days": "Tage der Woche",
+    "count_one": "{{count}} Einheit",
+    "count_other": "{{count}} Einheiten",
+    "hasProposal": "Vorschlag",
+    "past": "Diese Woche ist vorbei. Hier siehst du, was du gemacht hast.",
+    "nothing": "Nichts eingetragen",
+    "logged": "Eingetragen"
   },
   "settings": {
     "language": "Sprache",

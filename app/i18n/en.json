@@ -11,7 +11,15 @@
     "empty": "Nothing planned yet",
     "hint": "Weekbeat proposes your week, with one line on why. You decide what to take.",
     "free": "Free: {{from}}–{{to}}",
-    "freeTime": "Free time windows"
+    "freeTime": "Free time windows",
+    "prev": "Previous week",
+    "days": "Days of the week",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "hasProposal": "proposal",
+    "past": "This week is over. Here you can see what you did.",
+    "nothing": "Nothing logged",
+    "logged": "Logged"
   },
   "settings": {
     "language": "Language",
