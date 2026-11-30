@@ -114,7 +114,7 @@ export function Today({ profile }: { profile: Profile }) {
         eyebrow={eyebrow}
         title={name}
         meta={[t('today.minutes', { count: s.durationMin }), placeName(s.placeId)].filter(Boolean).join(' · ')}
-        chips={activity(s.activityTypeId)?.muscleGroups ?? []}
+        chips={(activity(s.activityTypeId)?.muscleGroups ?? []).map((m) => t(`muscleGroups.${m}`))}
         why={s.why[lang]}
       >
         {s.status === 'done' ? (

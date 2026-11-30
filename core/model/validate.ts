@@ -170,6 +170,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     compendium: opt(obj({ code: str, met: num, description: str })),
     setting: oneOf('indoor', 'outdoor', 'both'),
     muscleGroups: opt(arr(str)),
+    muscleGroupsSource: opt(obj({ title: str, url: httpsUrl, confidence, lastReviewed: isoDate })),
     impact: opt(oneOf('low', 'medium', 'high')),
     mapping: obj({
       healthConnect: opt(str),

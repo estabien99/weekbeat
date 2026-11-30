@@ -119,8 +119,10 @@ export interface ActivityType {
   met: number;
   compendium?: CompendiumEntry;
   setting: 'indoor' | 'outdoor' | 'both';
-  /** Catalogue: only where a source supports it (none yet, see knowledge/SOURCES.md). */
+  /** Main muscle groups (`MUSCLE_GROUPS`); catalogue: only where `muscleGroupsSource` supports them. */
   muscleGroups?: string[];
+  /** Catalogue: the study the muscle groups come from, with its own confidence and review date. */
+  muscleGroupsSource?: MuscleGroupsSource;
   /** Bone-loading impact; catalogue values must match an `impact` rule in knowledge/rules.json. */
   impact?: Impact;
   mapping: ActivityMapping;
@@ -133,6 +135,12 @@ export interface ActivityType {
 }
 
 export type Confidence = 'low' | 'medium' | 'high';
+
+/** Where an activity's muscle groups come from (knowledge/SOURCES.md has the mapping). */
+export interface MuscleGroupsSource extends Source {
+  confidence: Confidence;
+  lastReviewed: IsoDate;
+}
 
 /**
  * Plain muscle groups shown to people (labels live in app/i18n). Library entries map wger's anatomical muscles

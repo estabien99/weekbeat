@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
+import { MUSCLE_GROUPS } from '../core/model/types.ts';
 import { validateRows } from '../core/model/validate.ts';
 import { activityCatalogue, knowledgeRules } from './index.ts';
 
@@ -144,8 +145,25 @@ describe('impact, complement and deload rules', () => {
     }
   });
 
-  it('keep catalogue muscle groups empty until a source supports them', () => {
-    for (const a of activityCatalogue) expect(a.muscleGroups).toBeUndefined();
+  it('give catalogue muscle groups only with a primary source, a review date and medium confidence at most', () => {
+    const vocabulary: readonly string[] = MUSCLE_GROUPS;
+    for (const a of activityCatalogue) {
+      if (!a.muscleGroups) {
+        expect(a.muscleGroupsSource, a.id).toBeUndefined();
+        continue;
+      }
+      expect(a.muscleGroups.length, a.id).toBeGreaterThan(0);
+      expect(new Set(a.muscleGroups).size, a.id).toBe(a.muscleGroups.length);
+      for (const m of a.muscleGroups) expect(vocabulary, a.id).toContain(m);
+      const src = a.muscleGroupsSource;
+      expect(src, a.id).toBeDefined();
+      if (!src) continue;
+      expect(src.url, a.id).toMatch(/^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC\d+\/$/);
+      expect(src.title, a.id).toMatch(/doi:10\./);
+      expect(src.confidence, a.id).not.toBe('high');
+      expect(src.lastReviewed, a.id).toMatch(isoDate);
+      expect(new Date(src.lastReviewed).getTime(), a.id).toBeLessThanOrEqual(today);
+    }
   });
 });
 
