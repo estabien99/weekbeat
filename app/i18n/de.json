@@ -199,8 +199,9 @@
     "perWeek": "pro Woche",
     "goalSummary": "{{count}} {{kind}} pro Woche",
     "sessionMin": "Übliche Dauer pro Einheit (Minuten)",
-    "sessionMinHint": "Optional. Damit kann Weekbeat Einheiten vorschlagen, die in deine Zeitfenster passen.",
+    "sessionMinHint": "Optional. Leer lassen: Weekbeat wählt die Länge jeder Einheit nach deinem Wochenziel.",
     "sessionMinSummary": "{{count}} Min. pro Einheit",
+    "sessionMinAuto": "Länge automatisch",
     "lang": "Sprache für Erinnerungen",
     "autoPlanOn": "Wochenvorschlag automatisch"
   },
@@ -283,7 +284,7 @@
     },
     "length": {
       "title": "Wie lange dauert eine Einheit meistens?",
-      "hint": "In Minuten. Leer lassen, wenn es sehr unterschiedlich ist."
+      "hint": "In Minuten. Leer lassen: Weekbeat wählt die Länge jeder Einheit nach deinem Wochenziel und dem, was du schon gemacht hast."
     },
     "auto": {
       "title": "Soll Weekbeat deine Woche automatisch vorschlagen?",

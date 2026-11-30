@@ -69,8 +69,11 @@ export function Settings({ profiles }: { profiles: Profile[] }) {
                   {t(`profile.levels.${p.level}`)}
                   {p.goals[0] &&
                     ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
-                  {p.preferredSessionMin !== undefined &&
-                    ` · ${t('profile.sessionMinSummary', { count: p.preferredSessionMin })}`}
+                  {` · ${
+                    p.preferredSessionMin !== undefined
+                      ? t('profile.sessionMinSummary', { count: p.preferredSessionMin })
+                      : t('profile.sessionMinAuto')
+                  }`}
                   {p.autoPlan && ` · ${t('profile.autoPlanOn')}`}
                 </span>
               </div>
