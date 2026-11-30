@@ -32,6 +32,9 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
   An empty list means wger names none. `level` is only set where a source states it.
 - **Variants:** `easierId` / `harderId` link entries only where one is an obvious regression of the other (e.g.
   knee push-up → push-up).
+- **Holds:** `hold: true` marks exercises held in one position (plank, side plank, hollow hold, wall sit), as their
+  steps say. Repetition doses never apply to them, so built-in workouts (`core/workouts`) leave them out until a
+  sourced hold dose exists.
 - Images come later; each image's licence is checked separately.
 
 ## Own exercises and exercise packs
