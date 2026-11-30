@@ -3,7 +3,19 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from './db.ts';
 import { mergedSessions } from './merge.ts';
 import { ValidationError, createHousehold } from './repo.ts';
-import { acceptSessions, applyReplan, logActivity, setSessionLength, setSessionStatus } from './sessions.ts';
+import {
+  CHANGED_WHY,
+  OWN_WHY,
+  acceptSessions,
+  addOwnSession,
+  applyReplan,
+  completeSession,
+  editSession,
+  logActivity,
+  removeSession,
+  setSessionLength,
+  setSessionStatus,
+} from './sessions.ts';
 import type { PlannedSession } from './types.ts';
 
 const session = (over: Partial<PlannedSession> = {}): PlannedSession => ({
@@ -103,5 +115,79 @@ describe('manual log', () => {
     await expect(logActivity(db, { ...ok, start: 'today' })).rejects.toBeInstanceOf(ValidationError);
     await expect(logActivity(db, { ...ok, activityTypeId: ' ' })).rejects.toBeInstanceOf(ValidationError);
     await expect(logActivity(db, { ...ok, profileId: 'nobody' })).rejects.toBeInstanceOf(ValidationError);
+  });
+});
+
+describe('week editor', () => {
+  const own = { activityTypeId: 'yoga', start: '2026-11-25T07:00', durationMin: 20 };
+  const person = async () =>
+    (
+      await createHousehold(db, 'Home', {
+        name: 'Alex',
+        lang: 'de',
+        level: 'beginner',
+        goal: { kind: 'sessions', target: 3 },
+      })
+    ).profile.id;
+
+  it('adds an own session, accepted at once', async () => {
+    const id = await person();
+    const s = await addOwnSession(db, id, own);
+    expect(await db.plannedSessions.get(s.id)).toMatchObject({
+      ...own,
+      profileId: id,
+      status: 'accepted',
+      why: OWN_WHY,
+    });
+    await expect(addOwnSession(db, 'nobody', own)).rejects.toThrow(/Unknown profile/);
+    await expect(addOwnSession(db, id, { ...own, start: '25.11.2026 07:00' })).rejects.toThrow(/YYYY/);
+    await expect(addOwnSession(db, id, { ...own, durationMin: 0 })).rejects.toThrow(/whole number/);
+    await expect(addOwnSession(db, id, { ...own, activityTypeId: ' ' })).rejects.toThrow(/activity/);
+    await expect(
+      addOwnSession(db, id, { ...own, workout: { templateId: 'core-round', exerciseIds: [] } }),
+    ).rejects.toThrow(/exercises/);
+  });
+
+  it('changes activity, time and length in place and says the person changed it', async () => {
+    await acceptSessions(db, [session()]);
+    await editSession(db, 's1', { activityTypeId: 'jogging', start: '2026-11-24T07:30', durationMin: 30 });
+    expect(await db.plannedSessions.get('s1')).toMatchObject({
+      activityTypeId: 'jogging',
+      start: '2026-11-24T07:30',
+      durationMin: 30,
+      why: CHANGED_WHY,
+      status: 'accepted',
+    });
+    // Nothing changed: the why line stays.
+    await acceptSessions(db, [session({ id: 's2' })]);
+    await editSession(db, 's2', { activityTypeId: 'yoga', start: '2026-11-23T18:00', durationMin: 45 });
+    expect((await db.plannedSessions.get('s2'))?.why).toEqual({ de: 'x', en: 'x' });
+  });
+
+  it('keeps a moved workout and its exercises; another activity drops it', async () => {
+    const workout = { templateId: 'core-round', exerciseIds: ['a', 'b'] };
+    await acceptSessions(db, [session({ activityTypeId: 'bodyweight-moderate', workout })]);
+    const moved = { activityTypeId: 'bodyweight-moderate', start: '2026-11-26T18:00', durationMin: 25 };
+    await editSession(db, 's1', { ...moved, workout: { templateId: 'core-round', exerciseIds: ['c'] } });
+    expect((await db.plannedSessions.get('s1'))?.workout).toEqual(workout);
+    await editSession(db, 's1', { ...moved, activityTypeId: 'jogging' });
+    expect((await db.plannedSessions.get('s1'))?.workout).toBeUndefined();
+  });
+
+  it('keeps the own-session line when an own session changes', async () => {
+    const s = await addOwnSession(db, await person(), own);
+    await editSession(db, s.id, { ...own, durationMin: 30 });
+    expect((await db.plannedSessions.get(s.id))?.why).toEqual(OWN_WHY);
+  });
+
+  it('changes and removes only planned sessions, never done ones', async () => {
+    await acceptSessions(db, [session(), session({ id: 's2' })]);
+    await completeSession(db, 's1');
+    await expect(editSession(db, 's1', { ...own })).rejects.toThrow(/Only planned/);
+    await expect(removeSession(db, 's1')).rejects.toThrow(/done session/);
+    await expect(editSession(db, 'nope', { ...own })).rejects.toThrow(/Unknown/);
+    await expect(removeSession(db, 'nope')).rejects.toThrow(/Unknown/);
+    await removeSession(db, 's2');
+    expect(await db.plannedSessions.get('s2')).toBeUndefined();
   });
 });

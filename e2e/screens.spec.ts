@@ -292,6 +292,37 @@ for (const lang of ['de', 'en'] as const) {
       await expect(coverage.locator('.chip')).toHaveCount(6);
       await expect(coverage).toContainText(t.coverage.hint);
 
+      // An own session on today: what, time and length; then change it and delete it again.
+      await page.getByRole('button', { name: t.editor.add }).click();
+      await expect(page.getByRole('heading', { name: t.editor.addTitle })).toBeFocused();
+      await expect(weekStatus(page)).toBeEmpty();
+      await page.getByLabel(t.editor.what).selectOption({ label: 'Yoga' });
+      await page.getByLabel(t.manualLog.time).fill('19:00');
+      await page.getByLabel(t.manualLog.duration).fill('0');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.durationMin);
+      await page.getByLabel(t.manualLog.duration).fill('20');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '4f-own-session', project, lang);
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.editor.added })).toBeVisible();
+      const own = page.locator('.day .session.accepted').filter({ hasText: t.editor.edit });
+      await expect(own).toContainText('19:00–19:20');
+      await expect(own).toContainText(lang === 'de' ? 'Deine eigene Einheit' : 'Your own session');
+      await own.getByRole('button', { name: t.editor.edit }).click();
+      await expect(page.getByRole('heading', { name: t.editor.editTitle })).toBeFocused();
+      await page.getByLabel(t.manualLog.duration).fill('30');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.editor.changed })).toBeVisible();
+      await expect(own).toContainText('19:00–19:30');
+      await own.getByRole('button', { name: t.editor.edit }).click();
+      await page.getByRole('button', { name: t.editor.remove }).click();
+      await expect(page.getByText(t.editor.removeQuestion)).toBeFocused();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.editor.removed })).toBeVisible();
+      await expect(page.locator('.day .session.accepted')).toHaveCount(0);
+
       // Looking back: last week is read-only, with nothing to plan; one tap back to this week.
       await page.getByRole('button', { name: t.week.prev }).click();
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '46'));

@@ -2,9 +2,10 @@ import type { WeekbeatDB } from './db.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, LoggedActivity, PlannedSession } from './types.ts';
+import type { I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout } from './types.ts';
 
 const newId = (): Id => crypto.randomUUID();
+const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 /**
  * Planned-session operations behind the week view. The planner only proposes; these run when the person taps.
@@ -31,6 +32,92 @@ export async function setSessionLength(db: WeekbeatDB, id: Id, durationMin: numb
   }
   const n = await db.plannedSessions.update(id, { durationMin });
   if (n === 0 && !(await db.plannedSessions.get(id))) throw new ValidationError('session', 'Unknown session');
+}
+
+/** What the person sets when adding or changing a session in the week editor. */
+export interface SessionChange {
+  activityTypeId: Id;
+  /** A built-in workout with its exercises fixed (core/workouts `buildWorkout`); none for a plain activity. */
+  workout?: SessionWorkout;
+  /** Local date and time, YYYY-MM-DDTHH:mm. */
+  start: string;
+  durationMin: number;
+}
+
+/** The "why" line of sessions the person added or changed themselves: no planner reason applies any more. */
+export const OWN_WHY: I18nText = { de: 'Deine eigene Einheit', en: 'Your own session' };
+export const CHANGED_WHY: I18nText = { de: 'Von dir geändert', en: 'Changed by you' };
+
+function validateChange(c: SessionChange): void {
+  if (!LOCAL_DATE_TIME.test(c.start)) throw new ValidationError('time', 'Start must be YYYY-MM-DDTHH:mm');
+  if (!Number.isInteger(c.durationMin) || c.durationMin < 1) {
+    throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
+  }
+  if (!c.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
+  if (c.workout && c.workout.exerciseIds.length === 0)
+    throw new ValidationError('workout', 'A workout needs exercises');
+}
+
+/** Adds a session the person planned themselves on any day; it is accepted at once and counts like any other. */
+export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionChange): Promise<PlannedSession> {
+  validateChange(c);
+  return db.transaction('rw', db.profiles, db.plannedSessions, async () => {
+    if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
+    const session: PlannedSession = {
+      id: newId(),
+      profileId,
+      activityTypeId: c.activityTypeId,
+      start: c.start,
+      durationMin: c.durationMin,
+      why: OWN_WHY,
+      status: 'accepted',
+      ...(c.workout ? { workout: c.workout } : {}),
+    };
+    await db.plannedSessions.add(session);
+    return session;
+  });
+}
+
+/**
+ * Changes an accepted (not yet done) session's activity or workout, time and length in place. A new activity
+ * without a workout drops the old workout; the planner's reason no longer fits, so the "why" line says the person
+ * changed it. The same workout keeps its exercises.
+ */
+export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Promise<void> {
+  validateChange(c);
+  await db.transaction('rw', db.plannedSessions, async () => {
+    const s = await db.plannedSessions.get(id);
+    if (!s) throw new ValidationError('session', 'Unknown session');
+    if (s.status !== 'accepted') throw new ValidationError('session', 'Only planned sessions can be changed');
+    const same =
+      s.activityTypeId === c.activityTypeId &&
+      s.workout?.templateId === c.workout?.templateId &&
+      s.start === c.start &&
+      s.durationMin === c.durationMin;
+    if (same) return;
+    // Dexie removes properties updated to undefined.
+    await db.plannedSessions.update(id, {
+      activityTypeId: c.activityTypeId,
+      workout: c.workout ? (s.workout?.templateId === c.workout.templateId ? s.workout : c.workout) : undefined,
+      start: c.start,
+      durationMin: c.durationMin,
+      why: s.why.de === OWN_WHY.de ? OWN_WHY : CHANGED_WHY,
+    });
+  });
+}
+
+/**
+ * Deletes a planned session the person no longer wants. A done session stays (its log counts), and so does any
+ * session a log belongs to; correct the log instead.
+ */
+export async function removeSession(db: WeekbeatDB, id: Id): Promise<void> {
+  await db.transaction('rw', db.plannedSessions, db.loggedActivities, async () => {
+    const s = await db.plannedSessions.get(id);
+    if (!s) throw new ValidationError('session', 'Unknown session');
+    const logged = await db.loggedActivities.where('plannedSessionId').equals(id).count();
+    if (s.status === 'done' || logged > 0) throw new ValidationError('session', 'A done session cannot be removed');
+    await db.plannedSessions.delete(id);
+  });
 }
 
 /**
@@ -96,8 +183,6 @@ export interface NewManualLog {
   start: string;
   durationMin: number;
 }
-
-const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 /**
  * Logs an activity that was not planned and has no place (a walk, a bike ride to work). It is a `manual` log, so it

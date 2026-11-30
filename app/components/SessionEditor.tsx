@@ -1,0 +1,191 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ValidationError,
+  WORKOUT_TEMPLATES,
+  addOwnSession,
+  buildWorkout,
+  editSession,
+  removeSession,
+  type IsoDate,
+  type Lang,
+  type PlannedSession,
+  type Profile,
+} from '../../core/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { db } from '../db.ts';
+import { useExercises } from '../exerciseLibrary.ts';
+import { localeOf } from '../format.ts';
+import { optionalNumber } from '../memberships.ts';
+import { ConfirmRemove } from './ConfirmRemove.tsx';
+
+const WORKOUT = 'workout:';
+const ACTIVITY = 'activity:';
+
+/**
+ * Adds an own session to a day, or changes a planned one: what (a built-in workout or any activity), day, time and
+ * length; a planned session can also be removed. Days run from today to the end of the shown week: past days are
+ * logged, not planned. Saved on this device only.
+ */
+export function SessionEditor({
+  profile,
+  days,
+  day,
+  defaultTime,
+  session,
+  onDone,
+  onCancel,
+}: {
+  profile: Profile;
+  /** Days that can be picked (today or later in the shown week). */
+  days: readonly IsoDate[];
+  /** The day the editor opened on. */
+  day: IsoDate;
+  /** Start time offered for a new session (the day's first free window, if any). */
+  defaultTime: string;
+  /** The session to change; none adds a new one. */
+  session?: PlannedSession;
+  onDone: (text: string) => void;
+  onCancel: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const exercises = useExercises(lang);
+  const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
+  const activities = [...activityCatalogue].sort(
+    (a, b) =>
+      Number(profile.hobbies.includes(b.id)) - Number(profile.hobbies.includes(a.id)) ||
+      a.name[lang].localeCompare(b.name[lang], lang),
+  );
+  const [what, setWhat] = useState(() =>
+    session
+      ? session.workout
+        ? WORKOUT + session.workout.templateId
+        : ACTIVITY + session.activityTypeId
+      : WORKOUT_TEMPLATES[0]
+        ? WORKOUT + WORKOUT_TEMPLATES[0].id
+        : ACTIVITY + (activities[0]?.id ?? ''),
+  );
+  const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
+  const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);
+  const [duration, setDuration] = useState(String(session?.durationMin ?? profile.preferredSessionMin ?? ''));
+  const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
+
+  useEffect(() => heading.current?.focus(), []);
+
+  // Built-in workouts with at least one usable exercise (the library always has some; own packs may add more).
+  const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
+    tpl,
+    built: exercises ? buildWorkout(tpl, exercises, knowledgeRules) : undefined,
+  })).filter((w) => !exercises || (w.built?.exerciseIds.length ?? 0) > 0);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+      setError(t('errors.time'));
+      return;
+    }
+    let change;
+    if (what.startsWith(WORKOUT)) {
+      const w = workouts.find((x) => x.tpl.id === what.slice(WORKOUT.length));
+      if (!w?.built) return; // exercises still loading
+      change = {
+        activityTypeId: w.tpl.activityTypeId,
+        workout: { templateId: w.tpl.id, exerciseIds: w.built.exerciseIds },
+      };
+    } else {
+      change = { activityTypeId: what.slice(ACTIVITY.length) };
+    }
+    const full = { ...change, start: `${date}T${time}`, durationMin: optionalNumber(duration) ?? Number.NaN };
+    try {
+      if (session) await editSession(db, session.id, full);
+      else await addOwnSession(db, profile.id, full);
+      onDone(t(session ? 'editor.changed' : 'editor.added'));
+    } catch (err) {
+      setError(err instanceof ValidationError ? t(`errors.${err.field}`, { defaultValue: err.message }) : String(err));
+    }
+  };
+
+  return (
+    <form className="subcard" onSubmit={(e) => void submit(e)} noValidate aria-labelledby={`${id}-title`}>
+      <h4 id={`${id}-title`} ref={heading} tabIndex={-1}>
+        {t(session ? 'editor.editTitle' : 'editor.addTitle')}
+      </h4>
+      <div className="field">
+        <label htmlFor={`${id}-what`}>{t('editor.what')}</label>
+        <select id={`${id}-what`} value={what} onChange={(e) => setWhat(e.target.value)}>
+          <optgroup label={t('editor.workouts')}>
+            {workouts.map(({ tpl }) => (
+              <option key={tpl.id} value={WORKOUT + tpl.id}>
+                {tpl.name[lang]}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={t('editor.activities')}>
+            {activities.map((a) => (
+              <option key={a.id} value={ACTIVITY + a.id}>
+                {a.name[lang]}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-day`}>{t('manualLog.day')}</label>
+        <select id={`${id}-day`} value={date} onChange={(e) => setDate(e.target.value)}>
+          {(days.includes(date) ? days : [date, ...days]).map((d) => (
+            <option key={d} value={d}>
+              {dayFmt.format(new Date(`${d}T12:00`))}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="row">
+        <label className="inline" htmlFor={`${id}-time`}>
+          <span>{t('manualLog.time')}</span>
+          <input id={`${id}-time`} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </label>
+        <label className="inline" htmlFor={`${id}-duration`}>
+          <span>{t('manualLog.duration')}</span>
+          <input
+            id={`${id}-duration`}
+            inputMode="numeric"
+            autoComplete="off"
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+          />
+        </label>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {removing && session ? (
+        <ConfirmRemove
+          text={t('editor.removeQuestion')}
+          onYes={async () => {
+            await removeSession(db, session.id);
+            onDone(t('editor.removed'));
+          }}
+          onNo={() => setRemoving(false)}
+        />
+      ) : (
+        <div className="actions">
+          <button type="submit">{t('common.save')}</button>
+          <button type="button" className="ghost" onClick={onCancel}>
+            {t('common.cancel')}
+          </button>
+          {session && (
+            <button type="button" className="ghost" onClick={() => setRemoving(true)}>
+              {t('editor.remove')}
+            </button>
+          )}
+        </div>
+      )}
+    </form>
+  );
+}

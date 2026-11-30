@@ -390,6 +390,8 @@ h4 {
 .card,
 .subcard {
   display: grid;
+  /* One column that may shrink below its content (a long select option), so the form never overflows. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -400,6 +402,10 @@ h4 {
 }
 .subcard {
   border-style: dashed;
+}
+/* In a form card a field takes the card's width, and a long select option doesn't widen it. */
+.subcard > .field {
+  grid-template-columns: minmax(0, 1fr);
 }
 .step {
   font-size: 0.8125rem;
@@ -441,6 +447,8 @@ input[type='number'] {
 }
 select {
   border-color: var(--muted);
+  /* Long option names (activities) must not push the field past a narrow card. */
+  max-width: 100%;
 }
 .error {
   color: var(--error);
@@ -862,6 +870,16 @@ label.inline input {
 .rest-day {
   font-size: 0.875rem;
   margin: 4px 0;
+}
+.add-session {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 2px dashed var(--field-line);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--accent-text);
+  font-weight: 700;
 }
 .day > button.ghost {
   margin-top: 6px;

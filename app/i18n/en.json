@@ -252,7 +252,9 @@
     "pausedUntil": "Please choose an end date from today on.",
     "health": "Please do the health check first.",
     "restDays": "Please choose a valid date.",
-    "future": "That is in the future. Please choose a time up to now."
+    "future": "That is in the future. Please choose a time up to now.",
+    "durationMin": "The length must be a whole number of at least 1.",
+    "workout": "There are no suitable exercises for this workout."
   },
   "data": {
     "title": "Your data",
@@ -807,5 +809,20 @@
       "legs": "Legs & glutes"
     },
     "titlePast": "Trained that week"
+  },
+  "editor": {
+    "add": "+ Own session on this day",
+    "addTitle": "Own session",
+    "edit": "Change",
+    "editLabel": "Change {{activity}} on {{day}}",
+    "editTitle": "Change session",
+    "what": "What",
+    "workouts": "Weekbeat workouts",
+    "activities": "Activities",
+    "added": "Session planned.",
+    "changed": "Session changed.",
+    "remove": "Delete session",
+    "removeQuestion": "Delete this session?",
+    "removed": "Session deleted."
   }
 }

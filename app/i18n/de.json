@@ -252,7 +252,9 @@
     "pausedUntil": "Bitte ein Enddatum ab heute wählen.",
     "health": "Bitte zuerst den Gesundheits-Check machen.",
     "restDays": "Bitte ein gültiges Datum wählen.",
-    "future": "Das liegt in der Zukunft. Bitte wähle einen Zeitpunkt bis jetzt."
+    "future": "Das liegt in der Zukunft. Bitte wähle einen Zeitpunkt bis jetzt.",
+    "durationMin": "Die Dauer muss eine ganze Zahl ab 1 sein.",
+    "workout": "Für dieses Workout gibt es keine passenden Übungen."
   },
   "data": {
     "title": "Deine Daten",
@@ -807,5 +809,20 @@
       "legs": "Beine & Po"
     },
     "titlePast": "In dieser Woche trainiert"
+  },
+  "editor": {
+    "add": "+ Eigene Einheit an diesem Tag",
+    "addTitle": "Eigene Einheit",
+    "edit": "Ändern",
+    "editLabel": "{{activity}} am {{day}} ändern",
+    "editTitle": "Einheit ändern",
+    "what": "Was",
+    "workouts": "Weekbeat-Workouts",
+    "activities": "Aktivitäten",
+    "added": "Einheit eingeplant.",
+    "changed": "Einheit geändert.",
+    "remove": "Einheit löschen",
+    "removeQuestion": "Diese Einheit löschen?",
+    "removed": "Einheit gelöscht."
   }
 }
