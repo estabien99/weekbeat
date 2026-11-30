@@ -24,6 +24,7 @@ import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
 import { sessionName } from '../sessionName.ts';
+import { workoutHash } from '../workout.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -114,13 +115,18 @@ export function Today({ profile }: { profile: Profile }) {
         eyebrow={eyebrow}
         title={name}
         meta={[t('today.minutes', { count: s.durationMin }), placeName(s.placeId)].filter(Boolean).join(' · ')}
-        chips={(activity(s.activityTypeId)?.muscleGroups ?? []).map((m) => t(`muscleGroups.${m}`))}
+        chips={(s.workout ? [] : (activity(s.activityTypeId)?.muscleGroups ?? [])).map((m) => t(`muscleGroups.${m}`))}
         why={s.why[lang]}
       >
         {s.status === 'done' ? (
           <p className="ok">{t('plan.statusDone')}</p>
         ) : actions ? (
           <>
+            {s.workout && (
+              <a className="btn" href={workoutHash(s.id)}>
+                {t('workout.open')}
+              </a>
+            )}
             <button
               type="button"
               className="cta"
