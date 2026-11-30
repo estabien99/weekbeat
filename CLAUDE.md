@@ -186,7 +186,10 @@ When the user agrees to continue in a new session, the current session sets it u
    take over (subscribe to them), and "read CLAUDE.md and only the doc sections the task needs".
 4. Tell the auditor ("Weekbeat – Code-Audit", tag `weekbeat:audit`, found with `list_sessions`) the new session's
    title and id in one short message.
-5. Tell the user the new session's title, then stop working in the old one. Don't archive it unless the user asks.
+5. Tell the user the new session's title, then stop working in the old one.
+6. Archive the old session once the hand-over succeeded: the new session exists and its first turn has not failed
+   (`get_session`), and the auditor has the message. Use `archive_session` with the old session's own id (`get_session`
+   without an id). This is the last step; if the hand-over failed, don't archive and tell the user (decided 30.11.2026).
 
 ## Lessons learned (add one line whenever something went wrong or the user corrected you)
 
