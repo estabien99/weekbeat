@@ -156,6 +156,15 @@ next starts. No dates yet.
 - Don't ask about things the gate already holds: open the PR and tell the user it is waiting for their approval.
 - One topic per PR, small PRs. Keep working on the next issue while a PR waits; don't stack unrelated work on it.
 
+## Usage budget (decided 30.11.2026)
+
+- All sessions share the user's usage limits. The nightly audit (21:13) and the user's own requests come first.
+- Before starting a new issue or PR, call `get_session` without an id and read `external_metadata.rate_limit_info`.
+  If `status` is anything other than `allowed`, or `isUsingOverage` is true: finish the current step to a clean point
+  (push, PR open, auto-merge set), don't start new work, and tell the user in one line when the limit resets (`resetsAt`).
+- Quiet time: don't start new issues after 20:00 Europe/Berlin. Finish the current PR and stop.
+- Keep sessions short: hand over to a new session when an issue is done rather than carrying a long context.
+
 ## Workflow
 
 - `npm run check` = lint + Prettier check + typecheck + unit tests with coverage thresholds + build. CI runs it on
@@ -170,8 +179,17 @@ next starts. No dates yet.
   PRs only when the user asks. `main` is protected (PR + green checks) and allows **squash merges only**: the PR
   title becomes the commit title, so write it like a commit message. Merged branches are deleted; start the next
   task from a fresh `main`.
-- Model choice: architecture and hard decisions on Opus; everyday implementation on Sonnet. If a task looks
-  like it needs a stronger model than the session runs on, say so instead of guessing.
+- **Model choice (decided 30.11.2026):** pick the model per task, not per habit.
+  - **Opus:** architecture and design decisions, data model and storage changes, import/export and validation,
+    anything security- or privacy-relevant, health/red-flag logic, knowledge rules and their sources, hard bugs,
+    and reviewing your own PR before you open it.
+  - **Sonnet:** everyday implementation that follows a clear plan: UI screens and components, UI text in
+    de/en, planner/game changes with clear tests, e2e and screenshot updates, refactors inside one module.
+  - **Haiku:** mechanical work only: searches across the repo, renames, formatting fixes, reading logs.
+  - At hand-over, create the new session with the model the next issue needs (`create_session` `model`), and say
+    in the hand-over why. Inside a session, hand routine parts to a helper agent with the smaller model (Agent tool
+    `model`), and keep decisions and the final check yourself. If a task turns out harder than its model, say so
+    and switch rather than guess.
 - Long sessions get expensive: when a topic is done, suggest a fresh session; this file + the doc make that cheap.
 
 ## Switching to a new session
