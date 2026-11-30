@@ -581,7 +581,10 @@
     "unplanned_one": "{{count}} of them was unplanned.",
     "unplanned_other": "{{count}} of them were unplanned.",
     "notDone": "Planned but not done: {{list}}.",
-    "hint": "Just a look back. Tomorrow simply continues with the next week."
+    "hint": "Just a look back. Tomorrow simply continues with the next week.",
+    "weekBefore_one": "The week before: {{count}} session.",
+    "weekBefore_other": "The week before: {{count}} sessions.",
+    "skipsNext": "The next proposal plans this differently: on another day or shorter. You decide."
   },
   "privacy": {
     "title": "Privacy",
