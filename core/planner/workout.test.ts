@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { exerciseLibrary } from '../../exercises/index.ts';
+import type { PlannedSession } from '../model/types.ts';
+import { input, profile, saturdayMtb } from './fixtures.ts';
+import { planWeek } from './plan.ts';
+import { replan } from './replan.ts';
+
+// Built-in workouts (issue #64): no hobbies, no programme, no membership: Weekbeat still has real sessions.
+const plain = profile({ hobbies: [], goals: [{ kind: 'sessions', target: 3 }] });
+const base = { programmes: [], anchors: [], memberships: [], exercises: exerciseLibrary };
+const workouts = (p: ReturnType<typeof planWeek>) => p.proposals.filter((x) => x.session.workout);
+
+describe('built-in workouts in the plan', () => {
+  it('plans workouts without hobbies, programmes or memberships, up to the WHO strength days', () => {
+    const plan = planWeek(input({ ...base, profiles: [plain] }));
+    const w = workouts(plan);
+    expect(w).toHaveLength(2);
+    expect(w.every((x) => x.session.activityTypeId === 'bodyweight-moderate')).toBe(true);
+    expect(w.every((x) => x.session.workout!.exerciseIds.length > 0)).toBe(true);
+    // WHO: all major muscle groups on 2 days, so the full-body workout twice.
+    expect(w.map((x) => x.session.workout!.templateId)).toEqual(['full-body', 'full-body']);
+  });
+
+  it('names the workout and the WHO strength day in the why line', () => {
+    const [first, second] = workouts(planWeek(input({ ...base, profiles: [plain] })));
+    expect(first!.session.why.de).toMatch(/^Ganzkörper-Kraft am Montag: Krafttag 1 von 2, wie die WHO empfiehlt/);
+    expect(first!.session.why.en).toMatch(/^Full-body strength on Monday: strength day 1 of 2, as the WHO recommends/);
+    expect(second!.session.why.de).toContain('Krafttag 2 von 2');
+  });
+
+  it('plans none without exercises, keeping the old behaviour', () => {
+    const plan = planWeek(input({ ...base, exercises: undefined, profiles: [plain] }));
+    expect(plan.proposals).toEqual([]);
+    expect(plan.notes.map((n) => n.kind)).toEqual(['no-activity']);
+  });
+
+  it('counts strength days already in the week', () => {
+    const strength = (id: string, start: string): PlannedSession => ({
+      ...saturdayMtb,
+      id,
+      activityTypeId: 'weight-training',
+      start,
+      durationMin: 45,
+    });
+    const anchors = [strength('s1', '2026-11-23T18:00'), strength('s2', '2026-11-25T18:00')];
+    const plan = planWeek(input({ ...base, anchors, profiles: [plain] }));
+    expect(workouts(plan)).toEqual([]);
+  });
+
+  it('offers a workout next to MTB, as the complement rule asks for strength', () => {
+    const plan = planWeek(input({ ...base, anchors: [saturdayMtb], profiles: [profile({ hobbies: ['mtb'] })] }));
+    const w = workouts(plan);
+    expect(w.length).toBeGreaterThan(0);
+    // Cycling already works the legs (sourced muscle groups), so the upper body comes first.
+    expect(w[0]!.session.workout!.templateId).toBe('upper-core');
+  });
+
+  it('keeps the workout when the session is moved', () => {
+    const plan = planWeek(input({ ...base, profiles: [plain] }));
+    const session = { ...workouts(plan)[0]!.session, status: 'accepted' as const };
+    const offers = replan(input({ ...base, profiles: [plain], anchors: [session] }), {
+      sessionId: session.id,
+      notBefore: '2026-11-23T08:00',
+    });
+    const moved = offers.filter((o) => o.kind === 'new-slot');
+    expect(moved.length).toBeGreaterThan(0);
+    for (const o of moved) if (o.kind === 'new-slot') expect(o.session.workout).toEqual(session.workout);
+  });
+});

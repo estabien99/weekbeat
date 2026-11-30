@@ -159,11 +159,9 @@ for (const lang of ['de', 'en'] as const) {
       await first.first().locator('.swap').click();
       await expect(setupStatus(page)).toContainText(t.setup.week.swapped.split('{{to}}')[0]!);
       await expect(first).toHaveCount(3);
-      await expect(
-        page.getByRole('img', {
-          name: t.setup.week.ringLabel.replace('{{minutes}}', '150').replace('{{target}}', '150'),
-        }),
-      ).toBeVisible();
+      // Planned minutes against the WHO 150 (vigorous minutes count double, so a swap may go above it).
+      const ring = t.setup.week.ringLabel.replace('{{target}}', '150').split('{{minutes}}');
+      await expect(page.getByRole('img', { name: new RegExp(`^${ring[0]}\\d+${ring[1]}$`) })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);

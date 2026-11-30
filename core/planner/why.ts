@@ -1,4 +1,6 @@
 import type { ActivityCategory, ActivityType, BodyArea, I18nText, IsoDate, WeeklyGoal } from '../model/types.ts';
+import { adultWeeklyTarget } from '../knowledge.ts';
+import { strengthDays } from './candidates.ts';
 import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
 import { dayIndexOf } from './time.ts';
 import { type Candidate, type ScoreTerm, TERMS } from './types.ts';
@@ -100,6 +102,17 @@ function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nT
   }
 }
 
+/** "Krafttag 1 von 2 (WHO)" while the week has fewer strength days than the WHO recommends. */
+function strengthPhrase(ctx: ScoreContext): I18nText | undefined {
+  const min = adultWeeklyTarget(ctx.rules)?.strengthDaysMin;
+  const done = strengthDays(ctx.week);
+  if (min === undefined || done >= min) return undefined;
+  return {
+    de: `Krafttag ${done + 1} von ${min}, wie die WHO empfiehlt`,
+    en: `strength day ${done + 1} of ${min}, as the WHO recommends`,
+  };
+}
+
 /** The "why" line, from the state of the week before this session is added. */
 export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreContext): I18nText {
   const ranked = [...terms]
@@ -111,8 +124,11 @@ export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreCon
     if (p) phrases.push(p);
     if (phrases.length === 2) break;
   }
+  // A built-in workout names its template and, while the week lacks strength days, says which one this is.
+  const strength = c.workout ? strengthPhrase(ctx) : undefined;
+  if (strength) phrases.splice(0, phrases.length, ...[strength, ...phrases].slice(0, 2));
   const day = WEEKDAYS[dayIndexOf(c.start)]!;
-  const name = c.activity.name;
+  const name = c.workout?.template.name ?? c.activity.name;
   const de = phrases.map((p) => p.de).join(', ');
   const en = phrases.map((p) => p.en).join(', ');
   return {

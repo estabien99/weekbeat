@@ -1,11 +1,12 @@
-import type { IsoDate, IsoDateTime, PlanInput } from '../core/index.ts';
+import { allExercises, type IsoDate, type IsoDateTime, type PlanInput } from '../core/index.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
 import { withProviderLimits } from './memberships.ts';
 
 /** Everything the planner reads, straight from this device's database (nothing leaves the device). */
 export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime): Promise<PlanInput> {
-  const [profiles, availability, places, memberships, programmes, anchors, logs] = await Promise.all([
+  const [profiles, availability, places, memberships, programmes, anchors, logs, custom] = await Promise.all([
     db.profiles.toArray(),
     db.availability.toArray(),
     db.places.toArray(),
@@ -13,6 +14,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     db.programmes.toArray(),
     db.plannedSessions.toArray(),
     db.loggedActivities.toArray(),
+    db.customExercises.toArray(),
   ]);
   return {
     weekStart,
@@ -26,5 +28,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     logs,
     catalogue: activityCatalogue,
     rules: knowledgeRules,
+    // Built-in workouts use the library plus the household's own and imported exercises.
+    exercises: allExercises(exerciseLibrary, custom),
   };
 }

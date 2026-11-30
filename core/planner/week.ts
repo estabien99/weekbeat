@@ -1,4 +1,13 @@
-import type { ActivityType, Id, IsoDate, Membership, Place, Profile } from '../model/types.ts';
+import type {
+  ActivityType,
+  Id,
+  IsoDate,
+  Membership,
+  MuscleGroup,
+  Place,
+  PlannedSession,
+  Profile,
+} from '../model/types.ts';
 import { DAY_MIN, type Interval, hhmmToMin, minuteOfWeek } from './time.ts';
 import type { Candidate, PlanInput } from './types.ts';
 
@@ -12,6 +21,8 @@ export interface Done {
   programmeId?: Id;
   /** Where it happens or happened: visits count toward check-in limits. */
   placeId?: Id;
+  /** Muscle groups it works: a built-in workout's exercises, else the activity's own (sourced) groups. */
+  worked?: MuscleGroup[];
 }
 
 /** One person's week as the planner sees it, in week minutes. */
@@ -67,8 +78,14 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     (s) => s.profileId === profile.id && COUNTING.has(s.status) && thisWeek(s.start),
   );
   const anchorIds = new Set(anchors.map((s) => s.id));
+  const exercises = new Map((input.exercises ?? []).map((e) => [e.id, e]));
+  const workedBy = (s: Pick<PlannedSession, 'activityTypeId' | 'workout'>): MuscleGroup[] =>
+    s.workout
+      ? [...new Set(s.workout.exerciseIds.flatMap((id) => exercises.get(id)?.primary ?? []))]
+      : ((byId.get(s.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]);
   const fromAnchors: Done[] = anchors.map((s) => ({
     activity: byId.get(s.activityTypeId),
+    worked: workedBy(s),
     start: minuteOfWeek(s.start, weekStart),
     durationMin: s.durationMin,
     travelMin: s.placeId ? (travel.get(s.placeId) ?? 0) : 0,
@@ -81,6 +98,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     .filter((l) => !(l.plannedSessionId && anchorIds.has(l.plannedSessionId)))
     .map((l) => ({
       activity: byId.get(l.activityTypeId),
+      worked: workedBy(l),
       start: minuteOfWeek(l.start, weekStart),
       durationMin: l.durationMin,
       travelMin: 0,
@@ -103,6 +121,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
 export function addPick(week: ProfileWeek, c: Candidate): void {
   week.done.push({
     activity: c.activity,
+    worked: c.workout ? c.workout.worked : ((c.activity.muscleGroups ?? []) as MuscleGroup[]),
     start: c.start,
     durationMin: c.durationMin,
     travelMin: c.place?.travelMin ?? 0,

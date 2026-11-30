@@ -2,6 +2,7 @@ import type {
   ActivityCategory,
   ActivityType,
   Availability,
+  Exercise,
   I18nText,
   Id,
   IsoDate,
@@ -9,10 +10,13 @@ import type {
   KnowledgeRule,
   LoggedActivity,
   Membership,
+  MuscleGroup,
   PlannedSession,
   Place,
   Profile,
   Programme,
+  SessionWorkout,
+  WorkoutTemplate,
 } from '../model/types.ts';
 
 /** Everything the planner reads. A snapshot: the planner never reads the clock, storage or the network. */
@@ -33,6 +37,11 @@ export interface PlanInput {
   logs: LoggedActivity[];
   catalogue: ActivityType[];
   rules: KnowledgeRule[];
+  /**
+   * Exercises built-in workouts may use (library, own and imported). Without them the planner plans no built-in
+   * workouts.
+   */
+  exercises?: Exercise[];
   /** Earliest start for new sessions, usually "now" as the app sees it (the planner never reads the clock). */
   notBefore?: IsoDateTime;
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
@@ -76,12 +85,14 @@ export interface Candidate {
   place?: Place;
   programme?: Programme;
   /** Why the planner considered this activity at all. */
-  origin: 'programme' | 'hobby' | 'complement';
+  origin: 'programme' | 'hobby' | 'complement' | 'workout';
   equipment: string[];
   start: number;
   durationMin: number;
   /** Household members who have the same activity at the same place and start. */
   withProfileIds?: Id[];
+  /** Built-in workouts: the template and the exercises picked for this week. */
+  workout?: SessionWorkout & { template: WorkoutTemplate; worked: MuscleGroup[] };
 }
 
 /** A household member's session another person could join (same activity, place and start). */

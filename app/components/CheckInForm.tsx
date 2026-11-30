@@ -13,6 +13,7 @@ import {
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { optionalNumber } from '../memberships.ts';
+import { sessionName } from '../sessionName.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -67,7 +68,6 @@ export function CheckInForm({
     setActivity(planned.activityTypeId);
     setDuration(String(planned.durationMin));
   }
-  const activityName = (aid: string) => activityCatalogue.find((a) => a.id === aid)?.name[lang] ?? aid;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -97,7 +97,7 @@ export function CheckInForm({
           <input type="checkbox" checked={linkPlanned} onChange={(e) => setLinkPlanned(e.target.checked)} />
           <span>
             {t('checkIn.planned', {
-              activity: activityName(planned.activityTypeId),
+              activity: sessionName(planned, lang),
               time: planned.start.slice(11, 16),
             })}
           </span>

@@ -24,6 +24,7 @@ import {
   type WeeklyTargetData,
 } from '../core/index.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
 
 /**
  * The guided setup (issue #61): what the person likes, when it fits, and the first week. Everything here is pure
@@ -157,6 +158,8 @@ export function draftInput(
     programmes: [],
     anchors: [],
     logs: [],
+    // Nothing of the household's own yet: built-in workouts use the library.
+    exercises: exerciseLibrary,
   };
 }
 

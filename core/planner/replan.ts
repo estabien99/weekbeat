@@ -1,3 +1,4 @@
+import { WORKOUT_TEMPLATES } from '../workouts/index.ts';
 import type { I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
 import { type Option, candidatesFor, optionsFor } from './candidates.ts';
 import type { Candidate } from './types.ts';
@@ -55,13 +56,25 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const shared = sharedFor(profile, input, []);
   const programme = input.programmes.find((p) => p.id === affected.programmeId);
   const typical = programme?.typicalSessions.find((t) => t.activityTypeId === activity.id);
+  // A built-in workout moves with its exercises.
+  const template = WORKOUT_TEMPLATES.find((t) => t.id === affected.workout?.templateId);
+  const primary = new Map((input.exercises ?? []).map((e) => [e.id, e.primary]));
+  const workout =
+    affected.workout && template
+      ? {
+          ...affected.workout,
+          template,
+          worked: [...new Set(affected.workout.exerciseIds.flatMap((id) => primary.get(id) ?? []))],
+        }
+      : undefined;
   const same: Option = {
     activity,
     durationMin: affected.durationMin,
     equipment: typical?.equipment ?? [],
     ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
-    origin: programme ? 'programme' : 'hobby',
+    origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
     programme,
+    ...(workout ? { workout } : {}),
   };
   const later = (r: Ranked) => r.c.start >= notBefore;
 
@@ -97,7 +110,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   }));
   if (fallback) {
     const day = WEEKDAYS[dayIndexOf(fallback.c.start)]!;
-    const name = fallback.c.activity.name;
+    const name = fallback.c.workout?.template.name ?? fallback.c.activity.name;
     offers.push({
       kind: 'fallback',
       replaces: affected.id,

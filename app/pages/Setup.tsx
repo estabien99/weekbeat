@@ -33,6 +33,7 @@ import {
   type Slot,
   type TileId,
 } from '../setupPlan.ts';
+import { sessionName } from '../sessionName.ts';
 
 type Stage = 'name' | 'likes' | 'times' | 'week' | 'health';
 const STEPS: Stage[] = ['likes', 'times', 'week'];
@@ -163,8 +164,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           onSwap={(i) => {
             const before = week.sessions[i]!;
             const next = swapSession(input, week.sessions, i, week.declined);
-            const nameOf = (s: PlannedSession) =>
-              activityCatalogue.find((a) => a.id === s.activityTypeId)?.name[lang] ?? s.activityTypeId;
+            const nameOf = (s: PlannedSession) => sessionName(s, lang);
             if (!next) {
               setMessage(t('setup.week.noSwap', { name: nameOf(before) }));
               return;
@@ -469,8 +469,7 @@ function WeekStep({
           {week.sessions.map((s, i) => {
             const date = new Date(`${s.start}:00`);
             const dayIndex = (date.getDay() + 6) % 7;
-            const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
-            const title = activity?.name[lang] ?? s.activityTypeId;
+            const title = sessionName(s, lang);
             return (
               <li key={s.id} className="setup-session">
                 <span className="when" aria-hidden="true">

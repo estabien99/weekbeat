@@ -23,6 +23,7 @@ import { localeOf } from '../format.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
+import { sessionName } from '../sessionName.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -70,7 +71,6 @@ export function Today({ profile }: { profile: Profile }) {
   const next = todays.length === 0 ? planned.find((s) => s.status === 'accepted' && s.start > nowIso) : undefined;
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
-  const activityName = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
   const activity = (id: string) => activityCatalogue.find((a) => a.id === id);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -106,7 +106,7 @@ export function Today({ profile }: { profile: Profile }) {
   };
 
   const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
-    const name = activityName(s.activityTypeId);
+    const name = sessionName(s, lang);
     return (
       <SessionCard
         key={s.id}

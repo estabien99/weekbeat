@@ -21,7 +21,7 @@ import { COUNTING, type ProfileWeek, addPick, buildWeek, pausedThroughDay } from
 import { CATEGORIES, explain, formatDate } from './why.ts';
 
 const byId = <T extends { id: string }>(xs: readonly T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
-const ORIGIN_ORDER: Record<Candidate['origin'], number> = { programme: 0, hobby: 1, complement: 2 };
+const ORIGIN_ORDER: Record<Candidate['origin'], number> = { programme: 0, hobby: 1, workout: 2, complement: 3 };
 
 export interface Ranked {
   c: Candidate;
@@ -69,6 +69,7 @@ export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18
     why,
     status: 'proposed',
     ...(c.withProfileIds ? { withProfileIds: c.withProfileIds } : {}),
+    ...(c.workout ? { workout: { templateId: c.workout.templateId, exerciseIds: c.workout.exerciseIds } } : {}),
   };
 }
 
