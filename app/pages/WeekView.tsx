@@ -25,6 +25,7 @@ import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../conn
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
+import { SessionEditor } from '../components/SessionEditor.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { WeekReview } from '../components/WeekReview.tsx';
@@ -96,6 +97,8 @@ export function WeekView({ profile }: { profile: Profile }) {
   );
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [logging, setLogging] = useState(false);
+  // The session being changed, or 'new' for an own session on the picked day.
+  const [editing, setEditing] = useState<PlannedSession | 'new' | null>(null);
   const [view, setView] = useState<'me' | 'household'>('me');
   const [message, setMessage] = useState('');
   // Which week the proposal is shown for. Automatic (interview setting) when the week has nothing planned yet;
@@ -163,12 +166,25 @@ export function WeekView({ profile }: { profile: Profile }) {
   const switchWeek = (o: number) => {
     setMessage('');
     setReplanning(null);
+    setEditing(null);
     setOffset(o);
   };
   const pickDay = (iso: string) => {
     setMessage('');
     setReplanning(null);
+    setEditing(null);
     setPicked(iso);
+  };
+  // Own sessions are planned from today to the end of the shown week; past days are logged instead.
+  const editDays = dayIsos.filter((iso) => iso >= today);
+  const closeEditor = (text: string) => {
+    setEditing(null);
+    setMessage(text);
+  };
+  const openEditor = (what: PlannedSession | 'new') => {
+    setMessage('');
+    setReplanning(null);
+    setEditing(what);
   };
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
     setMessage('');
@@ -410,7 +426,26 @@ export function WeekView({ profile }: { profile: Profile }) {
                                   {t('plan.move')}
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                className="ghost"
+                                aria-label={t('editor.editLabel', label)}
+                                onClick={() => openEditor(s)}
+                              >
+                                {t('editor.edit')}
+                              </button>
                             </div>
+                          )}
+                          {editing !== null && editing !== 'new' && editing.id === s.id && (
+                            <SessionEditor
+                              profile={profile}
+                              days={editDays}
+                              day={iso}
+                              defaultTime={s.start.slice(11, 16)}
+                              session={s}
+                              onCancel={() => setEditing(null)}
+                              onDone={closeEditor}
+                            />
                           )}
                           {replanning?.session.id === s.id && (
                             <ReplanPanel
@@ -464,6 +499,21 @@ export function WeekView({ profile }: { profile: Profile }) {
                     ))}
                   </ul>
                 )}
+                {iso >= today &&
+                  (editing === 'new' ? (
+                    <SessionEditor
+                      profile={profile}
+                      days={editDays}
+                      day={iso}
+                      defaultTime={windows[0]?.from ?? ''}
+                      onCancel={() => setEditing(null)}
+                      onDone={closeEditor}
+                    />
+                  ) : (
+                    <button type="button" className="add-session" onClick={() => openEditor('new')}>
+                      {t('editor.add')}
+                    </button>
+                  ))}
               </section>
             );
           })}

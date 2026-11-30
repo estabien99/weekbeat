@@ -812,7 +812,6 @@
   },
   "editor": {
     "add": "+ Eigene Einheit an diesem Tag",
-    "addLabel": "Eigene Einheit am {{day}} hinzufügen",
     "addTitle": "Eigene Einheit",
     "edit": "Ändern",
     "editLabel": "{{activity}} am {{day}} ändern",

@@ -812,7 +812,6 @@
   },
   "editor": {
     "add": "+ Own session on this day",
-    "addLabel": "Add an own session on {{day}}",
     "addTitle": "Own session",
     "edit": "Change",
     "editLabel": "Change {{activity}} on {{day}}",
