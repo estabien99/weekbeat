@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deleteCustomExercise, type Exercise, type Id, type Lang } from '../../core/index.ts';
+import { ConfirmRemove } from '../components/ConfirmRemove.tsx';
 import { OwnExerciseForm } from '../components/OwnExerciseForm.tsx';
 import { Chips } from '../components/ui/Chips.tsx';
 import { db } from '../db.ts';
@@ -158,7 +159,7 @@ export function ExerciseDetail({ exerciseId, activeId }: { exerciseId: Id; activ
             <div className="card">
               {mode === 'confirm' ? (
                 <ConfirmRemove
-                  name={exercise.name[lang]}
+                  text={t('exercises.removeConfirm', { name: exercise.name[lang] })}
                   onYes={async () => {
                     await deleteCustomExercise(db, exercise.id);
                     setFlash(t('common.removed', { name: exercise.name[lang] }));
@@ -240,26 +241,5 @@ function Attribution({ exercise }: { exercise: Exercise }) {
         </>
       )}
     </section>
-  );
-}
-
-function ConfirmRemove({ name, onYes, onNo }: { name: string; onYes: () => Promise<void>; onNo: () => void }) {
-  const { t } = useTranslation();
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => ref.current?.focus(), []);
-  return (
-    <div className="confirm">
-      <p ref={ref} tabIndex={-1}>
-        {t('exercises.removeConfirm', { name })}
-      </p>
-      <div className="actions">
-        <button type="button" className="danger" onClick={() => void onYes()}>
-          {t('common.removeConfirm')}
-        </button>
-        <button type="button" className="ghost" onClick={onNo}>
-          {t('common.cancel')}
-        </button>
-      </div>
-    </div>
   );
 }

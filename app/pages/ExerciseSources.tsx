@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Exercise, Lang } from '../../core/index.ts';
+import { ConfirmRemove } from '../components/ConfirmRemove.tsx';
+import { db } from '../db.ts';
 import { EXERCISES_HASH, LICENCE_URL, exerciseHash, licenceName, useExercises } from '../exerciseLibrary.ts';
 
 const WGER = 'https://wger.de/';
@@ -12,6 +14,8 @@ export function ExerciseSources() {
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const exercises = useExercises(lang);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [status, setStatus] = useState('');
   const loaded = exercises !== undefined;
   useEffect(() => {
     if (loaded) heading.current?.focus();
@@ -32,6 +36,9 @@ export function ExerciseSources() {
       <h2 id="sources-title" ref={heading} tabIndex={-1}>
         {t('exercises.sources.title')}
       </h2>
+      <p role="status" className="ok">
+        {status}
+      </p>
       <div className="card stack">
         <p>{t('exercises.sources.intro')}</p>
         <p>{t('exercises.sources.licence')}</p>
@@ -58,13 +65,51 @@ export function ExerciseSources() {
           id={`sources-pack-${i}`}
           exercises={list}
           lang={lang}
-        />
+        >
+          {confirming === pack ? (
+            <ConfirmRemove
+              text={t('exercises.pack.removeConfirm', { name: pack, count: list.length })}
+              onYes={async () => {
+                await db.customExercises.bulkDelete(list.map((e) => e.id));
+                setConfirming(null);
+                setStatus(t('exercises.pack.removed', { name: pack }));
+                heading.current?.focus();
+              }}
+              onNo={() => setConfirming(null)}
+            />
+          ) : (
+            <div className="actions">
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  setStatus('');
+                  setConfirming(pack);
+                }}
+              >
+                {t('exercises.pack.remove', { name: pack })}
+              </button>
+            </div>
+          )}
+        </SourceList>
       ))}
     </article>
   );
 }
 
-function SourceList({ title, id, exercises, lang }: { title: string; id: string; exercises: Exercise[]; lang: Lang }) {
+function SourceList({
+  title,
+  id,
+  exercises,
+  lang,
+  children,
+}: {
+  title: string;
+  id: string;
+  exercises: Exercise[];
+  lang: Lang;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <section className="card" aria-labelledby={id}>
@@ -100,6 +145,7 @@ function SourceList({ title, id, exercises, lang }: { title: string; id: string;
           );
         })}
       </ul>
+      {children}
     </section>
   );
 }
