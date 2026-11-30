@@ -456,6 +456,18 @@ export interface RecoveryData {
   minHours: number;
 }
 
+/**
+ * Dose for repetition exercises in built-in workouts (`forCategories` are exercise categories). Workouts show
+ * these ranges as they are and let the person choose within them; holds and stretches need a rule of their own.
+ */
+export interface DoseData {
+  forCategories: ExerciseCategory[];
+  /** Sets per exercise. */
+  sets?: { min: number; max: number };
+  /** End each set with this many repetitions still in reserve (near-failure without reaching it). */
+  repsInReserve?: { min: number; max: number };
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -474,5 +486,6 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'complement'; data: ComplementData })
   | (RuleBase & { part: 'deload'; data: DeloadData })
   | (RuleBase & { part: 'recovery'; data: RecoveryData })
+  | (RuleBase & { part: 'dose'; data: DoseData })
   | (RuleBase & { part: 'screening'; data: ScreeningData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
