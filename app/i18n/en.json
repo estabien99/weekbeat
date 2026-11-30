@@ -793,5 +793,19 @@
     "finishedTitle": "Done",
     "finishedText": "{{name}} is done. Well done.",
     "log": "Log as done"
+  },
+  "coverage": {
+    "title": "Trained this week",
+    "open": "{{area}} open",
+    "hint": "For strength sessions, Weekbeat plans open areas first.",
+    "areas": {
+      "core": "Core",
+      "back": "Back",
+      "chest": "Chest",
+      "shoulders": "Shoulders",
+      "arms": "Arms",
+      "legs": "Legs & glutes"
+    },
+    "titlePast": "Trained that week"
   }
 }

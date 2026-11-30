@@ -274,7 +274,8 @@ a.btn.cta {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-section.day {
+section.day,
+.coverage {
   max-width: 640px;
 }
 .day-head {
