@@ -13,6 +13,13 @@
       "description": "Bicycling, mountain, general"
     },
     "setting": "outdoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Pouliquen C et al. Impact of Power Output on Muscle Activation and 3D Kinematics During an Incremental Test to Exhaustion in Professional Cyclists. Front Sports Act Living 2021;2:516911. doi:10.3389/fspor.2020.516911",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7988189/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_BIKING",
       "healthKit": "cycling",
@@ -56,6 +63,13 @@
       "description": "Bicycling, general"
     },
     "setting": "outdoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Pouliquen C et al. Impact of Power Output on Muscle Activation and 3D Kinematics During an Incremental Test to Exhaustion in Professional Cyclists. Front Sports Act Living 2021;2:516911. doi:10.3389/fspor.2020.516911",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7988189/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "low",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_BIKING",
@@ -104,6 +118,13 @@
       "description": "Bicycling, self-selected easy pace"
     },
     "setting": "outdoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Pouliquen C et al. Impact of Power Output on Muscle Activation and 3D Kinematics During an Incremental Test to Exhaustion in Professional Cyclists. Front Sports Act Living 2021;2:516911. doi:10.3389/fspor.2020.516911",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7988189/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "low",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_BIKING",
@@ -152,6 +173,13 @@
       "description": "Bicycling, stationary, RPM/Spin bike class"
     },
     "setting": "indoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Pouliquen C et al. Impact of Power Output on Muscle Activation and 3D Kinematics During an Incremental Test to Exhaustion in Professional Cyclists. Front Sports Act Living 2021;2:516911. doi:10.3389/fspor.2020.516911",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7988189/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "low",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_BIKING_STATIONARY",
@@ -200,6 +228,13 @@
       "description": "Bicycling, stationary, general"
     },
     "setting": "indoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Pouliquen C et al. Impact of Power Output on Muscle Activation and 3D Kinematics During an Incremental Test to Exhaustion in Professional Cyclists. Front Sports Act Living 2021;2:516911. doi:10.3389/fspor.2020.516911",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7988189/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "low",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_BIKING_STATIONARY",
@@ -680,6 +715,13 @@
       "description": "Jogging, general, self-selected pace"
     },
     "setting": "outdoor",
+    "muscleGroups": ["glutes", "quads", "calves"],
+    "muscleGroupsSource": {
+      "title": "Hamner SR, Seth A, Delp SL. Muscle contributions to propulsion and support during running. J Biomech 2010;43(14):2709–2716. doi:10.1016/j.jbiomech.2010.06.025",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2973845/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "medium",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_RUNNING",
@@ -728,6 +770,13 @@
       "description": "Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise"
     },
     "setting": "outdoor",
+    "muscleGroups": ["glutes", "quads", "hamstrings", "calves"],
+    "muscleGroupsSource": {
+      "title": "Liu MQ, Anderson FC, Schwartz MH, Delp SL. Muscle contributions to support and progression over a range of walking speeds. J Biomech 2008;41(15):3243–3252. doi:10.1016/j.jbiomech.2008.07.031",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4423744/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_WALKING",
       "healthKit": "walking",
@@ -814,6 +863,13 @@
       "description": "Swimming laps, freestyle, slow, recreational"
     },
     "setting": "indoor",
+    "muscleGroups": ["chest", "upperBack", "arms"],
+    "muscleGroupsSource": {
+      "title": "Kwok WY, So BCL, Ng SMS. Underwater Surface Electromyography for the Evaluation of Muscle Activity during Front Crawl Swimming: A Systematic Review. J Sports Sci Med 2023;22(1):1–16. doi:10.52082/jssm.2023.1",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9982531/",
+      "confidence": "medium",
+      "lastReviewed": "2026-11-30"
+    },
     "impact": "low",
     "mapping": {
       "healthConnect": "EXERCISE_TYPE_SWIMMING_POOL",
