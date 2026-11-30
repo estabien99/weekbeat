@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   acceptSessions,
   applyReplan,
   completeSession,
+  correctable,
   getAvailability,
   healthHold,
   isoWeek,
@@ -17,6 +18,7 @@ import {
   toggleRestDay,
   weekOf,
   type Lang,
+  type LoggedActivity,
   type PlannedSession,
   type Profile,
   type ReplanOffer,
@@ -24,6 +26,7 @@ import {
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
+import { LogEditor } from '../components/LogEditor.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
 import { SessionEditor } from '../components/SessionEditor.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -99,6 +102,8 @@ export function WeekView({ profile }: { profile: Profile }) {
   const [logging, setLogging] = useState(false);
   // The session being changed, or 'new' for an own session on the picked day.
   const [editing, setEditing] = useState<PlannedSession | 'new' | null>(null);
+  // The log being corrected (looking back).
+  const [correcting, setCorrecting] = useState<string | null>(null);
   const [view, setView] = useState<'me' | 'household'>('me');
   const [message, setMessage] = useState('');
   // Which week the proposal is shown for. Automatic (interview setting) when the week has nothing planned yet;
@@ -167,16 +172,31 @@ export function WeekView({ profile }: { profile: Profile }) {
     setMessage('');
     setReplanning(null);
     setEditing(null);
+    setCorrecting(null);
+    setLogging(false);
     setOffset(o);
   };
   const pickDay = (iso: string) => {
     setMessage('');
     setReplanning(null);
     setEditing(null);
+    setCorrecting(null);
     setPicked(iso);
   };
   // Own sessions are planned from today to the end of the shown week; past days are logged instead.
   const editDays = dayIsos.filter((iso) => iso >= today);
+  // Logs are added and corrected on the shown week's days up to today.
+  const logDays = dayIsos.filter((iso) => iso <= today);
+  const openCorrect = (logId: string) => {
+    setMessage('');
+    setReplanning(null);
+    setEditing(null);
+    setCorrecting(logId);
+  };
+  const closeCorrect = (text: string) => {
+    setCorrecting(null);
+    setMessage(text);
+  };
   const closeEditor = (text: string) => {
     setEditing(null);
     setMessage(text);
@@ -184,6 +204,7 @@ export function WeekView({ profile }: { profile: Profile }) {
   const openEditor = (what: PlannedSession | 'new') => {
     setMessage('');
     setReplanning(null);
+    setCorrecting(null);
     setEditing(what);
   };
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
@@ -267,6 +288,8 @@ export function WeekView({ profile }: { profile: Profile }) {
       {logging && (
         <ManualLogForm
           profile={profile}
+          days={logDays.length > 0 ? logDays : [today]}
+          day={logDays.includes(selected) ? selected : logDays.at(-1)}
           onCancel={() => setLogging(false)}
           onDone={(text) => {
             setLogging(false);
@@ -395,6 +418,23 @@ export function WeekView({ profile }: { profile: Profile }) {
                               {sessionOfPlanned(logged, s.id)?.combo && ` · ${t('plan.combo')}`}
                             </p>
                           )}
+                          {s.status === 'done' && (
+                            <CorrectLog
+                              log={sessionOfPlanned(logged, s.id)?.logs.find(correctable)}
+                              label={label}
+                              correcting={correcting}
+                              onOpen={openCorrect}
+                              editor={(log) => (
+                                <LogEditor
+                                  profile={profile}
+                                  log={log}
+                                  days={logDays}
+                                  onCancel={() => setCorrecting(null)}
+                                  onDone={closeCorrect}
+                                />
+                              )}
+                            />
+                          )}
                           {s.status === 'missed' && <p className="muted">{t('plan.statusMissed')}</p>}
                           {s.status === 'accepted' && (
                             <div className="actions">
@@ -495,6 +535,21 @@ export function WeekView({ profile }: { profile: Profile }) {
                           </span>
                         </p>
                         <p className="ok">{t('week.logged')}</p>
+                        <CorrectLog
+                          log={m.logs.find(correctable)}
+                          label={{ activity: sessionName(m.primary, lang), day: dayName(m.primary.start) }}
+                          correcting={correcting}
+                          onOpen={openCorrect}
+                          editor={(log) => (
+                            <LogEditor
+                              profile={profile}
+                              log={log}
+                              days={logDays}
+                              onCancel={() => setCorrecting(null)}
+                              onDone={closeCorrect}
+                            />
+                          )}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -529,6 +584,37 @@ export function WeekView({ profile }: { profile: Profile }) {
 
       <p className="hint">{t('week.hint')}</p>
     </section>
+  );
+}
+
+/** "Korrigieren" for a session's log made in Weekbeat, and the log editor below it while it is open. */
+function CorrectLog({
+  log,
+  label,
+  correcting,
+  onOpen,
+  editor,
+}: {
+  log: LoggedActivity | undefined;
+  label: { activity: string; day: string };
+  correcting: string | null;
+  onOpen: (logId: string) => void;
+  editor: (log: LoggedActivity) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (!log) return null;
+  if (correcting === log.id) return <>{editor(log)}</>;
+  return (
+    <div className="actions">
+      <button
+        type="button"
+        className="ghost"
+        aria-label={t('logEditor.openLabel', label)}
+        onClick={() => onOpen(log.id)}
+      >
+        {t('logEditor.open')}
+      </button>
+    </div>
   );
 }
 

@@ -335,6 +335,29 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4e-past-week', project, lang);
+      // Adding what was forgotten last week, then correcting and deleting it again.
+      await page.getByRole('button', { name: t.manualLog.open }).click();
+      await page.getByLabel(t.manualLog.duration).fill('30');
+      await page.getByLabel(t.manualLog.time, { exact: true }).fill('18:00');
+      await page.getByRole('button', { name: t.manualLog.save }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
+      const entry = page.locator('.day .session.logged');
+      await expect(entry).toContainText('18:00–18:30');
+      await entry.getByRole('button', { name: t.logEditor.open }).click();
+      await expect(page.getByRole('heading', { name: t.logEditor.title })).toBeFocused();
+      await page.getByLabel(t.manualLog.duration).fill('45');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '4g-correct-log', project, lang);
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.logEditor.changed })).toBeVisible();
+      await expect(entry).toContainText('18:00–18:45');
+      await entry.getByRole('button', { name: t.logEditor.open }).click();
+      await page.getByRole('button', { name: t.logEditor.remove }).click();
+      await expect(page.getByText(t.logEditor.removeQuestion)).toBeFocused();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.logEditor.removed })).toBeVisible();
+      await expect(page.locator('.day')).toContainText(t.week.nothing);
       await page.getByRole('button', { name: t.plan.thisWeek }).click();
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '47'));
 
