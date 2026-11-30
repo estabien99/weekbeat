@@ -34,6 +34,13 @@ describe('built-in workouts in the plan', () => {
     expect(plan.notes.map((n) => n.kind)).toEqual(['no-activity']);
   });
 
+  it('replaces the generic option of the same activity (home bodyweight training as a hobby)', () => {
+    const plan = planWeek(input({ ...base, profiles: [profile({ hobbies: ['bodyweight-moderate'] })] }));
+    const bodyweight = plan.proposals.filter((x) => x.session.activityTypeId === 'bodyweight-moderate');
+    // The WHO strength days come as workouts; once they are there, the hobby is planned as it is.
+    expect(bodyweight.map((x) => x.session.workout?.templateId)).toEqual(['full-body', 'full-body', undefined]);
+  });
+
   it('counts strength days already in the week', () => {
     const strength = (id: string, start: string): PlannedSession => ({
       ...saturdayMtb,

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from './db.ts';
 import { mergedSessions } from './merge.ts';
 import { ValidationError, createHousehold } from './repo.ts';
-import { acceptSessions, applyReplan, logActivity, setSessionStatus } from './sessions.ts';
+import { acceptSessions, applyReplan, logActivity, setSessionLength, setSessionStatus } from './sessions.ts';
 import type { PlannedSession } from './types.ts';
 
 const session = (over: Partial<PlannedSession> = {}): PlannedSession => ({
@@ -41,6 +41,15 @@ describe('planned sessions', () => {
     expect((await db.plannedSessions.get('s1'))?.status).toBe('done');
     await setSessionStatus(db, 's1', 'done'); // same status again is fine
     await expect(setSessionStatus(db, 'nope', 'missed')).rejects.toThrow(/Unknown/);
+  });
+
+  it('changes a session length to whole minutes only', async () => {
+    await acceptSessions(db, [session()]);
+    await setSessionLength(db, 's1', 25);
+    expect((await db.plannedSessions.get('s1'))?.durationMin).toBe(25);
+    await expect(setSessionLength(db, 's1', 0)).rejects.toThrow(/whole number/);
+    await expect(setSessionLength(db, 's1', 12.5)).rejects.toThrow(/whole number/);
+    await expect(setSessionLength(db, 'nope', 20)).rejects.toThrow(/Unknown/);
   });
 
   it('applies a replan offer without losing the original', async () => {

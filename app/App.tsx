@@ -16,10 +16,12 @@ import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
 import { Today } from './pages/Today.tsx';
 import { WeekView } from './pages/WeekView.tsx';
+import { Workout } from './pages/Workout.tsx';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
+import { workoutIdFromHash } from './workout.ts';
 
-type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources';
+type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources' | 'workout';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -35,12 +37,12 @@ const PAGES: Record<string, Page> = {
 };
 
 function pageFromHash(hash: string): Page {
-  return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : 'today');
+  return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-/** Which tab is current; sub-pages belong to "Ich". */
-const tabOf = (page: Page): Tab => (TABS.includes(page) ? (page as Tab) : 'me');
+/** Which tab is current; a workout belongs to "Heute", other sub-pages to "Ich". */
+const tabOf = (page: Page): Tab => (TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : 'me');
 
 export function App() {
   const { t } = useTranslation();
@@ -76,8 +78,10 @@ export function App() {
       // The detail page names the tab after the exercise itself.
       exercise: t('exercises.title'),
       exerciseSources: t('exercises.sources.title'),
+      workout: t('workout.title'),
     };
-    if (page === 'exercise' && !inSetup) return;
+    // Detail pages name the tab after their own content.
+    if ((page === 'exercise' || page === 'workout') && !inSetup) return;
     document.title =
       inSetup && page !== 'privacy' && page !== 'imprint' ? t('setup.title') : t('app.pageTitle', { page: name[page] });
   }, [t, page, inSetup]);
@@ -129,6 +133,8 @@ export function App() {
             <Exercises activeId={active?.id} />
           ) : page === 'exercise' ? (
             <ExerciseDetail key={hash} exerciseId={exerciseIdFromHash(hash) ?? ''} activeId={active?.id} />
+          ) : page === 'workout' ? (
+            <Workout key={hash} sessionId={workoutIdFromHash(hash) ?? ''} />
           ) : page === 'exerciseSources' ? (
             <ExerciseSources />
           ) : page === 'places' && active ? (

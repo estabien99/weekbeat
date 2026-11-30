@@ -140,7 +140,12 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   if (workout) {
     const durationMin = lengthOf(workout.activity);
     if (durationMin === undefined) missingLength = true;
-    else options.push({ ...workout, durationMin });
+    else {
+      // The workout is a concrete session of that activity: it replaces the generic hobby or complement option.
+      const generic = options.findIndex((o) => o.activity.id === workout.activity.id && o.origin !== 'programme');
+      if (generic >= 0) options.splice(generic, 1);
+      options.push({ ...workout, durationMin });
+    }
   }
   return { options, missingLength };
 }

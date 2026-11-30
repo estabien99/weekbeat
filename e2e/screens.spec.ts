@@ -67,12 +67,12 @@ const setupStatus = (page: Page) => page.locator('.setup [role="status"]');
 const tile = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label} `) });
 
 const DAY_NAMES = {
-  de: { monday: 'Montag', saturday: 'Samstag' },
-  en: { monday: 'Monday', saturday: 'Saturday' },
+  de: { monday: 'Montag', wednesday: 'Mittwoch', saturday: 'Samstag' },
+  en: { monday: 'Monday', wednesday: 'Wednesday', saturday: 'Saturday' },
 } as const;
 
 /** A cell of setup step 2 ("Montag abends"). */
-const slot = (page: Page, lang: Lang, day: 'monday' | 'saturday', part: 'morning' | 'noon' | 'evening') =>
+const slot = (page: Page, lang: Lang, day: 'monday' | 'wednesday' | 'saturday', part: 'morning' | 'noon' | 'evening') =>
   page.getByRole('button', {
     name: T[lang].setup.times.slot
       .replace('{{day}}', DAY_NAMES[lang][day])
@@ -802,6 +802,80 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.common.removeConfirm }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Testpaket' })).toBeVisible();
       await expect(page.locator('.source-list li')).toHaveCount(library.length);
+    });
+  });
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const w = t.workout;
+
+  test.describe(`${lang} workout`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`built-in workout: overview, length, run-through, logged (${lang})`, async ({ page }, info) => {
+      test.setTimeout(90_000);
+      const project = info.project.name;
+      // Nothing picked, Wednesday evenings: today (Wednesday 10:00) gets a built-in workout tonight.
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await slot(page, lang, 'wednesday', 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await expect(page.locator('.yes-no')).toHaveCount(5);
+      await answerHealth(page, lang, 'no');
+      await expect(page).toHaveTitle(title(t.nav.today));
+
+      const fullBody = lang === 'de' ? 'Ganzkörper-Kraft' : 'Full-body strength';
+      // Two sessions fit tonight's window: both are the full-body workout (WHO: 2 strength days).
+      await expect(page.getByRole('heading', { name: fullBody })).toHaveCount(2);
+      await page.getByRole('link', { name: w.open }).first().click();
+      await expect(page.getByRole('heading', { name: fullBody, level: 2 })).toBeFocused();
+      await expect(page).toHaveTitle(title(fullBody));
+      await expect(tab(page, t.nav.today)).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByText(w.sets.replace('{{min}}', '2').replace('{{max}}', '3'))).toBeVisible();
+      await expect(page.getByText(w.stopOnPain)).toBeVisible();
+      await expect(page.locator('.workout-list > li')).toHaveCount(7);
+
+      // Length: a preset, then an own value; nothing below one minute.
+      const minutes = (n: number) => t.today.minutes.replace('{{count}}', String(n));
+      await page
+        .getByRole('group', { name: w.length })
+        .getByRole('button', { name: minutes(25) })
+        .click();
+      await expect(page.getByRole('main').getByRole('status')).toHaveText(w.lengthSaved.replace('{{count}}', '25'));
+      await page.getByLabel(w.ownLength).fill('0');
+      await page.getByRole('button', { name: w.applyLength }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.sessionMin);
+      await page.getByLabel(w.ownLength).fill('30');
+      await page.getByRole('button', { name: w.applyLength }).click();
+      await expect(page.getByRole('main').getByRole('status')).toHaveText(w.lengthSaved.replace('{{count}}', '30'));
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12-workout', project, lang);
+
+      // Guided run-through: sets within the sourced 2–3, then on to the next exercise.
+      await page.getByRole('button', { name: w.start }).click();
+      const run = (n: number) =>
+        w.runTitle.replace('{{name}}', fullBody).replace('{{n}}', String(n)).replace('{{total}}', '7');
+      await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
+      await expect(page.getByRole('button', { name: w.nextExercise })).toHaveCount(0);
+      await page.getByRole('button', { name: w.setDone }).click();
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12b-workout-run', project, lang);
+      await page.getByRole('button', { name: w.nextExercise }).click();
+      await expect(page.getByRole('heading', { name: run(2) })).toBeFocused();
+      await page.getByRole('button', { name: w.stop }).click();
+      await expect(page.getByRole('heading', { name: w.finishedTitle })).toBeFocused();
+      await page.getByRole('button', { name: w.log }).click();
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await expect(page.locator('.hero p.ok', { hasText: t.plan.statusDone })).toHaveCount(1);
     });
   });
 }

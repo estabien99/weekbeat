@@ -24,6 +24,15 @@ export async function setSessionStatus(
   if (n === 0 && !(await db.plannedSessions.get(id))) throw new ValidationError('session', 'Unknown session');
 }
 
+/** Changes a planned session's length (e.g. the workout screen's 15/25/40/free picker); whole minutes from 1. */
+export async function setSessionLength(db: WeekbeatDB, id: Id, durationMin: number): Promise<void> {
+  if (!Number.isInteger(durationMin) || durationMin < 1) {
+    throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
+  }
+  const n = await db.plannedSessions.update(id, { durationMin });
+  if (n === 0 && !(await db.plannedSessions.get(id))) throw new ValidationError('session', 'Unknown session');
+}
+
 /**
  * Marks a session done and logs it, so the game and later weeks can count it (game state is derived from logs). A
  * session at a place is logged as a visit (a check-in), so it counts toward check-in limits and the value meter

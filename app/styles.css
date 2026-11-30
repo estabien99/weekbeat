@@ -1428,3 +1428,28 @@ textarea {
   display: inline-block;
   min-height: 24px;
 }
+
+/* Built-in workout (#64) */
+.workout-list {
+  margin: 0;
+  padding-left: 1.5em;
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.workout-list > li {
+  display: grid;
+  gap: 6px;
+}
+.notice {
+  font-weight: 600;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.inline-form .field {
+  flex: 1 1 12rem;
+}
