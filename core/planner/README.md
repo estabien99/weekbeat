@@ -21,8 +21,12 @@ Rules:
   inactive until a sourced `recovery` rule exists (issue #3).
 - **Never more than the goal.** The planner plans up to the person's own goals and, if set, their
   `game.weeklyMaxSessions`; there is no other weekly maximum.
-- **Session length** comes from the programme, else `profile.preferredSessionMin`, else minutes goal ÷ sessions
-  goal. Without one, hobbies and complements are not planned and a note asks for a length.
+- **Session length** comes from the programme, else `profile.preferredSessionMin`. Without that the planner is in
+  **auto mode** (issue #64): an activity the person has logged keeps the median of their own logs (a long MTB ride
+  stays long); everything else gets the minutes still open this week (own minutes goal, else the WHO adult minimum)
+  ÷ the sessions still open, capped at the longest free stretch; once the minutes are reached, target ÷ sessions
+  goal. Without a sessions goal or weekly target, hobbies and complements are not planned and a note asks for a
+  length.
 - **Weights** (`DEFAULT_WEIGHTS`) are engine tuning, not fitness rules: they only rank options that passed every hard
   constraint.
 - **Determinism:** every input list is sorted by id first; equal scores fall back to start, origin, place, activity.

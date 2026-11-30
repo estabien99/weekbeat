@@ -1,7 +1,8 @@
-import { openComplements } from '../knowledge.ts';
-import type { ActivityType, Place, Profile, Programme } from '../model/types.ts';
+import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
+import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { placeFits } from './constraints.ts';
-import { DAY_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
+import { progress } from './score.ts';
+import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, PlanInput, SharedSession } from './types.ts';
 import { type ProfileWeek, occupied } from './week.ts';
 
@@ -34,6 +35,45 @@ function validLength(n: number): number | undefined {
   return Number.isFinite(n) && n >= 1 ? n : undefined;
 }
 
+/** The weekly minutes auto length aims for: the person's own minutes goal (all activities), else the WHO minimum. */
+function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): number | undefined {
+  const own = profile.goals.find((g) => g.kind === 'minutes' && !g.categories);
+  return own ? own.target : adultWeeklyTarget(rules)?.moderateMinutes?.min;
+}
+
+/**
+ * Auto length (issue #64), when the person set no length of their own: the minutes still open this week ÷ the
+ * sessions still open toward their sessions goal, so a long MTB ride makes the other sessions shorter. Once the
+ * minutes are reached, the whole target ÷ sessions goal. Undefined without a sessions goal or when it is reached.
+ */
+export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
+  const sessions = week.profile.goals.find((g) => g.kind === 'sessions' && !g.categories);
+  const target = minutesTarget(week.profile, rules);
+  if (!sessions || target === undefined || sessions.target <= 0) return undefined;
+  const openSessions = sessions.target - progress(sessions, week.done);
+  if (openSessions <= 0) return undefined;
+  const openMinutes = target - week.done.reduce((sum, d) => sum + d.durationMin, 0);
+  return validLength(Math.round(openMinutes > 0 ? openMinutes / openSessions : target / sessions.target));
+}
+
+/** The person's own usual length for an activity: the median of their logs of it (undefined without logs). */
+export function ownLength(profileId: string, activityId: string, logs: readonly LoggedActivity[]): number | undefined {
+  const mins = logs
+    .filter((l) => l.profileId === profileId && l.activityTypeId === activityId && !l.mergedIntoId)
+    .map((l) => l.durationMin)
+    .filter((m) => validLength(m) !== undefined)
+    .sort((a, b) => a - b);
+  if (mins.length === 0) return undefined;
+  const mid = Math.floor(mins.length / 2);
+  return mins.length % 2 ? mins[mid] : Math.round((mins[mid - 1]! + mins[mid]!) / 2);
+}
+
+/** Free stretches of the person's windows: busy blocks and this week's sessions (travel included) taken out. */
+export function freeStretches(week: ProfileWeek): Interval[] {
+  const blocked = [...week.busy, ...week.done.map(occupied)];
+  return week.windows.flatMap((w) => subtract(w, blocked));
+}
+
 export interface Options {
   options: Option[];
   /** Hobbies or complements were left out because no session length is known. */
@@ -61,7 +101,17 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     });
   }
 
-  const length = sessionLength(profile);
+  // The person's own length wins; in auto mode (none set) activities they have logged keep their own length, the
+  // rest share the open minutes, never longer than the longest free stretch of the week.
+  const fixed = sessionLength(profile);
+  const longest = Math.max(0, ...freeStretches(week).map((f) => f.end - f.start));
+  const auto = profile.preferredSessionMin === undefined ? autoLength(week, input.rules) : undefined;
+  const lengthOf = (a: ActivityType) =>
+    profile.preferredSessionMin !== undefined
+      ? fixed
+      : (ownLength(profile.id, a.id, input.logs) ??
+        (auto !== undefined ? validLength(Math.min(auto, longest)) : undefined) ??
+        fixed);
   const hobbies = [...profile.hobbies].sort().flatMap((id) => byId.get(id) ?? []);
   const weekIds = [...profile.hobbies, ...week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
   const complements = openComplements(weekIds, input.catalogue, input.rules)
@@ -71,12 +121,17 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     ...hobbies.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
     ...complements.map((a) => [a, 'complement'] as [ActivityType, Option['origin']]),
   ];
-  if (length === undefined) return { options, missingLength: extra.length > 0 };
+  let missingLength = false;
   for (const [activity, origin] of extra) {
     if (options.some((o) => o.activity.id === activity.id && o.origin !== 'programme')) continue;
-    options.push({ activity, durationMin: length, equipment: [], origin });
+    const durationMin = lengthOf(activity);
+    if (durationMin === undefined) {
+      missingLength = true;
+      continue;
+    }
+    options.push({ activity, durationMin, equipment: [], origin });
   }
-  return { options, missingLength: false };
+  return { options, missingLength };
 }
 
 function startsIn(free: { start: number; end: number }, place: Place | undefined): number[] {
@@ -100,8 +155,7 @@ export function candidatesFor(
   places: readonly Place[],
   shared: readonly SharedSession[] = [],
 ): Candidate[] {
-  const blocked = [...week.busy, ...week.done.map(occupied)];
-  const free = week.windows.flatMap((w) => subtract(w, blocked));
+  const free = freeStretches(week);
   const others = shared.filter((s) => s.profileId !== week.profile.id);
   const out: Candidate[] = [];
   for (const option of options) {

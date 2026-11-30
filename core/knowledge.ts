@@ -46,6 +46,15 @@ export function weeklyTargetFor(
 }
 
 /**
+ * The WHO weekly target for adults. Profiles store no age, so setup and the planner's auto length use the adult
+ * rule; undefined when the knowledge base has none.
+ */
+export function adultWeeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTargetData | undefined {
+  const rule = rules.find((r) => r.id === 'who-weekly-targets-adults');
+  return rule?.part === 'weekly-targets' ? rule.data : undefined;
+}
+
+/**
  * Converts vigorous minutes to moderate-equivalent minutes using the ratio implied by the target's own ranges
  * (WHO: 150–300 moderate ≙ 75–150 vigorous, i.e. 2:1). No ratio is assumed when the target has no ranges.
  */

@@ -207,15 +207,19 @@ describe('planWeek', () => {
     ]);
   });
 
-  it('asks for a session length instead of guessing one', () => {
-    const plan = planWeek(input({ programmes: [], profiles: [profile({ preferredSessionMin: undefined })] }));
+  it('asks for a session length when neither the person nor a weekly target gives one', () => {
+    const noTarget = knowledgeRules.filter((r) => r.part !== 'weekly-targets');
+    const plan = planWeek(
+      input({ programmes: [], rules: noTarget, profiles: [profile({ preferredSessionMin: undefined })] }),
+    );
     expect(plan.proposals).toEqual([]);
     expect(plan.notes.map((n) => n.kind)).toEqual(['no-duration']);
 
-    const partly = planWeek(input({ profiles: [profile({ preferredSessionMin: undefined })] }));
-    expect(partly.proposals).toHaveLength(2);
     const more = planWeek(
-      input({ profiles: [profile({ preferredSessionMin: undefined, goals: [{ kind: 'sessions', target: 4 }] })] }),
+      input({
+        rules: noTarget,
+        profiles: [profile({ preferredSessionMin: undefined, goals: [{ kind: 'sessions', target: 4 }] })],
+      }),
     );
     // Coach days used up; more would need a session length.
     expect(more.proposals).toHaveLength(2);
