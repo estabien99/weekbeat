@@ -21,6 +21,7 @@
     "primary": ["obliques", "abs"],
     "secondary": ["arms", "quads"],
     "equipment": ["none"],
+    "hold": true,
     "source": {
       "kind": "wger",
       "uuid": "c9e57bbe-e839-44c6-861d-1c8dd2845e36",
@@ -55,6 +56,7 @@
     "primary": ["abs"],
     "secondary": ["shoulders", "obliques", "arms"],
     "equipment": ["none"],
+    "hold": true,
     "harderId": "plank-shoulder-taps",
     "source": {
       "kind": "wger",
@@ -126,6 +128,7 @@
     "primary": ["abs"],
     "secondary": ["obliques"],
     "equipment": ["none"],
+    "hold": true,
     "sides": "each",
     "source": {
       "kind": "wger",
@@ -198,6 +201,7 @@
     "primary": ["obliques", "abs"],
     "secondary": [],
     "equipment": ["mat"],
+    "hold": true,
     "source": {
       "kind": "wger",
       "uuid": "d059c63d-0a81-48a3-912a-44070c0def2e",
@@ -375,6 +379,7 @@
     "primary": ["hamstrings", "quads"],
     "secondary": [],
     "equipment": ["wall"],
+    "hold": true,
     "source": {
       "kind": "wger",
       "uuid": "46ee5805-512a-43a2-944c-97f7744b0078",

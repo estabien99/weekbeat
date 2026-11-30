@@ -172,6 +172,23 @@ describe('validateRows', () => {
     expect(validateRows('badges', [row])).toBe('badges[0].__proto__: unknown field');
   });
 
+  it('accepts a planned session with a built-in workout and checks its fields', () => {
+    const session = {
+      id: 's1',
+      profileId: 'p1',
+      activityTypeId: 'bodyweight-moderate',
+      start: '2026-12-01T18:00',
+      durationMin: 25,
+      why: { de: 'x', en: 'x' },
+      status: 'proposed',
+      workout: { templateId: 'core-round', exerciseIds: ['bird-dog'] },
+    };
+    expect(validateRows('plannedSessions', [session])).toBeNull();
+    expect(validateRows('plannedSessions', [{ ...session, workout: { templateId: 'x', exerciseIds: [1] } }])).toBe(
+      'plannedSessions[0].workout.exerciseIds[0]: expected non-empty text',
+    );
+  });
+
   it('only knows its own tables', () => {
     expect(validateRows('constructor', [{}])).toBe('constructor: unknown table');
     expect(validateRows('__proto__', [{}])).toBe('__proto__: unknown table');

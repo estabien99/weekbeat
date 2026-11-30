@@ -234,6 +234,8 @@ export interface Exercise {
   primary: MuscleGroup[];
   secondary: MuscleGroup[];
   equipment: Equipment[];
+  /** Held in one position (time, not repetitions); repetition doses never apply to it. */
+  hold?: boolean;
   /** "each": do it on both sides; "alternating": switch sides every repetition. */
   sides?: 'each' | 'alternating';
   /** Only where a source states it. */
@@ -333,6 +335,30 @@ export interface PlannedSession {
   status: SessionStatus;
   /** Shared session in the household view. */
   withProfileIds?: Id[];
+  /** Built-in workout, with its exercises fixed when the session was planned. */
+  workout?: SessionWorkout;
+}
+
+/** A built-in workout template (core/workouts): which muscle groups it works and with what. */
+export interface WorkoutTemplate {
+  id: Id;
+  name: I18nText;
+  /**
+   * One exercise per entry, in this order, each working that group as a primary muscle. A group may repeat to get
+   * more than one exercise for it (a core round has several for the abs).
+   */
+  slots: MuscleGroup[];
+  /** Exercise categories it may use. */
+  categories: ExerciseCategory[];
+  /** Equipment it may use besides none. */
+  equipment: Equipment[];
+  /** Catalogue activity the session is planned and logged as. */
+  activityTypeId: Id;
+}
+
+export interface SessionWorkout {
+  templateId: Id;
+  exerciseIds: Id[];
 }
 
 export interface LoggedActivity {
@@ -456,6 +482,18 @@ export interface RecoveryData {
   minHours: number;
 }
 
+/**
+ * Dose for repetition exercises in built-in workouts (`forCategories` are exercise categories). Workouts show
+ * these ranges as they are and let the person choose within them; holds and stretches need a rule of their own.
+ */
+export interface DoseData {
+  forCategories: ExerciseCategory[];
+  /** Sets per exercise. */
+  sets?: { min: number; max: number };
+  /** End each set with this many repetitions still in reserve (near-failure without reaching it). */
+  repsInReserve?: { min: number; max: number };
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -474,5 +512,6 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'complement'; data: ComplementData })
   | (RuleBase & { part: 'deload'; data: DeloadData })
   | (RuleBase & { part: 'recovery'; data: RecoveryData })
+  | (RuleBase & { part: 'dose'; data: DoseData })
   | (RuleBase & { part: 'screening'; data: ScreeningData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });

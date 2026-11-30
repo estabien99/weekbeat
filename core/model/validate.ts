@@ -127,6 +127,7 @@ export const exerciseRow = obj({
   primary: arr(muscle),
   secondary: arr(muscle),
   equipment: arr(oneOf(...EQUIPMENT)),
+  hold: opt(bool),
   sides: opt(oneOf('each', 'alternating')),
   level: opt(oneOf('beginner', 'intermediate', 'advanced')),
   easierId: opt(nonEmpty),
@@ -235,6 +236,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     why: text,
     status: oneOf('proposed', 'accepted', 'done', 'missed', 'moved', 'skipped'),
     withProfileIds: opt(arr(nonEmpty)),
+    workout: opt(obj({ templateId: nonEmpty, exerciseIds: arr(nonEmpty) })),
   }),
   loggedActivities: obj({
     id: nonEmpty,

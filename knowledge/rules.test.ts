@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
-import { MUSCLE_GROUPS } from '../core/model/types.ts';
+import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from '../core/model/types.ts';
 import { validateRows } from '../core/model/validate.ts';
 import { activityCatalogue, knowledgeRules } from './index.ts';
 
-const PARTS = ['intensity', 'weekly-targets', 'impact', 'complement', 'deload', 'recovery', 'principle', 'screening'];
+const PARTS = [
+  'intensity',
+  'weekly-targets',
+  'impact',
+  'complement',
+  'deload',
+  'recovery',
+  'principle',
+  'screening',
+  'dose',
+];
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -192,5 +202,31 @@ describe('activity catalogue', () => {
     expect(FIT_SPORT.has(a.mapping.fit!.sport)).toBe(true);
     expect(FIT_SUB.has(a.mapping.fit!.subSport)).toBe(true);
     if (a.confidence !== 'high') expect(a.mappingNote ?? '').not.toBe('');
+  });
+});
+
+describe('dose rules', () => {
+  const doses = knowledgeRules.flatMap((r) => (r.part === 'dose' ? [r] : []));
+
+  it('name exercise categories and ordered, positive ranges', () => {
+    expect(doses.length).toBeGreaterThan(0);
+    for (const r of doses) {
+      expect(r.data.forCategories.length).toBeGreaterThan(0);
+      for (const c of r.data.forCategories) expect(EXERCISE_CATEGORIES).toContain(c);
+      expect(r.data.sets ?? r.data.repsInReserve).toBeDefined();
+      for (const range of [r.data.sets, r.data.repsInReserve]) {
+        if (!range) continue;
+        expect(range.min).toBeGreaterThan(0);
+        expect(range.min).toBeLessThanOrEqual(range.max);
+      }
+    }
+  });
+
+  it('give each category at most one value per field', () => {
+    for (const field of ['sets', 'repsInReserve'] as const) {
+      for (const c of EXERCISE_CATEGORIES) {
+        expect(doses.filter((r) => r.data[field] && r.data.forCategories.includes(c)).length).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

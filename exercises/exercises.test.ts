@@ -62,6 +62,11 @@ describe('exercise library', () => {
     if (e.sides) expect(['each', 'alternating']).toContain(e.sides);
   });
 
+  it('marks the exercises held in one position as holds', () => {
+    const holds = exerciseLibrary.filter((e) => e.hold).map((e) => e.id);
+    expect(holds.sort()).toEqual(['high-plank', 'hollow-hold', 'plank', 'side-plank', 'wall-sit']);
+  });
+
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s links only to existing variants', (_id, e) => {
     for (const v of [e.easierId, e.harderId]) {
       if (v === undefined) continue;

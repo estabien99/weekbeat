@@ -3,6 +3,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import {
   deloadOffered,
   deloadRuleFor,
+  doseFor,
   intensityOf,
   intensityThresholds,
   matchesSuggestion,
@@ -109,5 +110,21 @@ describe('deload', () => {
 
   it('has no deload rule for categories without a source', () => {
     expect(deloadRuleFor('cycling', knowledgeRules)).toBeUndefined();
+  });
+});
+
+describe('dose', () => {
+  it('merges sets and effort for repetition exercises from the ACSM rules', () => {
+    expect(doseFor('strength', knowledgeRules)).toEqual({
+      sets: { min: 2, max: 3 },
+      repsInReserve: { min: 2, max: 3 },
+      ruleIds: ['acsm-sets-per-exercise', 'acsm-effort-reps-in-reserve'],
+    });
+    expect(doseFor('core', knowledgeRules)?.sets).toEqual({ min: 2, max: 3 });
+  });
+
+  it('gives no dose where no rule covers the category', () => {
+    expect(doseFor('mobility', knowledgeRules)).toBeUndefined();
+    expect(doseFor('strength', [])).toBeUndefined();
   });
 });

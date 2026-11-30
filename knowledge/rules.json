@@ -315,6 +315,66 @@
     "lastReviewed": "2026-11-24"
   },
   {
+    "id": "acsm-sets-per-exercise",
+    "part": "dose",
+    "summary": {
+      "de": "Mindestens 2 Sätze pro Übung; mehr als 2–3 Sätze bringen immer weniger dazu.",
+      "en": "At least 2 sets per exercise; beyond 2–3 sets each extra set adds less."
+    },
+    "data": {
+      "forCategories": ["strength", "core"],
+      "sets": {
+        "min": 2,
+        "max": 3
+      }
+    },
+    "source": {
+      "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
+    },
+    "quote": "A meta-regression ( 187 ) of the effect of volume (weekly) sets showed progression, but as expected, a dose-response that plateaued and showed diminishing returns beyond ~2–3 sets/exercise for strength and ~18–20 weekly sets for hypertrophy with varying loads; thus, healthy adults are advised to complete at least two sets per exercise.",
+    "confidence": "medium",
+    "lastReviewed": "2026-11-30"
+  },
+  {
+    "id": "acsm-effort-reps-in-reserve",
+    "part": "dose",
+    "summary": {
+      "de": "Jeden Satz beenden, wenn noch etwa 2–3 Wiederholungen gingen; bis zum Muskelversagen zu gehen brachte keinen beständigen Vorteil.",
+      "en": "End each set with about 2–3 repetitions left in reserve; training to muscle failure gave no consistent benefit."
+    },
+    "data": {
+      "forCategories": ["strength", "core"],
+      "repsInReserve": {
+        "min": 2,
+        "max": 3
+      }
+    },
+    "source": {
+      "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
+    },
+    "quote": "Sufficient effort (assessed using various scales) can be accomplished by completing sets with various RTx and completion of “near-failure” or a target of 2–3 repetitions in reserve (RIR) ( 24 , 97 – 99 , 128 , 137 , 188 – 190 ). […] Strength was not affected by RT performed with contractions to muscle failure/fatigue […]",
+    "confidence": "medium",
+    "lastReviewed": "2026-11-30"
+  },
+  {
+    "id": "acsm-rest-between-sets-free",
+    "part": "principle",
+    "summary": {
+      "de": "Kurze (unter 1 Min.) und lange (über 1 Min.) Pausen zwischen den Sätzen wirkten gleich auf die Kraft: Pause nach Gefühl.",
+      "en": "Short (under 1 min) and long (over 1 min) rests between sets had the same effect on strength: rest as you like."
+    },
+    "data": {},
+    "source": {
+      "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
+    },
+    "quote": "Strength was not affected by RT performed with contractions to muscle failure/fatigue, free weights versus machines, unstable versus stable surfaces; fast (<2 s) versus moderate-slow (>2 s) contractions, morning versus evening training sessions, short (<1 min) versus long (>1 min) between-set rest intervals, eccentric versus concentric contractions, power training techniques, or different set structures (cluster and complex).",
+    "confidence": "medium",
+    "lastReviewed": "2026-11-30"
+  },
+  {
     "id": "screening-known-disease",
     "part": "screening",
     "summary": {

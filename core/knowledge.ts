@@ -5,6 +5,8 @@ import type {
   ComplementData,
   I18nText,
   DeloadData,
+  DoseData,
+  ExerciseCategory,
   Id,
   Impact,
   Intensity,
@@ -130,6 +132,25 @@ export function deloadRuleFor(
   for (const r of rules)
     if (r.part === 'deload' && r.data.forCategories.includes(category)) return { ...r.data, ruleId: r.id };
   return undefined;
+}
+
+/**
+ * The dose for an exercise category, merged from every `dose` rule that covers it (one rule may give the sets,
+ * another the effort). `ruleIds` lists the rules used, for the source line in the app. Undefined without a rule:
+ * then a workout shows no dose for that exercise.
+ */
+export function doseFor(
+  category: ExerciseCategory,
+  rules: readonly KnowledgeRule[],
+): (Omit<DoseData, 'forCategories'> & { ruleIds: Id[] }) | undefined {
+  const out: Omit<DoseData, 'forCategories'> & { ruleIds: Id[] } = { ruleIds: [] };
+  for (const r of rules) {
+    if (r.part !== 'dose' || !r.data.forCategories.includes(category)) continue;
+    if (r.data.sets && !out.sets) out.sets = r.data.sets;
+    if (r.data.repsInReserve && !out.repsInReserve) out.repsInReserve = r.data.repsInReserve;
+    out.ruleIds.push(r.id);
+  }
+  return out.ruleIds.length > 0 ? out : undefined;
 }
 
 /**
