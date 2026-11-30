@@ -127,7 +127,8 @@ export function goalOf(
 
 /** The person as the planner sees them during setup (nothing stored yet). */
 export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): Profile {
-  const { sessions, sessionMin } = goalOf(c.frequency, c.slots, rules);
+  // No length of its own: the planner's auto length shares the WHO minimum over the sessions (issue #64).
+  const { sessions } = goalOf(c.frequency, c.slots, rules);
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
@@ -138,7 +139,6 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     hobbies: hobbiesOf(c.tiles),
     limitations: [],
     game: { enabled: true },
-    preferredSessionMin: sessionMin,
     autoPlan: false,
   };
 }
@@ -248,7 +248,6 @@ export async function saveSetup(
   health: { today: IsoDate; flagged: boolean },
 ): Promise<Id> {
   const draft = draftProfile(c, rules);
-  const sessionMin = draft.preferredSessionMin!;
   return db.transaction('rw', [db.households, db.profiles, db.availability, db.plannedSessions], async () => {
     // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
     const { profile } = await createHousehold(db, draft.name, {
@@ -256,10 +255,9 @@ export async function saveSetup(
       lang: draft.lang,
       level: draft.level,
       goal: draft.goals[0]!,
-      sessionMin,
     });
     await setWindows(db, profile.id, windowsOf(c.slots));
-    await savePreferences(db, profile.id, { hobbies: draft.hobbies, sessionMin, autoPlan: false });
+    await savePreferences(db, profile.id, { hobbies: draft.hobbies, autoPlan: false });
     await saveHealthCheck(db, profile.id, health.today, health.flagged);
     if (!health.flagged) {
       await acceptSessions(

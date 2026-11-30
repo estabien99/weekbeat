@@ -167,7 +167,6 @@ describe('saveSetup', () => {
       level: 'beginner',
       goals: [{ kind: 'sessions', target: 3 }],
       hobbies: ['bodyweight-moderate', 'mtb'],
-      preferredSessionMin: 50,
       autoPlan: false,
       health: { checkedOn: MON, flagged: false },
     });

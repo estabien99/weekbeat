@@ -199,8 +199,9 @@
     "perWeek": "per week",
     "goalSummary": "{{count}} {{kind}} per week",
     "sessionMin": "Usual session length (minutes)",
-    "sessionMinHint": "Optional. Lets Weekbeat suggest sessions that fit your time windows.",
+    "sessionMinHint": "Optional. Leave it empty: Weekbeat picks each session's length from your weekly goal.",
     "sessionMinSummary": "{{count}} min per session",
+    "sessionMinAuto": "length automatic",
     "lang": "Language for reminders",
     "autoPlanOn": "weekly proposal: automatic"
   },
@@ -283,7 +284,7 @@
     },
     "length": {
       "title": "How long is a session usually?",
-      "hint": "In minutes. Leave it empty if it varies a lot."
+      "hint": "In minutes. Leave it empty: Weekbeat picks each session's length from your weekly goal and what you have already done."
     },
     "auto": {
       "title": "Should Weekbeat propose your week automatically?",

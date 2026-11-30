@@ -199,7 +199,8 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '3c-interview', project, lang);
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await expect(page.getByRole('heading', { name: t.interview.length.title })).toBeFocused();
-      await expect(page.getByLabel(t.profile.sessionMin)).toHaveValue('50');
+      // Setup leaves the length to the planner (auto length, #64).
+      await expect(page.getByLabel(t.profile.sessionMin)).toHaveValue('');
       await page.getByLabel(t.profile.sessionMin).fill('45');
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       // Membership question: provider list with names only; details appear once a provider is chosen.
