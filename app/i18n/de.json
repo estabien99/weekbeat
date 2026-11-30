@@ -793,5 +793,18 @@
     "finishedTitle": "Geschafft",
     "finishedText": "{{name}} ist durch. Gut gemacht.",
     "log": "Als erledigt eintragen"
+  },
+  "coverage": {
+    "title": "Diese Woche trainiert",
+    "open": "{{area}} offen",
+    "hint": "Offene Bereiche plant Weekbeat bei Kraft-Einheiten zuerst ein.",
+    "areas": {
+      "core": "Rumpf",
+      "back": "Rücken",
+      "chest": "Brust",
+      "shoulders": "Schultern",
+      "arms": "Arme",
+      "legs": "Beine & Po"
+    }
   }
 }
