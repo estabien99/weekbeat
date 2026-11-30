@@ -4,4 +4,12 @@ export { sessionLength } from './candidates.ts';
 export { monthlyLimit, placeFits } from './constraints.ts';
 export * from './types.ts';
 export { BODY_AREAS, weekCoverage, type BodyAreaId, type CoverageInput, type WeekCoverage } from './coverage.ts';
+export {
+  SHORT_VARIANT_MIN,
+  SKIP_LOOKBACK_WEEKS,
+  SKIP_MIN_WEEKS,
+  skipPatterns,
+  skipText,
+  type SkipPattern,
+} from './skips.ts';
 export { replan, FALLBACK_MIN, type ReplanOffer, type ReplanRequest } from './replan.ts';
