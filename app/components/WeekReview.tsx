@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { mergedSessions, toIsoDate, weekOf, type Lang, type Profile } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { sessionName } from '../sessionName.ts';
 
 /**
  * Sundays: a short look back at the week that ends today. Facts only: what was done, what was planned and not
@@ -22,7 +22,6 @@ export function WeekReview({ profile, now, paused }: { profile: Profile; now: Da
     return { done: mergedSessions(logs, sessions), sessions };
   }, [profile.id, from, to]);
   if (!data) return null;
-  const name = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
   const missed = data.sessions.filter((s) => s.status === 'missed');
   const open = data.sessions.filter((s) => s.status === 'accepted');
   const unplanned = data.done.filter((m) => !m.logs.some((l) => l.plannedSessionId)).length;
@@ -34,7 +33,7 @@ export function WeekReview({ profile, now, paused }: { profile: Profile; now: Da
       {unplanned > 0 && <p className="muted">{t('review.unplanned', { count: unplanned })}</p>}
       {(missed.length > 0 || open.length > 0) && (
         <p className="muted">
-          {t('review.notDone', { list: [...missed, ...open].map((s) => name(s.activityTypeId)).join(', ') })}
+          {t('review.notDone', { list: [...missed, ...open].map((s) => sessionName(s, lang)).join(', ') })}
         </p>
       )}
       <p className="muted small">{t('review.hint')}</p>

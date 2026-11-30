@@ -1,4 +1,5 @@
 import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
+import { WORKOUT_TEMPLATES, buildWorkout } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { placeFits } from './constraints.ts';
 import { progress } from './score.ts';
@@ -16,6 +17,7 @@ export interface Option {
   placeIds?: string[];
   origin: Candidate['origin'];
   programme?: Programme;
+  workout?: Candidate['workout'];
 }
 
 /**
@@ -131,7 +133,64 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     }
     options.push({ activity, durationMin, equipment: [], origin });
   }
+  const strengthNeed = openComplements(weekIds, input.catalogue, input.rules).some((o) =>
+    o.candidates.some((a) => a.category === 'strength'),
+  );
+  const workout = workoutOption(week, input, strengthNeed);
+  if (workout) {
+    const durationMin = lengthOf(workout.activity);
+    if (durationMin === undefined) missingLength = true;
+    else options.push({ ...workout, durationMin });
+  }
   return { options, missingLength };
+}
+
+/** Days of the week with a strength session (WHO: muscle strengthening on 2 or more days). */
+export function strengthDays(week: ProfileWeek): number {
+  return new Set(week.done.filter((d) => d.activity?.category === 'strength').map((d) => dayIndexOf(d.start))).size;
+}
+
+/**
+ * A built-in workout (issue #64), when the week still lacks the WHO strength days or a complement rule asks for
+ * strength (e.g. next to MTB). Each muscle group wants the WHO strength days (all major groups on 2 days), or one day
+ * when only a complement asks. Of the templates, the one whose groups miss the most days per group, then in total,
+ * then template order; none when its groups miss nothing.
+ */
+export function workoutOption(
+  week: ProfileWeek,
+  input: PlanInput,
+  strengthNeed: boolean,
+): Omit<Option, 'durationMin'> | undefined {
+  const exercises = input.exercises ?? [];
+  if (exercises.length === 0) return undefined;
+  const min = adultWeeklyTarget(input.rules)?.strengthDaysMin;
+  if (!strengthNeed && !(min !== undefined && strengthDays(week) < min)) return undefined;
+  // Days each group was worked this week; a group wants `min` days (WHO), or one when only a complement asks.
+  const want = min ?? 1;
+  const days = new Map<string, number>();
+  for (const d of week.done) for (const g of new Set(d.worked ?? [])) days.set(g, (days.get(g) ?? 0) + 1);
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number } | undefined;
+  for (const template of WORKOUT_TEMPLATES) {
+    const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
+    const built = buildWorkout(template, exercises, input.rules);
+    if (!activity || built.exerciseIds.length === 0) continue;
+    const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
+    const total = groups.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
+    const perGroup = total / groups.length;
+    if (best && (perGroup < best.perGroup || (perGroup === best.perGroup && total <= best.total))) continue;
+    best = {
+      perGroup,
+      total,
+      option: {
+        activity,
+        equipment: [],
+        origin: 'workout',
+        workout: { templateId: template.id, exerciseIds: built.exerciseIds, template, worked: groups },
+      },
+    };
+  }
+  return best && best.total > 0 ? best.option : undefined;
 }
 
 function startsIn(free: { start: number; end: number }, place: Place | undefined): number[] {
@@ -177,6 +236,7 @@ export function candidatesFor(
             place,
             programme: option.programme,
             origin: option.origin,
+            ...(option.workout ? { workout: option.workout } : {}),
             equipment: option.equipment,
             start,
             durationMin: option.durationMin,

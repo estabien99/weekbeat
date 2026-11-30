@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { toIsoDate, type IsoDate, type Lang, type PlannedSession, type Profile } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { sessionName } from '../sessionName.ts';
 
 const HIDDEN = new Set(['proposed', 'moved', 'skipped']);
 
@@ -27,7 +27,6 @@ export function HouseholdWeek({ profile, days, today }: { profile: Profile; days
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const dateFmt = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short' });
   const nameOf = (id: string) => data.people.find((p) => p.id === id)?.name ?? '';
-  const activityName = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
   const together = (s: PlannedSession) =>
     s.withProfileIds && s.withProfileIds.length > 0
       ? t('household.together', { names: s.withProfileIds.map(nameOf).filter(Boolean).join(', ') })
@@ -57,7 +56,7 @@ export function HouseholdWeek({ profile, days, today }: { profile: Profile; days
                 {list.map((s) => (
                   <li key={s.id} className={`session ${s.status}`}>
                     <p className="session-title">
-                      <strong>{nameOf(s.profileId)}</strong> · {activityName(s.activityTypeId)}{' '}
+                      <strong>{nameOf(s.profileId)}</strong> · {sessionName(s, lang)}{' '}
                       <span className="muted">{s.start.slice(11, 16)}</span>
                     </p>
                     {together(s) && <p className="why">{together(s)}</p>}

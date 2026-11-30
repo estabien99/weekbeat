@@ -22,7 +22,6 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -33,6 +32,7 @@ import { db } from '../db.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
 import { loadPlanInput } from '../planInput.ts';
+import { sessionName } from '../sessionName.ts';
 
 const HIDDEN = new Set(['moved', 'skipped']);
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -112,7 +112,6 @@ export function WeekView({ profile }: { profile: Profile }) {
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
   const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
   const dayName = (iso: string) => dayFmt.format(new Date(`${iso.slice(0, 10)}T12:00`));
-  const activityName = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   // A check-in-limit note names its membership, e.g. "Wellpass Plus 1 (Sam): ".
   const noteMembership = (id?: string) => {
@@ -296,7 +295,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                 ) : (
                   <ul className="sessions" aria-label={t('plan.sessions')}>
                     {daySessions.map((s) => {
-                      const label = { activity: activityName(s.activityTypeId), day: dayName(s.start) };
+                      const label = { activity: sessionName(s, lang), day: dayName(s.start) };
                       const due = s.start <= nowIso;
                       return (
                         <li key={s.id} className={`session ${s.status}`}>
@@ -351,7 +350,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                       );
                     })}
                     {dayProposals.map(({ session: s }) => {
-                      const label = { activity: activityName(s.activityTypeId), day: dayName(s.start) };
+                      const label = { activity: sessionName(s, lang), day: dayName(s.start) };
                       return (
                         <li key={s.id} className="session proposed">
                           <p className="step">{t('plan.proposed')}</p>

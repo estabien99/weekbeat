@@ -30,6 +30,11 @@ Rules:
 - **Weights** (`DEFAULT_WEIGHTS`) are engine tuning, not fitness rules: they only rank options that passed every hard
   constraint.
 - **Determinism:** every input list is sorted by id first; equal scores fall back to start, origin, place, activity.
+- **Built-in workouts** (issue #64, needs `input.exercises`): while the week has fewer strength days than the WHO
+  adult rule's `strengthDaysMin`, or a complement rule asks for strength, the planner offers a workout from
+  `core/workouts`. Each muscle group wants that many days (one when only a complement asks); the template whose
+  groups miss the most days per group wins (then in total, then template order). Done sessions count their workout's
+  exercises, else the activity's sourced `muscleGroups`. The session stores its exercises and keeps them when moved.
 - **Programmes** (e.g. the Freeletics Coach): sessions take turns in `typicalSessions` order, one per day; a session
   with `placeIds` only goes to those places (and gets no home fallback); the programme's current `weekdays` score
   full, other days half, so the plan keeps them unless another day fits clearly better.
