@@ -580,7 +580,10 @@
     "unplanned_one": "{{count}} davon war ungeplant.",
     "unplanned_other": "{{count}} davon waren ungeplant.",
     "notDone": "Geplant, aber nicht gemacht: {{list}}.",
-    "hint": "Nur zum Rückblick. Morgen geht es einfach mit der nächsten Woche weiter."
+    "hint": "Nur zum Rückblick. Morgen geht es einfach mit der nächsten Woche weiter.",
+    "weekBefore_one": "In der Woche davor: {{count}} Einheit.",
+    "weekBefore_other": "In der Woche davor: {{count}} Einheiten.",
+    "skipsNext": "Der nächste Vorschlag plant das anders: an einem anderen Tag oder kürzer. Du entscheidest."
   },
   "privacy": {
     "title": "Datenschutz",

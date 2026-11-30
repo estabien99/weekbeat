@@ -4,7 +4,8 @@ import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, Week
 import { candidatesFor, optionsFor } from './candidates.ts';
 import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
 import { type ScoreContext, counts, progress, scoreTerms, total, unmetGoals } from './score.ts';
-import { WEEK_MIN, dateOfDay, isoAt, minuteOfWeek } from './time.ts';
+import { SHORT_VARIANT_MIN, type SkipPattern, skipPatterns, skipText } from './skips.ts';
+import { WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
 import {
   type Candidate,
   DEFAULT_WEIGHTS,
@@ -132,6 +133,17 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
     },
   };
 }
+
+const SKIP_REACTION: Record<'other-day' | 'shorter', I18nText> = {
+  'other-day': {
+    de: 'Diesmal schlägt Weekbeat dafür einen anderen Tag vor.',
+    en: 'This time Weekbeat suggests another day for it.',
+  },
+  shorter: {
+    de: `Diesmal schlägt Weekbeat eine kürzere Variante vor (${SHORT_VARIANT_MIN} Min.).`,
+    en: `This time Weekbeat suggests a shorter version (${SHORT_VARIANT_MIN} min).`,
+  },
+};
 
 const NOTE_TEXT: Record<'no-duration' | 'no-activity', I18nText> = {
   'no-duration': {
@@ -276,6 +288,23 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   const max = profile.game.weeklyMaxSessions;
   let stop: 'goal-short' | 'no-duration' | 'no-activity' | undefined;
   let missing = false;
+  // Sessions that fell through on the same weekday in earlier weeks get another slot, else a shorter variant.
+  const skips = skipPatterns(input.anchors, profile.id, input.weekStart);
+  const fallsThrough = (c: Candidate) =>
+    skips.find((p) => p.activityTypeId === c.activity.id && p.day === dayIndexOf(c.start));
+  const skipNoted = new Set<string>();
+  const noteSkip = (p: SkipPattern, reaction: 'other-day' | 'shorter') => {
+    const key = `${p.day}|${p.activityTypeId}`;
+    if (skipNoted.has(key)) return;
+    skipNoted.add(key);
+    const base = skipText(p, input.catalogue);
+    const then = SKIP_REACTION[reaction];
+    plan.notes.push({
+      kind: 'skipped-often',
+      profileId: profile.id,
+      text: { de: `${base.de} ${then.de}`, en: `${base.en} ${then.en}` },
+    });
+  };
 
   for (;;) {
     const unmet = unmetGoals(week);
@@ -286,7 +315,17 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     const candidates = candidatesFor(week, options, input.places, sharedFor(profile, input, plan.proposals)).filter(
       (c) => unmet.some((g) => counts(g, c.activity)),
     );
-    const best = rank(candidates, cctx, sctx, weights)[0];
+    const ranked = rank(candidates, cctx, sctx, weights);
+    let best = ranked.find((r) => !fallsThrough(r.c));
+    const top = ranked[0];
+    const pattern = top && fallsThrough(top.c);
+    if (top && pattern) {
+      if (best) noteSkip(pattern, 'other-day');
+      else {
+        best = { ...top, c: { ...top.c, durationMin: Math.min(top.c.durationMin, SHORT_VARIANT_MIN) } };
+        noteSkip(pattern, 'shorter');
+      }
+    }
     if (!best) {
       stop = options.length > 0 ? 'goal-short' : missingLength ? 'no-duration' : 'no-activity';
       break;

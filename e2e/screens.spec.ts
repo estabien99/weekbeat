@@ -691,6 +691,7 @@ for (const lang of ['de', 'en'] as const) {
       // Nothing done yet: the review says so plainly, without blame.
       const review = page.getByRole('region', { name: t.review.title });
       await expect(review).toContainText(t.review.done_other.replace('{{count}}', '0'));
+      await expect(review).toContainText(t.review.weekBefore_other.replace('{{count}}', '0'));
       await expectAccessible(page);
 
       // An unplanned activity counts and is named as unplanned.
