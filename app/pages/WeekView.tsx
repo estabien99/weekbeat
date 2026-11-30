@@ -57,12 +57,19 @@ export function WeekView({ profile }: { profile: Profile }) {
   const nowIso = localIso(now);
   const today = toIsoDate(now);
   // On Sundays the automatic proposal is about the coming week.
-  const [offset, setOffset] = useState<0 | 1>(() => (isoWeekday(now) === 7 && profile.autoPlan ? 1 : 0));
+  // Weeks from this one: negative looks back, positive ahead.
+  const [offset, setOffset] = useState(() => (isoWeekday(now) === 7 && profile.autoPlan ? 1 : 0));
   const days = weekOf(addDays(now, 7 * offset));
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
   const key = `${profile.id}:${weekStart}`;
   const { week } = isoWeek(days[0]!);
+  // A week that is over: nothing to plan any more, only to look back at.
+  const past = weekEnd <= today;
+  // The day shown under the strip: the one picked in this week, else today, else Monday.
+  const [picked, setPicked] = useState<string | null>(null);
+  const dayIsos = days.map(toIsoDate);
+  const selected = picked && dayIsos.includes(picked) ? picked : dayIsos.includes(today) ? today : weekStart;
 
   const availability = useLiveQuery(() => getAvailability(db, profile.id), [profile.id]);
   const sessions = useLiveQuery(
@@ -95,8 +102,10 @@ export function WeekView({ profile }: { profile: Profile }) {
   const [shownFor, setShownFor] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const planned = sessions?.filter((s) => s.status === 'accepted' || s.status === 'done') ?? [];
-  if (profile.autoPlan && sessions !== undefined && planned.length === 0 && shownFor !== key) setShownFor(key);
-  const shown = shownFor === key;
+  if (profile.autoPlan && !past && sessions !== undefined && planned.length === 0 && shownFor !== key) {
+    setShownFor(key);
+  }
+  const shown = shownFor === key && !past;
 
   // The planner is deterministic, so the proposal is a live query: accepting a session makes it an anchor and
   // the rest of the proposal follows from the same rules.
@@ -110,6 +119,10 @@ export function WeekView({ profile }: { profile: Profile }) {
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+  const shortDayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  // Logged activities that belong to no planned session (a walk, a ride to work), by day.
+  const unplannedOn = (iso: string) =>
+    logged.filter((m) => m.primary.start.startsWith(iso) && !m.logs.some((l) => l.plannedSessionId));
   const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
   const dayName = (iso: string) => dayFmt.format(new Date(`${iso.slice(0, 10)}T12:00`));
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
@@ -146,9 +159,15 @@ export function WeekView({ profile }: { profile: Profile }) {
     setMessage('');
     setLogging(true);
   };
-  const switchWeek = (o: 0 | 1) => {
+  const switchWeek = (o: number) => {
     setMessage('');
+    setReplanning(null);
     setOffset(o);
+  };
+  const pickDay = (iso: string) => {
+    setMessage('');
+    setReplanning(null);
+    setPicked(iso);
   };
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
     setMessage('');
@@ -165,30 +184,50 @@ export function WeekView({ profile }: { profile: Profile }) {
   return (
     <section aria-labelledby="week-title" className="stack">
       <div className="week-head">
-        <h2 id="week-title">{t('week.title', { week })}</h2>
-        <p className="muted">{t('week.range', { from: dateFmt.format(days[0]!), to: dateFmt.format(days[6]!) })}</p>
+        <div>
+          <h2 id="week-title">{t('week.title', { week })}</h2>
+          <p className="muted">{t('week.range', { from: dateFmt.format(days[0]!), to: dateFmt.format(days[6]!) })}</p>
+        </div>
+        <div role="group" aria-label={t('plan.weekSwitch')} className="week-nav">
+          <button
+            type="button"
+            className="ghost icon"
+            aria-label={t('week.prev')}
+            onClick={() => switchWeek(offset - 1)}
+          >
+            <Arrow dir="prev" />
+          </button>
+          {offset !== 0 && (
+            <button type="button" className="ghost" onClick={() => switchWeek(0)}>
+              {t('plan.thisWeek')}
+            </button>
+          )}
+          <button
+            type="button"
+            className="ghost icon"
+            aria-label={t('plan.nextWeek')}
+            onClick={() => switchWeek(offset + 1)}
+          >
+            <Arrow dir="next" />
+          </button>
+        </div>
       </div>
 
-      <div className="plan-bar">
-        <Segmented
-          label={t('plan.weekSwitch')}
-          options={[
-            { value: 0 as const, text: t('plan.thisWeek') },
-            { value: 1 as const, text: t('plan.nextWeek') },
-          ]}
-          value={offset}
-          onChange={switchWeek}
-        />
-        {/* While proposals are open, accepting them is the main action; otherwise planning is. */}
-        <button type="button" className={proposals.length > 1 ? 'ghost' : undefined} onClick={showPlan}>
-          {shown ? t('plan.remake') : t('plan.make')}
-        </button>
-        {proposals.length > 1 && (
-          <button type="button" onClick={() => void accept(proposals.map((p) => p.session))}>
-            {t('plan.acceptAll')}
+      {past ? (
+        <p className="muted">{t('week.past')}</p>
+      ) : (
+        <div className="plan-bar">
+          {/* While proposals are open, accepting them is the main action; otherwise planning is. */}
+          <button type="button" className={proposals.length > 1 ? 'ghost' : undefined} onClick={showPlan}>
+            {shown ? t('plan.remake') : t('plan.make')}
           </button>
-        )}
-      </div>
+          {proposals.length > 1 && (
+            <button type="button" onClick={() => void accept(proposals.map((p) => p.session))}>
+              {t('plan.acceptAll')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="plan-bar">
         {(people?.filter((p) => p.householdId === profile.householdId).length ?? 0) > 1 && (
@@ -254,18 +293,51 @@ export function WeekView({ profile }: { profile: Profile }) {
       {view === 'household' ? (
         <HouseholdWeek profile={profile} days={days} today={today} />
       ) : (
-        <ol className="week">
-          {days.map((d) => {
+        <>
+          <ol className="week-strip" aria-label={t('week.days')}>
+            {days.map((d) => {
+              const iso = toIsoDate(d);
+              const count =
+                (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status)).length +
+                unplannedOn(iso).length;
+              const proposed = proposals.some((p) => p.session.start.startsWith(iso));
+              return (
+                <li key={iso}>
+                  <button
+                    type="button"
+                    className={iso === today ? 'strip-day today' : 'strip-day'}
+                    aria-pressed={iso === selected}
+                    aria-current={iso === today ? 'date' : undefined}
+                    onClick={() => pickDay(iso)}
+                  >
+                    <span aria-hidden="true">{shortDayFmt.format(d)}</span>
+                    <span className="strip-date" aria-hidden="true">
+                      {d.getDate()}
+                    </span>
+                    <span className={count > 0 ? 'dot' : proposed ? 'dot proposed' : 'dot none'} aria-hidden="true" />
+                    <span className="sr-only">
+                      {dayFmt.format(d)}, {dateFmt.format(d)}
+                      {count > 0 && `, ${t('week.count', { count })}`}
+                      {proposed && `, ${t('week.hasProposal')}`}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {[days[dayIsos.indexOf(selected)]!].map((d) => {
             const iso = toIsoDate(d);
             const isToday = iso === today;
             const windows = availability?.windows.filter((w) => w.day === isoWeekday(d)) ?? [];
             const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
             const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
+            const dayLogs = unplannedOn(iso);
             return (
-              <li key={iso} className={isToday ? 'day today' : 'day'} aria-current={isToday ? 'date' : undefined}>
+              <section key={iso} className="day" aria-labelledby="day-title">
                 <div className="day-head">
-                  <span className="day-name">{dayFmt.format(d)}</span>
-                  <span className="muted">{dateFmt.format(d)}</span>
+                  <h3 id="day-title" className="day-name">
+                    {dayFmt.format(d)}, {dateFmt.format(d)}
+                  </h3>
                   {isToday && <span className="badge">{t('week.today')}</span>}
                 </div>
                 {windows.length > 0 && (
@@ -290,8 +362,8 @@ export function WeekView({ profile }: { profile: Profile }) {
                     {t(restDays.has(iso) ? 'rest.remove' : 'rest.plan')}
                   </button>
                 )}
-                {daySessions.length + dayProposals.length === 0 ? (
-                  !restDays.has(iso) && <p className="muted empty">{t('week.empty')}</p>
+                {daySessions.length + dayProposals.length + dayLogs.length === 0 ? (
+                  !restDays.has(iso) && <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
                 ) : (
                   <ul className="sessions" aria-label={t('plan.sessions')}>
                     {daySessions.map((s) => {
@@ -375,16 +447,38 @@ export function WeekView({ profile }: { profile: Profile }) {
                         </li>
                       );
                     })}
+                    {dayLogs.map((m) => (
+                      <li key={m.primary.id} className="session logged">
+                        <p className="session-title">
+                          <strong>{sessionName(m.primary, lang)}</strong>{' '}
+                          <span className="muted">
+                            {t('plan.time', {
+                              from: m.primary.start.slice(11, 16),
+                              to: endTime(m.primary.start, m.primary.durationMin),
+                            })}
+                          </span>
+                        </p>
+                        <p className="ok">{t('week.logged')}</p>
+                      </li>
+                    ))}
                   </ul>
                 )}
-              </li>
+              </section>
             );
           })}
-        </ol>
+        </>
       )}
 
       <p className="hint">{t('week.hint')}</p>
     </section>
+  );
+}
+
+function Arrow({ dir }: { dir: 'prev' | 'next' }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+      <path d={dir === 'prev' ? 'M11 3l-6 6 6 6' : 'M7 3l6 6-6 6'} stroke="currentColor" strokeWidth="2" fill="none" />
+    </svg>
   );
 }
 

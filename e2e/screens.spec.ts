@@ -237,15 +237,21 @@ for (const lang of ['de', 'en'] as const) {
 
       // Week view shows the free windows and the first week from the setup, already accepted
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '47'));
-      await expect(page.locator('.day')).toHaveCount(7);
+      // A strip of seven days; the picked day (today first) shows its time and sessions below.
+      await expect(page.locator('.strip-day')).toHaveCount(7);
       await expect(page.locator('[aria-current="date"]')).toHaveCount(1);
-      await expect(page.locator('.day').nth(0)).toContainText('17:30–21:00');
-      await expect(page.locator('.day').nth(5)).toContainText('06:00–09:00');
-      await expect(page.locator('.day').nth(5).locator('.session.accepted')).toHaveCount(3);
+      await expect(page.locator('.strip-day').nth(2)).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('.strip-day').nth(0).click();
+      await expect(page.locator('.day')).toContainText('17:30–21:00');
+      await page.locator('.strip-day').nth(5).click();
+      await expect(page.locator('.strip-day').nth(5)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.day')).toContainText('06:00–09:00');
+      await expect(page.locator('.day .session.accepted')).toHaveCount(3);
       await expect(page.locator('.session.proposed')).toHaveCount(0);
       // Planned rest on Sunday (no time window there, so the plan stays the same)
+      await page.locator('.strip-day').nth(6).click();
       await page.getByRole('button', { name: t.rest.planLabel.replace('{{day}}', sunday[lang]) }).click();
-      await expect(page.locator('.day').nth(6).locator('.rest-day')).toContainText(t.rest.is);
+      await expect(page.locator('.day .rest-day')).toContainText(t.rest.is);
       await expect(
         page.getByRole('button', { name: t.rest.removeLabel.replace('{{day}}', sunday[lang]) }),
       ).toBeVisible();
@@ -254,6 +260,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '4-week', project, lang);
 
       // Moving a session offers alternatives (keyboard and screen-reader friendly, no drag and drop)
+      await page.locator('.strip-day').nth(5).click();
       await page.locator('.session.accepted').first().getByRole('button', { name: t.plan.move }).click();
       await expect(page.getByRole('heading', { name: t.plan.replanTitle })).toBeFocused();
       // WCAG 4.1.3: a new form clears the last confirmation, so it isn't read again or left on screen.
@@ -277,6 +284,21 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.manualLog.duration).fill('40');
       await page.getByRole('button', { name: t.manualLog.save }).click();
       await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
+      // It shows on today's day as logged.
+      await page.locator('.strip-day').nth(2).click();
+      await expect(page.locator('.day .session.logged')).toContainText(t.week.logged);
+
+      // Looking back: last week is read-only, with nothing to plan; one tap back to this week.
+      await page.getByRole('button', { name: t.week.prev }).click();
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '46'));
+      await expect(page.getByText(t.week.past)).toBeVisible();
+      await expect(page.getByRole('button', { name: t.plan.make })).toHaveCount(0);
+      await expect(page.locator('.day')).toContainText(t.week.nothing);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '4e-past-week', project, lang);
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '47'));
 
       // Heute on Wednesday: no session today, so a rest day and the next session; the ring counts what was logged.
       await tab(page, t.nav.today).click();
@@ -323,7 +345,7 @@ for (const lang of ['de', 'en'] as const) {
       // Two people now: the household view lists everyone's sessions, read-only.
       await tab(page, t.nav.week).click();
       await expect(page).toHaveTitle(title(t.nav.week));
-      await expect(page.locator('.day')).toHaveCount(7);
+      await expect(page.locator('.strip-day')).toHaveCount(7);
       await page.getByRole('button', { name: t.household.all }).click();
       await expect(page.getByRole('list', { name: t.household.title })).toBeVisible();
       await expect(page.locator('.household .session')).toHaveCount(2);
@@ -517,12 +539,13 @@ for (const lang of ['de', 'en'] as const) {
       await alex.getByRole('button', { name: t.health.pauseEnd }).click();
       await expect(alex.getByRole('status')).toHaveText(t.health.pauseEnded);
       await tab(page, t.nav.week).click();
-      await expect(page.locator('.day')).toHaveCount(7);
+      await expect(page.locator('.strip-day')).toHaveCount(7);
       await expect(page.locator('.pause-banner')).toHaveCount(0);
 
       await page.getByLabel(t.nav.person).selectOption({ label: 'Sam' });
       await tab(page, t.nav.week).click();
-      await expect(page.locator('.day').nth(0)).not.toContainText('17:30');
+      await page.locator('.strip-day').nth(0).click();
+      await expect(page.locator('.day')).not.toContainText('17:30');
       // Sam skipped the interview: no automatic proposal; planning by hand explains what is missing.
       await expect(page.locator('.session')).toHaveCount(0);
       await page.getByRole('button', { name: t.plan.make }).click();
@@ -625,7 +648,7 @@ for (const lang of ['de', 'en'] as const) {
       await answerHealth(page, lang, 'no');
       await expect(page).toHaveTitle(title(T[lang].nav.today));
       await tab(page, t.nav.week).click();
-      await expect(page.locator('.day')).toHaveCount(7);
+      await expect(page.locator('.strip-day')).toHaveCount(7);
 
       // Nothing done yet: the review says so plainly, without blame.
       const review = page.getByRole('region', { name: t.review.title });
