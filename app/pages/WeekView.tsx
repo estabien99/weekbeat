@@ -22,6 +22,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
+import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -466,6 +467,13 @@ export function WeekView({ profile }: { profile: Profile }) {
               </section>
             );
           })}
+          <CoverageCard
+            profile={profile}
+            weekStart={weekStart}
+            logs={logs ?? []}
+            sessions={sessions ?? []}
+            past={past}
+          />
         </>
       )}
 

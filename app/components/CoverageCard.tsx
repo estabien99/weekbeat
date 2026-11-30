@@ -39,10 +39,11 @@ export function CoverageCard({
     const area = t(`coverage.areas.${a.id}`);
     return covered.has(a.id) ? { text: area } : { text: t('coverage.open', { area }), open: true };
   });
+  const title = t(past ? 'coverage.titlePast' : 'coverage.title');
   return (
     <section className="card coverage" aria-labelledby="coverage-title">
-      <h3 id="coverage-title">{t('coverage.title')}</h3>
-      <Chips items={items} label={t('coverage.title')} />
+      <h3 id="coverage-title">{title}</h3>
+      <Chips items={items} label={title} />
       {!past && <p className="muted small">{t('coverage.hint')}</p>}
     </section>
   );

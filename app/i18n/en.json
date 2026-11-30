@@ -805,6 +805,7 @@
       "shoulders": "Shoulders",
       "arms": "Arms",
       "legs": "Legs & glutes"
-    }
+    },
+    "titlePast": "Trained that week"
   }
 }

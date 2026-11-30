@@ -287,6 +287,10 @@ for (const lang of ['de', 'en'] as const) {
       // It shows on today's day as logged.
       await page.locator('.strip-day').nth(2).click();
       await expect(page.locator('.day .session.logged')).toContainText(t.week.logged);
+      // "Trained this week": six body areas, the ones not trained yet dashed; open areas go first in planning.
+      const coverage = page.getByRole('region', { name: t.coverage.title });
+      await expect(coverage.locator('.chip')).toHaveCount(6);
+      await expect(coverage).toContainText(t.coverage.hint);
 
       // Looking back: last week is read-only, with nothing to plan; one tap back to this week.
       await page.getByRole('button', { name: t.week.prev }).click();
@@ -294,6 +298,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByText(t.week.past)).toBeVisible();
       await expect(page.getByRole('button', { name: t.plan.make })).toHaveCount(0);
       await expect(page.locator('.day')).toContainText(t.week.nothing);
+      const coveragePast = page.getByRole('region', { name: t.coverage.titlePast });
+      await expect(coveragePast.locator('.chip.open')).toHaveCount(6);
+      await expect(coveragePast).not.toContainText(t.coverage.hint);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4e-past-week', project, lang);
