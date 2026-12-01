@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import type { LoggedActivity, Path, PathEnrollment, PathStepGoal, PracticeBlock } from '../model/types.ts';
 import { profile } from '../planner/fixtures.ts';
@@ -8,6 +9,8 @@ import { activeEnrollment, coopPartners, pathProgress, refresherOf, type PathInp
 describe('path catalogue', () => {
   it('has unique ids, both languages and only known rules', () => {
     const rules = new Set(knowledgeRules.map((r) => r.id));
+    const activities = new Set(activityCatalogue.map((a) => a.id));
+    const exercises = new Set(exerciseLibrary.map((e) => e.id));
     const categories = new Set(activityCatalogue.map((a) => a.category));
     expect(new Set(PATHS.map((p) => p.id)).size).toBe(PATHS.length);
     for (const p of PATHS) {
@@ -18,10 +21,28 @@ describe('path catalogue', () => {
         expect(s.ruleIds.length).toBeGreaterThan(0);
         for (const id of s.ruleIds) expect(rules).toContain(id);
         if (s.goal.kind === 'days') {
-          expect(s.goal.categories?.length || s.goal.minImpact).toBeTruthy();
+          expect(s.goal.categories?.length || s.goal.minImpact || s.goal.activityIds?.length).toBeTruthy();
           for (const c of s.goal.categories ?? []) expect(categories).toContain(c);
+          for (const a of s.goal.activityIds ?? []) expect(activities).toContain(a);
         }
+        if (s.goal.kind === 'block') for (const e of s.goal.exerciseIds ?? []) expect(exercises).toContain(e);
+        if (s.goal.kind === 'skill') expect(exercises).toContain(s.goal.exerciseId);
+        if (s.goal.kind === 'micro') expect(p.kind).toBe('micro');
       }
+      if (p.kind === 'micro') for (const s of p.steps) expect(s.goal.kind).toBe('micro');
+    }
+  });
+
+  it('gives the MTB path its own steps, not the strength basics again', () => {
+    const steps = (id: string) => JSON.stringify(pathById(id)!.steps.map((s) => s.goal));
+    expect(steps('mtb-balance')).not.toBe(steps('strength-basics'));
+  });
+
+  it('walks the push-up path along the library’s harder variants', () => {
+    const path = pathById('push-up-skill')!;
+    const ids = path.steps.map((s) => (s.goal.kind === 'skill' ? s.goal.exerciseId : ''));
+    for (const [i, id] of ids.slice(0, -1).entries()) {
+      expect(exerciseLibrary.find((e) => e.id === id)?.harderId).toBe(ids[i + 1]);
     }
   });
 });
@@ -226,6 +247,48 @@ describe('pathProgress: skill goals', () => {
     expect(runPath(path, [], '2026-12-20', { blocks: [same, better] }).steps[0]).toMatchObject({
       state: 'done',
       doneOn: '2026-12-16',
+    });
+  });
+});
+
+describe('pathProgress: harder variants, chosen exercises and activities', () => {
+  const block = (over: Partial<PracticeBlock>): PracticeBlock => ({ ...finished, ...over });
+
+  it('meets a skill step with a block of a harder variant along the harderId chain', () => {
+    const path = onePath({ kind: 'skill', exerciseId: 'knee-push-up' });
+    const harder = block({ id: 'h', exerciseId: 'decline-push-up' });
+    const easier = block({ id: 'e', exerciseId: 'incline-push-up' });
+    const wide = block({ id: 'w', exerciseId: 'wide-push-up' });
+    const over = { exercises: exerciseLibrary };
+    expect(runPath(path, [], '2026-12-20', { ...over, blocks: [easier, wide] }).steps[0]!.state).toBe('now');
+    expect(runPath(path, [], '2026-12-20', { ...over, blocks: [harder] }).steps[0]).toMatchObject({
+      state: 'done',
+      doneOn: '2026-12-02',
+    });
+  });
+
+  it('meets a block step with exerciseIds only with one of those exercises', () => {
+    const path = onePath({ kind: 'block', exerciseIds: ['glute-bridge'] });
+    expect(runPath(path, [], '2026-12-20', { blocks: [finished] }).steps[0]!.state).toBe('now');
+    const bridge = block({ id: 'g', exerciseId: 'glute-bridge', retest: { on: '2026-12-03', reps: 7 } });
+    expect(runPath(path, [], '2026-12-20', { blocks: [finished, bridge] }).steps[0]).toMatchObject({
+      state: 'done',
+      doneOn: '2026-12-03',
+    });
+  });
+
+  it('counts only the named activities for a days goal with activityIds', () => {
+    const path = onePath({ kind: 'days', activityIds: ['yoga'], days: 1, weeks: 1 });
+    // Stretching is mobility too, but not yoga; a yoga day in the week before the enrollment does not count.
+    const logs = [
+      entry({ start: '2026-11-25T18:00', activityTypeId: 'yoga' }),
+      entry({ start: '2026-12-01T18:00', activityTypeId: 'stretching' }),
+    ];
+    expect(runPath(path, logs, '2026-12-06').steps[0]!.state).toBe('now');
+    const yoga = entry({ start: '2026-12-03T18:00', activityTypeId: 'yoga' });
+    expect(runPath(path, [...logs, yoga], '2026-12-06').steps[0]).toMatchObject({
+      state: 'done',
+      doneOn: '2026-12-03',
     });
   });
 });

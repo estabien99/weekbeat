@@ -111,10 +111,13 @@
     "leave": "Leave this path",
     "goal": {
       "block": "Finish one practice block: start with a test and close with a retest after 2–4 weeks.",
-      "days": "Do strength training on {{days}} in {{weeks}}.",
+      "days": "Do {{what}} on {{days}} a week, in {{weeks}}.",
       "minutes": "Reach {{minutes}} minutes of activity a week (moderate counts once, vigorous twice), in {{weeks}}.",
       "micro": "Do a micro session on {{days}} a week, in {{weeks}}.",
-      "skill": "In a retest of “{{exercise}}”, do at least one clean repetition more than in the start test."
+      "skill": "In a retest of “{{exercise}}” (or a harder variant), do at least one clean repetition more than in the start test.",
+      "blockWith": "Finish one practice block with one of these exercises: {{exercises}}. Start with a test and close with a retest after 2–4 weeks.",
+      "or": " or ",
+      "impact": "an activity with impact"
     },
     "state": {
       "done": "done",

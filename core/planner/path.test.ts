@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
 import { act, input, profile } from './fixtures.ts';
+import { matchesFocus } from './path.ts';
 import { planWeek } from './plan.ts';
 import type { PathFocus } from './types.ts';
 
@@ -110,6 +111,14 @@ describe('path focus (#107)', () => {
       input({ profiles: [profile({ hobbies: ['cycling'] })], programmes: [], anchors: [], pathFocus: [impact] }),
     );
     expect(plan.proposals.filter((p) => act(p.session.activityTypeId).impact === 'medium').length).toBeGreaterThan(0);
+  });
+
+  it('matches by activity, so a yoga step wants yoga and not any mobility session', () => {
+    const yoga: PathFocus = { ...twoStrengthDays, categories: undefined, activityIds: ['yoga'], days: 1 };
+    expect(matchesFocus(yoga, act('yoga'))).toBe(true);
+    expect(matchesFocus(yoga, act('stretching'))).toBe(false);
+    const plan = planWeek(runner({ pathFocus: [yoga] }));
+    expect(plan.proposals.some((p) => p.session.activityTypeId === 'yoga')).toBe(true);
   });
 });
 

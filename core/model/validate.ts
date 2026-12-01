@@ -137,6 +137,7 @@ export const exerciseRow = obj({
   level: opt(oneOf('beginner', 'intermediate', 'advanced')),
   easierId: opt(nonEmpty),
   harderId: opt(nonEmpty),
+  variantOf: opt(nonEmpty),
   note: opt(str),
   source: exerciseSource,
   lastReviewed: opt(isoDate),

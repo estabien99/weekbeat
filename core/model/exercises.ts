@@ -122,7 +122,7 @@ export function parseExercisePack(text: string, libraryIds: ReadonlySet<Id>): Ex
     ids.add(e.id);
   }
   for (const [i, e] of pack.exercises.entries()) {
-    for (const v of [e.easierId, e.harderId]) {
+    for (const v of [e.easierId, e.harderId, e.variantOf]) {
       if (v !== undefined && !ids.has(v) && !libraryIds.has(v)) {
         throw new PackError('bad-entry', `exercises[${i}]: unknown variant ${v}`);
       }

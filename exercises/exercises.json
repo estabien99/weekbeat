@@ -525,6 +525,7 @@
     "secondary": ["arms"],
     "equipment": ["none"],
     "harderId": "push-up",
+    "variantOf": "push-up",
     "source": {
       "kind": "wger",
       "uuid": "2b61df61-f71e-4b8f-9f95-6a565238a8ae",
@@ -572,7 +573,197 @@
       "changes": "adapted",
       "retrieved": "2026-11-29"
     },
-    "lastReviewed": "2026-11-29"
+    "lastReviewed": "2026-11-29",
+    "harderId": "decline-push-up"
+  },
+  {
+    "id": "incline-push-up",
+    "name": {
+      "de": "Liegestütz mit erhöhten Händen",
+      "en": "Incline push-up"
+    },
+    "steps": {
+      "de": [
+        "Stell dich vor eine stabile, erhöhte Fläche, zum Beispiel eine Bank oder eine feste Tischkante.",
+        "Setz die Hände etwas weiter als schulterbreit auf die Kante und geh mit den Füßen zurück, bis dein Körper eine gerade Linie von Kopf bis Fersen bildet.",
+        "Spann den Rumpf an und beug die Ellbogen, bis die Brust nah an der Kante ist.",
+        "Drück dich über die Handflächen zurück, bis die Arme wieder gestreckt sind."
+      ],
+      "en": [
+        "Stand in front of a sturdy raised surface, for example a bench or a solid table edge.",
+        "Place your hands on the edge slightly wider than your shoulders and walk your feet back until your body forms a straight line from head to heels.",
+        "Tense your trunk and bend your elbows until your chest is close to the edge.",
+        "Push through your palms until your arms are straight again."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["arms"],
+    "equipment": ["bench"],
+    "harderId": "push-up",
+    "variantOf": "push-up",
+    "source": {
+      "kind": "wger",
+      "uuid": "4aa7e2a7-86ad-4322-978f-ff8b391f556c",
+      "wgerId": 1111,
+      "url": "https://wger.de/en/exercise/1111/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["anon1337", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-01"
+    },
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "wide-push-up",
+    "name": {
+      "de": "Breiter Liegestütz",
+      "en": "Wide push-up"
+    },
+    "steps": {
+      "de": [
+        "Geh in die hohe Planke und setz die Hände weiter als schulterbreit auf den Boden.",
+        "Spann den Rumpf an und senk dich ab, bis die Brust fast den Boden berührt.",
+        "Drück dich über die Handflächen zurück in die Ausgangsposition.",
+        "Lass den unteren Rücken nicht durchhängen: Kopf bis Fersen bleiben eine gerade Linie."
+      ],
+      "en": [
+        "Get into a high plank and place your hands wider than shoulder-width apart on the floor.",
+        "Tense your trunk and lower yourself until your chest nearly touches the floor.",
+        "Push through your palms back to the start position.",
+        "Don't let your lower back sag: keep a straight line from head to heels."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["abs", "arms"],
+    "equipment": ["none"],
+    "variantOf": "push-up",
+    "source": {
+      "kind": "wger",
+      "uuid": "1842e1be-ac67-4f34-a527-4ca2b72d8e11",
+      "wgerId": 1964,
+      "url": "https://wger.de/en/exercise/1964/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Anon#2", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-01"
+    },
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "close-grip-push-up",
+    "name": {
+      "de": "Liegestütz mit engem Griff",
+      "en": "Close-grip push-up"
+    },
+    "steps": {
+      "de": [
+        "Geh in eine stabile Planke und bring die Hände unter der Brust zusammen, bis sie sich fast berühren.",
+        "Beug die Ellbogen und senk die Brust langsam zum Boden. Die Ellbogen bleiben nah am Körper.",
+        "Drück dich wieder hoch, bis die Arme gestreckt sind.",
+        "Lass dir beim Absenken Zeit und halte die Ausführung sauber."
+      ],
+      "en": [
+        "Get into a strong plank and bring your hands together under your chest until they almost touch.",
+        "Bend your elbows and slowly lower your chest to the floor, keeping your elbows close to your body.",
+        "Push back up until your arms are straight.",
+        "Take your time on the way down and keep your form clean."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms", "upperBack", "chest"],
+    "secondary": ["shoulders"],
+    "equipment": ["none"],
+    "variantOf": "push-up",
+    "source": {
+      "kind": "wger",
+      "uuid": "44cfa56c-d8c2-4f2c-8b5a-f29810fd60e7",
+      "wgerId": 1086,
+      "url": "https://wger.de/en/exercise/1086/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["philip", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-01"
+    },
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "decline-push-up",
+    "name": {
+      "de": "Liegestütz mit erhöhten Füßen",
+      "en": "Decline push-up"
+    },
+    "steps": {
+      "de": [
+        "Stell die Füße auf eine erhöhte Fläche, zum Beispiel einen Stuhl oder eine Stufe, und setz die Hände in Liegestützposition auf den Boden.",
+        "Halt eine gerade Linie von den Schultern bis zu den Knöcheln.",
+        "Senk dich zum Boden ab.",
+        "Drück dich zurück in die Ausgangsposition. Fang mit einer Höhe an, die zu deiner Kraft passt."
+      ],
+      "en": [
+        "Put your feet on a raised surface, such as a chair or a step, and place your hands on the floor in a push-up position.",
+        "Keep a straight line from your shoulders to your ankles.",
+        "Lower your body towards the floor.",
+        "Push back up to the start position. Start with a height that suits your strength."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "arms"],
+    "equipment": ["chair"],
+    "easierId": "push-up",
+    "variantOf": "push-up",
+    "source": {
+      "kind": "wger",
+      "uuid": "50037aaf-34f1-4018-b504-206623b77c46",
+      "wgerId": 1112,
+      "url": "https://wger.de/en/exercise/1112/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["anon1337", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-01"
+    },
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "three-point-push-up",
+    "name": {
+      "de": "Liegestütz auf einem Bein",
+      "en": "Three-point push-up"
+    },
+    "steps": {
+      "de": [
+        "Geh in die Liegestützposition: Schultern direkt über den Händen, Füße hüftbreit.",
+        "Spann den Bauch an und heb einen Fuß ein kleines Stück vom Boden. Die Hüfte bleibt ruhig.",
+        "Beug die Ellbogen, senk die Brust zum Boden und drück dich wieder hoch. Der Körper bleibt eine gerade Linie von Kopf bis Fersen.",
+        "Wechsle danach das Bein und mach dasselbe auf der anderen Seite."
+      ],
+      "en": [
+        "Get into a push-up position with your shoulders directly above your hands and your feet hip-width apart.",
+        "Tighten your abdominal muscles and lift one foot a little off the floor, keeping your hips still.",
+        "Bend your elbows, lower your chest to the floor and push back up, keeping a straight line from head to heels.",
+        "Then switch legs and do the same on the other side."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "abs", "arms"],
+    "equipment": ["none"],
+    "sides": "each",
+    "easierId": "push-up",
+    "variantOf": "push-up",
+    "source": {
+      "kind": "wger",
+      "uuid": "716286dd-05b1-4f87-8b3b-a0c559bcafc4",
+      "wgerId": 1209,
+      "url": "https://wger.de/en/exercise/1209/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lxmx"],
+      "changes": "adapted",
+      "retrieved": "2026-12-01"
+    },
+    "lastReviewed": "2026-12-01"
   },
   {
     "id": "chair-dip",

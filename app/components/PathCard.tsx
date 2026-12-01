@@ -47,6 +47,7 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
         blocks: data.blocks,
         rules: knowledgeRules,
         today,
+        exercises: exerciseLibrary,
       })
     : undefined;
   const shown =
@@ -61,15 +62,27 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
       setError(e instanceof ValidationError ? t(`errors.${e.field}`, { defaultValue: e.message }) : String(e));
     }
   };
+  const exerciseName = (id: string) => exerciseLibrary.find((e) => e.id === id)?.name[lang] ?? id;
   const goal = ({ goal: g }: PathStep) => {
-    if (g.kind === 'block') return t('path.goal.block');
+    if (g.kind === 'block') {
+      if (!g.exerciseIds?.length) return t('path.goal.block');
+      return t('path.goal.blockWith', { exercises: g.exerciseIds.map(exerciseName).join(', ') });
+    }
     if (g.kind === 'skill') {
-      const exercise = exerciseLibrary.find((e) => e.id === g.exerciseId)?.name[lang] ?? g.exerciseId;
-      return t('path.goal.skill', { exercise });
+      return t('path.goal.skill', { exercise: exerciseName(g.exerciseId) });
     }
     const weeks = t('practice.weeksOption', { count: g.weeks });
     if (g.kind === 'minutes') return t('path.goal.minutes', { minutes: g.minutes, weeks });
-    return t(`path.goal.${g.kind}`, { days: t('path.nDays', { count: g.days }), weeks });
+    const days = t('path.nDays', { count: g.days });
+    if (g.kind === 'micro') return t('path.goal.micro', { days, weeks });
+    // Mid-sentence: English names in lower case, German nouns keep their capital.
+    const word = (s: string) => (lang === 'en' ? s.toLowerCase() : s);
+    const what = [
+      ...(g.categories ?? []).map((c) => word(t(`activityCategories.${c}`))),
+      ...(g.activityIds ?? []).map((id) => word(activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id)),
+      ...(g.minImpact ? [t('path.goal.impact')] : []),
+    ].join(t('path.goal.or'));
+    return t('path.goal.days', { what, days, weeks });
   };
   const detailProgress = progress?.steps.find((s) => s.step.id === detail?.id);
   const weeklyGoal = detail && detail.goal.kind !== 'block' && detail.goal.kind !== 'skill' ? detail.goal : undefined;

@@ -12,6 +12,7 @@ import {
   pathById,
   pathProgress,
 } from '../core/index.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
 
 export interface PathFocusInput {
   profiles: readonly Profile[];
@@ -44,11 +45,12 @@ export function pathFocusFor(input: PathFocusInput): PathFocus[] {
       blocks: input.blocks,
       rules: input.rules,
       today: input.today,
+      exercises: exerciseLibrary,
     });
     const current = progress.current;
     const step = current === undefined ? undefined : path.steps[current];
     if (current === undefined || !step || step.goal.kind !== 'days') return [];
-    const { categories, minImpact, days } = step.goal;
+    const { categories, minImpact, activityIds, days } = step.goal;
     return [
       {
         profileId: profile.id,
@@ -57,6 +59,7 @@ export function pathFocusFor(input: PathFocusInput): PathFocus[] {
         steps: path.steps.length,
         ...(categories ? { categories } : {}),
         ...(minImpact ? { minImpact } : {}),
+        ...(activityIds ? { activityIds } : {}),
         days,
       },
     ];

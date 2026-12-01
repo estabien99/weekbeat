@@ -111,10 +111,13 @@
     "leave": "Pfad verlassen",
     "goal": {
       "block": "Mache einen Übungsblock fertig: starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
-      "days": "Kraft an {{days}} in {{weeks}} trainieren.",
+      "days": "Trainiere {{what}} an {{days}} pro Woche, in {{weeks}}.",
       "minutes": "Komme auf {{minutes}} Minuten Bewegung pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}.",
       "micro": "Mache an {{days}} pro Woche eine Mikro-Einheit, in {{weeks}}.",
-      "skill": "Schaffe beim Wiedertest von „{{exercise}}“ mindestens eine saubere Wiederholung mehr als beim Starttest."
+      "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) mindestens eine saubere Wiederholung mehr als beim Starttest.",
+      "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
+      "or": " oder ",
+      "impact": "eine Aktivität mit Stoßbelastung"
     },
     "state": {
       "done": "erledigt",

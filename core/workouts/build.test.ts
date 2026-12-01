@@ -110,6 +110,13 @@ describe('usableExercises', () => {
     expect(ids).not.toContain('knee-push-up');
   });
 
+  it('offers the main exercise, not its harder or same-level variants', () => {
+    for (const id of ['wide-push-up', 'close-grip-push-up', 'three-point-push-up']) expect(ids).not.toContain(id);
+    const chair = usableExercises({ ...t, equipment: ['chair'] }, exerciseLibrary, knowledgeRules).map((e) => e.id);
+    expect(chair).toContain('push-up');
+    expect(chair).not.toContain('decline-push-up');
+  });
+
   it('leaves out categories without a dose rule', () => {
     expect(usableExercises({ ...t, categories: ['mobility'] }, exerciseLibrary, knowledgeRules)).toEqual([]);
   });

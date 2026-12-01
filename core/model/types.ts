@@ -242,6 +242,12 @@ export interface Exercise {
   level?: Level;
   easierId?: Id;
   harderId?: Id;
+  /**
+   * A variant of that main exercise (#107): an easier or harder step (with `easierId` / `harderId`) or the same
+   * level in another form (e.g. another hand position, no links). Built-in workouts offer the main exercise; the
+   * variants are for rotating at the person's level.
+   */
+  variantOf?: Id;
   /** Own exercises: the person's note in their own words. */
   note?: string;
   source: ExerciseSource;
@@ -447,17 +453,26 @@ export interface PathStep {
 }
 
 /**
- * `days`: on at least `days` days of a week, a logged session that matches (`categories` or `minImpact`, either is
- * enough, as in a complement rule's `suggest`), in `weeks` weeks since the step opened (not necessarily in a row:
- * a missed week loses nothing). Micro sessions never count here. `block`: an Übungsblock finished with a retest.
+ * `days`: on at least `days` days of a week, a logged session that matches (`categories`, `minImpact` or
+ * `activityIds`, any one is enough, as in a complement rule's `suggest`), in `weeks` weeks since the step opened (not
+ * necessarily in a row: a missed week loses nothing). Micro sessions never count here. `block`: an Übungsblock
+ * finished with a retest; with `exerciseIds`, a block of one of those exercises.
  * `minutes`: at least `minutes` moderate-equivalent minutes (vigorous counts double, WHO) of matching sessions in a
  * week, micro sessions included, in `weeks` weeks. `micro`: micro sessions on at least `days` days of a week, in
- * `weeks` weeks. `skill`: an Übungsblock of `exerciseId` whose retest beats its start test by at least one clean
- * repetition (owner decision 01.12.2026: the numbers come from the person's own test).
+ * `weeks` weeks. `skill`: an Übungsblock of `exerciseId`, or of a harder variant along its `harderId` chain, whose
+ * retest beats its start test by at least one clean repetition (owner decision 01.12.2026: the numbers come from the
+ * person's own test; the chain lets people who are past the step's exercise walk on with their own variant).
  */
 export type PathStepGoal =
-  | { kind: 'days'; categories?: ActivityCategory[]; minImpact?: Impact; days: number; weeks: number }
-  | { kind: 'block' }
+  | {
+      kind: 'days';
+      categories?: ActivityCategory[];
+      minImpact?: Impact;
+      activityIds?: Id[];
+      days: number;
+      weeks: number;
+    }
+  | { kind: 'block'; exerciseIds?: Id[] }
   | { kind: 'minutes'; categories?: ActivityCategory[]; minutes: number; weeks: number }
   | { kind: 'micro'; days: number; weeks: number }
   | { kind: 'skill'; exerciseId: Id };

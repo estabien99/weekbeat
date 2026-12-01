@@ -14,7 +14,11 @@ export function focusOf(week: ProfileWeek, input: Pick<PlanInput, 'pathFocus'>):
 }
 
 export function matchesFocus(focus: PathFocus, activity: ActivityType | undefined): boolean {
-  return !!activity && matchesSuggestion(activity, { categories: focus.categories, minImpact: focus.minImpact });
+  return (
+    !!activity &&
+    (matchesSuggestion(activity, { categories: focus.categories, minImpact: focus.minImpact }) ||
+      !!focus.activityIds?.includes(activity.id))
+  );
 }
 
 /** Days of this week with a session that matches the step. */
