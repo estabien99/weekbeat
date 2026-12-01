@@ -1515,3 +1515,69 @@ textarea {
 .inline-form .field {
   flex: 1 1 12rem;
 }
+
+/* Pfad (#66): steps as nodes (done / now / next), shown by shape and text, not only colour. */
+.path-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.node-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
+  font-weight: 400;
+}
+.node-button[aria-pressed='true'] {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+.node-dot {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.node.done .node-dot {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.node.now .node-dot {
+  border-width: 4px;
+}
+.node.next .node-dot {
+  border-style: dashed;
+  border-color: var(--field-line);
+  color: var(--muted);
+}
+
+/* Sets of the day as segments (Übungsblock). */
+.segs {
+  display: flex;
+  gap: 6px;
+}
+.seg {
+  flex: 1;
+  max-width: 64px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+.seg.on {
+  background: var(--accent);
+}
