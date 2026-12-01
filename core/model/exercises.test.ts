@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { exportAll, importAll, parseExportFile, WeekbeatDB } from './db.ts';
+import { EXPORT_VERSION, exportAll, importAll, parseExportFile, WeekbeatDB } from './db.ts';
 import {
   PACK_FORMAT,
   PACK_MAX_ENTRIES,
@@ -171,7 +171,7 @@ describe('export and import', () => {
     await saveOwnExercise(db, own);
     await importExercisePack(db, parseExercisePack(pack([packEntry()]), library));
     const file = parseExportFile(JSON.stringify(await exportAll(db)));
-    expect(file.version).toBe(2);
+    expect(file.version).toBe(EXPORT_VERSION);
     const other = new WeekbeatDB(`test-${crypto.randomUUID()}`);
     try {
       await importAll(other, file);

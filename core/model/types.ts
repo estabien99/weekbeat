@@ -378,6 +378,83 @@ export interface LoggedActivity {
   mergedIntoId?: Id;
 }
 
+/**
+ * Übungsblock (#66): one repetition exercise practised in a few short sets on chosen days for 2–4 weeks, between a
+ * start test and a retest. The day target is derived from the test and the sourced dose rules (core/practice);
+ * progress is derived from its sets, never stored. Blocks never count toward the weekly session goal.
+ */
+export interface PracticeBlock {
+  id: Id;
+  profileId: Id;
+  /** Library or own exercise; repetition exercises only until a sourced hold dose exists. */
+  exerciseId: Id;
+  /** First day of the block. */
+  startOn: IsoDate;
+  weeks: number;
+  /** Days the person practises on; the others are rest days. */
+  weekdays: Weekday[];
+  /** Sets per practice day, chosen by the person within the dose rule's range. */
+  setsPerDay: number;
+  /** Start test: clean repetitions in one set, stopped on pain or when form breaks. */
+  test: PracticeTest;
+  retest?: PracticeTest;
+  /** Set when the person ends the block early (e.g. stop on pain); no reason is stored. */
+  endedOn?: IsoDate;
+}
+
+export interface PracticeTest {
+  on: IsoDate;
+  reps: number;
+}
+
+/** One set done in a block ("Satz erledigt"). */
+export interface PracticeSet {
+  id: Id;
+  blockId: Id;
+  profileId: Id;
+  at: IsoDateTime;
+  /** Repetitions, when the person entered them; a tap without a number counts as the day's target set. */
+  reps?: number;
+  /** "tap", later "home-assistant", "freeletics", … */
+  source: string;
+}
+
+/**
+ * A path (#66): themed steps, each met by logged sessions. The catalogue ships in core/paths; a person's choice
+ * is a PathEnrollment and the steps' progress is derived from logs.
+ */
+export interface Path {
+  id: Id;
+  name: I18nText;
+  /** One line on what the path is for. */
+  summary: I18nText;
+  steps: PathStep[];
+}
+
+export interface PathStep {
+  id: Id;
+  title: I18nText;
+  goal: PathStepGoal;
+  /** Knowledge rules the step is built on (rules.test.ts-style check in core/paths). */
+  ruleIds: Id[];
+}
+
+/**
+ * `days`: on at least `days` days of a week, a logged session in one of `categories`, for `weeks` weeks in a row.
+ * `block`: an Übungsblock finished with a retest.
+ */
+export type PathStepGoal =
+  { kind: 'days'; categories: ActivityCategory[]; days: number; weeks: number } | { kind: 'block' };
+
+/** A person walking a path; progress counts from `startedOn`. One active enrollment per person. */
+export interface PathEnrollment {
+  id: Id;
+  profileId: Id;
+  pathId: Id;
+  startedOn: IsoDate;
+  endedOn?: IsoDate;
+}
+
 /** Game state: derived from logs, never edited by hand. */
 export interface Quest {
   id: Id;
