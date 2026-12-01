@@ -1,11 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { blockActive, type PathEnrollment, type PracticeBlock, type PracticeSet, type Profile } from '../core/index.ts';
+import {
+  activeEnrollment,
+  blockActive,
+  pathById,
+  type PathEnrollment,
+  type PracticeBlock,
+  type PracticeSet,
+  type Profile,
+} from '../core/index.ts';
 import { db } from './db.ts';
 
 export interface PracticeData {
   blocks: PracticeBlock[];
   sets: PracticeSet[];
-  /** The path the person walks now, if any. */
+  /** The long path the person walks now, if any (micro paths are separate, #107). */
   enrollment?: PathEnrollment;
   /** Newest block still running on `today`. */
   active?: PracticeBlock;
@@ -24,7 +32,7 @@ export function usePracticeData(profile: Profile, today: string): PracticeData |
     const newest = [...blocks].sort((a, b) => b.startOn.localeCompare(a.startOn));
     const active = newest.find((b) => blockActive(b, today));
     const finished = newest.find((b) => b.retest);
-    const enrollment = enrollments.find((e) => !e.endedOn);
+    const enrollment = activeEnrollment(enrollments, profile.id, (id) => pathById(id)?.kind);
     return {
       blocks,
       sets,

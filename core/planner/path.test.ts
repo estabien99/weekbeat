@@ -112,3 +112,21 @@ describe('path focus (#107)', () => {
     expect(plan.proposals.filter((p) => act(p.session.activityTypeId).impact === 'medium').length).toBeGreaterThan(0);
   });
 });
+
+describe('micro sessions (#107)', () => {
+  const done = (micro: boolean) => ({
+    id: `l-${micro}`,
+    profileId: 'p-a',
+    activityTypeId: 'jogging',
+    start: '2026-11-23T07:00',
+    durationMin: 5,
+    source: 'manual',
+    ...(micro ? { micro: true as const } : {}),
+  });
+
+  it('never fill the week’s goal or take a slot', () => {
+    const base = planWeek(runner()).proposals.length;
+    expect(planWeek(runner({ logs: [done(false)] })).proposals.length).toBe(base - 1);
+    expect(planWeek(runner({ logs: [done(true)] })).proposals.length).toBe(base);
+  });
+});

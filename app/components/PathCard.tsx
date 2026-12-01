@@ -11,6 +11,7 @@ import {
   type PathStep,
   type Profile,
 } from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { usePathHistory, type PracticeData } from '../practiceData.ts';
@@ -44,6 +45,7 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
         planned,
         catalogue: activityCatalogue,
         blocks: data.blocks,
+        rules: knowledgeRules,
         today,
       })
     : undefined;
@@ -59,13 +61,18 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
       setError(e instanceof ValidationError ? t(`errors.${e.field}`, { defaultValue: e.message }) : String(e));
     }
   };
-  const goal = (s: PathStep) =>
-    s.goal.kind === 'block'
-      ? t('path.goal.block')
-      : t('path.goal.days', {
-          days: t('path.nDays', { count: s.goal.days }),
-          weeks: t('practice.weeksOption', { count: s.goal.weeks }),
-        });
+  const goal = ({ goal: g }: PathStep) => {
+    if (g.kind === 'block') return t('path.goal.block');
+    if (g.kind === 'skill') {
+      const exercise = exerciseLibrary.find((e) => e.id === g.exerciseId)?.name[lang] ?? g.exerciseId;
+      return t('path.goal.skill', { exercise });
+    }
+    const weeks = t('practice.weeksOption', { count: g.weeks });
+    if (g.kind === 'minutes') return t('path.goal.minutes', { minutes: g.minutes, weeks });
+    return t(`path.goal.${g.kind}`, { days: t('path.nDays', { count: g.days }), weeks });
+  };
+  const detailProgress = progress?.steps.find((s) => s.step.id === detail?.id);
+  const weeklyGoal = detail && detail.goal.kind !== 'block' && detail.goal.kind !== 'skill' ? detail.goal : undefined;
 
   return (
     <section className="card path" aria-labelledby="paths-title">
@@ -107,17 +114,11 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
         <div className="subcard" aria-live="polite">
           <h4>{detail.title[lang]}</h4>
           <p>{goal(detail)}</p>
-          {progress?.steps.find((s) => s.step.id === detail.id)?.thisWeek && detail.goal.kind === 'days' && (
+          {detailProgress?.thisWeek && weeklyGoal && (
             <p className="muted">
-              {t('path.thisWeek', {
-                done: progress.steps.find((s) => s.step.id === detail.id)!.thisWeek!.days,
-                target: detail.goal.days,
-              })}
-              {detail.goal.weeks > 1 &&
-                ` · ${t('path.weeksMet', {
-                  done: progress.steps.find((s) => s.step.id === detail.id)!.weeksMet ?? 0,
-                  target: detail.goal.weeks,
-                })}`}
+              {t(weeklyGoal.kind === 'minutes' ? 'path.thisWeekMinutes' : 'path.thisWeek', detailProgress.thisWeek)}
+              {weeklyGoal.weeks > 1 &&
+                ` · ${t('path.weeksMet', { done: detailProgress.weeksMet ?? 0, target: weeklyGoal.weeks })}`}
             </p>
           )}
           <ul className="muted small">

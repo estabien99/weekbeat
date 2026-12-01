@@ -376,6 +376,11 @@ export interface LoggedActivity {
   plannedSessionId?: Id;
   /** Logs from several sources merged into one session before they count. */
   mergedIntoId?: Id;
+  /**
+   * A micro session (2–10 min, #107), logged from the Mikro card. Counts toward weekly minutes (WHO: every bout
+   * counts) and `micro` path goals, never toward the session goal, planner slots or `days` path goals.
+   */
+  micro?: true;
 }
 
 /**
@@ -428,6 +433,8 @@ export interface Path {
   name: I18nText;
   /** One line on what the path is for. */
   summary: I18nText;
+  /** `micro`: a path of micro sessions (#107). A person walks one long and one micro path at a time. */
+  kind?: 'long' | 'micro';
   steps: PathStep[];
 }
 
@@ -442,19 +449,36 @@ export interface PathStep {
 /**
  * `days`: on at least `days` days of a week, a logged session that matches (`categories` or `minImpact`, either is
  * enough, as in a complement rule's `suggest`), in `weeks` weeks since the step opened (not necessarily in a row:
- * a missed week loses nothing). `block`: an Übungsblock finished with a retest.
+ * a missed week loses nothing). Micro sessions never count here. `block`: an Übungsblock finished with a retest.
+ * `minutes`: at least `minutes` moderate-equivalent minutes (vigorous counts double, WHO) of matching sessions in a
+ * week, micro sessions included, in `weeks` weeks. `micro`: micro sessions on at least `days` days of a week, in
+ * `weeks` weeks. `skill`: an Übungsblock of `exerciseId` whose retest beats its start test by at least one clean
+ * repetition (owner decision 01.12.2026: the numbers come from the person's own test).
  */
 export type PathStepGoal =
   | { kind: 'days'; categories?: ActivityCategory[]; minImpact?: Impact; days: number; weeks: number }
-  | { kind: 'block' };
+  | { kind: 'block' }
+  | { kind: 'minutes'; categories?: ActivityCategory[]; minutes: number; weeks: number }
+  | { kind: 'micro'; days: number; weeks: number }
+  | { kind: 'skill'; exerciseId: Id };
 
-/** A person walking a path; progress counts from `startedOn`. One active enrollment per person. */
+/**
+ * A person walking a path; progress counts from `startedOn`. One active enrollment per person and path kind.
+ * `coopId`: walked together in a cooperative household (#107); every member has a row with the same `coopId`,
+ * and a step is done when every member meets it.
+ */
 export interface PathEnrollment {
   id: Id;
   profileId: Id;
   pathId: Id;
   startedOn: IsoDate;
   endedOn?: IsoDate;
+  coopId?: Id;
+  /**
+   * "Auffrischen" (owner decision 01.12.2026): after the path is finished, one of its steps comes back once when
+   * the person starts it. Stored only that it was started; its progress is derived like any step's.
+   */
+  refresher?: { stepId: Id; startedOn: IsoDate };
 }
 
 /** Game state: derived from logs, never edited by hand. */

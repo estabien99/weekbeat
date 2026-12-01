@@ -111,7 +111,10 @@
     "leave": "Pfad verlassen",
     "goal": {
       "block": "Mache einen Übungsblock fertig: starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
-      "days": "Kraft an {{days}} in {{weeks}} trainieren."
+      "days": "Kraft an {{days}} in {{weeks}} trainieren.",
+      "minutes": "Komme auf {{minutes}} Minuten Bewegung pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}.",
+      "micro": "Mache an {{days}} pro Woche eine Mikro-Einheit, in {{weeks}}.",
+      "skill": "Schaffe beim Wiedertest von „{{exercise}}“ mindestens eine saubere Wiederholung mehr als beim Starttest."
     },
     "state": {
       "done": "erledigt",
@@ -122,7 +125,8 @@
     "weeksMet": "Wochen geschafft: {{done}} von {{target}}",
     "finished": "Du hast alle Schritte dieses Pfads geschafft.",
     "nDays_one": "{{count}} Tag",
-    "nDays_other": "{{count}} Tagen"
+    "nDays_other": "{{count}} Tagen",
+    "thisWeekMinutes": "Diese Woche: {{done}} von {{target}} Minuten"
   },
   "me": {
     "more": "Mehr"
@@ -279,7 +283,9 @@
     "future": "Das liegt in der Zukunft. Bitte wähle einen Zeitpunkt bis jetzt.",
     "durationMin": "Die Dauer muss eine ganze Zahl ab 1 sein.",
     "workout": "Für dieses Workout gibt es keine passenden Übungen.",
-    "log": "Diesen Eintrag gibt es nicht mehr."
+    "log": "Diesen Eintrag gibt es nicht mehr.",
+    "coop": "Gemeinsam einen Pfad gehen geht nur im Spielmodus „Gemeinsam im Haushalt“ mit mindestens zwei Personen.",
+    "refresher": "Dieser Pfad wurde schon aufgefrischt."
   },
   "data": {
     "title": "Deine Daten",

@@ -8,13 +8,15 @@ import {
   blockActive,
   blockLastDay,
   endBlock,
+  enrollCoopPath,
   enrollPath,
   leavePath,
   removePracticeSet,
   saveRetest,
   startBlock,
+  startRefresher,
 } from './practice.ts';
-import { createHousehold } from './repo.ts';
+import { addProfile, createHousehold, setGameMode } from './repo.ts';
 import type { PracticeBlock } from './types.ts';
 
 let db: WeekbeatDB;
@@ -134,5 +136,55 @@ describe('paths', () => {
     expect(await activePathOf(db, profileId)).toBeUndefined();
     await expect(enrollPath(db, 'nobody', 'x', '2026-12-01')).rejects.toThrow(/Unknown profile/);
     await expect(enrollPath(db, profileId, '', '2026-12-01')).rejects.toThrow(/Choose a path/);
+  });
+});
+
+describe('paths together and refreshers (#107)', () => {
+  it('enrolls every member of a cooperative household with one co-op id', async () => {
+    const household = (await db.households.toArray())[0]!;
+    await expect(enrollCoopPath(db, household.id, 'strength-basics', '2026-12-01')).rejects.toThrow(/cooperative/);
+    const b = await addProfile(db, { name: 'B', lang: 'de', level: 'beginner', goal: { kind: 'sessions', target: 2 } });
+    await expect(enrollCoopPath(db, household.id, 'strength-basics', '2026-12-01')).rejects.toThrow(/cooperative/);
+    await setGameMode(db, 'cooperative');
+    const solo = await enrollPath(db, profileId, 'mtb-balance', '2026-11-23');
+
+    const coopId = await enrollCoopPath(db, household.id, 'strength-basics', '2026-12-01');
+    expect(await db.pathEnrollments.get(solo)).toMatchObject({ endedOn: '2026-11-30' });
+    for (const id of [profileId, b.id]) {
+      expect(await activePathOf(db, id)).toMatchObject({ pathId: 'strength-basics', coopId, startedOn: '2026-12-01' });
+    }
+    // Walking the same path alone leaves the co-op.
+    const alone = await enrollPath(db, profileId, 'strength-basics', '2026-12-08');
+    expect(await activePathOf(db, profileId)).toMatchObject({ id: alone });
+    expect((await activePathOf(db, profileId))?.coopId).toBeUndefined();
+  });
+
+  it('starts a refresher once, for a step of the path', async () => {
+    const id = await enrollPath(db, profileId, 'strength-basics', '2026-12-01');
+    await expect(startRefresher(db, id, 'nope', '2027-01-04')).rejects.toThrow(/not part/);
+    await startRefresher(db, id, 'two-strength-days', '2027-01-04');
+    expect(await db.pathEnrollments.get(id)).toMatchObject({
+      refresher: { stepId: 'two-strength-days', startedOn: '2027-01-04' },
+    });
+    await expect(startRefresher(db, id, 'two-strength-days', '2027-01-11')).rejects.toThrow(/already/);
+    await expect(startRefresher(db, 'missing', 'two-strength-days', '2027-01-11')).rejects.toThrow(/Unknown/);
+  });
+
+  it('keeps co-op ids, refreshers and micro sessions through export and import', async () => {
+    const id = await enrollPath(db, profileId, 'strength-basics', '2026-12-01');
+    await db.pathEnrollments.update(id, { coopId: 'c', refresher: { stepId: 'first-block', startedOn: '2027-01-04' } });
+    await db.loggedActivities.add({
+      id: 'm',
+      profileId,
+      activityTypeId: 'brisk-walking',
+      start: '2026-12-02T10:00',
+      durationMin: 3,
+      source: 'manual',
+      micro: true,
+    });
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    await importAll(db, file);
+    expect(await db.pathEnrollments.get(id)).toMatchObject({ coopId: 'c', refresher: { stepId: 'first-block' } });
+    expect(await db.loggedActivities.get('m')).toMatchObject({ micro: true });
   });
 });

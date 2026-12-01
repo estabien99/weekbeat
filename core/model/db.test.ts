@@ -158,6 +158,27 @@ describe('export scope', () => {
 });
 
 describe('validateRows', () => {
+  it('checks the Paths 2 fields (#107)', () => {
+    const log = {
+      id: 'l',
+      profileId: 'p',
+      activityTypeId: 'a',
+      start: '2026-12-01T10:00',
+      durationMin: 3,
+      source: 'manual',
+    };
+    expect(validateRows('loggedActivities', [{ ...log, micro: true }])).toBeNull();
+    expect(validateRows('loggedActivities', [{ ...log, micro: false }])).toBe(
+      'loggedActivities[0].micro: expected true',
+    );
+    const e = { id: 'e', profileId: 'p', pathId: 'x', startedOn: '2026-12-01' };
+    expect(
+      validateRows('pathEnrollments', [{ ...e, coopId: 'c', refresher: { stepId: 's', startedOn: '2027-01-04' } }]),
+    ).toBeNull();
+    expect(validateRows('pathEnrollments', [{ ...e, refresher: { stepId: 's' } }])).toMatch(/refresher\.startedOn/);
+    expect(validateRows('pathEnrollments', [{ ...e, coopId: '' }])).toMatch(/coopId/);
+  });
+
   const badge = { id: 'b1', profileId: 'p1', key: 'k', earnedAt: '2026-11-22T10:00' };
 
   it('rejects keys that exist only on the prototype chain (#29)', () => {
