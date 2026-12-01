@@ -2,12 +2,19 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   activeEnrollment,
   blockActive,
+  coopPartners,
   pathById,
+  type LoggedActivity,
+  type Path,
   type PathEnrollment,
+  type PathInput,
+  type PlannedSession,
   type PracticeBlock,
   type PracticeSet,
   type Profile,
 } from '../core/index.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
+import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
 
 export interface PracticeData {
@@ -59,4 +66,64 @@ export function usePathHistory(profile: Profile) {
     ]);
     return { logs, planned };
   }, [profile.id]);
+}
+
+/**
+ * Everything a path's progress needs, for the person and their household (#107 H): co-op steps count what every
+ * member did, so partners' logs, blocks and enrollments are loaded too. `coop` is true in a cooperative household
+ * of two or more, where "Gemeinsam gehen" is offered.
+ */
+export interface PathWorld {
+  logs: LoggedActivity[];
+  planned: PlannedSession[];
+  blocks: PracticeBlock[];
+  enrollments: PathEnrollment[];
+  profiles: Profile[];
+  coop: boolean;
+}
+
+export function usePathWorld(profile: Profile): PathWorld | undefined {
+  return useLiveQuery(async () => {
+    const household = await db.households.get(profile.householdId);
+    const ids = [...new Set([profile.id, ...(household?.memberIds ?? [])])];
+    const [profiles, logs, planned, blocks, enrollments] = await Promise.all([
+      db.profiles.bulkGet(ids),
+      db.loggedActivities.where('profileId').anyOf(ids).toArray(),
+      db.plannedSessions.where('profileId').anyOf(ids).toArray(),
+      db.practiceBlocks.where('profileId').anyOf(ids).toArray(),
+      db.pathEnrollments.where('profileId').anyOf(ids).toArray(),
+    ]);
+    return {
+      logs,
+      planned,
+      blocks,
+      enrollments,
+      profiles: profiles.filter((p) => p !== undefined),
+      coop: household?.gameMode === 'cooperative' && ids.length >= 2,
+    };
+  }, [profile.id, profile.householdId]);
+}
+
+/** The input of `pathProgress` for one enrollment, with its co-op partners. */
+export function pathInputFor(
+  world: PathWorld,
+  profile: Profile,
+  enrollment: PathEnrollment,
+  path: Path,
+  today: string,
+  logs: readonly LoggedActivity[] = world.logs,
+): PathInput {
+  return {
+    enrollment,
+    path,
+    profile,
+    logs,
+    planned: world.planned,
+    catalogue: activityCatalogue,
+    blocks: world.blocks,
+    rules: knowledgeRules,
+    today,
+    exercises: exerciseLibrary,
+    partners: coopPartners(enrollment, world.enrollments, world.profiles),
+  };
 }

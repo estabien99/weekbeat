@@ -49,6 +49,8 @@ export function SetCounterCard({
   const [reps, setReps] = useState('');
   const [error, setError] = useState('');
   const [retesting, setRetesting] = useState(false);
+  // Set number just added: marks that segment for a short, calm pulse (none with reduced motion) and a status line.
+  const [added, setAdded] = useState<number | null>(null);
   const data = useLiveQuery(async () => {
     const household = await db.households.get(profile.householdId);
     const members = household?.memberIds ?? [profile.id];
@@ -199,13 +201,19 @@ export function SetCounterCard({
             type="button"
             className="cta"
             onClick={() =>
-              void run(() => addMicroSet(db, { profileId: profile.id, exerciseId: doing, at: nowIso(), source: 'tap' }))
+              void run(() =>
+                addMicroSet(db, { profileId: profile.id, exerciseId: doing, at: nowIso(), source: 'tap' }),
+              ).then((ok) => ok && setAdded(counter.counted + 1))
             }
           >
             {t('counter.addSet')}
           </button>
           {last && (
-            <button type="button" className="ghost" onClick={() => void run(() => removePracticeSet(db, last.id))}>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => void run(() => removePracticeSet(db, last.id)).then(() => setAdded(null))}
+            >
               {t('practice.undo')}
             </button>
           )}
@@ -217,7 +225,17 @@ export function SetCounterCard({
       <p>
         <strong>{counted}</strong>
       </p>
-      <SetSegments done={counter.counted} target={counter.goal.max} label={counted} />
+      <SetSegments
+        done={counter.counted}
+        target={counter.goal.max}
+        label={counted}
+        {...(added !== null && added === counter.counted ? { pulse: added } : {})}
+      />
+      <p role="status" className="ok small">
+        {added !== null && added === counter.counted
+          ? t(counter.reached ? 'counter.addedReached' : 'counter.added', { count: counter.counted })
+          : ''}
+      </p>
       <p className="muted small">{counter.reached ? t('counter.reached') : t('counter.noLoss')}</p>
       {shared && (
         <p className="muted">

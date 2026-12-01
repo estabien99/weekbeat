@@ -388,6 +388,14 @@ for (const lang of ['de', 'en'] as const) {
       const counterCard = page.locator('section.card').filter({ hasText: t.counter.eyebrow });
       await counterCard.getByRole('button', { name: t.counter.addSet }).click();
       await expect(counterCard.locator('.seg.on')).toHaveCount(1);
+      // "+1 Satz" celebrates calmly: a polite status line, and a short swell of the new segment only when motion is
+      // welcome. With reduced motion there is no animation, only the text.
+      await expect(counterCard.getByRole('status')).toHaveText(t.counter.added.replace('{{count}}', '1'));
+      const animation = () => counterCard.locator('.seg.pulse').evaluate((el) => getComputedStyle(el).animationName);
+      expect(await animation()).toBe('seg-pulse');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      expect(await animation()).toBe('none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -597,6 +605,21 @@ for (const lang of ['de', 'en'] as const) {
       );
       await expectAccessible(page);
       await shot(page, '10-path-quest', project, lang);
+      // A micro path runs next to the long one; its current step shows on the Mikro card.
+      const microName = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
+      await pathCard.getByRole('button', { name: new RegExp(`^${microName}`) }).click();
+      await expect(pathCard.getByRole('button', { name: new RegExp(`^${microName}`) })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await pathCard.getByRole('button', { name: T[lang].path.walk.replace('{{name}}', microName) }).click();
+      await expect(
+        pathCard.getByRole('button', { name: new RegExp(`^${microName} · ${T[lang].path.running}`) }),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '10-path-catalogue', project, lang);
       const practice = page.locator('.card.practice');
       await practice.getByRole('button', { name: T[lang].practice.start }).click();
       await practice
@@ -618,6 +641,13 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '10b-block-active', project, lang);
       await tab(page, t.nav.today).click();
       await expect(page.locator('.practice-today .seg.on')).toHaveCount(1);
+      await expect(page.locator('.micro-path')).toContainText(microName);
+      await expect(page.locator('.micro-path')).toContainText(
+        lang === 'de' ? 'Drei Tage mit Pause' : 'Three days with a break',
+      );
+      await expect(page.locator('.micro-path')).toContainText(
+        t.path.thisWeek.replace('{{done}}', '0').replace('{{target}}', '3'),
+      );
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '10c-today-block', project, lang);
@@ -635,6 +665,74 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.card.game')).toContainText(
         t.game.household.replace('{{met}}', '0').replace('{{active}}', '2'),
       );
+
+      // Co-op: the household walks a path together; a step counts when everyone met it. Leaving ends only my row.
+      const strength = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
+      const pathNow = page.locator('.card.path');
+      await pathNow.getByRole('button', { name: new RegExp(`^${strength}`) }).click();
+      await pathNow.getByRole('button', { name: t.path.coop.walk.replace('{{name}}', strength) }).click();
+      await expect(pathNow.getByRole('note')).toContainText(t.path.coop.with.split('{{names}}')[0]!);
+      await expect(pathNow.getByRole('note')).toContainText('Sam');
+      await pathNow.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '11a-path-coop', project, lang);
+      await pathNow.getByRole('button', { name: t.path.coop.leave }).click();
+      await expect(pathNow.getByRole('button', { name: t.path.coop.walk.replace('{{name}}', strength) })).toBeVisible();
+
+      // Auffrischen: Alex finished "Active breaks" weeks ago (seeded in the device's database, then reloaded);
+      // the path offers its target step once, and starting it shows the refresher's progress.
+      await page.evaluate(async () => {
+        const idb = await new Promise<IDBDatabase>((res, rej) => {
+          const r = indexedDB.open('weekbeat');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+        const all = <T>(store: string) =>
+          new Promise<T[]>((res, rej) => {
+            const r = idb.transaction(store).objectStore(store).getAll();
+            r.onsuccess = () => res(r.result as T[]);
+            r.onerror = () => rej(r.error);
+          });
+        const enrollments = await all<{ id: string; profileId: string; pathId: string }>('pathEnrollments');
+        const e = enrollments.find((x) => x.pathId === 'active-breaks')!;
+        const tx = idb.transaction(['pathEnrollments', 'loggedActivities'], 'readwrite');
+        tx.objectStore('pathEnrollments').put({ ...e, startedOn: '2026-10-12' });
+        // Mondays 12 Oct to 2 Nov, Monday to Friday each: three days, five days, then two weeks with five.
+        for (const monday of ['2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02']) {
+          for (let d = 0; d < 5; d++) {
+            const day = new Date(`${monday}T12:00:00Z`);
+            day.setUTCDate(day.getUTCDate() + d);
+            tx.objectStore('loggedActivities').put({
+              id: `seed-${monday}-${d}`,
+              profileId: e.profileId,
+              activityTypeId: 'brisk-walking',
+              start: `${day.toISOString().slice(0, 10)}T09:00`,
+              durationMin: 5,
+              source: 'manual',
+              micro: true,
+            });
+          }
+        }
+        await new Promise<void>((res, rej) => {
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+        idb.close();
+      });
+      await page.reload();
+      const refreshCard = page.locator('.card.path');
+      await refreshCard.getByRole('button', { name: new RegExp(`^${microName}`) }).click();
+      await expect(refreshCard).toContainText(t.path.finished);
+      await expect(refreshCard).toContainText(t.path.refresher.offer.split('{{step}}')[0]!);
+      await refreshCard.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '11b-path-refresher', project, lang);
+      await refreshCard.getByRole('button', { name: t.path.refresher.start }).click();
+      await expect(refreshCard.getByRole('button', { name: t.path.refresher.start })).toHaveCount(0);
+      await expect(refreshCard).toContainText(t.path.refresher.running.split('{{step}}')[0]!);
+      await expectAccessible(page);
 
       // Settings → health and pause: Sam repeats the check with a yes, the plan rests until a doctor's OK.
       await tab(page, t.nav.me).click();

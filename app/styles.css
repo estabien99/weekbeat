@@ -1529,12 +1529,13 @@ textarea {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 0;
 }
 .node-button {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 12px;
+  padding-block: 0;
   width: 100%;
   min-height: 44px;
   text-align: left;
@@ -1546,6 +1547,29 @@ textarea {
 .node-button[aria-pressed='true'] {
   background: var(--surface-2);
   border-color: var(--accent);
+}
+.node-rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+.node-text {
+  align-self: center;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* The line joins a node to the next one; done stretches are solid, the rest dashed (shape, not only colour). */
+.node-line {
+  flex: 1;
+  min-height: 8px;
+  border-left: 2px dashed var(--field-line);
+}
+.node.done .node-line {
+  border-left-style: solid;
+  border-left-color: var(--accent);
 }
 .node-dot {
   flex: none;
@@ -1611,4 +1635,55 @@ button.micro-routine {
   padding: 10px 16px;
   text-align: left;
   font-weight: 400;
+}
+
+/* Path catalogue (#107 H): paths as a grouped list of toggle buttons, long names wrap instead of overflowing. */
+.catalogue ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.catalogue h4 {
+  margin-block: 8px 4px;
+}
+.catalogue-item {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.catalogue-item[aria-pressed='true'] {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.micro-path p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* "+1 Satz": the new segment swells once. Reduced motion: no animation at all, the status line says it. */
+@media (prefers-reduced-motion: no-preference) {
+  .seg.pulse {
+    animation: seg-pulse 0.5s ease-out;
+  }
+}
+@keyframes seg-pulse {
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(1.6);
+  }
+  100% {
+    transform: scaleY(1);
+  }
 }
