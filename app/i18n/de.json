@@ -93,7 +93,11 @@
     "restText": "Erholung gehört zum Training. Genieß den Tag.",
     "next": "Als Nächstes: {{day}}, {{time}}",
     "notToday": "Klappt heute nicht",
-    "notTodayLabel": "{{activity}}: Klappt heute nicht, Alternativen zeigen"
+    "notTodayLabel": "{{activity}}: Klappt heute nicht, Alternativen zeigen",
+    "blockMore": "Zum Block",
+    "stepOf": "Schritt {{n}} von {{of}}",
+    "stepCard": "Pfad „{{name}}“",
+    "toPath": "Zum Pfad"
   },
   "path": {
     "title": "Pfad",
