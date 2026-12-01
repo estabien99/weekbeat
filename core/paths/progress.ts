@@ -140,7 +140,10 @@ function member(m: PathMember, input: PathInput, end: IsoDate): Member {
     for (let w = mondayOf(from); w <= end; w = addDays(w, 7)) {
       const inWeek = (d: IsoDate) => d >= from && d >= w && d < addDays(w, 7);
       if (goal.kind === 'days' || goal.kind === 'micro') {
-        const pool = goal.kind === 'days' ? sessions.filter((s) => matchesDaysGoal(s.activity, goal)) : micro;
+        const pool =
+          goal.kind === 'days'
+            ? sessions.filter((s) => matchesDaysGoal(s.activity, goal))
+            : micro.filter((s) => !goal.activityIds?.length || goal.activityIds.includes(s.activity.id));
         const days = [...new Set(pool.filter((s) => inWeek(s.day)).map((s) => s.day))].sort();
         weeks.push({ week: w, amount: days.length, reachedOn: days[goal.days - 1] });
       } else {

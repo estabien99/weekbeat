@@ -44,6 +44,13 @@ checked. Last full check: 2026-11-22; ACSM 2026 and Wu 2024 added 2026-11-24; lo
 - **FIT pilates:** the SDK comments `subSport` pilates (44) with "Fitness Equipment"; we map `fitnessEquipment/pilates`.
   Garmin devices may write `training/pilates`. Check with real FIT files in v0.2. (confidence medium)
 - **FIT HIIT:** the SDK has `sport` hiit (62) and `subSport` hiit (70). We map `training/hiit`. Check with real files.
+- **Stair climbing (#107, 01.12.2026):** Compendium 17131 "Stair climbing, general" (6.8 METs, walking page read
+  01.12.2026) for the stair micro routine and the stair-snack path; the study behind `stair-snacks-workday` asks for a
+  "fast but safe self-selected pace" without a cadence, so the general row fits better than 17133 (slow, 4.5) or 17134
+  (fast, 9.3). HealthKit `stairs` ("running, walking, or other drills using stairs"), not `stairClimbing` ("a stair
+  climbing machine"); FIT `floorClimbing/generic`, since the SDK marks `subSport` stairClimbing (16) as fitness
+  equipment; Health Connect `EXERCISE_TYPE_STAIR_CLIMBING` (the machine has its own `_MACHINE` constant). No muscle
+  groups until a source names them. Check the mappings with real recordings in v0.4. (confidence medium)
 - **Choice of Compendium row:** where several rows fit (e.g. weight training 3.5 vs 6.0 METs), the catalogue has one entry
   per effort level and the user picks. Freeletics sessions are mapped to an activity by the coach-plan connector (#9).
 - **Recovery gaps between sessions (#3):** no `recovery` rule ships and the planner's recovery-gap check stays

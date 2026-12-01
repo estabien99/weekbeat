@@ -27,7 +27,7 @@ Licensed under [CC BY 4.0](LICENSE) (the code is Apache-2.0), so others can reus
 | --------------------------------- | -------------------------------------------------------------- | ---------------------------------------------- |
 | intensity                         | done                                                           | WHO 2020                                       |
 | weekly-targets                    | done (5–17, 18–64, 65+)                                        | WHO 2020                                       |
-| activity catalogue                | 20 activities                                                  | Compendium 2024 + platform docs                |
+| activity catalogue                | 21 activities                                                  | Compendium 2024 + platform docs                |
 | impact                            | cycling, swimming, jog                                         | systematic review (bone)                       |
 | complement (hobby → needs)        | bone, MTB overuse                                              | systematic reviews, narrative review           |
 | load-recovery                     | deload, no-cap principle; gaps open                            | Delphi consensus, systematic review; ACSM open |

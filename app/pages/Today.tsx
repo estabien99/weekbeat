@@ -15,11 +15,14 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
+import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { db } from '../db.ts';
+import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
@@ -66,6 +69,7 @@ export function Today({ profile }: { profile: Profile }) {
     [profile.id, weekStart, weekEnd],
   );
   const places = useLiveQuery(() => db.places.toArray(), []);
+  const exercises = useExercises(lang);
   if (sessions === undefined || logs === undefined) return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
@@ -78,9 +82,10 @@ export function Today({ profile }: { profile: Profile }) {
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
 
-  // The ring counts what happened (merged logs: done sessions and unplanned activity), not what is planned.
+  // The ring counts what happened (merged logs: done sessions and unplanned activity), not what is planned. Micro
+  // sessions count too (WHO: every bout counts, #107); they are never part of a merged session.
   const sum = weekSummary(
-    mergedSessions(logs, sessions).map((m) => m.primary),
+    [...mergedSessions(logs, sessions).map((m) => m.primary), ...logs.filter((l) => l.micro && !l.mergedIntoId)],
     activityCatalogue,
     knowledgeRules,
   );
@@ -231,6 +236,9 @@ export function Today({ profile }: { profile: Profile }) {
           {detail && <span className="muted">{detail}</span>}
         </div>
       </div>
+
+      {!held && !pausedUntil && <MicroCard profile={profile} today={today} logs={logs} />}
+      {!held && !pausedUntil && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
 
       <TodayPractice profile={profile} today={today} />
     </section>

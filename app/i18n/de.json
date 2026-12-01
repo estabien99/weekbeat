@@ -288,7 +288,12 @@
     "workout": "Für dieses Workout gibt es keine passenden Übungen.",
     "log": "Diesen Eintrag gibt es nicht mehr.",
     "coop": "Gemeinsam einen Pfad gehen geht nur im Spielmodus „Gemeinsam im Haushalt“ mit mindestens zwei Personen.",
-    "refresher": "Dieser Pfad wurde schon aufgefrischt."
+    "refresher": "Dieser Pfad wurde schon aufgefrischt.",
+    "paused": "Dein Plan ruht gerade (Pause oder Gesundheits-Check). Solange wird nichts eingetragen.",
+    "routine": "Diese Bewegungspause gibt es nicht.",
+    "minutes": "Eine Mikro-Einheit dauert 2–10 Minuten.",
+    "reps": "Bitte eine ganze Zahl ab 1 eingeben.",
+    "exercise": "Bitte eine Übung wählen."
   },
   "data": {
     "title": "Deine Daten",
@@ -907,5 +912,32 @@
     "endConfirm": "Ja, Block beenden",
     "result": "Letzter Block „{{name}}“: Test {{from}} → Wiedertest {{to}} Wiederholungen.",
     "unknownExercise": "Übung"
+  },
+  "micro": {
+    "eyebrow": "Mikro",
+    "title": "Kurze Bewegungspause",
+    "intro": "2–10 Minuten, im Stehen, ohne Matte und ohne Springen. Jede Bewegung zählt für deine Wochenminuten.",
+    "minutes": "Dauer",
+    "logged": "Eingetragen: {{name}}, {{count}} Min.",
+    "undone": "Bewegungspause wieder entfernt.",
+    "today_one": "Heute: {{count}} Bewegungspause",
+    "today_other": "Heute: {{count}} Bewegungspausen"
+  },
+  "counter": {
+    "eyebrow": "Variante des Tages",
+    "startTitle": "Wöchentlicher Liegestütz-Zähler",
+    "startIntro": "Kurze Sätze über die Woche verteilt, jeden Tag eine andere Variante auf deinem Niveau. Teste zuerst, wie viele saubere Wiederholungen du schaffst.",
+    "testReps": "Saubere Wiederholungen im Test: {{name}}",
+    "saveTest": "Test speichern",
+    "newVariant": "Neu für dich: Teste diese Variante zuerst.",
+    "instead": "Heute ist {{name}} dran, ist aber gerade noch zu schwer. Mach stattdessen diese Variante.",
+    "addSet": "+1 Satz",
+    "retest": "Neu testen",
+    "reached": "Wochenziel erreicht. Mehr Sätze zählen nicht extra.",
+    "noLoss": "Verteil die Sätze, wie es passt. Ein Tag ohne Satz kostet nichts.",
+    "week_one": "Diese Woche: {{count}} Satz (Ziel {{min}}–{{max}})",
+    "week_other": "Diese Woche: {{count}} Sätze (Ziel {{min}}–{{max}})",
+    "household_one": "Euer Haushalt: {{count}} Satz (gemeinsames Ziel {{min}}–{{max}})",
+    "household_other": "Euer Haushalt: {{count}} Sätze (gemeinsames Ziel {{min}}–{{max}})"
   }
 }

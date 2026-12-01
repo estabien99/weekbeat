@@ -214,6 +214,35 @@ export const PATHS: readonly Path[] = [
       },
     ],
   },
+  {
+    id: 'stair-snacks',
+    kind: 'micro',
+    name: { de: 'Treppen-Snacks', en: 'Stair snacks' },
+    summary: {
+      de: 'Zügig die Treppe hoch, verteilt über den Arbeitstag, an immer mehr Tagen der Woche.',
+      en: 'Briskly up the stairs, spread over the workday, on more and more days of the week.',
+    },
+    steps: [
+      {
+        id: 'two-days',
+        title: { de: 'Zwei Treppentage', en: 'Two stair days' },
+        goal: { kind: 'micro', activityIds: ['stair-climbing'], days: 2, weeks: 1 },
+        ruleIds: ['who-start-small', 'stair-snacks-workday', 'who-any-bout-counts'],
+      },
+      {
+        id: 'four-days',
+        title: { de: 'Vier Treppentage', en: 'Four stair days' },
+        goal: { kind: 'micro', activityIds: ['stair-climbing'], days: 4, weeks: 1 },
+        ruleIds: ['stair-snacks-workday', 'snacks-cardiorespiratory-fitness'],
+      },
+      {
+        id: 'two-weeks-four-days',
+        title: { de: 'Zwei Wochen mit vier Treppentagen', en: 'Two weeks with four stair days' },
+        goal: { kind: 'micro', activityIds: ['stair-climbing'], days: 4, weeks: 2 },
+        ruleIds: ['stair-snacks-workday', 'snacks-cardiorespiratory-fitness', 'who-any-bout-counts'],
+      },
+    ],
+  },
 ];
 
 export const pathById = (id: string): Path | undefined => PATHS.find((p) => p.id === id);

@@ -12,9 +12,13 @@ function minutes(iso: string): number {
   return Date.UTC(y!, mo! - 1, d!, h!, mi!) / 60000;
 }
 
-/** Same person, overlapping time, not at two different places and not two different planned sessions. */
+/**
+ * Same person, overlapping time, not at two different places and not two different planned sessions. A micro session
+ * never merges with a session (#107): it would vanish into it or turn it into a micro session.
+ */
 export function sameSession(a: LoggedActivity, b: LoggedActivity): boolean {
   if (a.profileId !== b.profileId) return false;
+  if (!!a.micro !== !!b.micro) return false;
   if (a.placeId && b.placeId && a.placeId !== b.placeId) return false;
   if (a.plannedSessionId && b.plannedSessionId && a.plannedSessionId !== b.plannedSessionId) return false;
   const [as, bs] = [minutes(a.start), minutes(b.start)];
