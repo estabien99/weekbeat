@@ -30,7 +30,8 @@ export function coachDraftOf(p: Programme | undefined, sessionMin: number | unde
 export function coachDraftError(d: CoachDraft): string | undefined {
   if (!d.use) return undefined;
   const days = Number(d.daysPerWeek);
-  if (d.daysPerWeek === '' || !Number.isInteger(days) || days < 1 || days > 7) return 'daysPerWeek';
+  // Freeletics lets the Coach train 2 to 5 times a week (connectors/freeletics-coach/README.md, provider facts).
+  if (d.daysPerWeek === '' || !Number.isInteger(days) || days < 2 || days > 5) return 'coachDays';
   const min = Number(d.durationMin);
   if (d.durationMin === '' || !Number.isInteger(min) || min < 1) return 'sessionMin';
   if (d.kind !== 'bodyweight' && d.weightPlaceIds.length === 0) return 'programmePlaces';
