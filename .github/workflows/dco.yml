@@ -18,10 +18,18 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           missing=0
+          bot='dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>'
           for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
             author=$(git show -s --format='%an <%ae>' "$c")
+            # Dependabot cannot sign off. Its own commits pass only on PRs that Dependabot opened;
+            # any other commit pushed to such a branch still needs a sign-off.
+            if [ "$PR_AUTHOR" = 'dependabot[bot]' ] && [ "$author" = "$bot" ]; then
+              echo "Commit $c by Dependabot on a Dependabot PR: no sign-off needed."
+              continue
+            fi
             if ! git show -s --format=%B "$c" | grep -qiF "Signed-off-by: $author"; then
               echo "::error::Commit $c by $author has no matching Signed-off-by line (use git commit -s)."
               missing=1
