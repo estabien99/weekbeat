@@ -553,6 +553,34 @@ for (const lang of ['de', 'en'] as const) {
       await expect(game.locator('.quests progress').first()).toBeVisible();
       await shot(page, '10-game', project, lang);
 
+      // Pfad: walk a path, start an Übungsblock (test, target, sets), tick a set and undo it; Heute shows both.
+      const pathCard = page.locator('.card.path');
+      await pathCard
+        .getByRole('button', {
+          name: T[lang].path.walk.replace('{{name}}', lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics'),
+        })
+        .click();
+      await expect(pathCard.locator('.node.now')).toHaveCount(1);
+      const practice = page.locator('.card.practice');
+      await practice.getByRole('button', { name: T[lang].practice.start }).click();
+      await practice
+        .getByLabel(T[lang].practice.exercise)
+        .selectOption({ label: library.find((e) => e.id === 'push-up')!.name[lang] });
+      await practice.getByLabel(T[lang].practice.testReps).fill('10');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '10a-block-start', project, lang);
+      await practice.getByRole('button', { name: T[lang].practice.startConfirm }).click();
+      await expect(practice.locator('.segs')).toBeVisible();
+      await practice.getByRole('button', { name: T[lang].practice.setDone }).click();
+      await expect(practice.locator('.seg.on')).toHaveCount(1);
+      await practice.getByRole('button', { name: T[lang].practice.undo }).click();
+      await expect(practice.locator('.seg.on')).toHaveCount(0);
+      await practice.getByRole('button', { name: T[lang].practice.setDone }).click();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '10b-block-active', project, lang);
+
       // Settings: the household plays together; the week view then shows the shared line.
       await tab(page, t.nav.me).click();
       await page.getByRole('radio', { name: t.settings.game.modes.cooperative }).check();

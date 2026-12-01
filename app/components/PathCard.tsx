@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  PATHS,
+  ValidationError,
+  enrollPath,
+  leavePath,
+  pathById,
+  pathProgress,
+  type Lang,
+  type PathStep,
+  type Profile,
+} from '../../core/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { db } from '../db.ts';
+import { usePathHistory, type PracticeData } from '../practiceData.ts';
+import { Segmented } from './ui/Segmented.tsx';
+
+/**
+ * Paths (#66): themed steps toward the weekly target. The steps are the same for everyone; where you are on
+ * them is derived from your logs and blocks. A week that falls short loses nothing.
+ */
+export function PathCard({ profile, data, today }: { profile: Profile; data: PracticeData; today: string }) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const enrolled = data.enrollment;
+  const [chosen, setChosen] = useState<string | undefined>();
+  const [picked, setPicked] = useState<string | undefined>();
+  const [error, setError] = useState('');
+  const viewId = chosen ?? enrolled?.pathId ?? PATHS[0]!.id;
+  const path = pathById(viewId) ?? PATHS[0]!;
+  const walking = enrolled?.pathId === path.id ? enrolled : undefined;
+
+  const history = usePathHistory(profile);
+  if (history === undefined) return null;
+  const { logs, planned } = history;
+
+  const progress = walking
+    ? pathProgress({
+        enrollment: walking,
+        path,
+        profile,
+        logs,
+        planned,
+        catalogue: activityCatalogue,
+        blocks: data.blocks,
+        today,
+      })
+    : undefined;
+  const shown =
+    picked && path.steps.some((s) => s.id === picked) ? picked : progress?.steps[progress.current ?? 0]?.step.id;
+  const detail = path.steps.find((s) => s.id === shown);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setError('');
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof ValidationError ? t(`errors.${e.field}`, { defaultValue: e.message }) : String(e));
+    }
+  };
+  const goal = (s: PathStep) =>
+    s.goal.kind === 'block'
+      ? t('path.goal.block')
+      : t('path.goal.days', {
+          days: t('path.nDays', { count: s.goal.days }),
+          weeks: t('practice.weeksOption', { count: s.goal.weeks }),
+        });
+
+  return (
+    <section className="card path" aria-labelledby="paths-title">
+      <h3 id="paths-title">{t('path.pathsTitle')}</h3>
+      <Segmented
+        label={t('path.choose')}
+        options={PATHS.map((p) => ({ value: p.id, text: p.name[lang] }))}
+        value={path.id}
+        onChange={(v) => {
+          setChosen(v);
+          setPicked(undefined);
+        }}
+      />
+      <p>{path.summary[lang]}</p>
+      <ol className="path-steps">
+        {path.steps.map((step, i) => {
+          const sp = progress?.steps[i];
+          return (
+            <li key={step.id} className={`node ${sp?.state ?? 'next'}`}>
+              <button
+                type="button"
+                className="node-button"
+                aria-pressed={shown === step.id}
+                onClick={() => setPicked(step.id)}
+              >
+                <span className="node-dot" aria-hidden="true">
+                  {sp?.state === 'done' ? '✓' : i + 1}
+                </span>
+                <span>
+                  <strong>{step.title[lang]}</strong>
+                  {sp && <span className="muted small"> · {t(`path.state.${sp.state}`)}</span>}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {detail && (
+        <div className="subcard" aria-live="polite">
+          <h4>{detail.title[lang]}</h4>
+          <p>{goal(detail)}</p>
+          {progress?.steps.find((s) => s.step.id === detail.id)?.thisWeek && detail.goal.kind === 'days' && (
+            <p className="muted">
+              {t('path.thisWeek', {
+                done: progress.steps.find((s) => s.step.id === detail.id)!.thisWeek!.days,
+                target: detail.goal.days,
+              })}
+              {detail.goal.weeks > 1 &&
+                ` · ${t('path.weeksMet', {
+                  done: progress.steps.find((s) => s.step.id === detail.id)!.weeksMet ?? 0,
+                  target: detail.goal.weeks,
+                })}`}
+            </p>
+          )}
+          <ul className="muted small">
+            {detail.ruleIds.map((id) => (
+              <li key={id}>{knowledgeRules.find((r) => r.id === id)?.summary[lang]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {progress?.finished && <p className="ok">{t('path.finished')}</p>}
+      <div className="actions">
+        {walking ? (
+          <button type="button" className="ghost" onClick={() => void run(() => leavePath(db, walking.id, today))}>
+            {t('path.leave')}
+          </button>
+        ) : (
+          <button type="button" onClick={() => void run(() => enrollPath(db, profile.id, path.id, today))}>
+            {enrolled ? t('path.switchTo', { name: path.name[lang] }) : t('path.walk', { name: path.name[lang] })}
+          </button>
+        )}
+      </div>
+      <p role="alert" className="error">
+        {error}
+      </p>
+    </section>
+  );
+}

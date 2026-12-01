@@ -99,7 +99,26 @@
     "title": "Path",
     "intro": "Your progress over the weeks.",
     "gameOff": "The game is switched off. You can turn it on under “Me”.",
-    "toMe": "Go to “Me”"
+    "toMe": "Go to “Me”",
+    "pathsTitle": "Paths",
+    "choose": "Choose a path",
+    "walk": "Walk the “{{name}}” path",
+    "switchTo": "Switch to “{{name}}”",
+    "leave": "Leave this path",
+    "goal": {
+      "block": "Finish one practice block: start with a test and close with a retest after 2–4 weeks.",
+      "days": "Do strength training on {{days}} in {{weeks}}."
+    },
+    "state": {
+      "done": "done",
+      "now": "now",
+      "next": "next"
+    },
+    "thisWeek": "This week: {{done}} of {{target}} days",
+    "weeksMet": "Weeks met: {{done}} of {{target}}",
+    "finished": "You have finished every step of this path.",
+    "nDays_one": "{{count}} day",
+    "nDays_other": "{{count}} days"
   },
   "me": {
     "more": "More"
@@ -837,5 +856,41 @@
     "remove": "Delete entry",
     "removeQuestion": "Delete this entry? It no longer counts for the week.",
     "removed": "Entry deleted."
+  },
+  "practice": {
+    "title": "Practice block",
+    "intro": "Stay with one movement for 2–4 weeks: test first, practise on your days, test again at the end.",
+    "start": "Start a practice block",
+    "startConfirm": "Start block",
+    "exercise": "Exercise",
+    "exerciseChoose": "Choose an exercise …",
+    "testReps": "Repetitions in the test",
+    "testHint": "Do as many clean repetitions in one set as you can – and stop at once if it hurts or your form slips.",
+    "repsEach": "{{count}} repetitions per set",
+    "repsRange": "{{min}}–{{max}} repetitions per set",
+    "neverToFailure": "Always with some in reserve, never to the limit.",
+    "tooHard": "A block is too much with this exercise right now. An easier variant fits better.",
+    "useEasier": "Easier variant: {{name}}",
+    "setsPerDay": "Sets per practice day",
+    "weeks": "Length",
+    "weeksOption_one": "{{count}} week",
+    "weeksOption_other": "{{count}} weeks",
+    "days": "Practice days",
+    "blockTitle": "Block: {{name}}",
+    "daysDone": "Practice days done: {{done}} of {{count}}",
+    "todaySets": "Today {{done}} of {{count}} sets",
+    "setDone": "Set done",
+    "undo": "Undo",
+    "restDay": "Today is not a practice day for this block.",
+    "retestDueShort": "The block is through: time for the retest.",
+    "resting": "Your plan is resting (pause or health check). There are no practice blocks until it resumes.",
+    "restingStart": "Your plan is resting (pause or health check). You can start a block afterwards.",
+    "retestTitle": "Retest",
+    "retestSave": "Save retest",
+    "end": "End block",
+    "endHint": "If anything hurts: stop right away. You can end the block at any time, no reason needed.",
+    "endConfirm": "Yes, end block",
+    "result": "Last block “{{name}}”: test {{from}} → retest {{to}} repetitions.",
+    "unknownExercise": "Exercise"
   }
 }
