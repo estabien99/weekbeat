@@ -573,6 +573,24 @@ export interface DoseData {
   repsInReserve?: { min: number; max: number };
 }
 
+/**
+ * Static stretching dose for exercises in `forCategories`, by purpose: `flexibility` builds range of motion over
+ * weeks, `warm-up` is a short stretch before a session. A part of its own, not `dose`, so repetition workouts
+ * don't pick it up; paths and routines that show stretches read it.
+ */
+export interface StretchData {
+  purpose: 'flexibility' | 'warm-up';
+  forCategories: ExerciseCategory[];
+  /** Seconds per hold. */
+  holdSeconds: { min: number; max: number };
+  /** Holds per stretch; no `max` where the source gives a minimum only. */
+  sets: { min: number; max?: number };
+  /** `daily` where the source says so; absent where it names no frequency. */
+  frequency?: 'daily';
+  /** Most seconds of static stretching per muscle right before maximal or explosive efforts. */
+  maxSecondsBeforeMaximalEffort?: number;
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -592,5 +610,6 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'deload'; data: DeloadData })
   | (RuleBase & { part: 'recovery'; data: RecoveryData })
   | (RuleBase & { part: 'dose'; data: DoseData })
+  | (RuleBase & { part: 'stretch'; data: StretchData })
   | (RuleBase & { part: 'screening'; data: ScreeningData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });

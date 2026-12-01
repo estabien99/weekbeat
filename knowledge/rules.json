@@ -531,5 +531,252 @@
     "quote": "Symptomatic respondents, regardless of history, are recommended to seek medical clearance before beginning exercise of any intensity […] Asymptomatic respondents with a positive history of the specified diseases are recommended to seek medical clearance before beginning exercise of any intensity […] Approval from a healthcare professional to engage in exercise.",
     "confidence": "medium",
     "lastReviewed": "2026-11-23"
+  },
+  {
+    "id": "stretch-flexibility-dose",
+    "part": "stretch",
+    "summary": {
+      "de": "Für mehr Beweglichkeit auf Dauer: statisch dehnen, 2–3 Durchgänge pro Muskel, jeweils 30–120 Sekunden halten, am besten täglich.",
+      "en": "For lasting flexibility: static stretching, 2–3 holds per muscle of 30–120 seconds each, ideally daily."
+    },
+    "data": {
+      "purpose": "flexibility",
+      "forCategories": ["mobility"],
+      "holdSeconds": {
+        "min": 30,
+        "max": 120
+      },
+      "sets": {
+        "min": 2,
+        "max": 3
+      },
+      "frequency": "daily"
+    },
+    "source": {
+      "title": "Warneke K, Thomas E, Blazevich AJ, et al. Practical recommendations on stretching exercise: A Delphi consensus statement of international research experts. J Sport Health Sci 2025;14:101067. doi:10.1016/j.jshs.2025.101067",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12305623/"
+    },
+    "quote": "If stretching is used to enhance flexibility chronically, the panel advises to use static or PNF over dynamic stretching. It is recommended to perform 2–3 sets daily, each held for 30–120 s per muscle/soft tissue, to reach the highest possible weekly volume.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "stretch-warm-up-short",
+    "part": "stretch",
+    "summary": {
+      "de": "Vor dem Training kurz dehnen: mindestens 2 Durchgänge von 5–30 Sekunden. Vor Maximal- oder Sprungkraft nicht länger als 60 Sekunden pro Muskel statisch dehnen.",
+      "en": "Short stretches before a session: at least 2 holds of 5–30 seconds. Before maximal or explosive efforts, no more than 60 seconds of static stretching per muscle."
+    },
+    "data": {
+      "purpose": "warm-up",
+      "forCategories": ["mobility"],
+      "holdSeconds": {
+        "min": 5,
+        "max": 30
+      },
+      "sets": {
+        "min": 2
+      },
+      "maxSecondsBeforeMaximalEffort": 60
+    },
+    "source": {
+      "title": "Warneke K, Thomas E, Blazevich AJ, et al. Practical recommendations on stretching exercise: A Delphi consensus statement of international research experts. J Sport Health Sci 2025;14:101067. doi:10.1016/j.jshs.2025.101067",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12305623/"
+    },
+    "quote": "If stretching is used to improve ROM acutely, the panel recommends a minimum of 2 bouts of 5 s to 30 s of soft tissue stretching. […] The panel does not recommend prolonged (>60 s per muscle) static stretching prior to maximal or explosive contractions in isolated muscle groups (meaning static calf stretching should be avoided prior to maximal strength efforts). However, short-duration static stretching incorporated into a dynamic warm-up and dynamic stretching do not cause such impairments.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "stretch-no-injury-claim",
+    "part": "principle",
+    "summary": {
+      "de": "Dehnen senkt das Verletzungsrisiko insgesamt nicht. Weekbeat bietet Dehnen für Beweglichkeit an, nicht als Verletzungsschutz.",
+      "en": "Stretching does not lower overall injury risk. Weekbeat offers stretching for flexibility, not as injury protection."
+    },
+    "data": {},
+    "source": {
+      "title": "Warneke K, Thomas E, Blazevich AJ, et al. Practical recommendations on stretching exercise: A Delphi consensus statement of international research experts. J Sport Health Sci 2025;14:101067. doi:10.1016/j.jshs.2025.101067",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12305623/"
+    },
+    "quote": "Stretching does not reduce overall injury risk. In some cases, it may reduce the risk of muscle injuries but with the possibility that it may be compensated for with more bone and joint injuries.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "who-limit-sedentary",
+    "part": "principle",
+    "summary": {
+      "de": "Weniger sitzen: Sitzzeit durch Bewegung jeder Intensität ersetzen, auch leichte Bewegung zählt.",
+      "en": "Sit less: replace sitting time with activity of any intensity; light activity counts too."
+    },
+    "data": {},
+    "source": {
+      "title": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451–1462. doi:10.1136/bjsports-2020-102955",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"
+    },
+    "quote": "Adults should limit the amount of time spent being sedentary. Replacing sedentary time with physical activity of any intensity (including light intensity) provides health benefits;",
+    "confidence": "high",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "who-sedentary-no-threshold",
+    "part": "principle",
+    "summary": {
+      "de": "Für Sitzzeit gibt es keine belegte Obergrenze und keinen belegten Takt für Pausen: Weekbeat nennt keine Zahl wie „alle 30 Minuten“.",
+      "en": "There is no proven limit for sitting time and no proven interval for breaks: Weekbeat names no number such as \"every 30 minutes\"."
+    },
+    "data": {},
+    "source": {
+      "title": "Bull FC et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451–1462. doi:10.1136/bjsports-2020-102955",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"
+    },
+    "quote": "Although specifying a quantitative threshold on the amount of sedentary behaviour was strongly considered, there was insufficient evidence.",
+    "confidence": "high",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "nhs-break-up-sitting",
+    "part": "principle",
+    "summary": {
+      "de": "Lange Phasen ohne Bewegung mit etwas Aktivität unterbrechen, zum Beispiel mit einer kurzen Bewegungspause.",
+      "en": "Break up long periods of not moving with some activity, for example a short movement break."
+    },
+    "data": {},
+    "source": {
+      "title": "NHS. Physical activity guidelines for adults aged 19 to 64 (page last reviewed 22 May 2024)",
+      "url": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/"
+    },
+    "quote": "Adults should aim to: […] reduce time spent sitting or lying down and break up long periods of not moving with some activity",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "nhs-yoga-pilates-strengthening",
+    "part": "principle",
+    "summary": {
+      "de": "Yoga, Pilates und Tai-Chi zählen als muskelkräftigende Aktivität, wenn man sie so ausführt, dass man vor der Wiederholung kurz Pause braucht.",
+      "en": "Yoga, pilates and tai chi count as muscle-strengthening activity when done to the point where you need a short rest before repeating."
+    },
+    "data": {},
+    "source": {
+      "title": "NHS. Physical activity guidelines for adults aged 19 to 64 (page last reviewed 22 May 2024)",
+      "url": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/"
+    },
+    "quote": "To get health benefits from strength exercises, you should do them to the point where you need a short rest before repeating the activity. […] Examples of muscle-strengthening activities include: […] yoga […] pilates […] tai chi […] doing exercises that use your own body weight, such as push-ups and sit-ups",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "yoga-fitness-older-adults",
+    "part": "principle",
+    "summary": {
+      "de": "Yoga verbessert bei älteren Erwachsenen Gleichgewicht, Beweglichkeit und Beinkraft (Meta-Analyse randomisierter Studien).",
+      "en": "In older adults, yoga improves balance, flexibility and leg strength (meta-analysis of randomised trials)."
+    },
+    "data": {},
+    "source": {
+      "title": "Sivaramakrishnan D, Fitzsimons C, Kelly P, et al. The effects of yoga compared to active and inactive controls on physical function and health related quality of life in older adults- systematic review and meta-analysis of randomised controlled trials. Int J Behav Nutr Phys Act 2019;16:33. doi:10.1186/s12966-019-0789-2",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6451238/"
+    },
+    "quote": "The meta-analysis revealed significant effects (5% level of significance) favouring the yoga group for the following physical function outcomes compared with inactive controls: balance (effect size (ES) = 0.7), lower body flexibility (ES = 0.5), lower limb strength (ES = 0.45); compared with active controls: lower limb strength (ES = 0.49), lower body flexibility (ES = 0.28).",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "yoga-weekly-beginners",
+    "part": "principle",
+    "summary": {
+      "de": "Schon einmal pro Woche Yoga für Einsteiger (90 Minuten, 10 Wochen) verbesserte in einer Studie Gleichgewicht, Beweglichkeit und Rumpfkraft (eine Studie, junge Frauen).",
+      "en": "Even one beginner yoga class a week (90 minutes, 10 weeks) improved balance, flexibility and core strength in one study (one study, young women)."
+    },
+    "data": {},
+    "source": {
+      "title": "Csala B, Szemerszky R, Körmendi J, et al. Is Weekly Frequency of Yoga Practice Sufficient? Physiological Effects of Hatha Yoga Among Healthy Novice Women. Front Public Health 2021;9:702793. doi:10.3389/fpubh.2021.702793",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8559597/"
+    },
+    "quote": "The present findings suggest that weekly setting of a 10-session long hatha yoga training leads to improvements in balance, flexibility and core muscle strength among healthy young women.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "acsm-progression-options",
+    "part": "principle",
+    "summary": {
+      "de": "Weiter steigern geht über Last, Umfang, Häufigkeit, Dauer oder eine schwerere Übung; regelmäßige Tests halten die Anforderung passend zur eigenen Kraft.",
+      "en": "Progress comes from load, volume, frequency, duration or a harder exercise; regular tests keep the demand matched to your own strength."
+    },
+    "data": {},
+    "source": {
+      "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
+    },
+    "quote": "Such adaptation would require increasing the stimulus, such as load, volume, training frequency, exercise selection, or duration (even if only slightly), as the muscle continues to adapt to produce further adaptations (164). […] Still, the same relative load can also be sustained when regular strength testing is performed or perceived exertion scales are used to increase absolute load commensurate with strength gains (113,165).",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "acsm-progression-optional",
+    "part": "principle",
+    "summary": {
+      "de": "Steigern ist für den Nutzen nicht nötig, nur für weiteren Fortschritt auf Dauer. Ob man weiter steigert, entscheidet jede Person selbst.",
+      "en": "Progressing is not needed for the benefits, only for further long-term progress. Whether to keep progressing is each person's own choice."
+    },
+    "data": {},
+    "source": {
+      "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
+    },
+    "quote": "Notably, as the results in Table 4 highlight, progression is not necessary to achieve beneficial outcomes, and overload, or more accurately, increasing the stimulus in some manner, is likely a requirement only for those seeking continued longer term progress. […] Continued progression could be a personal decision and part of the individualization of RTx (see below).",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "pushup-easier-position",
+    "part": "principle",
+    "summary": {
+      "de": "Liegestütze in einer leichteren Position (zum Beispiel auf den Knien) bauen Kraft ähnlich auf wie Bankdrücken mit leichter Last (kleine Studie, junge Männer).",
+      "en": "Push-ups in an easier position (for example on the knees) build strength much like a light bench press (small study, young men)."
+    },
+    "data": {},
+    "source": {
+      "title": "Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 2017;15(1):37–42. doi:10.1016/j.jesf.2017.06.003",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/"
+    },
+    "quote": "Eighteen male participants […] were randomly assigned to one of two experimental groups: bench press at 40%1RM (bench-press group, n = 9) or push-ups with position adjusted (e.g. kneeling) to the same load of bench-press 40%1RM (push-up group, n = 9), performed twice per week for 8 weeks. […] Push-up exercise with similar load to 40%1RM bench press is comparably effective for muscle hypertrophy and strength gain over an 8-week training period.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "snacks-cardiorespiratory-fitness",
+    "part": "principle",
+    "summary": {
+      "de": "„Exercise Snacks“ – mehrere kurze, intensive Einheiten über den Tag – verbessern die Ausdauer; bei Älteren ist der Effekt weniger klar.",
+      "en": "Exercise snacks, several short, vigorous bouts through the day, improve aerobic fitness; in older adults the effect is less clear."
+    },
+    "data": {},
+    "source": {
+      "title": "Meng L, Li Y, Chen J, et al. Effects of exercise snacks on cardiorespiratory fitness, body composition, and blood lipids in adults across different age groups: a systematic review and meta-analysis. J Nutr Health Aging 2026;30(10):100940. doi:10.1016/j.jnha.2026.100940",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13486332/"
+    },
+    "quote": "Exercise snacks significantly improved maximal oxygen uptake (VO2max; g = 1.04, 95% CI = 0.68–1.39; moderate-certainty evidence) and peak power output (PPO; g = 0.68, 95% CI = 0.25–1.10; moderate-certainty evidence) […] whereas no statistically significant effect was found in the higher-age stratum (g = 0.56, 95% CI = −0.17 to 1.30, P = 0.13, I2 = 78; low-certainty evidence).",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "stair-snacks-workday",
+    "part": "principle",
+    "summary": {
+      "de": "Treppen-Snacks im Büro: dreimal am Tag zügig eine Treppe (56 Stufen) hoch, an 4 Arbeitstagen, mit mindestens 2 Stunden Abstand – so blieben mehr Menschen dabei (eine Studie).",
+      "en": "Stair snacks at work: three brisk climbs of a staircase (56 steps) a day on 4 workdays, at least 2 hours apart; more people kept it up this way (one study)."
+    },
+    "data": {},
+    "source": {
+      "title": "Luo L, Mao K, Huang X, et al. Distributed stair-climbing exercise snacks versus task-matched concentrated stair climbing in office workers: a 12-week three-arm randomized controlled trial. Front Public Health 2026;14:1971838. doi:10.3389/fpubh.2026.1971838",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13778025/"
+    },
+    "quote": "Both active groups completed three 56-step ascents on four workdays per week. Distributed bouts were separated by ≥2 h, whereas concentrated bouts were completed in one session with approximately 2 min recovery. […] One bout comprised a continuous ascent of a fixed 56-step staircase at a fast but safe self-selected pace; no fixed cadence or heart-rate target was prescribed. […] Distributing task-matched stair-climbing bouts across the workday improved planned-day adherence by approximately five percentage points among insufficiently active office workers.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-01"
   }
 ]
