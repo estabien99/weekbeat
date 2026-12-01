@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LoggedActivity, PathEnrollment, Profile } from '../core/index.ts';
-import { activityCatalogue } from '../knowledge/index.ts';
+import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { pathFocusFor } from './pathFocus.ts';
 
 const person: Profile = {
@@ -29,6 +29,7 @@ const focus = (enrollments: PathEnrollment[], logs: Parameters<typeof pathFocusF
     planned: [],
     blocks: [],
     catalogue: activityCatalogue,
+    rules: knowledgeRules,
     today: '2026-11-25',
   });
 

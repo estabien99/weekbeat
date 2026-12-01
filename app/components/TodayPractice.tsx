@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { pathById, pathProgress, type Lang, type Profile } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { usePathHistory, usePracticeData } from '../practiceData.ts';
 import { BlockToday } from './BlockToday.tsx';
@@ -26,6 +26,7 @@ export function TodayPractice({ profile, today }: { profile: Profile; today: str
           planned: history.planned,
           catalogue: activityCatalogue,
           blocks: data.blocks,
+          rules: knowledgeRules,
           today,
         })
       : undefined;

@@ -184,6 +184,22 @@ describe('gameState', () => {
   });
 });
 
+describe('micro sessions (#107)', () => {
+  it('count toward a minutes goal, never toward the session goal or XP', () => {
+    const micro = (start: string) => log(start, { micro: true, durationMin: 5 });
+    const minutes = profile({ goals: [{ kind: 'minutes', target: 50 }] });
+    const logs = [log('2026-11-23T18:00'), micro('2026-11-24T10:00'), micro('2026-11-25T10:00')];
+
+    const byMinutes = week(gameState(input({ profile: minutes, logs })), '2026-11-23');
+    expect(byMinutes.goals[0]).toMatchObject({ done: 55, reached: true });
+    expect(byMinutes.counted).toHaveLength(1);
+
+    const bySessions = gameState(input({ logs }))!;
+    expect(week(bySessions, '2026-11-23').goals[0]).toMatchObject({ done: 1, reached: false });
+    expect(bySessions.xp).toBe(gameState(input({ logs: logs.slice(0, 1) }))!.xp);
+  });
+});
+
 describe('levels', () => {
   it('start at 1 and need 500, 1500, 3000 … XP', () => {
     expect([1, 2, 3, 4].map((l) => xpForLevel(l))).toEqual([0, 500, 1500, 3000]);

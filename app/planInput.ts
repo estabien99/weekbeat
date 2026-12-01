@@ -42,6 +42,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
       planned: anchors,
       blocks,
       catalogue: activityCatalogue,
+      rules: knowledgeRules,
       today: notBefore.slice(0, 10),
     }),
   };

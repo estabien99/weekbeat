@@ -120,6 +120,8 @@ export function gameState(input: GameInput): GameState | null {
     input.logs.filter((l) => l.profileId === profile.id),
     input.planned,
   );
+  // Micro sessions (#107) are not sessions: no XP, no session goal; their minutes count toward minutes goals.
+  const micro = input.logs.filter((l) => l.profileId === profile.id && l.micro && !l.mergedIntoId);
   const byWeek = new Map<IsoDate, MergedSession[]>();
   for (const s of sessions) {
     const w = mondayOf(day(s.primary.start));
@@ -210,7 +212,15 @@ export function gameState(input: GameInput): GameState | null {
 
     const goals = profile.goals.map((goal) => {
       const matching = counted.filter((s) => matchesGoal(goal, s));
-      const done = goal.kind === 'sessions' ? matching.length : matching.reduce((n, s) => n + minutesOf(s), 0);
+      const microMinutes = micro
+        .filter((l) => {
+          const d = day(l.start);
+          const category = activities.get(l.activityTypeId)?.category ?? '';
+          return mondayOf(d) === w && !pausedDay(d) && (!goal.categories?.length || goal.categories.includes(category));
+        })
+        .reduce((n, l) => n + l.durationMin, 0);
+      const done =
+        goal.kind === 'sessions' ? matching.length : matching.reduce((n, s) => n + minutesOf(s), 0) + microMinutes;
       return { goal, done, reached: done >= goal.target };
     });
     const hasPause = Array.from({ length: 7 }, (_, i) => addDays(w, i)).some(pausedDay);

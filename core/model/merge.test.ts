@@ -134,3 +134,10 @@ describe('merging logs', () => {
     ]);
   });
 });
+
+describe('micro sessions (#107)', () => {
+  it('are not sessions', () => {
+    const logs = [log('a', '2026-11-23T18:00'), log('m', '2026-11-23T10:00', { micro: true, durationMin: 3 })];
+    expect(mergedSessions(logs).map((s) => s.primary.id)).toEqual(['a']);
+  });
+});

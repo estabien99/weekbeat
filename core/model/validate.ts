@@ -17,6 +17,7 @@ const num: Check = (v, p) => (typeof v === 'number' && Number.isFinite(v) ? ok :
 const positive: Check = (v, p) =>
   typeof v === 'number' && Number.isFinite(v) && v > 0 ? ok : fail(p, 'expected a positive number');
 const bool: Check = (v, p) => (typeof v === 'boolean' ? ok : fail(p, 'expected true/false'));
+const isTrue: Check = (v, p) => (v === true ? ok : fail(p, 'expected true'));
 const pattern =
   (re: RegExp, what: string): Check =>
   (v, p) =>
@@ -254,6 +255,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     load: opt(num),
     plannedSessionId: opt(nonEmpty),
     mergedIntoId: opt(nonEmpty),
+    micro: opt(isTrue),
   }),
   quests: obj({
     id: nonEmpty,
@@ -294,6 +296,8 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     pathId: nonEmpty,
     startedOn: isoDate,
     endedOn: opt(isoDate),
+    coopId: opt(nonEmpty),
+    refresher: opt(obj({ stepId: nonEmpty, startedOn: isoDate })),
   }),
   xpEvents: obj({
     id: nonEmpty,

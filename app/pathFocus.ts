@@ -1,5 +1,6 @@
 import {
   type ActivityType,
+  type KnowledgeRule,
   type IsoDate,
   type LoggedActivity,
   type PathEnrollment,
@@ -7,6 +8,7 @@ import {
   type PlannedSession,
   type PracticeBlock,
   type Profile,
+  activeEnrollment,
   pathById,
   pathProgress,
 } from '../core/index.ts';
@@ -18,6 +20,7 @@ export interface PathFocusInput {
   planned: readonly PlannedSession[];
   blocks: readonly PracticeBlock[];
   catalogue: readonly ActivityType[];
+  rules: readonly KnowledgeRule[];
   today: IsoDate;
 }
 
@@ -27,7 +30,8 @@ export interface PathFocusInput {
  */
 export function pathFocusFor(input: PathFocusInput): PathFocus[] {
   return input.profiles.flatMap((profile) => {
-    const enrollment = input.enrollments.find((e) => e.profileId === profile.id && !e.endedOn);
+    // Only the long path: micro sessions never take a slot (#107).
+    const enrollment = activeEnrollment(input.enrollments, profile.id, (id) => pathById(id)?.kind);
     const path = enrollment && pathById(enrollment.pathId);
     if (!enrollment || !path) return [];
     const progress = pathProgress({
@@ -38,6 +42,7 @@ export function pathFocusFor(input: PathFocusInput): PathFocus[] {
       planned: input.planned,
       catalogue: input.catalogue,
       blocks: input.blocks,
+      rules: input.rules,
       today: input.today,
     });
     const current = progress.current;

@@ -1,3 +1,4 @@
+import { pathById } from '../paths/catalogue.ts';
 import { toIsoDate } from '../week.ts';
 import type { WeekbeatDB } from './db.ts';
 import { isPaused } from './health.ts';
@@ -120,27 +121,81 @@ export async function removePracticeSet(db: WeekbeatDB, id: Id): Promise<void> {
   await db.practiceSets.delete(id);
 }
 
-/** The person's path right now, if any. */
-export async function activePathOf(db: WeekbeatDB, profileId: Id): Promise<PathEnrollment | undefined> {
+type PathKind = 'long' | 'micro';
+const kindOf = (pathId: Id): PathKind => pathById(pathId)?.kind ?? 'long';
+
+/** The person's path of this kind right now, if any (a person walks one long and one micro path, #107). */
+export async function activePathOf(
+  db: WeekbeatDB,
+  profileId: Id,
+  kind: PathKind = 'long',
+): Promise<PathEnrollment | undefined> {
   const all = await db.pathEnrollments.where('profileId').equals(profileId).toArray();
-  return all.find((e) => !e.endedOn);
+  return all.find((e) => !e.endedOn && kindOf(e.pathId) === kind);
+}
+
+/** Ends the person's active path of the path's kind the day before `on`; returns it if it is that same path. */
+async function replaceActive(db: WeekbeatDB, profileId: Id, pathId: Id, on: IsoDate) {
+  const current = await activePathOf(db, profileId, kindOf(pathId));
+  if (current?.pathId === pathId && !current.coopId) return current;
+  if (current) await db.pathEnrollments.update(current.id, { endedOn: addDays(on, -1) });
+  return undefined;
 }
 
 /**
- * Starts walking a path from `on`. A person walks one path at a time: the current one ends the day before
- * (its progress stays derivable from its dates).
+ * Starts walking a path from `on`. A person walks one long and one micro path at a time: the current one of the
+ * same kind ends the day before (its progress stays derivable from its dates).
  */
 export async function enrollPath(db: WeekbeatDB, profileId: Id, pathId: Id, on: IsoDate): Promise<Id> {
   if (!ISO.test(on)) throw new ValidationError('startedOn', 'Day must be YYYY-MM-DD');
   if (!pathId) throw new ValidationError('path', 'Choose a path');
   return db.transaction('rw', db.profiles, db.pathEnrollments, async () => {
     if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
-    const current = await activePathOf(db, profileId);
-    if (current?.pathId === pathId) return current.id;
-    if (current) await db.pathEnrollments.update(current.id, { endedOn: addDays(on, -1) });
+    const same = await replaceActive(db, profileId, pathId, on);
+    if (same) return same.id;
     const id = crypto.randomUUID();
     await db.pathEnrollments.add({ id, profileId, pathId, startedOn: on });
     return id;
+  });
+}
+
+/**
+ * Walks a path together (#107): every member of a cooperative household gets a row with one shared `coopId`, and
+ * a step counts when every member meets it. Each member's current path of that kind ends the day before.
+ */
+export async function enrollCoopPath(db: WeekbeatDB, householdId: Id, pathId: Id, on: IsoDate): Promise<Id> {
+  if (!ISO.test(on)) throw new ValidationError('startedOn', 'Day must be YYYY-MM-DD');
+  if (!pathId) throw new ValidationError('path', 'Choose a path');
+  return db.transaction('rw', db.households, db.pathEnrollments, async () => {
+    const household = await db.households.get(householdId);
+    if (!household) throw new ValidationError('household', 'Unknown household');
+    if (household.gameMode !== 'cooperative' || household.memberIds.length < 2) {
+      throw new ValidationError('coop', 'Walking a path together needs a cooperative household of two or more');
+    }
+    const coopId = crypto.randomUUID();
+    for (const profileId of household.memberIds) {
+      const current = await activePathOf(db, profileId, kindOf(pathId));
+      if (current) await db.pathEnrollments.update(current.id, { endedOn: addDays(on, -1) });
+      await db.pathEnrollments.add({ id: crypto.randomUUID(), profileId, pathId, startedOn: on, coopId });
+    }
+    return coopId;
+  });
+}
+
+/**
+ * Starts "Auffrischen" on a finished path (owner decision 01.12.2026): once per enrollment, from `on`. Whether
+ * the path is finished and which step comes back is derived (core/paths `refresherOf`); the caller passes it.
+ */
+export async function startRefresher(db: WeekbeatDB, enrollmentId: Id, stepId: Id, on: IsoDate): Promise<void> {
+  if (!ISO.test(on)) throw new ValidationError('startedOn', 'Day must be YYYY-MM-DD');
+  await db.transaction('rw', db.pathEnrollments, async () => {
+    const enrollment = await db.pathEnrollments.get(enrollmentId);
+    if (!enrollment) throw new ValidationError('path', 'Unknown path enrollment');
+    if (enrollment.refresher) throw new ValidationError('refresher', 'This path was already refreshed');
+    if (!pathById(enrollment.pathId)?.steps.some((s) => s.id === stepId)) {
+      throw new ValidationError('refresher', 'Step is not part of this path');
+    }
+    await db.pathEnrollments.update(enrollmentId, { refresher: { stepId, startedOn: on } });
   });
 }
 

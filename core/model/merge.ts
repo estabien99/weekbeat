@@ -73,7 +73,8 @@ const recorded = (source: string) => source !== 'manual' && !source.startsWith('
 
 /**
  * Sessions as the game will count them: one per primary log, with its merged logs. Derived, never stored.
- * `planned` tells which logs belong to a programme session (e.g. a Freeletics Coach day).
+ * `planned` tells which logs belong to a programme session (e.g. a Freeletics Coach day). Micro sessions (#107)
+ * are not sessions: they count only toward weekly minutes and micro path goals, read from the logs directly.
  */
 export function mergedSessions(
   logs: readonly LoggedActivity[],
@@ -81,7 +82,7 @@ export function mergedSessions(
 ): MergedSession[] {
   const programmeSession = new Set(planned.filter((s) => s.programmeId).map((s) => s.id));
   return logs
-    .filter((l) => !l.mergedIntoId)
+    .filter((l) => !l.mergedIntoId && !l.micro)
     .sort(byStart)
     .map((primary) => {
       const all = [primary, ...logs.filter((l) => l.mergedIntoId === primary.id).sort(byStart)];

@@ -124,7 +124,8 @@ export function normalize(input: PlanInput): PlanInput {
     memberships: byId(input.memberships),
     programmes: byId(input.programmes),
     anchors: byId(input.anchors),
-    logs: byId(input.logs),
+    // Micro sessions (#107) live outside the week's slots: they neither fill the goal nor shape session lengths.
+    logs: byId(input.logs.filter((l) => !l.micro)),
     catalogue: byId(input.catalogue),
     rules: byId(input.rules),
   };
