@@ -375,6 +375,38 @@
     "lastReviewed": "2026-11-30"
   },
   {
+    "id": "minimal-dose-frequency-free",
+    "part": "principle",
+    "summary": {
+      "de": "Wie oft man trainiert, ist für Kraft nicht entscheidend, solange die Gesamtmenge gleich bleibt: Sätze dürfen über Tage und Woche verteilt werden.",
+      "en": "How often you train does not decide strength gains as long as the total volume stays the same: sets may be spread over the days and the week."
+    },
+    "data": {},
+    "source": {
+      "title": "Nuzzo JL, Pinto MD, Kirk BJC, Nosaka K. Resistance Exercise Minimal Dose Strategies for Increasing Muscle Strength in the General Population: an Overview. Sports Med 2024;54(5):1139–1162. doi:10.1007/s40279-024-02009-0",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127831/"
+    },
+    "quote": "[…] differences in gains in muscle size and strength from different exercise frequencies disappear when exercise volume is equated between conditions.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "minimal-dose-snacks-emerging",
+    "part": "principle",
+    "summary": {
+      "de": "Kurze Kraft-„Snacks“ über den Tag sind ein neuer Ansatz mit vielversprechenden, aber noch dünnen Belegen (kleine Studien).",
+      "en": "Short strength \"snacks\" through the day are a new approach with promising but still thin evidence (small studies)."
+    },
+    "data": {},
+    "source": {
+      "title": "Nuzzo JL, Pinto MD, Kirk BJC, Nosaka K. Resistance Exercise Minimal Dose Strategies for Increasing Muscle Strength in the General Population: an Overview. Sports Med 2024;54(5):1139–1162. doi:10.1007/s40279-024-02009-0",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127831/"
+    },
+    "quote": "[…] snacking and eccentric minimal doses are emerging concepts with promising results.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-01"
+  },
+  {
     "id": "screening-known-disease",
     "part": "screening",
     "summary": {
