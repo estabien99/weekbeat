@@ -574,6 +574,15 @@ for (const lang of ['de', 'en'] as const) {
       await expect(game.locator('.quests progress').first()).toBeVisible();
       await shot(page, '10-game', project, lang);
 
+      // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
+      const suggest = page.getByRole('region', { name: T[lang].path.suggest.title });
+      await expect(suggest).toContainText(
+        T[lang].path.suggest.gap.strength.replace('{{average}}', '0').replace('{{target}}', '2'),
+      );
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '10-suggestions', project, lang);
+
       // Pfad: walk a path, start an Übungsblock (test, target, sets), tick a set and undo it; Heute shows both.
       const pathCard = page.locator('.card.path');
       await pathCard

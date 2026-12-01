@@ -105,7 +105,10 @@
     "gameOff": "The game is switched off. You can turn it on under “Me”.",
     "toMe": "Go to “Me”",
     "pathsTitle": "Paths",
-    "choose": "Choose a path",
+    "choose": {
+      "long": "Choose a path",
+      "micro": "Choose a micro path"
+    },
     "walk": "Walk the “{{name}}” path",
     "switchTo": "Switch to “{{name}}”",
     "leave": "Leave this path",
@@ -129,7 +132,16 @@
     "finished": "You have finished every step of this path.",
     "nDays_one": "{{count}} day",
     "nDays_other": "{{count}} days",
-    "thisWeekMinutes": "This week: {{done}} of {{target}} minutes"
+    "thisWeekMinutes": "This week: {{done}} of {{target}} minutes",
+    "suggest": {
+      "title": "Fits you",
+      "intro": "Suggestions from what you do and from the WHO targets. You decide whether to walk a path.",
+      "complement": "This path goes well with what you did lately ({{activities}}).",
+      "gap": {
+        "strength": "On average {{average}} strength days a week over the last weeks; the WHO names {{target}}.",
+        "aerobic": "On average {{average}} minutes of activity a week over the last weeks; the WHO names at least {{target}}."
+      }
+    }
   },
   "me": {
     "more": "More"

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { gameEnabled, toIsoDate, type Profile } from '../../core/index.ts';
+import { PathSuggestions } from '../components/PathSuggestions.tsx';
 import { PathCard } from '../components/PathCard.tsx';
 import { PracticeCard } from '../components/PracticeCard.tsx';
 import { GameCard } from '../components/GameCard.tsx';
@@ -21,6 +22,7 @@ export function Path({ profile }: { profile: Profile }) {
         <h2 id="path-title">{t('path.title')}</h2>
         <p className="muted">{t('path.intro')}</p>
       </div>
+      <PathSuggestions profile={profile} data={data} today={today} />
       <PathCard profile={profile} data={data} today={today} />
       <PracticeCard profile={profile} data={data} today={today} />
       {on ? (

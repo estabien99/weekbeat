@@ -387,6 +387,13 @@ h4 {
   display: grid;
   gap: 16px;
 }
+.suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
 .card,
 .subcard {
   display: grid;
