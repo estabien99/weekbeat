@@ -68,10 +68,21 @@ describe('exercise library', () => {
   });
 
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s links only to existing variants', (_id, e) => {
-    for (const v of [e.easierId, e.harderId]) {
+    for (const v of [e.easierId, e.harderId, e.variantOf]) {
       if (v === undefined) continue;
       expect(ids.has(v)).toBe(true);
       expect(v).not.toBe(e.id);
+    }
+  });
+
+  it('links variants to a main exercise that is no variant itself, with the whole family marked', () => {
+    for (const e of exerciseLibrary.filter((x) => x.variantOf)) {
+      expect(exerciseLibrary.find((x) => x.id === e.variantOf)?.variantOf).toBeUndefined();
+      // Easier and harder steps of a variant stay in the same family.
+      for (const v of [e.easierId, e.harderId]) {
+        const linked = exerciseLibrary.find((x) => x.id === v);
+        if (linked) expect(linked.variantOf ?? linked.id).toBe(e.variantOf);
+      }
     }
   });
 

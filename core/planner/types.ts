@@ -52,8 +52,8 @@ export interface PlanInput {
 }
 
 /**
- * A path step the planner prefers: on `days` days of the week, a session that matches `categories` or `minImpact`
- * (either is enough, as in a complement rule). A soft preference only; it never adds sessions beyond the goal.
+ * A path step the planner prefers: on `days` days of the week, a session that matches `categories`, `minImpact` or
+ * `activityIds` (any one is enough, as in a complement rule). A soft preference only; it never adds sessions beyond the goal.
  */
 export interface PathFocus {
   profileId: Id;
@@ -63,6 +63,7 @@ export interface PathFocus {
   steps: number;
   categories?: ActivityCategory[];
   minImpact?: Impact;
+  activityIds?: Id[];
   days: number;
 }
 

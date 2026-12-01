@@ -15,6 +15,8 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
 
 - **Curated, not bulk-imported.** Each entry is read and picked by hand. It is only included if the source text
   has real steps and a licence we can share under CC BY-SA 4.0: CC BY-SA 4.0, CC BY-SA 3.0, CC BY 4.0 or CC0.
+  Exception: where the source clearly describes a variant but has no steps, we write the steps ourselves from its
+  description and say so in `SOURCES.md` (e.g. `incline-push-up`).
 - **Attribution in `source`:** wger uuid and id, link, licence, authors, `changes` and the retrieval date. The authors are
   the exercise's licence author plus the author history of every translation whose text we used, exactly as wger
   names them. The app shows this on the exercise detail and on the "Übungen: Quellen" page.
@@ -31,7 +33,9 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
 - **Muscles only from the source.** `primary` and `secondary` come from wger's muscle lists via the table below.
   An empty list means wger names none. `level` is only set where a source states it.
 - **Variants:** `easierId` / `harderId` link entries only where one is an obvious regression of the other (e.g.
-  knee push-up → push-up).
+  knee push-up → push-up → decline push-up). `variantOf` names the main exercise of a family (e.g. every push-up
+  variant points to `push-up`): built-in workouts offer the main exercise, and the variants rotate at the person's
+  level (#107).
 - **Holds:** `hold: true` marks exercises held in one position (plank, side plank, hollow hold, wall sit), as their
   steps say. Repetition doses never apply to them, so built-in workouts (`core/workouts`) leave them out until a
   sourced hold dose exists.

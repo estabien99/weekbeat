@@ -151,6 +151,7 @@ describe('exercise packs', () => {
     ['own id', pack([packEntry({ id: 'own-1' })]), 'bad-entry'],
     ['duplicate id', pack([packEntry(), packEntry()]), 'bad-entry'],
     ['unknown variant', pack([packEntry({ harderId: 'nope' })]), 'bad-entry'],
+    ['unknown variantOf', pack([packEntry({ variantOf: 'nope' })]), 'bad-entry'],
     ['unknown field', pack([{ ...packEntry(), dose: '30 s' }]), 'bad-entry'],
   ])('rejects %s', (_name, text, why) => {
     expect(reason(() => parseExercisePack(text, library))).toMatch(new RegExp(`^${why}:`));

@@ -28,6 +28,7 @@ export function TodayPractice({ profile, today }: { profile: Profile; today: str
           blocks: data.blocks,
           rules: knowledgeRules,
           today,
+          exercises,
         })
       : undefined;
   const step = progress?.current !== undefined ? progress.steps[progress.current] : undefined;

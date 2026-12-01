@@ -106,6 +106,23 @@ checked. Last full check: 2026-11-22; ACSM 2026 and Wu 2024 added 2026-11-24; lo
   - _Not used:_ Alexe et al., _Exercise snacks as a strategy to interrupt sedentary behavior_, Healthcare 2025
     ([PMC12732512](https://pmc.ncbi.nlm.nih.gov/articles/PMC12732512/)): its outcomes are mostly clinical
     (glucose, blood pressure, conditions such as type 2 diabetes and PCOS).
+- **Path catalogue (#107 D, 01.12.2026):** every step names its rules in `core/paths/catalogue.ts`; step numbers
+  below a rule's target are smaller first steps toward it (`who-start-small`), not sourced numbers of their own.
+  - _Ausgleich zum MTB:_ `complement-mtb-overuse` names the strained areas (neck, hand/wrist, low back, knees) but
+    no exercises. The path's block step offers trunk and leg exercises (glute bridge, bird dog, superman, lunges,
+    prisoner squat); that choice is ours (owner decision 01.12.2026, confidence low). wger lists no low-back
+    muscles, so the match is by the exercises' description, not their muscle data. Neck and hand/wrist get no step:
+    nothing in the library works them and no source names an exercise.
+  - _Beweglich bleiben:_ 2 → 3 → 5 days of mobility a week, toward "ideally daily" (`stretch-flexibility-dose`);
+    the path is about flexibility only (`stretch-no-injury-claim`).
+  - _Yoga-Routine:_ a weekly yoga day as in Csala 2021 (`yoga-weekly-beginners`, low), then two days of yoga or
+    strength: yoga counts as muscle strengthening when done to the point of needing a rest
+    (`nhs-yoga-pilates-strengthening`), so the step accepts either toward the WHO's two strength days. The
+    activity catalogue still files yoga under `mobility`.
+  - _150 Minuten Bewegung:_ 75 → 150 moderate-equivalent minutes (`who-weekly-targets-adults`); micro sessions count
+    (`who-any-bout-counts`).
+  - _Bewegte Pause_ (micro): 3 → 5 days a week with a micro session, five being a working week; no break interval
+    (`who-sedentary-no-threshold`). Stair snacks wait for a stair micro activity (#107 E).
 - **Übungsblöcke (micro-practice, #66, 01.12.2026):** the day target uses the existing ACSM dose rules, relative to
   the person's own test: 2–3 sets a day (`acsm-sets-per-exercise`), each ending about 2–3 repetitions short of the
   tested maximum (`acsm-effort-reps-in-reserve`), so never to failure. Spreading the sets over days and the day is

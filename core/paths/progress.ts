@@ -9,6 +9,7 @@ import {
 import { mergedSessions } from '../model/merge.ts';
 import type {
   ActivityType,
+  Exercise,
   Id,
   IsoDate,
   KnowledgeRule,
@@ -63,6 +64,24 @@ export interface PathInput {
   today: IsoDate;
   /** Co-op (#107): the other members walking with the person (rows with the same `coopId`). */
   partners?: readonly PathMember[];
+  /** Exercises with their `harderId` links; a `skill` step also counts blocks of harder variants (#107). */
+  exercises?: readonly Exercise[];
+}
+
+/** A `days` goal's match: its categories, impact or activities, any one is enough. */
+export const matchesDaysGoal = (
+  activity: ActivityType,
+  goal: { categories?: ActivityType['category'][]; minImpact?: ActivityType['impact']; activityIds?: Id[] },
+): boolean => matchesSuggestion(activity, goal) || !!goal.activityIds?.includes(activity.id);
+
+/** The exercise and every harder variant along its `harderId` chain. */
+export function harderChain(exerciseId: Id, exercises: readonly Exercise[] = []): Set<Id> {
+  const chain = new Set<Id>();
+  for (let id: Id | undefined = exerciseId; id !== undefined && !chain.has(id);) {
+    chain.add(id);
+    id = exercises.find((e) => e.id === id)?.harderId;
+  }
+  return chain;
 }
 
 const addDays = (d: IsoDate, n: number): IsoDate => {
@@ -121,7 +140,7 @@ function member(m: PathMember, input: PathInput, end: IsoDate): Member {
     for (let w = mondayOf(from); w <= end; w = addDays(w, 7)) {
       const inWeek = (d: IsoDate) => d >= from && d >= w && d < addDays(w, 7);
       if (goal.kind === 'days' || goal.kind === 'micro') {
-        const pool = goal.kind === 'days' ? sessions.filter((s) => matchesSuggestion(s.activity, goal)) : micro;
+        const pool = goal.kind === 'days' ? sessions.filter((s) => matchesDaysGoal(s.activity, goal)) : micro;
         const days = [...new Set(pool.filter((s) => inWeek(s.day)).map((s) => s.day))].sort();
         weeks.push({ week: w, amount: days.length, reachedOn: days[goal.days - 1] });
       } else {
@@ -151,9 +170,12 @@ function member(m: PathMember, input: PathInput, end: IsoDate): Member {
         (b) =>
           b.retest!.on >= from &&
           inEnrollment(b.retest!.on) &&
-          (goal.kind === 'block' ||
-            // Skill (owner decision 01.12.2026): the retest beats the block's own start test.
-            (b.exerciseId === goal.exerciseId && b.startOn >= from && b.retest!.reps > b.test.reps)),
+          (goal.kind === 'block'
+            ? !goal.exerciseIds?.length || goal.exerciseIds.includes(b.exerciseId)
+            : // Skill (owner decision 01.12.2026): the retest beats the block's own start test.
+              harderChain(goal.exerciseId, input.exercises).has(b.exerciseId) &&
+              b.startOn >= from &&
+              b.retest!.reps > b.test.reps),
       )
       .map((b) => b.retest!.on)
       .sort()[0];
