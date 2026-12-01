@@ -7,6 +7,7 @@ import {
   activeEnrollment,
   logMicro,
   pathById,
+  pathProgress,
   removeLog,
   routinesFor,
   type Id,
@@ -15,6 +16,7 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { db } from '../db.ts';
+import { pathInputFor, usePathWorld } from '../practiceData.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const nowIso = () => {
@@ -40,7 +42,15 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
     const e = activeEnrollment(all, profile.id, (id) => pathById(id)?.kind, 'micro');
     return e ? (pathById(e.pathId) ?? null) : null;
   }, [profile.id]);
-  if (microPath === undefined) return null;
+  const world = usePathWorld(profile);
+  if (microPath === undefined || world === undefined) return null;
+
+  // The micro path's current step and this week's progress, derived like on the Pfad page (co-op included).
+  const enrollment = microPath
+    ? world.enrollments.find((e) => e.profileId === profile.id && !e.endedOn && e.pathId === microPath.id)
+    : undefined;
+  const progress = enrollment ? pathProgress(pathInputFor(world, profile, enrollment, microPath!, today)) : undefined;
+  const step = progress?.current !== undefined ? progress.steps[progress.current] : undefined;
 
   const pathActivities = (microPath?.steps ?? []).flatMap((s) =>
     s.goal.kind === 'micro' ? (s.goal.activityIds ?? []) : [],
@@ -71,6 +81,16 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
       <p className="eyebrow">{t('micro.eyebrow')}</p>
       <h3 id="micro-title">{t('micro.title')}</h3>
       <p className="muted">{t('micro.intro')}</p>
+      {microPath && (
+        <div className="subcard micro-path">
+          <p>
+            <strong>{microPath.name[lang]}</strong>
+            {step && <span> · {step.step.title[lang]}</span>}
+          </p>
+          {step?.thisWeek && <p className="muted small">{t('path.thisWeek', step.thisWeek)}</p>}
+          {progress?.finished && <p className="ok small">{t('path.finished')}</p>}
+        </div>
+      )}
       <div className="field">
         <label htmlFor={minutesId}>{t('micro.minutes')}</label>
         <select id={minutesId} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
@@ -92,6 +112,11 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
         ))}
       </ul>
       {todays.length > 0 && <p className="muted small">{t('micro.today', { count: todays.length })}</p>}
+      {microPath === null && (
+        <p className="muted small">
+          {t('micro.noPath')} <a href="#/pfad">{t('micro.choosePath')}</a>
+        </p>
+      )}
       <p role="status" className="ok">
         {message}
       </p>

@@ -141,6 +141,22 @@
         "strength": "Im Schnitt {{average}} Krafttage pro Woche in den letzten Wochen, die WHO nennt {{target}}.",
         "aerobic": "Im Schnitt {{average}} Minuten Bewegung pro Woche in den letzten Wochen, die WHO nennt mindestens {{target}}."
       }
+    },
+    "running": "läuft",
+    "coop": {
+      "walk": "Gemeinsam gehen: „{{name}}“",
+      "hint": "Gemeinsam: Ein Schritt zählt, wenn ihn alle im Haushalt geschafft haben. Niemand wird verglichen.",
+      "with": "Ihr geht diesen Pfad gemeinsam mit {{names}}. Ein Schritt zählt, wenn ihn alle geschafft haben.",
+      "alone": "Die anderen im Haushalt sind nicht mehr dabei. Du gehst allein weiter.",
+      "leave": "Gemeinsamen Pfad verlassen",
+      "leaveNote": "Wenn du aussteigst, gehen die anderen weiter."
+    },
+    "refresher": {
+      "title": "Auffrischen",
+      "offer": "Du hast den Pfad geschafft. Zum Auffrischen kommt ein Schritt noch einmal: {{step}}",
+      "start": "Auffrischen starten",
+      "running": "Auffrischen läuft: {{step}}",
+      "done": "Aufgefrischt: „{{step}}“ ist wieder geschafft."
     }
   },
   "me": {
@@ -940,7 +956,9 @@
     "logged": "Eingetragen: {{name}}, {{count}} Min.",
     "undone": "Bewegungspause wieder entfernt.",
     "today_one": "Heute: {{count}} Bewegungspause",
-    "today_other": "Heute: {{count}} Bewegungspausen"
+    "today_other": "Heute: {{count}} Bewegungspausen",
+    "noPath": "Du gehst gerade keinen Mikro-Pfad.",
+    "choosePath": "Mikro-Pfad wählen"
   },
   "counter": {
     "eyebrow": "Variante des Tages",
@@ -957,6 +975,8 @@
     "week_one": "Diese Woche: {{count}} Satz (Ziel {{min}}–{{max}})",
     "week_other": "Diese Woche: {{count}} Sätze (Ziel {{min}}–{{max}})",
     "household_one": "Euer Haushalt: {{count}} Satz (gemeinsames Ziel {{min}}–{{max}})",
-    "household_other": "Euer Haushalt: {{count}} Sätze (gemeinsames Ziel {{min}}–{{max}})"
+    "household_other": "Euer Haushalt: {{count}} Sätze (gemeinsames Ziel {{min}}–{{max}})",
+    "added": "Satz gezählt. Das sind {{count}} diese Woche.",
+    "addedReached": "Satz gezählt. Wochenziel erreicht: {{count}} Sätze."
   }
 }
