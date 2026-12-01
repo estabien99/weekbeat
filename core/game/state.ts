@@ -85,7 +85,7 @@ const addDays = (d: IsoDate, n: number): IsoDate => {
  * Pause periods (inclusive dates): recorded pauses, the current one up to `pausedUntil`, and an open health hold
  * from the day of the check on (nothing counts for training through red flags).
  */
-function pausePeriods(profile: Profile, today: IsoDate): { from: IsoDate; to: IsoDate }[] {
+export function pausePeriods(profile: Profile, today: IsoDate): { from: IsoDate; to: IsoDate }[] {
   const periods = [...(profile.pauses ?? [])];
   if (profile.pausedUntil && profile.pausedUntil >= today) periods.push({ from: today, to: profile.pausedUntil });
   if (healthHold(profile)) periods.push({ from: profile.health!.checkedOn, to: '9999-12-31' });
