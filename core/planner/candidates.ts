@@ -2,6 +2,7 @@ import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
 import { WORKOUT_TEMPLATES, buildWorkout } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { placeFits } from './constraints.ts';
+import { matchesFocus, openFocus } from './path.ts';
 import { progress } from './score.ts';
 import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, PlanInput, SharedSession } from './types.ts';
@@ -119,9 +120,15 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   const complements = openComplements(weekIds, input.catalogue, input.rules)
     .flatMap((o) => o.candidates)
     .sort((a, b) => a.id.localeCompare(b.id));
+  // The open step of the person's path (#107): activities that match it, like complement options.
+  const focus = openFocus(week, input);
+  const pathActivities = focus
+    ? input.catalogue.filter((a) => matchesFocus(focus, a)).sort((a, b) => a.id.localeCompare(b.id))
+    : [];
   const extra: [ActivityType, Option['origin']][] = [
     ...hobbies.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
     ...complements.map((a) => [a, 'complement'] as [ActivityType, Option['origin']]),
+    ...pathActivities.map((a) => [a, 'path'] as [ActivityType, Option['origin']]),
   ];
   let missingLength = false;
   for (const [activity, origin] of extra) {
@@ -133,9 +140,10 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     }
     options.push({ activity, durationMin, equipment: [], origin });
   }
-  const strengthNeed = openComplements(weekIds, input.catalogue, input.rules).some((o) =>
-    o.candidates.some((a) => a.category === 'strength'),
-  );
+  const strengthNeed =
+    openComplements(weekIds, input.catalogue, input.rules).some((o) =>
+      o.candidates.some((a) => a.category === 'strength'),
+    ) || pathActivities.some((a) => a.category === 'strength');
   const workout = workoutOption(week, input, strengthNeed);
   if (workout) {
     const durationMin = lengthOf(workout.activity);

@@ -6,9 +6,9 @@ no clock, no storage, no randomness. Entry point: `planWeek(input)`.
 | Step             | File             | What it does                                                                                                                          |
 | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Collect inputs   | `week.ts`        | One person's week in week minutes: windows, busy blocks, anchors, logs, memberships                                                   |
-|                  | `candidates.ts`  | Options (programme days, hobbies, sourced complements) × places × free stretches                                                      |
+|                  | `candidates.ts`  | Options (programme days, hobbies, sourced complements, path step) × places × free stretches                                           |
 | Hard constraints | `constraints.ts` | Health hold, pause, planned rest days, setting, equipment, window, overlap (travel included), opening hours, programme days, recovery |
-| Score candidates | `score.ts`       | Goal fit, programme, together, complement, variety, membership, spread, distance (0…1 each)                                           |
+| Score candidates | `score.ts`       | Goal fit, programme, path, together, complement, variety, membership, spread, distance (0…1 each)                                     |
 | Pick and explain | `plan.ts`        | Greedy pick up to the goal and the weekly maximum, fixed tie-break order                                                              |
 |                  | `why.ts`         | One line per session, de + en, from the two strongest terms                                                                           |
 | Offers and notes | `plan.ts`        | Deload offers (never applied) and neutral notes when the week falls short                                                             |
@@ -35,6 +35,10 @@ Rules:
   `core/workouts`. Each muscle group wants that many days (one when only a complement asks); the template whose
   groups miss the most days per group wins (then in total, then template order). Done sessions count their workout's
   exercises, else the activity's sourced `muscleGroups`. The session stores its exercises and keeps them when moved.
+- **Paths** (#107): `PlanInput.pathFocus` holds each person's current step of their active path when it asks for
+  days of activity (the app derives it, `app/pathFocus.ts`). While the week has fewer matching days, matching
+  activities become options and the `path` term prefers them, with "Schritt n von m in „…“" as the why. A soft
+  preference: it never adds sessions beyond the person's goal (`path.ts`).
 - **Programmes** (e.g. the Freeletics Coach): sessions take turns in `typicalSessions` order, one per day; a session
   with `placeIds` only goes to those places (and gets no home fallback); the programme's current `weekdays` score
   full, other days half, so the plan keeps them unless another day fits clearly better.
