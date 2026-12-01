@@ -6,6 +6,7 @@ import type {
   I18nText,
   Id,
   IsoDate,
+  Impact,
   IsoDateTime,
   KnowledgeRule,
   LoggedActivity,
@@ -44,13 +45,31 @@ export interface PlanInput {
   exercises?: Exercise[];
   /** Earliest start for new sessions, usually "now" as the app sees it (the planner never reads the clock). */
   notBefore?: IsoDateTime;
+  /** Per person, the current step of their active path when it asks for days of activity (#107). */
+  pathFocus?: PathFocus[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
   weights?: ScoringWeights;
+}
+
+/**
+ * A path step the planner prefers: on `days` days of the week, a session that matches `categories` or `minImpact`
+ * (either is enough, as in a complement rule). A soft preference only; it never adds sessions beyond the goal.
+ */
+export interface PathFocus {
+  profileId: Id;
+  pathName: I18nText;
+  /** 1-based number of the current step and the path's number of steps, for the why line. */
+  step: number;
+  steps: number;
+  categories?: ActivityCategory[];
+  minImpact?: Impact;
+  days: number;
 }
 
 /** Scoring terms, in the order they are listed in a "why" when they weigh the same. */
 export const TERMS = [
   'programme',
+  'path',
   'together',
   'complement',
   'goalFit',
@@ -69,6 +88,7 @@ export type ScoringWeights = Record<Term, number>;
 
 export const DEFAULT_WEIGHTS: ScoringWeights = {
   programme: 2,
+  path: 2,
   together: 2,
   complement: 2,
   goalFit: 3,
@@ -85,7 +105,7 @@ export interface Candidate {
   place?: Place;
   programme?: Programme;
   /** Why the planner considered this activity at all. */
-  origin: 'programme' | 'hobby' | 'complement' | 'workout';
+  origin: 'programme' | 'hobby' | 'complement' | 'path' | 'workout';
   equipment: string[];
   start: number;
   durationMin: number;

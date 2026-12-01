@@ -2,6 +2,7 @@ import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
 import { candidatesFor, optionsFor } from './candidates.ts';
+import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
 import { type ScoreContext, counts, progress, scoreTerms, total, unmetGoals } from './score.ts';
 import { SHORT_VARIANT_MIN, type SkipPattern, skipPatterns, skipText } from './skips.ts';
@@ -22,7 +23,13 @@ import { COUNTING, type ProfileWeek, addPick, buildWeek, pausedThroughDay } from
 import { CATEGORIES, explain, formatDate } from './why.ts';
 
 const byId = <T extends { id: string }>(xs: readonly T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
-const ORIGIN_ORDER: Record<Candidate['origin'], number> = { programme: 0, hobby: 1, workout: 2, complement: 3 };
+const ORIGIN_ORDER: Record<Candidate['origin'], number> = {
+  programme: 0,
+  hobby: 1,
+  workout: 2,
+  complement: 3,
+  path: 4,
+};
 
 export interface Ranked {
   c: Candidate;
@@ -87,6 +94,7 @@ export function contexts(week: ProfileWeek, input: PlanInput): { cctx: Constrain
       rules: input.rules,
       catalogue: input.catalogue,
       names: new Map(input.profiles.map((p) => [p.id, p.name])),
+      pathFocus: focusOf(week, input),
     },
   };
 }

@@ -79,6 +79,14 @@ function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nT
       const n = ctx.week.done.filter((d) => d.programmeId === p.id).length + 1;
       return { de: `Tag ${n} von ${p.daysPerWeek} in „${p.name}“`, en: `day ${n} of ${p.daysPerWeek} in "${p.name}"` };
     }
+    case 'path': {
+      const f = ctx.pathFocus;
+      if (!f) return undefined;
+      return {
+        de: `Schritt ${f.step} von ${f.steps} in „${f.pathName.de}“`,
+        en: `step ${f.step} of ${f.steps} in "${f.pathName.en}"`,
+      };
+    }
     case 'together': {
       const names = (c.withProfileIds ?? []).map((id) => ctx.names?.get(id) ?? id);
       return { de: `zusammen mit ${join(names, 'und')}`, en: `together with ${join(names, 'and')}` };
