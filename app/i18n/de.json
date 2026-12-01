@@ -105,7 +105,10 @@
     "gameOff": "Das Spiel ist ausgeschaltet. Du kannst es unter „Ich“ einschalten.",
     "toMe": "Zu „Ich“",
     "pathsTitle": "Pfade",
-    "choose": "Pfad wählen",
+    "choose": {
+      "long": "Pfad wählen",
+      "micro": "Mikro-Pfad wählen"
+    },
     "walk": "Pfad „{{name}}“ gehen",
     "switchTo": "Zu „{{name}}“ wechseln",
     "leave": "Pfad verlassen",
@@ -129,7 +132,16 @@
     "finished": "Du hast alle Schritte dieses Pfads geschafft.",
     "nDays_one": "{{count}} Tag",
     "nDays_other": "{{count}} Tagen",
-    "thisWeekMinutes": "Diese Woche: {{done}} von {{target}} Minuten"
+    "thisWeekMinutes": "Diese Woche: {{done}} von {{target}} Minuten",
+    "suggest": {
+      "title": "Passt zu dir",
+      "intro": "Vorschläge aus dem, was du tust, und aus den WHO-Zielen. Du entscheidest, ob du einen Pfad gehst.",
+      "complement": "Dazu, was du zuletzt gemacht hast ({{activities}}), passt dieser Pfad.",
+      "gap": {
+        "strength": "Im Schnitt {{average}} Krafttage pro Woche in den letzten Wochen, die WHO nennt {{target}}.",
+        "aerobic": "Im Schnitt {{average}} Minuten Bewegung pro Woche in den letzten Wochen, die WHO nennt mindestens {{target}}."
+      }
+    }
   },
   "me": {
     "more": "Mehr"

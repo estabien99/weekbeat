@@ -84,11 +84,11 @@ export function harderChain(exerciseId: Id, exercises: readonly Exercise[] = [])
   return chain;
 }
 
-const addDays = (d: IsoDate, n: number): IsoDate => {
+export const addDays = (d: IsoDate, n: number): IsoDate => {
   const x = new Date(`${d}T12:00`);
   return toIsoDate(new Date(x.getFullYear(), x.getMonth(), x.getDate() + n));
 };
-const mondayOf = (d: IsoDate): IsoDate => {
+export const mondayOf = (d: IsoDate): IsoDate => {
   const x = new Date(`${d}T12:00`);
   return addDays(d, -((x.getDay() + 6) % 7));
 };

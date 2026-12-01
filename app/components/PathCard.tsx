@@ -24,12 +24,13 @@ import { Segmented } from './ui/Segmented.tsx';
 export function PathCard({ profile, data, today }: { profile: Profile; data: PracticeData; today: string }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const enrolled = data.enrollment;
   const [chosen, setChosen] = useState<string | undefined>();
   const [picked, setPicked] = useState<string | undefined>();
   const [error, setError] = useState('');
-  const viewId = chosen ?? enrolled?.pathId ?? PATHS[0]!.id;
+  const viewId = chosen ?? data.enrollment?.pathId ?? data.microEnrollment?.pathId ?? PATHS[0]!.id;
   const path = pathById(viewId) ?? PATHS[0]!;
+  // One long and one micro path at a time (#107): the enrollment of the viewed path's kind.
+  const enrolled = path.kind === 'micro' ? data.microEnrollment : data.enrollment;
   const walking = enrolled?.pathId === path.id ? enrolled : undefined;
 
   const history = usePathHistory(profile);
@@ -90,15 +91,18 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
   return (
     <section className="card path" aria-labelledby="paths-title">
       <h3 id="paths-title">{t('path.pathsTitle')}</h3>
-      <Segmented
-        label={t('path.choose')}
-        options={PATHS.map((p) => ({ value: p.id, text: p.name[lang] }))}
-        value={path.id}
-        onChange={(v) => {
-          setChosen(v);
-          setPicked(undefined);
-        }}
-      />
+      {(['long', 'micro'] as const).map((kind) => (
+        <Segmented
+          key={kind}
+          label={t(`path.choose.${kind}`)}
+          options={PATHS.filter((p) => (p.kind ?? 'long') === kind).map((p) => ({ value: p.id, text: p.name[lang] }))}
+          value={(path.kind ?? 'long') === kind ? path.id : ''}
+          onChange={(v) => {
+            setChosen(v);
+            setPicked(undefined);
+          }}
+        />
+      ))}
       <p>{path.summary[lang]}</p>
       <ol className="path-steps">
         {path.steps.map((step, i) => {
