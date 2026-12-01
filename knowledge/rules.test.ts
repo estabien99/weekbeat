@@ -14,6 +14,7 @@ const PARTS = [
   'principle',
   'screening',
   'dose',
+  'stretch',
 ];
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -222,11 +223,49 @@ describe('dose rules', () => {
     }
   });
 
+  it('leave stretches to the stretch rules', () => {
+    for (const r of doses) expect(r.data.forCategories).not.toContain('mobility');
+  });
+
   it('give each category at most one value per field', () => {
     for (const field of ['sets', 'repsInReserve'] as const) {
       for (const c of EXERCISE_CATEGORIES) {
         expect(doses.filter((r) => r.data[field] && r.data.forCategories.includes(c)).length).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe('stretch rules', () => {
+  const stretches = knowledgeRules.flatMap((r) => (r.part === 'stretch' ? [r] : []));
+
+  it('name exercise categories and ordered, positive ranges', () => {
+    expect(stretches.length).toBeGreaterThan(0);
+    for (const r of stretches) {
+      expect(r.data.forCategories.length).toBeGreaterThan(0);
+      for (const c of r.data.forCategories) expect(EXERCISE_CATEGORIES).toContain(c);
+      expect(r.data.holdSeconds.min).toBeGreaterThan(0);
+      expect(r.data.holdSeconds.min).toBeLessThanOrEqual(r.data.holdSeconds.max);
+      expect(r.data.sets.min).toBeGreaterThan(0);
+      if (r.data.sets.max !== undefined) expect(r.data.sets.min).toBeLessThanOrEqual(r.data.sets.max);
+      if (r.data.maxSecondsBeforeMaximalEffort !== undefined)
+        expect(r.data.maxSecondsBeforeMaximalEffort).toBeGreaterThan(0);
+    }
+  });
+
+  it('have one rule per purpose and category', () => {
+    for (const purpose of ['flexibility', 'warm-up'] as const) {
+      for (const c of EXERCISE_CATEGORIES) {
+        expect(
+          stretches.filter((r) => r.data.purpose === purpose && r.data.forCategories.includes(c)).length,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('keep warm-up holds within the limit before maximal efforts', () => {
+    for (const r of stretches)
+      if (r.data.maxSecondsBeforeMaximalEffort !== undefined)
+        expect(r.data.holdSeconds.max).toBeLessThanOrEqual(r.data.maxSecondsBeforeMaximalEffort);
   });
 });
