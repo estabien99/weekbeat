@@ -120,6 +120,10 @@ next starts. No dates yet.
   exercises, privacy/Impressum/legal, update behaviour, licences and any new path. Never approve the environment,
   never edit the gate or its lists to get a PR through, never merge around it, never remove an `owner-review` label
   the user set.
+- **Approval emails (decided 01.12.2026):** each held PR sends the user one approval email, so hold as few PRs as
+  possible: put all protected changes of one topic (model, storage, knowledge, docs) into one PR; don't add
+  `owner-review` to a PR the gate holds anyway (it only forces a hold on low-risk PRs); don't push to a held PR
+  while it waits. When several PRs wait for approval, tell the user in one message with the list.
 
 ## Dependency security
 
