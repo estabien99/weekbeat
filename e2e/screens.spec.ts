@@ -580,6 +580,12 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '10b-block-active', project, lang);
+      await tab(page, t.nav.today).click();
+      await expect(page.locator('.practice-today .seg.on')).toHaveCount(1);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '10c-today-block', project, lang);
+      await tab(page, t.nav.path).click();
 
       // Settings: the household plays together; the week view then shows the shared line.
       await tab(page, t.nav.me).click();

@@ -17,6 +17,7 @@ import {
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
+import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
@@ -230,6 +231,8 @@ export function Today({ profile }: { profile: Profile }) {
           {detail && <span className="muted">{detail}</span>}
         </div>
       </div>
+
+      <TodayPractice profile={profile} today={today} />
     </section>
   );
 }

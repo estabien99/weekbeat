@@ -93,7 +93,11 @@
     "restText": "Recovery is part of training. Enjoy your day.",
     "next": "Next: {{day}}, {{time}}",
     "notToday": "Can't make it today",
-    "notTodayLabel": "{{activity}}: Can't make it today, show alternatives"
+    "notTodayLabel": "{{activity}}: Can't make it today, show alternatives",
+    "blockMore": "Go to block",
+    "stepOf": "Step {{n}} of {{of}}",
+    "stepCard": "Path “{{name}}”",
+    "toPath": "Go to path"
   },
   "path": {
     "title": "Path",
