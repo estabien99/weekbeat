@@ -270,6 +270,7 @@
     "activity": "Please choose an activity.",
     "session": "This session no longer exists.",
     "daysPerWeek": "Training days must be a whole number from 1 to 7.",
+    "coachDays": "Training days must be a whole number from 2 to 5: the Coach trains 2 to 5 times a week.",
     "programmePlaces": "Please choose at least one place with weights – or “Bodyweight”.",
     "programmeKind": "Please choose how you train.",
     "pausedUntil": "Please choose an end date from today on.",
@@ -474,6 +475,7 @@
     "yes": "Yes, I follow a Coach plan",
     "no": "No",
     "daysPerWeek": "Training days per week",
+    "daysHint": "The Coach trains 2 to 5 times a week.",
     "durationMin": "Session length (minutes)",
     "kind": "How do you train?",
     "kinds": {

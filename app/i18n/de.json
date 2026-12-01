@@ -270,6 +270,7 @@
     "activity": "Bitte eine Aktivität wählen.",
     "session": "Diese Einheit gibt es nicht mehr.",
     "daysPerWeek": "Die Trainingstage müssen eine ganze Zahl von 1 bis 7 sein.",
+    "coachDays": "Die Trainingstage müssen eine ganze Zahl von 2 bis 5 sein: Der Coach trainiert 2- bis 5-mal pro Woche.",
     "programmePlaces": "Bitte mindestens einen Ort mit Gewichten wählen – oder „Mit Körpergewicht“.",
     "programmeKind": "Bitte wählen, wie du trainierst.",
     "pausedUntil": "Bitte ein Enddatum ab heute wählen.",
@@ -474,6 +475,7 @@
     "yes": "Ja, ich folge einem Coach-Plan",
     "no": "Nein",
     "daysPerWeek": "Trainingstage pro Woche",
+    "daysHint": "Der Coach trainiert 2- bis 5-mal pro Woche.",
     "durationMin": "Dauer einer Einheit (Minuten)",
     "kind": "Wie trainierst du?",
     "kinds": {

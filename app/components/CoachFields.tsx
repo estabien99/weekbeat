@@ -47,13 +47,17 @@ export function CoachFields({
               id={`${idPrefix}-days`}
               type="number"
               inputMode="numeric"
-              min={1}
-              max={7}
+              min={2}
+              max={5}
               step={1}
-              aria-invalid={invalid === 'daysPerWeek' ? true : undefined}
+              aria-invalid={invalid === 'coachDays' ? true : undefined}
+              aria-describedby={`${idPrefix}-days-hint`}
               value={value.daysPerWeek}
               onChange={(e) => set({ daysPerWeek: e.target.value })}
             />
+            <p className="muted small" id={`${idPrefix}-days-hint`}>
+              {t('coach.daysHint')}
+            </p>
           </div>
           <div className="field">
             <label htmlFor={`${idPrefix}-min`}>{t('coach.durationMin')}</label>
