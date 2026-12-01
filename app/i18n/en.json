@@ -533,7 +533,9 @@
       "first-category": "First time: {{category}}",
       "sessions": "{{count}} sessions",
       "streak": "{{count}} weeks in a row",
-      "variety-week": "{{count}} kinds in one week"
+      "variety-week": "{{count}} kinds in one week",
+      "path-finished": "Path finished: {{name}}",
+      "variants-tried": "Tried every variant: {{name}}"
     },
     "questsTitle": "Quests in {{month}}",
     "quests": {
@@ -549,7 +551,12 @@
     "questOptional": "Optional. Ends with the month; nothing is lost.",
     "household": "Household: {{met}} of {{active}} reached their weekly goal",
     "householdStreak_one": "{{count}} shared week in a row",
-    "householdStreak_other": "{{count}} shared weeks in a row"
+    "householdStreak_other": "{{count}} shared weeks in a row",
+    "pathQuest": {
+      "title": "This week",
+      "step": "Step {{n}} of {{total}} in “{{path}}”: {{step}}",
+      "refresher": "Refresher in “{{path}}”: {{step}}"
+    }
   },
   "health": {
     "title": "Health and pause",
