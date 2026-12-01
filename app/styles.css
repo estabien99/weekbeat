@@ -1687,3 +1687,10 @@ button.micro-routine {
     transform: scaleY(1);
   }
 }
+
+/* Long German words in path summaries and rule lines wrap at 320 px / 200 % text (WCAG 1.4.4). */
+.card.path p,
+.card.path li {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
