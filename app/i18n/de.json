@@ -99,7 +99,26 @@
     "title": "Pfad",
     "intro": "Dein Fortschritt über die Wochen.",
     "gameOff": "Das Spiel ist ausgeschaltet. Du kannst es unter „Ich“ einschalten.",
-    "toMe": "Zu „Ich“"
+    "toMe": "Zu „Ich“",
+    "pathsTitle": "Pfade",
+    "choose": "Pfad wählen",
+    "walk": "Pfad „{{name}}“ gehen",
+    "switchTo": "Zu „{{name}}“ wechseln",
+    "leave": "Pfad verlassen",
+    "goal": {
+      "block": "Mache einen Übungsblock fertig: starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
+      "days": "Kraft an {{days}} in {{weeks}} trainieren."
+    },
+    "state": {
+      "done": "erledigt",
+      "now": "jetzt",
+      "next": "danach"
+    },
+    "thisWeek": "Diese Woche: {{done}} von {{target}} Tagen",
+    "weeksMet": "Wochen geschafft: {{done}} von {{target}}",
+    "finished": "Du hast alle Schritte dieses Pfads geschafft.",
+    "nDays_one": "{{count}} Tag",
+    "nDays_other": "{{count}} Tagen"
   },
   "me": {
     "more": "Mehr"
@@ -837,5 +856,41 @@
     "remove": "Eintrag löschen",
     "removeQuestion": "Diesen Eintrag löschen? Er zählt dann nicht mehr für die Woche.",
     "removed": "Eintrag gelöscht."
+  },
+  "practice": {
+    "title": "Übungsblock",
+    "intro": "2–4 Wochen an einer Bewegung bleiben: erst testen, dann an deinen Tagen üben, am Ende noch einmal testen.",
+    "start": "Übungsblock starten",
+    "startConfirm": "Block starten",
+    "exercise": "Übung",
+    "exerciseChoose": "Übung wählen …",
+    "testReps": "Wiederholungen im Test",
+    "testHint": "Mach so viele saubere Wiederholungen in einem Satz, wie du schaffst – und hör sofort auf, wenn es wehtut oder die Form nachlässt.",
+    "repsEach": "{{count}} Wiederholungen pro Satz",
+    "repsRange": "{{min}}–{{max}} Wiederholungen pro Satz",
+    "neverToFailure": "Immer mit Reserve, nie bis zum Anschlag.",
+    "tooHard": "Mit dieser Übung ist ein Block gerade zu viel. Eine leichtere Variante passt besser.",
+    "useEasier": "Leichtere Variante: {{name}}",
+    "setsPerDay": "Sätze pro Übungstag",
+    "weeks": "Dauer",
+    "weeksOption_one": "{{count}} Woche",
+    "weeksOption_other": "{{count}} Wochen",
+    "days": "Übungstage",
+    "blockTitle": "Block: {{name}}",
+    "daysDone": "Übungstage geschafft: {{done}} von {{count}}",
+    "todaySets": "Heute {{done}} von {{count}} Sätzen",
+    "setDone": "Satz erledigt",
+    "undo": "Rückgängig",
+    "restDay": "Heute ist kein Übungstag für diesen Block.",
+    "retestDueShort": "Der Block ist durch: Zeit für den Wiedertest.",
+    "resting": "Dein Plan ruht gerade (Pause oder Gesundheits-Check). Solange gibt es keine Übungsblöcke.",
+    "restingStart": "Dein Plan ruht gerade (Pause oder Gesundheits-Check). Einen Block kannst du danach starten.",
+    "retestTitle": "Wiedertest",
+    "retestSave": "Wiedertest speichern",
+    "end": "Block beenden",
+    "endHint": "Bei Schmerzen: sofort aufhören. Du kannst den Block jederzeit beenden, ohne Begründung.",
+    "endConfirm": "Ja, Block beenden",
+    "result": "Letzter Block „{{name}}“: Test {{from}} → Wiedertest {{to}} Wiederholungen.",
+    "unknownExercise": "Übung"
   }
 }
