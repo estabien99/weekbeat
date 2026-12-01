@@ -4,6 +4,12 @@ import {
   GAME_TUNING,
   gameState,
   householdGame,
+  pathBadges,
+  pathById,
+  pathQuests,
+  PATHS,
+  type PathAwardInput,
+  type PathQuest,
   type Badge,
   type GameState,
   type IsoDate,
@@ -12,6 +18,7 @@ import {
   type QuestProgress,
   type WeeklyGoal,
 } from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
@@ -25,13 +32,16 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const data = useLiveQuery(async () => {
-    const [household, people, logs, planned] = await Promise.all([
+    const [household, people, logs, planned, enrollments, blocks, sets] = await Promise.all([
       db.households.get(profile.householdId),
       db.profiles.where('householdId').equals(profile.householdId).toArray(),
       db.loggedActivities.toArray(),
       db.plannedSessions.toArray(),
+      db.pathEnrollments.toArray(),
+      db.practiceBlocks.toArray(),
+      db.practiceSets.toArray(),
     ]);
-    return { gameMode: household?.gameMode, people, logs, planned };
+    return { gameMode: household?.gameMode, people, logs, planned, enrollments, blocks, sets };
   }, [profile.householdId]);
   if (!data) return null;
 
@@ -48,6 +58,23 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   const state = stateOf(profile);
   if (!state) return null;
   const week = state.weeks.at(-1)!;
+  // Paths (#107 G): badges for finished paths and tried variants, and the current step as the week's quest.
+  const awards: PathAwardInput = {
+    profile,
+    profiles: data.people,
+    enrollments: data.enrollments,
+    paths: PATHS,
+    logs: data.logs,
+    planned: data.planned,
+    catalogue: activityCatalogue,
+    blocks: data.blocks,
+    sets: data.sets,
+    rules: knowledgeRules,
+    exercises: exerciseLibrary,
+    today,
+  };
+  const badges = [...state.badges, ...pathBadges(awards)].sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
+  const stepQuests = pathQuests(awards);
   const others = data.people.filter((p) => p.id !== profile.id);
   const household = householdGame(
     [profile, ...others].map((p) => ({ profileId: p.id, state: p.id === profile.id ? state : stateOf(p) })),
@@ -62,6 +89,11 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   const badgeLabel = (b: Badge) => {
     const [base = '', arg] = b.key.split(':');
     if (base === 'first-category') return t('game.badges.first-category', { category: t(`activityCategories.${arg}`) });
+    if (base === 'path-finished')
+      return t('game.badges.path-finished', { name: pathById(arg ?? '')?.name[lang] ?? arg });
+    if (base === 'variants-tried') {
+      return t('game.badges.variants-tried', { name: exerciseLibrary.find((e) => e.id === arg)?.name[lang] ?? arg });
+    }
     if (base === 'variety-week') return t('game.badges.variety-week', { count: GAME_TUNING.badgeVarietyWeek });
     return t(`game.badges.${base}`, { count: Number(arg) });
   };
@@ -70,6 +102,16 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
       target: q.target,
       perWeek: q.perWeek,
     });
+  const stepQuestLabel = (q: PathQuest) => {
+    const path = pathById(q.pathId)!;
+    const step = path.steps.find((st) => st.id === q.stepId)!;
+    return t(q.refresher ? 'game.pathQuest.refresher' : 'game.pathQuest.step', {
+      n: q.index,
+      total: q.total,
+      path: path.name[lang],
+      step: step.title[lang],
+    });
+  };
   const ruleSummary = (q: QuestProgress) =>
     q.key === 'complement' ? knowledgeRules.find((r) => r.id === q.ruleId)?.summary[lang] : undefined;
   const dateFmt = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short', year: 'numeric' });
@@ -112,6 +154,27 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
         </p>
       )}
 
+      {stepQuests.length > 0 && (
+        <>
+          <h4>{t('game.pathQuest.title')}</h4>
+          <ul className="quests">
+            {stepQuests.map((q) => (
+              <li key={q.pathId}>
+                <span>{stepQuestLabel(q)}</span>
+                {q.thisWeek && (
+                  <span className="muted small">
+                    {t('path.thisWeek', q.thisWeek)}
+                    {q.weeks !== undefined &&
+                      q.weeks > 1 &&
+                      ` · ${t('path.weeksMet', { done: q.weeksMet, target: q.weeks })}`}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       {state.quests.length > 0 && (
         <>
           <h4>{t('game.questsTitle', { month: monthName })}</h4>
@@ -137,11 +200,11 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
         </>
       )}
 
-      {state.badges.length > 0 && (
+      {badges.length > 0 && (
         <>
           <h4>{t('game.badgesTitle')}</h4>
           <ul className="badges">
-            {state.badges.map((b) => (
+            {badges.map((b) => (
               <li key={b.key}>
                 <span className="badge-mark" aria-hidden="true" />
                 <span>{badgeLabel(b)}</span> <span className="muted small">{dateFmt.format(new Date(b.earnedAt))}</span>

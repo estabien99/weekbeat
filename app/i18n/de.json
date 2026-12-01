@@ -533,7 +533,9 @@
       "first-category": "Zum ersten Mal: {{category}}",
       "sessions": "{{count}} Einheiten",
       "streak": "{{count}} Wochen in Folge",
-      "variety-week": "{{count}} Bereiche in einer Woche"
+      "variety-week": "{{count}} Bereiche in einer Woche",
+      "path-finished": "Pfad geschafft: {{name}}",
+      "variants-tried": "Alle Varianten probiert: {{name}}"
     },
     "questsTitle": "Aufgaben im {{month}}",
     "quests": {
@@ -549,7 +551,12 @@
     "questOptional": "Freiwillig. Endet am Monatsende, es geht nichts verloren.",
     "household": "Haushalt: {{met}} von {{active}} haben ihr Wochenziel erreicht",
     "householdStreak_one": "{{count}} gemeinsame Woche in Folge",
-    "householdStreak_other": "{{count}} gemeinsame Wochen in Folge"
+    "householdStreak_other": "{{count}} gemeinsame Wochen in Folge",
+    "pathQuest": {
+      "title": "Diese Woche",
+      "step": "Schritt {{n}} von {{total}} in „{{path}}“: {{step}}",
+      "refresher": "Auffrischen in „{{path}}“: {{step}}"
+    }
   },
   "health": {
     "title": "Gesundheit und Pause",

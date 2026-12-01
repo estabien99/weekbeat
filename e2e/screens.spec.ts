@@ -582,6 +582,12 @@ for (const lang of ['de', 'en'] as const) {
         })
         .click();
       await expect(pathCard.locator('.node.now')).toHaveCount(1);
+      // The current step is the week's quest on the game card (no points for it).
+      await expect(page.locator('.card.game')).toContainText(
+        lang === 'de' ? 'in „Kraft-Grundlagen“' : 'in “Strength basics”',
+      );
+      await expectAccessible(page);
+      await shot(page, '10-path-quest', project, lang);
       const practice = page.locator('.card.practice');
       await practice.getByRole('button', { name: T[lang].practice.start }).click();
       await practice
