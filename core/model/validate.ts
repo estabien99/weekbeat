@@ -81,6 +81,10 @@ const obj =
 const text = obj({ de: str, en: str });
 const goal = obj({ kind: oneOf('sessions', 'minutes'), target: num, categories: opt(arr(str)) });
 const weekday = oneOf(1, 2, 3, 4, 5, 6, 7);
+const whole: Check = (v, p) => (Number.isInteger(v) && (v as number) >= 0 ? ok : fail(p, 'expected a whole number'));
+const wholeFrom1: Check = (v, p) =>
+  Number.isInteger(v) && (v as number) >= 1 ? ok : fail(p, 'expected a whole number from 1');
+const practiceTest = obj({ on: isoDate, reps: whole });
 const source = obj({ title: str, url: httpsUrl });
 const confidence = oneOf('low', 'medium', 'high');
 
@@ -264,6 +268,33 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
   }),
   badges: obj({ id: nonEmpty, profileId: nonEmpty, key: str, earnedAt: isoDateTime }),
   customExercises: exerciseRow,
+  practiceBlocks: obj({
+    id: nonEmpty,
+    profileId: nonEmpty,
+    exerciseId: nonEmpty,
+    startOn: isoDate,
+    weeks: wholeFrom1,
+    weekdays: arr(weekday),
+    setsPerDay: wholeFrom1,
+    test: practiceTest,
+    retest: opt(practiceTest),
+    endedOn: opt(isoDate),
+  }),
+  practiceSets: obj({
+    id: nonEmpty,
+    blockId: nonEmpty,
+    profileId: nonEmpty,
+    at: isoDateTime,
+    reps: opt(wholeFrom1),
+    source: nonEmpty,
+  }),
+  pathEnrollments: obj({
+    id: nonEmpty,
+    profileId: nonEmpty,
+    pathId: nonEmpty,
+    startedOn: isoDate,
+    endedOn: opt(isoDate),
+  }),
   xpEvents: obj({
     id: nonEmpty,
     profileId: nonEmpty,

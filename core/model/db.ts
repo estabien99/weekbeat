@@ -7,8 +7,11 @@ import type {
   Household,
   LoggedActivity,
   Membership,
+  PathEnrollment,
   Place,
   PlannedSession,
+  PracticeBlock,
+  PracticeSet,
   Profile,
   Programme,
   Quest,
@@ -36,6 +39,11 @@ export class WeekbeatDB extends Dexie {
   xpEvents!: EntityTable<XPEvent, 'id'>;
   /** Own exercises and imported pack entries. The curated library ships with the app (exercises/). */
   customExercises!: EntityTable<Exercise, 'id'>;
+  /** Übungsblöcke and their sets (#66). */
+  practiceBlocks!: EntityTable<PracticeBlock, 'id'>;
+  practiceSets!: EntityTable<PracticeSet, 'id'>;
+  /** Paths people walk; the path catalogue ships with the app (core/paths). */
+  pathEnrollments!: EntityTable<PathEnrollment, 'id'>;
 
   constructor(name = 'weekbeat') {
     super(name);
@@ -56,12 +64,17 @@ export class WeekbeatDB extends Dexie {
     this.version(2).stores({
       customExercises: 'id',
     });
+    this.version(3).stores({
+      practiceBlocks: 'id, profileId, startOn',
+      practiceSets: 'id, blockId, profileId, at',
+      pathEnrollments: 'id, profileId',
+    });
   }
 }
 
 export const EXPORT_FORMAT = 'weekbeat-export';
-/** 2: adds customExercises (version 1 files still import). */
-export const EXPORT_VERSION = 2;
+/** 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments (older files still import). */
+export const EXPORT_VERSION = 3;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
@@ -81,6 +94,9 @@ export const EXPORT_TABLES = [
   'badges',
   'xpEvents',
   'customExercises',
+  'practiceBlocks',
+  'practiceSets',
+  'pathEnrollments',
 ] as const;
 
 const isSupportedVersion = (v: unknown): v is number =>
