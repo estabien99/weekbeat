@@ -440,11 +440,13 @@ export interface PathStep {
 }
 
 /**
- * `days`: on at least `days` days of a week, a logged session in one of `categories`, for `weeks` weeks in a row.
- * `block`: an Übungsblock finished with a retest.
+ * `days`: on at least `days` days of a week, a logged session that matches (`categories` or `minImpact`, either is
+ * enough, as in a complement rule's `suggest`), in `weeks` weeks since the step opened (not necessarily in a row:
+ * a missed week loses nothing). `block`: an Übungsblock finished with a retest.
  */
 export type PathStepGoal =
-  { kind: 'days'; categories: ActivityCategory[]; days: number; weeks: number } | { kind: 'block' };
+  | { kind: 'days'; categories?: ActivityCategory[]; minImpact?: Impact; days: number; weeks: number }
+  | { kind: 'block' };
 
 /** A person walking a path; progress counts from `startedOn`. One active enrollment per person. */
 export interface PathEnrollment {
