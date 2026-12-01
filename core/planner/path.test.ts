@@ -51,6 +51,25 @@ describe('path focus (#107)', () => {
     expect(strengthDays(plan)).toBe(3);
   });
 
+  it('does not count a second matching session on the same day', () => {
+    // Only Monday evening is free besides Saturday: a second strength session that day would add no step day.
+    const plan = planWeek(
+      runner({
+        anchors: [strength('s1', '2026-11-23T18:00')],
+        availability: [
+          {
+            id: 'av-a',
+            profileId: 'p-a',
+            windows: [{ day: 1, from: '17:00', to: '20:00' }],
+            busy: [],
+          },
+        ],
+        pathFocus: [twoStrengthDays],
+      }),
+    );
+    expect(plan.proposals.every((p) => !p.session.why.de.includes('Schritt'))).toBe(true);
+  });
+
   it('says which step a session serves', () => {
     const plan = planWeek(runner({ pathFocus: [twoStrengthDays] }));
     const whys = plan.proposals.map((p) => p.session.why.de);

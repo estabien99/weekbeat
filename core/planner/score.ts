@@ -1,6 +1,6 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
 import type { ActivityType, KnowledgeRule, Weekday, WeeklyGoal } from '../model/types.ts';
-import { focusDays, matchesFocus } from './path.ts';
+import { addsFocusDay, focusDays } from './path.ts';
 import { dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
 import type { Done, ProfileWeek } from './week.ts';
@@ -54,10 +54,10 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
     const days = c.programme?.weekdays;
     return !days?.length || days.includes((dayIndexOf(c.start) + 1) as Weekday) ? 1 : 0.5;
   },
-  /** Matches the open step of the person's active path (e.g. a second strength day). */
+  /** Adds a day toward the open step of the person's active path (e.g. a second strength day). */
   path: (c, ctx) => {
     const f = ctx.pathFocus;
-    return f && focusDays(ctx.week, f) < f.days && matchesFocus(f, c.activity) ? 1 : 0;
+    return f && focusDays(ctx.week, f) < f.days && addsFocusDay(ctx.week, f, c.activity, c.start) ? 1 : 0;
   },
   /** Covers a complement need from the knowledge base (e.g. strength next to MTB). */
   complement: (c, ctx) => (openNeeds(ctx).some((n) => n.candidates.some((a) => a.id === c.activity.id)) ? 1 : 0),

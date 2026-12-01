@@ -22,6 +22,15 @@ export function focusDays(week: ProfileWeek, focus: PathFocus): number {
   return new Set(week.done.filter((d) => matchesFocus(focus, d.activity)).map((d) => dayIndexOf(d.start))).size;
 }
 
+/** The candidate adds a new matching day: it matches and its day has no matching session yet. */
+export function addsFocusDay(week: ProfileWeek, focus: PathFocus, activity: ActivityType, start: number): boolean {
+  const day = dayIndexOf(start);
+  return (
+    matchesFocus(focus, activity) &&
+    !week.done.some((d) => dayIndexOf(d.start) === day && matchesFocus(focus, d.activity))
+  );
+}
+
 /** The step, while this week still has fewer matching days than it asks for; else undefined. */
 export function openFocus(week: ProfileWeek, input: Pick<PlanInput, 'pathFocus'>): PathFocus | undefined {
   const focus = focusOf(week, input);
