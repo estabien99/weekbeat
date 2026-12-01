@@ -933,9 +933,11 @@
     "instead": "Today it's {{name}}, but that is still too hard for now. Do this variant instead.",
     "addSet": "+1 set",
     "retest": "Test again",
-    "week": "This week: {{done}} sets (goal {{min}}–{{max}})",
     "reached": "Weekly goal reached. More sets don't count extra.",
     "noLoss": "Spread the sets as it suits you. A day without a set costs nothing.",
-    "household": "Your household: {{done}} sets (shared goal {{min}}–{{max}})"
+    "week_one": "This week: {{count}} set (goal {{min}}–{{max}})",
+    "week_other": "This week: {{count}} sets (goal {{min}}–{{max}})",
+    "household_one": "Your household: {{count}} set (shared goal {{min}}–{{max}})",
+    "household_other": "Your household: {{count}} sets (shared goal {{min}}–{{max}})"
   }
 }

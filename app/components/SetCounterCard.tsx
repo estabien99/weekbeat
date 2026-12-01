@@ -174,7 +174,7 @@ export function SetCounterCard({
     );
   }
 
-  const counted = t('counter.week', { done: counter.counted, min: counter.goal.min, max: counter.goal.max });
+  const counted = t('counter.week', { count: counter.counted, min: counter.goal.min, max: counter.goal.max });
   return (
     <section className="card stack" aria-labelledby="counter-title">
       <p className="eyebrow">{t('counter.eyebrow')}</p>
@@ -221,7 +221,7 @@ export function SetCounterCard({
       <p className="muted small">{counter.reached ? t('counter.reached') : t('counter.noLoss')}</p>
       {shared && (
         <p className="muted">
-          {t('counter.household', { done: shared.done, min: shared.goal.min, max: shared.goal.max })}
+          {t('counter.household', { count: shared.done, min: shared.goal.min, max: shared.goal.max })}
         </p>
       )}
       <p role="alert" className="error">

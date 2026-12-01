@@ -933,9 +933,11 @@
     "instead": "Heute ist {{name}} dran, ist aber gerade noch zu schwer. Mach stattdessen diese Variante.",
     "addSet": "+1 Satz",
     "retest": "Neu testen",
-    "week": "Diese Woche: {{done}} Sätze (Ziel {{min}}–{{max}})",
     "reached": "Wochenziel erreicht. Mehr Sätze zählen nicht extra.",
     "noLoss": "Verteil die Sätze, wie es passt. Ein Tag ohne Satz kostet nichts.",
-    "household": "Euer Haushalt: {{done}} Sätze (gemeinsames Ziel {{min}}–{{max}})"
+    "week_one": "Diese Woche: {{count}} Satz (Ziel {{min}}–{{max}})",
+    "week_other": "Diese Woche: {{count}} Sätze (Ziel {{min}}–{{max}})",
+    "household_one": "Euer Haushalt: {{count}} Satz (gemeinsames Ziel {{min}}–{{max}})",
+    "household_other": "Euer Haushalt: {{count}} Sätze (gemeinsames Ziel {{min}}–{{max}})"
   }
 }
