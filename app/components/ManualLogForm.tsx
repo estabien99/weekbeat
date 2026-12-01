@@ -9,15 +9,22 @@ import { optionalNumber } from '../memberships.ts';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
- * Logs something that was not planned and has no place (a walk, a ride to work). Days are this week up to today;
- * a log never lies in the future. Saved on this device only.
+ * Logs something that was not planned and has no place (a walk, a ride to work). Days are this week up to today
+ * unless the week view passes the days of a past week (adding what was forgotten); a log never lies in the future.
+ * Saved on this device only.
  */
 export function ManualLogForm({
   profile,
+  days: dayList,
+  day: initialDay,
   onDone,
   onCancel,
 }: {
   profile: Profile;
+  /** Days that can be picked; default this week up to today. */
+  days?: readonly string[];
+  /** The day picked first; default today (or the last of `days`). */
+  day?: string;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -27,7 +34,11 @@ export function ManualLogForm({
   const heading = useRef<HTMLHeadingElement>(null);
   const [now] = useState(() => new Date());
   const today = toIsoDate(now);
-  const days = weekOf(now).filter((d) => toIsoDate(d) <= today);
+  const days =
+    dayList ??
+    weekOf(now)
+      .map(toIsoDate)
+      .filter((d) => d <= today);
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
   const activities = [...activityCatalogue].sort(
     (a, b) =>
@@ -35,7 +46,7 @@ export function ManualLogForm({
       a.name[lang].localeCompare(b.name[lang], lang),
   );
   const [activity, setActivity] = useState(activities[0]?.id ?? '');
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(() => initialDay ?? (days.includes(today) ? today : (days.at(-1) ?? today)));
   const [time, setTime] = useState(`${pad(now.getHours())}:${pad(now.getMinutes())}`);
   const [duration, setDuration] = useState(String(profile.preferredSessionMin ?? ''));
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +92,8 @@ export function ManualLogForm({
         <label htmlFor={`${id}-day`}>{t('manualLog.day')}</label>
         <select id={`${id}-day`} value={day} onChange={(e) => setDay(e.target.value)}>
           {days.map((d) => (
-            <option key={toIsoDate(d)} value={toIsoDate(d)}>
-              {dayFmt.format(d)}
+            <option key={d} value={d}>
+              {dayFmt.format(new Date(`${d}T12:00`))}
             </option>
           ))}
         </select>

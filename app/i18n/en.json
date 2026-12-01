@@ -254,7 +254,8 @@
     "restDays": "Please choose a valid date.",
     "future": "That is in the future. Please choose a time up to now.",
     "durationMin": "The length must be a whole number of at least 1.",
-    "workout": "There are no suitable exercises for this workout."
+    "workout": "There are no suitable exercises for this workout.",
+    "log": "This entry no longer exists."
   },
   "data": {
     "title": "Your data",
@@ -827,5 +828,14 @@
     "remove": "Delete session",
     "removeQuestion": "Delete this session?",
     "removed": "Session deleted."
+  },
+  "logEditor": {
+    "open": "Correct",
+    "openLabel": "Correct {{activity}} on {{day}}",
+    "title": "Correct entry",
+    "changed": "Entry corrected.",
+    "remove": "Delete entry",
+    "removeQuestion": "Delete this entry? It no longer counts for the week.",
+    "removed": "Entry deleted."
   }
 }

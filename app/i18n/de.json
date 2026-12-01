@@ -254,7 +254,8 @@
     "restDays": "Bitte ein gültiges Datum wählen.",
     "future": "Das liegt in der Zukunft. Bitte wähle einen Zeitpunkt bis jetzt.",
     "durationMin": "Die Dauer muss eine ganze Zahl ab 1 sein.",
-    "workout": "Für dieses Workout gibt es keine passenden Übungen."
+    "workout": "Für dieses Workout gibt es keine passenden Übungen.",
+    "log": "Diesen Eintrag gibt es nicht mehr."
   },
   "data": {
     "title": "Deine Daten",
@@ -827,5 +828,14 @@
     "remove": "Einheit löschen",
     "removeQuestion": "Diese Einheit löschen?",
     "removed": "Einheit gelöscht."
+  },
+  "logEditor": {
+    "open": "Korrigieren",
+    "openLabel": "{{activity}} am {{day}} korrigieren",
+    "title": "Eintrag korrigieren",
+    "changed": "Eintrag korrigiert.",
+    "remove": "Eintrag löschen",
+    "removeQuestion": "Diesen Eintrag löschen? Er zählt dann nicht mehr für die Woche.",
+    "removed": "Eintrag gelöscht."
   }
 }
