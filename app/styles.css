@@ -1583,6 +1583,11 @@ textarea {
 }
 
 /* Mikro card (#107): each routine is one big tap target with its name and a one-line how-to. */
+.micro-card h3,
+button.micro-routine {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .micro-routines {
   list-style: none;
   margin: 0;
