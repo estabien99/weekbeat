@@ -850,6 +850,50 @@
     "lastReviewed": "2026-11-22"
   },
   {
+    "id": "stair-climbing",
+    "name": {
+      "de": "Treppensteigen",
+      "en": "Stair climbing"
+    },
+    "category": "endurance",
+    "met": 6.8,
+    "compendium": {
+      "code": "17131",
+      "met": 6.8,
+      "description": "Stair climbing, general"
+    },
+    "setting": "indoor",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_STAIR_CLIMBING",
+      "healthKit": "stairs",
+      "fit": {
+        "sport": "floorClimbing",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "HealthKit: `stairs` (drills on stairs), not `stairClimbing` (a stair machine). FIT: `floorClimbing` is the closest sport; its `stairClimbing` sub-sport is fitness equipment. Check with real recordings.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Walking",
+        "url": "https://pacompendium.com/walking/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.222.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-01"
+  },
+  {
     "id": "swimming-laps",
     "name": {
       "de": "Bahnenschwimmen, locker",

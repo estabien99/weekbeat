@@ -19,7 +19,8 @@ const PARTS = [
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
-// Platform vocabularies, verified 22.11.2026 against the sources listed in knowledge/SOURCES.md.
+// Platform vocabularies, verified 22.11.2026 against the sources listed in knowledge/SOURCES.md
+// (`stairs` and `floorClimbing` on 01.12.2026, #107).
 const HEALTH_KIT = new Set([
   'cycling',
   'functionalStrengthTraining',
@@ -33,6 +34,7 @@ const HEALTH_KIT = new Set([
   'hiking',
   'swimming',
   'mixedCardio',
+  'stairs',
   'other',
 ]);
 const FIT_SPORT = new Set([
@@ -45,6 +47,7 @@ const FIT_SPORT = new Set([
   'walking',
   'hiking',
   'hiit',
+  'floorClimbing',
 ]);
 const FIT_SUB = new Set([
   'generic',

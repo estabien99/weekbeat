@@ -288,7 +288,12 @@
     "workout": "There are no suitable exercises for this workout.",
     "log": "This entry no longer exists.",
     "coop": "Walking a path together needs the “Together as a household” game mode and at least two people.",
-    "refresher": "This path has already been refreshed."
+    "refresher": "This path has already been refreshed.",
+    "paused": "Your plan is resting (pause or health check). Nothing is logged until then.",
+    "routine": "This break doesn't exist.",
+    "minutes": "A micro session lasts 2–10 minutes.",
+    "reps": "Please enter a whole number from 1.",
+    "exercise": "Please choose an exercise."
   },
   "data": {
     "title": "Your data",
@@ -907,5 +912,30 @@
     "endConfirm": "Yes, end block",
     "result": "Last block “{{name}}”: test {{from}} → retest {{to}} repetitions.",
     "unknownExercise": "Exercise"
+  },
+  "micro": {
+    "eyebrow": "Micro",
+    "title": "Short movement break",
+    "intro": "2–10 minutes, standing, no mat and no jumping. Every bit of movement counts toward your weekly minutes.",
+    "minutes": "Length",
+    "logged": "Logged: {{name}}, {{count}} min",
+    "undone": "Break removed again.",
+    "today_one": "Today: {{count}} break",
+    "today_other": "Today: {{count}} breaks"
+  },
+  "counter": {
+    "eyebrow": "Variant of the day",
+    "startTitle": "Weekly push-up counter",
+    "startIntro": "Short sets spread over the week, a different variant at your level each day. First test how many clean repetitions you can do.",
+    "testReps": "Clean repetitions in the test: {{name}}",
+    "saveTest": "Save test",
+    "newVariant": "New for you: test this variant first.",
+    "instead": "Today it's {{name}}, but that is still too hard for now. Do this variant instead.",
+    "addSet": "+1 set",
+    "retest": "Test again",
+    "week": "This week: {{done}} sets (goal {{min}}–{{max}})",
+    "reached": "Weekly goal reached. More sets don't count extra.",
+    "noLoss": "Spread the sets as it suits you. A day without a set costs nothing.",
+    "household": "Your household: {{done}} sets (shared goal {{min}}–{{max}})"
   }
 }

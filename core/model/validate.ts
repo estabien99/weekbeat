@@ -144,6 +144,14 @@ export const exerciseRow = obj({
 });
 
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
+/** A set belongs to a block or (micro set, #107) to an exercise, never both; a test is a micro set with reps. */
+const practiceSetShape = (r: Record<string, unknown>, p: string): string | null => {
+  if ((r.blockId === undefined) === (r.exerciseId === undefined)) return fail(p, 'expected a blockId or an exerciseId');
+  if (r.test && (r.exerciseId === undefined || r.reps === undefined))
+    return fail(`${p}.test`, 'a test needs an exercise and reps');
+  return ok;
+};
+
 export const TABLE_SCHEMAS: Record<string, Check> = {
   households: obj({
     id: nonEmpty,
@@ -283,14 +291,17 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     retest: opt(practiceTest),
     endedOn: opt(isoDate),
   }),
-  practiceSets: obj({
-    id: nonEmpty,
-    blockId: nonEmpty,
-    profileId: nonEmpty,
-    at: isoDateTime,
-    reps: opt(wholeFrom1),
-    source: nonEmpty,
-  }),
+  practiceSets: (v, p) =>
+    obj({
+      id: nonEmpty,
+      blockId: opt(nonEmpty),
+      exerciseId: opt(nonEmpty),
+      profileId: nonEmpty,
+      at: isoDateTime,
+      reps: opt(wholeFrom1),
+      source: nonEmpty,
+      test: opt(isTrue),
+    })(v, p) ?? practiceSetShape(v as Record<string, unknown>, p),
   pathEnrollments: obj({
     id: nonEmpty,
     profileId: nonEmpty,

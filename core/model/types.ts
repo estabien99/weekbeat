@@ -418,16 +418,26 @@ export interface PracticeTest {
   reps: number;
 }
 
-/** One set done in a block ("Satz erledigt"). */
+/**
+ * One set done in a block ("Satz erledigt"), or a micro set outside a block (#107: `exerciseId`, fills the weekly
+ * counter). A set has a block or an exercise, never both.
+ */
 export interface PracticeSet {
   id: Id;
-  blockId: Id;
+  blockId?: Id;
+  /** Micro set: the exercise done, when the set belongs to no block. */
+  exerciseId?: Id;
   profileId: Id;
   at: IsoDateTime;
   /** Repetitions, when the person entered them; a tap without a number counts as the day's target set. */
   reps?: number;
   /** "tap", later "home-assistant", "freeletics", … */
   source: string;
+  /**
+   * Micro sets only: the person's own test of the exercise (clean repetitions in one set, stopped on pain or when
+   * form breaks; `reps` required). It sets the per-set cap and the level and never counts as a set.
+   */
+  test?: true;
 }
 
 /**
@@ -458,8 +468,8 @@ export interface PathStep {
  * necessarily in a row: a missed week loses nothing). Micro sessions never count here. `block`: an Übungsblock
  * finished with a retest; with `exerciseIds`, a block of one of those exercises.
  * `minutes`: at least `minutes` moderate-equivalent minutes (vigorous counts double, WHO) of matching sessions in a
- * week, micro sessions included, in `weeks` weeks. `micro`: micro sessions on at least `days` days of a week, in
- * `weeks` weeks. `skill`: an Übungsblock of `exerciseId`, or of a harder variant along its `harderId` chain, whose
+ * week, micro sessions included, in `weeks` weeks. `micro`: micro sessions (with `activityIds`, of those activities) on at least
+ * `days` days of a week, in `weeks` weeks. `skill`: an Übungsblock of `exerciseId`, or of a harder variant along its `harderId` chain, whose
  * retest beats its start test by at least one clean repetition (owner decision 01.12.2026: the numbers come from the
  * person's own test; the chain lets people who are past the step's exercise walk on with their own variant).
  */
@@ -474,7 +484,7 @@ export type PathStepGoal =
     }
   | { kind: 'block'; exerciseIds?: Id[] }
   | { kind: 'minutes'; categories?: ActivityCategory[]; minutes: number; weeks: number }
-  | { kind: 'micro'; days: number; weeks: number }
+  | { kind: 'micro'; activityIds?: Id[]; days: number; weeks: number }
   | { kind: 'skill'; exerciseId: Id };
 
 /**

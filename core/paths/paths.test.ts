@@ -27,7 +27,10 @@ describe('path catalogue', () => {
         }
         if (s.goal.kind === 'block') for (const e of s.goal.exerciseIds ?? []) expect(exercises).toContain(e);
         if (s.goal.kind === 'skill') expect(exercises).toContain(s.goal.exerciseId);
-        if (s.goal.kind === 'micro') expect(p.kind).toBe('micro');
+        if (s.goal.kind === 'micro') {
+          expect(p.kind).toBe('micro');
+          for (const a of s.goal.activityIds ?? []) expect(activities).toContain(a);
+        }
       }
       if (p.kind === 'micro') for (const s of p.steps) expect(s.goal.kind).toBe('micro');
     }
@@ -225,6 +228,14 @@ describe('pathProgress: micro goals and micro sessions', () => {
       state: 'done',
       doneOn: '2026-12-04',
     });
+  });
+
+  it('counts only the named activities for a micro goal with activityIds', () => {
+    const path = onePath({ kind: 'micro', activityIds: ['stair-climbing'], days: 1, weeks: 1 });
+    const walk = entry({ start: '2026-11-30T10:00', activityTypeId: 'brisk-walking', micro: true, durationMin: 2 });
+    expect(runPath(path, [walk], '2026-12-01').steps[0]!.state).toBe('now');
+    const stairs = entry({ start: '2026-12-01T10:00', activityTypeId: 'stair-climbing', micro: true, durationMin: 2 });
+    expect(runPath(path, [walk, stairs], '2026-12-01').steps[0]).toMatchObject({ state: 'done', doneOn: '2026-12-01' });
   });
 
   it('never counts a micro session toward a days goal', () => {

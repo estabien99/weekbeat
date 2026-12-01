@@ -375,6 +375,27 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '4d-today', project, lang);
 
+      // Mikro card (#107): one tap logs a short break; undo takes it back.
+      const micro = page.locator('.micro-card');
+      await expect(micro.locator('.micro-routine')).toHaveCount(2);
+      await micro.locator('.micro-routine').first().click();
+      await expect(micro.getByRole('status')).toContainText(t.micro.logged.split(':')[0]!);
+      await expect(micro).toContainText(t.micro.today_one.replace('{{count}}', '1'));
+      // Weekly counter: test first, then "+1 Satz" fills it.
+      await page.getByText(t.counter.startTitle).click();
+      await page.getByLabel(t.counter.testReps.split('{{')[0]!.trim(), { exact: false }).fill('10');
+      await page.getByRole('button', { name: t.counter.saveTest }).click();
+      const counterCard = page.locator('section.card').filter({ hasText: t.counter.eyebrow });
+      await counterCard.getByRole('button', { name: t.counter.addSet }).click();
+      await expect(counterCard.locator('.seg.on')).toHaveCount(1);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await micro.scrollIntoViewIfNeeded();
+      await shot(page, '4e-today-micro', project, lang);
+      await micro.getByRole('button', { name: t.practice.undo }).click();
+      await expect(micro.getByRole('status')).toHaveText(t.micro.undone);
+
       // Settings: add a second person, switch to them
       await tab(page, t.nav.me).click();
       await expect(page).toHaveTitle(title(t.nav.me));

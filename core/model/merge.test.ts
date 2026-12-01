@@ -31,6 +31,8 @@ describe('sameSession', () => {
     // Across midnight and a day apart.
     expect(sameSession(log('c', '2026-11-23T23:50'), log('d', '2026-11-24T00:10'))).toBe(true);
     expect(sameSession(a, log('e', '2026-11-24T18:00'))).toBe(false);
+    // A micro session never merges with a session (#107).
+    expect(sameSession(a, log('f', '2026-11-23T18:10', { micro: true }))).toBe(false);
   });
 });
 
