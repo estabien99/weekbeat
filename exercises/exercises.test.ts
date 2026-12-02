@@ -32,6 +32,12 @@ describe('exercise library', () => {
     }
   });
 
+  it('has entries for resistance band, kettlebell and dumbbell (#105)', () => {
+    for (const q of ['band', 'kettlebell', 'dumbbell'] as const) {
+      expect(exerciseLibrary.filter((e) => e.equipment.includes(q)).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s is attributed and licensed', (_id, e) => {
     const s = e.source;
     expect(s.kind).toBe('wger');

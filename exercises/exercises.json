@@ -1166,5 +1166,548 @@
       "retrieved": "2026-11-29"
     },
     "lastReviewed": "2026-11-29"
+  },
+  {
+    "id": "goblet-squat",
+    "name": {
+      "de": "Goblet Squat mit Kurzhantel",
+      "en": "Dumbbell goblet squat"
+    },
+    "steps": {
+      "de": [
+        "Fass die Kurzhantel mit beiden Händen an der oberen Gewichtsscheibe und halte sie vor der Brust, nah am Körper.",
+        "Stell die Füße etwa schulterbreit auseinander, die Knie leicht gebeugt.",
+        "Schieb die Hüfte nach hinten und geh in die Hocke, bis die Oberschenkel parallel zum Boden sind. Der Rücken bleibt gerade, die Knie über den Füßen.",
+        "Komm wieder hoch, ohne die Knie ganz durchzustrecken. Das Gewicht bleibt auf den Fersen, der Blick geht nach vorn."
+      ],
+      "en": [
+        "Hold the dumbbell with both hands at the sides of the upper plate, in front of your chest and close to your body.",
+        "Place your feet about shoulder-width apart, knees slightly bent.",
+        "Push your hips back and squat down until your thighs are parallel to the floor. Keep your back straight and your knees above your feet.",
+        "Come back up, keeping your knees slightly bent. Keep your weight on your heels and look ahead."
+      ]
+    },
+    "category": "strength",
+    "primary": ["quads"],
+    "secondary": [],
+    "equipment": ["dumbbell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "b7c6a444-90ea-4f5b-9fea-748311606eaa",
+      "wgerId": 203,
+      "url": "https://wger.de/en/exercise/203/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["ataraxie67", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "dumbbell-shoulder-press",
+    "name": {
+      "de": "Schulterdrücken mit Kurzhanteln",
+      "en": "Dumbbell shoulder press"
+    },
+    "steps": {
+      "de": [
+        "Setz dich aufrecht hin, etwa auf eine Bank mit fast senkrechter Lehne, oder stell dich hin. Spann Bauch und unteren Rücken an, der Blick geht geradeaus.",
+        "Bring zwei Kurzhanteln auf Schulterhöhe. Handflächen und Ellbogen zeigen die ganze Zeit nach vorn.",
+        "Drück die Hanteln nach oben, bis sie sich oben fast berühren.",
+        "Senk sie langsam wieder, die Ellbogen höchstens bis auf Schulterhöhe."
+      ],
+      "en": [
+        "Sit upright, for example on a bench with an almost vertical back rest, or stand. Tense your abs and lower back and look straight ahead.",
+        "Bring two dumbbells up to shoulder height. Your palms and elbows point forward the whole time.",
+        "Press the weights up until they almost touch at the top.",
+        "Lower them slowly, with your elbows going no lower than shoulder height."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "equipment": ["dumbbell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "87affa4b-395b-437c-9581-2bd20ea5aa7c",
+      "wgerId": 567,
+      "url": "https://wger.de/en/exercise/567/view/",
+      "licence": "CC-BY-SA-3.0",
+      "authors": ["wger.de", "klabautermann"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "alternating-biceps-curl",
+    "name": {
+      "de": "Bizepscurls im Wechsel",
+      "en": "Alternating biceps curl"
+    },
+    "steps": {
+      "de": [
+        "Stell dich hüftbreit hin, in jeder Hand eine Kurzhantel. Rücken gerade, Knie leicht gebeugt, Bauch angespannt, Schultern unten; die Arme hängen locker.",
+        "Beug einen Arm im Ellbogen und führ die Hantel bis zur Schulter. Der Oberarm bewegt sich dabei nicht.",
+        "Senk die Hantel wieder, bis der Arm locker hängt.",
+        "Wechsle zum anderen Arm."
+      ],
+      "en": [
+        "Stand with your feet hip-width apart and a dumbbell in each hand. Back straight, knees slightly bent, abs tensed, shoulders down; your arms hang relaxed.",
+        "Bend one arm at the elbow and bring the dumbbell up to your shoulder. Your upper arm stays still.",
+        "Lower the dumbbell until your arm hangs relaxed again.",
+        "Switch to the other arm."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": [],
+    "equipment": ["dumbbell"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "a136959c-b0c8-49d3-99b9-0a5f41abf00e",
+      "wgerId": 1012,
+      "url": "https://wger.de/en/exercise/1012/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "dumbbell-floor-press",
+    "name": {
+      "de": "Bodendrücken mit Kurzhanteln",
+      "en": "Dumbbell floor press"
+    },
+    "steps": {
+      "de": [
+        "Leg dich mit den Kurzhanteln auf den Rücken, die Knie angewinkelt, die Füße flach auf dem Boden.",
+        "Drück die Hanteln nach oben, bis die Arme gestreckt sind.",
+        "Senk sie langsam, bis die Oberarme nah am Körper auf dem Boden liegen, und halte kurz inne.",
+        "Drück sie wieder nach oben und spann dabei die Brust an."
+      ],
+      "en": [
+        "Lie on your back with the dumbbells, knees bent and feet flat on the floor.",
+        "Press the weights up until your arms are straight.",
+        "Lower them slowly until your upper arms rest on the floor close to your body, and pause briefly.",
+        "Press them back up, squeezing your chest."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "arms"],
+    "equipment": ["dumbbell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "e4966cb8-9089-4595-9c78-99a27821e6ff",
+      "wgerId": 1084,
+      "url": "https://wger.de/en/exercise/1084/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["admin", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "dumbbell-bent-over-row",
+    "name": {
+      "de": "Vorgebeugtes Rudern mit Kurzhanteln",
+      "en": "Dumbbell bent-over row"
+    },
+    "steps": {
+      "de": [
+        "Stell dich hin und beug den Oberkörper aus der Hüfte in etwa 45 Grad nach vorn, der Rücken bleibt gerade.",
+        "Halte zwei Kurzhanteln im Obergriff, die Arme hängen unter den Schultern.",
+        "Zieh die Hanteln am Körper entlang Richtung Becken, die Ellbogen eng am Rumpf, und zieh oben kurz die Schulterblätter zusammen.",
+        "Senk die Hanteln kontrolliert ab. Der Rumpf bleibt ruhig, ohne Hohlkreuz."
+      ],
+      "en": [
+        "Stand and bend your upper body forward from the hips to about 45 degrees, keeping your back straight.",
+        "Hold two dumbbells with an overhand grip, arms hanging below your shoulders.",
+        "Pull the dumbbells along your body toward your hips, elbows close to your trunk, and briefly squeeze your shoulder blades together at the top.",
+        "Lower the dumbbells under control. Keep your trunk still and don't arch your lower back."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["dumbbell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "30f87d3f-4e57-4d28-b124-8dc64d35eb03",
+      "wgerId": 2762,
+      "url": "https://wger.de/en/exercise/2762/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lleeaa"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "renegade-row",
+    "name": {
+      "de": "Rudern im Liegestütz (Renegade Row)",
+      "en": "Renegade row"
+    },
+    "steps": {
+      "de": [
+        "Geh in die Liegestützposition und stütz dich dabei auf zwei Kurzhanteln.",
+        "Mach einen Liegestütz.",
+        "Zieh dann einen Ellbogen nach oben, sodass die Kurzhantel zum Körper kommt, und setz sie wieder ab.",
+        "Mach den nächsten Liegestütz und rudere dann mit dem anderen Arm."
+      ],
+      "en": [
+        "Get into a push-up position, gripping two dumbbells.",
+        "Do one push-up.",
+        "Then drive one elbow up, bringing the dumbbell to your body, and set it back down.",
+        "Do the next push-up, then row with the other arm."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": [],
+    "equipment": ["dumbbell"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "2b6c09f7-dbf1-45ea-baf6-9a12e0b12396",
+      "wgerId": 490,
+      "url": "https://wger.de/en/exercise/490/view/",
+      "licence": "CC0-1.0",
+      "authors": ["fletchgraham"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "overhead-triceps-extension",
+    "name": {
+      "de": "Trizepsstrecken über Kopf mit Kurzhantel",
+      "en": "Overhead dumbbell triceps extension"
+    },
+    "steps": {
+      "de": [
+        "Halte eine Kurzhantel mit beiden Händen über dem Kopf, die Hände unter der inneren Gewichtsscheibe.",
+        "Die Ellbogen bleiben über dem Kopf. Beug sie und senk den Unterarm hinter den Oberarm.",
+        "Knick unten die Handgelenke leicht ab, damit die Hantel den Nacken nicht berührt.",
+        "Streck die Ellbogen und heb die Hantel wieder über den Kopf."
+      ],
+      "en": [
+        "Hold one dumbbell over your head with both hands under the inner plate.",
+        "Keep your elbows over your head. Bend them and lower your forearms behind your upper arms.",
+        "Bend your wrists slightly at the bottom so the dumbbell doesn't touch the back of your neck.",
+        "Straighten your elbows and raise the dumbbell over your head again."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": ["shoulders", "chest"],
+    "equipment": ["dumbbell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "d8bddb58-91b0-4d7b-8ec1-cd742584b607",
+      "wgerId": 211,
+      "url": "https://wger.de/en/exercise/211/view/",
+      "licence": "CC-BY-SA-3.0",
+      "authors": ["tuninx", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "single-leg-deadlift",
+    "name": {
+      "de": "Einbeiniges Kreuzheben mit Kurzhantel",
+      "en": "Single-leg dumbbell deadlift"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin, die Knie leicht gebeugt, eine Kurzhantel in einer oder beiden Händen. Verlager das Gewicht auf ein Bein und heb den anderen Fuß leicht an.",
+        "Rücken flach, Rumpf angespannt: Beug dich aus der Hüfte und schieb den Po nach hinten. Das freie Bein streckt sich dabei gerade nach hinten, die Hüfte bleibt parallel zum Boden.",
+        "Die Hantel sinkt entlang des Standbeins Richtung Boden. Geh so weit, bis der Oberkörper fast waagerecht ist oder du hinten im Oberschenkel eine deutliche Dehnung spürst.",
+        "Halte kurz inne, spann Po und hintere Oberschenkel an und richte dich langsam wieder auf. Dann wechsle das Bein."
+      ],
+      "en": [
+        "Stand upright with your knees slightly bent, holding a dumbbell in one or both hands. Shift your weight onto one leg and lift the other foot slightly off the floor.",
+        "Back flat, trunk tensed: hinge at your hips, pushing your glutes back. Extend your free leg straight back behind you and keep your hips square to the floor.",
+        "The dumbbell lowers toward the floor along your standing leg. Go down until your upper body is nearly parallel to the floor or you feel a clear stretch in the back of your thigh.",
+        "Pause, then tense your glutes and hamstrings and slowly raise your upper body again. Then switch legs."
+      ]
+    },
+    "category": "strength",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": [],
+    "equipment": ["dumbbell"],
+    "sides": "each",
+    "source": {
+      "kind": "wger",
+      "uuid": "a630de17-9170-434c-b486-96a6b8705506",
+      "wgerId": 1736,
+      "url": "https://wger.de/en/exercise/1736/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Tierrasverdes", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": {
+      "de": "Kettlebell-Swing",
+      "en": "Kettlebell swing"
+    },
+    "steps": {
+      "de": [
+        "Halte die Kettlebell sicher mit beiden Händen. Dein Rücken bleibt während der ganzen Bewegung gerade.",
+        "Lass die Knie locker, schieb die Hüfte nach hinten und lass die Kettlebell zwischen den Knien durchschwingen.",
+        "Schieb die Hüfte schnell nach vorn und richte dich ganz auf. Der Schwung aus der Hüfte trägt die Kettlebell nach vorn, etwa bis auf Schulterhöhe; heb sie nicht mit den Armen.",
+        "Am höchsten Punkt schiebst du die Hüfte wieder nach hinten und lässt die Kettlebell zurück zwischen die Beine schwingen."
+      ],
+      "en": [
+        "Hold the kettlebell securely in both hands. Keep your back flat throughout the move.",
+        "Keeping your knees soft, hinge your hips back and let the kettlebell swing between your knees.",
+        "Snap your hips forward and stand up straight. The momentum from your hips swings the kettlebell forward to about shoulder height; don't lift it with your arms.",
+        "At the top, hinge your hips back again as the kettlebell swings back down between your legs."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "equipment": ["kettlebell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "8b311259-4f67-4dbf-9574-8c38faa92160",
+      "wgerId": 331,
+      "url": "https://wger.de/en/exercise/331/view/",
+      "licence": "CC-BY-SA-3.0",
+      "authors": ["J120290,cerin", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "kettlebell-deadlift",
+    "name": {
+      "de": "Kreuzheben mit Kettlebell",
+      "en": "Kettlebell deadlift"
+    },
+    "steps": {
+      "de": [
+        "Stell dich hüftbreit hin, die Kettlebell steht mittig zwischen deinen Knöcheln. Rücken gerade, Blick nach vorn.",
+        "Beug dich aus der Hüfte und geh leicht in die Knie, bis deine Hände den Griff fassen. Drück die Hände dabei leicht auseinander, als wolltest du den Griff auseinanderziehen.",
+        "Spann Bauch und Po an und richte dich auf, ohne dich oben nach hinten zu lehnen.",
+        "Beug dich wieder aus der Hüfte und stell die Kettlebell ab. Der Rücken bleibt gerade."
+      ],
+      "en": [
+        "Stand hip-width apart with the kettlebell centred between your ankles. Back straight, head facing forward.",
+        "Hinge at the hips and bend your knees slightly to grab the handle. Push your hands in opposite directions as if to pull the handle apart.",
+        "Tense your abs and glutes and stand straight up, without leaning back at the top.",
+        "Hinge at the hips again to bring the kettlebell back down. Keep your back straight."
+      ]
+    },
+    "category": "strength",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["quads", "upperBack"],
+    "equipment": ["kettlebell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "9b5f8c6e-2436-4ded-aea9-8c698b0c8768",
+      "wgerId": 1003,
+      "url": "https://wger.de/en/exercise/1003/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "kettlebell-lunge",
+    "name": {
+      "de": "Ausfallschritt mit Kettlebell",
+      "en": "Kettlebell lunge"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit geschlossenen Füßen hin. Halte die Kettlebell mit beiden Händen am Griff dicht vor der Brust oder mit einer Hand auf der Seite des arbeitenden Beins.",
+        "Mach mit einem Bein einen großen Schritt nach vorn oder nach hinten und senk die Hüfte, bis beide Knie etwa rechtwinklig gebeugt sind.",
+        "Verlager dein Gewicht auf das vordere Bein. Der Rücken bleibt gerade, der Oberkörper aufrecht.",
+        "Drück dich mit dem vorderen Bein ab und kehr in die Ausgangsposition zurück."
+      ],
+      "en": [
+        "Stand with your feet together. Hold the kettlebell by the handle with both hands close to your chest, or with one hand on the side of the working leg.",
+        "Take a large step forward or backward with one leg and lower your hips until both knees are bent to about a right angle.",
+        "Shift your weight onto your front leg. Keep your back straight and your upper body upright.",
+        "Push off with your front leg to return to the start."
+      ]
+    },
+    "category": "strength",
+    "primary": ["calves", "glutes", "quads"],
+    "secondary": [],
+    "equipment": ["kettlebell"],
+    "source": {
+      "kind": "wger",
+      "uuid": "ff6c2fb1-5105-49ba-babe-c0d403940269",
+      "wgerId": 1734,
+      "url": "https://wger.de/en/exercise/1734/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Tierrasverdes", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "band-pull-apart",
+    "name": {
+      "de": "Band auseinanderziehen (Pull-Apart)",
+      "en": "Band pull-apart"
+    },
+    "steps": {
+      "de": [
+        "Halte das Band mit gestreckten Armen auf Schulterhöhe vor dir.",
+        "Die Ellbogen bleiben die ganze Zeit leicht gebeugt.",
+        "Zieh das Band auseinander, indem du die Arme öffnest, bis es die Brust berührt oder fast berührt.",
+        "Führ die Arme langsam zurück und halte dabei die Spannung des Bandes."
+      ],
+      "en": [
+        "Hold the band with your arms extended in front of you at shoulder height.",
+        "Keep your elbows slightly bent throughout the movement.",
+        "Pull the band apart by spreading your arms until it touches or nearly touches your chest.",
+        "Slowly bring your arms back, controlling the tension on the band."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["band"],
+    "source": {
+      "kind": "wger",
+      "uuid": "f18eb684-9a9b-4566-9771-e22a87d536b1",
+      "wgerId": 1380,
+      "url": "https://wger.de/en/exercise/1380/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["schwolfar", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "banded-clamshell",
+    "name": {
+      "de": "Clamshell mit Band",
+      "en": "Banded clamshell"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf die Seite und stütz dich auf Ellbogen und Unterarm, die Beine leicht gebeugt.",
+        "Leg ein doppelt genommenes Widerstandsband knapp über den Knien um die Oberschenkel.",
+        "Heb das obere Knie an, die Füße bleiben zusammen, wie eine Muschel, die sich öffnet.",
+        "Senk das Knie langsam wieder. Der Rumpf bleibt stabil, die Hüften bleiben übereinander."
+      ],
+      "en": [
+        "Lie on your side, propped on your elbow and forearm, legs slightly bent.",
+        "Place a doubled-up resistance band around your thighs just above the knees.",
+        "Lift your upper knee while keeping your feet together, like a shell opening.",
+        "Slowly lower the knee again. Keep your trunk stable and your hips stacked."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "abs"],
+    "secondary": ["quads"],
+    "equipment": ["band"],
+    "source": {
+      "kind": "wger",
+      "uuid": "8cc84753-e638-4c43-91c6-51c097813ca4",
+      "wgerId": 1842,
+      "url": "https://wger.de/en/exercise/1842/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "seated-band-row",
+    "name": {
+      "de": "Rudern mit Band im Sitzen",
+      "en": "Seated band row"
+    },
+    "steps": {
+      "de": [
+        "Setz dich mit gestreckten Beinen auf den Boden, der Rücken aufrecht.",
+        "Leg das Band um beide Fußsohlen und halte je ein Ende in einer Hand. Die Arme sind gestreckt, die Knie leicht gebeugt.",
+        "Zieh das Band zu den unteren Rippen: Ellbogen gerade nach hinten, Schulterblätter zusammen. Die Brust bleibt oben, der Oberkörper ruhig.",
+        "Streck die Arme langsam wieder."
+      ],
+      "en": [
+        "Sit on the floor with your legs straight out in front of you and your back tall.",
+        "Loop the band around the soles of both feet and hold one end in each hand, arms extended and knees slightly bent.",
+        "Pull the band toward your lower ribs, driving your elbows straight back and squeezing your shoulder blades together. Keep your chest up and your upper body still.",
+        "Slowly extend your arms again."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["band"],
+    "source": {
+      "kind": "wger",
+      "uuid": "6b6bd3ce-c40d-486c-9c47-21a3c639626d",
+      "wgerId": 2635,
+      "url": "https://wger.de/en/exercise/2635/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["trs1800"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "monster-walk",
+    "name": {
+      "de": "Monster Walk mit Band",
+      "en": "Banded monster walk"
+    },
+    "steps": {
+      "de": [
+        "Leg ein Miniband knapp über den Knien um beide Oberschenkel.",
+        "Stell die Füße hüftbreit auseinander, sodass das Band gespannt ist, und geh leicht in die Knie, die Brust bleibt oben.",
+        "Geh mit kleinen schrägen Schritten vorwärts und drück jedes Bein gegen das Band nach außen. Die Knie bleiben über den Zehen.",
+        "Geh dann rückwärts zurück. Das Band bleibt die ganze Zeit gespannt."
+      ],
+      "en": [
+        "Place a mini band around both thighs just above the knees.",
+        "Stand with your feet hip-width apart so the band is under tension, and sink into a shallow squat with your chest up.",
+        "Walk forward with small diagonal steps, pushing each leg out against the band. Keep your knees over your toes.",
+        "Then walk backward to return, keeping the band under tension throughout."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": ["quads"],
+    "equipment": ["band"],
+    "source": {
+      "kind": "wger",
+      "uuid": "f47c4ad6-fe45-4409-93dd-e889d6a1aa89",
+      "wgerId": 2665,
+      "url": "https://wger.de/en/exercise/2665/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["trs1800"],
+      "changes": "adapted",
+      "retrieved": "2026-12-02"
+    },
+    "lastReviewed": "2026-12-02"
   }
 ]
