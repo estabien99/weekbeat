@@ -12,6 +12,7 @@ import type {
 } from '../model/types.ts';
 import { DAY_MIN, dateOfDay, dayIndexOf, hhmmToMin, overlaps } from './time.ts';
 import type { Candidate, Rejection } from './types.ts';
+import { needsOutdoors } from './weather.ts';
 import { type Done, type ProfileWeek, endOf, occupied, pausedThroughDay } from './week.ts';
 
 /** Step 2, hard constraints: each check passes or names its reason. A candidate must pass all of them. */
@@ -24,6 +25,8 @@ export interface ConstraintContext {
   recovery: RecoveryData[];
   /** Present when the knowledge base has an intensity rule (needed only by recovery rules). */
   thresholds?: IntensityThresholdsData;
+  /** Dates a `weather` rule keeps new outdoor sessions away from (forecast, e.g. thunderstorms). */
+  avoidOutdoor?: ReadonlySet<IsoDate>;
 }
 
 export function recoveryContext(rules: readonly KnowledgeRule[]): Pick<ConstraintContext, 'recovery' | 'thresholds'> {
@@ -188,6 +191,12 @@ export function withinCheckInLimits(c: Candidate, ctx: ConstraintContext): boole
   });
 }
 
+/** No new outdoor session on a day whose forecast a `weather` rule advises against (CDC: thunderstorms). */
+export function weatherFits(c: Candidate, ctx: ConstraintContext): boolean {
+  if (!ctx.avoidOutdoor?.size || !needsOutdoors(c.activity, c.place)) return true;
+  return !ctx.avoidOutdoor.has(dateAt(ctx.weekStart, c.start));
+}
+
 const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] = [
   ['past', notPast],
   ['declined', notDeclined],
@@ -201,6 +210,7 @@ const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] =
   ['programme-day', programmeDay],
   ['recovery', recoveryGap],
   ['check-in-limit', withinCheckInLimits],
+  ['weather', weatherFits],
 ];
 
 /** The first hard constraint a candidate breaks, or null if it passes all. */

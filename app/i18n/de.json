@@ -673,7 +673,7 @@
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
-      "text": "Die App setzt keine Cookies, hat keine Statistik und keine Werbung und lädt nichts von fremden Servern. Links zu anderen Seiten öffnen sich nur, wenn du sie antippst."
+      "text": "Die App setzt keine Cookies, hat keine Statistik und keine Werbung. Sie lädt nichts von fremden Servern, solange du keine Verbindung einschaltest (siehe unten). Links zu anderen Seiten öffnen sich nur, wenn du sie antippst."
     },
     "host": {
       "title": "Hosting",
@@ -693,7 +693,12 @@
       "title": "Verbindungen zu anderen Diensten",
       "text": "Geplante Verbindungen (zum Beispiel zu Kalendern oder Trainingsdiensten) bleiben aus, bis du sie selbst einschaltest und zustimmst. Diese Seite nennt dann, welche Daten wohin gehen."
     },
-    "updated": "Stand: 24. November 2026",
+    "weather": {
+      "title": "Wetter (Open-Meteo)",
+      "text": "Schaltest du unter Einstellungen → Wetter einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
+      "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
+    },
+    "updated": "Stand: 4. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz"
   },
@@ -978,5 +983,38 @@
     "household_other": "Euer Haushalt: {{count}} Sätze (gemeinsames Ziel {{min}}–{{max}})",
     "added": "Satz gezählt. Das sind {{count}} diese Woche.",
     "addedReached": "Satz gezählt. Wochenziel erreicht: {{count}} Sätze."
+  },
+  "weather": {
+    "title": "Wetter",
+    "intro": "Mit einem Ort zeigt die Woche die Vorhersage. Ist Gewitter vorhergesagt, plant Weekbeat draußen nichts an diesem Tag und bietet für geplante Einheiten draußen einen anderen Tag oder eine Alternative drinnen an. Aus, bis du einen Ort wählst.",
+    "place": "Ort:",
+    "sendsTitle": "Was dafür gesendet wird",
+    "sendsMore": "Open-Meteo (OpenMeteo GmbH, Schweiz) braucht kein Konto und keinen Schlüssel. Mehr auf der Datenschutz-Seite.",
+    "town": "Ort suchen",
+    "townHint": "Stadt oder Gemeinde, z. B. „Augsburg“. Erst beim Tippen auf „Suchen“ geht der Name an Open-Meteo.",
+    "search": "Suchen",
+    "cancel": "Abbrechen",
+    "results": "Gefundene Orte",
+    "noResults": "Kein Ort gefunden. Versuch eine andere Schreibweise.",
+    "tooShort": "Bitte mindestens zwei Zeichen eingeben.",
+    "searchFailed": "Die Suche hat gerade nicht geklappt. Später noch einmal versuchen.",
+    "saved": "Wetter für {{place}} ist an.",
+    "off": "Wetter ist aus; die gespeicherte Vorhersage ist gelöscht.",
+    "change": "Anderen Ort wählen",
+    "turnOff": "Wetter ausschalten",
+    "licence": "Lizenz CC BY 4.0",
+    "temps": "{{max}}° / {{min}}°",
+    "rainChance": "Regen {{percent}} %",
+    "stormNote": "Gewitter vorhergesagt. Draußen lieber an einem anderen Tag oder drinnen – „Verschieben“ zeigt dir Möglichkeiten.",
+    "condition": {
+      "clear": "Sonnig",
+      "cloudy": "Bewölkt",
+      "fog": "Nebel",
+      "drizzle": "Nieselregen",
+      "rain": "Regen",
+      "snow": "Schnee",
+      "showers": "Schauer",
+      "thunderstorm": "Gewitter"
+    }
   }
 }

@@ -640,6 +640,14 @@ export interface StretchData {
   maxSecondsBeforeMaximalEffort?: number;
 }
 
+/**
+ * Weather: on days whose forecast shows one of `avoidOutdoorOn`, new sessions that need the outdoors go on other
+ * days, and outdoor sessions already in the plan get an offer to move or swap (never a silent change).
+ */
+export interface WeatherRuleData {
+  avoidOutdoorOn: WeatherCondition[];
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -661,4 +669,46 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'dose'; data: DoseData })
   | (RuleBase & { part: 'stretch'; data: StretchData })
   | (RuleBase & { part: 'screening'; data: ScreeningData })
+  | (RuleBase & { part: 'weather'; data: WeatherRuleData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
+
+/** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */
+export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'showers' | 'thunderstorm';
+
+/** One day of a forecast for the household's weather location. Context only: it is not health data. */
+export interface DailyWeather {
+  date: IsoDate;
+  /** The most severe condition forecast for the day. */
+  condition: WeatherCondition;
+  tempMaxC?: number;
+  tempMinC?: number;
+  precipitationMm?: number;
+  /** Highest probability of precipitation during the day, in percent. */
+  precipitationProbability?: number;
+}
+
+/** A forecast day as stored on the device, with when it was fetched and from which connector. */
+export interface StoredWeather extends DailyWeather {
+  source: string;
+  fetchedAt: IsoDateTime;
+}
+
+/** A place for the forecast, as the person chose it. Coordinates are rounded on the device before storage. */
+export interface WeatherLocation {
+  /** Display name, e.g. "München, Bayern, Deutschland". */
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * A connector the household turned on, with its settings. Kept on this device and never exported (connector
+ * settings may hold keys later); a connector that has no row is off.
+ */
+export interface ConnectorState {
+  /** Connector id, e.g. "open-meteo". */
+  id: string;
+  enabledAt: IsoDateTime;
+  /** The weather location, for weather connectors. */
+  location?: WeatherLocation;
+}

@@ -7,7 +7,10 @@ const GITHUB_PAGES_DATA =
   'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection';
 const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 
-const SECTIONS = ['controller', 'device', 'none', 'host', 'control', 'rights', 'connectors'] as const;
+/** Open-Meteo's own terms and privacy notice (read 04.12.2026, #118). */
+const OPEN_METEO_TERMS = 'https://open-meteo.com/en/terms';
+
+const SECTIONS = ['controller', 'device', 'none', 'host', 'control', 'rights', 'connectors', 'weather'] as const;
 
 export function Privacy() {
   const { t } = useTranslation();
@@ -43,6 +46,15 @@ export function Privacy() {
               <li>
                 <a href={GITHUB_PRIVACY} target="_blank" rel="noopener noreferrer">
                   {t('privacy.host.statement')}
+                </a>
+              </li>
+            </ul>
+          )}
+          {s === 'weather' && (
+            <ul className="links">
+              <li>
+                <a href={OPEN_METEO_TERMS} target="_blank" rel="noopener noreferrer">
+                  {t('privacy.weather.terms')}
                 </a>
               </li>
             </ul>

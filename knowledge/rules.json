@@ -778,5 +778,23 @@
     "quote": "Both active groups completed three 56-step ascents on four workdays per week. Distributed bouts were separated by ≥2 h, whereas concentrated bouts were completed in one session with approximately 2 min recovery. […] One bout comprised a continuous ascent of a fixed 56-step staircase at a fast but safe self-selected pace; no fixed cadence or heart-rate target was prescribed. […] Distributing task-matched stair-climbing bouts across the workday improved planned-day adherence by approximately five percentage points among insufficiently active office workers.",
     "confidence": "low",
     "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "cdc-thunderstorm-outdoor",
+    "part": "weather",
+    "summary": {
+      "de": "Ist für den Tag Gewitter vorhergesagt, Aktivitäten draußen verschieben oder einen sicheren Unterschlupf in der Nähe haben.",
+      "en": "When thunderstorms are forecast for the day, postpone outdoor activities or make sure safe shelter is close by."
+    },
+    "data": {
+      "avoidOutdoorOn": ["thunderstorm"]
+    },
+    "source": {
+      "title": "Centers for Disease Control and Prevention (CDC). Safety Guidelines: Lightning",
+      "url": "https://www.cdc.gov/lightning/safety/index.html"
+    },
+    "quote": "Check the weather forecast before participating in outdoor activities. If the forecast calls for thunderstorms, postpone your trip or activity, or make sure suitable safe shelter is readily available. […] Although no place outside is safe during a thunderstorm, you can minimize your risk by assessing the lightning threat early and taking appropriate actions. The best defense is to avoid lightning.",
+    "confidence": "high",
+    "lastReviewed": "2026-12-04"
   }
 ]

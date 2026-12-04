@@ -18,6 +18,25 @@ afterEach(async () => {
 });
 
 describe('WeekbeatDB', () => {
+  it('keeps connector settings and the weather cache out of exports and imports', async () => {
+    db = new WeekbeatDB('test-connectors');
+    const location = { name: 'München, Bayern, Deutschland', latitude: 48.1, longitude: 11.6 };
+    await db.connectors.add({ id: 'open-meteo', enabledAt: '2026-12-04T12:00:00Z', location });
+    await db.weather.add({
+      date: '2026-12-07',
+      condition: 'clear',
+      source: 'open-meteo',
+      fetchedAt: '2026-12-04T12:00:00Z',
+    });
+    const file = await exportAll(db);
+    expect(Object.keys(file.tables)).not.toContain('connectors');
+    expect(Object.keys(file.tables)).not.toContain('weather');
+    expect(JSON.stringify(file)).not.toContain('48.1');
+
+    await importAll(db, JSON.parse(JSON.stringify(file)));
+    expect(await db.connectors.get('open-meteo')).toMatchObject({ location });
+  });
+
   it('round-trips data through export and import', async () => {
     db = new WeekbeatDB('test-roundtrip');
     await db.households.add({ id: 'h1', name: 'Wir', memberIds: ['p1'], sharedGoals: [], gameMode: 'solo' });

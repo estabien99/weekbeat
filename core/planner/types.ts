@@ -2,6 +2,7 @@ import type {
   ActivityCategory,
   ActivityType,
   Availability,
+  DailyWeather,
   Exercise,
   I18nText,
   Id,
@@ -45,6 +46,11 @@ export interface PlanInput {
   exercises?: Exercise[];
   /** Earliest start for new sessions, usually "now" as the app sees it (the planner never reads the clock). */
   notBefore?: IsoDateTime;
+  /**
+   * Forecast for the week's days at the household's weather location (weather connector). Used only through
+   * `weather` rules in `rules`; without them or without a forecast it changes nothing.
+   */
+  weather?: DailyWeather[];
   /** Per person, the current step of their active path when it asks for days of activity (#107). */
   pathFocus?: PathFocus[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
@@ -137,7 +143,8 @@ export type Rejection =
   | 'equipment'
   | 'setting'
   | 'recovery'
-  | 'check-in-limit';
+  | 'check-in-limit'
+  | 'weather';
 
 export interface ScoreTerm {
   term: Term;

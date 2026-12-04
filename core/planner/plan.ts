@@ -19,6 +19,7 @@ import {
   type ScoringWeights,
   type SharedSession,
 } from './types.ts';
+import { avoidOutdoorDates } from './weather.ts';
 import { COUNTING, type ProfileWeek, addPick, buildWeek, pausedThroughDay } from './week.ts';
 import { CATEGORIES, explain, formatDate } from './why.ts';
 
@@ -88,6 +89,7 @@ export function contexts(week: ProfileWeek, input: PlanInput): { cctx: Constrain
       weekStart: input.weekStart,
       notBefore: input.notBefore === undefined ? undefined : minuteOfWeek(input.notBefore, input.weekStart),
       ...recoveryContext(input.rules),
+      avoidOutdoor: avoidOutdoorDates(input.rules, input.weather),
     },
     sctx: {
       week,
