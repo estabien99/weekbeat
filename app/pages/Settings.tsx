@@ -18,6 +18,7 @@ import {
 import { DataCard } from '../components/DataCard.tsx';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
+import { WeatherCard } from '../components/WeatherCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
@@ -147,6 +148,8 @@ export function Settings({ profiles }: { profiles: Profile[] }) {
       <HealthPauseCard profiles={profiles} />
 
       {household && <GameSettings mode={household.gameMode} profiles={profiles} />}
+
+      <WeatherCard />
 
       <DataCard />
     </section>

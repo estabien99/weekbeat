@@ -9,7 +9,8 @@ const base = process.env.BASE_PATH ?? '/';
 /**
  * Content-Security-Policy for the built app (GitHub Pages cannot send headers, so it is a meta tag).
  * Only in builds: the dev server injects an inline React refresh script that 'self' would block.
- * Connectors add their declared hosts to connect-src when they arrive.
+ * Connectors add their declared hosts (`permissions`) to connect-src when they arrive; e2e checks them.
+ * Open-Meteo (#118): town search and forecast.
  */
 export const CSP = [
   "default-src 'self'",
@@ -17,7 +18,7 @@ export const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   acceptSessions,
@@ -17,6 +17,8 @@ import {
   toIsoDate,
   toggleRestDay,
   weekOf,
+  weatherConflicts,
+  type DailyWeather,
   type Lang,
   type LoggedActivity,
   type PlannedSession,
@@ -37,6 +39,9 @@ import { db } from '../db.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
 import { loadPlanInput } from '../planInput.ts';
+import { refreshWeather, storedWeather } from '../weather.ts';
+import { ATTRIBUTION, OPEN_METEO_ID } from '../../connectors/open-meteo/openMeteo.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { sessionName } from '../sessionName.ts';
 
 const HIDDEN = new Set(['moved', 'skipped']);
@@ -97,6 +102,22 @@ export function WeekView({ profile }: { profile: Profile }) {
       (await db.programmes.where('profileId').equals(profile.id).toArray()).find((p) => p.connectorId === COACH_ID) ??
       null,
     [profile.id],
+  );
+  // Weather (#118): only when the person chose a town in Settings; the forecast is cached on the device.
+  const weatherOn = useLiveQuery(async () => Boolean((await db.connectors.get(OPEN_METEO_ID))?.location), []);
+  const lastDay = toIsoDate(days[6]!);
+  const forecast = useLiveQuery(() => storedWeather(weekStart, lastDay), [weekStart, lastDay]);
+  useEffect(() => {
+    if (weatherOn && !past) void refreshWeather(weekStart, lastDay, today, new Date());
+  }, [weatherOn, past, weekStart, lastDay, today]);
+  const conflicts = new Set(
+    weatherConflicts({
+      anchors: sessions ?? [],
+      places: places ?? [],
+      catalogue: activityCatalogue,
+      rules: knowledgeRules,
+      weather: forecast,
+    }).map((c) => c.sessionId),
   );
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [logging, setLogging] = useState(false);
@@ -380,6 +401,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                   </h3>
                   {isToday && <span className="badge">{t('week.today')}</span>}
                 </div>
+                {weatherOn && <DayWeather day={forecast?.find((w) => w.date === iso)} lang={lang} />}
                 {windows.length > 0 && (
                   <ul className="free" aria-label={t('week.freeTime')}>
                     {windows.map((w) => (
@@ -412,6 +434,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                       return (
                         <li key={s.id} className={`session ${s.status}`}>
                           <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
+                          {conflicts.has(s.id) && <p className="weather-note">{t('weather.stormNote')}</p>}
                           {s.status === 'done' && (
                             <p className="ok">
                               {t('plan.statusDone')}
@@ -584,6 +607,25 @@ export function WeekView({ profile }: { profile: Profile }) {
 
       <p className="hint">{t('week.hint')}</p>
     </section>
+  );
+}
+
+/** The day's forecast in one line, with the attribution Open-Meteo's licence asks for next to it. */
+function DayWeather({ day, lang }: { day?: DailyWeather; lang: Lang }) {
+  const { t } = useTranslation();
+  if (!day) return null;
+  const parts = [t(`weather.condition.${day.condition}`)];
+  if (day.tempMaxC !== undefined && day.tempMinC !== undefined)
+    parts.push(t('weather.temps', { max: Math.round(day.tempMaxC), min: Math.round(day.tempMinC) }));
+  if (day.precipitationProbability !== undefined && day.precipitationProbability > 0)
+    parts.push(t('weather.rainChance', { percent: Math.round(day.precipitationProbability) }));
+  return (
+    <p className="day-weather">
+      <span>{parts.join(' · ')}</span>{' '}
+      <a className="small" href={ATTRIBUTION.href} target="_blank" rel="noopener noreferrer">
+        {ATTRIBUTION.text[lang]}
+      </a>
+    </p>
   );
 }
 

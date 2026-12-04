@@ -1,4 +1,4 @@
-import type { Availability, LoggedActivity, Place, PlannedSession, Programme } from '../core/index.ts';
+import type { Availability, DailyWeather, LoggedActivity, Place, PlannedSession, Programme } from '../core/index.ts';
 
 /**
  * The one interface every connector implements (concept doc → "Connectors").
@@ -37,7 +37,7 @@ export interface SyncResult {
   availability?: Availability[];
   places?: Place[];
   programmes?: Programme[];
-  weather?: { date: string; summary: string; precipitationMm?: number; tempMaxC?: number }[];
+  weather?: DailyWeather[];
   warnings?: string[];
 }
 

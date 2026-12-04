@@ -673,7 +673,7 @@
     },
     "none": {
       "title": "No cookies, no tracking",
-      "text": "The app sets no cookies, has no analytics and no ads, and loads nothing from other servers. Links to other sites open only when you tap them."
+      "text": "The app sets no cookies and has no analytics and no ads. It loads nothing from other servers unless you turn on a connection (see below). Links to other sites open only when you tap them."
     },
     "host": {
       "title": "Hosting",
@@ -693,7 +693,12 @@
       "title": "Connections to other services",
       "text": "Planned connections (for example to calendars or training services) stay off until you switch them on and agree. This page will then say which data goes where."
     },
-    "updated": "Last updated: 24 November 2026",
+    "weather": {
+      "title": "Weather (Open-Meteo)",
+      "text": "If you turn on a place under Settings → Weather, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
+      "terms": "Open-Meteo: terms and privacy"
+    },
+    "updated": "Last updated: 4 December 2026",
     "back": "Back to the app",
     "link": "Privacy"
   },
@@ -978,5 +983,38 @@
     "household_other": "Your household: {{count}} sets (shared goal {{min}}–{{max}})",
     "added": "Set counted. That is {{count}} this week.",
     "addedReached": "Set counted. Weekly goal reached: {{count}} sets."
+  },
+  "weather": {
+    "title": "Weather",
+    "intro": "With a place, the week shows the forecast. When thunderstorms are forecast, Weekbeat plans nothing outdoors that day and offers another day or an indoor alternative for outdoor sessions already planned. Off until you choose a place.",
+    "place": "Place:",
+    "sendsTitle": "What is sent for this",
+    "sendsMore": "Open-Meteo (OpenMeteo GmbH, Switzerland) needs no account and no key. More on the privacy page.",
+    "town": "Search a place",
+    "townHint": "Town or city, e.g. “Augsburg”. The name goes to Open-Meteo only when you tap “Search”.",
+    "search": "Search",
+    "cancel": "Cancel",
+    "results": "Places found",
+    "noResults": "No place found. Try another spelling.",
+    "tooShort": "Please enter at least two characters.",
+    "searchFailed": "The search didn't work just now. Try again later.",
+    "saved": "Weather for {{place}} is on.",
+    "off": "Weather is off; the stored forecast is deleted.",
+    "change": "Choose another place",
+    "turnOff": "Turn weather off",
+    "licence": "Licence CC BY 4.0",
+    "temps": "{{max}}° / {{min}}°",
+    "rainChance": "Rain {{percent}} %",
+    "stormNote": "Thunderstorms forecast. Better outdoors on another day, or indoors – “Move” shows you options.",
+    "condition": {
+      "clear": "Sunny",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "thunderstorm": "Thunderstorms"
+    }
   }
 }

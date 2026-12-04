@@ -878,6 +878,54 @@ label.inline input {
   font-size: 0.875rem;
   margin: 4px 0;
 }
+/* Weather (#118): the day's forecast and a neutral note on outdoor sessions; text colours from the tokens. */
+.day-weather {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.day-weather a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.weather-note {
+  font-size: 0.875rem;
+  margin: 4px 0;
+  padding-left: 8px;
+  border-left: 4px solid var(--warm-strong);
+  color: var(--text);
+}
+.weather-sends ul,
+.weather-results {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.weather-results {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.weather-results button {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+.weather-sends summary {
+  /* 44 px target; padding keeps the disclosure marker that display: flex would remove. */
+  min-height: 44px;
+  padding: 10px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.weather-card .row input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .add-session {
   width: 100%;
   min-height: 48px;

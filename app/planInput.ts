@@ -1,13 +1,16 @@
-import { allExercises, type IsoDate, type IsoDateTime, type PlanInput } from '../core/index.ts';
+import { allExercises, toIsoDate, type IsoDate, type IsoDateTime, type PlanInput } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
 import { withProviderLimits } from './memberships.ts';
 import { pathFocusFor } from './pathFocus.ts';
+import { storedWeather } from './weather.ts';
 
 /** Everything the planner reads, straight from this device's database (nothing leaves the device). */
 export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime): Promise<PlanInput> {
-  const [profiles, availability, places, memberships, programmes, anchors, logs, custom, enrollments, blocks] =
+  const [y = 1970, m = 1, d = 1] = weekStart.split('-').map(Number);
+  const weekEnd = toIsoDate(new Date(y, m - 1, d + 6));
+  const [profiles, availability, places, memberships, programmes, anchors, logs, custom, enrollments, blocks, weather] =
     await Promise.all([
       db.profiles.toArray(),
       db.availability.toArray(),
@@ -19,6 +22,8 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
       db.customExercises.toArray(),
       db.pathEnrollments.toArray(),
       db.practiceBlocks.toArray(),
+      // The stored forecast for this week's days (weather connector, when the person turned it on).
+      storedWeather(weekStart, weekEnd),
     ]);
   return {
     weekStart,
@@ -32,6 +37,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     logs,
     catalogue: activityCatalogue,
     rules: knowledgeRules,
+    weather: weather.map(({ date, condition }) => ({ date, condition })),
     // Built-in workouts use the library plus the household's own and imported exercises.
     exercises: allExercises(exerciseLibrary, custom),
     // The current step of each person's active path is a soft preference (#107).

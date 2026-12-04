@@ -3,6 +3,7 @@ import type {
   ActivityType,
   Availability,
   Badge,
+  ConnectorState,
   Exercise,
   Household,
   LoggedActivity,
@@ -15,6 +16,7 @@ import type {
   Profile,
   Programme,
   Quest,
+  StoredWeather,
   XPEvent,
 } from './types.ts';
 import { validateRows } from './validate.ts';
@@ -44,6 +46,10 @@ export class WeekbeatDB extends Dexie {
   practiceSets!: EntityTable<PracticeSet, 'id'>;
   /** Paths people walk; the path catalogue ships with the app (core/paths). */
   pathEnrollments!: EntityTable<PathEnrollment, 'id'>;
+  /** Connectors the household turned on and their settings; never exported (see EXPORT_TABLES). */
+  connectors!: EntityTable<ConnectorState, 'id'>;
+  /** The latest forecast per day for the weather location; a cache, never exported. */
+  weather!: EntityTable<StoredWeather, 'date'>;
 
   constructor(name = 'weekbeat') {
     super(name);
@@ -68,6 +74,10 @@ export class WeekbeatDB extends Dexie {
       practiceBlocks: 'id, profileId, startOn',
       practiceSets: 'id, blockId, profileId, at',
       pathEnrollments: 'id, profileId',
+    });
+    this.version(4).stores({
+      connectors: 'id',
+      weather: 'date',
     });
   }
 }

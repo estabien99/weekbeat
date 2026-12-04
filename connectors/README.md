@@ -4,7 +4,7 @@ One folder per connector (`connectors/<id>/`), each exporting a `Connector` (`co
 Every connector is optional; the app works with manual entries alone.
 
 Planned (concept doc → "Connectors"): `wellpass` and `freeletics-coach` (0.1, manual / steered),
-`intervals-icu` (Garmin), `ical`, `open-meteo` (0.2), `home-assistant`, `google-calendar` (0.3),
+`intervals-icu` (Garmin), `ical` (0.2), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3),
 `health-connect`, `apple-health` (0.4), later `urban-sports-club`, `wellhub`, `strava`.
 
 Rules:
@@ -44,3 +44,24 @@ into one visit (`core/model/merge.ts`).
 No API: Weekbeat steers the Coach (Coach plan in the interview, Coach days planned like other programme sessions,
 a checklist of days and places to set in the Coach) and never reads it. Import paths (Health Connect in 0.4,
 Garmin in 0.2) and the open checks are in `freeletics-coach/README.md`.
+
+## Weather: Open-Meteo (`open-meteo/`, #118)
+
+Daily forecast for one place per household, for the planner and the week view. Off until the person searches a town
+in Settings → Weather and picks it (owner decision 04.12.2026: town search, no device location).
+
+- **Sent** (declared in `permissions`): the typed town name and the app language to `geocoding-api.open-meteo.com`
+  when the person presses "Suchen"; the chosen place's coordinates rounded to 0.1° (about 10 km) and the daily
+  variables to `api.open-meteo.com`. No names, sessions or health data. Both hosts are in the CSP `connect-src`
+  (`vite.config.ts`), and e2e checks it lists nothing else.
+- **Stored on the device, never exported:** the place (`connectors` table) and the latest forecast per day
+  (`weather` table, fetched again after 3 hours at most). Turning weather off or choosing another place deletes the
+  forecast.
+- **Terms** (read 04.12.2026): free API for non-commercial use (a free, open-source app without ads or
+  subscriptions qualifies), under 10,000 calls a day per IP; data under CC BY 4.0 with a "Weather data by
+  Open-Meteo.com" link next to every forecast shown; Open-Meteo's logs may hold coordinates for 90 days. Sources and
+  quotes are in `open-meteo/openMeteo.ts`.
+- **Planner:** only through `weather` rules in `knowledge/` (now: thunderstorms, CDC lightning safety). New outdoor
+  sessions avoid thunderstorm days; planned outdoor sessions on such days get a note and the usual "Verschieben"
+  offers, never a silent change. Rain, cold and heat are shown, not acted on, until a source or the owner decides.
+- **Tests** use recorded responses in `open-meteo/fixtures/` and never call the network.
