@@ -242,6 +242,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.strip-day')).toHaveCount(7);
       await expect(page.locator('[aria-current="date"]')).toHaveCount(1);
       await expect(page.locator('.strip-day').nth(2)).toHaveAttribute('aria-pressed', 'true');
+      await expectTextFitsAt200(page);
       await page.locator('.strip-day').nth(0).click();
       await expect(page.locator('.day')).toContainText('17:30–21:00');
       await page.locator('.strip-day').nth(5).click();
@@ -1237,9 +1238,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(day.locator('.weather-note')).toHaveText(w.stormNote);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
-      // At 320 px the week strip's day buttons don't fit 200 % text (not part of this change), so the 200 % check
-      // runs at phone and tablet width only.
-      if (project !== 'narrow-dark') await expectTextFitsAt200(page);
+      await expectTextFitsAt200(page);
       await shot(page, '30b-weather-week', project, lang);
 
       // "Move" opens the offers (the planner tests check they avoid thunderstorm days); turning weather off

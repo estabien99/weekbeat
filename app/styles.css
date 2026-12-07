@@ -203,7 +203,9 @@ a.btn.cta {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* em of the strip font: seven in a row normally, wrapping into rows when text is enlarged (200 % at 320 px) */
+  font-size: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
   gap: 4px;
   max-width: 640px;
 }
