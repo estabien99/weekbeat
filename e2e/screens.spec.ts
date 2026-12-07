@@ -1255,6 +1255,89 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+/** A hand-written calendar: busy next Monday (23 Nov) 17:00–22:00 device time, plus a free event that must not count. */
+const CALENDAR = [
+  'BEGIN:VCALENDAR',
+  'VERSION:2.0',
+  'PRODID:-//Weekbeat//e2e//EN',
+  'BEGIN:VEVENT',
+  'UID:busy@e2e',
+  'DTSTART:20261123T170000',
+  'DTEND:20261123T220000',
+  'SUMMARY:Choir',
+  'END:VEVENT',
+  'BEGIN:VEVENT',
+  'UID:free@e2e',
+  'DTSTART:20261130T170000',
+  'DTEND:20261130T220000',
+  'TRANSP:TRANSPARENT',
+  'END:VEVENT',
+  'END:VCALENDAR',
+].join('\r\n');
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const c = t.calendar;
+
+  test.describe(`${lang} calendar`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`calendar: import busy times, the plan avoids them, remove (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      // Only Monday evening is free; next week's proposal uses it.
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      const propose = page.getByRole('button', { name: new RegExp(`^(${t.plan.make}|${t.plan.remake})$`) });
+      await propose.click();
+      const monday = page.getByRole('button', { name: new RegExp(`^${lang === 'de' ? 'Montag' : 'Monday'}`) });
+      await monday.click();
+      await expect(page.locator('section.day .session').first()).toBeVisible();
+
+      await tab(page, t.nav.me).click();
+      const card = page.locator('.calendar-card');
+      await expect(card.getByRole('heading', { name: c.title })).toBeVisible();
+      await card.getByText(c.howTitle).click();
+      await card.locator('input[type="file"]').setInputFiles({
+        name: 'calendar.ics',
+        mimeType: 'text/calendar',
+        buffer: Buffer.from(CALENDAR),
+      });
+      await expect(card.getByRole('status')).toContainText('Alex');
+      await expect(card.getByRole('button', { name: c.remove })).toBeVisible();
+      await expect(card).not.toContainText('Choir');
+      await card.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '31a-calendar', project, lang);
+
+      // Not a calendar: a clear error, nothing changes.
+      await card.getByText(c.pasteTitle).click();
+      await card.getByLabel(c.pasteLabel).fill('hello');
+      await card.getByRole('button', { name: c.importText }).click();
+      await expect(card.getByRole('alert')).toHaveText(c.errors['not-ical']);
+
+      // The new proposal for next week leaves Monday evening free.
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await propose.click();
+      await monday.click();
+      await expect(page.locator('section.day .session')).toHaveCount(0);
+
+      // Removing the calendar frees Monday again.
+      await tab(page, t.nav.me).click();
+      await card.getByRole('button', { name: c.remove }).click();
+      await expect(card.getByRole('status')).toHaveText(c.removed.replace('{{name}}', 'Alex'));
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await propose.click();
+      await monday.click();
+      await expect(page.locator('section.day .session').first()).toBeVisible();
+    });
+  });
+}
+
 test('has a Content-Security-Policy and no violations', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => {

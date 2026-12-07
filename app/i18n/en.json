@@ -698,9 +698,13 @@
       "text": "If you turn on a place under Settings → Weather, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 4 December 2026",
+    "updated": "Last updated: 7 December 2026",
     "back": "Back to the app",
-    "link": "Privacy"
+    "link": "Privacy",
+    "calendar": {
+      "title": "Calendar",
+      "text": "If you import a calendar under Settings → Calendar (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them."
+    }
   },
   "imprint": {
     "title": "Legal notice",
@@ -1015,6 +1019,31 @@
       "snow": "Snow",
       "showers": "Showers",
       "thunderstorm": "Thunderstorms"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": "Import your calendar and Weekbeat plans only at times when you are free. Off until you import a calendar.",
+    "person": "Calendar of",
+    "status_one": "{{count}} busy time up to {{until}} · imported on {{imported}}.",
+    "status_other": "{{count}} busy times up to {{until}} · imported on {{imported}}.",
+    "howTitle": "How do I get the file?",
+    "how": "Most calendar apps can export a calendar as an .ics file. In Google Calendar, for example: Settings → your calendar → open the “Secret address in iCal format” in your browser and the file downloads. Import it here again when your calendar changes.",
+    "secret": "The secret address is like a password: anyone who has it can see your calendar. Don't share it.",
+    "chooseFile": "Choose calendar file",
+    "reimport": "Import again",
+    "remove": "Remove calendar times",
+    "pasteTitle": "Or paste calendar text",
+    "pasteLabel": "Calendar text (starts with BEGIN:VCALENDAR)",
+    "importText": "Import text",
+    "imported_one": "{{count}} busy time for {{name}} up to {{until}} added.",
+    "imported_other": "{{count}} busy times for {{name}} up to {{until}} added.",
+    "truncated": "The calendar was very large; not every event was added.",
+    "removed": "{{name}}'s calendar times are removed.",
+    "kept": "Weekbeat keeps only the start and end of busy events for this week and the next twelve, no titles, places or attendees. Events marked “free” or cancelled, and all-day events (unless marked “busy”), don't count. Everything stays on this device.",
+    "errors": {
+      "not-ical": "This is not a calendar file (iCal), or it can't be read.",
+      "too-large": "The calendar file is too large (10 MB at most)."
     }
   }
 }

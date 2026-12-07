@@ -698,9 +698,13 @@
       "text": "Schaltest du unter Einstellungen → Wetter einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 4. Dezember 2026",
+    "updated": "Stand: 7. Dezember 2026",
     "back": "Zurück zur App",
-    "link": "Datenschutz"
+    "link": "Datenschutz",
+    "calendar": {
+      "title": "Kalender",
+      "text": "Wenn du unter Einstellungen → Kalender einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie."
+    }
   },
   "imprint": {
     "title": "Impressum",
@@ -1015,6 +1019,31 @@
       "snow": "Schnee",
       "showers": "Schauer",
       "thunderstorm": "Gewitter"
+    }
+  },
+  "calendar": {
+    "title": "Kalender",
+    "intro": "Importiere deinen Kalender, dann plant Weekbeat nur in Zeiten, in denen du frei bist. Aus, bis du einen Kalender importierst.",
+    "person": "Kalender von",
+    "status_one": "{{count}} belegte Zeit bis {{until}} · importiert am {{imported}}.",
+    "status_other": "{{count}} belegte Zeiten bis {{until}} · importiert am {{imported}}.",
+    "howTitle": "Wie komme ich an die Datei?",
+    "how": "Die meisten Kalender-Apps können einen Kalender als .ics-Datei exportieren. In Google Kalender zum Beispiel: Einstellungen → dein Kalender → „Privatadresse im iCal-Format“ im Browser öffnen, die Datei wird heruntergeladen. Importiere sie hier wieder, wenn sich dein Kalender ändert.",
+    "secret": "Die Privatadresse ist wie ein Passwort: Wer sie kennt, sieht deinen Kalender. Gib sie nicht weiter.",
+    "chooseFile": "Kalenderdatei wählen",
+    "reimport": "Neu importieren",
+    "remove": "Kalenderzeiten entfernen",
+    "pasteTitle": "Oder Kalendertext einfügen",
+    "pasteLabel": "Kalendertext (beginnt mit BEGIN:VCALENDAR)",
+    "importText": "Text importieren",
+    "imported_one": "{{count}} belegte Zeit für {{name}} bis {{until}} übernommen.",
+    "imported_other": "{{count}} belegte Zeiten für {{name}} bis {{until}} übernommen.",
+    "truncated": "Der Kalender war sehr groß; nicht alle Termine wurden übernommen.",
+    "removed": "Die Kalenderzeiten von {{name}} sind entfernt.",
+    "kept": "Weekbeat übernimmt nur Beginn und Ende belegter Termine für diese und die nächsten zwölf Wochen, keine Titel, Orte oder Teilnehmenden. Termine, die als „frei“ markiert oder abgesagt sind, und ganztägige Termine (außer als „beschäftigt“ markiert) zählen nicht. Alles bleibt auf diesem Gerät.",
+    "errors": {
+      "not-ical": "Das ist keine Kalenderdatei (iCal), oder sie lässt sich nicht lesen.",
+      "too-large": "Die Kalenderdatei ist zu groß (höchstens 10 MB)."
     }
   }
 }

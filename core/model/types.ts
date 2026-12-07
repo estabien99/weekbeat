@@ -711,4 +711,9 @@ export interface ConnectorState {
   enabledAt: IsoDateTime;
   /** The weather location, for weather connectors. */
   location?: WeatherLocation;
+  /** The person a per-person connector belongs to (calendar: `ical:<profileId>`). */
+  profileId?: Id;
+  /** Calendar: when the person last imported it, and up to when its busy times reach. */
+  importedAt?: IsoDateTime;
+  until?: IsoDateTime;
 }
