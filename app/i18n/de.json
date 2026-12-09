@@ -698,12 +698,17 @@
       "text": "Schaltest du unter Einstellungen → Wetter einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 7. Dezember 2026",
+    "updated": "Stand: 9. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
       "title": "Kalender",
       "text": "Wenn du unter Einstellungen → Kalender einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie."
+    },
+    "garmin": {
+      "title": "Garmin-Aktivitäten (intervals.icu)",
+      "text": "Verbindest du unter Einstellungen → Garmin-Aktivitäten dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten der letzten vier Wochen; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
+      "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
     }
   },
   "imprint": {
@@ -1044,6 +1049,47 @@
     "errors": {
       "not-ical": "Das ist keine Kalenderdatei (iCal), oder sie lässt sich nicht lesen.",
       "too-large": "Die Kalenderdatei ist zu groß (höchstens 10 MB)."
+    }
+  },
+  "garmin": {
+    "title": "Garmin-Aktivitäten (über intervals.icu)",
+    "intro": "Verbinde dein intervals.icu-Konto, dann übernimmt Weekbeat deine Aktivitäten von dort, zum Beispiel von einer Garmin-Uhr. Sie zählen wie eingetragene Einheiten und werden mit einem Check-in zur selben Zeit zu einer Einheit zusammengeführt. Aus, bis du verbindest.",
+    "person": "Konto von",
+    "howTitle": "Was brauche ich dafür?",
+    "how": "Ein kostenloses Konto bei intervals.icu, in dem Garmin Connect verbunden ist (dort unter Einstellungen). Beim Verbinden meldest du dich bei intervals.icu an und erlaubst Weekbeat, deine Aktivitäten zu lesen. Weekbeat liest nur Art, Beginn, Dauer und Gerät, keine Strecken, Puls- oder Schlafdaten.",
+    "sendsTitle": "Was dabei übertragen wird:",
+    "consent": "Ich willige ein, dass Weekbeat die Aktivitäten von {{name}} bei intervals.icu abruft und auf diesem Gerät speichert. Das sind Gesundheitsdaten (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
+    "connect": "Mit intervals.icu verbinden",
+    "notAvailable": "Die Verbindung zu intervals.icu ist in dieser Version noch nicht freigeschaltet.",
+    "connectedAs": "Verbunden mit intervals.icu als {{athlete}}.",
+    "lastSync_one": "Zuletzt abgerufen: {{when}} · {{count}} Aktivität übernommen.",
+    "lastSync_other": "Zuletzt abgerufen: {{when}} · {{count}} Aktivitäten übernommen.",
+    "syncNow": "Jetzt abrufen",
+    "syncing": "Wird abgerufen …",
+    "disconnect": "Trennen",
+    "synced_one": "{{count}} neue Aktivität übernommen.",
+    "synced_other": "{{count}} neue Aktivitäten übernommen.",
+    "unknownTypes_one": "{{count}} Aktivität hat eine Art, die Weekbeat noch nicht zuordnen kann ({{types}}); sie wurde nicht übernommen.",
+    "unknownTypes_other": "{{count}} Aktivitäten haben eine Art, die Weekbeat noch nicht zuordnen kann ({{types}}); sie wurden nicht übernommen.",
+    "unavailable_one": "{{count}} Aktivität gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kam.",
+    "unavailable_other": "{{count}} Aktivitäten gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kamen.",
+    "disconnected": "Die Verbindung von {{name}} ist getrennt und der Zugang bei intervals.icu zurückgezogen. Übernommene Aktivitäten bleiben, bis du sie löschst.",
+    "disconnectedLocal": "Die Verbindung von {{name}} ist auf diesem Gerät getrennt. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps. Übernommene Aktivitäten bleiben, bis du sie löschst.",
+    "delete_one": "{{count}} übernommene Aktivität löschen",
+    "delete_other": "{{count}} übernommene Aktivitäten löschen",
+    "deleteConfirm_one": "{{count}} von intervals.icu übernommene Aktivität von {{name}} löschen? Check-ins und eigene Einträge bleiben.",
+    "deleteConfirm_other": "{{count}} von intervals.icu übernommene Aktivitäten von {{name}} löschen? Check-ins und eigene Einträge bleiben.",
+    "deleted_one": "{{count}} übernommene Aktivität von {{name}} ist gelöscht.",
+    "deleted_other": "{{count}} übernommene Aktivitäten von {{name}} sind gelöscht.",
+    "kept": "Weekbeat ruft die Aktivitäten der letzten vier Wochen ab, wenn du es auslöst. Der Zugang bleibt nur auf diesem Gerät und ist nicht im Export; die übernommenen Aktivitäten sind Teil deines Exports.",
+    "recordedWith": "Aufgezeichnet: {{device}}",
+    "errors": {
+      "denied": "Die Verbindung wurde bei intervals.icu abgelehnt oder abgebrochen.",
+      "state": "Die Anmeldung ließ sich keiner Verbindung zuordnen. Bitte starte sie hier noch einmal.",
+      "unauthorized": "intervals.icu hat den Zugang abgelehnt. Er ist abgelaufen oder wurde zurückgezogen; bitte verbinde neu.",
+      "rate-limit": "intervals.icu nimmt gerade keine weiteren Abrufe an. Bitte versuche es später noch einmal.",
+      "network": "intervals.icu ist gerade nicht erreichbar. Bitte prüfe die Verbindung und versuche es noch einmal.",
+      "bad-response": "Die Antwort von intervals.icu ließ sich nicht lesen."
     }
   }
 }

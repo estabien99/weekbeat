@@ -83,8 +83,11 @@ export class WeekbeatDB extends Dexie {
 }
 
 export const EXPORT_FORMAT = 'weekbeat-export';
-/** 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments (older files still import). */
-export const EXPORT_VERSION = 3;
+/**
+ * 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments; 4: logs may carry `device` (#128).
+ * Older files still import.
+ */
+export const EXPORT_VERSION = 4;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

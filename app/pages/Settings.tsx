@@ -20,6 +20,7 @@ import { HealthCheck } from '../components/HealthCheck.tsx';
 import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
+import { GarminCard } from '../components/GarminCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
@@ -153,6 +154,8 @@ export function Settings({ profiles }: { profiles: Profile[] }) {
       <WeatherCard />
 
       <CalendarCard profiles={profiles} />
+
+      <GarminCard profiles={profiles} />
 
       <DataCard />
     </section>

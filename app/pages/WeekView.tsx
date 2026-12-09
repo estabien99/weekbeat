@@ -26,6 +26,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
+import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { LogEditor } from '../components/LogEditor.tsx';
@@ -441,6 +442,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                               {sessionOfPlanned(logged, s.id)?.combo && ` · ${t('plan.combo')}`}
                             </p>
                           )}
+                          {s.status === 'done' && <RecordedWith logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />}
                           {s.status === 'done' && (
                             <CorrectLog
                               log={sessionOfPlanned(logged, s.id)?.logs.find(correctable)}
@@ -558,6 +560,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                           </span>
                         </p>
                         <p className="ok">{t('week.logged')}</p>
+                        <RecordedWith logs={m.logs} />
                         <CorrectLog
                           log={m.logs.find(correctable)}
                           label={{ activity: sessionName(m.primary, lang), day: dayName(m.primary.start) }}
@@ -726,4 +729,12 @@ function CoachCard({
       <p className="muted small">{t('coach.checklist.note')}</p>
     </section>
   );
+}
+
+/** "Garmin [device model]" under a session with Garmin data (Garmin API Brand Guidelines, #128). */
+function RecordedWith({ logs }: { logs: readonly LoggedActivity[] }) {
+  const { t } = useTranslation();
+  const garmin = logs.find((l) => l.source === GARMIN_SOURCE);
+  if (!garmin) return null;
+  return <p className="muted small">{t('garmin.recordedWith', { device: garminAttribution(garmin.device) })}</p>;
 }

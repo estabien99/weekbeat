@@ -10,6 +10,9 @@ const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/
 /** Open-Meteo's own terms and privacy notice (read 04.12.2026, #118). */
 const OPEN_METEO_TERMS = 'https://open-meteo.com/en/terms';
 
+/** intervals.icu's own privacy policy and API terms (read 09.12.2026, #128). */
+const INTERVALS_PRIVACY = 'https://www.intervals.icu/privacy-policy/';
+
 const SECTIONS = [
   'controller',
   'device',
@@ -20,6 +23,7 @@ const SECTIONS = [
   'connectors',
   'weather',
   'calendar',
+  'garmin',
 ] as const;
 
 export function Privacy() {
@@ -65,6 +69,15 @@ export function Privacy() {
               <li>
                 <a href={OPEN_METEO_TERMS} target="_blank" rel="noopener noreferrer">
                   {t('privacy.weather.terms')}
+                </a>
+              </li>
+            </ul>
+          )}
+          {s === 'garmin' && (
+            <ul className="links">
+              <li>
+                <a href={INTERVALS_PRIVACY} target="_blank" rel="noopener noreferrer">
+                  {t('privacy.garmin.policy')}
                 </a>
               </li>
             </ul>

@@ -85,3 +85,29 @@ later, separate decision (most calendar feeds send no CORS headers, and it would
 - **Sent:** nothing (`permissions` is empty), so the CSP is unchanged.
 - **Secret links:** calendar addresses such as Google's "secret address in iCal format" are not stored at all yet;
   when a link fetch comes, the address stays on the device like an API key and is never exported or logged.
+
+## Garmin activities: intervals.icu (`intervals-icu/`, #128)
+
+Completed activities from intervals.icu, which syncs with Garmin Connect officially. Off until a person agrees to the
+health-data processing (GDPR Art. 9) and connects their own intervals.icu account in Settings → Garmin activities.
+
+- **Sign-in** (owner decision 09.12.2026): OAuth as a _public client_ with PKCE (S256), straight from the browser; no
+  client secret, no Worker. intervals.icu's API Terms (effective 31.12.2026) require OAuth instead of personal API keys
+  for apps used by several people. The public client id comes from the build (`VITE_INTERVALS_CLIENT_ID`); without it
+  the card says the connection is not available. Scope `ACTIVITY:READ` only; wellness (sleep, HRV) needs an owner
+  decision first.
+- **Sent** (declared in `permissions`): the access token and the date range to `intervals.icu`; back come `id`,
+  `start_date_local`, `type`, `moving_time`, `elapsed_time`, `device_name`, `source` (no GPS, heart rate or power).
+  `intervals.icu` is in the CSP `connect-src`. Checked 09.12.2026: the API and the token endpoint answer CORS.
+- **Stored:** the token per person in `connectors` (`intervals-icu:<profileId>`, never exported); activities as logs
+  (`source` `garmin` for Garmin Connect, else `intervals.icu`; `sourceRef` `intervals:<id>` so a second sync adds
+  nothing; `device` for the attribution), merged with check-ins and manual logs (`core/model/merge.ts`).
+- **Types:** intervals.icu type → FIT sport/sub-sport (`INTERVALS_TO_FIT`, names checked against the FIT SDK) → the
+  first catalogue type with the same sub-sport, else the sport's generic type. Unknown types are reported, not guessed.
+  FIT can't tell weights from bodyweight training (both `training/strengthTraining`).
+- **Not available through the API:** Strava-sourced activities (stubs, counted and reported). intervals.icu wrote on
+  09.10.2026 that it may have to block Garmin data in its API (Garmin's new terms); such activities would arrive as
+  placeholders and are reported the same way.
+- **Attribution:** "Garmin [device model]" under every session with Garmin data (Garmin API Brand Guidelines); no logo.
+- **Disconnect** withdraws the access at intervals.icu (`DELETE /api/v1/disconnect-app`) and deletes the token; synced
+  activities stay until the person deletes them.

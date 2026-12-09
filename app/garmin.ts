@@ -1,0 +1,192 @@
+import { addRecordedLogs, removeRecordedLogs, type ConnectorState, type Id } from '../core/index.ts';
+import {
+  INTERVALS_ID,
+  IntervalsError,
+  REF_PREFIX,
+  authorizeUrl,
+  codeChallenge,
+  exchangeCode,
+  fetchActivities,
+  randomVerifier,
+  revoke,
+  toLogs,
+} from '../connectors/intervals-icu/intervalsIcu.ts';
+import { activityCatalogue } from '../knowledge/index.ts';
+import { weekStartOf } from './calendar.ts';
+import { db } from './db.ts';
+
+/**
+ * Garmin activities via intervals.icu in the app (#128). Each person connects their own intervals.icu account
+ * (OAuth with PKCE, no secret, no server), agrees to the health-data processing first, and syncs. Activities become
+ * logs (source "garmin") that merge with check-ins and manual logs. The token stays on this device.
+ */
+
+/**
+ * The public OAuth client id of the Weekbeat app at intervals.icu (not a secret). Set at build time once the owner
+ * has registered the app; without it the card explains that the connection is not available in this build.
+ */
+export const CLIENT_ID: string = (import.meta.env.VITE_INTERVALS_CLIENT_ID as string | undefined)?.trim() ?? '';
+
+/** How far back a sync reaches: this week and the four before it. */
+export const WEEKS_BACK = 4;
+
+export const garminStateId = (profileId: Id) => `${INTERVALS_ID}:${profileId}`;
+
+/** The sign-in in progress, kept for the round trip to intervals.icu (this tab only). */
+const PENDING_KEY = 'weekbeat.intervals.pending';
+interface Pending {
+  state: string;
+  verifier: string;
+  profileId: Id;
+}
+
+/** The address intervals.icu sends the person back to: the app itself, without hash or query. */
+export function redirectUri(loc: Pick<Location, 'origin' | 'pathname'> = location): string {
+  return loc.origin + loc.pathname;
+}
+
+/** Records the consent and sends the person to intervals.icu to sign in and allow read access to activities. */
+export async function startConnect(profileId: Id, now: Date): Promise<void> {
+  if (!CLIENT_ID) throw new IntervalsError('denied', 'No client id in this build');
+  const verifier = randomVerifier();
+  const pending: Pending = { state: randomVerifier(32), verifier, profileId };
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  const prev = await db.connectors.get(garminStateId(profileId));
+  await db.connectors.put({
+    ...prev,
+    id: garminStateId(profileId),
+    profileId,
+    enabledAt: prev?.enabledAt ?? now.toISOString(),
+    consentAt: now.toISOString(),
+  });
+  location.assign(
+    authorizeUrl({
+      clientId: CLIENT_ID,
+      redirectUri: redirectUri(),
+      state: pending.state,
+      challenge: await codeChallenge(verifier),
+    }),
+  );
+}
+
+export type RedirectResult =
+  { kind: 'none' } | { kind: 'connected'; profileId: Id } | { kind: 'error'; reason: IntervalsError['reason'] };
+
+/** The outcome of the last return from intervals.icu, for the Settings card to show once. */
+let lastRedirect: Exclude<RedirectResult, { kind: 'none' }> | null = null;
+export const peekRedirect = () => lastRedirect;
+export const clearRedirect = () => {
+  lastRedirect = null;
+};
+
+function readPending(): Pending | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY);
+    sessionStorage.removeItem(PENDING_KEY);
+    const p = raw ? (JSON.parse(raw) as Partial<Pending>) : null;
+    return p && typeof p.state === 'string' && typeof p.verifier === 'string' && typeof p.profileId === 'string'
+      ? (p as Pending)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Finishes a sign-in when intervals.icu sent the person back (?code=…&state=… or ?error=…). Removes the query from
+ * the address in any case, so the code is never kept or bookmarked.
+ */
+export async function finishConnect(fetchFn: typeof fetch = fetch): Promise<RedirectResult> {
+  const r = await completeRedirect(fetchFn);
+  if (r.kind !== 'none') lastRedirect = r;
+  return r;
+}
+
+async function completeRedirect(fetchFn: typeof fetch): Promise<RedirectResult> {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return { kind: 'none' };
+  history.replaceState(null, '', `${location.pathname}#/ich`);
+  const pending = readPending();
+  if (q.has('error')) return { kind: 'error', reason: 'denied' };
+  if (!pending || q.get('state') !== pending.state) return { kind: 'error', reason: 'state' };
+  try {
+    const grant = await exchangeCode(
+      { clientId: CLIENT_ID, code: q.get('code') ?? '', verifier: pending.verifier },
+      fetchFn,
+    );
+    const id = garminStateId(pending.profileId);
+    const prev = await db.connectors.get(id);
+    if (!prev?.consentAt) return { kind: 'error', reason: 'state' };
+    await db.connectors.put({ ...prev, accessToken: grant.accessToken, athleteName: grant.athleteName });
+    return { kind: 'connected', profileId: pending.profileId };
+  } catch (e) {
+    return { kind: 'error', reason: e instanceof IntervalsError ? e.reason : 'network' };
+  }
+}
+
+const localDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export interface SyncSummary {
+  added: number;
+  /** Activities whose type matched no activity of the household, by intervals.icu type. */
+  unknownTypes: Record<string, number>;
+  /** Placeholders, e.g. activities that reached intervals.icu only through Strava. */
+  unavailable: number;
+}
+
+/** Fetches the person's activities of the last weeks and logs the new ones. */
+export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch = fetch): Promise<SyncSummary> {
+  const state = await db.connectors.get(garminStateId(profileId));
+  if (!state?.accessToken || !state.consentAt) throw new IntervalsError('unauthorized', 'Not connected');
+  const from = weekStartOf(now);
+  from.setDate(from.getDate() - WEEKS_BACK * 7);
+  let page;
+  try {
+    page = await fetchActivities(
+      { accessToken: state.accessToken, from: localDate(from), to: localDate(now) },
+      fetchFn,
+    );
+  } catch (e) {
+    // A withdrawn or expired access: the token is useless, so it goes; the person connects again.
+    if (e instanceof IntervalsError && e.reason === 'unauthorized') {
+      await db.connectors.update(state.id, { accessToken: undefined, athleteName: undefined });
+    }
+    throw e;
+  }
+  // The catalogue first (the app's activities), then any the household added, so the match is the same every time.
+  const own = (await db.activityTypes.toArray()).filter((a) => !activityCatalogue.some((c) => c.id === a.id));
+  const types = [...activityCatalogue, ...own];
+  const { logs, unknownTypes } = toLogs(page.activities, profileId, types, () => crypto.randomUUID());
+  const added = await addRecordedLogs(db, logs);
+  await db.connectors.update(state.id, { syncedAt: now.toISOString() });
+  return { added, unknownTypes, unavailable: page.unavailable };
+}
+
+/** Withdraws access at intervals.icu and forgets the token; synced activities stay unless `deleteActivities`. */
+export async function disconnectGarmin(
+  profileId: Id,
+  deleteActivities: boolean,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ revoked: boolean; removed: number }> {
+  const state = await db.connectors.get(garminStateId(profileId));
+  const revoked = state?.accessToken ? await revoke(state.accessToken, fetchFn) : true;
+  await db.connectors.delete(garminStateId(profileId));
+  const removed = deleteActivities ? await removeRecordedLogs(db, profileId, REF_PREFIX) : 0;
+  return { revoked, removed };
+}
+
+/** Deletes the person's synced activities and keeps the connection. */
+export async function deleteGarminActivities(profileId: Id): Promise<number> {
+  return removeRecordedLogs(db, profileId, REF_PREFIX);
+}
+
+/** The person's connection (null when none) and how many synced activities they have. */
+export async function garminStatus(profileId: Id): Promise<{ state: ConnectorState; activities: number } | null> {
+  const state = await db.connectors.get(garminStateId(profileId));
+  const activities = (await db.loggedActivities.where('profileId').equals(profileId).toArray()).filter((l) =>
+    l.sourceRef?.startsWith(REF_PREFIX),
+  ).length;
+  if (!state && activities === 0) return null;
+  return { state: state ?? { id: garminStateId(profileId), profileId, enabledAt: '' }, activities };
+}

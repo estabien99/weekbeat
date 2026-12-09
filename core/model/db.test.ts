@@ -187,6 +187,9 @@ describe('validateRows', () => {
       source: 'manual',
     };
     expect(validateRows('loggedActivities', [{ ...log, micro: true }])).toBeNull();
+    // #128: the recording device, for the "Garmin [device model]" attribution.
+    expect(validateRows('loggedActivities', [{ ...log, source: 'garmin', device: 'Edge 530' }])).toBeNull();
+    expect(validateRows('loggedActivities', [{ ...log, device: 530 }])).toMatch(/device/);
     expect(validateRows('loggedActivities', [{ ...log, micro: false }])).toBe(
       'loggedActivities[0].micro: expected true',
     );
