@@ -4,7 +4,7 @@ One folder per connector (`connectors/<id>/`), each exporting a `Connector` (`co
 Every connector is optional; the app works with manual entries alone.
 
 Planned (concept doc → "Connectors"): `wellpass` and `freeletics-coach` (0.1, manual / steered),
-`intervals-icu` (Garmin), `ical` (0.2), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3),
+`intervals-icu` (Garmin), `ical` (0.2, below), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3),
 `health-connect`, `apple-health` (0.4), later `urban-sports-club`, `wellhub`, `strava`.
 
 Rules:
@@ -65,3 +65,23 @@ in Settings → Weather and picks it (owner decision 04.12.2026: town search, no
   sessions avoid thunderstorm days; planned outdoor sessions on such days get a note and the usual "Verschieben"
   offers, never a silent change. Rain, cold and heat are shown, not acted on, until a source or the owner decides.
 - **Tests** use recorded responses in `open-meteo/fixtures/` and never call the network.
+
+## Calendar: iCal (`ical/`, #124)
+
+Busy times from any calendar that exports iCalendar (RFC 5545), per person, for the planner's hard constraint
+"no overlap with calendar events". Owner decisions 07.12.2026: parse in the app with
+[ical.js](https://github.com/kewisch/ical.js) (MPL-2.0, unmodified, loaded only when someone imports a calendar, see
+`NOTICE`); ways in are an `.ics` file or pasted text in Settings → Calendar. No Worker or proxy: a link fetch is a
+later, separate decision (most calendar feeds send no CORS headers, and it would need a wider CSP `connect-src`).
+
+- **Read:** events in this week and the next twelve, recurring series expanded with their exceptions and moved
+  instances; time zones from the file's `VTIMEZONE` blocks, IANA `TZID`s without one, else device time. Free
+  (`TRANSP:TRANSPARENT`) and cancelled events don't count; all-day events count only when marked busy
+  (`TRANSP:OPAQUE`). Limits: 10 MB of text, 20,000 recurrence steps per series, 5,000 busy blocks.
+- **Kept:** start and end of each busy block in the person's `Availability.busy` (`source: 'ical'`); a new import
+  replaces the person's earlier calendar blocks. Titles, places, attendees and descriptions are never stored. The
+  import record (`connectors` table, id `ical:<profileId>`) is never exported; the busy blocks are part of the export
+  like the person's time windows.
+- **Sent:** nothing (`permissions` is empty), so the CSP is unchanged.
+- **Secret links:** calendar addresses such as Google's "secret address in iCal format" are not stored at all yet;
+  when a link fetch comes, the address stays on the device like an API key and is never exported or logged.

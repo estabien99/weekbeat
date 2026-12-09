@@ -10,7 +10,17 @@ const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/
 /** Open-Meteo's own terms and privacy notice (read 04.12.2026, #118). */
 const OPEN_METEO_TERMS = 'https://open-meteo.com/en/terms';
 
-const SECTIONS = ['controller', 'device', 'none', 'host', 'control', 'rights', 'connectors', 'weather'] as const;
+const SECTIONS = [
+  'controller',
+  'device',
+  'none',
+  'host',
+  'control',
+  'rights',
+  'connectors',
+  'weather',
+  'calendar',
+] as const;
 
 export function Privacy() {
   const { t } = useTranslation();
