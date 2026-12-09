@@ -225,3 +225,6 @@ When the user agrees to continue in a new session, the current session sets it u
   show 24 h. Don't "fix" this in the app.
 - Before proposing a planner behaviour, check what `planWeek` already does: "no increases after a pause" was proposed
   although the planner never plans above the person's own goal (27.11.2026).
+- A PR that is green and approved but doesn't auto-merge: don't turn auto-merge off to "nudge" it. GitHub refuses to
+  turn it back on for a PR that is already mergeable ("clean status", HTTP 422), so it then needs a manual merge; ask
+  the user (PR #125, 07.12.2026).
