@@ -20,6 +20,7 @@ import { Workout } from './pages/Workout.tsx';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 import { workoutIdFromHash } from './workout.ts';
+import { finishConnect } from './garmin.ts';
 
 type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources' | 'workout';
 
@@ -59,6 +60,13 @@ export function App() {
     const onHash = () => setHash(location.hash);
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Back from signing in at intervals.icu (#128): finish it and show the settings (replaceState fires no hashchange).
+  useEffect(() => {
+    void finishConnect().then((r) => {
+      if (r.kind !== 'none') setHash(location.hash);
+    });
   }, []);
 
   const ready = household !== undefined && profiles !== undefined;

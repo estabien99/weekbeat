@@ -376,6 +376,11 @@ export interface LoggedActivity {
   /** "manual", "garmin", "checkin:wellpass", … */
   source: string;
   sourceRef?: string;
+  /**
+   * The device that recorded it, as the source names it (e.g. "Forerunner 265"); shown as "Garmin [device model]"
+   * for Garmin data (Garmin API Brand Guidelines, #128).
+   */
+  device?: string;
   /** Where it happened (check-ins); counts toward check-in limits and the value meter. */
   placeId?: Id;
   load?: number;
@@ -716,4 +721,13 @@ export interface ConnectorState {
   /** Calendar: when the person last imported it, and up to when its busy times reach. */
   importedAt?: IsoDateTime;
   until?: IsoDateTime;
+  /**
+   * Activities (intervals.icu, #128): the OAuth access token, kept only on this device (this table is never
+   * exported) and never logged; whom it belongs to at intervals.icu; when the person agreed to the health-data
+   * processing (GDPR Art. 9); and the last successful sync.
+   */
+  accessToken?: string;
+  athleteName?: string;
+  consentAt?: IsoDateTime;
+  syncedAt?: IsoDateTime;
 }

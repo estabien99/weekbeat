@@ -260,6 +260,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     durationMin: num,
     source: str,
     sourceRef: opt(str),
+    device: opt(str),
     placeId: opt(nonEmpty),
     load: opt(num),
     plannedSessionId: opt(nonEmpty),

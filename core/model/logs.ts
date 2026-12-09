@@ -95,3 +95,56 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
     await reopenIfUnlogged(db, log.plannedSessionId);
   });
 }
+
+/**
+ * Adds logs recorded by a device or app (Garmin via intervals.icu, #128) and merges each with the person's log of the
+ * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
+ * once. Returns how many were added.
+ */
+export async function addRecordedLogs(db: WeekbeatDB, logs: readonly LoggedActivity[]): Promise<number> {
+  let added = 0;
+  await db.transaction('rw', db.loggedActivities, async () => {
+    const known = new Set<string>();
+    for (const profileId of new Set(logs.map((l) => l.profileId))) {
+      for (const l of await db.loggedActivities.where('profileId').equals(profileId).toArray()) {
+        if (l.sourceRef) known.add(`${profileId}|${l.sourceRef}`);
+      }
+    }
+    const sorted = [...logs].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
+    for (const l of sorted) {
+      if (correctable(l)) throw new ValidationError('log', 'Only device or app recordings come in this way');
+      const key = l.sourceRef ? `${l.profileId}|${l.sourceRef}` : '';
+      if (key && known.has(key)) continue;
+      if (key) known.add(key);
+      await addLog(db, { ...l, mergedIntoId: undefined });
+      added++;
+    }
+  });
+  return added;
+}
+
+/**
+ * Removes the person's recordings whose `sourceRef` starts with `refPrefix` (e.g. everything synced from
+ * intervals.icu); the rest of each session stays and is merged again. Returns how many were removed.
+ */
+export async function removeRecordedLogs(db: WeekbeatDB, profileId: Id, refPrefix: string): Promise<number> {
+  if (!refPrefix) throw new ValidationError('log', 'A source prefix is needed');
+  let removed = 0;
+  await db.transaction('rw', db.loggedActivities, db.plannedSessions, async () => {
+    const own = await db.loggedActivities.where('profileId').equals(profileId).toArray();
+    const gone = own.filter((l) => !correctable(l) && l.sourceRef?.startsWith(refPrefix));
+    const goneIds = new Set(gone.map((l) => l.id));
+    const groups = new Set(gone.map((l) => l.mergedIntoId ?? l.id));
+    for (const primaryId of groups) {
+      const group = own.filter((l) => l.id === primaryId || l.mergedIntoId === primaryId);
+      await remerge(
+        db,
+        group,
+        group.filter((l) => !goneIds.has(l.id)),
+      );
+    }
+    removed = gone.length;
+    for (const plannedId of new Set(gone.map((l) => l.plannedSessionId))) await reopenIfUnlogged(db, plannedId);
+  });
+  return removed;
+}

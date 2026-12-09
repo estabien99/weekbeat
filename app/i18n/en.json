@@ -698,12 +698,17 @@
       "text": "If you turn on a place under Settings → Weather, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 7 December 2026",
+    "updated": "Last updated: 9 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
       "title": "Calendar",
       "text": "If you import a calendar under Settings → Calendar (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them."
+    },
+    "garmin": {
+      "title": "Garmin activities (intervals.icu)",
+      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under Settings → Garmin activities, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of the last four weeks; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
+      "policy": "intervals.icu: privacy policy"
     }
   },
   "imprint": {
@@ -1044,6 +1049,47 @@
     "errors": {
       "not-ical": "This is not a calendar file (iCal), or it can't be read.",
       "too-large": "The calendar file is too large (10 MB at most)."
+    }
+  },
+  "garmin": {
+    "title": "Garmin activities (via intervals.icu)",
+    "intro": "Connect your intervals.icu account and Weekbeat takes your activities from there, for example from a Garmin watch. They count like logged sessions and are merged with a check-in at the same time into one session. Off until you connect.",
+    "person": "Account of",
+    "howTitle": "What do I need?",
+    "how": "A free intervals.icu account with Garmin Connect connected (in its settings). When you connect, you sign in at intervals.icu and allow Weekbeat to read your activities. Weekbeat reads only the type, start, length and device, no routes, heart rate or sleep data.",
+    "sendsTitle": "What is transferred:",
+    "consent": "I agree that Weekbeat fetches {{name}}'s activities from intervals.icu and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
+    "connect": "Connect with intervals.icu",
+    "notAvailable": "The connection to intervals.icu is not enabled in this version yet.",
+    "connectedAs": "Connected with intervals.icu as {{athlete}}.",
+    "lastSync_one": "Last fetched: {{when}} · {{count}} activity taken over.",
+    "lastSync_other": "Last fetched: {{when}} · {{count}} activities taken over.",
+    "syncNow": "Fetch now",
+    "syncing": "Fetching …",
+    "disconnect": "Disconnect",
+    "synced_one": "{{count}} new activity taken over.",
+    "synced_other": "{{count}} new activities taken over.",
+    "unknownTypes_one": "{{count}} activity has a type Weekbeat can't match yet ({{types}}); it was not taken over.",
+    "unknownTypes_other": "{{count}} activities have a type Weekbeat can't match yet ({{types}}); they were not taken over.",
+    "unavailable_one": "intervals.icu does not pass on {{count}} activity, for example because it came only through Strava.",
+    "unavailable_other": "intervals.icu does not pass on {{count}} activities, for example because they came only through Strava.",
+    "disconnected": "{{name}}'s connection is removed and Weekbeat's access at intervals.icu withdrawn. Activities taken over stay until you delete them.",
+    "disconnectedLocal": "{{name}}'s connection is removed on this device. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps. Activities taken over stay until you delete them.",
+    "delete_one": "Delete {{count}} activity taken over",
+    "delete_other": "Delete {{count}} activities taken over",
+    "deleteConfirm_one": "Delete {{count}} activity of {{name}} taken over from intervals.icu? Check-ins and your own entries stay.",
+    "deleteConfirm_other": "Delete {{count}} activities of {{name}} taken over from intervals.icu? Check-ins and your own entries stay.",
+    "deleted_one": "{{count}} activity of {{name}} taken over is deleted.",
+    "deleted_other": "{{count}} activities of {{name}} taken over are deleted.",
+    "kept": "Weekbeat fetches the activities of the last four weeks when you ask it to. The access stays on this device only and is not in the export; the activities taken over are part of your export.",
+    "recordedWith": "Recorded: {{device}}",
+    "errors": {
+      "denied": "The connection was declined or cancelled at intervals.icu.",
+      "state": "The sign-in could not be matched to a connection. Please start it here again.",
+      "unauthorized": "intervals.icu refused the access. It has expired or was withdrawn; please connect again.",
+      "rate-limit": "intervals.icu is not taking more requests right now. Please try again later.",
+      "network": "intervals.icu can't be reached right now. Please check the connection and try again.",
+      "bad-response": "The answer from intervals.icu could not be read."
     }
   }
 }

@@ -1,0 +1,256 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { exportAll } from '../core/index.ts';
+import { db } from './db.ts';
+
+// The public client id comes from the build; set it before the module reads it.
+vi.stubEnv('VITE_INTERVALS_CLIENT_ID', 'weekbeat-test');
+const garmin = await import('./garmin.ts');
+const { finishConnect, startConnect, syncGarmin, disconnectGarmin, deleteGarminActivities, garminStatus } = garmin;
+
+const now = new Date(2026, 11, 9, 12, 0); // Wednesday 9 Dec 2026, local time
+
+/** A small browser: address, history and this tab's storage. */
+function browser(url = 'https://example.github.io/weekbeat/') {
+  const store = new Map<string, string>();
+  const loc = new URL(url);
+  const location = {
+    get origin() {
+      return loc.origin;
+    },
+    get pathname() {
+      return loc.pathname;
+    },
+    get search() {
+      return loc.search;
+    },
+    get hash() {
+      return loc.hash;
+    },
+    assign: vi.fn(),
+  };
+  vi.stubGlobal('location', location);
+  vi.stubGlobal('history', {
+    replaceState: (_: unknown, __: string, to: string) => {
+      const next = new URL(to, loc);
+      loc.pathname = next.pathname;
+      loc.search = next.search;
+      loc.hash = next.hash;
+    },
+  });
+  vi.stubGlobal('sessionStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  });
+  return {
+    location,
+    back(query: string) {
+      loc.search = query;
+    },
+  };
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+function fetchStub(routes: Record<string, () => Response>) {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const fn = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init });
+    const key = Object.keys(routes).find((k) => String(url).startsWith(k));
+    if (!key) throw new TypeError('offline');
+    return routes[key]!();
+  }) as typeof fetch;
+  return { fn, calls };
+}
+const TOKEN = 'https://intervals.icu/api/oauth/token';
+const LIST = 'https://intervals.icu/api/v1/athlete/0/activities';
+const REVOKE = 'https://intervals.icu/api/v1/disconnect-app';
+
+beforeEach(async () => {
+  await db.connectors.clear();
+  await db.loggedActivities.clear();
+  await db.activityTypes.clear();
+  garmin.clearRedirect();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function connect(b = browser()) {
+  await startConnect('p1', now);
+  const sent = new URL(b.location.assign.mock.calls[0]![0] as string);
+  b.back(`?code=abc&state=${sent.searchParams.get('state')}`);
+  const f = fetchStub({ [TOKEN]: () => json({ access_token: 'secret-token', athlete: { name: 'Alex' } }) });
+  return { sent, result: await finishConnect(f.fn), calls: f.calls };
+}
+
+describe('connecting', () => {
+  it('records consent, sends the person to intervals.icu with PKCE and comes back to the settings', async () => {
+    const b = browser();
+    const { sent, result, calls } = await connect(b);
+    expect(sent.origin + sent.pathname).toBe('https://intervals.icu/oauth/authorize');
+    expect(sent.searchParams.get('client_id')).toBe('weekbeat-test');
+    expect(sent.searchParams.get('redirect_uri')).toBe('https://example.github.io/weekbeat/');
+    expect(sent.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(result).toEqual({ kind: 'connected', profileId: 'p1' });
+    expect(garmin.peekRedirect()).toEqual(result);
+    // The code is gone from the address; the settings page shows.
+    expect(b.location.search).toBe('');
+    expect(b.location.hash).toBe('#/ich');
+    const body = Object.fromEntries(calls[0]!.init!.body as URLSearchParams);
+    expect(body.client_id).toBe('weekbeat-test');
+    expect(body.code).toBe('abc');
+    expect(body.code_verifier).toMatch(/^[A-Za-z0-9\-._~]{64}$/);
+    expect(body).not.toHaveProperty('client_secret');
+    const state = await db.connectors.get('intervals-icu:p1');
+    expect(state).toMatchObject({ profileId: 'p1', accessToken: 'secret-token', athleteName: 'Alex' });
+    expect(state!.consentAt).toBe(now.toISOString());
+  });
+
+  it('does nothing on a normal start', async () => {
+    browser();
+    expect(await finishConnect(fetchStub({}).fn)).toEqual({ kind: 'none' });
+    expect(garmin.peekRedirect()).toBeNull();
+  });
+
+  it('refuses a return it did not start, or with another state', async () => {
+    const b = browser();
+    b.back('?code=abc&state=forged');
+    expect(await finishConnect(fetchStub({}).fn)).toEqual({ kind: 'error', reason: 'state' });
+    await startConnect('p1', now);
+    b.back('?code=abc&state=forged');
+    expect(await finishConnect(fetchStub({}).fn)).toEqual({ kind: 'error', reason: 'state' });
+    expect((await db.connectors.get('intervals-icu:p1'))?.accessToken).toBeUndefined();
+  });
+
+  it('reports a declined sign-in and a failed exchange', async () => {
+    const b = browser();
+    await startConnect('p1', now);
+    b.back('?error=access_denied');
+    expect(await finishConnect(fetchStub({}).fn)).toEqual({ kind: 'error', reason: 'denied' });
+    await startConnect('p1', now);
+    const sent = new URL(b.location.assign.mock.calls[1]![0] as string);
+    b.back(`?code=abc&state=${sent.searchParams.get('state')}`);
+    expect(await finishConnect(fetchStub({ [TOKEN]: () => json({}, 400) }).fn)).toEqual({
+      kind: 'error',
+      reason: 'unauthorized',
+    });
+  });
+
+  it('needs the consent record to keep a token', async () => {
+    const b = browser();
+    await startConnect('p1', now);
+    const sent = new URL(b.location.assign.mock.calls[0]![0] as string);
+    await db.connectors.clear();
+    b.back(`?code=abc&state=${sent.searchParams.get('state')}`);
+    const f = fetchStub({ [TOKEN]: () => json({ access_token: 't' }) });
+    expect(await finishConnect(f.fn)).toEqual({ kind: 'error', reason: 'state' });
+    expect(await db.connectors.count()).toBe(0);
+  });
+
+  it('never puts the token into the export', async () => {
+    await connect();
+    const file = await exportAll(db);
+    expect(JSON.stringify(file)).not.toContain('secret-token');
+  });
+});
+
+describe('syncing', () => {
+  const list = () =>
+    json([
+      {
+        id: 'i1',
+        start_date_local: '2026-12-08T17:05:00',
+        type: 'MountainBikeRide',
+        moving_time: 5400,
+        device_name: 'Edge 530',
+        source: 'GARMIN_CONNECT',
+      },
+      {
+        id: 'i2',
+        start_date_local: '2026-12-07T07:00:00',
+        type: 'Kitesurf',
+        moving_time: 3600,
+        source: 'GARMIN_CONNECT',
+      },
+      { id: 'i3', source: 'STRAVA' },
+    ]);
+
+  it('fetches the last weeks once and logs new activities as Garmin with the device', async () => {
+    await connect();
+    const f = fetchStub({ [LIST]: list });
+    expect(await syncGarmin('p1', now, f.fn)).toEqual({ added: 1, unknownTypes: { Kitesurf: 1 }, unavailable: 1 });
+    const url = new URL(f.calls[0]!.url);
+    // Monday 9 Nov (four weeks before this week's Monday) up to today.
+    expect(url.searchParams.get('oldest')).toBe('2026-11-09');
+    expect(url.searchParams.get('newest')).toBe('2026-12-09');
+    expect((f.calls[0]!.init!.headers as Record<string, string>).authorization).toBe('Bearer secret-token');
+    const [log] = await db.loggedActivities.toArray();
+    expect(log).toMatchObject({
+      profileId: 'p1',
+      activityTypeId: 'mtb',
+      start: '2026-12-08T17:05',
+      durationMin: 90,
+      source: 'garmin',
+      sourceRef: 'intervals:i1',
+      device: 'Edge 530',
+    });
+    expect((await db.connectors.get('intervals-icu:p1'))!.syncedAt).toBe(now.toISOString());
+    // A second sync adds nothing.
+    expect((await syncGarmin('p1', now, fetchStub({ [LIST]: list }).fn)).added).toBe(0);
+    expect(await garminStatus('p1')).toMatchObject({ activities: 1 });
+  });
+
+  it('needs a connection, and forgets a token intervals.icu no longer accepts', async () => {
+    browser();
+    await expect(syncGarmin('p1', now, fetchStub({}).fn)).rejects.toMatchObject({ reason: 'unauthorized' });
+    await connect();
+    await expect(syncGarmin('p1', now, fetchStub({ [LIST]: () => json({}, 401) }).fn)).rejects.toMatchObject({
+      reason: 'unauthorized',
+    });
+    const state = await db.connectors.get('intervals-icu:p1');
+    expect(state?.accessToken).toBeUndefined();
+    expect(state?.consentAt).toBeDefined();
+    // Other failures keep the token.
+    await connect();
+    await expect(syncGarmin('p1', now, fetchStub({}).fn)).rejects.toMatchObject({ reason: 'network' });
+    expect((await db.connectors.get('intervals-icu:p1'))?.accessToken).toBe('secret-token');
+  });
+});
+
+describe('disconnecting', () => {
+  it('withdraws access, forgets the token and keeps or deletes the activities', async () => {
+    await connect();
+    await syncGarmin(
+      'p1',
+      now,
+      fetchStub({
+        [LIST]: () =>
+          json([
+            {
+              id: 'i1',
+              start_date_local: '2026-12-08T17:05:00',
+              type: 'Run',
+              moving_time: 1800,
+              source: 'GARMIN_CONNECT',
+            },
+          ]),
+      }).fn,
+    );
+    const f = fetchStub({ [REVOKE]: () => new Response(null, { status: 200 }) });
+    expect(await disconnectGarmin('p1', false, f.fn)).toEqual({ revoked: true, removed: 0 });
+    expect(f.calls[0]!.init?.method).toBe('DELETE');
+    expect(await db.connectors.get('intervals-icu:p1')).toBeUndefined();
+    // The activities stay and still show, so they can be deleted later.
+    expect(await garminStatus('p1')).toMatchObject({ activities: 1 });
+    expect(await deleteGarminActivities('p1')).toBe(1);
+    expect(await garminStatus('p1')).toBeNull();
+  });
+
+  it('removes the connection on the device even when intervals.icu is unreachable', async () => {
+    await connect();
+    expect(await disconnectGarmin('p1', true, fetchStub({}).fn)).toEqual({ revoked: false, removed: 0 });
+    expect(await db.connectors.count()).toBe(0);
+    // Nothing to withdraw without a token.
+    expect(await disconnectGarmin('p1', false, fetchStub({}).fn)).toEqual({ revoked: true, removed: 0 });
+  });
+});

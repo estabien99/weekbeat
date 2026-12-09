@@ -1338,6 +1338,117 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+/** Answers for intervals.icu: the sign-in sends the person straight back, then a token and two activities. */
+async function fakeIntervals(page: Page) {
+  const asked: { url: string; method: string; auth?: string; body?: string }[] = [];
+  const cors = { 'access-control-allow-origin': '*' };
+  await page.route('https://intervals.icu/oauth/authorize**', async (r) => {
+    const url = new URL(r.request().url());
+    asked.push({ url: url.href, method: 'GET' });
+    const back = new URL(url.searchParams.get('redirect_uri')!);
+    back.search = `?code=e2e-code&state=${url.searchParams.get('state')}`;
+    await r.fulfill({ status: 302, headers: { location: back.href } });
+  });
+  await page.route('https://intervals.icu/api/**', async (r) => {
+    const req = r.request();
+    asked.push({ url: req.url(), method: req.method(), auth: req.headers().authorization, body: req.postData() ?? '' });
+    if (req.method() === 'OPTIONS')
+      return r.fulfill({
+        status: 204,
+        headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' },
+      });
+    if (req.url().includes('/oauth/token')) {
+      return r.fulfill({
+        json: { access_token: 'e2e-token', athlete: { id: '7', name: 'Alex (intervals.icu)' } },
+        headers: cors,
+      });
+    }
+    if (req.url().includes('/disconnect-app')) return r.fulfill({ status: 200, body: '', headers: cors });
+    return r.fulfill({
+      json: [
+        // Tuesday 17 Nov 2026, the day before the fixed clock.
+        {
+          id: 'i1',
+          start_date_local: '2026-11-17T18:00:00',
+          type: 'MountainBikeRide',
+          moving_time: 5400,
+          device_name: 'Edge 530',
+          source: 'GARMIN_CONNECT',
+        },
+        { id: 'i2', source: 'STRAVA' },
+      ],
+      headers: cors,
+    });
+  });
+  return asked;
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const g = t.garmin;
+
+  test.describe(`${lang} garmin`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`garmin via intervals.icu: consent, sign-in, activities in the week, disconnect (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const asked = await fakeIntervals(page);
+      await quickSetup(page, lang);
+      await tab(page, t.nav.me).click();
+      const card = page.locator('.garmin-card');
+      await expect(card.getByRole('heading', { name: g.title })).toBeVisible();
+      // No sign-in without consent.
+      const connect = card.getByRole('button', { name: g.connect });
+      await expect(connect).toBeDisabled();
+      await card.getByText(g.howTitle).click();
+      await card.getByRole('checkbox').check();
+      await card.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await shot(page, '32a-garmin-consent', project, lang);
+      await connect.click();
+
+      // Back from intervals.icu: connected, the activities fetched once, the code gone from the address.
+      await expect(card.getByRole('status')).toContainText(g.synced_one.replace('{{count}}', '1'));
+      await expect(card.getByRole('status')).toContainText(g.unavailable_one.replace('{{count}}', '1'));
+      await expect(card).toContainText('Alex (intervals.icu)');
+      expect(new URL(page.url()).search).toBe('');
+      const authorize = new URL(asked[0]!.url);
+      expect(authorize.searchParams.get('scope')).toBe('ACTIVITY:READ');
+      expect(authorize.searchParams.get('code_challenge_method')).toBe('S256');
+      const token = asked.find((a) => a.url.includes('/oauth/token') && a.method === 'POST')!;
+      expect(token.body).toContain('code_verifier=');
+      expect(token.body).not.toContain('client_secret');
+      expect(asked.find((a) => a.url.includes('/activities'))!.auth).toBe('Bearer e2e-token');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '32b-garmin-connected', project, lang);
+
+      // The ride shows in this week on Tuesday, with the Garmin attribution.
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: new RegExp(`^${lang === 'de' ? 'Dienstag' : 'Tuesday'}`) }).click();
+      const ride = page.locator('section.day .session.logged');
+      await expect(ride).toContainText(t.garmin.recordedWith.replace('{{device}}', 'Garmin Edge 530'));
+      await expectAccessible(page);
+      await shot(page, '32c-garmin-week', project, lang);
+
+      // Disconnect withdraws access; the activity stays until deleted.
+      await tab(page, t.nav.me).click();
+      await card.getByRole('button', { name: g.disconnect }).click();
+      await expect(card.getByRole('status')).toHaveText(g.disconnected.replace('{{name}}', 'Alex'));
+      expect(asked.some((a) => a.url.includes('/disconnect-app') && a.method === 'DELETE')).toBe(true);
+      await card.getByRole('button', { name: g.delete_one.replace('{{count}}', '1') }).click();
+      await card.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(card.getByRole('status')).toHaveText(
+        g.deleted_one.replace('{{count}}', '1').replace('{{name}}', 'Alex'),
+      );
+      await expect(card.getByRole('button', { name: g.connect })).toBeVisible();
+    });
+  });
+}
+
 test('has a Content-Security-Policy and no violations', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => {
@@ -1350,7 +1461,7 @@ test('has a Content-Security-Policy and no violations', async ({ page }) => {
   // Every host a connector declares, and nothing else (#118).
   const connect = csp?.split(';').find((d) => d.trim().startsWith('connect-src'));
   expect(connect?.trim().split(/\s+/).slice(1).sort()).toEqual(
-    ["'self'", 'https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com'].sort(),
+    ["'self'", 'https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://intervals.icu'].sort(),
   );
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
   // The service worker registers under the policy.
