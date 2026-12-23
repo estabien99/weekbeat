@@ -1,0 +1,50 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  toIsoDate,
+  weekOf,
+  type LoggedActivity,
+  type PlannedSession,
+  type PracticeSet,
+  type Profile,
+} from '../core/index.ts';
+import { db } from './db.ts';
+
+export const TRACK_HASH = '#/track';
+
+export interface TrackData {
+  /** The person's household partners when it plays together; empty otherwise. */
+  partners: Profile[];
+  logs: LoggedActivity[];
+  planned: PlannedSession[];
+  sets: PracticeSet[];
+}
+
+/** What a week's track is made of, for the person and (playing together) the household; undefined while loading. */
+export function useTrackData(profile: Profile, weekStart: string): TrackData | undefined {
+  return useLiveQuery(async () => {
+    const monday = new Date(`${weekStart}T12:00`);
+    const end = toIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7));
+    const household = await db.households.get(profile.householdId);
+    const partners =
+      household?.gameMode === 'cooperative'
+        ? (await db.profiles.where('householdId').equals(profile.householdId).toArray()).filter(
+            (p) => p.id !== profile.id,
+          )
+        : [];
+    const people = new Set([profile.id, ...partners.map((p) => p.id)]);
+    const mine = <T extends { profileId: string }>(rows: T[]) => rows.filter((r) => people.has(r.profileId));
+    const [logs, planned, sets] = await Promise.all([
+      db.loggedActivities.where('start').between(weekStart, end).toArray(),
+      db.plannedSessions.where('start').between(weekStart, end).toArray(),
+      db.practiceSets.where('at').between(weekStart, end).toArray(),
+    ]);
+    return {
+      partners,
+      logs: mine(logs),
+      planned: mine(planned),
+      sets: mine(sets),
+    };
+  }, [profile.id, profile.householdId, weekStart]);
+}
+
+export const mondayIso = (d: Date): string => toIsoDate(weekOf(d)[0]!);

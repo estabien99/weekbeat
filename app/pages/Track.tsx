@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  completeSession,
+  INSTRUMENTS,
+  isoWeek,
+  isoWeekday,
+  toIsoDate,
+  weekTrack,
+  type Lang,
+  type Profile,
+  type TrackNote,
+} from '../../core/index.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
+import { TrackRings } from '../components/ui/TrackRings.tsx';
+import { db } from '../db.ts';
+import { weekdayNames } from '../format.ts';
+import { sessionName } from '../sessionName.ts';
+import { mondayIso, useTrackData } from '../trackData.ts';
+import { dayAngle, onRing, slicePath } from '../trackGeometry.ts';
+import { playTrack, STEPS, type TrackPlayer } from '../trackSound.ts';
+
+const CENTER = 185;
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+/**
+ * "Your track" (#138): the week as a round loop to look at and to hear. Sound only after a tap; everything the ring
+ * shows is also in the day's list, and with reduced motion the playhead stays away.
+ */
+export function Track({ profile }: { profile: Profile }) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const now = new Date();
+  const weekStart = mondayIso(now);
+  const todayIndex = isoWeekday(now) - 1;
+  const data = useTrackData(profile, weekStart);
+  const [day, setDay] = useState(todayIndex);
+  const [duet, setDuet] = useState(false);
+  const [withPlanned, setWithPlanned] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [message, setMessage] = useState('');
+  const player = useRef<TrackPlayer | null>(null);
+  const head = useRef<SVGPathElement>(null);
+
+  const partners = data?.partners ?? [];
+  const track = weekTrack({
+    weekStart,
+    profileIds: [profile.id, ...(duet ? partners.map((p) => p.id) : [])],
+    logs: data?.logs ?? [],
+    planned: data?.planned ?? [],
+    sets: data?.sets ?? [],
+    catalogue: activityCatalogue,
+  });
+  // The player asks for the newest state at every step, so changes are heard while it runs.
+  const latest = useRef({ track, options: { withPlanned, profileId: profile.id } });
+  useEffect(() => {
+    latest.current = { track, options: { withPlanned, profileId: profile.id } };
+  });
+
+  const stop = useCallback(() => {
+    player.current?.stop();
+    player.current = null;
+    head.current?.setAttribute('opacity', '0');
+    setPlaying(false);
+  }, []);
+  const start = () => {
+    player.current = playTrack(
+      () => latest.current,
+      (step) => {
+        head.current?.setAttribute('opacity', '1');
+        head.current?.setAttribute('transform', `rotate(${(step / STEPS) * 360} ${CENTER} ${CENTER})`);
+      },
+    );
+    setPlaying(true);
+  };
+  // No sound from a page nobody sees: leaving it or putting the app away stops the loop.
+  useEffect(() => {
+    const onHide = () => document.hidden && stop();
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      player.current?.stop();
+      player.current = null;
+    };
+  }, [stop]);
+
+  if (!data) return null;
+  const longDays = weekdayNames(lang);
+  const shortDays = weekdayNames(lang, 'short');
+  const own = track.notes.filter((n) => n.profileId === profile.id);
+  const ofDay = track.notes.filter((n) => n.day === day);
+  const today = toIsoDate(now);
+
+  const nameOf = (n: TrackNote) =>
+    n.kind === 'sets'
+      ? t('track.sets', { count: n.sets })
+      : sessionName({ activityTypeId: n.activityTypeId!, workout: n.planned?.workout }, lang);
+  const metaOf = (n: TrackNote) =>
+    [
+      n.profileId === profile.id ? undefined : partners.find((p) => p.id === n.profileId)?.name,
+      n.time,
+      n.durationMin === undefined ? undefined : t('today.minutes', { count: n.durationMin }),
+      t(`track.instruments.${n.instrument}.name`),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  const onKey = (e: KeyboardEvent, d: number) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    setDay(d);
+  };
+  const done = async (n: TrackNote) => {
+    await completeSession(db, n.planned!.id);
+    setMessage(t('track.saved', { instrument: t(`track.instruments.${n.instrument}.name`) }));
+  };
+
+  return (
+    <section aria-labelledby="track-title" className="stack track">
+      <p>
+        <a href="#/pfad">‹ {t('track.back')}</a>
+      </p>
+      <div className="hero">
+        <div>
+          <h2 id="track-title">{t('track.title')}</h2>
+          <p className="meta">
+            {t('track.week', { week: isoWeek(now).week })} ·{' '}
+            {own.length === 0
+              ? t('track.empty')
+              : t('track.played', { done: own.filter((n) => n.done).length, count: own.length })}{' '}
+            · {t('track.bpm', { bpm: track.bpm })}
+          </p>
+        </div>
+        <div className="disc">
+          <svg viewBox="0 0 370 370" role="group" aria-label={t('track.discLabel')}>
+            {DAYS.map((d) => {
+              const notes = track.notes.filter((n) => n.day === d);
+              const label = onRing(CENTER, 172, dayAngle(d));
+              return (
+                <g
+                  key={d}
+                  className="disc-day"
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={d === day}
+                  aria-label={`${shortDays[d]}, ${longDays[d]}: ${notes.map(nameOf).join(', ') || t('track.pause')}`}
+                  onClick={() => setDay(d)}
+                  onKeyDown={(e) => onKey(e, d)}
+                >
+                  <path d={slicePath(CENTER, d, 52, 157)} />
+                  <text x={label.x} y={label.y + 6} textAnchor="middle">
+                    {shortDays[d]}
+                  </text>
+                </g>
+              );
+            })}
+            <g pointerEvents="none" aria-hidden="true">
+              {DAYS.filter((d) => track.notes.every((n) => n.day !== d)).map((d) => {
+                const { x, y } = onRing(CENTER, 105, dayAngle(d));
+                return (
+                  <text key={d} className="pause" x={x} y={y + 6} textAnchor="middle">
+                    {t('track.pause')}
+                  </text>
+                );
+              })}
+              <TrackRings notes={track.notes} center={CENTER} inner={68} gap={19} width={14} />
+              <path ref={head} className="playhead" d="M185 133V28" opacity="0" />
+            </g>
+          </svg>
+          <button
+            type="button"
+            className="cta disc-play"
+            aria-label={playing ? t('track.stop') : t('track.play')}
+            onClick={playing ? stop : start}
+          >
+            <svg width="30" height="30" aria-hidden="true">
+              <path d={playing ? 'M7 4h6v22H7zM17 4h6v22h-6z' : 'M8 3l18 12L8 27z'} fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        {(partners.length > 0 || own.some((n) => !n.done)) && (
+          <div className="actions">
+            {partners.length > 0 && (
+              <button type="button" className="ghost" aria-pressed={duet} onClick={() => setDuet(!duet)}>
+                {t('track.duet', { names: partners.map((p) => p.name).join(', ') })}
+              </button>
+            )}
+            {own.some((n) => !n.done) && (
+              <button
+                type="button"
+                className="ghost"
+                aria-pressed={withPlanned}
+                onClick={() => setWithPlanned(!withPlanned)}
+              >
+                {t('track.withPlanned')}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="card" aria-live="polite">
+        <h3>{longDays[day]}</h3>
+        {ofDay.length === 0 ? (
+          <p>{t('track.pauseText')}</p>
+        ) : (
+          <ul className="track-notes">
+            {ofDay.map((n) => (
+              <li key={n.id}>
+                <span className={`track-dot ${n.instrument}`} aria-hidden="true" />
+                <span className="track-note">
+                  <strong>{nameOf(n)}</strong>
+                  <span className="muted">{metaOf(n)}</span>
+                </span>
+                {n.done ? (
+                  <span className="ok">{t('track.done')}</span>
+                ) : n.profileId === profile.id && n.planned!.start.slice(0, 10) <= today ? (
+                  <button
+                    type="button"
+                    aria-label={t('today.doneLabel', { activity: nameOf(n) })}
+                    onClick={() => void done(n)}
+                  >
+                    {t('plan.done')}
+                  </button>
+                ) : (
+                  <span className="muted">{t('track.planned')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <p role="status" className="ok">
+        {message}
+      </p>
+
+      <section className="card" aria-labelledby="track-instruments">
+        <h3 id="track-instruments">{t('track.instrumentsTitle')}</h3>
+        <ul className="track-keys">
+          {INSTRUMENTS.map((i) => (
+            <li key={i}>
+              <span className={`track-dot ${i}`} aria-hidden="true" />
+              <span>
+                <strong>{t(`track.instruments.${i}.name`)}</strong> {t(`track.instruments.${i}.what`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">{t('track.legend')}</p>
+      </section>
+    </section>
+  );
+}

@@ -25,3 +25,10 @@ Pause mode, the health hold and planned rest are written by `core/model/health.t
 kept in `profile.pauses`, so past pause weeks stay frozen after the pause ends; a health hold is recorded there when
 the person confirms a doctor's OK.
 Competitive mode comes later.
+
+## Your track (#138)
+
+`weekTrack` turns a week into notes for a round loop: every kind of activity is an instrument, done sessions play in
+full, planned ones softly. It is derived like everything else here and gives no points. What did not happen is not
+drawn, and the tempo follows the kind of activity, never the amount. The app draws the ring (`app/pages/Track.tsx`)
+and makes the sound (`app/trackSound.ts`).

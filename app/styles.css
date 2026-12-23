@@ -1793,3 +1793,185 @@ button.micro-routine {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+
+/* Your track (#138): the week as a round loop. The disc keeps its colours in both themes, like the hero card. */
+:root {
+  --track-disc: #073f3b;
+  --track-bass: #ffb26b;
+  --track-drums: #ffffff;
+  --track-melody: #7fe0d3;
+  --track-synth: #ffe066;
+  --track-percussion: #ff9db0;
+}
+.track .hero {
+  padding: 20px 12px;
+}
+.track .hero > :not(.disc) {
+  padding-inline: 8px;
+}
+.disc {
+  position: relative;
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+.disc > svg {
+  display: block;
+  width: 100%;
+}
+.disc-day {
+  cursor: pointer;
+}
+.disc-day path {
+  fill: var(--track-disc);
+  stroke: var(--hero-bg);
+  stroke-width: 3;
+}
+.disc-day[aria-pressed='true'] path {
+  fill: var(--hero-chip);
+}
+.disc-day text {
+  fill: var(--hero-text);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.disc-day[aria-pressed='true'] text {
+  font-weight: 700;
+}
+.disc .pause {
+  fill: var(--hero-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.disc-day:focus-visible {
+  outline: none;
+}
+.disc-day:focus-visible path {
+  stroke: var(--warm);
+  stroke-width: 5;
+}
+.disc-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22%;
+  min-width: 52px;
+  aspect-ratio: 1;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.track .hero button.ghost[aria-pressed='true'] {
+  background: var(--hero-text);
+  color: var(--hero-bg);
+}
+.ring-note {
+  fill: none;
+  stroke-linecap: round;
+}
+.ring-note.bass {
+  stroke: var(--track-bass);
+}
+.ring-note.drums {
+  stroke: var(--track-drums);
+}
+.ring-note.melody {
+  stroke: var(--track-melody);
+}
+.ring-note.synth {
+  stroke: var(--track-synth);
+}
+.ring-note.percussion {
+  stroke: var(--track-percussion);
+}
+.playhead {
+  stroke: var(--hero-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .playhead {
+    display: none;
+  }
+}
+.track-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--field-line);
+}
+.track-dot.bass {
+  background: var(--track-bass);
+}
+.track-dot.drums {
+  background: var(--track-drums);
+}
+.track-dot.melody {
+  background: var(--track-melody);
+}
+.track-dot.synth {
+  background: var(--track-synth);
+}
+.track-dot.percussion {
+  background: var(--track-percussion);
+}
+.track-notes,
+.track-keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.track-keys {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 8px 16px;
+}
+.track-keys li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  min-width: 0;
+}
+.track-keys li > :last-child {
+  min-width: 0;
+}
+.track-notes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.track-note {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.track-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.track-card > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+.track-card h3 {
+  margin: 0;
+}
+.track-cover {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: var(--hero-bg);
+}

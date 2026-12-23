@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
+import { STEPS, stepSeconds, type Voice, voicesAt } from './trackSound.ts';
+
+const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}): TrackNote => ({
+  id: `${day}-${instrument}`,
+  profileId: 'p',
+  day,
+  instrument,
+  done: true,
+  kind: 'session',
+  ...over,
+});
+const own = { withPlanned: true, profileId: 'p' };
+const all = (notes: TrackNote[], o = own) => Array.from({ length: STEPS }, (_, i) => voicesAt(notes, i, o));
+const loudness = (steps: Voice[][]) => steps.flat().reduce((sum, v) => sum + v.gain, 0);
+
+describe('voicesAt', () => {
+  it('leaves a rest day to the pulse', () => {
+    const pulse = loudness(all([]));
+    expect(all([]).filter((s) => s.length > 0)).toHaveLength(7);
+    expect(
+      all([])
+        .flat()
+        .every((v) => v.kind === 'kick' && v.gain < 0.2),
+    ).toBe(true);
+    expect(pulse).toBeGreaterThan(0);
+  });
+
+  it('gives every instrument something to play on its own day only', () => {
+    for (const i of INSTRUMENTS) {
+      const steps = all([note(2, i)]);
+      expect(steps.slice(8, 12).flat().length, i).toBeGreaterThan(1);
+      expect(steps.slice(12).flat(), i).toHaveLength(4);
+    }
+  });
+
+  it('plays planned notes softer than done ones, and not at all when switched off', () => {
+    const planned = [note(1, 'melody', { done: false })];
+    expect(loudness(all(planned))).toBeLessThan(loudness(all([note(1, 'melody')])));
+    expect(all(planned, { ...own, withPlanned: false })).toEqual(all([]));
+  });
+
+  it('is no louder for two sessions on the same instrument and day', () => {
+    expect(all([note(1, 'drums'), note(1, 'drums', { id: 'b' })])).toEqual(all([note(1, 'drums')]));
+  });
+
+  it('lets another person answer higher and softer', () => {
+    const freq = (steps: Voice[][]) => steps.flat().flatMap((v) => (v.kind === 'tone' ? [v] : []));
+    const [mine] = freq(all([note(1, 'melody')]));
+    const [theirs] = freq(all([note(1, 'melody', { profileId: 'q' })]));
+    expect(theirs!.freq).toBeGreaterThan(mine!.freq);
+    expect(theirs!.gain).toBeLessThan(mine!.gain);
+  });
+
+  it('plays a week in a few seconds at every tempo', () => {
+    for (const bpm of [72, 92, 112]) expect(stepSeconds(bpm) * STEPS).toBeLessThan(7);
+  });
+});
