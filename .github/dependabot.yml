@@ -28,6 +28,9 @@ updates:
       # Must match the Node runtime in .nvmrc and CI (22); raise Node, .nvmrc and these types together.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # Capacitor 9 needs Node 24; raise all Capacitor packages, android/ and Node together.
+      - dependency-name: '@capacitor/*'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -54,3 +57,9 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # Gradle and its Android plugin follow the Capacitor major version; raise them together with it.
+      - dependency-name: gradle-wrapper
+        update-types: [version-update:semver-major]
+      - dependency-name: com.android.tools.build:gradle
+        update-types: [version-update:semver-major]

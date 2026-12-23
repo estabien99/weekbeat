@@ -178,7 +178,8 @@ next starts. No dates yet. Owner decision 23.12.2026: the Android app comes befo
 - `npm run check` = lint + Prettier check + typecheck + unit tests with coverage thresholds + build. CI runs it on
   every PR, plus e2e screenshots with axe accessibility checks (WCAG 2.2 AA tags), CodeQL and a DCO sign-off
   check. Run `npm run format` before committing. Dependabot: see "Dependency security" (TypeScript minor/major,
-  `@types/node` major and `@playwright/test` are excluded on purpose, see `.github/dependabot.yml`).
+  `@types/node`, Capacitor and Gradle majors and `@playwright/test` are excluded on purpose, see
+  `.github/dependabot.yml`).
 - Work is tracked as GitHub issues with the labels `v0.1` … and `knowledge`, `connector`, `bug`, `enhancement`.
 - Tests: unit tests next to the code (`*.test.ts`, Vitest); UI screenshots in `e2e/` (Playwright, fixed clock).
   In cloud sessions the pre-installed Chromium matches `@playwright/test` 1.63.0 (pinned exactly; bump both
