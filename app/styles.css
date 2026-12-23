@@ -2025,7 +2025,66 @@ button.cover {
   fill: var(--warm);
 }
 
+/* Pfad overview: the journey in focus and one line for everything else. */
+.journey-now-head {
+  display: grid;
+  grid-template-columns: minmax(88px, 128px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.journey-now-head > div {
+  display: grid;
+  gap: 4px;
+}
+.journey-now p {
+  margin: 0;
+}
+.journey-now .undo {
+  justify-self: start;
+}
+.journey-record {
+  display: block;
+  width: 100%;
+}
+.journey-record .record {
+  fill: var(--track-disc);
+}
+.journey-record .record-hole {
+  fill: var(--warm);
+}
+.journey-record .ring-note.next {
+  stroke: var(--hero-chip);
+}
+.rhythms {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rhythms li,
+.path-links a > span {
+  display: grid;
+  gap: 2px;
+}
+.path-links a {
+  min-height: 60px;
+}
+.path-links a .muted {
+  font-weight: 400;
+}
+.path-links li:last-child a {
+  border-bottom: none;
+}
+
 /* Journeys (#139): a winding map of buttons, top to bottom, so it reads and zooms like any list. */
+.journey-choose summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
 .journey-area {
   margin: 12px 0 6px;
   font-weight: 600;

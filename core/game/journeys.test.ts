@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet } from '../model/types.ts';
-import { journeyProgress, skillTests } from './journeys.ts';
+import { focusRun, journeyProgress, skillTests } from './journeys.ts';
 
 const text = { de: 'x', en: 'x' };
 const journey: Journey = {
@@ -122,5 +122,29 @@ describe('skillTests', () => {
   it('reads seconds for holds and repetitions for everything else', () => {
     const sets = [held('2026-11-05', 30), set('2026-11-06', 'plank', { test: true, reps: 4 })];
     expect(skillTests('p', { id: 'plank', hold: true }, sets)).toEqual([{ on: '2026-11-05', value: 30 }]);
+  });
+});
+
+describe('focusRun', () => {
+  const other: Journey = { ...journey, id: 'k', steps: [{ ...journey.steps[2]!, id: 'only' }] };
+  const focus = (runs: JourneyRun[], sets: PracticeSet[] = []) =>
+    focusRun({ journeys: [journey, other], runs, sets, exercises })?.journey.id;
+  const both = [run(), run({ id: 'r2', journeyId: 'k', startedOn: '2026-11-03' })];
+
+  it('is nothing before the first journey and ignores journeys that no longer exist', () => {
+    expect(focus([])).toBeUndefined();
+    expect(focus([run({ journeyId: 'gone' })])).toBeUndefined();
+  });
+
+  it('takes the journey started last until another one is practised', () => {
+    expect(focus(both)).toBe('k');
+    expect(focus(both, [set('2026-11-05', 'rocks')])).toBe('j');
+    expect(focus(both, [set('2026-11-05', 'rocks', { profileId: 'q' })])).toBe('k');
+  });
+
+  it('prefers an open journey to a finished one', () => {
+    const done = run({ id: 'r2', journeyId: 'k', startedOn: '2026-11-09', knownStepIds: ['only'] });
+    expect(focus([run(), done])).toBe('j');
+    expect(focus([done])).toBe('k');
   });
 });

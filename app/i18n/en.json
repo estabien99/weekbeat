@@ -101,9 +101,7 @@
   },
   "path": {
     "title": "Path",
-    "intro": "Your progress over the weeks.",
-    "gameOff": "The game is switched off. You can turn it on under “Me”.",
-    "toMe": "Go to “Me”",
+    "intro": "Your journey and the rhythm that carries it.",
     "pathsTitle": "Paths",
     "choose": {
       "long": "Choose a path",
@@ -157,6 +155,20 @@
       "start": "Start refreshing",
       "running": "Refreshing: {{step}}",
       "done": "Refreshed: “{{step}}” is met again."
+    },
+    "links": {
+      "label": "More on the path",
+      "journey": "All journeys and steps",
+      "journeyText": "{{count}} journeys, step by step",
+      "blockText": "2–4 weeks focused on one exercise",
+      "blockRunning": "Running: {{name}}"
+    },
+    "rhythm": {
+      "title": "Your weekly rhythm",
+      "intro": "A path sets the beat of your week. It carries your journey because you keep at it.",
+      "none": "No rhythm yet. A path sets the beat of your week.",
+      "choose": "Choose a path",
+      "open": "See your rhythm"
     }
   },
   "me": {
@@ -988,7 +1000,8 @@
     "endHint": "If anything hurts: stop right away. You can end the block at any time, no reason needed.",
     "endConfirm": "Yes, end block",
     "result": "Last block “{{name}}”: test {{from}} → retest {{to}} repetitions.",
-    "unknownExercise": "Exercise"
+    "unknownExercise": "Exercise",
+    "toRunning": "Go to the running block"
   },
   "micro": {
     "eyebrow": "Micro",
@@ -1291,10 +1304,18 @@
     "unmarkKnown": "Practise it after all",
     "listen": "Listen to “{{sound}}”",
     "paused": "Your plan is resting. The journey waits for you.",
-    "finished": "All steps are free. Play with them as you like."
+    "finished": "All steps are free. Play with them as you like.",
+    "now": {
+      "none": "Where is your journey going?",
+      "noneText": "Pick a skill. It opens up step by step.",
+      "finished": "Journey complete",
+      "chooseNext": "Choose the next journey",
+      "open": "Open this step"
+    },
+    "chooseOther": "Choose another journey"
   },
   "snack": {
-    "weekTitle": "This week",
+    "weekTitle": "How to practise this step",
     "plan": "Plan snacks",
     "workout": "Plan a workout",
     "which": "On which days?",
@@ -1315,6 +1336,7 @@
     "notTodayLabel": "Not today: {{name}}",
     "inWeek": "Exercise snack: {{name}}",
     "notToday": "Not today",
-    "list": "Exercise snacks"
+    "list": "Exercise snacks",
+    "weekIntro": "Pick what fits your week."
   }
 }

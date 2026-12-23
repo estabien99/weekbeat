@@ -121,3 +121,37 @@ export function journeyProgress(input: {
   const current = steps.findIndex((s) => s.state === 'now');
   return { steps, ...(current >= 0 ? { current } : {}), finished: current < 0 };
 }
+
+/**
+ * The journey in focus: of the ones still open, the one the person last practised or started. Finished journeys only
+ * count when nothing else is open. Derived, so nobody has to choose or keep it up to date.
+ */
+export function focusRun(input: {
+  journeys: readonly Journey[];
+  runs: readonly JourneyRun[];
+  sets: readonly PracticeSet[];
+  blocks?: readonly PracticeBlock[];
+  exercises: readonly Exercise[];
+}): { journey: Journey; run: JourneyRun; progress: JourneyProgress } | undefined {
+  const { sets, blocks = [], exercises } = input;
+  const all = input.runs.flatMap((run) => {
+    const journey = input.journeys.find((j) => j.id === run.journeyId);
+    if (!journey) return [];
+    const mine = (x: { profileId: Id; exerciseId?: Id }) =>
+      x.profileId === run.profileId && journey.steps.some((s) => s.exerciseId === x.exerciseId);
+    const days = [
+      run.startedOn,
+      ...sets.filter(mine).map((s) => s.at.slice(0, 10)),
+      ...blocks.filter(mine).map((b) => b.startOn),
+    ].sort();
+    return [{ journey, run, last: days.at(-1)!, progress: journeyProgress({ journey, run, sets, blocks, exercises }) }];
+  });
+  const first = all.sort(
+    (a, b) =>
+      Number(a.progress.finished) - Number(b.progress.finished) ||
+      b.last.localeCompare(a.last) ||
+      b.run.startedOn.localeCompare(a.run.startedOn) ||
+      a.run.id.localeCompare(b.run.id),
+  )[0];
+  return first && { journey: first.journey, run: first.run, progress: first.progress };
+}
