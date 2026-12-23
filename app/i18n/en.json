@@ -1169,6 +1169,72 @@
         "what": "Micro sessions and practice sets"
       }
     },
-    "legend": "Solid means played, dotted means planned. The tempo comes from the kind of activity, not from the amount."
+    "legend": "Solid means played, dotted means planned. The tempo comes from the kind of activity, not from the amount.",
+    "albumTitle": "Your albums",
+    "albumText": "Every week becomes a song. Tap one and listen.",
+    "albumEmpty": "Your first song is in the making. After this week you will find it here.",
+    "season": {
+      "winter": "Winter {{years}}",
+      "spring": "Spring {{years}}",
+      "summer": "Summer {{years}}",
+      "autumn": "Autumn {{years}}"
+    },
+    "olderAlbums": "Show older albums",
+    "current": "Back to this week",
+    "songLabel": "{{name}}, week {{week}}: listen",
+    "notes_one": "{{count}} session",
+    "notes_other": "{{count}} sessions",
+    "songs": {
+      "bass": [
+        "Wet Forest Trail",
+        "Gravel in the Gears",
+        "Tailwind",
+        "Last Left Turn",
+        "Scenic Detour",
+        "Kilometre Zero",
+        "Home in the Dark",
+        "Cross-Country"
+      ],
+      "drums": [
+        "Basement Light",
+        "Iron at Night",
+        "One More Round",
+        "Bench Blues",
+        "Chalk Dust",
+        "Three Sets Later",
+        "Gym Hall Echo",
+        "Loud Room"
+      ],
+      "melody": [
+        "Mat by the Window",
+        "Long Breath",
+        "Carpet Whispers",
+        "No Rush",
+        "Half Moon",
+        "Quiet Floorboards",
+        "Tea Afterwards",
+        "Five Minutes Longer"
+      ],
+      "synth": [
+        "Neon Light",
+        "Blue Hour",
+        "Smooth as Glass",
+        "Weightless",
+        "All the Way Up",
+        "Chlorine and Chalk",
+        "Reaching Up",
+        "Last Try"
+      ],
+      "percussion": [
+        "Lunch Break",
+        "Between Two Meetings",
+        "Hallway Radio",
+        "Kitchen Rhythm",
+        "Short and Sweet",
+        "Stairwell",
+        "Coffee's On",
+        "Little Break"
+      ]
+    }
   }
 }

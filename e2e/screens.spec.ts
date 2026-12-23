@@ -1713,5 +1713,65 @@ for (const lang of ['de', 'en'] as const) {
       await expect(list).toContainText(t.track.done);
       await expect(page.locator('.track .hero')).toContainText(played(4));
     });
+
+    test(`track album: past weeks as songs, open one, back to this week (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      const log = (start: string, activityTypeId: string) => ({
+        id: `a-${start}`,
+        profileId: alex.id,
+        start,
+        activityTypeId,
+        durationMin: 40,
+        source: 'manual',
+      });
+      await page.goto('/#/track');
+      const albums = page.getByRole('region', { name: t.track.albumTitle });
+      await expect(albums).toContainText(t.track.albumEmpty);
+
+      // Three autumn weeks, one in summer, one in spring; the week of 2 November had nothing and is not mentioned.
+      await seed(page, {
+        loggedActivities: [
+          log('2026-11-09T18:00', 'weight-training'),
+          log('2026-11-11T19:00', 'yoga'),
+          log('2026-11-12T18:00', 'bodyweight-circuit'),
+          log('2026-10-28T18:00', 'bouldering'),
+          log('2026-10-20T19:00', 'yoga'),
+          log('2026-10-24T11:00', 'mtb'),
+          log('2026-10-25T11:00', 'mtb'),
+          log('2026-07-08T18:00', 'swimming-laps'),
+          log('2026-04-15T18:00', 'jogging'),
+        ],
+      });
+      const season = (key: 'autumn' | 'summer' | 'spring') => t.track.season[key].replace('{{years}}', '2026');
+      await expect(albums.getByRole('heading', { level: 4 })).toHaveText([season('autumn'), season('summer')]);
+      await expect(albums.locator('.cover')).toHaveCount(4);
+      await albums.getByRole('button', { name: t.track.olderAlbums }).click();
+      await expect(albums.getByRole('heading', { name: season('spring') })).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12c-track-album', project, lang);
+
+      // Week 46: mostly drums, so its name comes from that list. It opens on the disc and plays.
+      const name = t.track.songs.drums[46 % t.track.songs.drums.length]!;
+      const cover = albums.getByRole('button', {
+        name: t.track.songLabel.replace('{{name}}', name).replace('{{week}}', '46'),
+      });
+      await cover.click();
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(name);
+      await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+      await expect(cover).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.track .hero')).toContainText(t.track.notes_other.replace('{{count}}', '3'));
+      await expect(page.locator('.track-notes')).toContainText(t.track.done);
+      await page.getByRole('button', { name: t.track.stop, exact: true }).click();
+      await expectAccessible(page);
+      await shot(page, '12d-track-song', project, lang);
+
+      await page.getByRole('button', { name: t.track.current }).click();
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.track.title);
+      await expect(cover).toHaveAttribute('aria-pressed', 'false');
+    });
   });
 }

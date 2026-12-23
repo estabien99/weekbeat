@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import type { LoggedActivity, PlannedSession, PracticeSet } from '../model/types.ts';
-import { INSTRUMENTS, type TrackInput, weekTrack } from './track.ts';
+import { INSTRUMENTS, type TrackInput, trackAlbums, weekTrack } from './track.ts';
 
 // 2026-11-16 is a Monday.
 const MONDAY = '2026-11-16';
@@ -137,5 +137,66 @@ describe('weekTrack', () => {
     expect(track({ logs: [lively(0), lively(1), lively(2)] }).bpm).toBe(one);
     expect(track({ logs: [calm] }).bpm).toBeLessThan(one);
     expect(one).toBeLessThanOrEqual(112);
+  });
+});
+
+describe('trackAlbums', () => {
+  const albums = (over: Partial<Parameters<typeof trackAlbums>[0]> = {}) =>
+    trackAlbums({
+      weekStart: MONDAY,
+      profileId: 'p',
+      logs: [],
+      planned: [],
+      sets: [],
+      catalogue: activityCatalogue,
+      ...over,
+    });
+
+  it('lists past weeks with something done, newest first, without gaps or the running week', () => {
+    const [album, ...rest] = albums({
+      logs: [
+        log('2026-10-19T18:00'),
+        log('2026-11-09T18:00'),
+        log('2026-11-16T18:00'),
+        log('2026-11-09T18:00', { profileId: 'q' }),
+      ],
+      planned: [session('2026-11-03T18:00')],
+      sets: [set('2026-10-28T08:00')],
+    });
+    expect(rest).toEqual([]);
+    expect(album).toMatchObject({ season: 'autumn', year: 2026 });
+    expect(album!.songs.map((s) => [s.track.weekStart, s.week, s.track.notes.length])).toEqual([
+      ['2026-11-09', 46, 1],
+      ['2026-10-26', 44, 1],
+      ['2026-10-19', 43, 1],
+    ]);
+  });
+
+  it('groups by season; a winter runs over New Year', () => {
+    const logs = ['2025-11-27', '2025-12-10', '2026-01-14', '2026-02-25', '2026-03-05', '2026-07-01'].map((d) =>
+      log(`${d}T18:00`),
+    );
+    expect(albums({ logs }).map((a) => [a.season, a.year, a.songs.length])).toEqual([
+      ['summer', 2026, 1],
+      ['spring', 2026, 1],
+      ['winter', 2025, 3],
+      ['autumn', 2025, 1],
+    ]);
+  });
+
+  it('takes its theme from the instrument heard most', () => {
+    const logs = [
+      log('2026-11-09T18:00'),
+      log('2026-11-10T18:00', { activityTypeId: 'yoga' }),
+      log('2026-11-12T18:00', { activityTypeId: 'stretching' }),
+    ];
+    expect(albums({ logs })[0]!.songs[0]!.theme).toBe('melody');
+  });
+
+  it('keeps logs of one session together over midnight between two weeks', () => {
+    const watch = log('2026-11-08T23:50', { source: 'garmin' });
+    const songs = albums({ logs: [watch, log('2026-11-09T00:05', { mergedIntoId: watch.id })] })[0]!.songs;
+    expect(songs).toHaveLength(1);
+    expect(songs[0]!.track.notes).toHaveLength(1);
   });
 });

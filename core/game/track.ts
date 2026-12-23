@@ -8,6 +8,7 @@ import type {
   PlannedSession,
   PracticeSet,
 } from '../model/types.ts';
+import { isoWeek, toIsoDate, weekOf } from '../week.ts';
 import { TRACK_TUNING } from './tuning.ts';
 
 /**
@@ -176,4 +177,76 @@ function trackBpm(notes: readonly TrackNote[], metOf: (id: Id) => number | undef
   if (mets.length === 0) return min;
   const average = mets.reduce((a, b) => a + b, 0) / mets.length;
   return Math.min(max, Math.max(min, Math.round(base + perMet * average)));
+}
+
+export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+
+/** A past week as a song: its done notes and what its name is picked from. */
+export interface Song {
+  track: Track;
+  week: number;
+  /** The instrument heard most; the song's name comes from its list. */
+  theme: Instrument;
+}
+
+/** The songs of one season, newest first. `year` is the one the season began in (winter 2026 runs into 2027). */
+export interface Album {
+  season: Season;
+  year: number;
+  songs: Song[];
+}
+
+const mondayOf = (iso: string): IsoDate => toIsoDate(weekOf(new Date(`${iso.slice(0, 10)}T12:00`))[0]!);
+
+/** The season most of the week lies in, by calendar month of its Thursday (as the ISO week's year is decided). */
+function seasonOf(weekStart: IsoDate): { season: Season; year: number } {
+  const thursday = weekOf(new Date(`${weekStart}T12:00`))[3]!;
+  const month = thursday.getMonth() + 1;
+  const year = thursday.getFullYear();
+  if (month <= 2) return { season: 'winter', year: year - 1 };
+  return { season: month === 12 ? 'winter' : month <= 5 ? 'spring' : month <= 8 ? 'summer' : 'autumn', year };
+}
+
+/**
+ * The person's past weeks as albums, newest first. Only weeks before `weekStart` with something done are songs; a
+ * week without one is not listed as a gap. Derived every time, so correcting a log corrects its song.
+ */
+export function trackAlbums(input: Omit<TrackInput, 'profileIds'> & { profileId: Id }): Album[] {
+  const { profileId, weekStart, catalogue } = input;
+  const logs = input.logs.filter((l) => l.profileId === profileId);
+  const startOf = new Map(logs.map((l) => [l.id, l.start]));
+  const plannedById = new Map(input.planned.map((s) => [s.id, s]));
+  // Sorted into weeks first (a merged log goes with its main log), so years of logs stay quick.
+  const weeks = new Map<IsoDate, { logs: LoggedActivity[]; sets: PracticeSet[] }>();
+  const weekFor = (iso: string) => {
+    const key = mondayOf(iso);
+    const week = weeks.get(key) ?? { logs: [], sets: [] };
+    weeks.set(key, week);
+    return week;
+  };
+  for (const l of logs) weekFor((l.mergedIntoId && startOf.get(l.mergedIntoId)) || l.start).logs.push(l);
+  for (const s of input.sets) if (s.profileId === profileId) weekFor(s.at).sets.push(s);
+
+  const albums: Album[] = [];
+  for (const [start, rows] of [...weeks].sort(([a], [b]) => b.localeCompare(a))) {
+    if (start >= weekStart) continue;
+    const planned = rows.logs.flatMap((l) => plannedById.get(l.plannedSessionId ?? '') ?? []);
+    const track = weekTrack({
+      weekStart: start,
+      profileIds: [profileId],
+      ...rows,
+      planned: [...new Set(planned)],
+      catalogue,
+    });
+    const notes = track.notes.filter((n) => n.done);
+    if (notes.length === 0) continue;
+    const count = (i: Instrument) => notes.filter((n) => n.instrument === i).length;
+    const theme = INSTRUMENTS.reduce((best, i) => (count(i) > count(best) ? i : best));
+    const song: Song = { track: { ...track, notes }, week: isoWeek(new Date(`${start}T12:00`)).week, theme };
+    const { season, year } = seasonOf(start);
+    const album = albums.at(-1);
+    if (album?.season === season && album.year === year) album.songs.push(song);
+    else albums.push({ season, year, songs: [song] });
+  }
+  return albums;
 }
