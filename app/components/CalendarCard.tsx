@@ -80,11 +80,13 @@ export function CalendarCard({ profiles }: { profiles: Profile[] }) {
       )}
       {status && (
         <p>
-          {t('calendar.status', {
-            count: status.blocks,
-            until: lastDay(status.state.until ?? status.state.enabledAt),
-            imported: date(status.state.importedAt ?? status.state.enabledAt),
-          })}
+          {status.state
+            ? t('calendar.status', {
+                count: status.blocks,
+                until: lastDay(status.state.until ?? status.state.enabledAt),
+                imported: date(status.state.importedAt ?? status.state.enabledAt),
+              })
+            : t('calendar.restored', { count: status.blocks, until: lastDay(status.lastEnd!) })}
         </p>
       )}
       <details className="calendar-how">

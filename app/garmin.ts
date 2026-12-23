@@ -190,3 +190,16 @@ export async function garminStatus(profileId: Id): Promise<{ state: ConnectorSta
   if (!state && activities === 0) return null;
   return { state: state ?? { id: garminStateId(profileId), profileId, enabledAt: '' }, activities };
 }
+
+/**
+ * After an import replaced the people on this device: forgets the connector rows of people who are gone, whom no card
+ * shows any more, and withdraws their access at intervals.icu. `unrevoked` counts the ones it could not reach there.
+ */
+export async function dropReplacedConnections(fetchFn: typeof fetch = fetch): Promise<{ unrevoked: number }> {
+  const people = new Set((await db.profiles.toArray()).map((p) => p.id));
+  const gone = (await db.connectors.toArray()).filter((c) => c.profileId && !people.has(c.profileId));
+  // Off the device first: closing the app while intervals.icu is slow must not leave a token behind.
+  await db.connectors.bulkDelete(gone.map((c) => c.id));
+  const revoked = await Promise.all(gone.flatMap((c) => (c.accessToken ? [revoke(c.accessToken, fetchFn)] : [])));
+  return { unrevoked: revoked.filter((ok) => !ok).length };
+}

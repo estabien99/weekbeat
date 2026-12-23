@@ -360,7 +360,9 @@
       "logged_other": "{{count}} logged activities",
       "places_one": "{{count}} place",
       "places_other": "{{count}} places"
-    }
+    },
+    "exportFailed": "The export did not work and nothing was saved. Check the free storage and try again.",
+    "importedUnrevoked": "The earlier access to intervals.icu is deleted from this device. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
   },
   "interview": {
     "progress": "Question {{n}} of {{of}}",
@@ -730,7 +732,7 @@
     },
     "garmin": {
       "title": "Garmin activities (intervals.icu)",
-      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under Settings → Garmin activities, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of the last four weeks; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
+      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under Settings → Garmin activities, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of this week and the four weeks before; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
       "policy": "intervals.icu: privacy policy"
     }
   },
@@ -1072,7 +1074,9 @@
     "errors": {
       "not-ical": "This is not a calendar file (iCal), or it can't be read.",
       "too-large": "The calendar file is too large (10 MB at most)."
-    }
+    },
+    "restored_one": "{{count}} busy time up to {{until}}, restored from an export.",
+    "restored_other": "{{count}} busy times up to {{until}}, restored from an export."
   },
   "garmin": {
     "title": "Garmin activities (via intervals.icu)",
@@ -1104,7 +1108,7 @@
     "deleteConfirm_other": "Delete {{count}} activities of {{name}} taken over from intervals.icu? Check-ins and your own entries stay.",
     "deleted_one": "{{count}} activity of {{name}} taken over is deleted.",
     "deleted_other": "{{count}} activities of {{name}} taken over are deleted.",
-    "kept": "Weekbeat fetches the activities of the last four weeks when you ask it to. The access stays on this device only and is not in the export; the activities taken over are part of your export.",
+    "kept": "Weekbeat fetches the activities of this week and the four weeks before when you ask it to. The access stays on this device only and is not in the export; the activities taken over are part of your export.",
     "recordedWith": "Recorded: {{device}}",
     "errors": {
       "denied": "The connection was declined or cancelled at intervals.icu.",

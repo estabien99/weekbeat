@@ -130,10 +130,11 @@ next starts. No dates yet. Owner decision 23.12.2026: the Android app comes befo
 
 ## Dependency security
 
-- **Dependabot** (`.github/dependabot.yml`): npm and GitHub Actions, weekly; patch + minor version updates grouped
-  into one PR per ecosystem; 5-day cooldown for new releases (security updates are exempt by GitHub's design).
+- **Dependabot** (`.github/dependabot.yml`): npm, GitHub Actions and Gradle (`android/`), weekly; patch + minor version
+  updates grouped into one PR per ecosystem; 5-day cooldown for new releases (security updates are exempt by GitHub's design).
 - **Auto-merge** (`.github/workflows/dependabot-auto-merge.yml`, GitHub's official pattern): only for PRs from
-  `dependabot[bot]`; patch and minor updates (security updates included) get auto-merge (squash); majors never.
+  `dependabot[bot]`; patch and minor updates (security updates included) get auto-merge (squash); majors and
+  Gradle updates never (check the Android build and Capacitor's supported versions first).
   The ruleset still applies: they only merge when CI and CodeQL are green.
 - **At the start of each work block:**
   1. Open Dependabot PRs: majors and failed ones are ours. Read the changelog/release notes, adapt the code, push

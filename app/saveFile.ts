@@ -1,8 +1,9 @@
 /**
  * Hands a text file to the person. In the browser it downloads; the Android app has no downloads, so the file goes
  * to the system's share sheet (save to Drive, Files, …). The app keeps only the latest one, in its private cache.
+ * Says whether it was handed over or the person closed the share sheet; everything else that goes wrong throws.
  */
-export async function saveTextFile(name: string, text: string): Promise<void> {
+export async function saveTextFile(name: string, text: string): Promise<'saved' | 'cancelled'> {
   if (import.meta.env.VITE_NATIVE === '1') {
     const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([
       import('@capacitor/filesystem'),
@@ -17,8 +18,14 @@ export async function saveTextFile(name: string, text: string): Promise<void> {
       encoding: Encoding.UTF8,
       recursive: true,
     });
-    await Share.share({ files: [uri] });
-    return;
+    try {
+      await Share.share({ files: [uri] });
+    } catch (e) {
+      // The plugin's only sign of a closed share sheet is this message (SharePlugin.java).
+      if (e instanceof Error && e.message === 'Share canceled') return 'cancelled';
+      throw e;
+    }
+    return 'saved';
   }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -26,4 +33,5 @@ export async function saveTextFile(name: string, text: string): Promise<void> {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return 'saved';
 }
