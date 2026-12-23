@@ -101,6 +101,9 @@ function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nT
     }
     case 'variety':
       return { de: 'bringt Abwechslung in die Woche', en: 'adds variety to your week' };
+    case 'balance':
+      // Only ranks activities against each other; the other terms say what the session is good for.
+      return undefined;
     case 'membership':
       return { de: 'mit deiner Mitgliedschaft', en: 'covered by your membership' };
     case 'spread':

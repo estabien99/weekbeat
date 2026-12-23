@@ -57,10 +57,11 @@ export function rank(
   sctx: ScoreContext,
   weights: ScoringWeights,
 ): Ranked[] {
-  return candidates
-    .filter((c) => rejectionOf(c, cctx) === null)
+  const possible = candidates.filter((c) => rejectionOf(c, cctx) === null);
+  const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))] };
+  return possible
     .map((c) => {
-      const terms = scoreTerms(c, sctx, weights);
+      const terms = scoreTerms(c, ctx, weights);
       return { c, terms, score: total(terms) };
     })
     .sort(better);

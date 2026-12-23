@@ -29,12 +29,31 @@ export interface ScoreContext {
   catalogue: readonly ActivityType[];
   /** The current step of the person's active path (path.ts); it counts while the week has fewer matching days. */
   pathFocus?: PathFocus;
+  /** Activities that can still be planned in this round (`rank` sets them); `balance` compares with these. */
+  rivals?: readonly ActivityType[];
 }
 
 /** Complement needs this week still leaves open (hobbies count as done regularly). */
 export function openNeeds(ctx: ScoreContext): OpenComplement[] {
   const ids = [...ctx.week.profile.hobbies, ...ctx.week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
   return openComplements(ids, ctx.catalogue, ctx.rules);
+}
+
+/** This week's sessions the balance counts for an option: the same activity for a hobby, else the same category. */
+function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
+  const hobby = week.profile.hobbies.includes(activity.id);
+  return week.done.filter((d) => (hobby ? d.activity?.id === activity.id : d.activity?.category === activity.category))
+    .length;
+}
+
+/**
+ * How far an activity is ahead of the others (#134): 1 for the least planned one, less the more sessions it already
+ * has beyond that, so the person's activities share the week instead of one filling it.
+ */
+export function balance(week: ProfileWeek, activity: ActivityType, rivals: readonly ActivityType[]): number {
+  const own = alreadyThere(week, activity);
+  const least = Math.min(own, ...rivals.map((a) => alreadyThere(week, a)));
+  return 1 / (1 + own - least);
 }
 
 const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
@@ -63,6 +82,8 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   complement: (c, ctx) => (openNeeds(ctx).some((n) => n.candidates.some((a) => a.id === c.activity.id)) ? 1 : 0),
   /** A category the week does not have yet. */
   variety: (c, ctx) => (ctx.week.done.some((d) => d.activity?.category === c.activity.category) ? 0 : 1),
+  /** Shares the week between the person's activities; their own programme's sessions are never held back. */
+  balance: (c, ctx) => (c.origin === 'programme' ? 1 : balance(ctx.week, c.activity, ctx.rivals ?? [])),
   /** The place is covered by one of the person's memberships. */
   membership: (c, ctx) => (c.place?.membershipIds.some((id) => ctx.week.membershipIds.has(id)) ? 1 : 0),
   /** A day without another session. */
