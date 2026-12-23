@@ -4,7 +4,7 @@
  * dependency, and the schemas sit next to the model they check.
  */
 
-import { EQUIPMENT, EXERCISE_CATEGORIES, EXERCISE_LICENCES, MUSCLE_GROUPS } from './types.ts';
+import { EQUIPMENT, EXERCISE_CATEGORIES, EXERCISE_LICENCES, MIX_AMOUNTS, MUSCLE_GROUPS } from './types.ts';
 
 type Check = (v: unknown, path: string) => string | null;
 
@@ -168,6 +168,8 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     level: oneOf('beginner', 'intermediate', 'advanced'),
     goals: arr(goal),
     hobbies: arr(nonEmpty),
+    activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
+    ridesInDark: opt(bool),
     limitations: arr(obj({ tag: str, note: opt(str) })),
     game: obj({ enabled: bool, weeklyMaxSessions: opt(num) }),
     preferredSessionMin: opt(positive),
@@ -180,7 +182,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
   activityTypes: obj({
     id: nonEmpty,
     name: text,
-    category: oneOf('cycling', 'strength', 'hiit', 'mobility', 'endurance', 'swimming'),
+    category: oneOf('cycling', 'strength', 'hiit', 'mobility', 'endurance', 'swimming', 'climbing'),
     met: num,
     compendium: opt(obj({ code: str, met: num, description: str })),
     setting: oneOf('indoor', 'outdoor', 'both'),
@@ -231,12 +233,13 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     bookingUrl: opt(httpsUrl),
     singleVisitPriceEur: opt(num),
     travelMin: opt(num),
+    fromWorkMin: opt(num),
     monthlyVisitLimit: opt(num),
   }),
   availability: obj({
     id: nonEmpty,
     profileId: nonEmpty,
-    windows: arr(obj({ day: weekday, from: hhmm, to: hhmm })),
+    windows: arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) })),
     busy: arr(obj({ start: isoDateTime, end: isoDateTime, source: str })),
   }),
   plannedSessions: obj({

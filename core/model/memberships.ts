@@ -32,6 +32,7 @@ export interface NewPlace {
   bookingUrl?: string;
   singleVisitPriceEur?: number;
   travelMin?: number;
+  fromWorkMin?: number;
   monthlyVisitLimit?: number;
 }
 
@@ -160,6 +161,9 @@ async function validatePlace(db: WeekbeatDB, p: NewPlace): Promise<void> {
   if (p.travelMin !== undefined && (!Number.isInteger(p.travelMin) || p.travelMin < 0)) {
     throw new ValidationError('travelMin', 'Travel time must be a whole number of minutes');
   }
+  if (p.fromWorkMin !== undefined && (!Number.isInteger(p.fromWorkMin) || p.fromWorkMin < 0)) {
+    throw new ValidationError('fromWorkMin', 'Time from work must be a whole number of minutes');
+  }
   limit('monthlyVisitLimit', p.monthlyVisitLimit);
   httpsOnly(trimmed(p.bookingUrl));
   if (p.openingHours) normalizeWindows(p.openingHours);
@@ -182,6 +186,7 @@ function placeRecord(id: Id, p: NewPlace): Place {
     ...(bookingUrl ? { bookingUrl } : {}),
     ...(p.singleVisitPriceEur !== undefined ? { singleVisitPriceEur: p.singleVisitPriceEur } : {}),
     ...(p.travelMin !== undefined ? { travelMin: p.travelMin } : {}),
+    ...(p.fromWorkMin !== undefined ? { fromWorkMin: p.fromWorkMin } : {}),
     ...(p.monthlyVisitLimit !== undefined ? { monthlyVisitLimit: p.monthlyVisitLimit } : {}),
   };
 }

@@ -206,6 +206,10 @@
       "walk": {
         "label": "Gehen",
         "sub": "zügig"
+      },
+      "boulder": {
+        "label": "Bouldern",
+        "sub": "in der Halle"
       }
     },
     "times": {
@@ -222,7 +226,8 @@
       "auto": "Weekbeat wählt",
       "perWeek": "{{count}}×",
       "autoHint": "„Weekbeat wählt“ richtet sich nach dem WHO-Wochenziel und deinen freien Tagen.",
-      "next": "Woche zeigen"
+      "next": "Woche zeigen",
+      "workBreak": "Mittags von Montag bis Freitag ist meine Arbeitspause (12–13 Uhr, nur was in der Nähe geht)"
     },
     "week": {
       "title": "Deine erste Woche",
@@ -241,9 +246,11 @@
       "strength_one": "Kraft an {{count}} Tag (WHO: an {{min}} Tagen).",
       "strength_other": "Kraft an {{count}} Tagen (WHO: an {{min}} Tagen).",
       "needsCoach": "Freeletics: Trag deine Coach-Tage unter „Ich“ ein, dann plant Weekbeat sie mit.",
-      "needsPlace": "Studio und Schwimmen brauchen einen Ort: Leg ihn unter „Ich“ → „Orte“ an.",
+      "needsPlace": "Studio, Schwimmbad oder Boulderhalle: Weekbeat plant erst einmal ohne Anfahrt. Anfahrt, Zeiten und Mitgliedschaft ergänzt du unter „Ich“ → „Orte“.",
       "accept": "Passt, los geht's",
-      "healthNext": "Vorher noch kurz: {{count}} Fragen zur Gesundheit."
+      "healthNext": "Vorher noch kurz: {{count}} Fragen zur Gesundheit.",
+      "mix": "Mehr oder weniger davon?",
+      "mixed": "Woche neu vorgeschlagen."
     },
     "healthTitle": "Kurz zur Gesundheit"
   },
@@ -278,7 +285,9 @@
     "from": "Von",
     "to": "Bis",
     "remove": "Entfernen: {{day}} {{from}}–{{to}}",
-    "invalid": "Bitte eine gültige Zeit wählen; das Ende muss nach dem Beginn liegen."
+    "invalid": "Bitte eine gültige Zeit wählen; das Ende muss nach dem Beginn liegen.",
+    "workBreak": "Arbeitspause",
+    "isWorkBreak": "Das ist eine Arbeitspause: nur was in der Nähe geht und kurz genug ist"
   },
   "errors": {
     "name": "Bitte einen Namen eingeben.",
@@ -321,7 +330,8 @@
     "routine": "Diese Bewegungspause gibt es nicht.",
     "minutes": "Eine Mikro-Einheit dauert 2–10 Minuten.",
     "reps": "Bitte eine ganze Zahl ab 1 eingeben.",
-    "exercise": "Bitte eine Übung wählen."
+    "exercise": "Bitte eine Übung wählen.",
+    "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein."
   },
   "data": {
     "title": "Deine Daten",
@@ -385,7 +395,8 @@
     "strength": "Kraft",
     "hiit": "HIIT",
     "mobility": "Mobilität",
-    "swimming": "Schwimmen"
+    "swimming": "Schwimmen",
+    "climbing": "Klettern"
   },
   "plan": {
     "thisWeek": "Diese Woche",
@@ -452,7 +463,15 @@
     "perDaySummary_one": "{{count}} Check-in pro Tag",
     "perDaySummary_other": "{{count}} Check-ins pro Tag",
     "usedSummary": "{{used}} von {{count}} Check-ins diesen Monat",
-    "limitFromSummary": "ab {{date}}: höchstens {{count}} Check-ins pro Monat"
+    "limitFromSummary": "ab {{date}}: höchstens {{count}} Check-ins pro Monat",
+    "uses": "Was nutzt du damit? Tippe an, und Weekbeat plant es mit ein.",
+    "usesFor": "Was nutzt du mit {{label}}?",
+    "use": {
+      "gym": "Fitnessstudio",
+      "pool": "Schwimmbad",
+      "boulder": "Boulderhalle",
+      "classes": "Yoga & Kurse"
+    }
   },
   "places": {
     "title": "Orte",
@@ -490,7 +509,11 @@
     "confirmRemove": "{{name}} wirklich entfernen? Bereits übernommene Einheiten bleiben im Plan.",
     "visitLimit": "Besuche pro Monat an diesem Ort (optional)",
     "visitLimitHint": "Nur wenn der Anbieter für diesen Ort ein eigenes Limit nennt (zum Beispiel bei Urban Sports Club im Ortsprofil).",
-    "visitLimitSummary": "höchstens {{count}} Besuche pro Monat"
+    "visitLimitSummary": "höchstens {{count}} Besuche pro Monat",
+    "fromWork": "Wie viele Minuten von der Arbeit? (optional)",
+    "fromWorkHint": "Nur ausfüllen, wenn du in einer Arbeitspause dorthin kannst.",
+    "fromWorkSummary_one": "{{count}} Minute von der Arbeit",
+    "fromWorkSummary_other": "{{count}} Minuten von der Arbeit"
   },
   "checkIn": {
     "open": "Bei {{name}} einchecken",
@@ -1091,5 +1114,15 @@
       "network": "intervals.icu ist gerade nicht erreichbar. Bitte prüfe die Verbindung und versuche es noch einmal.",
       "bad-response": "Die Antwort von intervals.icu ließ sich nicht lesen."
     }
+  },
+  "mix": {
+    "title": "Deine Mischung",
+    "hint": "Wovon möchtest du gerade mehr oder weniger? Weekbeat verteilt die nächsten Vorschläge danach. Schon übernommene Einheiten bleiben.",
+    "more": "Mehr",
+    "normal": "Normal",
+    "less": "Weniger",
+    "off": "Gerade nicht",
+    "dark": "Ich fahre auch im Dunkeln (mit Licht)",
+    "change": "Mehr oder weniger von etwas? Mischung anpassen"
   }
 }

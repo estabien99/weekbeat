@@ -11,6 +11,8 @@ import {
   type Weekday,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { MixFields, type Mix } from '../components/MixFields.tsx';
+import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { db } from '../db.ts';
@@ -23,6 +25,8 @@ import {
   draftInput,
   draftProfile,
   firstWeek,
+  hasWorkdayNoon,
+  hobbiesOf,
   needsOf,
   saveSetup,
   slotOf,
@@ -52,6 +56,14 @@ interface Week {
   notes: PlanNote[];
 }
 
+const planBase = (weekStart: string, notBefore: string) => ({
+  weekStart,
+  notBefore,
+  catalogue: activityCatalogue,
+  rules: knowledgeRules,
+  daylight: daylightFor(weekStart, fallbackSpot()),
+});
+
 /**
  * First run (issue #61): a name, then three taps — what the person likes, when it fits, and the first week to
  * swap and accept — then the health self-check. Nothing is stored until the self-check is answered; then
@@ -66,6 +78,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   const [tiles, setTiles] = useState<TileId[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [frequency, setFrequency] = useState<Frequency>('auto');
+  const [workBreak, setWorkBreak] = useState(false);
+  const [mix, setMix] = useState<Mix>({ activityMix: [], ridesInDark: false });
   const [slotsError, setSlotsError] = useState(false);
   const [week, setWeek] = useState<Week | null>(null);
   const [message, setMessage] = useState('');
@@ -82,20 +96,24 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
     heading.current?.focus();
   }, [stage]);
 
-  const choices: SetupChoices = { name, lang, tiles, slots, frequency };
-  const input = useMemo(
-    () =>
-      week &&
-      draftInput(
-        { name, lang, tiles, slots, frequency },
-        { weekStart: week.weekStart, notBefore: week.notBefore, catalogue: activityCatalogue, rules: knowledgeRules },
-      ),
-    [week, name, lang, tiles, slots, frequency],
+  const choices = useMemo<SetupChoices>(
+    () => ({ name, lang, tiles, slots, frequency, workBreak, ...mix }),
+    [name, lang, tiles, slots, frequency, workBreak, mix],
   );
+  const input = useMemo(() => week && draftInput(choices, planBase(week.weekStart, week.notBefore)), [week, choices]);
 
   const go = (next: Stage) => {
     setMessage('');
     setStage(next);
+  };
+
+  /** The first proposal again with another mix; earlier swaps no longer apply. */
+  const changeMix = (m: Mix) => {
+    if (!week) return;
+    setMix(m);
+    const next = firstWeek(draftInput({ ...choices, ...m }, planBase(week.weekStart, week.notBefore)));
+    setWeek({ ...week, ...next, declined: [] });
+    setMessage(t('setup.week.mixed'));
   };
 
   const showWeek = () => {
@@ -106,8 +124,11 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
     const now = new Date();
     const weekStart = toIsoDate(weekOf(now)[0]!);
     const notBefore = localIso(now);
-    const base = { weekStart, notBefore, catalogue: activityCatalogue, rules: knowledgeRules };
-    const { sessions, notes } = firstWeek(draftInput(choices, base));
+    // What was picked may have changed since the mix was set.
+    const hobbies = hobbiesOf(tiles);
+    const kept = { ...mix, activityMix: mix.activityMix.filter((m) => hobbies.includes(m.activityTypeId)) };
+    setMix(kept);
+    const { sessions, notes } = firstWeek(draftInput({ ...choices, ...kept }, planBase(weekStart, notBefore)));
     setWeek({ weekStart, notBefore, sessions, declined: [], notes });
     go('week');
   };
@@ -151,6 +172,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
             setSlotsError(false);
           }}
           onFrequency={setFrequency}
+          workBreak={workBreak}
+          onWorkBreak={setWorkBreak}
           onBack={() => go('likes')}
           onNext={showWeek}
         />
@@ -161,6 +184,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           tiles={tiles}
           week={week}
           message={message}
+          mix={mix}
+          onMix={changeMix}
           onSwap={(i) => {
             const before = week.sessions[i]!;
             const next = swapSession(input, week.sessions, i, week.declined);
@@ -333,18 +358,22 @@ function TimesStep({
   heading,
   slots,
   frequency,
+  workBreak,
   error,
   onSlots,
   onFrequency,
+  onWorkBreak,
   onBack,
   onNext,
 }: {
   heading: Heading;
   slots: Slot[];
   frequency: Frequency;
+  workBreak: boolean;
   error: boolean;
   onSlots: (s: Slot[]) => void;
   onFrequency: (f: Frequency) => void;
+  onWorkBreak: (on: boolean) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
@@ -373,6 +402,12 @@ function TimesStep({
         <p className="error" role="alert">
           {t('setup.times.none')}
         </p>
+      )}
+      {hasWorkdayNoon(slots) && (
+        <label className="choice">
+          <input type="checkbox" checked={workBreak} onChange={(e) => onWorkBreak(e.target.checked)} />
+          <span>{t('setup.times.workBreak')}</span>
+        </label>
       )}
       <fieldset className="freq">
         <legend>{t('setup.times.howOften')}</legend>
@@ -434,6 +469,8 @@ function WeekStep({
   tiles,
   week,
   message,
+  mix,
+  onMix,
   onSwap,
   onBack,
   onNext,
@@ -442,6 +479,8 @@ function WeekStep({
   tiles: TileId[];
   week: Week;
   message: string;
+  mix: Mix;
+  onMix: (m: Mix) => void;
   onSwap: (i: number) => void;
   onBack: () => void;
   onNext: () => void;
@@ -508,6 +547,10 @@ function WeekStep({
           })}
         </ul>
       )}
+      <fieldset className="setup-mix">
+        <legend>{t('setup.week.mix')}</legend>
+        <MixFields hobbies={hobbiesOf(tiles)} value={mix} onChange={onMix} withOff={false} />
+      </fieldset>
       <p className="small" role="status">
         {message}
       </p>

@@ -3,6 +3,7 @@ import { adultWeeklyTarget } from '../knowledge.ts';
 import { strengthDays } from './candidates.ts';
 import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
 import { dayIndexOf } from './time.ts';
+import { travelTo } from './workBreak.ts';
 import { type Candidate, type ScoreTerm, TERMS } from './types.ts';
 
 /**
@@ -34,6 +35,7 @@ export const CATEGORIES: Record<ActivityCategory, I18nText> = {
   mobility: { de: 'Mobilität', en: 'mobility' },
   endurance: { de: 'Ausdauer', en: 'endurance' },
   swimming: { de: 'Schwimmen', en: 'swimming' },
+  climbing: { de: 'Klettern', en: 'climbing' },
 };
 
 const join = (parts: string[], and: string) =>
@@ -109,7 +111,7 @@ function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nT
     case 'spread':
       return { de: 'an einem sonst freien Tag', en: 'on an otherwise free day' };
     case 'distance':
-      return (c.place?.travelMin ?? 0) === 0 ? { de: 'ohne Anfahrt', en: 'no travel' } : undefined;
+      return travelTo(c.place, c.workBreak) === 0 ? { de: 'ohne Anfahrt', en: 'no travel' } : undefined;
   }
 }
 
@@ -138,6 +140,8 @@ export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreCon
   // A built-in workout names its template and, while the week lacks strength days, says which one this is.
   const strength = c.workout ? strengthPhrase(ctx) : undefined;
   if (strength) phrases.splice(0, phrases.length, ...[strength, ...phrases].slice(0, 2));
+  // In a work break, that it fits there says more than the second reason.
+  if (c.workBreak) phrases.splice(1, 1, { de: 'passt in deine Arbeitspause', en: 'fits your work break' });
   const day = WEEKDAYS[dayIndexOf(c.start)]!;
   const name = c.workout?.template.name ?? c.activity.name;
   const de = phrases.map((p) => p.de).join(', ');

@@ -9,6 +9,7 @@ import type {
   Profile,
 } from '../model/types.ts';
 import { DAY_MIN, type Interval, hhmmToMin, minuteOfWeek } from './time.ts';
+import { travelTo } from './workBreak.ts';
 import type { Candidate, PlanInput } from './types.ts';
 
 /** A session that already happened or is fixed this week (anchor, log, or a pick of this run). */
@@ -25,10 +26,15 @@ export interface Done {
   worked?: MuscleGroup[];
 }
 
+/** Free time; `workBreak` when it is a break at work. */
+export interface Stretch extends Interval {
+  workBreak?: true;
+}
+
 /** One person's week as the planner sees it, in week minutes. */
 export interface ProfileWeek {
   profile: Profile;
-  windows: Interval[];
+  windows: Stretch[];
   busy: Interval[];
   /** This week. */
   done: Done[];
@@ -57,12 +63,16 @@ export function occupied(d: Pick<Done, 'start' | 'durationMin' | 'travelMin'>): 
 export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const { weekStart } = input;
   const byId = new Map(input.catalogue.map((a) => [a.id, a]));
-  const travel = new Map(input.places.map((p) => [p.id, p.travelMin ?? 0]));
+  const places = new Map(input.places.map((p) => [p.id, p]));
   const avail = input.availability.filter((a) => a.profileId === profile.id);
 
   const windows = avail
     .flatMap((a) => a.windows)
-    .map((w) => ({ start: (w.day - 1) * DAY_MIN + hhmmToMin(w.from), end: (w.day - 1) * DAY_MIN + hhmmToMin(w.to) }))
+    .map((w) => ({
+      start: (w.day - 1) * DAY_MIN + hhmmToMin(w.from),
+      end: (w.day - 1) * DAY_MIN + hhmmToMin(w.to),
+      ...(w.workBreak ? { workBreak: w.workBreak } : {}),
+    }))
     .sort((a, b) => a.start - b.start || a.end - b.end);
   const busy = avail
     .flatMap((a) => a.busy)
@@ -83,12 +93,13 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     s.workout
       ? [...new Set(s.workout.exerciseIds.flatMap((id) => exercises.get(id)?.primary ?? []))]
       : ((byId.get(s.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]);
+  const inBreak = (m: number) => windows.some((w) => w.workBreak && w.start <= m && m < w.end);
   const fromAnchors: Done[] = anchors.map((s) => ({
     activity: byId.get(s.activityTypeId),
     worked: workedBy(s),
     start: minuteOfWeek(s.start, weekStart),
     durationMin: s.durationMin,
-    travelMin: s.placeId ? (travel.get(s.placeId) ?? 0) : 0,
+    travelMin: travelTo(s.placeId ? places.get(s.placeId) : undefined, inBreak(minuteOfWeek(s.start, weekStart))),
     programmeId: s.programmeId,
     placeId: s.placeId,
   }));
@@ -114,7 +125,6 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const declined = input.anchors
     .filter((s) => s.profileId === profile.id && !COUNTING.has(s.status))
     .map((s) => ({ activityId: s.activityTypeId, start: minuteOfWeek(s.start, weekStart) }));
-  const places = new Map(input.places.map((p) => [p.id, p]));
   return { profile, windows, busy, done, past, membershipIds, memberships, places, declined };
 }
 
@@ -124,7 +134,7 @@ export function addPick(week: ProfileWeek, c: Candidate): void {
     worked: c.workout ? c.workout.worked : ((c.activity.muscleGroups ?? []) as MuscleGroup[]),
     start: c.start,
     durationMin: c.durationMin,
-    travelMin: c.place?.travelMin ?? 0,
+    travelMin: travelTo(c.place, c.workBreak),
     programmeId: c.programme?.id,
     placeId: c.place?.id,
   });

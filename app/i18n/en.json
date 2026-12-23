@@ -206,6 +206,10 @@
       "walk": {
         "label": "Walking",
         "sub": "brisk"
+      },
+      "boulder": {
+        "label": "Bouldering",
+        "sub": "in a hall"
       }
     },
     "times": {
@@ -222,7 +226,8 @@
       "auto": "Weekbeat picks",
       "perWeek": "{{count}}×",
       "autoHint": "“Weekbeat picks” follows the WHO weekly target and your free days.",
-      "next": "Show the week"
+      "next": "Show the week",
+      "workBreak": "Midday from Monday to Friday is my work break (12:00–13:00, only what is nearby)"
     },
     "week": {
       "title": "Your first week",
@@ -241,9 +246,11 @@
       "strength_one": "Strength on {{count}} day (WHO: on {{min}} days).",
       "strength_other": "Strength on {{count}} days (WHO: on {{min}} days).",
       "needsCoach": "Freeletics: add your Coach days under “Me” and Weekbeat plans them in.",
-      "needsPlace": "Gym and swimming need a place: add it under “Me” → “Places”.",
+      "needsPlace": "Gym, pool or bouldering hall: Weekbeat plans without travel time for now. Add travel, hours and membership under “Me” → “Places”.",
       "accept": "Looks good, let's go",
-      "healthNext": "One more thing first: {{count}} questions about your health."
+      "healthNext": "One more thing first: {{count}} questions about your health.",
+      "mix": "More or less of it?",
+      "mixed": "Week proposed again."
     },
     "healthTitle": "A quick health check"
   },
@@ -278,7 +285,9 @@
     "from": "From",
     "to": "To",
     "remove": "Remove: {{day}} {{from}}–{{to}}",
-    "invalid": "Please choose a valid time; the end must be after the start."
+    "invalid": "Please choose a valid time; the end must be after the start.",
+    "workBreak": "work break",
+    "isWorkBreak": "This is a work break: only what is nearby and short enough"
   },
   "errors": {
     "name": "Please enter a name.",
@@ -321,7 +330,8 @@
     "routine": "This break doesn't exist.",
     "minutes": "A micro session lasts 2–10 minutes.",
     "reps": "Please enter a whole number from 1.",
-    "exercise": "Please choose an exercise."
+    "exercise": "Please choose an exercise.",
+    "fromWorkMin": "The time from work must be a whole number from 0."
   },
   "data": {
     "title": "Your data",
@@ -385,7 +395,8 @@
     "strength": "Strength",
     "hiit": "HIIT",
     "mobility": "Mobility",
-    "swimming": "Swimming"
+    "swimming": "Swimming",
+    "climbing": "Climbing"
   },
   "plan": {
     "thisWeek": "This week",
@@ -452,7 +463,15 @@
     "perDaySummary_one": "{{count}} check-in per day",
     "perDaySummary_other": "{{count}} check-ins per day",
     "usedSummary": "{{used}} of {{count}} check-ins this month",
-    "limitFromSummary": "from {{date}}: at most {{count}} check-ins per month"
+    "limitFromSummary": "from {{date}}: at most {{count}} check-ins per month",
+    "uses": "What do you use it for? Tap it and Weekbeat plans it in.",
+    "usesFor": "What do you use {{label}} for?",
+    "use": {
+      "gym": "Gym",
+      "pool": "Swimming pool",
+      "boulder": "Bouldering hall",
+      "classes": "Yoga & classes"
+    }
   },
   "places": {
     "title": "Places",
@@ -490,7 +509,11 @@
     "confirmRemove": "Really remove {{name}}? Sessions you already accepted stay in the plan.",
     "visitLimit": "Visits per month at this place (optional)",
     "visitLimitHint": "Only if the provider states a limit for this venue (for example on an Urban Sports Club venue profile).",
-    "visitLimitSummary": "at most {{count}} visits per month"
+    "visitLimitSummary": "at most {{count}} visits per month",
+    "fromWork": "How many minutes from work? (optional)",
+    "fromWorkHint": "Only fill this in if you can get there in a work break.",
+    "fromWorkSummary_one": "{{count}} minute from work",
+    "fromWorkSummary_other": "{{count}} minutes from work"
   },
   "checkIn": {
     "open": "Check in at {{name}}",
@@ -1091,5 +1114,15 @@
       "network": "intervals.icu can't be reached right now. Please check the connection and try again.",
       "bad-response": "The answer from intervals.icu could not be read."
     }
+  },
+  "mix": {
+    "title": "Your mix",
+    "hint": "What do you want more or less of right now? Weekbeat shares out the next proposals accordingly. Sessions you already accepted stay.",
+    "more": "More",
+    "normal": "Normal",
+    "less": "Less",
+    "off": "Not right now",
+    "dark": "I also ride in the dark (with lights)",
+    "change": "More or less of something? Adjust your mix"
   }
 }

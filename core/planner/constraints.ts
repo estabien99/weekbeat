@@ -11,7 +11,9 @@ import type {
   RecoveryData,
 } from '../model/types.ts';
 import { DAY_MIN, dateOfDay, dayIndexOf, hhmmToMin, overlaps } from './time.ts';
-import type { Candidate, Rejection } from './types.ts';
+import { lightHours, needsDaylight } from './daylight.ts';
+import { fitsWorkBreak, travelTo } from './workBreak.ts';
+import type { Candidate, Daylight, Rejection } from './types.ts';
 import { needsOutdoors } from './weather.ts';
 import { type Done, type ProfileWeek, endOf, occupied, pausedThroughDay } from './week.ts';
 
@@ -27,6 +29,8 @@ export interface ConstraintContext {
   thresholds?: IntensityThresholdsData;
   /** Dates a `weather` rule keeps new outdoor sessions away from (forecast, e.g. thunderstorms). */
   avoidOutdoor?: ReadonlySet<IsoDate>;
+  /** Sunrise and sunset per day, where known. */
+  daylight?: readonly Daylight[];
 }
 
 export function recoveryContext(rules: readonly KnowledgeRule[]): Pick<ConstraintContext, 'recovery' | 'thresholds'> {
@@ -68,15 +72,16 @@ export function notRestDay(c: Candidate, ctx: ConstraintContext): boolean {
   return !rest?.length || !rest.includes(dateOfDay(ctx.weekStart, dayIndexOf(c.start)));
 }
 
-/** The session, travel included, lies inside one availability window. */
+/** The session, travel included, lies inside one availability window (a work break only for what fits one). */
 export function insideWindow(c: Candidate, ctx: ConstraintContext): boolean {
-  const o = occupied({ ...c, travelMin: c.place?.travelMin ?? 0 });
-  return ctx.week.windows.some((w) => w.start <= o.start && o.end <= w.end);
+  const o = occupied({ ...c, travelMin: travelTo(c.place, c.workBreak) });
+  if (c.workBreak && !fitsWorkBreak(c.activity, c.place)) return false;
+  return ctx.week.windows.some((w) => !w.workBreak === !c.workBreak && w.start <= o.start && o.end <= w.end);
 }
 
 /** No overlap with calendar busy blocks or the person's other sessions (travel included on both sides). */
 export function noOverlap(c: Candidate, ctx: ConstraintContext): boolean {
-  const o = occupied({ ...c, travelMin: c.place?.travelMin ?? 0 });
+  const o = occupied({ ...c, travelMin: travelTo(c.place, c.workBreak) });
   return !ctx.week.busy.some((b) => overlaps(o, b)) && !ctx.week.done.some((d) => overlaps(o, occupied(d)));
 }
 
@@ -197,6 +202,13 @@ export function weatherFits(c: Candidate, ctx: ConstraintContext): boolean {
   return !ctx.avoidOutdoor.has(dateAt(ctx.weekStart, c.start));
 }
 
+/** Outdoor rides lie between sunrise and sunset, unless the person rides with lights. */
+export function lightEnough(c: Candidate, ctx: ConstraintContext): boolean {
+  if (!needsDaylight(c.activity, c.place, ctx.week.profile)) return true;
+  const light = lightHours(ctx.weekStart, dayIndexOf(c.start), ctx.daylight);
+  return !light || (light.start <= c.start && c.start + c.durationMin <= light.end);
+}
+
 const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] = [
   ['past', notPast],
   ['declined', notDeclined],
@@ -211,6 +223,8 @@ const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] =
   ['recovery', recoveryGap],
   ['check-in-limit', withinCheckInLimits],
   ['weather', weatherFits],
+  // Last, so "dark" means that nothing else is in the way.
+  ['dark', lightEnough],
 ];
 
 /** The first hard constraint a candidate breaks, or null if it passes all. */

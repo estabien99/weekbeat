@@ -2,6 +2,7 @@ import { allExercises, toIsoDate, type IsoDate, type IsoDateTime, type PlanInput
 import { exerciseLibrary } from '../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
+import { loadDaylight } from './daylight.ts';
 import { withProviderLimits } from './memberships.ts';
 import { pathFocusFor } from './pathFocus.ts';
 import { storedWeather } from './weather.ts';
@@ -10,21 +11,34 @@ import { storedWeather } from './weather.ts';
 export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime): Promise<PlanInput> {
   const [y = 1970, m = 1, d = 1] = weekStart.split('-').map(Number);
   const weekEnd = toIsoDate(new Date(y, m - 1, d + 6));
-  const [profiles, availability, places, memberships, programmes, anchors, logs, custom, enrollments, blocks, weather] =
-    await Promise.all([
-      db.profiles.toArray(),
-      db.availability.toArray(),
-      db.places.toArray(),
-      db.memberships.toArray(),
-      db.programmes.toArray(),
-      db.plannedSessions.toArray(),
-      db.loggedActivities.toArray(),
-      db.customExercises.toArray(),
-      db.pathEnrollments.toArray(),
-      db.practiceBlocks.toArray(),
-      // The stored forecast for this week's days (weather connector, when the person turned it on).
-      storedWeather(weekStart, weekEnd),
-    ]);
+  const [
+    profiles,
+    availability,
+    places,
+    memberships,
+    programmes,
+    anchors,
+    logs,
+    custom,
+    enrollments,
+    blocks,
+    weather,
+    daylight,
+  ] = await Promise.all([
+    db.profiles.toArray(),
+    db.availability.toArray(),
+    db.places.toArray(),
+    db.memberships.toArray(),
+    db.programmes.toArray(),
+    db.plannedSessions.toArray(),
+    db.loggedActivities.toArray(),
+    db.customExercises.toArray(),
+    db.pathEnrollments.toArray(),
+    db.practiceBlocks.toArray(),
+    // The stored forecast for this week's days (weather connector, when the person turned it on).
+    storedWeather(weekStart, weekEnd),
+    loadDaylight(weekStart),
+  ]);
   return {
     weekStart,
     notBefore,
@@ -37,6 +51,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     logs,
     catalogue: activityCatalogue,
     rules: knowledgeRules,
+    daylight,
     weather: weather.map(({ date, condition }) => ({ date, condition })),
     // Built-in workouts use the library plus the household's own and imported exercises.
     exercises: allExercises(exerciseLibrary, custom),

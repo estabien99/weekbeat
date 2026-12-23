@@ -22,7 +22,7 @@ import { coachDraftError, coachDraftOf, type CoachDraft } from '../coach.ts';
 import { CoachFields } from './CoachFields.tsx';
 import { MembershipFields } from './MembershipFields.tsx';
 
-const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming'];
+const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming', 'climbing'];
 const STEPS = ['hobbies', 'length', 'membership', 'coach', 'auto'] as const;
 
 /**

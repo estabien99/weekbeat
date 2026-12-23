@@ -21,6 +21,7 @@ import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
+import { MixCard } from '../components/MixCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
@@ -146,6 +147,8 @@ export function Settings({ profiles }: { profiles: Profile[] }) {
           <PrefsEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />
         )}
       </div>
+
+      <MixCard profiles={profiles} />
 
       <HealthPauseCard profiles={profiles} />
 
@@ -273,6 +276,7 @@ function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
       <h4>{t('settings.editTimes', { name: p.name })}</h4>
       <AvailabilityEditor
         initial={availability.windows}
+        withBreaks
         saveLabel={t('common.save')}
         onSave={async (w) => {
           await setWindows(db, id, w);

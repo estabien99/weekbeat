@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from './db.ts';
 import {
   ValidationError,
+  addHobby,
   addProfile,
   createHousehold,
   getAvailability,
   getHousehold,
   normalizeWindows,
+  saveActivityMix,
   savePreferences,
   setGameEnabled,
   setGameMode,
@@ -109,6 +111,34 @@ describe('preferences (interview)', () => {
   });
 });
 
+describe('activity mix', () => {
+  it('stores and clears the mix, and drops amounts of what is no longer liked', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    await savePreferences(db, profile.id, { hobbies: ['mtb', 'yoga'], autoPlan: false });
+    const activityMix = [
+      { activityTypeId: 'mtb', amount: 'less' as const },
+      { activityTypeId: 'yoga', amount: 'off' as const },
+    ];
+    await saveActivityMix(db, profile.id, { activityMix, ridesInDark: true });
+    expect(await db.profiles.get(profile.id)).toMatchObject({ activityMix, ridesInDark: true });
+    await savePreferences(db, profile.id, { hobbies: ['mtb'], autoPlan: false });
+    expect((await db.profiles.get(profile.id))?.activityMix).toEqual([activityMix[0]]);
+    await saveActivityMix(db, profile.id, { activityMix: [], ridesInDark: false });
+    const cleared = await db.profiles.get(profile.id);
+    expect(cleared).not.toHaveProperty('activityMix');
+    expect(cleared).not.toHaveProperty('ridesInDark');
+    await expect(saveActivityMix(db, 'nobody', { activityMix: [], ridesInDark: false })).rejects.toThrow();
+  });
+
+  it('adds a hobby once', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    await addHobby(db, profile.id, 'bouldering');
+    await addHobby(db, profile.id, 'bouldering');
+    expect((await db.profiles.get(profile.id))?.hobbies).toEqual(['bouldering']);
+    await expect(addHobby(db, 'nobody', 'yoga')).rejects.toThrow();
+  });
+});
+
 describe('game switches', () => {
   it("sets the household mode and a person's own switch, keeping the game maximum", async () => {
     await expect(setGameMode(db, 'off')).rejects.toThrow(ValidationError);
@@ -135,6 +165,22 @@ describe('availability', () => {
       { day: 1, from: '06:00', to: '07:00' },
       { day: 1, from: '18:00', to: '21:00' },
       { day: 3, from: '18:00', to: '20:00' },
+    ]);
+  });
+
+  it('keeps work breaks apart and cuts them out of other free time', () => {
+    expect(
+      normalizeWindows([
+        { day: 1, from: '11:00', to: '15:00' },
+        { day: 1, from: '12:00', to: '12:30', workBreak: true },
+        { day: 1, from: '12:30', to: '13:00', workBreak: true },
+        { day: 2, from: '12:00', to: '13:00' },
+      ]),
+    ).toEqual([
+      { day: 1, from: '11:00', to: '12:00' },
+      { day: 1, from: '12:00', to: '13:00', workBreak: true },
+      { day: 1, from: '13:00', to: '15:00' },
+      { day: 2, from: '12:00', to: '13:00' },
     ]);
   });
 

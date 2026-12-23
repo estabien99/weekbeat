@@ -44,6 +44,13 @@ export interface Profile {
   goals: WeeklyGoal[];
   /** ActivityType ids the person already does (MTB, Freeletics, …). */
   hobbies: Id[];
+  /**
+   * How much of an activity the person wants right now (#134); an activity without an entry is "normal". `off` rests
+   * it: the planner suggests none of it until the person changes that.
+   */
+  activityMix?: ActivityMix[];
+  /** Rides with lights: the planner may suggest outdoor rides after dark (otherwise only in daylight). */
+  ridesInDark?: boolean;
   /** Free text the person enters; the planner only reads structured limitations. */
   limitations: { tag: string; note?: string }[];
   /** weeklyMaxSessions comes from the knowledge base (load rules), never a hard-coded number. */
@@ -69,6 +76,14 @@ export interface Profile {
   health?: HealthCheck;
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
+}
+
+export const MIX_AMOUNTS = ['more', 'less', 'off'] as const;
+export type MixAmount = (typeof MIX_AMOUNTS)[number];
+
+export interface ActivityMix {
+  activityTypeId: Id;
+  amount: MixAmount;
 }
 
 export interface HealthCheck {
@@ -105,7 +120,7 @@ export interface CompendiumEntry {
 /** Bone-loading impact: low = non-impact (e.g. cycling, swimming). */
 export type Impact = 'low' | 'medium' | 'high';
 
-export type ActivityCategory = 'cycling' | 'strength' | 'hiit' | 'mobility' | 'endurance' | 'swimming';
+export type ActivityCategory = 'cycling' | 'strength' | 'hiit' | 'mobility' | 'endurance' | 'swimming' | 'climbing';
 
 /**
  * An activity the planner can schedule. Catalogue entries ship in knowledge/activities.json; users may add
@@ -308,6 +323,8 @@ export interface Place {
   bookingUrl?: string;
   singleVisitPriceEur?: number;
   travelMin?: number;
+  /** Minutes from work (#134). Set = close enough for a work break; absent = never planned into one. */
+  fromWorkMin?: number;
   /** Visits per calendar month the venue allows through a membership (e.g. Urban Sports Club venue limits). */
   monthlyVisitLimit?: number;
 }
@@ -316,6 +333,8 @@ export interface TimeWindow {
   day: Weekday;
   from: string; // HH:mm
   to: string;
+  /** Availability only (#134): a break at work, for things nearby that are short enough. */
+  workBreak?: true;
 }
 
 export interface Availability {
