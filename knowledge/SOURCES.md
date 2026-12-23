@@ -52,6 +52,11 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   climbing machine"); FIT `floorClimbing/generic`, since the SDK marks `subSport` stairClimbing (16) as fitness
   equipment; Health Connect `EXERCISE_TYPE_STAIR_CLIMBING` (the machine has its own `_MACHINE` constant). No muscle
   groups until a source names them. Check the mappings with real recordings in v0.4. (confidence medium)
+- **Bouldering (#134, 23.12.2026):** Compendium 15534 "Rock climbing, free boulder" (8.8 METs, sports page read
+  23.12.2026), the only row that names bouldering. Its own category `climbing`, so it does not count as a WHO strength
+  day: no source for that was read. FIT `rockClimbing/bouldering`, HealthKit `climbing`, Health Connect
+  `EXERCISE_TYPE_ROCK_CLIMBING` (there is no bouldering constant). `indoor`: planned only at a place the person added.
+  No muscle groups or impact until a source names them.
 - **Choice of Compendium row:** where several rows fit (e.g. weight training 3.5 vs 6.0 METs), the catalogue has one entry
   per effort level and the user picks. Freeletics sessions are mapped to an activity by the coach-plan connector (#9).
 - **Recovery gaps between sessions (#3):** no `recovery` rule ships and the planner's recovery-gap check stays

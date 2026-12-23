@@ -1,5 +1,16 @@
 import type { WeekbeatDB } from './db.ts';
-import type { Availability, GameMode, Household, Id, Lang, Level, Profile, TimeWindow, WeeklyGoal } from './types.ts';
+import type {
+  ActivityMix,
+  Availability,
+  GameMode,
+  Household,
+  Id,
+  Lang,
+  Level,
+  Profile,
+  TimeWindow,
+  WeeklyGoal,
+} from './types.ts';
 
 /**
  * Household, profile and availability operations. All writes go through here so that
@@ -34,8 +45,7 @@ export function validateWindow(w: TimeWindow): void {
 }
 
 /** Sorted by day and start; overlapping or touching windows on the same day are merged. */
-export function normalizeWindows(windows: TimeWindow[]): TimeWindow[] {
-  windows.forEach(validateWindow);
+function merged(windows: readonly TimeWindow[]): TimeWindow[] {
   const sorted = [...windows].sort((a, b) => a.day - b.day || a.from.localeCompare(b.from));
   const out: TimeWindow[] = [];
   for (const w of sorted) {
@@ -47,6 +57,30 @@ export function normalizeWindows(windows: TimeWindow[]): TimeWindow[] {
     }
   }
   return out;
+}
+
+/** `w` without the time of `breaks` on its day. */
+function without(w: TimeWindow, breaks: readonly TimeWindow[]): TimeWindow[] {
+  let rest = [w];
+  for (const b of breaks) {
+    if (b.day !== w.day) continue;
+    rest = rest.flatMap((r) => {
+      if (b.to <= r.from || r.to <= b.from) return [r];
+      return [...(r.from < b.from ? [{ ...r, to: b.from }] : []), ...(b.to < r.to ? [{ ...r, from: b.to }] : [])];
+    });
+  }
+  return rest;
+}
+
+/**
+ * Sorted by day and start, with overlapping or touching windows of the same kind merged. Where a work break lies
+ * inside other free time, that time is the break.
+ */
+export function normalizeWindows(windows: TimeWindow[]): TimeWindow[] {
+  windows.forEach(validateWindow);
+  const breaks = merged(windows.filter((w) => w.workBreak));
+  const free = merged(windows.filter((w) => !w.workBreak)).flatMap((w) => without(w, breaks));
+  return [...free, ...breaks].sort((a, b) => a.day - b.day || a.from.localeCompare(b.from));
 }
 
 /** Answers of the optional planning interview. */
@@ -182,9 +216,34 @@ export async function savePreferences(db: WeekbeatDB, id: Id, prefs: Preferences
   }
   const existing = await db.profiles.get(id);
   if (!existing) throw new ValidationError('profile', 'Unknown profile');
+  const mix = existing.activityMix?.filter((m) => prefs.hobbies.includes(m.activityTypeId));
   await db.profiles.update(id, {
     hobbies: [...new Set(prefs.hobbies)].sort(),
+    // What is no longer liked has no amount either.
+    activityMix: mix?.length ? mix : undefined,
     preferredSessionMin: prefs.sessionMin,
     autoPlan: prefs.autoPlan,
+  });
+}
+
+/** How much of each activity the person wants right now, and whether they ride after dark (#134). */
+export async function saveActivityMix(
+  db: WeekbeatDB,
+  id: Id,
+  mix: { activityMix: readonly ActivityMix[]; ridesInDark: boolean },
+): Promise<void> {
+  if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+  await db.profiles.update(id, {
+    activityMix: mix.activityMix.length > 0 ? [...mix.activityMix] : undefined,
+    ridesInDark: mix.ridesInDark ? true : undefined,
+  });
+}
+
+/** Adds an activity to what the person likes (e.g. bouldering once there is a place for it). */
+export async function addHobby(db: WeekbeatDB, id: Id, activityTypeId: Id): Promise<void> {
+  await db.transaction('rw', db.profiles, async () => {
+    const existing = await db.profiles.get(id);
+    if (!existing) throw new ValidationError('profile', 'Unknown profile');
+    await db.profiles.update(id, { hobbies: [...new Set([...existing.hobbies, activityTypeId])].sort() });
   });
 }

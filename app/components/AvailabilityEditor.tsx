@@ -16,6 +16,7 @@ export function AvailabilityEditor({
   saveLabel,
   emptyText,
   addLegend,
+  withBreaks = false,
 }: {
   initial: TimeWindow[];
   onSave?: (w: TimeWindow[]) => Promise<void> | void;
@@ -23,6 +24,8 @@ export function AvailabilityEditor({
   saveLabel?: string;
   emptyText?: string;
   addLegend?: string;
+  /** A person's times: a window can be a break at work (#134). */
+  withBreaks?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const names = weekdayNames(i18n.resolvedLanguage);
@@ -53,6 +56,7 @@ export function AvailabilityEditor({
             <li key={`${w.day}-${w.from}`}>
               <span>
                 <strong>{names[w.day - 1]}</strong> {w.from}–{w.to}
+                {w.workBreak && <span className="muted"> · {t('availability.workBreak')}</span>}
               </span>
               <button
                 type="button"
@@ -96,6 +100,16 @@ export function AvailabilityEditor({
             {t('common.add')}
           </button>
         </div>
+        {withBreaks && (
+          <label className="choice">
+            <input
+              type="checkbox"
+              checked={draft.workBreak ?? false}
+              onChange={(e) => setDraft({ ...draft, workBreak: e.target.checked || undefined })}
+            />
+            <span>{t('availability.isWorkBreak')}</span>
+          </label>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}

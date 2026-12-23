@@ -32,7 +32,7 @@ export type ReplanOffer =
   | { kind: 'skip'; replaces: Id; text: I18nText };
 
 /** At a home place, or nowhere in particular for an activity that works indoors and outdoors. */
-const atHome = (c: Candidate) => (c.place ? c.place.kind === 'home' : c.activity.setting === 'both');
+const atHome = (c: Candidate) => !c.workBreak && (c.place ? c.place.kind === 'home' : c.activity.setting === 'both');
 
 export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const input0 = normalize(raw);
@@ -81,7 +81,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   // New slots: the same session at the same place later this week, best first, at most one per day.
   // A new slot is a different time than the affected one (its own slot is free once it is taken out).
   const originalStart = minuteOfWeek(affected.start, input.weekStart);
-  const samePlace = candidatesFor(week, [same], input.places, shared).filter(
+  const samePlace = candidatesFor(week, [same], input.places, shared, input).filter(
     (c) => c.place?.id === affected.placeId && c.start !== originalStart,
   );
   const slots: Ranked[] = [];
@@ -97,7 +97,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     // Sessions tied to places (e.g. weights only at the gym) do not work at home.
     .filter((o) => o.equipment.length === 0 && !o.placeIds)
     .map((o) => ({ ...o, durationMin: FALLBACK_MIN, equipment: [] }));
-  const fallback = rank(candidatesFor(week, homeOptions, input.places).filter(atHome), cctx, sctx, weights)
+  const fallback = rank(candidatesFor(week, homeOptions, input.places, [], input).filter(atHome), cctx, sctx, weights)
     .filter(later)
     // Stable sort: the same activity first, otherwise rank order.
     .sort((a, b) => Number(b.c.activity.id === activity.id) - Number(a.c.activity.id === activity.id))[0];

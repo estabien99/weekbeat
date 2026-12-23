@@ -812,6 +812,83 @@ for (const lang of ['de', 'en'] as const) {
       await expect(hero).toContainText(t.plan.statusDone);
     });
 
+    test(`mix, work break and membership uses (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const project = info.project.name;
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await page.getByRole('button', { name: t.common.next }).click();
+      await tile(page, t.setup.tiles.mtb.label).click();
+      await tile(page, t.setup.tiles.home.label).click();
+      await tile(page, t.setup.tiles.boulder.label).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+
+      // Midday on a workday: the setup asks whether that is a work break.
+      const isBreak = page.getByRole('checkbox', { name: t.setup.times.workBreak });
+      await expect(isBreak).toHaveCount(0);
+      await slot(page, lang, 'wednesday', 'noon').click();
+      await slot(page, lang, 'wednesday', 'evening').click();
+      await slot(page, lang, 'saturday', 'noon').click();
+      await isBreak.check();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '2b-work-break', project, lang);
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+
+      // The mix next to the proposal plans it again at once.
+      const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+      await page.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.less });
+      await expect(setupStatus(page)).toHaveText(t.setup.week.mixed);
+      await expect(page.locator('.setup-session').first()).toBeVisible();
+      await expect(page.getByRole('checkbox', { name: t.mix.dark })).not.toBeChecked();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '3a-mix', project, lang);
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await answerHealth(page, lang, 'no');
+
+      // Under "Ich" the mix keeps what the setup chose and saves at once.
+      await tab(page, t.nav.me).click();
+      const mix = page.getByRole('region', { name: t.mix.title });
+      await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('less');
+      await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.off });
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '6d-mix', project, lang);
+      await page.reload();
+      await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('off');
+
+      // A membership offers what it can be used for; the starter hall is completed, not added twice.
+      await page.getByRole('link', { name: t.nav.places }).click();
+      await expect(page.locator('.places li')).toHaveCount(1);
+      await page.getByRole('button', { name: t.membership.add }).click();
+      await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
+      await page.getByRole('button', { name: t.common.save }).click();
+      const uses = page.getByRole('group', { name: t.membership.usesFor.replace('{{label}}', 'Wellpass (Alex)') });
+      await expect(uses.getByRole('button')).toHaveCount(4);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '7b-uses', project, lang);
+      await uses.getByRole('button', { name: t.membership.use.boulder }).click();
+      await expect(page.getByRole('checkbox', { name: 'Wellpass (Alex)' })).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: t.activityCategories.climbing })).toBeChecked();
+      await page.getByLabel(t.places.fromWork).fill('5');
+      await expectAccessible(page);
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(uses.getByRole('button')).toHaveCount(3);
+      await uses.getByRole('button', { name: t.membership.use.pool }).click();
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.locator('.places li')).toHaveCount(2);
+      await tab(page, t.nav.me).click();
+      const swim = lang === 'de' ? 'Bahnenschwimmen, locker' : 'Lap swimming, easy';
+      await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
+    });
+
     test(`privacy page before setup (${lang})`, async ({ page }, info) => {
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');

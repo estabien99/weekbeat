@@ -1,20 +1,26 @@
 import {
   acceptSessions,
+  addPlace,
   createHousehold,
   intensityOf,
   intensityThresholds,
   moderateEquivalentMinutes,
   normalizeWindows,
   planWeek,
+  saveActivityMix,
   saveHealthCheck,
   savePreferences,
   setWindows,
+  type ActivityMix,
   type ActivityType,
+  type Daylight,
   type Id,
   type IsoDate,
   type IsoDateTime,
   type KnowledgeRule,
   type Lang,
+  type NewPlace,
+  type Place,
   type PlanInput,
   type PlanNote,
   type PlannedSession,
@@ -40,6 +46,7 @@ export const TILES = [
   { id: 'yoga', activities: ['yoga'] },
   { id: 'swim', activities: ['swimming-laps'], needs: 'place' },
   { id: 'gym', activities: ['weight-training'], needs: 'place' },
+  { id: 'boulder', activities: ['bouldering'], needs: 'place' },
   { id: 'home', activities: ['bodyweight-moderate'] },
   { id: 'walk', activities: ['brisk-walking'] },
 ] as const satisfies readonly { id: string; activities: readonly string[]; needs?: 'coach' | 'place' }[];
@@ -54,6 +61,8 @@ export const PARTS = {
   noon: { from: '11:30', to: '14:00' },
   evening: { from: '17:30', to: '21:00' },
 } as const;
+/** A midday slot that is a break at work: one hour, not the whole midday (editable under "Ich"). */
+export const WORK_BREAK = { from: '12:00', to: '13:00' } as const;
 export type Part = keyof typeof PARTS;
 export const PART_IDS = Object.keys(PARTS) as Part[];
 export const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
@@ -72,6 +81,34 @@ export interface SetupChoices {
   tiles: TileId[];
   slots: Slot[];
   frequency: Frequency;
+  /** The midday slots from Monday to Friday are a break at work. */
+  workBreak?: boolean;
+  /** More or less of something, set next to the proposal. */
+  activityMix?: ActivityMix[];
+  ridesInDark?: boolean;
+}
+
+/**
+ * Tiles that happen at a place get one to start with, so the first week can use them. The person adds the way there,
+ * hours and membership later under "Orte".
+ */
+const STARTER_PLACES = {
+  gym: { name: { de: 'Fitnessstudio', en: 'Gym' }, category: 'strength' },
+  swim: { name: { de: 'Schwimmbad', en: 'Swimming pool' }, category: 'swimming' },
+  boulder: { name: { de: 'Boulderhalle', en: 'Bouldering hall' }, category: 'climbing' },
+} as const satisfies Partial<Record<TileId, { name: Record<Lang, string>; category: string }>>;
+
+export function starterPlaces(tiles: readonly TileId[], lang: Lang): (NewPlace & Place)[] {
+  return (Object.keys(STARTER_PLACES) as (keyof typeof STARTER_PLACES)[])
+    .filter((id) => tiles.includes(id))
+    .map((id) => ({
+      id: `${DRAFT_ID}-${id}`,
+      name: STARTER_PLACES[id].name[lang],
+      kind: 'own',
+      membershipIds: [],
+      categories: [STARTER_PLACES[id].category],
+      equipment: [],
+    }));
 }
 
 /** Id of the person while the setup runs; replaced by the stored profile's id on save. */
@@ -84,18 +121,23 @@ export function hobbiesOf(tiles: readonly TileId[]): Id[] {
   return [...new Set(ids.length > 0 ? ids : fallback)].sort();
 }
 
-/** Picked tiles the planner can't use yet: the Coach plan and places are set up under "Ich". */
+/** Picked tiles with something left to add later: the Coach plan, and details of the starter places. */
 export function needsOf(tiles: readonly TileId[]): { coach: boolean; place: boolean } {
   const picked = TILES.filter((t) => tiles.includes(t.id));
   const needs = picked.map((t) => ('needs' in t ? t.needs : undefined));
   return { coach: needs.includes('coach'), place: needs.includes('place') };
 }
 
-export function windowsOf(slots: readonly Slot[]): TimeWindow[] {
+/** Whether the person picked midday on a workday, so a work break is worth asking about. */
+export const hasWorkdayNoon = (slots: readonly Slot[]): boolean =>
+  slots.some((s) => s.endsWith('-noon') && Number(s[0]) <= 5);
+
+export function windowsOf(slots: readonly Slot[], workBreak = false): TimeWindow[] {
   return normalizeWindows(
     slots.map((s) => {
       const [day, part] = s.split('-') as [string, Part];
-      return { day: Number(day) as Weekday, ...PARTS[part] };
+      const atWork = workBreak && part === 'noon' && Number(day) <= 5;
+      return { day: Number(day) as Weekday, ...(atWork ? { ...WORK_BREAK, workBreak: true as const } : PARTS[part]) };
     }),
   );
 }
@@ -141,19 +183,27 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     limitations: [],
     game: { enabled: true },
     autoPlan: false,
+    ...(c.activityMix?.length ? { activityMix: c.activityMix } : {}),
+    ...(c.ridesInDark ? { ridesInDark: true } : {}),
   };
 }
 
-/** Planner input for the first week: only what the setup knows (no places, memberships or programmes yet). */
+/** Planner input for the first week: only what the setup knows (starter places, no memberships or programmes yet). */
 export function draftInput(
   c: SetupChoices,
-  base: { weekStart: IsoDate; notBefore: IsoDateTime; catalogue: ActivityType[]; rules: KnowledgeRule[] },
+  base: {
+    weekStart: IsoDate;
+    notBefore: IsoDateTime;
+    catalogue: ActivityType[];
+    rules: KnowledgeRule[];
+    daylight?: Daylight[];
+  },
 ): PlanInput {
   return {
     ...base,
     profiles: [draftProfile(c, base.rules)],
-    availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots), busy: [] }],
-    places: [],
+    availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots, c.workBreak), busy: [] }],
+    places: starterPlaces(c.tiles, c.lang),
     memberships: [],
     programmes: [],
     anchors: [],
@@ -251,23 +301,35 @@ export async function saveSetup(
   health: { today: IsoDate; flagged: boolean },
 ): Promise<Id> {
   const draft = draftProfile(c, rules);
-  return db.transaction('rw', [db.households, db.profiles, db.availability, db.plannedSessions], async () => {
-    // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
-    const { profile } = await createHousehold(db, draft.name, {
-      name: draft.name,
-      lang: draft.lang,
-      level: draft.level,
-      goal: draft.goals[0]!,
-    });
-    await setWindows(db, profile.id, windowsOf(c.slots));
-    await savePreferences(db, profile.id, { hobbies: draft.hobbies, autoPlan: false });
-    await saveHealthCheck(db, profile.id, health.today, health.flagged);
-    if (!health.flagged) {
-      await acceptSessions(
-        db,
-        week.map((s) => ({ ...s, id: s.id.replace(DRAFT_ID, profile.id), profileId: profile.id })),
-      );
-    }
-    return profile.id;
-  });
+  return db.transaction(
+    'rw',
+    [db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships],
+    async () => {
+      // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
+      const { profile } = await createHousehold(db, draft.name, {
+        name: draft.name,
+        lang: draft.lang,
+        level: draft.level,
+        goal: draft.goals[0]!,
+      });
+      await setWindows(db, profile.id, windowsOf(c.slots, c.workBreak));
+      await savePreferences(db, profile.id, { hobbies: draft.hobbies, autoPlan: false });
+      await saveActivityMix(db, profile.id, { activityMix: c.activityMix ?? [], ridesInDark: c.ridesInDark ?? false });
+      const placeIds = new Map<Id, Id>();
+      for (const { id, ...place } of starterPlaces(c.tiles, c.lang)) placeIds.set(id, (await addPlace(db, place)).id);
+      await saveHealthCheck(db, profile.id, health.today, health.flagged);
+      if (!health.flagged) {
+        await acceptSessions(
+          db,
+          week.map((s) => ({
+            ...s,
+            id: s.id.replace(DRAFT_ID, profile.id),
+            profileId: profile.id,
+            ...(s.placeId ? { placeId: placeIds.get(s.placeId) } : {}),
+          })),
+        );
+      }
+      return profile.id;
+    },
+  );
 }

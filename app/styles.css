@@ -108,6 +108,8 @@ h3,
 h4 {
   font-family: var(--font-head);
   font-weight: 700;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 p {
   margin: 0;
@@ -1359,6 +1361,53 @@ a.btn {
   color: var(--hero-bg);
   border-color: var(--hero-text);
   font-weight: 700;
+}
+
+/* Mix (#134): one activity per row; the select drops below a long name on narrow screens. */
+.mix {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.mix li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.mix label {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.mix select {
+  flex: 0 1 11rem;
+  min-width: 0;
+}
+.setup-mix {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.setup-mix legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.setup .choice {
+  border-color: var(--hero-muted);
+}
+.setup .choice:has(input:checked) {
+  background: var(--hero-chip);
+  border-color: var(--hero-text);
+}
+.setup .choice:focus-within {
+  outline-color: var(--warm);
 }
 
 .setup-week {

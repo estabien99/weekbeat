@@ -3,6 +3,7 @@ import type { ActivityType, KnowledgeRule, Weekday, WeeklyGoal } from '../model/
 import { addsFocusDay, focusDays } from './path.ts';
 import { dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
+import { travelTo } from './workBreak.ts';
 import type { Done, ProfileWeek } from './week.ts';
 
 /** Step 3, scoring: each term is a small function returning 0…1; the weighted sum ranks candidates. */
@@ -39,6 +40,9 @@ export function openNeeds(ctx: ScoreContext): OpenComplement[] {
   return openComplements(ids, ctx.catalogue, ctx.rules);
 }
 
+/** How much one session of an activity weighs against the others, from the person's own "more" and "less". */
+const MIX_SHARE = { more: 2, less: 0.5, off: 1 } as const;
+
 /** This week's sessions the balance counts for an option: the same activity for a hobby, else the same category. */
 function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
   const hobby = week.profile.hobbies.includes(activity.id);
@@ -47,12 +51,18 @@ function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
 }
 
 /**
- * How far an activity is ahead of the others (#134): 1 for the least planned one, less the more sessions it already
- * has beyond that, so the person's activities share the week instead of one filling it.
+ * How far an activity is ahead of the others (#134): 1 for the one whose turn it is, less the more sessions it already
+ * has beyond its share, so the person's activities share the week instead of one filling it. "More" gives an activity
+ * twice the share, "less" half of it.
  */
 export function balance(week: ProfileWeek, activity: ActivityType, rivals: readonly ActivityType[]): number {
-  const own = alreadyThere(week, activity);
-  const least = Math.min(own, ...rivals.map((a) => alreadyThere(week, a)));
+  const mix = new Map((week.profile.activityMix ?? []).map((m) => [m.activityTypeId, m.amount]));
+  const turn = (a: ActivityType) => {
+    const amount = mix.get(a.id);
+    return (alreadyThere(week, a) + 1) / (amount ? MIX_SHARE[amount] : 1);
+  };
+  const own = turn(activity);
+  const least = Math.min(own, ...rivals.map(turn));
   return 1 / (1 + own - least);
 }
 
@@ -89,7 +99,7 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   /** A day without another session. */
   spread: (c, ctx) => (ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start)) ? 0 : 1),
   /** Share of the time spent training rather than travelling. */
-  distance: (c) => c.durationMin / (c.durationMin + 2 * (c.place?.travelMin ?? 0)),
+  distance: (c) => c.durationMin / (c.durationMin + 2 * travelTo(c.place, c.workBreak)),
 };
 
 export function scoreTerms(c: Candidate, ctx: ScoreContext, weights: ScoringWeights): ScoreTerm[] {

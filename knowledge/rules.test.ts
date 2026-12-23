@@ -35,6 +35,7 @@ const HEALTH_KIT = new Set([
   'hiking',
   'swimming',
   'mixedCardio',
+  'climbing',
   'stairs',
   'other',
 ]);
@@ -49,6 +50,7 @@ const FIT_SPORT = new Set([
   'hiking',
   'hiit',
   'floorClimbing',
+  'rockClimbing',
 ]);
 const FIT_SUB = new Set([
   'generic',
@@ -65,6 +67,7 @@ const FIT_SUB = new Set([
   'yoga',
   'pilates',
   'hiit',
+  'bouldering',
 ]);
 
 describe('knowledge rules', () => {

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
+  addHobby,
   addMembership,
   addPlace,
   deleteMembership,
@@ -34,18 +35,20 @@ import {
   formatEur,
   membershipLabel,
   membershipOf,
+  openUses,
   optionalNumber,
   sortMemberships,
   withProviderLimits,
   type MembershipDraft,
+  type MembershipUse,
 } from '../memberships.ts';
 
-const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming'];
+const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming', 'climbing'];
 const KINDS: Place['kind'][] = ['partner', 'own', 'outdoor', 'home'];
 
 type Editing =
   | { kind: 'membership'; id?: Id }
-  | { kind: 'place'; id?: Id }
+  | { kind: 'place'; id?: Id; use?: { of: Membership; what: MembershipUse } }
   | { kind: 'confirm-membership'; id: Id }
   | { kind: 'confirm-place'; id: Id }
   | { kind: 'checkin'; id: Id }
@@ -159,6 +162,32 @@ export function Places({ profiles, activeId }: { profiles: Profile[]; activeId: 
                       </span>
                     </div>
                   </div>
+                  {openUses(m, places).length > 0 && (
+                    <div role="group" aria-label={t('membership.usesFor', { label })}>
+                      <p className="small muted">{t('membership.uses')}</p>
+                      <div className="actions">
+                        {openUses(m, places).map((what) => (
+                          <button
+                            key={what.id}
+                            type="button"
+                            className="ghost"
+                            onClick={() =>
+                              open({
+                                kind: 'place',
+                                // A place for it that no membership covers yet (e.g. from the setup) is completed.
+                                id: sortedPlaces.find(
+                                  (p) => p.membershipIds.length === 0 && p.categories.includes(what.category),
+                                )?.id,
+                                use: { of: m, what },
+                              })
+                            }
+                          >
+                            + {t(`membership.use.${what.id}`)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {editing?.kind === 'confirm-membership' && editing.id === m.id ? (
                     <Confirm
                       text={t('membership.confirmRemove', { label })}
@@ -253,7 +282,8 @@ export function Places({ profiles, activeId }: { profiles: Profile[]; activeId: 
         )}
         {editing?.kind === 'place' ? (
           <PlaceForm
-            key={editing.id ?? 'new'}
+            key={`${editing.id ?? 'new'}-${editing.use?.what.id ?? ''}-${editing.use?.of.id ?? ''}`}
+            use={editing.use}
             existing={editing.id ? places.find((p) => p.id === editing.id) : undefined}
             memberships={memberships}
             profiles={profiles}
@@ -314,6 +344,7 @@ function PlaceSummary({
         {' · '}
         {t(`places.kinds.${place.kind}`)}
         {place.travelMin !== undefined && ` · ${t('places.travelSummary', { count: place.travelMin })}`}
+        {place.fromWorkMin !== undefined && ` · ${t('places.fromWorkSummary', { count: place.fromWorkMin })}`}
         {place.monthlyVisitLimit !== undefined &&
           ` · ${t('places.visitLimitSummary', { count: place.monthlyVisitLimit })}`}
         {place.singleVisitPriceEur !== undefined &&
@@ -440,6 +471,7 @@ interface PlaceDraft {
   bookingUrl: string;
   price: string;
   travel: string;
+  fromWork: string;
   visitLimit: string;
 }
 
@@ -455,12 +487,14 @@ function placeDraft(p?: Place): PlaceDraft {
     bookingUrl: p?.bookingUrl ?? '',
     price: p?.singleVisitPriceEur === undefined ? '' : String(p.singleVisitPriceEur),
     travel: p?.travelMin === undefined ? '' : String(p.travelMin),
+    fromWork: p?.fromWorkMin === undefined ? '' : String(p.fromWorkMin),
     visitLimit: p?.monthlyVisitLimit === undefined ? '' : String(p.monthlyVisitLimit),
   };
 }
 
 function PlaceForm({
   existing,
+  use,
   memberships,
   profiles,
   errorText,
@@ -468,6 +502,8 @@ function PlaceForm({
   onSaved,
 }: {
   existing?: Place;
+  /** Opened from a membership ("+ Boulderhalle"): fills in what is known; the activity joins the person's likes. */
+  use?: { of: Membership; what: MembershipUse };
   memberships: Membership[];
   profiles: Profile[];
   errorText: (err: unknown) => string;
@@ -477,7 +513,17 @@ function PlaceForm({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
-  const [d, setD] = useState<PlaceDraft>(() => placeDraft(existing));
+  const [d, setD] = useState<PlaceDraft>(() => {
+    const draft = placeDraft(existing);
+    if (!use) return draft;
+    return {
+      ...draft,
+      name: draft.name || t(`membership.use.${use.what.id}`),
+      kind: 'partner',
+      membershipIds: [...new Set([...draft.membershipIds, ...withLinked([use.of.id], memberships)])],
+      categories: toggled(draft.categories, use.what.category, true),
+    };
+  });
   const [error, setError] = useState<string | null>(null);
   const set = (patch: Partial<PlaceDraft>) => setD((prev) => ({ ...prev, ...patch }));
 
@@ -494,11 +540,13 @@ function PlaceForm({
       bookingUrl: d.bookingUrl,
       singleVisitPriceEur: optionalNumber(d.price),
       travelMin: optionalNumber(d.travel),
+      fromWorkMin: optionalNumber(d.fromWork),
       monthlyVisitLimit: optionalNumber(d.visitLimit),
     };
     try {
       if (existing) await updatePlace(db, existing.id, p);
       else await addPlace(db, p);
+      if (use) await addHobby(db, use.of.ownerProfileId, use.what.activityTypeId);
       onSaved();
     } catch (err) {
       setError(errorText(err));
@@ -614,6 +662,20 @@ function PlaceForm({
           value={d.travel}
           onChange={(e) => set({ travel: e.target.value })}
         />
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-from-work`}>{t('places.fromWork')}</label>
+        <input
+          id={`${id}-from-work`}
+          inputMode="numeric"
+          autoComplete="off"
+          aria-describedby={`${id}-from-work-hint`}
+          value={d.fromWork}
+          onChange={(e) => set({ fromWork: e.target.value })}
+        />
+        <p className="muted small" id={`${id}-from-work-hint`}>
+          {t('places.fromWorkHint')}
+        </p>
       </div>
       {d.membershipIds.length > 0 && (
         <div className="field">

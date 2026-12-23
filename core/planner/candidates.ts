@@ -4,9 +4,12 @@ import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Progr
 import { placeFits } from './constraints.ts';
 import { matchesFocus, openFocus } from './path.ts';
 import { progress } from './score.ts';
-import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, subtract } from './time.ts';
-import type { Candidate, PlanInput, SharedSession } from './types.ts';
-import { type ProfileWeek, occupied } from './week.ts';
+import { DAY_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
+import type { Candidate, Daylight, PlanInput, SharedSession } from './types.ts';
+import { lightHours, needsDaylight } from './daylight.ts';
+import { SHORT_VARIANT_MIN } from './skips.ts';
+import { type ProfileWeek, type Stretch, occupied } from './week.ts';
+import { fitsWorkBreak, travelTo } from './workBreak.ts';
 
 /** Step 1, collect inputs: what the person could do this week, and where and when it would fit. */
 
@@ -72,9 +75,11 @@ export function ownLength(profileId: string, activityId: string, logs: readonly 
 }
 
 /** Free stretches of the person's windows: busy blocks and this week's sessions (travel included) taken out. */
-export function freeStretches(week: ProfileWeek): Interval[] {
+export function freeStretches(week: ProfileWeek): Stretch[] {
   const blocked = [...week.busy, ...week.done.map(occupied)];
-  return week.windows.flatMap((w) => subtract(w, blocked));
+  return week.windows.flatMap((w) =>
+    subtract(w, blocked).map((f) => ({ ...f, ...(w.workBreak ? { workBreak: w.workBreak } : {}) })),
+  );
 }
 
 export interface Options {
@@ -155,7 +160,17 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       options.push({ ...workout, durationMin });
     }
   }
-  return { options, missingLength };
+  // What rests right now is not suggested from anywhere (their own programme stays theirs).
+  const resting = restingIds(profile);
+  return {
+    options: options.filter((o) => o.origin === 'programme' || !resting.has(o.activity.id)),
+    missingLength,
+  };
+}
+
+/** Activities the person set to "not right now". */
+export function restingIds(profile: Profile): ReadonlySet<string> {
+  return new Set((profile.activityMix ?? []).filter((m) => m.amount === 'off').map((m) => m.activityTypeId));
 }
 
 /** Days of the week with a strength session (WHO: muscle strengthening on 2 or more days). */
@@ -206,8 +221,8 @@ export function workoutOption(
   return best && best.total > 0 ? best.option : undefined;
 }
 
-function startsIn(free: { start: number; end: number }, place: Place | undefined): number[] {
-  const travel = place?.travelMin ?? 0;
+function startsIn(free: Stretch, place: Place | undefined): number[] {
+  const travel = travelTo(place, free.workBreak);
   const earliest = free.start + travel;
   if (!place?.openingHours) return [earliest];
   const base = dayIndexOf(free.start) * DAY_MIN;
@@ -215,6 +230,17 @@ function startsIn(free: { start: number; end: number }, place: Place | undefined
     .filter((h) => h.day === dayIndexOf(free.start) + 1)
     .map((h) => Math.max(earliest, base + hhmmToMin(h.from)))
     .sort((a, b) => a - b);
+}
+
+/**
+ * Length in a work break: what the break leaves after the way there and back, down to the planner's short variant.
+ * Undefined when it doesn't fit; a programme's sessions are never cut.
+ */
+function breakLength(option: Option, place: Place | undefined, f: Stretch): number | undefined {
+  if (!fitsWorkBreak(option.activity, place)) return undefined;
+  const room = f.end - f.start - 2 * travelTo(place, true);
+  if (room >= option.durationMin) return option.durationMin;
+  return option.origin !== 'programme' && room >= SHORT_VARIANT_MIN ? room : undefined;
 }
 
 /**
@@ -226,6 +252,7 @@ export function candidatesFor(
   options: readonly Option[],
   places: readonly Place[],
   shared: readonly SharedSession[] = [],
+  light?: { weekStart: string; daylight?: readonly Daylight[] },
 ): Candidate[] {
   const free = freeStretches(week);
   const others = shared.filter((s) => s.profileId !== week.profile.id);
@@ -239,9 +266,17 @@ export function candidatesFor(
     for (const place of at) {
       const joinable = others.filter((s) => s.activityId === option.activity.id && s.placeId === place?.id);
       for (const f of free) {
+        const durationMin = f.workBreak ? breakLength(option, place, f) : option.durationMin;
+        if (durationMin === undefined) continue;
+        // A ride in the morning can also start at sunrise.
+        const sunrise =
+          light && needsDaylight(option.activity, place, week.profile)
+            ? lightHours(light.weekStart, dayIndexOf(f.start), light.daylight)?.start
+            : undefined;
+        const bright = sunrise !== undefined ? [sunrise].filter((s) => s > f.start && s < f.end) : [];
         // Also try the start of a household member's same session, so the two can train together.
         const joins = joinable.map((s) => s.start).filter((s) => s >= f.start && s < f.end);
-        for (const start of [...new Set([...startsIn(f, place), ...joins])].sort((a, b) => a - b)) {
+        for (const start of [...new Set([...startsIn(f, place), ...joins, ...bright])].sort((a, b) => a - b)) {
           const together = joinable.filter((s) => s.start === start).map((s) => s.profileId);
           out.push({
             profileId: week.profile.id,
@@ -252,7 +287,8 @@ export function candidatesFor(
             ...(option.workout ? { workout: option.workout } : {}),
             equipment: option.equipment,
             start,
-            durationMin: option.durationMin,
+            durationMin,
+            ...(f.workBreak ? { workBreak: f.workBreak } : {}),
             ...(together.length > 0 ? { withProfileIds: [...new Set(together)].sort() } : {}),
           });
         }

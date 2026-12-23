@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { Id, Lang, Membership, NewMembership, Profile } from '../core/index.ts';
+import type { Id, Lang, Membership, NewMembership, Place, Profile } from '../core/index.ts';
 import { providerById, type ProviderLimit } from '../connectors/membership/providers.ts';
 
 /** "Wellpass", "Eigenes Studio oder Verein", … in the UI language. */
@@ -21,6 +21,24 @@ export function membershipLabel(m: Membership, profiles: readonly Profile[], t: 
   const owner = profiles.find((p) => p.id === m.ownerProfileId)?.name ?? '?';
   return `${membershipName(m, t, lang)} (${owner})`;
 }
+
+/**
+ * What a membership can be used for (#134): one tap starts a place for it. The activity joins what the person likes
+ * once the place is saved.
+ */
+export const MEMBERSHIP_USES = [
+  { id: 'gym', category: 'strength', activityTypeId: 'weight-training' },
+  { id: 'pool', category: 'swimming', activityTypeId: 'swimming-laps' },
+  { id: 'boulder', category: 'climbing', activityTypeId: 'bouldering' },
+  { id: 'classes', category: 'mobility', activityTypeId: 'yoga' },
+] as const;
+export type MembershipUse = (typeof MEMBERSHIP_USES)[number];
+
+/** Uses a membership has no place for yet. */
+export const openUses = (m: Membership, places: readonly Place[]): MembershipUse[] =>
+  MEMBERSHIP_USES.filter(
+    (u) => !places.some((p) => p.membershipIds.includes(m.id) && p.categories.includes(u.category)),
+  );
 
 /** Parses an optional number field: '' → undefined, '12,50' → 12.5 (German decimal comma). */
 export function optionalNumber(s: string): number | undefined {

@@ -995,5 +995,48 @@
     ],
     "confidence": "high",
     "lastReviewed": "2026-11-22"
+  },
+  {
+    "id": "bouldering",
+    "name": {
+      "de": "Bouldern",
+      "en": "Bouldering"
+    },
+    "category": "climbing",
+    "met": 8.8,
+    "compendium": {
+      "code": "15534",
+      "met": 8.8,
+      "description": "Rock climbing, free boulder"
+    },
+    "setting": "indoor",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_ROCK_CLIMBING",
+      "healthKit": "climbing",
+      "fit": {
+        "sport": "rockClimbing",
+        "subSport": "bouldering"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.222.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-23"
   }
 ]

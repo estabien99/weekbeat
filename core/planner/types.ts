@@ -51,6 +51,11 @@ export interface PlanInput {
    * `weather` rules in `rules`; without them or without a forecast it changes nothing.
    */
   weather?: DailyWeather[];
+  /**
+   * Sunrise and sunset (local HH:mm) of the week's days where the person lives, as the app works them out. Outdoor
+   * rides stay in daylight unless the person rides with lights; days without an entry are not limited.
+   */
+  daylight?: Daylight[];
   /** Per person, the current step of their active path when it asks for days of activity (#107). */
   pathFocus?: PathFocus[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
@@ -71,6 +76,12 @@ export interface PathFocus {
   minImpact?: Impact;
   activityIds?: Id[];
   days: number;
+}
+
+export interface Daylight {
+  date: IsoDate;
+  sunrise: string;
+  sunset: string;
 }
 
 /** Scoring terms, in the order they are listed in a "why" when they weigh the same. */
@@ -118,6 +129,8 @@ export interface Candidate {
   equipment: string[];
   start: number;
   durationMin: number;
+  /** In a break at work: travel counts from work, not from home. */
+  workBreak?: true;
   /** Household members who have the same activity at the same place and start. */
   withProfileIds?: Id[];
   /** Built-in workouts: the template and the exercises picked for this week. */
@@ -146,7 +159,8 @@ export type Rejection =
   | 'setting'
   | 'recovery'
   | 'check-in-limit'
-  | 'weather';
+  | 'weather'
+  | 'dark';
 
 export interface ScoreTerm {
   term: Term;
@@ -174,7 +188,7 @@ export interface DeloadOffer {
 }
 
 export type NoteKind =
-  'paused' | 'health' | 'goal-short' | 'no-duration' | 'no-activity' | 'check-in-limit' | 'skipped-often';
+  'paused' | 'health' | 'goal-short' | 'no-duration' | 'no-activity' | 'check-in-limit' | 'skipped-often' | 'dark';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */
 export interface PlanNote {

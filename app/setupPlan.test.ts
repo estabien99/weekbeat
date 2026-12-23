@@ -185,6 +185,27 @@ describe('saveSetup', () => {
     expect(await db.plannedSessions.count()).toBe(0);
   });
 
+  it('stores the starter places, the mix and the work break, and points the sessions at the places', async () => {
+    const c = choices({
+      tiles: ['gym', 'boulder'],
+      slots: ['1-noon', '3-evening', '6-morning', '6-noon'],
+      workBreak: true,
+      activityMix: [{ activityTypeId: 'bouldering', amount: 'more' }],
+    });
+    const { sessions } = firstWeek(draftInput(c, base));
+    expect(sessions.some((s) => s.activityTypeId === 'bouldering')).toBe(true);
+    const id = await saveSetup(db, c, knowledgeRules, sessions, { today: MON, flagged: false });
+    const places = await db.places.toArray();
+    expect(places.map((p) => p.name).sort()).toEqual(['Boulderhalle', 'Fitnessstudio']);
+    const hall = places.find((p) => p.categories.includes('climbing'))!;
+    const stored = await db.plannedSessions.toArray();
+    expect(stored.filter((s) => s.activityTypeId === 'bouldering').every((s) => s.placeId === hall.id)).toBe(true);
+    expect((await db.profiles.get(id))?.activityMix).toEqual(c.activityMix);
+    const windows = (await db.availability.where('profileId').equals(id).first())!.windows;
+    // Only workdays: Saturday midday stays free time.
+    expect(windows.filter((w) => w.workBreak)).toEqual([{ day: 1, from: '12:00', to: '13:00', workBreak: true }]);
+  });
+
   it('writes nothing when a step fails', async () => {
     await expect(
       saveSetup(db, choices({ name: '  ' }), knowledgeRules, [], { today: MON, flagged: false }),

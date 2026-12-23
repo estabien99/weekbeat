@@ -1,7 +1,7 @@
 import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
-import { candidatesFor, optionsFor } from './candidates.ts';
+import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
 import { type ScoreContext, counts, progress, scoreTerms, total, unmetGoals } from './score.ts';
@@ -91,6 +91,7 @@ export function contexts(week: ProfileWeek, input: PlanInput): { cctx: Constrain
       notBefore: input.notBefore === undefined ? undefined : minuteOfWeek(input.notBefore, input.weekStart),
       ...recoveryContext(input.rules),
       avoidOutdoor: avoidOutdoorDates(input.rules, input.weather),
+      daylight: input.daylight,
     },
     sctx: {
       week,
@@ -121,7 +122,11 @@ export function sharedFor(profile: Profile, input: PlanInput, proposals: readonl
 export function normalize(input: PlanInput): PlanInput {
   return {
     ...input,
-    profiles: byId(input.profiles),
+    // A hobby that rests right now is none for this week: it asks for no complement either.
+    profiles: byId(input.profiles).map((p) => {
+      const resting = restingIds(p);
+      return resting.size > 0 ? { ...p, hobbies: p.hobbies.filter((h) => !resting.has(h)) } : p;
+    }),
     availability: byId(input.availability),
     places: byId(input.places),
     memberships: byId(input.memberships),
@@ -318,15 +323,44 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     });
   };
 
+  // A hobby that fits the person's times except that it is dark then: say so, instead of leaving it out silently.
+  const noteDark = (candidates: readonly Candidate[]) => {
+    const reasons = new Map<string, Set<string | null>>();
+    for (const c of candidates) {
+      if (c.origin !== 'hobby') continue;
+      const r = reasons.get(c.activity.id) ?? new Set();
+      reasons.set(c.activity.id, r.add(rejectionOf(c, cctx)));
+    }
+    for (const [id, r] of reasons) {
+      if (r.has(null) || !r.has('dark')) continue;
+      const name = input.catalogue.find((a) => a.id === id)!.name;
+      plan.notes.push({
+        kind: 'dark',
+        profileId: profile.id,
+        text: {
+          de: `${name.de}: Zu deinen freien Zeiten ist es diese Woche dunkel. Wenn du mit Licht fährst, stell das unter „Ich“ ein.`,
+          en: `${name.en}: it is dark at your free times this week. If you ride with lights, set that under “Me”.`,
+        },
+      });
+    }
+  };
+  let firstRound = true;
+
   for (;;) {
     const unmet = unmetGoals(week);
     if (unmet.length === 0) break;
     if (max !== undefined && week.done.length >= max) break;
     const { options, missingLength } = optionsFor(week, input);
     missing = missingLength;
-    const candidates = candidatesFor(week, options, input.places, sharedFor(profile, input, plan.proposals)).filter(
-      (c) => unmet.some((g) => counts(g, c.activity)),
-    );
+    const candidates = candidatesFor(
+      week,
+      options,
+      input.places,
+      sharedFor(profile, input, plan.proposals),
+      input,
+    ).filter((c) => unmet.some((g) => counts(g, c.activity)));
+    if (firstRound) noteDark(candidates);
+    firstRound = false;
     const ranked = rank(candidates, cctx, sctx, weights);
     let best = ranked.find((r) => !fallsThrough(r.c));
     const top = ranked[0];

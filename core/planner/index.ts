@@ -14,3 +14,4 @@ export {
 } from './skips.ts';
 export { avoidOutdoorDates, needsOutdoors, weatherConflicts, type WeatherConflict } from './weather.ts';
 export { replan, FALLBACK_MIN, type ReplanOffer, type ReplanRequest } from './replan.ts';
+export { sunTimes } from './daylight.ts';

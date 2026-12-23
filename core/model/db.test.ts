@@ -201,6 +201,44 @@ describe('validateRows', () => {
     expect(validateRows('pathEnrollments', [{ ...e, coopId: '' }])).toMatch(/coopId/);
   });
 
+  it('round-trips the mix, work breaks and minutes from work (#134), and rejects wrong values', async () => {
+    db = new WeekbeatDB('test-smarter-week');
+    const profile = {
+      id: 'p1',
+      householdId: 'h1',
+      name: 'A',
+      lang: 'de' as const,
+      level: 'beginner' as const,
+      goals: [],
+      hobbies: ['mtb'],
+      limitations: [],
+      game: { enabled: true },
+      activityMix: [{ activityTypeId: 'mtb', amount: 'less' as const }],
+      ridesInDark: true,
+    };
+    const window = { day: 1 as const, from: '12:00', to: '13:00', workBreak: true as const };
+    const place = {
+      id: 'x',
+      name: 'X',
+      kind: 'own' as const,
+      membershipIds: [],
+      categories: ['climbing'],
+      equipment: [],
+    };
+    await db.profiles.add(profile);
+    await db.availability.add({ id: 'a', profileId: 'p1', windows: [window], busy: [] });
+    await db.places.add({ ...place, fromWorkMin: 5 });
+    const file = parseExportFile(JSON.stringify(await exportAll(db)));
+    await importAll(db, file);
+    expect(await db.profiles.get('p1')).toEqual(profile);
+    expect((await db.availability.get('a'))?.windows).toEqual([window]);
+    expect((await db.places.get('x'))?.fromWorkMin).toBe(5);
+    expect(
+      validateRows('profiles', [{ ...profile, activityMix: [{ activityTypeId: 'mtb', amount: 'lots' }] }]),
+    ).toMatch(/amount/);
+    expect(validateRows('places', [{ ...place, fromWorkMin: 'near' }])).toMatch(/fromWorkMin/);
+  });
+
   const badge = { id: 'b1', profileId: 'p1', key: 'k', earnedAt: '2026-11-22T10:00' };
 
   it('rejects keys that exist only on the prototype chain (#29)', () => {

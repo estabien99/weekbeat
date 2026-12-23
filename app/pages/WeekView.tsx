@@ -289,6 +289,12 @@ export function WeekView({ profile }: { profile: Profile }) {
         </div>
       )}
 
+      {!past && profile.hobbies.length > 0 && (
+        <p className="small">
+          <a href="#/ich">{t('mix.change')}</a>
+        </p>
+      )}
+
       <div className="plan-bar">
         {(people?.filter((p) => p.householdId === profile.householdId).length ?? 0) > 1 && (
           <Segmented
