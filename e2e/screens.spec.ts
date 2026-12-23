@@ -1557,3 +1557,161 @@ test('is installable: manifest is linked and valid', async ({ page, request }) =
   expect(manifest.lang).toBe('de');
   expect(manifest.icons.some((i: { sizes: string }) => i.sizes === '512x512')).toBe(true);
 });
+
+/** Writes rows straight into the device's database (after the setup made it) and reloads. */
+async function seed(page: Page, rows: Record<string, object[]>) {
+  await page.evaluate(async (stores) => {
+    const idb = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open('weekbeat');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const tx = idb.transaction(Object.keys(stores), 'readwrite');
+    for (const [store, list] of Object.entries(stores)) for (const row of list) tx.objectStore(store).put(row);
+    await new Promise<void>((res, rej) => {
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    idb.close();
+  }, rows);
+  await page.reload();
+}
+
+/** One row of a store as the app saved it, e.g. the person the setup made. */
+const firstRow = <T>(page: Page, store: string) =>
+  page.evaluate(async (name) => {
+    const idb = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open('weekbeat');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const row = await new Promise<unknown>((res, rej) => {
+      const r = idb.transaction(name).objectStore(name).getAll();
+      r.onsuccess = () => res(r.result[0]);
+      r.onerror = () => rej(r.error);
+    });
+    idb.close();
+    return row;
+  }, store) as Promise<T>;
+
+/** A week for Alex and Sam around Wednesday 18 Nov 2026: three things done, three still planned, two rest days. */
+function trackWeek(alex: string, sam: string) {
+  const log = (
+    id: string,
+    profileId: string,
+    start: string,
+    activityTypeId: string,
+    durationMin: number,
+    over = {},
+  ) => ({
+    id,
+    profileId,
+    start,
+    activityTypeId,
+    durationMin,
+    source: 'manual',
+    ...over,
+  });
+  const plan = (id: string, start: string, activityTypeId: string, durationMin: number) => ({
+    id,
+    profileId: alex,
+    start,
+    activityTypeId,
+    durationMin,
+    status: 'accepted',
+    why: { de: 'Passt in dein Zeitfenster.', en: 'Fits your time window.' },
+  });
+  return {
+    loggedActivities: [
+      log('l1', alex, '2026-11-16T18:00', 'weight-training', 40),
+      log('l2', alex, '2026-11-17T12:15', 'bodyweight-circuit', 4, { micro: true }),
+      log('l3', alex, '2026-11-17T19:00', 'yoga', 45),
+      log('l4', sam, '2026-11-16T18:00', 'weight-training', 40),
+      log('l5', sam, '2026-11-19T18:00', 'swimming-laps', 45),
+    ],
+    plannedSessions: [
+      plan('s1', '2026-11-18T18:30', 'bouldering', 75),
+      plan('s2', '2026-11-20T18:00', 'bodyweight-circuit', 30),
+      plan('s3', '2026-11-21T11:00', 'mtb', 110),
+    ],
+  };
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+
+  test.describe(`${lang} track`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`track: the week as a loop, sound after a tap, duet, done (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      // Counts the sounds that are really started, without anything to listen to.
+      await page.addInitScript(() => {
+        const w = window as unknown as { started: number };
+        w.started = 0;
+        const start = OscillatorNode.prototype.start;
+        OscillatorNode.prototype.start = function (...a) {
+          w.started++;
+          return start.apply(this, a);
+        };
+      });
+      const started = () => page.evaluate(() => (window as unknown as { started: number }).started);
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string; householdId: string }>(page, 'profiles');
+      const home = await firstRow<{ id: string; memberIds: string[] }>(page, 'households');
+      await seed(page, {
+        profiles: [{ ...alex, id: 'sam', name: 'Sam' }],
+        households: [{ ...home, memberIds: [alex.id, 'sam'], gameMode: 'cooperative' }],
+        ...trackWeek(alex.id, 'sam'),
+      });
+
+      // Heute shows this week's cover and the way in.
+      const played = (done: number) => t.track.played.replace('{{done}}', String(done)).replace('{{count}}', '6');
+      const card = page.getByRole('region', { name: t.track.title });
+      await expect(card).toContainText(played(3));
+      await card.scrollIntoViewIfNeeded();
+      await shot(page, '12-today-track', project, lang);
+      await card.getByRole('link', { name: t.track.open }).click();
+      await expect(page).toHaveTitle(title(t.track.title));
+
+      const day = (d: 'monday' | 'wednesday' | 'saturday') =>
+        page.getByRole('button', { name: new RegExp(`, ${DAY_NAMES[lang][d]}: `) });
+      await expect(page.locator('.track .hero')).toContainText(played(3));
+      await expect(day('wednesday')).toHaveAttribute('aria-pressed', 'true');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12a-track', project, lang);
+
+      // Nothing sounds before the tap; playing and stopping are the same button.
+      expect(await started()).toBe(0);
+      await page.getByRole('button', { name: t.track.play }).click();
+      await expect.poll(started).toBeGreaterThan(0);
+      await page.getByRole('button', { name: t.track.stop, exact: true }).click();
+      await expect(page.getByRole('button', { name: t.track.play })).toBeVisible();
+
+      // The keyboard reaches every day; a later session can't be ticked off yet.
+      await day('saturday').focus();
+      await page.keyboard.press('Enter');
+      const list = page.locator('.track-notes');
+      await expect(list).toContainText(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
+      await expect(list).toContainText(t.track.planned);
+
+      // The duet adds Sam's notes to the ring and the day.
+      await day('monday').click();
+      await expect(list.locator('li')).toHaveCount(1);
+      await page.getByRole('button', { name: t.track.duet.replace('{{names}}', 'Sam') }).click();
+      await expect(list.locator('li')).toHaveCount(2);
+      await expect(list).toContainText('Sam');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12b-track-duet', project, lang);
+
+      // Done today: the sketch becomes music.
+      await day('wednesday').click();
+      await list.getByRole('button').click();
+      await expect(list).toContainText(t.track.done);
+      await expect(page.locator('.track .hero')).toContainText(played(4));
+    });
+  });
+}

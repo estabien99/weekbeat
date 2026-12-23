@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   applyReplan,
   completeSession,
+  gameEnabled,
   healthHold,
   mergedSessions,
   replan,
@@ -21,6 +22,7 @@ import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
+import { TrackCard } from '../components/TrackCard.tsx';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
@@ -68,6 +70,7 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
   const exercises = useExercises(lang);
   if (sessions === undefined || logs === undefined) return null;
@@ -241,6 +244,8 @@ export function Today({ profile }: { profile: Profile }) {
       {!held && !pausedUntil && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
 
       <TodayPractice profile={profile} today={today} />
+
+      {household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />}
     </section>
   );
 }

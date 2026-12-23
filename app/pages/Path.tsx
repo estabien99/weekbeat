@@ -4,6 +4,7 @@ import { gameEnabled, toIsoDate, type Profile } from '../../core/index.ts';
 import { PathSuggestions } from '../components/PathSuggestions.tsx';
 import { PathCard } from '../components/PathCard.tsx';
 import { PracticeCard } from '../components/PracticeCard.tsx';
+import { TrackCard } from '../components/TrackCard.tsx';
 import { GameCard } from '../components/GameCard.tsx';
 import { db } from '../db.ts';
 import { usePracticeData } from '../practiceData.ts';
@@ -22,6 +23,7 @@ export function Path({ profile }: { profile: Profile }) {
         <h2 id="path-title">{t('path.title')}</h2>
         <p className="muted">{t('path.intro')}</p>
       </div>
+      <TrackCard profile={profile} now={new Date()} />
       <PathSuggestions profile={profile} data={data} today={today} />
       <PathCard profile={profile} data={data} today={today} />
       <PracticeCard profile={profile} data={data} today={today} />

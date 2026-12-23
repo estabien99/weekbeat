@@ -36,3 +36,8 @@ export const SEASONAL_QUESTS = [
 ] as const;
 
 export type BonusReason = keyof typeof GAME_TUNING.bonus;
+
+/** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
+export const TRACK_TUNING = {
+  bpm: { min: 72, max: 112, base: 66, perMet: 6 },
+} as const;

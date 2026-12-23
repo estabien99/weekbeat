@@ -1124,5 +1124,51 @@
     "off": "Gerade nicht",
     "dark": "Ich fahre auch im Dunkeln (mit Licht)",
     "change": "Mehr oder weniger von etwas? Mischung anpassen"
+  },
+  "track": {
+    "title": "Dein Track",
+    "open": "Track öffnen",
+    "back": "Zum Pfad",
+    "week": "KW {{week}}",
+    "bpm": "{{bpm}} BPM",
+    "cardEmpty": "Noch Stille. Sobald deine Woche steht, klingt sie.",
+    "empty": "noch Stille",
+    "played": "{{done}} von {{count}} gespielt",
+    "discLabel": "Deine Woche als Loop, ein Feld pro Tag",
+    "play": "Woche abspielen",
+    "stop": "Anhalten",
+    "duet": "Duett mit {{names}}",
+    "withPlanned": "Geplantes mithören",
+    "pause": "Pause",
+    "pauseText": "Pause gehört zum Groove.",
+    "sets_one": "{{count}} Übungssatz",
+    "sets_other": "{{count}} Übungssätze",
+    "done": "Gespielt ✓",
+    "planned": "Geplant",
+    "saved": "Gespeichert. {{instrument}} klingt jetzt voll.",
+    "instrumentsTitle": "Deine Instrumente",
+    "instruments": {
+      "bass": {
+        "name": "Bass",
+        "what": "Rad, Laufen, Wandern"
+      },
+      "drums": {
+        "name": "Drums",
+        "what": "Kraft und HIIT"
+      },
+      "melody": {
+        "name": "Melodie",
+        "what": "Yoga und Dehnen"
+      },
+      "synth": {
+        "name": "Synth",
+        "what": "Bouldern und Schwimmen"
+      },
+      "percussion": {
+        "name": "Percussion",
+        "what": "Mikro-Einheiten und Übungssätze"
+      }
+    },
+    "legend": "Durchgezogen heißt gespielt, gepunktet heißt geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge."
   }
 }

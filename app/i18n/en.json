@@ -1124,5 +1124,51 @@
     "off": "Not right now",
     "dark": "I also ride in the dark (with lights)",
     "change": "More or less of something? Adjust your mix"
+  },
+  "track": {
+    "title": "Your track",
+    "open": "Open track",
+    "back": "To the path",
+    "week": "Week {{week}}",
+    "bpm": "{{bpm}} BPM",
+    "cardEmpty": "Silence so far. Once your week is planned, you can hear it.",
+    "empty": "silence so far",
+    "played": "{{done}} of {{count}} played",
+    "discLabel": "Your week as a loop, one field per day",
+    "play": "Play the week",
+    "stop": "Stop",
+    "duet": "Duet with {{names}}",
+    "withPlanned": "Hear planned ones too",
+    "pause": "Rest",
+    "pauseText": "Rest is part of the groove.",
+    "sets_one": "{{count}} practice set",
+    "sets_other": "{{count}} practice sets",
+    "done": "Played ✓",
+    "planned": "Planned",
+    "saved": "Saved. {{instrument}} now plays in full.",
+    "instrumentsTitle": "Your instruments",
+    "instruments": {
+      "bass": {
+        "name": "Bass",
+        "what": "Cycling, running, hiking"
+      },
+      "drums": {
+        "name": "Drums",
+        "what": "Strength and HIIT"
+      },
+      "melody": {
+        "name": "Melody",
+        "what": "Yoga and stretching"
+      },
+      "synth": {
+        "name": "Synth",
+        "what": "Bouldering and swimming"
+      },
+      "percussion": {
+        "name": "Percussion",
+        "what": "Micro sessions and practice sets"
+      }
+    },
+    "legend": "Solid means played, dotted means planned. The tempo comes from the kind of activity, not from the amount."
   }
 }

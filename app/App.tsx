@@ -15,19 +15,22 @@ import { Places } from './pages/Places.tsx';
 import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
 import { Today } from './pages/Today.tsx';
+import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
 import { Workout } from './pages/Workout.tsx';
 import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
+import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
 
-type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources' | 'workout';
+type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources' | 'workout' | 'track';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
   '#/pfad': 'path',
+  [TRACK_HASH]: 'track',
   '#/ich': 'me',
   // Older links to the settings page.
   '#/einstellungen': 'me',
@@ -43,8 +46,9 @@ function pageFromHash(hash: string): Page {
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-/** Which tab is current; a workout belongs to "Heute", other sub-pages to "Ich". */
-const tabOf = (page: Page): Tab => (TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : 'me');
+/** Which tab is current; a workout belongs to "Heute", the track to "Pfad", other sub-pages to "Ich". */
+const tabOf = (page: Page): Tab =>
+  TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : page === 'track' ? 'path' : 'me';
 
 export function App() {
   const { t } = useTranslation();
@@ -94,6 +98,7 @@ export function App() {
       exercise: t('exercises.title'),
       exerciseSources: t('exercises.sources.title'),
       workout: t('workout.title'),
+      track: t('track.title'),
     };
     // Detail pages name the tab after their own content.
     if ((page === 'exercise' || page === 'workout') && !inSetup) return;
@@ -158,6 +163,8 @@ export function App() {
             <WeekView profile={active} />
           ) : page === 'path' ? (
             <Path profile={active} />
+          ) : page === 'track' ? (
+            <Track key={active.id} profile={active} />
           ) : (
             <Today profile={active} />
           )}
