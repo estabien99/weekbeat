@@ -5,6 +5,7 @@ import {
   JOURNEY_AREAS,
   ValidationError,
   addMicroSet,
+  focusRun,
   isPaused,
   journeyProgress,
   removePracticeSet,
@@ -14,13 +15,13 @@ import {
   type JourneyStepProgress,
   type Lang,
   type Profile,
-  type SkillTest,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
+import { stepGoal, testAmount } from '../journeyText.ts';
 import { JourneyWeek } from './JourneyWeek.tsx';
 import { playStepSound } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
@@ -53,8 +54,8 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   }, [profile.id]);
   if (!data) return null;
 
-  const newest = [...data.runs].sort((a, b) => b.startedOn.localeCompare(a.startedOn))[0];
-  const journey = journeys.find((j) => j.id === (chosen ?? newest?.journeyId)) ?? journeys[0]!;
+  const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });
+  const journey = journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys[0]!;
   const run = data.runs.find((r) => r.journeyId === journey.id);
   // Before the start the map shows where it would begin.
   const progress = journeyProgress({
@@ -98,7 +99,6 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       return false;
     }
   };
-  const amount = (test: SkillTest) => t(exercise.hold ? 'journey.seconds' : 'journey.reps', { count: test.value });
   const saveTest = async () => {
     const value = Number(result);
     if (!Number.isInteger(value) || value < 1) {
@@ -127,17 +127,6 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     setPicked(sp.step.id);
   };
 
-  const goal = () => {
-    if (sp.state === 'done') return sp.known ? t('journey.known') : t('journey.free');
-    if (sp.state === 'next') return t('journey.locked');
-    if (sp.step.goal.kind === 'practise') {
-      return t('journey.practise', { done: sp.days ?? 0, count: sp.step.goal.days });
-    }
-    return sp.toBeat
-      ? t('journey.beat', { result: amount(sp.toBeat), date: dateText(sp.toBeat.on) })
-      : t('journey.firstTest');
-  };
-
   return (
     <section className="card journey" aria-labelledby="journey-title">
       <h3 id="journey-title">{t('journey.title')}</h3>
@@ -145,31 +134,36 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       <span id={`${resultId}-choose`} hidden>
         {t('journey.choose')}
       </span>
-      {areas.map((area) => (
-        <div key={area}>
-          <p className="journey-area" id={`${resultId}-${area}`}>
-            {t(`journey.area.${area}`)}
-          </p>
-          <div className="journey-picks" role="group" aria-labelledby={`${resultId}-choose ${resultId}-${area}`}>
-            {journeys
-              .filter((j) => j.area === area)
-              .map((j) => (
-                <button
-                  key={j.id}
-                  type="button"
-                  className="ghost"
-                  aria-pressed={j.id === journey.id}
-                  onClick={() => {
-                    setChosen(j.id);
-                    pick(undefined);
-                  }}
-                >
-                  {j.name[lang]}
-                </button>
-              ))}
+      {/* Open until the first journey starts; after that the person's own step comes first. */}
+      <details className="journey-choose" open={!focus}>
+        <summary>{t(focus ? 'journey.chooseOther' : 'journey.choose')}</summary>
+        {areas.map((area) => (
+          <div key={area}>
+            <p className="journey-area" id={`${resultId}-${area}`}>
+              {t(`journey.area.${area}`)}
+            </p>
+            <div className="journey-picks" role="group" aria-labelledby={`${resultId}-choose ${resultId}-${area}`}>
+              {journeys
+                .filter((j) => j.area === area)
+                .map((j) => (
+                  <button
+                    key={j.id}
+                    type="button"
+                    className="ghost"
+                    aria-pressed={j.id === journey.id}
+                    onClick={() => {
+                      setChosen(j.id);
+                      pick(undefined);
+                    }}
+                  >
+                    {j.name[lang]}
+                  </button>
+                ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </details>
+      <h4>{journey.name[lang]}</h4>
       <p>{journey.summary[lang]}</p>
 
       <ol className="journey-map">
@@ -204,9 +198,9 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       <div className="subcard">
         <div aria-live="polite">
           <h4>{exercise.name[lang]}</h4>
-          <p>{run ? goal() : t('journey.notStarted')}</p>
+          <p>{run ? stepGoal(t, dateText, sp, exercise) : t('journey.notStarted')}</p>
         </div>
-        {sp.best && <p className="muted">{t('journey.best', { result: amount(sp.best) })}</p>}
+        {sp.best && <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>}
         <ol className="steps">
           {exercise.steps[lang].map((s) => (
             <li key={s}>{s}</li>
@@ -286,7 +280,14 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
           </>
         )}
         {run && sp.state !== 'next' && !paused && (
-          <JourneyWeek key={exercise.id} profile={profile} today={today} exercise={exercise} journeyId={journey.id} />
+          <JourneyWeek
+            key={exercise.id}
+            profile={profile}
+            today={today}
+            exercise={exercise}
+            journeyId={journey.id}
+            blocks={data.blocks}
+          />
         )}
         {run && paused && <p className="muted">{t('journey.paused')}</p>}
         <div className="actions">

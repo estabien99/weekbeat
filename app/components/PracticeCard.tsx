@@ -25,10 +25,21 @@ import { BlockToday } from './BlockToday.tsx';
 const WEEKS = Array.from({ length: BLOCK_WEEKS.max - BLOCK_WEEKS.min + 1 }, (_, i) => BLOCK_WEEKS.min + i);
 
 /**
- * Übungsblock on the Pfad page (#66): 2–4 weeks on one movement. Start with a test, practise on chosen days,
+ * Übungsblock (#66): 2–4 weeks on one movement. Start with a test, practise on chosen days,
  * retest at the end. Wellness only: no goal beyond "a bit more than before", never to failure.
  */
-export function PracticeCard({ profile, data, today }: { profile: Profile; data: PracticeData; today: string }) {
+export function PracticeCard({
+  profile,
+  data,
+  today,
+  startWith,
+}: {
+  profile: Profile;
+  data: PracticeData;
+  today: string;
+  /** Opens the start form with this exercise chosen (from a journey's step). */
+  startWith?: string;
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const exercises = useExercises(lang);
@@ -53,7 +64,11 @@ export function PracticeCard({ profile, data, today }: { profile: Profile; data:
               })}
             </p>
           )}
-          {resting ? <p>{t('practice.restingStart')}</p> : <StartForm profile={profile} today={today} />}
+          {resting ? (
+            <p>{t('practice.restingStart')}</p>
+          ) : (
+            <StartForm key={startWith} profile={profile} today={today} startWith={startWith} />
+          )}
         </>
       )}
     </section>
@@ -165,14 +180,14 @@ function EndBlock({ blockId, today }: { blockId: string; today: string }) {
   );
 }
 
-function StartForm({ profile, today }: { profile: Profile; today: string }) {
+function StartForm({ profile, today, startWith }: { profile: Profile; today: string; startWith?: string }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const exercises = useExercises(lang) ?? [];
   const usable = exercises.filter((e) => practiceUsable(e, knowledgeRules));
   const names = weekdayNames(i18n.resolvedLanguage);
-  const [open, setOpen] = useState(false);
-  const [exerciseId, setExerciseId] = useState('');
+  const [open, setOpen] = useState(startWith !== undefined);
+  const [exerciseId, setExerciseId] = useState(startWith ?? '');
   const [reps, setReps] = useState('');
   const [weeks, setWeeks] = useState<number>(BLOCK_WEEKS.min);
   const [days, setDays] = useState<Weekday[]>([1, 3, 5]);

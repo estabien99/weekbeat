@@ -101,9 +101,7 @@
   },
   "path": {
     "title": "Pfad",
-    "intro": "Dein Fortschritt über die Wochen.",
-    "gameOff": "Das Spiel ist ausgeschaltet. Du kannst es unter „Ich“ einschalten.",
-    "toMe": "Zu „Ich“",
+    "intro": "Deine Reise und der Rhythmus, der sie trägt.",
     "pathsTitle": "Pfade",
     "choose": {
       "long": "Pfad wählen",
@@ -157,6 +155,20 @@
       "start": "Auffrischen starten",
       "running": "Auffrischen läuft: {{step}}",
       "done": "Aufgefrischt: „{{step}}“ ist wieder geschafft."
+    },
+    "links": {
+      "label": "Mehr auf dem Pfad",
+      "journey": "Alle Reisen und Schritte",
+      "journeyText": "{{count}} Reisen, Schritt für Schritt",
+      "blockText": "2–4 Wochen gezielt an einer Übung",
+      "blockRunning": "Läuft: {{name}}"
+    },
+    "rhythm": {
+      "title": "Dein Wochenrhythmus",
+      "intro": "Ein Pfad gibt deiner Woche den Takt. Er trägt deine Reise, weil du dranbleibst.",
+      "none": "Noch kein Rhythmus. Ein Pfad gibt deiner Woche den Takt.",
+      "choose": "Pfad wählen",
+      "open": "Rhythmus ansehen"
     }
   },
   "me": {
@@ -988,7 +1000,8 @@
     "endHint": "Bei Schmerzen: sofort aufhören. Du kannst den Block jederzeit beenden, ohne Begründung.",
     "endConfirm": "Ja, Block beenden",
     "result": "Letzter Block „{{name}}“: Test {{from}} → Wiedertest {{to}} Wiederholungen.",
-    "unknownExercise": "Übung"
+    "unknownExercise": "Übung",
+    "toRunning": "Zum laufenden Übungsblock"
   },
   "micro": {
     "eyebrow": "Mikro",
@@ -1291,10 +1304,18 @@
     "unmarkKnown": "Doch noch üben",
     "listen": "„{{sound}}“ anhören",
     "paused": "Dein Plan ruht gerade. Die Reise wartet auf dich.",
-    "finished": "Alle Schritte sind frei. Spiel damit, wie du magst."
+    "finished": "Alle Schritte sind frei. Spiel damit, wie du magst.",
+    "now": {
+      "none": "Wohin geht deine Reise?",
+      "noneText": "Such dir einen Skill aus. Er öffnet sich Schritt für Schritt.",
+      "finished": "Reise geschafft",
+      "chooseNext": "Nächste Reise wählen",
+      "open": "Schritt öffnen"
+    },
+    "chooseOther": "Andere Reise wählen"
   },
   "snack": {
-    "weekTitle": "Diese Woche",
+    "weekTitle": "So übst du diesen Schritt",
     "plan": "Snacks einplanen",
     "workout": "Workout einplanen",
     "which": "An welchen Tagen?",
@@ -1315,6 +1336,7 @@
     "notTodayLabel": "Heute nicht: {{name}}",
     "inWeek": "Übungs-Snack: {{name}}",
     "notToday": "Heute nicht",
-    "list": "Übungs-Snacks"
+    "list": "Übungs-Snacks",
+    "weekIntro": "Such dir aus, was in deine Woche passt."
   }
 }

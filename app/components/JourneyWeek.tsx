@@ -3,10 +3,12 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
+  blockActive,
   WORKOUT_TEMPLATES,
   getAvailability,
   isoWeekday,
   planSnacks,
+  practiceUsable,
   removeSnack,
   toIsoDate,
   weekOf,
@@ -14,10 +16,13 @@ import {
   type Id,
   type IsoDate,
   type Lang,
+  type PracticeBlock,
   type Profile,
 } from '../../core/index.ts';
+import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { BLOCK_HASH, blockHash } from '../pathPages.ts';
 import { SessionEditor } from './SessionEditor.tsx';
 
 /** The built-in workout with the largest share of slots for what the exercise works. */
@@ -29,18 +34,20 @@ function workoutFor(exercise: Exercise): Id | undefined {
 
 /**
  * Puts a journey's step into this week (#139): exercise snacks on days the person ticks and, if they like, one full
- * workout. Two days are ticked as a start; nothing is saved before the person confirms.
+ * workout; a repetition exercise can also become an Übungsblock. Two days are ticked as a start; nothing is saved before the person confirms.
  */
 export function JourneyWeek({
   profile,
   today,
   exercise,
   journeyId,
+  blocks,
 }: {
   profile: Profile;
   today: IsoDate;
   exercise: Exercise;
   journeyId: Id;
+  blocks: readonly PracticeBlock[];
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -64,6 +71,7 @@ export function JourneyWeek({
 
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
   const dayName = (iso: IsoDate) => dayFmt.format(new Date(`${iso}T12:00`));
+  const running = blocks.some((b) => b.profileId === profile.id && blockActive(b, today));
   const free = days.filter((d) => !snacks.some((s) => s.on === d));
   const openSnacks = () => {
     setMessage('');
@@ -95,6 +103,7 @@ export function JourneyWeek({
   return (
     <div className="journey-week">
       <h5>{t('snack.weekTitle')}</h5>
+      <p className="muted">{t('snack.weekIntro')}</p>
       {snacks.length > 0 && (
         <ul className="snack-days">
           {snacks.map((s) => (
@@ -177,6 +186,17 @@ export function JourneyWeek({
           >
             {t('snack.workout')}
           </button>
+          {running ? (
+            <a className="btn" href={BLOCK_HASH}>
+              {t('practice.toRunning')}
+            </a>
+          ) : (
+            practiceUsable(exercise, knowledgeRules) && (
+              <a className="btn" href={blockHash(exercise.id)}>
+                {t('practice.start')}
+              </a>
+            )
+          )}
         </div>
       )}
       <p role="status" className="ok">

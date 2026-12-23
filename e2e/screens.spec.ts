@@ -574,6 +574,14 @@ for (const lang of ['de', 'en'] as const) {
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
+      // The Pfad is a short overview: no journey and no rhythm yet, each with its way in.
+      await expect(page.getByRole('region', { name: t.journey.now.none })).toBeVisible();
+      await expect(page.getByRole('region', { name: t.path.rhythm.title })).toContainText(t.path.rhythm.none);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '10-path-empty', project, lang);
+      await tab(page, t.nav.me).click();
       const game = page.locator('.card.game');
       await expect(game.getByRole('heading', { name: t.game.title.replace('{{name}}', 'Alex') })).toBeVisible();
       await expect(game).toContainText(t.game.ofTarget.replace('{{done}}', '1').replace('{{target}}', '3'));
@@ -585,6 +593,10 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '10-game', project, lang);
 
       // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
+      await tab(page, t.nav.path).click();
+      await page.getByRole('link', { name: t.path.rhythm.choose, exact: true }).click();
+      await expect(page).toHaveTitle(title(t.path.rhythm.title));
+      await expect(tab(page, t.nav.path)).toHaveAttribute('aria-current', 'page');
       const suggest = page.getByRole('region', { name: T[lang].path.suggest.title });
       await expect(suggest).toContainText(
         T[lang].path.suggest.gap.strength.replace('{{average}}', '0').replace('{{target}}', '2'),
@@ -602,11 +614,14 @@ for (const lang of ['de', 'en'] as const) {
         .click();
       await expect(pathCard.locator('.node.now')).toHaveCount(1);
       // The current step is the week's quest on the game card (no points for it).
+      await tab(page, t.nav.me).click();
       await expect(page.locator('.card.game')).toContainText(
         lang === 'de' ? 'in „Kraft-Grundlagen“' : 'in “Strength basics”',
       );
       await expectAccessible(page);
       await shot(page, '10-path-quest', project, lang);
+      await tab(page, t.nav.path).click();
+      await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       // A micro path runs next to the long one; its current step shows on the Mikro card.
       const microName = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
       await pathCard.getByRole('button', { name: new RegExp(`^${microName}`) }).click();
@@ -622,6 +637,10 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
+      await page.getByRole('link', { name: t.track.back }).click();
+      await expect(page.locator('.rhythms li')).toHaveCount(2);
+      await page.getByRole('link', { name: new RegExp(`^${t.practice.title}`) }).click();
+      await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
       await practice.getByRole('button', { name: T[lang].practice.start }).click();
       await practice
@@ -653,7 +672,8 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '10c-today-block', project, lang);
-      await tab(page, t.nav.path).click();
+      await page.getByRole('link', { name: t.today.blockMore }).click();
+      await expect(practice.locator('.seg.on')).toHaveCount(1);
 
       // Settings: the household plays together; the week view then shows the shared line.
       await tab(page, t.nav.me).click();
@@ -663,13 +683,14 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '11-game-settings', project, lang);
-      await tab(page, t.nav.path).click();
       await expect(page.locator('.card.game')).toContainText(
         t.game.household.replace('{{met}}', '0').replace('{{active}}', '2'),
       );
 
       // Co-op: the household walks a path together; a step counts when everyone met it. Leaving ends only my row.
       const strength = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
+      await tab(page, t.nav.path).click();
+      await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       const pathNow = page.locator('.card.path');
       await pathNow.getByRole('button', { name: new RegExp(`^${strength}`) }).click();
       await pathNow.getByRole('button', { name: t.path.coop.walk.replace('{{name}}', strength) }).click();
@@ -1782,7 +1803,7 @@ for (const lang of ['de', 'en'] as const) {
   test(`journey: start, own test, beat it on a later day, next step opens (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     await quickSetup(page, lang);
-    await page.goto('/#/pfad');
+    await page.goto('/#/reise');
     const card = page.getByRole('region', { name: t.journey.title });
     const node = (exerciseId: string) =>
       card.locator('.journey-node').filter({
@@ -1844,12 +1865,37 @@ for (const lang of ['de', 'en'] as const) {
     await node('plank').click();
     await button(t.journey.unmarkKnown).click();
     await expect(node('plank')).toContainText(t.journey.state.now);
+
+    // The Pfad shows where this journey stands and logs a set right there.
+    await tab(page, t.nav.path).click();
+    const here = page.getByRole('region', { name: library.find((e) => e.id === 'plank')!.name[lang], exact: true });
+    await expect(here).toContainText(plank);
+    await expect(here).toContainText(t.journey.firstTest);
+    await here.getByRole('button', { name: t.journey.addSet, exact: true }).click();
+    await expect(here).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13-path-journey', project, lang);
+    await here.getByRole('button', { name: t.practice.undo }).click();
+    await expect(here.getByRole('button', { name: t.practice.undo })).toHaveCount(0);
+    await here.getByRole('link', { name: t.journey.now.open }).click();
+    await expect(page).toHaveTitle(title(t.journey.title));
+
+    // A repetition exercise can become an Übungsblock from its step, already chosen on the block page.
+    const pushUp = lang === 'de' ? 'Liegestütz' : 'Push-up';
+    await card.getByText(t.journey.chooseOther).click();
+    await button(pushUp).click();
+    await button(t.journey.start.replace('{{name}}', pushUp)).click();
+    await card.getByRole('link', { name: t.practice.start }).click();
+    await expect(page.getByLabel(t.practice.exercise, { exact: true })).toHaveValue('incline-push-up');
+    await expectAccessible(page);
   });
 
   test(`journey snacks: plan, see on Heute and in the week, done, workout (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     await quickSetup(page, lang);
-    await page.goto('/#/pfad');
+    await page.goto('/#/reise');
     const card = page.getByRole('region', { name: t.journey.title });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';

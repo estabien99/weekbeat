@@ -17,6 +17,7 @@ import {
 } from '../../core/index.ts';
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
+import { RHYTHM_HASH } from '../pathPages.ts';
 import { pathInputFor, usePathWorld } from '../practiceData.ts';
 
 const MINUTES = Array.from({ length: MICRO_MINUTES.max - MICRO_MINUTES.min + 1 }, (_, i) => MICRO_MINUTES.min + i);
@@ -110,7 +111,7 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
       {todays.length > 0 && <p className="muted small">{t('micro.today', { count: todays.length })}</p>}
       {microPath === null && (
         <p className="muted small">
-          {t('micro.noPath')} <a href="#/pfad">{t('micro.choosePath')}</a>
+          {t('micro.noPath')} <a href={RHYTHM_HASH}>{t('micro.choosePath')}</a>
         </p>
       )}
       <p role="status" className="ok">

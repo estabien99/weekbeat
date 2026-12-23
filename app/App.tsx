@@ -8,6 +8,7 @@ import { TabBar, type Tab } from './components/ui/TabBar.tsx';
 import { Imprint } from './pages/Imprint.tsx';
 import { Me } from './pages/Me.tsx';
 import { Path } from './pages/Path.tsx';
+import { PathDetail, type PathPart } from './pages/PathDetail.tsx';
 import { ExerciseDetail } from './pages/ExerciseDetail.tsx';
 import { ExerciseSources } from './pages/ExerciseSources.tsx';
 import { Exercises } from './pages/Exercises.tsx';
@@ -21,15 +22,28 @@ import { Workout } from './pages/Workout.tsx';
 import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
+import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
 
-type Page = Tab | 'places' | 'privacy' | 'imprint' | 'exercises' | 'exercise' | 'exerciseSources' | 'workout' | 'track';
+type Page =
+  | Tab
+  | PathPart
+  | 'places'
+  | 'privacy'
+  | 'imprint'
+  | 'exercises'
+  | 'exercise'
+  | 'exerciseSources'
+  | 'workout'
+  | 'track';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
-  '#/pfad': 'path',
+  [PATH_HASH]: 'path',
+  [JOURNEY_HASH]: 'journey',
+  [RHYTHM_HASH]: 'rhythm',
   [TRACK_HASH]: 'track',
   '#/ich': 'me',
   // Older links to the settings page.
@@ -42,13 +56,15 @@ const PAGES: Record<string, Page> = {
 };
 
 function pageFromHash(hash: string): Page {
+  if (isBlockHash(hash)) return 'block';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-/** Which tab is current; a workout belongs to "Heute", the track to "Pfad", other sub-pages to "Ich". */
+const PATH_PAGES: readonly Page[] = ['track', 'journey', 'rhythm', 'block'];
+/** Which tab is current; a workout belongs to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
-  TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : page === 'track' ? 'path' : 'me';
+  TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : PATH_PAGES.includes(page) ? 'path' : 'me';
 
 export function App() {
   const { t } = useTranslation();
@@ -99,6 +115,9 @@ export function App() {
       exerciseSources: t('exercises.sources.title'),
       workout: t('workout.title'),
       track: t('track.title'),
+      journey: t('journey.title'),
+      rhythm: t('path.rhythm.title'),
+      block: t('practice.title'),
     };
     // Detail pages name the tab after their own content.
     if ((page === 'exercise' || page === 'workout') && !inSetup) return;
@@ -148,7 +167,7 @@ export function App() {
               }}
             />
           ) : page === 'me' ? (
-            <Me profiles={profiles} />
+            <Me profiles={profiles} active={active} />
           ) : page === 'exercises' ? (
             <Exercises activeId={active?.id} />
           ) : page === 'exercise' ? (
@@ -165,6 +184,13 @@ export function App() {
             <Path profile={active} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
+          ) : page === 'journey' || page === 'rhythm' || page === 'block' ? (
+            <PathDetail
+              key={`${active.id}${page}`}
+              profile={active}
+              part={page}
+              startWith={blockExerciseFromHash(hash)}
+            />
           ) : (
             <Today profile={active} />
           )}

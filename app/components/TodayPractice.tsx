@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { pathById, pathProgress, type Lang, type Profile } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { useExercises } from '../exerciseLibrary.ts';
+import { BLOCK_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { usePathHistory, usePracticeData } from '../practiceData.ts';
 import { BlockToday } from './BlockToday.tsx';
 
@@ -45,7 +46,7 @@ export function TodayPractice({ profile, today }: { profile: Profile; today: str
             today={today}
           />
           <div className="actions">
-            <a className="btn" href="#/pfad">
+            <a className="btn" href={BLOCK_HASH}>
               {t('today.blockMore')}
             </a>
           </div>
@@ -57,7 +58,7 @@ export function TodayPractice({ profile, today }: { profile: Profile; today: str
           <h3>{step.step.title[lang]}</h3>
           <p className="muted">{t('today.stepOf', { n: progress.current + 1, of: path.steps.length })}</p>
           <div className="actions">
-            <a className="btn" href="#/pfad">
+            <a className="btn" href={RHYTHM_HASH}>
               {t('today.toPath')}
             </a>
           </div>
