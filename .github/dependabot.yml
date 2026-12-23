@@ -40,3 +40,17 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
+  # The Android project (Gradle plugin, AndroidX, Gradle itself). Never auto-merged: the Android build is not a
+  # required check, and the versions have to fit the Capacitor version.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 5
+    groups:
+      gradle-minor-and-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]

@@ -361,7 +361,9 @@
       "logged_other": "{{count}} erfasste Aktivitäten",
       "places_one": "{{count}} Ort",
       "places_other": "{{count}} Orte"
-    }
+    },
+    "exportFailed": "Der Export hat nicht geklappt, es wurde nichts gespeichert. Prüf den freien Speicher und versuch es noch einmal.",
+    "importedUnrevoked": "Der Zugang zu intervals.icu von vorher ist auf diesem Gerät gelöscht. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps."
   },
   "interview": {
     "progress": "Frage {{n}} von {{of}}",
@@ -731,7 +733,7 @@
     },
     "garmin": {
       "title": "Garmin-Aktivitäten (intervals.icu)",
-      "text": "Verbindest du unter Einstellungen → Garmin-Aktivitäten dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten der letzten vier Wochen; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
+      "text": "Verbindest du unter Einstellungen → Garmin-Aktivitäten dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
       "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
     }
   },
@@ -1073,7 +1075,9 @@
     "errors": {
       "not-ical": "Das ist keine Kalenderdatei (iCal), oder sie lässt sich nicht lesen.",
       "too-large": "Die Kalenderdatei ist zu groß (höchstens 10 MB)."
-    }
+    },
+    "restored_one": "{{count}} belegte Zeit bis {{until}}, aus einem Export wiederhergestellt.",
+    "restored_other": "{{count}} belegte Zeiten bis {{until}}, aus einem Export wiederhergestellt."
   },
   "garmin": {
     "title": "Garmin-Aktivitäten (über intervals.icu)",
@@ -1105,7 +1109,7 @@
     "deleteConfirm_other": "{{count}} von intervals.icu übernommene Aktivitäten von {{name}} löschen? Check-ins und eigene Einträge bleiben.",
     "deleted_one": "{{count}} übernommene Aktivität von {{name}} ist gelöscht.",
     "deleted_other": "{{count}} übernommene Aktivitäten von {{name}} sind gelöscht.",
-    "kept": "Weekbeat ruft die Aktivitäten der letzten vier Wochen ab, wenn du es auslöst. Der Zugang bleibt nur auf diesem Gerät und ist nicht im Export; die übernommenen Aktivitäten sind Teil deines Exports.",
+    "kept": "Weekbeat ruft die Aktivitäten dieser Woche und der vier Wochen davor ab, wenn du es auslöst. Der Zugang bleibt nur auf diesem Gerät und ist nicht im Export; die übernommenen Aktivitäten sind Teil deines Exports.",
     "recordedWith": "Aufgezeichnet: {{device}}",
     "errors": {
       "denied": "Die Verbindung wurde bei intervals.icu abgelehnt oder abgebrochen.",

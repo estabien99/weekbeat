@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { exportAll } from '../core/index.ts';
+import { exportAll, importAll } from '../core/index.ts';
 import { db } from './db.ts';
 import { calendarStateId, calendarStatus, importCalendar, removeCalendar, weekStartOf } from './calendar.ts';
 
@@ -62,7 +62,7 @@ describe('calendar in the app', () => {
     const status = await calendarStatus('p1');
     expect(status?.blocks).toBe(1);
     expect(status?.state).toMatchObject({ id: calendarStateId('p1'), profileId: 'p1', enabledAt: now.toISOString() });
-    expect(status?.state.importedAt).toBe(new Date(now.getTime() + 60_000).toISOString());
+    expect(status?.state?.importedAt).toBe(new Date(now.getTime() + 60_000).toISOString());
   });
 
   it('creates availability for a person without one and keeps people apart', async () => {
@@ -85,6 +85,16 @@ describe('calendar in the app', () => {
     expect(file).not.toContain('Dentist');
     expect(file).not.toContain('ical:p1');
     expect(file).toContain('"source":"ical"');
+  });
+
+  it('shows and removes the calendar times after a restore on a new device', async () => {
+    await importCalendar('p1', ics(['20261208T170000Z', '20261208T180000Z']), now);
+    const file = await exportAll(db);
+    await db.connectors.clear();
+    await importAll(db, file);
+    expect(await calendarStatus('p1')).toEqual({ blocks: 1, lastEnd: '2026-12-08T18:00:00.000Z' });
+    await removeCalendar('p1');
+    expect(await calendarStatus('p1')).toBeNull();
   });
 
   it('writes nothing when the text is not a calendar', async () => {

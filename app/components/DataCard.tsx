@@ -12,6 +12,7 @@ import {
   type ExportSummary,
 } from '../../core/index.ts';
 import { db } from '../db.ts';
+import { dropReplacedConnections } from '../garmin.ts';
 import { localeOf } from '../format.ts';
 import { saveTextFile } from '../saveFile.ts';
 
@@ -52,15 +53,14 @@ export function DataCard() {
   }, [isOpen]);
 
   const doExport = async () => {
-    const file = await exportAll(db);
     try {
-      await saveTextFile(exportFileName(new Date()), JSON.stringify(file, null, 2));
-    } catch {
+      const file = await exportAll(db);
+      const result = await saveTextFile(exportFileName(new Date()), JSON.stringify(file, null, 2));
       // Closed the share sheet (app) without saving: nothing was exported, nothing to report.
-      setStatus(null);
-      return;
+      setStatus(result === 'saved' ? { kind: 'ok', text: t('data.exported') } : null);
+    } catch {
+      setStatus({ kind: 'error', text: t('data.exportFailed') });
     }
-    setStatus({ kind: 'ok', text: t('data.exported') });
   };
 
   const pick = async (f: File | undefined) => {
@@ -80,7 +80,12 @@ export function DataCard() {
     if (!pending) return;
     try {
       await importAll(db, pending);
-      setStatus({ kind: 'ok', text: t('data.imported') });
+      setPending(null);
+      const { unrevoked } = await dropReplacedConnections();
+      setStatus({
+        kind: 'ok',
+        text: t('data.imported') + (unrevoked > 0 ? ` ${t('data.importedUnrevoked')}` : ''),
+      });
     } catch (e) {
       const reason = e instanceof ImportError ? e.reason : 'not-weekbeat';
       setStatus({ kind: 'error', text: t(`data.errors.${reason}`) });

@@ -63,6 +63,9 @@ jobs:
           never=(
             'app/db.ts' 'app/legal.ts' 'app/main.tsx' 'app/PwaPrompt.tsx'
             'app/pages/Privacy.tsx' 'app/pages/Imprint.tsx'
+            # Consent, access tokens, exports, and what is kept from or sent to other services (#142).
+            'app/garmin.ts' 'app/saveFile.ts' 'app/calendar.ts' 'app/weather.ts'
+            'app/components/GarminCard.tsx' 'app/components/CalendarCard.tsx' 'app/components/WeatherCard.tsx'
             'app/components/DataCard.tsx' 'app/components/HealthCheck.tsx' 'app/components/HealthPauseCard.tsx'
           )
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".

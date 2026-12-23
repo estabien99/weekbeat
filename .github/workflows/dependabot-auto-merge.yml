@@ -3,6 +3,7 @@
 # - pull_request_target: Dependabot-triggered pull_request runs only get a read-only token. This workflow never
 #   checks out or runs code from the PR; it only reads Dependabot's metadata and calls `gh pr merge --auto`.
 # - Major updates (version-update:semver-major) are never auto-merged.
+# - Gradle updates (android/) are never auto-merged: the Android build is not a required check.
 # - Auto-merge only completes when the ruleset on main is satisfied: CI and CodeQL green.
 name: Dependabot auto-merge
 
@@ -25,8 +26,9 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - name: Enable auto-merge (squash)
         if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+          steps.metadata.outputs.package-ecosystem != 'gradle' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor')
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

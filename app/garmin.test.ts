@@ -254,3 +254,36 @@ describe('disconnecting', () => {
     expect(await disconnectGarmin('p1', false, fetchStub({}).fn)).toEqual({ revoked: true, removed: 0 });
   });
 });
+
+describe('after an import with other people', () => {
+  const state = (id: string, profileId: string, accessToken?: string) => ({
+    id,
+    profileId,
+    enabledAt: now.toISOString(),
+    ...(accessToken ? { accessToken } : {}),
+  });
+  beforeEach(async () => {
+    await db.profiles.clear();
+    await db.profiles.add({ id: 'kept' } as never);
+    await db.connectors.bulkAdd([
+      state('intervals-icu:gone', 'gone', 'old-token'),
+      state('ical:gone', 'gone'),
+      state('intervals-icu:kept', 'kept', 'my-token'),
+      { id: 'open-meteo', enabledAt: now.toISOString() },
+    ]);
+  });
+  afterEach(() => db.profiles.clear());
+
+  it('withdraws and forgets only the connections of people who are gone', async () => {
+    const { fn, calls } = fetchStub({ [REVOKE]: () => json({}) });
+    expect(await garmin.dropReplacedConnections(fn)).toEqual({ unrevoked: 0 });
+    expect(calls).toHaveLength(1);
+    expect(JSON.stringify(calls[0]!.init)).toContain('old-token');
+    expect((await db.connectors.toArray()).map((c) => c.id).sort()).toEqual(['intervals-icu:kept', 'open-meteo']);
+  });
+
+  it('forgets the token even when intervals.icu is unreachable, and says so', async () => {
+    expect(await garmin.dropReplacedConnections(fetchStub({}).fn)).toEqual({ unrevoked: 1 });
+    expect(await db.connectors.get('intervals-icu:gone')).toBeUndefined();
+  });
+});

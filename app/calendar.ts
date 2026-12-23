@@ -69,11 +69,24 @@ export async function removeCalendar(profileId: Id): Promise<void> {
   });
 }
 
-/** The person's calendar import and how many busy times it holds; null when none. */
-export async function calendarStatus(profileId: Id): Promise<{ state: ConnectorState; blocks: number } | null> {
+export interface CalendarStatus {
+  /** Absent after a restore: the export holds the busy times but no record of the import. */
+  state?: ConnectorState;
+  blocks: number;
+  /** End of the last busy time; absent without one. */
+  lastEnd?: string;
+}
+
+/** The person's calendar times, imported here or restored from an export; null when none. */
+export async function calendarStatus(profileId: Id): Promise<CalendarStatus | null> {
   const state = await db.connectors.get(calendarStateId(profileId));
-  if (!state) return null;
   const rows = await db.availability.where('profileId').equals(profileId).toArray();
-  const blocks = rows.flatMap((r) => r.busy).filter((b) => b.source === ICAL_SOURCE).length;
-  return { state, blocks };
+  const ends = rows
+    .flatMap((r) => r.busy)
+    .filter((b) => b.source === ICAL_SOURCE)
+    .map((b) => b.end)
+    .sort((a, b) => Date.parse(a) - Date.parse(b));
+  if (!state && ends.length === 0) return null;
+  const lastEnd = ends.at(-1);
+  return { ...(state ? { state } : {}), blocks: ends.length, ...(lastEnd ? { lastEnd } : {}) };
 }
