@@ -1,0 +1,82 @@
+{
+  "id": "squat",
+  "name": {
+    "de": "Einbein-Kniebeuge",
+    "en": "One-leg squat"
+  },
+  "summary": {
+    "de": "Vom Stuhl bis runter auf ein Bein, und wieder hoch.",
+    "en": "From the chair all the way down on one leg, and back up."
+  },
+  "area": "strength",
+  "instrument": "percussion",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "chair-squat",
+      "exerciseId": "chair-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Klangholz",
+        "en": "Claves"
+      }
+    },
+    {
+      "id": "prisoner-squat",
+      "exerciseId": "prisoner-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Bongo",
+        "en": "Bongo"
+      }
+    },
+    {
+      "id": "split-squat",
+      "exerciseId": "split-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Conga",
+        "en": "Conga"
+      }
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "exerciseId": "bulgarian-split-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Cajón",
+        "en": "Cajón"
+      }
+    },
+    {
+      "id": "one-leg-chair-squat",
+      "exerciseId": "one-leg-chair-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Djembe",
+        "en": "Djembe"
+      }
+    },
+    {
+      "id": "one-leg-squat",
+      "exerciseId": "one-leg-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Percussion-Solo",
+        "en": "Percussion solo"
+      }
+    }
+  ]
+}

@@ -71,13 +71,23 @@ describe('exercise library', () => {
   it('marks the exercises held in one position as holds', () => {
     const holds = exerciseLibrary.filter((e) => e.hold).map((e) => e.id);
     expect(holds.sort()).toEqual([
+      'active-hang',
+      'bar-support',
+      'bridge-hold',
       'cat-plank',
+      'chin-over-bar-hold',
+      'chin-up-hold',
       'handstand',
       'high-plank',
       'hollow-hold',
+      'l-sit',
+      'l-sit-feet-down',
       'pike-hold',
       'plank',
       'side-plank',
+      'straddle-l-sit',
+      'towel-hang',
+      'tuck-l-sit',
       'wall-handstand',
       'wall-sit',
     ]);

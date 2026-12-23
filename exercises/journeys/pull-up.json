@@ -1,0 +1,71 @@
+{
+  "id": "pull-up",
+  "name": {
+    "de": "Klimmzug",
+    "en": "Pull-up"
+  },
+  "summary": {
+    "de": "Erst nur die Schulterblätter, dann das Kinn über die Stange.",
+    "en": "First just your shoulder blades, then your chin over the bar."
+  },
+  "area": "strength",
+  "instrument": "melody",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "scapula-pull",
+      "exerciseId": "scapula-pull",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Pfeifen",
+        "en": "Whistle"
+      }
+    },
+    {
+      "id": "inverted-row",
+      "exerciseId": "inverted-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Flöte",
+        "en": "Flute"
+      }
+    },
+    {
+      "id": "jumping-pull-up",
+      "exerciseId": "jumping-pull-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Marimba",
+        "en": "Marimba"
+      }
+    },
+    {
+      "id": "negative-pull-up",
+      "exerciseId": "negative-pull-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Vibrafon",
+        "en": "Vibraphone"
+      }
+    },
+    {
+      "id": "pull-up",
+      "exerciseId": "pull-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Hymne",
+        "en": "Anthem"
+      }
+    }
+  ]
+}

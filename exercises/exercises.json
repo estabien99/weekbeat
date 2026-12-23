@@ -1958,5 +1958,937 @@
       "retrieved": "2026-12-23"
     },
     "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "chair-squat",
+    "name": {
+      "de": "Kniebeuge zum Stuhl",
+      "en": "Squat to a chair"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit dem Rücken vor einen festen Stuhl, die Füße schulterbreit, die Zehen leicht nach außen.",
+        "Schieb die Hüfte nach hinten, als würdest du dich setzen. Rumpf angespannt, Rücken gerade.",
+        "Senk dich langsam, bis dein Po den Stuhl sanft berührt. Nicht fallen lassen.",
+        "Halte kurz inne und drück dich über die Fersen wieder hoch."
+      ],
+      "en": [
+        "Stand with your back to a sturdy chair, feet shoulder-width apart, toes slightly out.",
+        "Sit back as if to sit down, with your core tight and your back straight.",
+        "Lower yourself slowly until your glutes gently touch the chair. Don't drop.",
+        "Pause briefly, then press through your heels to stand up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "quads", "calves"],
+    "secondary": [],
+    "equipment": ["chair"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "151434a5-c046-459f-a3a9-c3125075856f",
+      "wgerId": 977,
+      "url": "https://wger.de/en/exercise/977/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["clafal", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "split-squat",
+    "name": {
+      "de": "Geteilte Kniebeuge",
+      "en": "Split squat"
+    },
+    "steps": {
+      "de": [
+        "Stell dich gerade hin und mach mit einem Bein einen großen Schritt nach vorn.",
+        "Senk das Becken, bis das hintere Knie fast den Boden berührt.",
+        "Drück dich wieder hoch, die Füße bleiben stehen."
+      ],
+      "en": [
+        "Stand with your back straight and take a large step forward with one leg.",
+        "Lower your pelvis until your back knee almost touches the floor.",
+        "Push back up; your feet stay where they are."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "quads"],
+    "secondary": ["hamstrings"],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "80d83f98-efe5-4d87-a403-c0feadc8650f",
+      "wgerId": 991,
+      "url": "https://wger.de/en/exercise/991/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": [
+        "Miroslav Mazel (imported from Feeel)",
+        "mondstern (imported from Feeel)",
+        "paolo.dev (imported from Feeel)"
+      ],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "bulgarian-split-squat",
+    "name": {
+      "de": "Bulgarische Kniebeuge",
+      "en": "Bulgarian split squat"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit dem Rücken vor einen festen Stuhl, mach einen großen Schritt nach vorn und leg einen Fußrücken auf dem Stuhl ab.",
+        "Beug das vordere Knie, bis das hintere Knie fast den Boden berührt. Die Arme helfen beim Balancieren.",
+        "Drück dich wieder hoch."
+      ],
+      "en": [
+        "Stand with your back to a sturdy chair, take a large step forward and rest the top of one foot on the chair.",
+        "Bend your front knee until your back knee almost touches the floor. Use your arms for balance.",
+        "Push back up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "quads"],
+    "secondary": ["hamstrings"],
+    "equipment": ["chair"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "7ce489d2-1948-46de-aa80-277b2ca737aa",
+      "wgerId": 988,
+      "url": "https://wger.de/en/exercise/988/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": [
+        "Miroslav Mazel (imported from Feeel)",
+        "mondstern (imported from Feeel)",
+        "paolo.dev (imported from Feeel)"
+      ],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "one-leg-chair-squat",
+    "name": {
+      "de": "Einbeinige Kniebeuge zum Stuhl",
+      "en": "One-leg squat to a chair"
+    },
+    "steps": {
+      "de": [
+        "Stell dich knapp vor einen festen Stuhl, mit dem Rücken zu ihm, und balanciere auf einem Bein.",
+        "Streck das andere Bein nach vorn und senk dich gleichmäßig ab.",
+        "Setz dich langsam hin, halte kurz inne und drück dich mit demselben Bein wieder hoch. Das andere Bein bleibt in der Luft."
+      ],
+      "en": [
+        "Stand just in front of a sturdy chair, with your back to it, and balance on one leg.",
+        "Hold your other leg out in front of you and lower yourself smoothly.",
+        "Sit down slowly, pause briefly and push back up with the same leg. The other leg stays off the floor."
+      ]
+    },
+    "category": "strength",
+    "primary": ["hamstrings", "quads"],
+    "secondary": [],
+    "equipment": ["chair"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "c463f618-2777-4836-9c57-92a46d87cf1b",
+      "wgerId": 1948,
+      "url": "https://wger.de/en/exercise/1948/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["jesusd", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "one-leg-squat",
+    "name": {
+      "de": "Einbeinige Kniebeuge (Pistol)",
+      "en": "One-leg squat (pistol)"
+    },
+    "steps": {
+      "de": [
+        "Stell dich auf ein Bein und streck das andere leicht nach vorn.",
+        "Beug langsam das Standbein und geh in die Hocke. Rücken und freies Bein bleiben gerade.",
+        "Drück dich langsam wieder hoch, das freie Bein bleibt gestreckt."
+      ],
+      "en": [
+        "Stand on one leg and hold the other one straight and slightly forward.",
+        "Slowly bend your standing leg into a squat, keeping your back and your free leg straight.",
+        "Slowly push back up, keeping your free leg straight."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "quads"],
+    "secondary": ["hamstrings", "calves", "abs"],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "ec9dca8d-1456-430a-abed-70b8bab4779a",
+      "wgerId": 1020,
+      "url": "https://wger.de/en/exercise/1020/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": [
+        "Miroslav Mazel (imported from Feeel)",
+        "mondstern (imported from Feeel)",
+        "paolo.dev (imported from Feeel)"
+      ],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "scapula-pull",
+    "name": {
+      "de": "Schulterblatt-Zug an der Stange",
+      "en": "Scapula pull"
+    },
+    "steps": {
+      "de": [
+        "Häng dich mit gestreckten Armen an eine feste Klimmzugstange.",
+        "Zieh die Schulterblätter zusammen, sodass dein Körper ein kleines Stück höher kommt.",
+        "Lass dich kontrolliert zurück in den Hang."
+      ],
+      "en": [
+        "Hang from a secure pull-up bar with straight arms.",
+        "Pull your shoulder blades together so that your body moves up a little.",
+        "Lower back into the hang under control."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": [],
+    "equipment": ["pullUpBar"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "2a983b8f-b77e-4f8f-8335-0e5caecd715f",
+      "wgerId": 1435,
+      "url": "https://wger.de/en/exercise/1435/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["M9"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "inverted-row",
+    "name": {
+      "de": "Umgekehrtes Rudern (Australian Pull-up)",
+      "en": "Inverted row (Australian pull-up)"
+    },
+    "steps": {
+      "de": [
+        "Leg dich unter eine feste Stange in passender Höhe und greif sie, die Handflächen zeigen zu dir.",
+        "Streck die Arme und mach dich von Kopf bis Fuß gerade.",
+        "Zieh die Brust zur Stange und die Schulterblätter zusammen. Halte oben kurz.",
+        "Senk dich langsam ab, bis die Arme gestreckt sind."
+      ],
+      "en": [
+        "Lie under a secure bar at a suitable height and grip it with your palms facing you.",
+        "Straighten your arms and keep your body in line from head to toe.",
+        "Pull your chest towards the bar and your shoulder blades together. Hold briefly at the top.",
+        "Lower yourself slowly until your arms are straight."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders", "arms", "upperBack"],
+    "secondary": [],
+    "equipment": ["pullUpBar"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "4037fc14-d7a9-4901-8341-6538e415adc4",
+      "wgerId": 1219,
+      "url": "https://wger.de/en/exercise/1219/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["PaukOne", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "jumping-pull-up",
+    "name": {
+      "de": "Klimmzug mit Sprung",
+      "en": "Jumping pull-up"
+    },
+    "steps": {
+      "de": [
+        "Stell dich unter eine feste Klimmzugstange, sodass du sie mit gebeugten Armen erreichst, wenn nötig auf eine stabile, niedrige Kiste.",
+        "Spring ab und zieh gleichzeitig, bis dein Kinn über der Stange ist.",
+        "Senk dich so langsam ab, wie du kannst."
+      ],
+      "en": [
+        "Stand under a secure pull-up bar, on a sturdy low box if needed, so that you can reach it with bent arms.",
+        "Jump and pull at the same time until your chin passes the bar.",
+        "Lower yourself as slowly as you can."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["pullUpBar"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "8b60bc5c-ced8-4e49-9b0e-a581d51fc66a",
+      "wgerId": 2748,
+      "url": "https://wger.de/en/exercise/2748/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lightking"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "negative-pull-up",
+    "name": {
+      "de": "Klimmzug, nur ablassen",
+      "en": "Negative pull-up"
+    },
+    "steps": {
+      "de": [
+        "Steig auf einen festen Stuhl unter der Stange, bis dein Kinn darüber ist und die Arme gebeugt sind.",
+        "Nimm die Füße vom Stuhl und lass dich so langsam ab, wie du kannst, bis die Arme gestreckt sind.",
+        "Steig wieder auf den Stuhl und fang von oben an."
+      ],
+      "en": [
+        "Step onto a sturdy chair under the bar until your chin is above it and your elbows are bent.",
+        "Take your feet off the chair and lower yourself as slowly as you can until your arms are straight.",
+        "Step back onto the chair and start again from the top."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["pullUpBar", "chair"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "939a8f83-efad-4556-9773-7b9410c08b3f",
+      "wgerId": 2730,
+      "url": "https://wger.de/en/exercise/2730/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lightking"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "pull-up",
+    "name": {
+      "de": "Klimmzug",
+      "en": "Pull-up"
+    },
+    "steps": {
+      "de": [
+        "Greif eine feste Klimmzugstange mit breitem Griff und häng dich frei hin.",
+        "Nimm die Brust raus und zieh dich hoch, bis dein Kinn über der Stange ist.",
+        "Senk dich langsam und kontrolliert ab, die Brust bleibt vorn."
+      ],
+      "en": [
+        "Grip a secure pull-up bar with a wide grip and hang freely.",
+        "Keep your chest out and pull yourself up until your chin is over the bar.",
+        "Lower yourself slowly and under control, keeping your chest out."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["shoulders", "arms"],
+    "equipment": ["pullUpBar"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "8e420408-0682-4ab6-89f5-2681e54c7ce0",
+      "wgerId": 475,
+      "url": "https://wger.de/en/exercise/475/view/",
+      "licence": "CC-BY-SA-3.0",
+      "authors": ["wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "floor-dip",
+    "name": {
+      "de": "Dips am Boden",
+      "en": "Floor dip"
+    },
+    "steps": {
+      "de": [
+        "Setz dich hin, die Knie gebeugt, die Füße zusammen. Stütz dich hinter dir ab, die Finger zeigen nach vorn.",
+        "Streck die Arme und heb die Hüfte vom Boden.",
+        "Beug die Ellbogen und senk die Hüfte, dann streck die Arme wieder. Je höher die Hüfte, desto schwerer."
+      ],
+      "en": [
+        "Sit with your knees bent and feet together. Support yourself behind your back, fingers pointing forward.",
+        "Straighten your arms and raise your hips off the floor.",
+        "Bend your elbows to lower your hips, then straighten your arms again. The higher your hips, the harder it gets."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": ["shoulders", "chest"],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "cf79d9fb-ffce-4648-a64f-27e4274e4c20",
+      "wgerId": 1000,
+      "url": "https://wger.de/en/exercise/1000/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "bench-dip",
+    "name": {
+      "de": "Dips zwischen zwei Bänken",
+      "en": "Dip between two benches"
+    },
+    "steps": {
+      "de": [
+        "Stell zwei feste Bänke so weit auseinander, dass deine Hände auf der einen und deine Füße gerade noch auf der anderen Platz haben.",
+        "Die Beine bleiben gestreckt. Beug die Arme, die Ellbogen zeigen nach hinten, und geh nur so tief, wie du es unter Kontrolle hast.",
+        "Drück dich wieder hoch, ohne die Arme ganz durchzustrecken."
+      ],
+      "en": [
+        "Place two sturdy benches so far apart that your hands fit on one and your feet just reach the other.",
+        "Keep your legs straight. Bend your arms with your elbows pointing back, only as low as you can control.",
+        "Push yourself up without fully locking your arms."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": [],
+    "equipment": ["bench"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "7c8eb1ac-2d7e-4ca7-919a-1848ba38e0f4",
+      "wgerId": 197,
+      "url": "https://wger.de/en/exercise/197/view/",
+      "licence": "CC-BY-SA-3.0",
+      "authors": ["wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "bar-support",
+    "name": {
+      "de": "Stütz an der Stange, Füße helfen",
+      "en": "Bar support with your feet helping"
+    },
+    "steps": {
+      "de": [
+        "Stell dich vor eine feste, gerade Stange in Hüfthöhe und stütz dich mit gestreckten Armen darauf.",
+        "Die Füße bleiben am Boden oder auf einer stabilen Erhöhung und tragen einen Teil deines Gewichts.",
+        "Halte die Schultern ruhig und bleib in der Position, ohne zu schwingen."
+      ],
+      "en": [
+        "Stand at a stable straight bar at hip height and support yourself on it with straight arms.",
+        "Keep your feet on the floor or a stable platform so that they carry part of your weight.",
+        "Keep your shoulders steady and hold the position without swinging."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": ["shoulders", "chest"],
+    "equipment": ["dipBars"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "1f007908-7f4b-416e-b8a2-1d61a7cab259",
+      "wgerId": 2694,
+      "url": "https://wger.de/en/exercise/2694/view/",
+      "licence": "CC0-1.0",
+      "authors": ["Original exercise instructions prepared for nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "dip",
+    "name": {
+      "de": "Dips am Barren",
+      "en": "Dip on bars"
+    },
+    "steps": {
+      "de": [
+        "Greif zwei feste Holme an einer engen Stelle und drück dich hoch, ohne die Arme ganz durchzustrecken.",
+        "Beug die Arme, die Ellbogen zeigen nach hinten, und geh nur so tief, wie du es unter Kontrolle hast.",
+        "Drück dich wieder hoch."
+      ],
+      "en": [
+        "Grip two secure bars where they are close together and push yourself up without fully locking your arms.",
+        "Bend your arms with your elbows pointing back, only as low as you can control.",
+        "Push yourself back up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest", "arms"],
+    "secondary": [],
+    "equipment": ["dipBars"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "09dd3e3c-e53a-4e2c-a2e3-645d334f53e2",
+      "wgerId": 194,
+      "url": "https://wger.de/en/exercise/194/view/",
+      "licence": "CC0-1.0",
+      "authors": ["BFad07", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "l-sit-feet-down",
+    "name": {
+      "de": "L-Sitz, Füße am Boden",
+      "en": "L-sit with your feet down"
+    },
+    "steps": {
+      "de": [
+        "Setz dich mit gestreckten, geschlossenen Beinen auf den Boden, die Hände neben der Hüfte.",
+        "Drück dich mit gestreckten Armen vom Boden weg, bis sich dein Po hebt.",
+        "Die Füße bleiben am Boden und tragen einen Teil der Beine. Halte die Position."
+      ],
+      "en": [
+        "Sit on the floor with your legs straight and together, hands beside your hips.",
+        "Push yourself away from the floor with straight arms until your bottom lifts.",
+        "Your feet stay on the floor and carry part of your legs. Hold the position."
+      ]
+    },
+    "category": "core",
+    "primary": ["upperBack", "chest", "abs", "shoulders"],
+    "secondary": ["quads", "arms"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "a092afaf-aa5a-4384-b407-a6b52cf1c008",
+      "wgerId": 1853,
+      "url": "https://wger.de/en/exercise/1853/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "tuck-l-sit",
+    "name": {
+      "de": "L-Sitz mit angezogenen Knien",
+      "en": "Tuck L-sit"
+    },
+    "steps": {
+      "de": [
+        "Stütz dich mit gestreckten Armen auf dem Boden oder auf stabilen Griffen ab.",
+        "Heb die Hüfte und zieh die Knie zur Brust, bis die Füße schweben.",
+        "Mach den Rücken lang, drück die Schultern nach unten und halte die Position."
+      ],
+      "en": [
+        "Support yourself with straight arms on the floor or on stable handles.",
+        "Lift your hips and pull your knees towards your chest until your feet hover.",
+        "Keep your spine tall and your shoulders down, and hold the position."
+      ]
+    },
+    "category": "core",
+    "primary": ["abs"],
+    "secondary": ["arms", "chest", "quads", "upperBack"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "9396a728-3da4-4390-ae4d-882395805008",
+      "wgerId": 1704,
+      "url": "https://wger.de/en/exercise/1704/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["clafal", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "l-sit",
+    "name": {
+      "de": "L-Sitz",
+      "en": "L-sit"
+    },
+    "steps": {
+      "de": [
+        "Setz dich mit geschlossenen, gestreckten Beinen auf den Boden, die Arme an den Seiten.",
+        "Drück dich mit den Händen vom Boden ab. Die Arme sind gestreckt, die Schultern bleiben unten.",
+        "Halte die Beine gerade, die Füße berühren den Boden nicht."
+      ],
+      "en": [
+        "Sit on the floor with your legs straight and together and your arms by your sides.",
+        "Push yourself off the floor with your hands. Keep your arms straight and your shoulders down.",
+        "Keep your legs straight; your feet do not touch the floor."
+      ]
+    },
+    "category": "core",
+    "primary": ["upperBack", "chest", "abs"],
+    "secondary": ["quads", "arms"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "16202754-f567-4d23-a866-2c9cc8eba71d",
+      "wgerId": 1852,
+      "url": "https://wger.de/en/exercise/1852/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "straddle-l-sit",
+    "name": {
+      "de": "L-Sitz mit gegrätschten Beinen",
+      "en": "Straddle L-sit"
+    },
+    "steps": {
+      "de": [
+        "Setz dich mit gegrätschten Beinen auf den Boden, die Hände zwischen den Beinen.",
+        "Drück dich mit gestreckten Armen vom Boden ab, die Schultern bleiben unten.",
+        "Halte die Beine gestreckt und waagerecht, die Zehen lang."
+      ],
+      "en": [
+        "Sit on the floor with your legs apart and your hands between them.",
+        "Push yourself off the floor with straight arms and keep your shoulders down.",
+        "Keep your legs straight and level, with your toes pointed."
+      ]
+    },
+    "category": "core",
+    "primary": ["abs"],
+    "secondary": ["upperBack", "chest", "quads", "shoulders"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "d2cf769a-9271-41ae-90fc-aef813e41740",
+      "wgerId": 1847,
+      "url": "https://wger.de/en/exercise/1847/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "frog-pump",
+    "name": {
+      "de": "Frosch-Brücke (Frog Pump)",
+      "en": "Frog pump"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken, die Fußsohlen aneinander, die Knie locker nach außen.",
+        "Spann den Rumpf an und heb die Hüfte mit der Kraft aus dem Po, ohne ins Hohlkreuz zu gehen.",
+        "Senk die Hüfte kontrolliert ab."
+      ],
+      "en": [
+        "Lie on your back with the soles of your feet together and your knees comfortably apart.",
+        "Brace your trunk and raise your hips with your glutes, without arching your lower back.",
+        "Lower your hips under control."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "0477dae5-dbcf-4077-ad44-a247f0865240",
+      "wgerId": 2779,
+      "url": "https://wger.de/en/exercise/2779/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["chuls"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "bridge-hold",
+    "name": {
+      "de": "Brücke halten",
+      "en": "Bridge hold"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken und stell die Füße flach auf.",
+        "Heb die Hüfte gleichmäßig so hoch, wie du kannst.",
+        "Halte die Position. Hör auf, sobald die Hüfte sinkt."
+      ],
+      "en": [
+        "Lie on your back with your feet flat on the floor.",
+        "Raise your hips evenly as high as you can.",
+        "Hold the position. Stop as soon as your hips sink."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "541941e0-0fa5-4474-a382-9baf04948f8d",
+      "wgerId": 292,
+      "url": "https://wger.de/en/exercise/292/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["James Mackay", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "bridge-leg-extension",
+    "name": {
+      "de": "Brücke mit Beinstrecken",
+      "en": "Bridge with leg extension"
+    },
+    "steps": {
+      "de": [
+        "Geh in die Brücke und verlagere dein Gewicht auf die Fersen.",
+        "Streck abwechselnd ein Bein aus.",
+        "Die Hüfte bleibt dabei so weit oben wie möglich."
+      ],
+      "en": [
+        "Get into the bridge and shift your weight onto your heels.",
+        "Extend one leg at a time, alternating.",
+        "Keep your hips as high as possible."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "abs"],
+    "secondary": ["obliques"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "6b127132-cc0b-4b40-ac8c-177a28ccb6e2",
+      "wgerId": 1906,
+      "url": "https://wger.de/en/exercise/1906/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["cybro", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "single-leg-bridge",
+    "name": {
+      "de": "Einbeinige Brücke",
+      "en": "Single-leg bridge"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken, stell einen Fuß auf und streck das andere Bein aus.",
+        "Drück die Ferse in den Boden und heb die Hüfte.",
+        "Senk die Hüfte kontrolliert ab, das andere Bein bleibt in der Luft."
+      ],
+      "en": [
+        "Lie on your back with one foot on the floor and the other leg extended.",
+        "Press through your heel and raise your hips.",
+        "Lower your hips under control; the other leg stays in the air."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": ["abs"],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "139e3d1a-ccd5-46cd-b953-8db6cea7b005",
+      "wgerId": 1913,
+      "url": "https://wger.de/en/exercise/1913/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["cybro"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "active-hang",
+    "name": {
+      "de": "Aktiver Hang",
+      "en": "Active hang"
+    },
+    "steps": {
+      "de": [
+        "Greif eine feste Stange und häng dich kontrolliert daran, die Ellbogen gestreckt.",
+        "Zieh die Schultern sanft nach unten, weg von den Ohren.",
+        "Halte still, ohne zu schwingen. Hör auf, sobald der Griff aufgeht oder die Schultern hochrutschen."
+      ],
+      "en": [
+        "Grip a secure bar and hang under control with your elbows straight.",
+        "Gently draw your shoulders down, away from your ears.",
+        "Hold still without swinging. Stop as soon as your grip opens or your shoulders slip up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": [],
+    "equipment": ["pullUpBar"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "04931134-da5d-4d87-8e62-bdcc0d970b0c",
+      "wgerId": 2690,
+      "url": "https://wger.de/en/exercise/2690/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "chin-over-bar-hold",
+    "name": {
+      "de": "Kinn über der Stange halten",
+      "en": "Chin-over-bar hold"
+    },
+    "steps": {
+      "de": [
+        "Steig auf einen festen Stuhl, bis dein Kinn über der Stange ist. Die Arme sind gebeugt, die Schultern unten.",
+        "Nimm die Füße vom Stuhl und halte die Position, die Brust bleibt oben.",
+        "Steig zurück auf den Stuhl, bevor dein Kinn unter die Stange sinkt."
+      ],
+      "en": [
+        "Step onto a sturdy chair until your chin is above the bar, elbows bent and shoulders down.",
+        "Take your feet off the chair and hold the position, keeping your chest up.",
+        "Step back onto the chair before your chin drops below the bar."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["pullUpBar", "chair"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "aaa82de1-965c-4182-b415-6e0cce5ab6df",
+      "wgerId": 2731,
+      "url": "https://wger.de/en/exercise/2731/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lightking"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "chin-up-hold",
+    "name": {
+      "de": "Hochziehen und halten",
+      "en": "Chin-up hold"
+    },
+    "steps": {
+      "de": [
+        "Greif eine feste Stange im Untergriff, die Handflächen zeigen zu dir.",
+        "Zieh dich hoch, bis dein Kinn auf Höhe der Stange oder darüber ist.",
+        "Halte oben: Rumpf angespannt, Schultern stabil, Körper ruhig."
+      ],
+      "en": [
+        "Grip a secure bar underhand, palms facing you.",
+        "Pull yourself up until your chin is at or above the bar.",
+        "Hold at the top: core tight, shoulders stable, body still."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["arms"],
+    "equipment": ["pullUpBar"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "5fd01c23-6c54-40cb-9a67-87c7a325baee",
+      "wgerId": 1282,
+      "url": "https://wger.de/en/exercise/1282/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["clafal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "towel-hang",
+    "name": {
+      "de": "Hang an Handtüchern",
+      "en": "Towel hang"
+    },
+    "steps": {
+      "de": [
+        "Häng zwei kräftige Handtücher über eine feste Stange, eins pro Hand.",
+        "Greif in jede Hand ein Handtuch, beide Enden zusammen.",
+        "Häng dich mit gestreckten Armen und aktiven Schultern daran. Hör auf, bevor der Griff aufgeht."
+      ],
+      "en": [
+        "Hang two strong towels over a secure bar, one for each hand.",
+        "Grip one towel in each hand, both ends together.",
+        "Hang with straight arms and active shoulders. Stop before your grip opens."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": ["upperBack"],
+    "equipment": ["pullUpBar"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "c4809dbc-0432-447d-8bb5-fa20a16b7559",
+      "wgerId": 2732,
+      "url": "https://wger.de/en/exercise/2732/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["lightking"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
   }
 ]
