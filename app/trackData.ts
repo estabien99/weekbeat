@@ -4,6 +4,7 @@ import {
   weekOf,
   type LoggedActivity,
   type PlannedSession,
+  type PlannedSnack,
   type PracticeSet,
   type Profile,
 } from '../core/index.ts';
@@ -17,6 +18,8 @@ export interface TrackData {
   logs: LoggedActivity[];
   planned: PlannedSession[];
   sets: PracticeSet[];
+  /** From today on: a snack that did not happen is simply gone. */
+  snacks: PlannedSnack[];
 }
 
 /** What a week's track is made of, for the person and (playing together) the household; undefined while loading. */
@@ -33,16 +36,18 @@ export function useTrackData(profile: Profile, weekStart: string): TrackData | u
         : [];
     const people = new Set([profile.id, ...partners.map((p) => p.id)]);
     const mine = <T extends { profileId: string }>(rows: T[]) => rows.filter((r) => people.has(r.profileId));
-    const [logs, planned, sets] = await Promise.all([
+    const [logs, planned, sets, snacks] = await Promise.all([
       db.loggedActivities.where('start').between(weekStart, end).toArray(),
       db.plannedSessions.where('start').between(weekStart, end).toArray(),
       db.practiceSets.where('at').between(weekStart, end).toArray(),
+      db.plannedSnacks.where('on').between(weekStart, end).toArray(),
     ]);
     return {
       partners,
       logs: mine(logs),
       planned: mine(planned),
       sets: mine(sets),
+      snacks: mine(snacks).filter((s) => s.on >= toIsoDate(new Date())),
     };
   }, [profile.id, profile.householdId, weekStart]);
 }

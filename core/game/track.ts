@@ -6,6 +6,7 @@ import type {
   IsoDate,
   LoggedActivity,
   PlannedSession,
+  PlannedSnack,
   PracticeSet,
 } from '../model/types.ts';
 import { isoWeek, toIsoDate, weekOf } from '../week.ts';
@@ -46,7 +47,7 @@ export interface TrackNote {
   /** What it is: a session, a micro session (2–10 min) or a day's practice sets. */
   kind: 'session' | 'micro' | 'sets';
   activityTypeId?: Id;
-  /** `sets`: how many that day. */
+  /** `sets`: how many that day, done or (exercise snacks) planned. */
   sets?: number;
   /** The planned session behind it, for its name and to mark it done. */
   planned?: PlannedSession;
@@ -67,6 +68,8 @@ export interface TrackInput {
   logs: readonly LoggedActivity[];
   planned: readonly PlannedSession[];
   sets: readonly PracticeSet[];
+  /** Exercise snacks still to come (#139): soft percussion until the day has a set. */
+  snacks?: readonly PlannedSnack[];
   catalogue: readonly ActivityType[];
 }
 
@@ -157,7 +160,21 @@ export function weekTrack(input: TrackInput): Track {
       kind: 'sets',
       sets: count,
     }));
-    return [...done, ...open, ...micro, ...sets];
+    const snacksByDay = new Map<number, number>();
+    for (const s of own(input.snacks ?? [])) {
+      const d = dayIndex(weekStart, s.on);
+      if (inWeek(s.on) && !setsByDay.has(d)) snacksByDay.set(d, (snacksByDay.get(d) ?? 0) + 1);
+    }
+    const snacks = [...snacksByDay].map(([day, count]): TrackNote => ({
+      id: `snacks-${profileId}-${day}`,
+      profileId,
+      day,
+      instrument: 'percussion',
+      done: false,
+      kind: 'sets',
+      sets: count,
+    }));
+    return [...done, ...open, ...micro, ...sets, ...snacks];
   });
 
   notes.sort((a, b) => a.day - b.day || (a.time ?? '99').localeCompare(b.time ?? '99') || a.id.localeCompare(b.id));

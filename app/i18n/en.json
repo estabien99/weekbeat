@@ -1284,5 +1284,29 @@
     "listen": "Listen to “{{sound}}”",
     "paused": "Your plan is resting. The journey waits for you.",
     "finished": "All steps are free. Play with them as you like."
+  },
+  "snack": {
+    "weekTitle": "This week",
+    "plan": "Plan snacks",
+    "workout": "Plan a workout",
+    "which": "On which days?",
+    "what": "One clean set, whenever it fits your day.",
+    "pickDay": "Please pick at least one day.",
+    "confirm": "Put into the week",
+    "planned_one": "{{count}} snack is in your week.",
+    "planned_other": "{{count}} snacks are in your week.",
+    "on": "Snack on {{day}}",
+    "remove": "Remove",
+    "removeLabel": "Remove: snack on {{day}}",
+    "eyebrow": "Exercise snack",
+    "why": "Planned by you, from your journey “{{journey}}”.",
+    "whyOwn": "Planned by you.",
+    "done": "Set logged. Your track has one more beat.",
+    "set": "Set done",
+    "setLabel": "Set done: {{name}}",
+    "notTodayLabel": "Not today: {{name}}",
+    "inWeek": "Exercise snack: {{name}}",
+    "notToday": "Not today",
+    "list": "Exercise snacks"
   }
 }

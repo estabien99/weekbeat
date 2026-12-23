@@ -7,6 +7,7 @@ import {
   buildWorkout,
   editSession,
   removeSession,
+  type Id,
   type IsoDate,
   type Lang,
   type PlannedSession,
@@ -33,6 +34,7 @@ export function SessionEditor({
   day,
   defaultTime,
   session,
+  workoutId,
   onDone,
   onCancel,
 }: {
@@ -45,6 +47,8 @@ export function SessionEditor({
   defaultTime: string;
   /** The session to change; none adds a new one. */
   session?: PlannedSession;
+  /** Built-in workout offered first for a new session. */
+  workoutId?: Id;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -64,8 +68,8 @@ export function SessionEditor({
       ? session.workout
         ? WORKOUT + session.workout.templateId
         : ACTIVITY + session.activityTypeId
-      : WORKOUT_TEMPLATES[0]
-        ? WORKOUT + WORKOUT_TEMPLATES[0].id
+      : (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+        ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
         : ACTIVITY + (activities[0]?.id ?? ''),
   );
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);

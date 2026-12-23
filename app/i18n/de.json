@@ -1284,5 +1284,29 @@
     "listen": "„{{sound}}“ anhören",
     "paused": "Dein Plan ruht gerade. Die Reise wartet auf dich.",
     "finished": "Alle Schritte sind frei. Spiel damit, wie du magst."
+  },
+  "snack": {
+    "weekTitle": "Diese Woche",
+    "plan": "Snacks einplanen",
+    "workout": "Workout einplanen",
+    "which": "An welchen Tagen?",
+    "what": "Ein sauberer Satz, wann es in den Tag passt.",
+    "pickDay": "Bitte mindestens einen Tag wählen.",
+    "confirm": "In die Woche legen",
+    "planned_one": "{{count}} Snack liegt in deiner Woche.",
+    "planned_other": "{{count}} Snacks liegen in deiner Woche.",
+    "on": "Snack am {{day}}",
+    "remove": "Entfernen",
+    "removeLabel": "Entfernen: Snack am {{day}}",
+    "eyebrow": "Übungs-Snack",
+    "why": "Von dir eingeplant, aus deiner Reise „{{journey}}“.",
+    "whyOwn": "Von dir eingeplant.",
+    "done": "Satz drin. Dein Track hat einen Beat mehr.",
+    "set": "Satz gemacht",
+    "setLabel": "Satz gemacht: {{name}}",
+    "notTodayLabel": "Heute nicht: {{name}}",
+    "inWeek": "Übungs-Snack: {{name}}",
+    "notToday": "Heute nicht",
+    "list": "Übungs-Snacks"
   }
 }

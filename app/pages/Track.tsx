@@ -56,6 +56,7 @@ export function Track({ profile }: { profile: Profile }) {
     logs: data?.logs ?? [],
     planned: data?.planned ?? [],
     sets: data?.sets ?? [],
+    snacks: data?.snacks ?? [],
     catalogue: activityCatalogue,
   });
   // A song is what was played; plans left open in a past week are not part of it.

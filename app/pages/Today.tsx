@@ -18,6 +18,7 @@ import {
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
+import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
@@ -240,6 +241,7 @@ export function Today({ profile }: { profile: Profile }) {
         </div>
       </div>
 
+      {!held && !pausedUntil && <SnackCard profile={profile} today={today} />}
       {!held && !pausedUntil && <MicroCard profile={profile} today={today} logs={logs} />}
       {!held && !pausedUntil && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
 

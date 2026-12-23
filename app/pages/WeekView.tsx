@@ -42,6 +42,7 @@ import { membershipLabel } from '../memberships.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { refreshWeather, storedWeather } from '../weather.ts';
 import { ATTRIBUTION, OPEN_METEO_ID } from '../../connectors/open-meteo/openMeteo.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { sessionName } from '../sessionName.ts';
 
@@ -94,6 +95,15 @@ export function WeekView({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  // Exercise snacks still to come (#139); one that did not happen is simply gone.
+  const snacks = useLiveQuery(
+    async () =>
+      (await db.plannedSnacks.where('on').between(weekStart, weekEnd).toArray()).filter(
+        (s) => s.profileId === profile.id && s.on >= today,
+      ),
+    [profile.id, weekStart, weekEnd, today],
+  );
+  const snacksOn = (iso: string) => (snacks ?? []).filter((s) => s.on === iso);
   // Logs merged into sessions (check-in + workout = combo), derived for display only.
   const logged = mergedSessions(logs ?? [], sessions ?? []);
   const memberships = useLiveQuery(() => db.memberships.toArray(), []);
@@ -367,7 +377,8 @@ export function WeekView({ profile }: { profile: Profile }) {
               const iso = toIsoDate(d);
               const count =
                 (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status)).length +
-                unplannedOn(iso).length;
+                unplannedOn(iso).length +
+                snacksOn(iso).length;
               const proposed = proposals.some((p) => p.session.start.startsWith(iso));
               return (
                 <li key={iso}>
@@ -431,8 +442,20 @@ export function WeekView({ profile }: { profile: Profile }) {
                     {t(restDays.has(iso) ? 'rest.remove' : 'rest.plan')}
                   </button>
                 )}
+                {snacksOn(iso).length > 0 && (
+                  <ul className="snack-days" aria-label={t('snack.list')}>
+                    {snacksOn(iso).map((s) => (
+                      <li key={s.id}>
+                        {t('snack.inWeek', { name: exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] })}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {daySessions.length + dayProposals.length + dayLogs.length === 0 ? (
-                  !restDays.has(iso) && <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
+                  !restDays.has(iso) &&
+                  snacksOn(iso).length === 0 && (
+                    <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
+                  )
                 ) : (
                   <ul className="sessions" aria-label={t('plan.sessions')}>
                     {daySessions.map((s) => {
