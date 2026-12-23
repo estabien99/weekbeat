@@ -17,6 +17,7 @@ import { Setup } from './pages/Setup.tsx';
 import { Today } from './pages/Today.tsx';
 import { WeekView } from './pages/WeekView.tsx';
 import { Workout } from './pages/Workout.tsx';
+import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -68,6 +69,12 @@ export function App() {
       if (r.kind !== 'none') setHash(location.hash);
     });
   }, []);
+
+  // Once there is something to lose, ask the browser to keep it.
+  const hasData = Boolean(household);
+  useEffect(() => {
+    if (hasData) void keepStorage();
+  }, [hasData]);
 
   const ready = household !== undefined && profiles !== undefined;
   const inSetup = ready && (household === null || setupActive);
