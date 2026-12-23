@@ -1,4 +1,4 @@
-import type { Lang } from '../core/index.ts';
+import { toIsoDate, type Lang } from '../core/index.ts';
 
 export const LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-GB' };
 
@@ -20,4 +20,9 @@ export function endTime(start: string, durationMin: number): string {
   const [h = 0, m = 0] = start.slice(11, 16).split(':').map(Number);
   const end = h * 60 + m + durationMin;
   return `${pad2(Math.floor(end / 60) % 24)}:${pad2(end % 60)}`;
+}
+
+/** Local date and time as stored: YYYY-MM-DDTHH:mm. */
+export function localDateTime(d: Date): string {
+  return `${toIsoDate(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }

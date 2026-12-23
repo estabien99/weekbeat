@@ -2024,3 +2024,95 @@ button.cover {
 .track-cover .record-hole {
   fill: var(--warm);
 }
+
+/* Journeys (#139): a winding map of buttons, top to bottom, so it reads and zooms like any list. */
+.journey-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.journey-picks button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.journey-map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 420px;
+}
+.journey-line {
+  display: block;
+  width: 100%;
+  height: 32px;
+}
+.journey-line path {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 12;
+  vector-effect: non-scaling-stroke;
+}
+.journey-map li:is(.done, .now) .journey-line path {
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+button.journey-node {
+  width: 100%;
+  height: auto;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: var(--r-lg);
+  color: var(--text);
+}
+.journey-map li:nth-child(even) .journey-node {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+button.journey-node[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.journey-dot {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--field-line);
+  background: var(--surface);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.journey-map .done .journey-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.journey-map .now .journey-dot {
+  width: 68px;
+  height: 68px;
+  margin: -4px;
+  background: var(--warm);
+  border-color: var(--warm-strong);
+  color: var(--on-warm);
+}
+.journey-label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.journey p,
+.journey li {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}

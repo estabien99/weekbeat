@@ -331,7 +331,8 @@
     "minutes": "A micro session lasts 2–10 minutes.",
     "reps": "Please enter a whole number from 1.",
     "exercise": "Please choose an exercise.",
-    "fromWorkMin": "The time from work must be a whole number from 0."
+    "fromWorkMin": "The time from work must be a whole number from 0.",
+    "seconds": "Please enter whole seconds from 1."
   },
   "data": {
     "title": "Your data",
@@ -1236,5 +1237,48 @@
         "Little Break"
       ]
     }
+  },
+  "journey": {
+    "title": "Your journeys",
+    "intro": "Skills that open step by step. What is open stays open.",
+    "choose": "Choose a journey",
+    "state": {
+      "done": "Free",
+      "now": "You are here",
+      "next": "Not open yet",
+      "first": "It starts here"
+    },
+    "notStarted": "Start the journey to log sets and tests.",
+    "start": "Start {{name}}",
+    "free": "Unlocked. Practise it freely, as often as you like.",
+    "known": "You can already do this. Practise it freely, as often as you like.",
+    "locked": "Not open yet. You can listen already: this is how it sounds once you get there.",
+    "practise_one": "Practised on {{done}} of {{count}} day. One set a day is enough.",
+    "practise_other": "Practised on {{done}} of {{count}} days. One set a day is enough.",
+    "beat": "Beat your test of {{date}}: {{result}}. Then the next step opens.",
+    "firstTest": "Do your own test once. Beat it on another day and the next step opens.",
+    "best": "Your best test: {{result}}",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "reps_one": "{{count}} repetition",
+    "reps_other": "{{count}} repetitions",
+    "details": "More about the exercise",
+    "addSet": "+1 set",
+    "setSaved": "Set logged.",
+    "setsToday_one": "{{count}} set today.",
+    "setsToday_other": "{{count}} sets today.",
+    "test": "Log a test",
+    "heldSeconds": "Held cleanly, in seconds",
+    "cleanReps": "Clean repetitions",
+    "testHint": "One go, fresh and warmed up. Stop when it hurts or your form slips.",
+    "weakerSide": "Your weaker side counts.",
+    "saveTest": "Save test",
+    "testSaved": "Test saved.",
+    "unlocked": "Done! New sound: “{{sound}}”. The next step is open.",
+    "markKnown": "I can already do this",
+    "unmarkKnown": "Practise it after all",
+    "listen": "Listen to “{{sound}}”",
+    "paused": "Your plan is resting. The journey waits for you.",
+    "finished": "All steps are free. Play with them as you like."
   }
 }

@@ -15,13 +15,8 @@ import {
 } from '../../core/index.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { localDateTime } from '../format.ts';
 import { SetSegments } from './ui/SetSegments.tsx';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-const nowIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 /**
  * Today's part of a running Übungsblock: the day target, the sets as segments, "Satz erledigt" and undo.
@@ -94,7 +89,9 @@ export function BlockToday({
             <button
               type="button"
               className="cta"
-              onClick={() => void run(() => addPracticeSet(db, { blockId: block.id, at: nowIso(), source: 'tap' }))}
+              onClick={() =>
+                void run(() => addPracticeSet(db, { blockId: block.id, at: localDateTime(new Date()), source: 'tap' }))
+              }
             >
               {t('practice.setDone')}
             </button>
