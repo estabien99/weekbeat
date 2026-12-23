@@ -1975,3 +1975,52 @@ button.micro-routine {
   border-radius: 14px;
   background: var(--hero-bg);
 }
+
+.album {
+  display: grid;
+  gap: 8px;
+}
+.album h4 {
+  margin: 8px 0 0;
+}
+.covers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
+  gap: 12px;
+}
+button.cover {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.cover .track-cover {
+  width: 100%;
+  height: auto;
+}
+.cover[aria-pressed='true'] .track-cover {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.track h2:focus {
+  outline: none;
+}
+.track-cover .record {
+  fill: var(--track-disc);
+}
+.track-cover .record-hole {
+  fill: var(--warm);
+}

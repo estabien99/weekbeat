@@ -45,6 +45,8 @@ export function TrackRings({
 export function TrackCover({ notes }: { notes: readonly TrackNote[] }) {
   return (
     <svg className="track-cover" viewBox="0 0 100 100" aria-hidden="true">
+      <circle className="record" cx="50" cy="50" r="47" />
+      <circle className="record-hole" cx="50" cy="50" r="5" />
       <TrackRings notes={notes} center={50} inner={14} gap={7} width={5} />
     </svg>
   );

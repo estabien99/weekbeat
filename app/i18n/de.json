@@ -1169,6 +1169,72 @@
         "what": "Mikro-Einheiten und Übungssätze"
       }
     },
-    "legend": "Durchgezogen heißt gespielt, gepunktet heißt geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge."
+    "legend": "Durchgezogen heißt gespielt, gepunktet heißt geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge.",
+    "albumTitle": "Deine Alben",
+    "albumText": "Jede Woche wird ein Song. Tippe einen an und hör rein.",
+    "albumEmpty": "Dein erster Song entsteht gerade. Nach dieser Woche liegt er hier.",
+    "season": {
+      "winter": "Winter {{years}}",
+      "spring": "Frühling {{years}}",
+      "summer": "Sommer {{years}}",
+      "autumn": "Herbst {{years}}"
+    },
+    "olderAlbums": "Ältere Alben zeigen",
+    "current": "Zur laufenden Woche",
+    "songLabel": "{{name}}, KW {{week}}: anhören",
+    "notes_one": "{{count}} Einheit",
+    "notes_other": "{{count}} Einheiten",
+    "songs": {
+      "bass": [
+        "Nasser Waldweg",
+        "Schotter im Getriebe",
+        "Rückenwind",
+        "Letzte Kurve links",
+        "Umweg mit Aussicht",
+        "Kilometer null",
+        "Heimweg im Dunkeln",
+        "Querfeldein"
+      ],
+      "drums": [
+        "Kellerlicht",
+        "Eisen am Abend",
+        "Noch eine Runde",
+        "Hantelbank-Blues",
+        "Magnesiumstaub",
+        "Drei Sätze später",
+        "Turnhallenecho",
+        "Lautes Zimmer"
+      ],
+      "melody": [
+        "Matte am Fenster",
+        "Langer Atem",
+        "Teppichgeflüster",
+        "Ganz in Ruhe",
+        "Halbmond",
+        "Leise Dielen",
+        "Tee danach",
+        "Fünf Minuten länger"
+      ],
+      "synth": [
+        "Neonlicht",
+        "Blaue Stunde",
+        "Spiegelglatt",
+        "Schwerelos",
+        "Ganz oben",
+        "Chlor und Kreide",
+        "Griff nach oben",
+        "Letzter Versuch"
+      ],
+      "percussion": [
+        "Mittagspause",
+        "Zwischen zwei Terminen",
+        "Flurfunk",
+        "Küchenrhythmus",
+        "Kurz und gut",
+        "Treppenhaus",
+        "Kaffee läuft",
+        "Kleine Pause"
+      ]
+    }
   }
 }

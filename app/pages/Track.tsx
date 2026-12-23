@@ -9,13 +9,16 @@ import {
   weekTrack,
   type Lang,
   type Profile,
+  type Song,
   type TrackNote,
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { TrackAlbums } from '../components/TrackAlbums.tsx';
 import { TrackRings } from '../components/ui/TrackRings.tsx';
 import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
 import { sessionName } from '../sessionName.ts';
+import { songName } from '../songName.ts';
 import { mondayIso, useTrackData } from '../trackData.ts';
 import { dayAngle, onRing, slicePath } from '../trackGeometry.ts';
 import { playTrack, STEPS, type TrackPlayer } from '../trackSound.ts';
@@ -31,7 +34,10 @@ export function Track({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const now = new Date();
-  const weekStart = mondayIso(now);
+  const thisWeek = mondayIso(now);
+  // A past week from the album, or nothing for the running one.
+  const [song, setSong] = useState<Song | null>(null);
+  const weekStart = song?.track.weekStart ?? thisWeek;
   const todayIndex = isoWeekday(now) - 1;
   const data = useTrackData(profile, weekStart);
   const [day, setDay] = useState(todayIndex);
@@ -41,9 +47,10 @@ export function Track({ profile }: { profile: Profile }) {
   const [message, setMessage] = useState('');
   const player = useRef<TrackPlayer | null>(null);
   const head = useRef<SVGPathElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const partners = data?.partners ?? [];
-  const track = weekTrack({
+  const whole = weekTrack({
     weekStart,
     profileIds: [profile.id, ...(duet ? partners.map((p) => p.id) : [])],
     logs: data?.logs ?? [],
@@ -51,6 +58,8 @@ export function Track({ profile }: { profile: Profile }) {
     sets: data?.sets ?? [],
     catalogue: activityCatalogue,
   });
+  // A song is what was played; plans left open in a past week are not part of it.
+  const track = song ? { ...whole, notes: whole.notes.filter((n) => n.done) } : whole;
   // The player asks for the newest state at every step, so changes are heard while it runs.
   const latest = useRef({ track, options: { withPlanned, profileId: profile.id } });
   useEffect(() => {
@@ -83,6 +92,23 @@ export function Track({ profile }: { profile: Profile }) {
       player.current = null;
     };
   }, [stop]);
+
+  const openSong = (s: Song) => {
+    stop();
+    setMessage('');
+    setSong(s);
+    setDay(s.track.notes[0]!.day);
+    // The player starts now, before the page has drawn the song.
+    latest.current = { track: s.track, options: { withPlanned, profileId: profile.id } };
+    start();
+    heading.current?.focus();
+  };
+  const backToNow = () => {
+    stop();
+    setSong(null);
+    setDay(todayIndex);
+    heading.current?.focus();
+  };
 
   if (!data) return null;
   const longDays = weekdayNames(lang);
@@ -121,12 +147,16 @@ export function Track({ profile }: { profile: Profile }) {
       </p>
       <div className="hero">
         <div>
-          <h2 id="track-title">{t('track.title')}</h2>
+          <h2 id="track-title" ref={heading} tabIndex={-1}>
+            {song ? songName(t, song) : t('track.title')}
+          </h2>
           <p className="meta">
-            {t('track.week', { week: isoWeek(now).week })} ·{' '}
+            {t('track.week', { week: song?.week ?? isoWeek(now).week })} ·{' '}
             {own.length === 0
               ? t('track.empty')
-              : t('track.played', { done: own.filter((n) => n.done).length, count: own.length })}{' '}
+              : song
+                ? t('track.notes', { count: own.length })
+                : t('track.played', { done: own.filter((n) => n.done).length, count: own.length })}{' '}
             · {t('track.bpm', { bpm: track.bpm })}
           </p>
         </div>
@@ -177,8 +207,13 @@ export function Track({ profile }: { profile: Profile }) {
             </svg>
           </button>
         </div>
-        {(partners.length > 0 || own.some((n) => !n.done)) && (
+        {(song || partners.length > 0 || own.some((n) => !n.done)) && (
           <div className="actions">
+            {song && (
+              <button type="button" className="ghost" onClick={backToNow}>
+                {t('track.current')}
+              </button>
+            )}
             {partners.length > 0 && (
               <button type="button" className="ghost" aria-pressed={duet} onClick={() => setDuet(!duet)}>
                 {t('track.duet', { names: partners.map((p) => p.name).join(', ') })}
@@ -232,6 +267,8 @@ export function Track({ profile }: { profile: Profile }) {
       <p role="status" className="ok">
         {message}
       </p>
+
+      <TrackAlbums profile={profile} weekStart={thisWeek} selected={song?.track.weekStart} onPlay={openSong} />
 
       <section className="card" aria-labelledby="track-instruments">
         <h3 id="track-instruments">{t('track.instrumentsTitle')}</h3>
