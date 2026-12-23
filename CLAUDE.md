@@ -52,7 +52,10 @@ English second**. Code, comments, commits, issues and PRs are in English.
   Playwright, ESLint.
 - No backend in v0.x. If a connector needs a CORS proxy or a secret, a tiny optional Cloudflare Worker that
   stores nothing. Sync later: Supabase in an EU region, opt-in.
-- Phones (0.4): Capacitor wraps the same app and adds Health Connect / Apple Health plugins.
+- Android (brought forward, decided 23.12.2026): Capacitor 8 wraps the same app (`android/`, `capacitor.config.json`;
+  Capacitor 9 needs Node 24). `VITE_NATIVE=1` marks the app's web build: no service worker, export through the share
+  sheet (`app/saveFile.ts`). The application id `io.github.estabien99.weekbeat` is final once a real build is out.
+  No cloud backup, no permission besides internet without asking. Health Connect comes on top; iPhone later.
 - Planner: deterministic rule engine with scoring (same inputs → same plan), every rule testable. Steps:
   collect inputs → hard constraints → score candidates → pick and explain (one-line "why" per session) → replan
   (offer a fallback, never change silently).
@@ -67,7 +70,7 @@ English second**. Code, comments, commits, issues and PRs are in English.
 export/import) → 0.2 Data (Garmin via intervals.icu, iCal, Open-Meteo) → 0.3 Everyday (Home Assistant,
 reminders, Google Calendar two-way, family planner) → 0.4 Phones (Capacitor, Health Connect, Apple Health,
 app stores) → later (EU sync, AI coach, Urban Sports Club, friends). We use each version ourselves before the
-next starts. No dates yet.
+next starts. No dates yet. Owner decision 23.12.2026: the Android app comes before 0.3.
 
 ## Rules
 
@@ -228,3 +231,5 @@ When the user agrees to continue in a new session, the current session sets it u
 - A PR that is green and approved but doesn't auto-merge: don't turn auto-merge off to "nudge" it. GitHub refuses to
   turn it back on for a PR that is already mergeable ("clean status", HTTP 422), so it then needs a manual merge; ask
   the user (PR #125, 07.12.2026).
+- Gradle in cloud sessions: Maven Central sometimes answers 404 through the proxy and Gradle remembers it. Build
+  through a small local cache that retries (init script pointing at it), don't change the project (23.12.2026).

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the folder an export is written to before the person shares it (app/saveFile.ts). -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="export" path="export/" />
+</paths>

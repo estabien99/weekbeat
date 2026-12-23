@@ -40,6 +40,8 @@ export default defineConfig({
     cspMeta(),
     react(),
     VitePWA({
+      // The Android app ships its files itself; a service worker would keep old ones after an update.
+      disable: process.env.VITE_NATIVE === '1',
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
       // The self-hosted fonts (app/fonts.css) work offline too.

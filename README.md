@@ -37,6 +37,17 @@ npm run check    # lint, typecheck, tests, build
 npm run e2e      # Playwright screenshots at phone (412) and tablet (1280) width
 ```
 
+### Android app
+
+[Capacitor](https://capacitorjs.com/) wraps the same app. With Java 21 and the Android SDK (`ANDROID_HOME`):
+
+```sh
+npm run android:apk   # android/app/build/outputs/apk/debug/app-debug.apk ("Weekbeat Test")
+```
+
+The test build installs next to a real one and has its own data. The app asks for internet access only (weather,
+intervals.icu), takes no part in Android's cloud backup, and exports through the share sheet.
+
 Stack: Vite, React, TypeScript, PWA (vite-plugin-pwa), Dexie (IndexedDB), i18next (de/en), Vitest, Playwright.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the folder layout and rules.
 
