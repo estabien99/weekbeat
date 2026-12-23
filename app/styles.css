@@ -2088,6 +2088,47 @@ button.cover {
 .genres strong + .small {
   display: block;
 }
+/* The final mix: a stage for the picture or the record, then the story. */
+.mix-stage {
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.mix-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+}
+.mix-chapter {
+  /* Room for the longest chapter, so the buttons stay in place while it plays. */
+  min-height: 11rem;
+}
+.mix-chapter p,
+.mix-chapter h3 {
+  margin: 0 0 6px;
+}
+.mix-story {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 20px;
+}
+.mix-story h4,
+.mix-story p {
+  margin: 0 0 6px;
+}
+.step-picture {
+  display: grid;
+  gap: 10px;
+}
+.step-picture img {
+  width: min(100%, 320px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+}
 .song-layers {
   flex: none;
   width: 32px;

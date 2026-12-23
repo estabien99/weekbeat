@@ -7,6 +7,7 @@ import { PwaPrompt } from './PwaPrompt.tsx';
 import { TabBar, type Tab } from './components/ui/TabBar.tsx';
 import { Imprint } from './pages/Imprint.tsx';
 import { Me } from './pages/Me.tsx';
+import { Mix } from './pages/Mix.tsx';
 import { Path } from './pages/Path.tsx';
 import { PathDetail, type PathPart } from './pages/PathDetail.tsx';
 import { ExerciseDetail } from './pages/ExerciseDetail.tsx';
@@ -23,7 +24,7 @@ import { Workout } from './pages/Workout.tsx';
 import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
-import { SONG_HASH } from './journeySongs.ts';
+import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -40,7 +41,8 @@ type Page =
   | 'exerciseSources'
   | 'workout'
   | 'track'
-  | 'song';
+  | 'song'
+  | 'mix';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -61,11 +63,12 @@ const PAGES: Record<string, Page> = {
 
 function pageFromHash(hash: string): Page {
   if (isBlockHash(hash)) return 'block';
+  if (runIdFromMixHash(hash)) return 'mix';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-const PATH_PAGES: readonly Page[] = ['track', 'song', 'journey', 'rhythm', 'block'];
+const PATH_PAGES: readonly Page[] = ['track', 'song', 'mix', 'journey', 'rhythm', 'block'];
 /** Which tab is current; a workout belongs to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
   TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : PATH_PAGES.includes(page) ? 'path' : 'me';
@@ -120,6 +123,7 @@ export function App() {
       workout: t('workout.title'),
       track: t('track.title'),
       song: t('song.title'),
+      mix: t('mix.title'),
       journey: t('journey.title'),
       rhythm: t('path.rhythm.title'),
       block: t('practice.title'),
@@ -191,6 +195,8 @@ export function App() {
             <Track key={active.id} profile={active} />
           ) : page === 'song' ? (
             <Song key={active.id} profile={active} />
+          ) : page === 'mix' ? (
+            <Mix key={`${active.id}${hash}`} profile={active} runId={runIdFromMixHash(hash)} />
           ) : page === 'journey' || page === 'rhythm' || page === 'block' ? (
             <PathDetail
               key={`${active.id}${page}`}

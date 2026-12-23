@@ -2,7 +2,15 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
-import { planSnacks, removeSnack, setStepKnown, startJourney, takeBranch } from './journeys.ts';
+import {
+  planSnacks,
+  removeSnack,
+  setStepKnown,
+  startJourney,
+  takeBranch,
+  removeStepPicture,
+  setStepPicture,
+} from './journeys.ts';
 import { addMicroSet } from './micro.ts';
 import { createHousehold } from './repo.ts';
 import { validateRows } from './validate.ts';
@@ -202,5 +210,43 @@ describe('export and import', () => {
     expect(validateRows('practiceSets', [{ ...set, exerciseId: 'plank', seconds: 30, reps: 3 }])).toMatch(/not both/);
     expect(validateRows('practiceSets', [{ ...set, blockId: 'b', seconds: 30 }])).toMatch(/seconds/);
     expect(validateRows('practiceSets', [{ ...set, exerciseId: 'plank', test: true }])).toMatch(/test/);
+  });
+});
+
+describe('step pictures', () => {
+  const image = 'data:image/jpeg;base64,/9j/4AAQ';
+  const picture = () => ({ profileId, journeyId: 'push-up', stepId: 'push-up', image });
+
+  it('keeps one per step and removes it again', async () => {
+    await setStepPicture(db, picture());
+    await setStepPicture(db, { ...picture(), image: `${image}SkZJ` });
+    const all = await db.stepPictures.toArray();
+    expect(all).toHaveLength(1);
+    expect(all[0]!.image).toBe(`${image}SkZJ`);
+    await removeStepPicture(db, all[0]!.id);
+    expect(await db.stepPictures.count()).toBe(0);
+  });
+
+  it('refuses anything but an embedded JPEG of a sensible size', async () => {
+    for (const bad of [
+      'https://example.org/a.jpg',
+      'data:image/svg+xml;base64,AAAA',
+      `${image}${'A'.repeat(2_000_000)}`,
+    ]) {
+      await expect(setStepPicture(db, { ...picture(), image: bad })).rejects.toThrow(/Picture/);
+    }
+    await expect(setStepPicture(db, { ...picture(), profileId: 'nope' })).rejects.toThrow(/Unknown/);
+  });
+
+  it('never leave the device, stay after a backup and go with their person', async () => {
+    await setStepPicture(db, picture());
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    expect(JSON.stringify(file)).not.toContain('image/jpeg');
+    await importAll(db, file);
+    expect(await db.stepPictures.count()).toBe(1);
+    await expect(importAll(db, { ...file, tables: { ...file.tables, stepPictures: [] } })).rejects.toThrow(/Unknown/);
+    file.tables.profiles = [];
+    await importAll(db, file);
+    expect(await db.stepPictures.count()).toBe(0);
   });
 });

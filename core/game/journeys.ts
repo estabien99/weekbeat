@@ -29,6 +29,8 @@ export interface JourneyStepProgress {
   known?: true;
   /** The person's best test of the exercise so far, at any time. */
   best?: SkillTest;
+  /** `beat`, done step: the own test that was beaten and the one that did it. */
+  beat?: { from: SkillTest; to: SkillTest };
   /** `beat`, current step: the own test to beat; absent until there is one. */
   toBeat?: SkillTest;
   /** `practise`, current step: different days with a set so far. */
@@ -82,11 +84,11 @@ const best = (tests: readonly SkillTest[]): SkillTest | undefined =>
  * `beat`: the test to beat is the person's newest one from before the step opened, else their first one since. A
  * better one on a later day meets the step; the same day never does, so nobody tests themselves empty in one go.
  */
-function beatGoal(tests: readonly SkillTest[], opens: IsoDate): { toBeat?: SkillTest; doneOn?: IsoDate } {
+function beatGoal(tests: readonly SkillTest[], opens: IsoDate): { toBeat?: SkillTest; beaten?: SkillTest } {
   const toBeat = tests.filter((t) => t.on < opens).at(-1) ?? tests.find((t) => t.on >= opens);
   if (!toBeat) return {};
   const beaten = tests.find((t) => t.on >= opens && t.on > toBeat.on && t.value > toBeat.value);
-  return { toBeat, ...(beaten ? { doneOn: beaten.on } : {}) };
+  return { toBeat, ...(beaten ? { beaten } : {}) };
 }
 
 export function journeyProgress(input: {
@@ -116,10 +118,12 @@ export function journeyProgress(input: {
     }
     const from: IsoDate = opens;
     let doneOn: IsoDate | undefined;
+    let beat: JourneyStepProgress['beat'];
     let now: Pick<JourneyStepProgress, 'toBeat' | 'days'>;
     if (step.goal.kind === 'beat') {
       const goal = beatGoal(tests, from);
-      doneOn = goal.doneOn;
+      doneOn = goal.beaten?.on;
+      if (goal.toBeat && goal.beaten) beat = { from: goal.toBeat, to: goal.beaten };
       now = goal.toBeat ? { toBeat: goal.toBeat } : {};
     } else {
       const practised = sets.filter(
@@ -129,7 +133,9 @@ export function journeyProgress(input: {
       doneOn = days[step.goal.days - 1];
       now = { days: days.length };
     }
-    steps.push(doneOn ? { ...base, state: 'done', doneOn } : { ...base, state: 'now', ...now });
+    steps.push(
+      doneOn ? { ...base, state: 'done', doneOn, ...(beat ? { beat } : {}) } : { ...base, state: 'now', ...now },
+    );
     opens = doneOn;
   }
   const current = steps.findIndex((s) => s.state === 'now');

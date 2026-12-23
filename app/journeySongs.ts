@@ -11,12 +11,33 @@ import {
   type JourneyProgress,
   type JourneySong,
   type Profile,
+  type SongBar,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import { db } from './db.ts';
+import type { SongPlayback } from './songSound.ts';
+import { seedOf } from './trackSound.ts';
 
 export const SONG_HASH = '#/song';
+
+const MIX_HASH = '#/mix/';
+/** The final mix of a finished journey, by its run. */
+export const mixHash = (runId: string) => `${MIX_HASH}${encodeURIComponent(runId)}`;
+export function runIdFromMixHash(hash: string): string | undefined {
+  if (!hash.startsWith(MIX_HASH)) return undefined;
+  try {
+    return decodeURIComponent(hash.slice(MIX_HASH.length)) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Minutes and seconds, e.g. 2:05. */
+export const clock = (seconds: number) => {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
 
 export const genreOf = (profile: Profile): Genre => profile.genre ?? GENRES[0];
 
@@ -53,3 +74,15 @@ export function useJourneySongs(profile: Profile, today: string): SongOfJourney[
         Number(b.run.id === focus) - Number(a.run.id === focus) || b.run.startedOn.localeCompare(a.run.startedOn),
     );
 }
+
+/** What the player needs for a journey's song or mix; a direction after a fork has a melody of its own. */
+export const playbackOf = (
+  { journey, progress, song }: SongOfJourney,
+  genre: Genre,
+  bars: readonly SongBar[],
+): SongPlayback => ({
+  genre,
+  layers: song.layers,
+  bars,
+  seed: seedOf(progress.branch ? `${journey.id}/${progress.branch.id}` : journey.id),
+});

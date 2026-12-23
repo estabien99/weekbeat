@@ -609,6 +609,19 @@ export interface JourneyRun {
 }
 
 /**
+ * A person's own picture for a journey's step (#139), shown in its final mix. A small embedded copy (data URL) without
+ * the original's details such as the place. It stays on the device and is never exported.
+ */
+export interface StepPicture {
+  /** `<profileId>/<journeyId>/<stepId>`: one picture per step. */
+  id: Id;
+  profileId: Id;
+  journeyId: Id;
+  stepId: Id;
+  image: string;
+}
+
+/**
  * An exercise snack put on a day (#139): a set of one exercise, whenever it fits that day. Kept apart from
  * PlannedSession on purpose: a snack is no session, so the planner, the session goal and replanning never see it.
  * Whether it is done is derived from the day's sets of the exercise, never stored.

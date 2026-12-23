@@ -345,11 +345,12 @@
     "exercise": "Please choose an exercise.",
     "fromWorkMin": "The time from work must be a whole number from 0.",
     "seconds": "Please enter whole seconds from 1.",
-    "genre": "This genre does not exist."
+    "genre": "This genre does not exist.",
+    "picture": "The app cannot read this picture. A JPEG or PNG works best."
   },
   "data": {
     "title": "Your data",
-    "explain": "Everything lives only on this device. Save it as a file to move it to another device or keep a backup.",
+    "explain": "Everything lives only on this device. Save it as a file to move it to another device or keep a backup. Pictures from your journeys are not in the file.",
     "export": "Export data",
     "import": "Import data",
     "exported": "Export saved.",
@@ -708,7 +709,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language and the selected person are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language and the selected person are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -722,7 +723,7 @@
     },
     "control": {
       "title": "You are in control",
-      "text": "Under Settings → Your data you can export everything as a file. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
+      "text": "Under Settings → Your data you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
     },
     "rights": {
       "title": "Your rights",
@@ -737,7 +738,7 @@
       "text": "If you turn on a place under Settings → Weather, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 9 December 2026",
+    "updated": "Last updated: 23 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
@@ -1415,5 +1416,55 @@
         "text": "almost only air"
       }
     }
+  },
+  "finale": {
+    "title": "Your mix",
+    "back": "To the song",
+    "done": "Journey complete",
+    "teaser": "Your whole song in one go, with the story of your journey and your pictures.",
+    "open": "Play mix and story",
+    "notYet": "The mix is there once you have mastered every step of your journey.",
+    "play": "Play mix",
+    "previous": "Back",
+    "next": "Next",
+    "chapter": "Chapter {{n}} of {{of}}",
+    "story": "Your story",
+    "start": "The beginning",
+    "startText": "It all began on {{date}}.",
+    "finale": "The finale",
+    "finaleText": "Every step mastered, everything plays together. This is your song, from start to finish.",
+    "known": "You could do this already. The song is happy to have it.",
+    "beat": "On {{date}} you beat your own test. Before: {{from}}. Now: {{to}}.",
+    "practised_one": "{{count}} practice day, done on {{date}}.",
+    "practised_other": "{{count}} practice days, done on {{date}}.",
+    "lines": {
+      "beat": [
+        "The floor is on first-name terms with you now.",
+        "The neighbours noticed nothing. You did.",
+        "No trick, just practice.",
+        "A riddle before, a chorus now.",
+        "The instrument was barely unpacked and you were already playing.",
+        "Applause from the houseplant."
+      ],
+      "practise": [
+        "First unfamiliar, then a habit, now music.",
+        "Practised quietly, heard clearly.",
+        "Small steps make a beat too.",
+        "The carpet was counting along.",
+        "That landed. And it sounded good.",
+        "No rush, right on the beat."
+      ]
+    },
+    "pictureTitle": "Picture for your mix",
+    "pictureHint": "Your own pictures play along in the mix at the end of the journey. They stay on this device and are not in the export.",
+    "pictureAdd": "Add picture",
+    "pictureChange": "Change picture",
+    "pictureRemove": "Remove picture",
+    "pictureRemoveLabel": "Remove picture: {{name}}",
+    "pictureAlt": "Your picture for: {{name}}",
+    "pictureFailed": "The picture could not be saved. Check the free storage and try again.",
+    "after": "What now?",
+    "afterText": "Everything you learned stays free to practise. You will find the mix with your songs.",
+    "break": "There was a break in between. The song simply waited."
   }
 }

@@ -23,7 +23,10 @@ import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal, testAmount } from '../journeyText.ts';
 import { JourneyFork } from './JourneyFork.tsx';
+import { StepPicture } from './StepPicture.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
+import { mixHash } from '../journeySongs.ts';
+import { useStepPictures } from '../stepPictures.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -61,10 +64,11 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     taken.current = undefined;
     map.current?.querySelector<HTMLElement>('.now .journey-node, li:last-child .journey-node')?.focus();
   });
+  const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
+  const journey = journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys[0]!;
+  const pictures = useStepPictures(profile.id, journey.id);
   if (!data) return null;
 
-  const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });
-  const journey = journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys[0]!;
   const run = data.runs.find((r) => r.journeyId === journey.id);
   // Before the start the map shows where it would begin.
   const progress = journeyProgress({
@@ -329,6 +333,20 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
             )}
           </>
         )}
+        {run && sp.state !== 'next' && pictures && (
+          <details className="journey-choose">
+            <summary>{t('finale.pictureTitle')}</summary>
+            <p className="muted">{t('finale.pictureHint')}</p>
+            <StepPicture
+              key={sp.step.id}
+              profileId={profile.id}
+              journeyId={journey.id}
+              stepId={sp.step.id}
+              name={exercise.name[lang]}
+              picture={pictures.get(sp.step.id)}
+            />
+          </details>
+        )}
         {run && sp.state !== 'next' && !paused && (
           <JourneyWeek
             key={exercise.id}
@@ -372,7 +390,16 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
         </div>
       </div>
       {!progress.atFork && fork}
-      {run && progress.finished && <p className="ok">{t('journey.finished')}</p>}
+      {run && progress.finished && (
+        <>
+          <p className="ok">{t('journey.finished')}</p>
+          <div className="actions">
+            <a className="btn" href={mixHash(run.id)}>
+              {t('finale.open')}
+            </a>
+          </div>
+        </>
+      )}
       <p role="status" className="ok">
         {message}
       </p>

@@ -1,7 +1,7 @@
 import type { WeekbeatDB } from './db.ts';
 import { isPaused } from './health.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, IsoDate, PlannedSnack } from './types.ts';
+import type { Id, IsoDate, PlannedSnack, StepPicture } from './types.ts';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -81,4 +81,24 @@ export async function planSnacks(
 /** Takes a planned snack off its day; sets already done stay. */
 export async function removeSnack(db: WeekbeatDB, id: Id): Promise<void> {
   await db.plannedSnacks.delete(id);
+}
+
+/** Longest embedded picture, in characters; the app shrinks pictures far below it before saving. */
+const MAX_PICTURE = 2_000_000;
+
+/** Saves the person's own picture for a step, in place of an earlier one. */
+export async function setStepPicture(db: WeekbeatDB, picture: Omit<StepPicture, 'id'>): Promise<void> {
+  const { profileId, journeyId, stepId, image } = picture;
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image) || image.length > MAX_PICTURE) {
+    throw new ValidationError('picture', 'Picture must be an embedded JPEG');
+  }
+  await db.transaction('rw', db.profiles, db.stepPictures, async () => {
+    if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
+    const id = `${profileId}/${journeyId}/${stepId}`;
+    await db.stepPictures.put({ id, profileId, journeyId, stepId, image });
+  });
+}
+
+export async function removeStepPicture(db: WeekbeatDB, id: Id): Promise<void> {
+  await db.stepPictures.delete(id);
 }

@@ -44,6 +44,8 @@ export const SONG_TUNING = {
   /** This many days without practice become a quiet part of so many bars. */
   quietAfterDays: 14,
   quietBars: 4,
+  /** The final mix: bars before the first part, at least per part (time to read), at the end, and to fade out. */
+  mix: { intro: 4, part: 8, finale: 8, outro: 2 },
 } as const;
 
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
