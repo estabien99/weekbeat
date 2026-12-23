@@ -192,6 +192,7 @@ export const EQUIPMENT = [
   'dipBars',
   'bench',
   'swissBall',
+  'jumpRope',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 

@@ -1,0 +1,76 @@
+{
+  "id": "shoulders-back",
+  "name": {
+    "de": "Schultern & Rücken",
+    "en": "Shoulders & back"
+  },
+  "summary": {
+    "de": "Einmal alles drehen, was den ganzen Tag stillhält.",
+    "en": "Turning everything that keeps still all day."
+  },
+  "area": "mobility",
+  "instrument": "melody",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "cat-cow",
+      "exerciseId": "cat-cow",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Schnurren",
+        "en": "Purring"
+      }
+    },
+    {
+      "id": "thread-the-needle",
+      "exerciseId": "thread-the-needle",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Spieluhr",
+        "en": "Music box"
+      }
+    },
+    {
+      "id": "quadruped-rotation",
+      "exerciseId": "quadruped-rotation",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Oboe",
+        "en": "Oboe"
+      }
+    },
+    {
+      "id": "wall-shoulder-stretch",
+      "exerciseId": "wall-shoulder-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Akkordeon",
+        "en": "Accordion"
+      }
+    },
+    {
+      "id": "shoulder-pass-through",
+      "exerciseId": "shoulder-pass-through",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Trompete",
+        "en": "Trumpet"
+      }
+    }
+  ]
+}

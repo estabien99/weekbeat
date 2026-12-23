@@ -1,0 +1,64 @@
+{
+  "id": "forward-fold",
+  "name": {
+    "de": "Vorbeuge",
+    "en": "Forward fold"
+  },
+  "summary": {
+    "de": "Die Zehen sind nicht weg, nur gerade weit weg.",
+    "en": "Your toes are still there, just far away for now."
+  },
+  "area": "mobility",
+  "instrument": "melody",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "lying-hamstring-stretch",
+      "exerciseId": "lying-hamstring-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Summen",
+        "en": "Humming"
+      }
+    },
+    {
+      "id": "elephant-walk",
+      "exerciseId": "elephant-walk",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Tuba",
+        "en": "Tuba"
+      }
+    },
+    {
+      "id": "toe-touch",
+      "exerciseId": "toe-touch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Klarinette",
+        "en": "Clarinet"
+      }
+    },
+    {
+      "id": "sit-and-reach",
+      "exerciseId": "sit-and-reach",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Klavier",
+        "en": "Piano"
+      }
+    }
+  ]
+}

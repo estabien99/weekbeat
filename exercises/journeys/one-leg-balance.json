@@ -1,0 +1,60 @@
+{
+  "id": "one-leg-balance",
+  "name": {
+    "de": "Auf einem Bein",
+    "en": "On one leg"
+  },
+  "summary": {
+    "de": "Erst wackeln, dann stehen, dann Augen zu.",
+    "en": "First wobble, then stand, then eyes closed."
+  },
+  "area": "balance",
+  "instrument": "percussion",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "bird-dog",
+      "exerciseId": "bird-dog",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Schellenring",
+        "en": "Tambourine"
+      }
+    },
+    {
+      "id": "marching-knees",
+      "exerciseId": "marching-knees",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Marschtrommel",
+        "en": "Marching drum"
+      }
+    },
+    {
+      "id": "single-leg-deadlift",
+      "exerciseId": "single-leg-deadlift",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Kalimba",
+        "en": "Kalimba"
+      }
+    },
+    {
+      "id": "one-leg-stand-eyes-closed",
+      "exerciseId": "one-leg-stand-eyes-closed",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Windspiel",
+        "en": "Wind chimes"
+      }
+    }
+  ]
+}

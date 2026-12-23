@@ -2890,5 +2890,864 @@
       "retrieved": "2026-12-23"
     },
     "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "marching-knees",
+    "name": {
+      "de": "Knieheben im Stand",
+      "en": "Marching knees"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin und heb ein Knie Richtung Brust, so hoch es angenehm ist.",
+        "Schwing den Arm der anderen Seite nach vorn, wie beim Gehen.",
+        "Wechsle die Beine in gleichmäßigem Rhythmus, der Rumpf bleibt aufrecht."
+      ],
+      "en": [
+        "Stand tall and lift one knee toward your chest, as high as is comfortable.",
+        "Swing the opposite arm forward, as in walking.",
+        "Alternate legs in a steady rhythm and keep your torso upright."
+      ]
+    },
+    "category": "cardio",
+    "primary": ["quads"],
+    "secondary": ["calves", "glutes", "abs"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "fad49a13-b2a0-4b1f-b262-29b32248257d",
+      "wgerId": 1965,
+      "url": "https://wger.de/en/exercise/1965/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Anon#2", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "one-leg-stand-eyes-closed",
+    "name": {
+      "de": "Einbeinstand mit geschlossenen Augen",
+      "en": "One-leg stand with your eyes closed"
+    },
+    "steps": {
+      "de": [
+        "Stell dich in Reichweite einer Wand oder eines festen Stuhls, damit du dich jederzeit abstützen kannst.",
+        "Stell dich auf ein Bein, das Knie leicht gebeugt, und heb den anderen Fuß vom Boden.",
+        "Schließ die Augen und halte die Position. Wackeln gehört dazu.",
+        "Danach die Seite wechseln."
+      ],
+      "en": [
+        "Stand within reach of a wall or a sturdy chair so that you can steady yourself at any time.",
+        "Stand on one leg with your knee slightly bent and lift the other foot off the floor.",
+        "Close your eyes and hold the position. Wobbling is part of it.",
+        "Then switch sides."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": ["calves", "glutes"],
+    "equipment": ["none"],
+    "sides": "each",
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "f9880802-e5bd-4143-97f6-d0ee82ba9dd2",
+      "wgerId": 2667,
+      "url": "https://wger.de/en/exercise/2667/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["trs1800"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "ankle-rocks",
+    "name": {
+      "de": "Knie über den Fuß schieben",
+      "en": "Ankle rocks"
+    },
+    "steps": {
+      "de": [
+        "Stell einen Fuß vor dir flach auf.",
+        "Schieb das Knie nach vorn, die Ferse bleibt am Boden.",
+        "Halte kurz und geh zurück in die Ausgangsposition."
+      ],
+      "en": [
+        "Place one foot flat on the floor in front of you.",
+        "Move your knee forward while your heel stays on the floor.",
+        "Hold briefly and return to the start."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["calves"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "fa5252d3-973c-4b35-9324-a02460545283",
+      "wgerId": 1804,
+      "url": "https://wger.de/en/exercise/1804/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Davidgj32", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "supported-deep-squat",
+    "name": {
+      "de": "Tiefe Hocke mit Festhalten",
+      "en": "Supported deep squat"
+    },
+    "steps": {
+      "de": [
+        "Halte dich vor dir an etwas Stabilem fest.",
+        "Geh in eine tiefe Hocke, so weit es angenehm ist. Beide Füße bleiben ganz am Boden.",
+        "Bleib unten, ohne zu wippen und ohne Hüfte oder Knöchel weiter zu drücken. Der Halt hilft beim Gleichgewicht."
+      ],
+      "en": [
+        "Hold on to something stable in front of you.",
+        "Lower into a deep squat as far as is comfortable, with both feet flat on the floor.",
+        "Stay down without bouncing and without forcing your hips or ankles further. The support helps you balance."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["glutes", "quads"],
+    "secondary": [],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "f9e06649-21ec-47a0-b73c-0a79f046f1c7",
+      "wgerId": 2696,
+      "url": "https://wger.de/en/exercise/2696/view/",
+      "licence": "CC0-1.0",
+      "authors": ["Original exercise instructions prepared for nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "squat-sky-reach",
+    "name": {
+      "de": "Hocke mit Drehung nach oben",
+      "en": "Squat with sky reach"
+    },
+    "steps": {
+      "de": [
+        "Geh in die Hocke und greif mit einer Hand den gegenüberliegenden Knöchel.",
+        "Leg die andere Hand an die Brust.",
+        "Dreh dich auf, bis der freie Ellbogen zum Himmel zeigt. Der Knöchel bleibt in der Hand.",
+        "Dreh dich zurück in die Mitte. Danach die andere Seite."
+      ],
+      "en": [
+        "Drop into a squat and hold one ankle with the opposite hand.",
+        "Place your other hand on your chest.",
+        "Twist open until your free elbow points at the sky, keeping hold of your ankle.",
+        "Return to the middle. Then do the other side."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["upperBack", "chest"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "e6890815-de67-4882-9cd5-82b7630208ad",
+      "wgerId": 2528,
+      "url": "https://wger.de/en/exercise/2528/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "hindu-squat",
+    "name": {
+      "de": "Hindu-Kniebeuge",
+      "en": "Hindu squat"
+    },
+    "steps": {
+      "de": [
+        "Stell dich schulterbreit hin, die Arme leicht hinter dem Rücken.",
+        "Senk dich ab und heb dabei die Fersen, der Rücken bleibt möglichst aufrecht. Unten berühren die Hände die Fersen.",
+        "Steh auf, bis die Fersen wieder am Boden sind und die Arme vor der Brust ausgestreckt.",
+        "Zieh die Arme zurück in die Ausgangsposition."
+      ],
+      "en": [
+        "Stand with your feet shoulder-width apart, arms slightly behind your back.",
+        "Lower yourself and raise your heels, keeping your back as upright as possible. At the bottom your hands touch your heels.",
+        "Stand up until your heels are back on the floor and your arms are stretched out in front of your chest.",
+        "Pull your arms back to the start."
+      ]
+    },
+    "category": "strength",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "1d610575-eed0-42cf-8737-29788a372af6",
+      "wgerId": 291,
+      "url": "https://wger.de/en/exercise/291/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Vilhelmo", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "lying-hamstring-stretch",
+    "name": {
+      "de": "Beinrückseite dehnen im Liegen",
+      "en": "Lying hamstring stretch"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken und streck beide Beine aus.",
+        "Heb ein Bein gestreckt an und zieh es mit beiden Händen am Oberschenkel sanft zu dir.",
+        "Das Knie bleibt möglichst gestreckt, der untere Rücken am Boden. Danach das Bein wechseln."
+      ],
+      "en": [
+        "Lie on your back with both legs extended.",
+        "Raise one straight leg and gently pull it towards you with both hands around your thigh.",
+        "Keep your knee as straight as possible and your lower back on the floor. Then switch legs."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings"],
+    "secondary": ["calves", "glutes"],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "e7b0bc52-a9c3-452b-887e-e80523506b9b",
+      "wgerId": 2761,
+      "url": "https://wger.de/en/exercise/2761/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["SMS"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "elephant-walk",
+    "name": {
+      "de": "Elefantengang",
+      "en": "Elephant walk"
+    },
+    "steps": {
+      "de": [
+        "Beug dich aus der Hüfte nach vorn, bis du eine Dehnung hinter den Knien spürst.",
+        "Beug ein Bein, das andere bleibt gestreckt.",
+        "Wechsle fließend von Bein zu Bein."
+      ],
+      "en": [
+        "Hinge forward at your hips until you feel a stretch behind your knees.",
+        "Bend one leg while the other stays straight.",
+        "Switch smoothly from leg to leg."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings"],
+    "secondary": ["calves"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "34cce09a-edb3-4140-892a-1cf70da8d98b",
+      "wgerId": 1391,
+      "url": "https://wger.de/en/exercise/1391/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "toe-touch",
+    "name": {
+      "de": "Zehen berühren",
+      "en": "Toe touch"
+    },
+    "steps": {
+      "de": [
+        "Stell dich hin, die Füße nah beieinander, die Beine gerade, aber nicht durchgedrückt.",
+        "Beug dich aus der Hüfte und lass den Oberkörper Richtung Zehen sinken.",
+        "Greif so weit nach unten, wie es angenehm ist: Schienbein, Zehen oder Boden."
+      ],
+      "en": [
+        "Stand with your feet close together, legs straight but not locked.",
+        "Hinge at your hips and lower your upper body towards your toes.",
+        "Reach down as far as is comfortable: shins, toes or floor."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["calves"],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "a51de8df-4101-45cb-8da5-de230d9bac1d",
+      "wgerId": 1390,
+      "url": "https://wger.de/en/exercise/1390/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "sit-and-reach",
+    "name": {
+      "de": "Vorbeuge im Sitzen",
+      "en": "Sit and reach"
+    },
+    "steps": {
+      "de": [
+        "Setz dich auf den Boden, die Beine nach vorn gestreckt, die Knie nicht durchgedrückt.",
+        "Streck beide Hände nach vorn, Richtung Zehen und darüber hinaus, so weit es angenehm ist.",
+        "Komm zurück in den Sitz und wiederhole."
+      ],
+      "en": [
+        "Sit on the floor with your legs straight in front of you, knees not locked.",
+        "Reach both hands forward, towards your toes and past them, as far as is comfortable.",
+        "Return to sitting and repeat."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "5a5e8883-b185-40ff-b292-9e433d13b5e7",
+      "wgerId": 1394,
+      "url": "https://wger.de/en/exercise/1394/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "couch-stretch",
+    "name": {
+      "de": "Couch-Dehnung",
+      "en": "Couch stretch"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit dem Rücken vor eine Bank oder ein Sofa und leg einen Fußrücken auf die Kante.",
+        "Senk dich ab, bis das hintere Knie am Boden ist und du im Ausfallschritt bist. Der Oberkörper ist leicht vorgebeugt.",
+        "Spann Rumpf und Po an und richte dich langsam auf. Locker lassen und wiederholen.",
+        "Danach die Seite wechseln."
+      ],
+      "en": [
+        "Stand with your back to a bench or couch and rest the top of one foot on its edge.",
+        "Lower yourself until your back knee is on the floor and you are in a lunge, leaning slightly forward.",
+        "Tighten your core and glutes and slowly straighten up. Relax and repeat.",
+        "Then switch sides."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["bench"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "26168c76-5e2a-4321-8755-5ca42bd341ad",
+      "wgerId": 2525,
+      "url": "https://wger.de/en/exercise/2525/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "crossed-leg-reach",
+    "name": {
+      "de": "Vorbeuge mit gekreuzten Beinen",
+      "en": "Crossed-leg reach"
+    },
+    "steps": {
+      "de": [
+        "Kreuz im Stand ein Bein hinter das andere. Das hintere Bein bleibt gestreckt.",
+        "Beug das vordere Bein leicht.",
+        "Greif nach unten Richtung Zehen des hinteren Fußes, so weit es angenehm ist. Danach die Seite wechseln."
+      ],
+      "en": [
+        "While standing, cross one leg behind the other. Keep the back leg straight.",
+        "Bend your front leg slightly.",
+        "Reach down towards the toes of your back foot, as far as is comfortable. Then switch sides."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "4f38cc2e-5904-4ef5-b811-e729105cfd3b",
+      "wgerId": 1400,
+      "url": "https://wger.de/en/exercise/1400/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "front-split",
+    "name": {
+      "de": "Spagat",
+      "en": "Front split"
+    },
+    "steps": {
+      "de": [
+        "Knie dich hin und streck ein Bein ganz nach vorn aus.",
+        "Schieb die Hüfte nach, sodass sich das hintere Bein langsam öffnet. Oberkörper aufrecht, Hüfte gerade.",
+        "Senk dich vorsichtig in die Dehnung, nicht über deine Grenze hinaus. Danach die Seite wechseln."
+      ],
+      "en": [
+        "Kneel down and extend one leg fully in front of you.",
+        "Follow with your hips so that your back leg slowly unfolds. Torso upright, hips square.",
+        "Lower yourself carefully into the stretch, not beyond your limit. Then switch sides."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings", "quads"],
+    "secondary": ["calves"],
+    "equipment": ["mat"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "d5e5c5a1-69af-42b0-9106-dc8284e7262a",
+      "wgerId": 2527,
+      "url": "https://wger.de/en/exercise/2527/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "butterfly-stretch",
+    "name": {
+      "de": "Schmetterlingsdehnung",
+      "en": "Butterfly stretch"
+    },
+    "steps": {
+      "de": [
+        "Setz dich hin und leg die Fußsohlen aneinander.",
+        "Zieh die Füße mit den Händen langsam zu dir heran.",
+        "Der Rücken bleibt gerade. Bleib so, wie es angenehm ist."
+      ],
+      "en": [
+        "Sit down and put the soles of your feet together.",
+        "Slowly pull your feet towards you with your hands.",
+        "Keep your back straight. Stay where it feels comfortable."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "df3a6900-55c1-435b-bcde-7510dc229b20",
+      "wgerId": 1843,
+      "url": "https://wger.de/en/exercise/1843/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "frog-stretch",
+    "name": {
+      "de": "Froschdehnung",
+      "en": "Frog stretch"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand, die Knie weit auseinander, und senk dich auf die Ellbogen.",
+        "Ellbogen und Knie bleiben, wo sie sind.",
+        "Wipp langsam vor und zurück, den Po Richtung Füße."
+      ],
+      "en": [
+        "Get on your hands and knees, move your knees wide apart and lower onto your elbows.",
+        "Keep your elbows and knees where they are.",
+        "Rock slowly forwards and backwards, bringing your bottom towards your feet."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["glutes"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "a37001e9-b4b3-45db-8ee3-046f40350efa",
+      "wgerId": 1844,
+      "url": "https://wger.de/en/exercise/1844/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "horse-stance",
+    "name": {
+      "de": "Reiterstellung",
+      "en": "Horse stance"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit weit geöffneten Beinen hin, die Zehen leicht nach außen.",
+        "Geh sanft in eine tiefe, breite Hocke, der Rücken bleibt gerade.",
+        "Halte kurz und komm kontrolliert wieder hoch."
+      ],
+      "en": [
+        "Stand with your feet wide apart and your toes pointing slightly outwards.",
+        "Gently lower into a deep, wide squat, keeping your back straight.",
+        "Hold briefly and come up under control."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["glutes"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "36411665-4a87-4ab5-b5d3-e4eaa2802a62",
+      "wgerId": 1846,
+      "url": "https://wger.de/en/exercise/1846/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "standing-pancake",
+    "name": {
+      "de": "Grätsche mit Vorbeuge im Stand",
+      "en": "Standing pancake"
+    },
+    "steps": {
+      "de": [
+        "Stell dich in eine weite Grätsche, so breit es angenehm ist.",
+        "Schieb die Hüfte nach hinten und beug dich nach vorn, der Rücken bleibt gerade.",
+        "Komm mit geradem Rücken wieder hoch."
+      ],
+      "en": [
+        "Stand with your legs apart, as wide as is comfortable.",
+        "Push your hips back and bend forward, keeping your back straight.",
+        "Come back up with a straight back."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "af59f161-147a-49ba-85c8-6c9f4e5ffe63",
+      "wgerId": 1396,
+      "url": "https://wger.de/en/exercise/1396/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "seated-pancake",
+    "name": {
+      "de": "Grätsche mit Vorbeuge im Sitzen",
+      "en": "Seated pancake"
+    },
+    "steps": {
+      "de": [
+        "Setz dich mit gestreckten, weit gegrätschten Beinen hin und leg die Hände in den Nacken.",
+        "Beug den Oberkörper mit möglichst geradem Rücken Richtung Boden, so weit es angenehm ist.",
+        "Komm wieder hoch, die Brust bleibt oben."
+      ],
+      "en": [
+        "Sit with your legs straight and wide apart and place your hands on the back of your neck.",
+        "Bend your torso towards the floor with your back as flat as possible, as far as is comfortable.",
+        "Come back up, keeping your chest up."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["glutes"],
+    "secondary": [],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "96583e33-e643-486d-95e9-67d0d5935b05",
+      "wgerId": 1845,
+      "url": "https://wger.de/en/exercise/1845/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "thread-the-needle",
+    "name": {
+      "de": "Nadelöhr",
+      "en": "Thread the needle"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand.",
+        "Heb einen Arm und schieb ihn unter dem anderen hindurch. Kopf und Brust drehen mit, so weit es angenehm ist.",
+        "Komm langsam zurück. Danach die andere Seite."
+      ],
+      "en": [
+        "Get on your hands and knees.",
+        "Lift one arm and reach it through under the other one. Let your head and chest follow, as far as is comfortable.",
+        "Slowly return. Then do the other side."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["shoulders", "upperBack"],
+    "secondary": [],
+    "equipment": ["mat"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "d411984f-4285-4af7-9dfd-8ce38ed6d793",
+      "wgerId": 2776,
+      "url": "https://wger.de/en/exercise/2776/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Croak6728"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "quadruped-rotation",
+    "name": {
+      "de": "Aufdrehen im Vierfüßlerstand",
+      "en": "All-fours rotation"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand, die Knie schulterbreit, und leg eine Hand hinter den Kopf.",
+        "Atme ein und führ den Ellbogen Richtung der anderen Hand.",
+        "Atme aus und dreh den Ellbogen nach oben zur Decke. Danach die Seite wechseln."
+      ],
+      "en": [
+        "Get on all fours, knees shoulder-width apart, and place one hand behind your head.",
+        "Breathe in and move your elbow towards your other hand.",
+        "Breathe out and turn your elbow up towards the ceiling. Then switch sides."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "25854f7a-485a-4280-a0fa-f024655733b0",
+      "wgerId": 1028,
+      "url": "https://wger.de/en/exercise/1028/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["tinman", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "wall-shoulder-stretch",
+    "name": {
+      "de": "Schulterdehnung an der Wand",
+      "en": "Wall shoulder stretch"
+    },
+    "steps": {
+      "de": [
+        "Leg beide Hände über Schulterhöhe an eine Wand und geh einen Schritt zurück.",
+        "Lass die Brust sanft nach unten sinken, die Arme strecken sich über den Kopf.",
+        "Bleib, wo es angenehm ist. Nicht drücken und nicht ins Hohlkreuz gehen."
+      ],
+      "en": [
+        "Place both hands on a wall above shoulder height and step back.",
+        "Gently let your chest sink while your arms reach overhead.",
+        "Stay where it is comfortable. Don't force it or arch your lower back."
+      ]
+    },
+    "category": "mobility",
+    "primary": ["upperBack"],
+    "secondary": ["chest"],
+    "equipment": ["wall"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "19d652c4-0d94-4a33-a5b6-ab86e2d95dbc",
+      "wgerId": 2693,
+      "url": "https://wger.de/en/exercise/2693/view/",
+      "licence": "CC0-1.0",
+      "authors": ["Original exercise instructions prepared for nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "shoulder-pass-through",
+    "name": {
+      "de": "Schulterkreisen mit dem Band",
+      "en": "Shoulder pass-through"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin und halte ein Band weit auseinander vor dir. Ein Handtuch oder Besenstiel geht auch.",
+        "Führ die gestreckten Arme über den Kopf und nach hinten Richtung Po, so weit es angenehm ist.",
+        "Führ sie auf demselben Weg zurück. Wird es eng, greif weiter."
+      ],
+      "en": [
+        "Stand tall and hold a band wide apart in front of you. A towel or broomstick works too.",
+        "Bring your straight arms over your head and down behind you, as far as is comfortable.",
+        "Come back the same way. If it feels tight, widen your grip."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["band"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "664ddd40-a595-420d-801f-148e4bf0594c",
+      "wgerId": 1081,
+      "url": "https://wger.de/en/exercise/1081/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["tinman", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "pogo-jump",
+    "name": {
+      "de": "Pogo-Sprünge",
+      "en": "Pogo jumps"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin, die Füße hüftbreit, die Knie leicht gebeugt.",
+        "Spring schnell und flach, vor allem aus den Fußgelenken.",
+        "Lande auf den Fußballen und spring gleich wieder ab."
+      ],
+      "en": [
+        "Stand upright with your feet hip-width apart and knees slightly bent.",
+        "Do quick, low jumps, mostly from your ankles.",
+        "Land on the balls of your feet and go straight into the next jump."
+      ]
+    },
+    "category": "cardio",
+    "primary": ["calves"],
+    "secondary": ["quads"],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "655f0e1c-1cf0-4f4c-926a-b628196b3c98",
+      "wgerId": 2768,
+      "url": "https://wger.de/en/exercise/2768/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["AlejandroOS"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "rope-jump",
+    "name": {
+      "de": "Seilspringen",
+      "en": "Rope jumping"
+    },
+    "steps": {
+      "de": [
+        "Stell dich mit einem Fuß auf die Seilmitte: Reicht das Seil ohne Griffe bis knapp unter die Brust, passt die Länge.",
+        "Füße dicht zusammen, Knie leicht gebeugt, Ellbogen nah am Körper.",
+        "Dreh das Seil nur aus den Handgelenken und spring gerade so hoch, dass es unter den Füßen durchpasst."
+      ],
+      "en": [
+        "Stand on the middle of the rope with one foot: if it reaches just below your chest without the handles, the length is right.",
+        "Keep your feet close together, knees slightly bent and elbows in.",
+        "Turn the rope from your wrists only and jump just high enough for it to pass under your feet."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["jumpRope"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "cd51aa2a-52b3-43df-8011-0c8ef4b7ed11",
+      "wgerId": 993,
+      "url": "https://wger.de/en/exercise/993/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
   }
 ]
