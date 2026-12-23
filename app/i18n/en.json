@@ -344,7 +344,8 @@
     "reps": "Please enter a whole number from 1.",
     "exercise": "Please choose an exercise.",
     "fromWorkMin": "The time from work must be a whole number from 0.",
-    "seconds": "Please enter whole seconds from 1."
+    "seconds": "Please enter whole seconds from 1.",
+    "genre": "This genre does not exist."
   },
   "data": {
     "title": "Your data",
@@ -1360,5 +1361,59 @@
     "notToday": "Not today",
     "list": "Exercise snacks",
     "weekIntro": "Pick what fits your week."
+  },
+  "song": {
+    "title": "Your song",
+    "play": "Play song",
+    "playFrom": "Listen from here:",
+    "none": "Your song begins with your first journey.",
+    "empty": "Still silent. Your first practice day brings the pulse, the first step you master the first instrument.",
+    "parts": "The parts",
+    "journeys": "Your songs",
+    "solo": "Solo",
+    "growing": "Growing now",
+    "adds": "New: {{name}}",
+    "known": "You could do it already",
+    "quiet": "with a quiet part",
+    "genre": "Your genre",
+    "howTitle": "How it grows",
+    "howStep": "Every step you master brings a new instrument and a new part.",
+    "howDay": "Every practice day makes the part two bars longer. More sets on the same day change nothing.",
+    "howBreak": "A longer break becomes a quiet part. Nothing is ever lost.",
+    "cardEmpty": "Your first practice day brings the pulse.",
+    "instruments_one": "{{count}} instrument",
+    "instruments_other": "{{count}} instruments",
+    "days_one": "{{count}} practice day",
+    "days_other": "{{count}} practice days",
+    "genres": {
+      "hiphop": {
+        "name": "Hip-hop",
+        "text": "nodding allowed"
+      },
+      "lofi": {
+        "name": "Lo-fi",
+        "text": "calm and warm"
+      },
+      "house": {
+        "name": "House",
+        "text": "drives forward"
+      },
+      "funk": {
+        "name": "Funk",
+        "text": "bounces and grooves"
+      },
+      "synthwave": {
+        "name": "Synthwave",
+        "text": "neon and night"
+      },
+      "acoustic": {
+        "name": "Acoustic",
+        "text": "plucked and bright"
+      },
+      "ambient": {
+        "name": "Ambient",
+        "text": "almost only air"
+      }
+    }
   }
 }

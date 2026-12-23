@@ -93,10 +93,16 @@ const STEP_SOUND_STEPS = 3 * STEPS_PER_DAY;
 /** The step of a day on which each instrument is heard most clearly; journey phrases are made of these. */
 const HIT: Record<Instrument, number> = { bass: 0, drums: 2, melody: 0, synth: 0, percussion: 0 };
 
+/** A number from an id, always the same one. */
+export function seedOf(id: string): number {
+  let seed = 2166136261;
+  for (const c of id) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0;
+  return seed;
+}
+
 /** Which of the twelve steps a journey's phrase plays on: always the first, and four more picked by its id. */
 function phraseOf(journeyId: string): Set<number> {
-  let seed = 2166136261;
-  for (const c of journeyId) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0;
+  let seed = seedOf(journeyId);
   const free = Array.from({ length: STEP_SOUND_STEPS - 1 }, (_, i) => i + 1);
   const hits = new Set([0]);
   while (hits.size < 5) {
@@ -139,7 +145,7 @@ export const soundOf = (
 /** Plays a step's sound once. */
 export function playStepSound(journey: { id: string; instrument: Instrument }, index: number): TrackPlayer {
   const steps = stepVoices(journey, index);
-  return play((step) => ({ voices: steps[step]!, bpm: 100 }), undefined, STEP_SOUND_STEPS);
+  return play((step) => ({ voices: steps[step]!, seconds: stepSeconds(100) }), { once: STEP_SOUND_STEPS });
 }
 
 export interface TrackPlayer {
@@ -213,36 +219,49 @@ export function playTrack(
 ): TrackPlayer {
   return play((step) => {
     const { track, options } = current();
-    return { voices: voicesAt(track.notes, step, options), bpm: track.bpm };
-  }, onStep);
+    return { voices: voicesAt(track.notes, step, options), seconds: stepSeconds(track.bpm) };
+  }, onStep && { onStep });
 }
 
-/** The player behind both: loops over the 28 steps, or plays only the first `once` of them. */
-function play(
-  heardAt: (step: number) => { voices: Voice[]; bpm: number },
-  onStep: (step: number) => void = () => {},
-  once?: number,
+/** What is heard at a step: its voices, how long it lasts and how much later it sounds (swing), in seconds. */
+export interface Heard {
+  voices: Voice[];
+  seconds: number;
+  late?: number;
+}
+
+/** The player behind all of them: loops over a week's 28 steps, or plays steps `from` to `once` and stops. */
+export function play(
+  heardAt: (step: number) => Heard,
+  {
+    onStep = () => {},
+    onEnd = () => {},
+    once,
+    from = 0,
+  }: { onStep?: (step: number) => void; onEnd?: () => void; once?: number; from?: number } = {},
 ): TrackPlayer {
   running?.stop();
   const { ac, out } = audio();
   void ac.resume();
-  let step = 0;
-  let played = 0;
+  let step = from;
   let next = ac.currentTime + 0.06;
   const shown = new Set<ReturnType<typeof setTimeout>>();
   const timer = setInterval(() => {
     // A sleeping tab wakes up late: go on from now instead of playing everything it missed at once.
     if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.06;
-    if (once !== undefined && played >= once) {
+    if (once !== undefined && step >= once) {
       clearInterval(timer);
       // Let the last notes ring out.
-      const id = setTimeout(() => player.stop(), 900);
+      const id = setTimeout(() => {
+        player.stop();
+        onEnd();
+      }, 900);
       shown.add(id);
       return;
     }
-    while (next < ac.currentTime + 0.12 && (once === undefined || played < once)) {
-      const { voices, bpm } = heardAt(step);
-      for (const v of voices) sound(ac, out, v, next);
+    while (next < ac.currentTime + 0.12 && (once === undefined || step < once)) {
+      const { voices, seconds, late = 0 } = heardAt(step);
+      for (const v of voices) sound(ac, out, v, next + late);
       const heard = step;
       const id = setTimeout(
         () => {
@@ -252,9 +271,8 @@ function play(
         Math.max(0, (next - ac.currentTime) * 1000),
       );
       shown.add(id);
-      step = (step + 1) % STEPS;
-      played++;
-      next += stepSeconds(bpm);
+      step = once === undefined ? (step + 1) % STEPS : step + 1;
+      next += seconds;
     }
   }, 25);
   const player: TrackPlayer = {

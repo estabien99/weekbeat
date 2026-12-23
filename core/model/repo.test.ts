@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { validateRows } from './validate.ts';
 import { WeekbeatDB } from './db.ts';
 import {
   ValidationError,
@@ -14,6 +15,7 @@ import {
   setGameEnabled,
   setGameMode,
   setWindows,
+  setGenre,
   updateProfile,
   type NewProfile,
 } from './repo.ts';
@@ -196,5 +198,18 @@ describe('availability', () => {
     expect((await getAvailability(db, profile.id))?.windows).toEqual([{ day: 6, from: '09:00', to: '12:00' }]);
     await setWindows(db, 'orphan', [{ day: 1, from: '09:00', to: '10:00' }]);
     expect((await getAvailability(db, 'orphan'))?.windows).toHaveLength(1);
+  });
+});
+
+describe('setGenre', () => {
+  it('keeps the genre, also when the profile is edited, and refuses unknown ones', async () => {
+    const { profile } = await createHousehold(db, 'Home', anna);
+    await setGenre(db, profile.id, 'hiphop');
+    await updateProfile(db, profile.id, { ...anna, name: 'Anna M.' });
+    expect((await db.profiles.get(profile.id))!.genre).toBe('hiphop');
+    await expect(setGenre(db, profile.id, 'polka' as 'funk')).rejects.toThrow(/genre/);
+    await expect(setGenre(db, 'nope', 'funk')).rejects.toThrow(/Unknown/);
+    expect(validateRows('profiles', [{ ...profile, genre: 'funk' }])).toBeNull();
+    expect(validateRows('profiles', [{ ...profile, genre: 'polka' }])).toMatch(/genre/);
   });
 });

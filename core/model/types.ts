@@ -74,9 +74,14 @@ export interface Profile {
    * and not `clearedOn`, the plan rests and the game treats the days from `checkedOn` as paused.
    */
   health?: HealthCheck;
+  /** How the person's journey song sounds (#139); without one the app picks the first of `GENRES`. */
+  genre?: Genre;
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
 }
+
+export const GENRES = ['hiphop', 'lofi', 'house', 'funk', 'synthwave', 'acoustic', 'ambient'] as const;
+export type Genre = (typeof GENRES)[number];
 
 export const MIX_AMOUNTS = ['more', 'less', 'off'] as const;
 export type MixAmount = (typeof MIX_AMOUNTS)[number];

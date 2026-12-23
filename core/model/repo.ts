@@ -3,6 +3,7 @@ import type {
   ActivityMix,
   Availability,
   GameMode,
+  Genre,
   Household,
   Id,
   Lang,
@@ -11,6 +12,7 @@ import type {
   TimeWindow,
   WeeklyGoal,
 } from './types.ts';
+import { GENRES } from './types.ts';
 
 /**
  * Household, profile and availability operations. All writes go through here so that
@@ -246,4 +248,11 @@ export async function addHobby(db: WeekbeatDB, id: Id, activityTypeId: Id): Prom
     if (!existing) throw new ValidationError('profile', 'Unknown profile');
     await db.profiles.update(id, { hobbies: [...new Set([...existing.hobbies, activityTypeId])].sort() });
   });
+}
+
+/** The genre of the person's journey song; it changes only how the song sounds. */
+export async function setGenre(db: WeekbeatDB, id: Id, genre: Genre): Promise<void> {
+  if (!GENRES.includes(genre)) throw new ValidationError('genre', 'Unknown genre');
+  if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+  await db.profiles.update(id, { genre });
 }

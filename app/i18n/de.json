@@ -344,7 +344,8 @@
     "reps": "Bitte eine ganze Zahl ab 1 eingeben.",
     "exercise": "Bitte eine Übung wählen.",
     "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein.",
-    "seconds": "Bitte ganze Sekunden ab 1 eingeben."
+    "seconds": "Bitte ganze Sekunden ab 1 eingeben.",
+    "genre": "Dieses Genre gibt es nicht."
   },
   "data": {
     "title": "Deine Daten",
@@ -1360,5 +1361,59 @@
     "notToday": "Heute nicht",
     "list": "Übungs-Snacks",
     "weekIntro": "Such dir aus, was in deine Woche passt."
+  },
+  "song": {
+    "title": "Dein Song",
+    "play": "Song abspielen",
+    "playFrom": "Ab hier hören:",
+    "none": "Dein Song beginnt mit deiner ersten Reise.",
+    "empty": "Noch still. Dein erster Übungstag bringt den Puls, der erste geschaffte Schritt das erste Instrument.",
+    "parts": "Die Teile",
+    "journeys": "Deine Songs",
+    "solo": "Solo",
+    "growing": "Wächst gerade",
+    "adds": "Neu: {{name}}",
+    "known": "Konntest du schon",
+    "quiet": "mit ruhigem Teil",
+    "genre": "Dein Genre",
+    "howTitle": "So wächst er",
+    "howStep": "Jeder geschaffte Schritt bringt ein neues Instrument und einen neuen Teil.",
+    "howDay": "Jeder Übungstag macht den Teil zwei Takte länger. Mehr Sätze am selben Tag ändern nichts.",
+    "howBreak": "Eine längere Pause wird zum ruhigen Teil. Verloren geht nie etwas.",
+    "cardEmpty": "Der erste Übungstag bringt den Puls.",
+    "instruments_one": "{{count}} Instrument",
+    "instruments_other": "{{count}} Instrumente",
+    "days_one": "{{count}} Übungstag",
+    "days_other": "{{count}} Übungstage",
+    "genres": {
+      "hiphop": {
+        "name": "Hip-Hop",
+        "text": "Kopfnicken erlaubt"
+      },
+      "lofi": {
+        "name": "Lo-Fi",
+        "text": "ruhig und warm"
+      },
+      "house": {
+        "name": "House",
+        "text": "treibt nach vorn"
+      },
+      "funk": {
+        "name": "Funk",
+        "text": "federt und groovt"
+      },
+      "synthwave": {
+        "name": "Synthwave",
+        "text": "Neon und Nacht"
+      },
+      "acoustic": {
+        "name": "Akustik",
+        "text": "gezupft und hell"
+      },
+      "ambient": {
+        "name": "Ambient",
+        "text": "fast nur Luft"
+      }
+    }
   }
 }

@@ -16,12 +16,14 @@ import { Places } from './pages/Places.tsx';
 import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
 import { Today } from './pages/Today.tsx';
+import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
 import { Workout } from './pages/Workout.tsx';
 import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
+import { SONG_HASH } from './journeySongs.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -37,7 +39,8 @@ type Page =
   | 'exercise'
   | 'exerciseSources'
   | 'workout'
-  | 'track';
+  | 'track'
+  | 'song';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -45,6 +48,7 @@ const PAGES: Record<string, Page> = {
   [JOURNEY_HASH]: 'journey',
   [RHYTHM_HASH]: 'rhythm',
   [TRACK_HASH]: 'track',
+  [SONG_HASH]: 'song',
   '#/ich': 'me',
   // Older links to the settings page.
   '#/einstellungen': 'me',
@@ -61,7 +65,7 @@ function pageFromHash(hash: string): Page {
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-const PATH_PAGES: readonly Page[] = ['track', 'journey', 'rhythm', 'block'];
+const PATH_PAGES: readonly Page[] = ['track', 'song', 'journey', 'rhythm', 'block'];
 /** Which tab is current; a workout belongs to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
   TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : PATH_PAGES.includes(page) ? 'path' : 'me';
@@ -115,6 +119,7 @@ export function App() {
       exerciseSources: t('exercises.sources.title'),
       workout: t('workout.title'),
       track: t('track.title'),
+      song: t('song.title'),
       journey: t('journey.title'),
       rhythm: t('path.rhythm.title'),
       block: t('practice.title'),
@@ -184,6 +189,8 @@ export function App() {
             <Path profile={active} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
+          ) : page === 'song' ? (
+            <Song key={active.id} profile={active} />
           ) : page === 'journey' || page === 'rhythm' || page === 'block' ? (
             <PathDetail
               key={`${active.id}${page}`}

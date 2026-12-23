@@ -1802,6 +1802,7 @@ button.micro-routine {
   --track-melody: #7fe0d3;
   --track-synth: #ffe066;
   --track-percussion: #ff9db0;
+  --track-solo: #c9b6ff;
 }
 .track .hero {
   padding: 20px 12px;
@@ -1882,6 +1883,9 @@ button.micro-routine {
 }
 .ring-note.synth {
   stroke: var(--track-synth);
+}
+.ring-note.solo {
+  stroke: var(--track-solo);
 }
 .ring-note.percussion {
   stroke: var(--track-percussion);
@@ -2054,6 +2058,106 @@ button.cover {
 }
 .journey-record .ring-note.next {
   stroke: var(--hero-chip);
+}
+/* A journey's song: its parts, each with the layers that play, and the genres. */
+.song-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.song-parts button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: start;
+}
+.song-parts button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.song-parts button[aria-current='true'] {
+  background: var(--accent-soft);
+}
+.song-parts strong,
+.genres strong,
+.song-parts strong + .small,
+.genres strong + .small {
+  display: block;
+}
+.song-layers {
+  flex: none;
+  width: 32px;
+  height: 38px;
+  padding: 3px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  border-radius: 6px;
+  background: var(--track-disc);
+}
+.song-layers > span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--warm);
+}
+.song-layers > .solo {
+  background: var(--track-solo);
+}
+.song-layers > .bass {
+  background: var(--track-bass);
+}
+.song-layers > .drums {
+  background: var(--track-drums);
+}
+.song-layers > .melody {
+  background: var(--track-melody);
+}
+.song-layers > .synth {
+  background: var(--track-synth);
+}
+.song-layers > .percussion {
+  background: var(--track-percussion);
+}
+.genres {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px;
+}
+.genres legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.genres label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+}
+.genres label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.genres input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
 }
 .rhythms {
   list-style: none;

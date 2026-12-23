@@ -14,6 +14,7 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
+import { SONG_HASH, genreOf, useJourneySongs } from '../journeySongs.ts';
 import { BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { pathInputFor, usePathWorld, type PracticeData } from '../practiceData.ts';
 import { mondayIso, TRACK_HASH, useTrackData } from '../trackData.ts';
@@ -36,7 +37,9 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
       ).length,
     [profile.id, today, lastDay],
   );
-  if (!world || !trackData || !exercises || snacks === undefined) return null;
+  const songs = useJourneySongs(profile, today);
+  if (!world || !trackData || !exercises || !songs || snacks === undefined) return null;
+  const song = songs[0]?.song;
 
   const { notes } = weekTrack({ weekStart, profileIds: [profile.id], ...trackData, catalogue: activityCatalogue });
   const rhythm = (enrollment: PathEnrollment | undefined) => {
@@ -74,6 +77,14 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
             name: exercises.find((e) => e.id === active.exerciseId)?.name[lang] ?? t('practice.unknownExercise'),
           })
         : t('path.links.blockText'),
+    },
+    {
+      href: SONG_HASH,
+      title: t('song.title'),
+      text:
+        song && song.bars.length > 0
+          ? [t(`song.genres.${genreOf(profile)}.name`), t('song.instruments', { count: song.unlocked })].join(' · ')
+          : t(songs.length > 0 ? 'song.cardEmpty' : 'song.none'),
     },
     {
       href: TRACK_HASH,
