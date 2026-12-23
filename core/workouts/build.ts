@@ -11,7 +11,8 @@ export interface BuiltWorkout {
 /**
  * Exercises a template may use: its categories and equipment, a sourced dose for the category, not a hold
  * (no hold dose yet), at least one primary muscle group, not the easier variant of another usable exercise (the
- * screen offers that variant instead) and not a variant of a usable main exercise (`variantOf`).
+ * screen offers that variant instead), not a variant of a usable main exercise (`variantOf`) and not a journey's own
+ * step (`journeyOnly`).
  */
 export function usableExercises(
   template: WorkoutTemplate,
@@ -23,6 +24,7 @@ export function usableExercises(
     (e) =>
       template.categories.includes(e.category) &&
       !e.hold &&
+      !e.journeyOnly &&
       e.primary.length > 0 &&
       e.equipment.every((q) => allowed.has(q)) &&
       doseFor(e.category, rules) !== undefined,

@@ -6,3 +6,4 @@ export * from './extras.ts';
 export * from './household.ts';
 export * from './pathAwards.ts';
 export * from './track.ts';
+export * from './journeys.ts';

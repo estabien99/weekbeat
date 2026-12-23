@@ -32,3 +32,10 @@ Competitive mode comes later.
 full, planned ones softly. It is derived like everything else here and gives no points. What did not happen is not
 drawn, and the tempo follows the kind of activity, never the amount. The app draws the ring (`app/pages/Track.tsx`)
 and makes the sound (`app/trackSound.ts`).
+
+## Journeys (#139)
+
+`journeyProgress` derives how far a person is on a journey (`exercises/journeys/`) from their sets and tests. Steps open
+one after the other and stay open; a weaker test never closes one. Stored are only the start and the steps a person
+says they already know (`journeyRuns`). Exercise snacks a person puts on a
+day (`plannedSnacks`) are no sessions: the planner and the session goal never see them.

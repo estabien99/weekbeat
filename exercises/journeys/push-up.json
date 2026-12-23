@@ -1,0 +1,82 @@
+{
+  "id": "push-up",
+  "name": {
+    "de": "Liegestütz",
+    "en": "Push-up"
+  },
+  "summary": {
+    "de": "Von den Knien zum Liegestütz auf einem Bein.",
+    "en": "From your knees to a push-up on one leg."
+  },
+  "area": "strength",
+  "instrument": "bass",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "incline-push-up",
+      "exerciseId": "incline-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Slap",
+        "en": "Slap"
+      }
+    },
+    {
+      "id": "knee-push-up",
+      "exerciseId": "knee-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Groove",
+        "en": "Groove"
+      }
+    },
+    {
+      "id": "push-up",
+      "exerciseId": "push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Funk-Bass",
+        "en": "Funk bass"
+      }
+    },
+    {
+      "id": "close-grip-push-up",
+      "exerciseId": "close-grip-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Synth-Bass",
+        "en": "Synth bass"
+      }
+    },
+    {
+      "id": "decline-push-up",
+      "exerciseId": "decline-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Wobble",
+        "en": "Wobble"
+      }
+    },
+    {
+      "id": "three-point-push-up",
+      "exerciseId": "three-point-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Bass-Solo",
+        "en": "Bass solo"
+      }
+    }
+  ]
+}

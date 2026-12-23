@@ -1,0 +1,74 @@
+import type { WeekbeatDB } from './db.ts';
+import { isPaused } from './health.ts';
+import { ValidationError } from './repo.ts';
+import type { Id, IsoDate, PlannedSnack } from './types.ts';
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Starts, steps already known and planned snacks (#139). Everything else about a journey is derived (core/game/journeys.ts). */
+
+/** Starts a journey, or returns the run the person already has: a rested journey simply goes on. */
+export async function startJourney(db: WeekbeatDB, profileId: Id, journeyId: Id, on: IsoDate): Promise<Id> {
+  if (!ISO.test(on)) throw new ValidationError('startedOn', 'Day must be YYYY-MM-DD');
+  if (!journeyId) throw new ValidationError('journey', 'Choose a journey');
+  return db.transaction('rw', db.profiles, db.journeyRuns, async () => {
+    if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
+    const own = await db.journeyRuns.where('profileId').equals(profileId).toArray();
+    const run = own.find((r) => r.journeyId === journeyId);
+    if (run) return run.id;
+    const id = crypto.randomUUID();
+    await db.journeyRuns.add({ id, profileId, journeyId, startedOn: on });
+    return id;
+  });
+}
+
+/** "I can already do this": marks a step as known, or takes that back. */
+export async function setStepKnown(db: WeekbeatDB, runId: Id, stepId: Id, known: boolean): Promise<void> {
+  await db.transaction('rw', db.journeyRuns, async () => {
+    const run = await db.journeyRuns.get(runId);
+    if (!run) throw new ValidationError('journey', 'Unknown journey');
+    const others = (run.knownStepIds ?? []).filter((id) => id !== stepId);
+    await db.journeyRuns.update(runId, { knownStepIds: known ? [...others, stepId] : others });
+  });
+}
+
+/**
+ * Puts exercise snacks on days the person confirmed; all or none. A day that already has a snack of the exercise
+ * keeps it. Nothing is planned on days the plan rests.
+ */
+export async function planSnacks(
+  db: WeekbeatDB,
+  profileId: Id,
+  snacks: readonly Pick<PlannedSnack, 'exerciseId' | 'on' | 'journeyId'>[],
+): Promise<void> {
+  for (const s of snacks) {
+    if (!s.exerciseId) throw new ValidationError('exercise', 'Choose an exercise');
+    if (!ISO.test(s.on)) throw new ValidationError('day', 'Day must be YYYY-MM-DD');
+  }
+  await db.transaction('rw', db.profiles, db.plannedSnacks, async () => {
+    const profile = await db.profiles.get(profileId);
+    if (!profile) throw new ValidationError('profile', 'Unknown profile');
+    if (snacks.some((s) => isPaused(profile, s.on))) {
+      throw new ValidationError('paused', 'Nothing to plan while the plan rests');
+    }
+    const taken = new Set(
+      (await db.plannedSnacks.where('profileId').equals(profileId).toArray()).map((s) => `${s.on}|${s.exerciseId}`),
+    );
+    for (const { exerciseId, on, journeyId } of snacks) {
+      if (taken.has(`${on}|${exerciseId}`)) continue;
+      taken.add(`${on}|${exerciseId}`);
+      await db.plannedSnacks.add({
+        id: crypto.randomUUID(),
+        profileId,
+        exerciseId,
+        on,
+        ...(journeyId ? { journeyId } : {}),
+      });
+    }
+  });
+}
+
+/** Takes a planned snack off its day; sets already done stay. */
+export async function removeSnack(db: WeekbeatDB, id: Id): Promise<void> {
+  await db.plannedSnacks.delete(id);
+}

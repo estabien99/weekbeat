@@ -7,6 +7,7 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
 ## Files
 
 - `exercises.json`: the curated entries, each an `Exercise` (`core/model/types.ts`).
+- `journeys/`: one JSON file per journey (#139), see below.
 - `SOURCES.md`: where the entries come from and how they were checked.
 - `exercises.test.ts`: enforces attribution, licence, both languages, the shared vocabularies, variant links, and
   no health claims or doses.
@@ -36,10 +37,22 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
   knee push-up → push-up → decline push-up). `variantOf` names the main exercise of a family (e.g. every push-up
   variant points to `push-up`): built-in workouts offer the main exercise, and the variants rotate at the person's
   level (#107).
+- **`journeyOnly: true`** marks an exercise that is there for a journey only; built-in workouts never pick it.
 - **Holds:** `hold: true` marks exercises held in one position (plank, side plank, hollow hold, wall sit), as their
   steps say. Repetition doses never apply to them, so built-in workouts (`core/workouts`) leave them out until a
   sourced hold dose exists.
 - Images come later; each image's licence is checked separately.
+
+## Journeys
+
+A journey is a file `journeys/<id>.json` (`Journey` in `core/model/types.ts`): a name, one line on where it leads, an
+area, the track instrument its sounds belong to, the knowledge rules it rests on, and its steps in order. To add one,
+add the file; `journeys.test.ts` checks it and the app finds it by itself.
+
+- A step names a library exercise, the sound it unlocks and a goal: `beat` (a better test than the person's own one, on
+  a later day; repetitions, or seconds for a hold) or `practise` (sets on a few different days, for preparation).
+- No numbers to reach, no norms and no hold times: none has a source. No journeys for pain, injuries or conditions.
+- Missing exercises are added to `exercises.json` first, by the rules above.
 
 ## Own exercises and exercise packs
 

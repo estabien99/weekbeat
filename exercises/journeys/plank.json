@@ -1,0 +1,82 @@
+{
+  "id": "plank",
+  "name": {
+    "de": "Plank-Reise",
+    "en": "Plank journey"
+  },
+  "summary": {
+    "de": "Vom Vierfüßlerstand zur Planke, die sich bewegt.",
+    "en": "From all fours to a plank that moves."
+  },
+  "area": "strength",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "cat-plank",
+      "exerciseId": "cat-plank",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Shaker",
+        "en": "Shaker"
+      }
+    },
+    {
+      "id": "plank",
+      "exerciseId": "plank",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Clap",
+        "en": "Clap"
+      }
+    },
+    {
+      "id": "side-plank",
+      "exerciseId": "side-plank",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Rimshot",
+        "en": "Rimshot"
+      }
+    },
+    {
+      "id": "plank-shoulder-taps",
+      "exerciseId": "plank-shoulder-taps",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Tom",
+        "en": "Tom"
+      }
+    },
+    {
+      "id": "hollow-hold",
+      "exerciseId": "hollow-hold",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Subkick",
+        "en": "Sub kick"
+      }
+    },
+    {
+      "id": "plank-reach",
+      "exerciseId": "plank-reach",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Drum-Solo",
+        "en": "Drum solo"
+      }
+    }
+  ]
+}

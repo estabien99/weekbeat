@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet } from '../model/types.ts';
+import { journeyProgress, skillTests } from './journeys.ts';
+
+const text = { de: 'x', en: 'x' };
+const journey: Journey = {
+  id: 'j',
+  name: text,
+  summary: text,
+  area: 'strength',
+  instrument: 'drums',
+  ruleIds: [],
+  steps: [
+    { id: 'prepare', exerciseId: 'rocks', goal: { kind: 'practise', days: 2 }, sound: text },
+    { id: 'hold', exerciseId: 'plank', goal: { kind: 'beat' }, sound: text },
+    { id: 'push', exerciseId: 'push-up', goal: { kind: 'beat' }, sound: text },
+  ],
+};
+const exercises = [{ id: 'rocks' }, { id: 'plank', hold: true }, { id: 'push-up' }] as Exercise[];
+const run = (over: Partial<JourneyRun> = {}): JourneyRun => ({
+  id: 'r',
+  profileId: 'p',
+  journeyId: 'j',
+  startedOn: '2026-11-02',
+  ...over,
+});
+let n = 0;
+const set = (day: string, exerciseId: string, over: Partial<PracticeSet> = {}): PracticeSet => ({
+  id: `s${++n}`,
+  profileId: 'p',
+  exerciseId,
+  at: `${day}T10:00`,
+  source: 'tap',
+  ...over,
+});
+const held = (day: string, seconds: number) => set(day, 'plank', { test: true, seconds });
+const progress = (sets: PracticeSet[], over: Partial<JourneyRun> = {}, blocks: PracticeBlock[] = []) =>
+  journeyProgress({ journey, run: run(over), sets, blocks, exercises });
+const states = (p: ReturnType<typeof progress>) => p.steps.map((s) => s.state);
+const prepared = [set('2026-11-02', 'rocks'), set('2026-11-04', 'rocks')];
+
+describe('journeyProgress', () => {
+  it('starts on the first step', () => {
+    const p = progress([]);
+    expect(states(p)).toEqual(['now', 'next', 'next']);
+    expect(p).toMatchObject({ current: 0, finished: false });
+    expect(p.steps[0]!.days).toBe(0);
+  });
+
+  it('counts different days for a practise step, not sets, from the start on', () => {
+    expect(
+      progress([set('2026-11-01', 'rocks'), set('2026-11-02', 'rocks'), set('2026-11-02', 'rocks')]).steps[0],
+    ).toMatchObject({
+      state: 'now',
+      days: 1,
+    });
+    expect(progress(prepared).steps[0]).toMatchObject({ state: 'done', doneOn: '2026-11-04' });
+  });
+
+  it('asks for a first test, then to beat it on a later day', () => {
+    expect(progress(prepared).steps[1]!.toBeat).toBeUndefined();
+    expect(progress([...prepared, held('2026-11-05', 30)]).steps[1]).toMatchObject({
+      state: 'now',
+      toBeat: { on: '2026-11-05', value: 30 },
+    });
+    // The same day does not count, and neither does an equal result.
+    expect(progress([...prepared, held('2026-11-05', 30), held('2026-11-05', 40)]).steps[1]!.state).toBe('now');
+    expect(progress([...prepared, held('2026-11-05', 30), held('2026-11-09', 30)]).steps[1]!.state).toBe('now');
+    const p = progress([...prepared, held('2026-11-05', 30), held('2026-11-09', 31)]);
+    expect(p.steps[1]).toMatchObject({ state: 'done', doneOn: '2026-11-09', best: { value: 31 } });
+    expect(p.current).toBe(2);
+  });
+
+  it('takes the newest test from before the step opened as the one to beat', () => {
+    const p = progress([held('2026-10-01', 50), held('2026-10-20', 20), ...prepared, held('2026-11-06', 25)]);
+    expect(p.steps[1]).toMatchObject({ state: 'done', doneOn: '2026-11-06', best: { value: 50 } });
+  });
+
+  it('never goes back: a weaker later test changes nothing', () => {
+    const done = [...prepared, held('2026-11-05', 30), held('2026-11-09', 31)];
+    expect(states(progress([...done, held('2026-12-01', 5)]))).toEqual(['done', 'done', 'now']);
+  });
+
+  it('lets people skip what they can already do', () => {
+    const p = progress([], { knownStepIds: ['prepare', 'hold'] });
+    expect(states(p)).toEqual(['done', 'done', 'now']);
+    expect(p.steps[0]).toMatchObject({ known: true });
+    expect(p.steps[0]!.doneOn).toBeUndefined();
+  });
+
+  it('finishes when every step is met', () => {
+    const p = progress([], { knownStepIds: ['prepare', 'hold', 'push'] });
+    expect(p.finished).toBe(true);
+    expect(p.current).toBeUndefined();
+  });
+
+  it('ignores other people and plain sets', () => {
+    const other = { ...held('2026-11-09', 90), profileId: 'q' };
+    const plain = set('2026-11-08', 'plank', { seconds: 80 });
+    expect(progress([...prepared, held('2026-11-05', 30), other, plain]).steps[1]!.state).toBe('now');
+  });
+});
+
+describe('skillTests', () => {
+  const block: PracticeBlock = {
+    id: 'b',
+    profileId: 'p',
+    exerciseId: 'push-up',
+    startOn: '2026-11-02',
+    weeks: 2,
+    weekdays: [1],
+    setsPerDay: 2,
+    test: { on: '2026-11-02', reps: 8 },
+    retest: { on: '2026-11-15', reps: 11 },
+  };
+
+  it('counts tests of Übungsblöcke, oldest first', () => {
+    const sets = [set('2026-11-10', 'push-up', { test: true, reps: 9 })];
+    expect(skillTests('p', { id: 'push-up' }, sets, [block]).map((t) => t.value)).toEqual([8, 9, 11]);
+  });
+
+  it('reads seconds for holds and repetitions for everything else', () => {
+    const sets = [held('2026-11-05', 30), set('2026-11-06', 'plank', { test: true, reps: 4 })];
+    expect(skillTests('p', { id: 'plank', hold: true }, sets)).toEqual([{ on: '2026-11-05', value: 30 }]);
+  });
+});

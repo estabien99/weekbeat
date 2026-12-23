@@ -70,7 +70,17 @@ describe('exercise library', () => {
 
   it('marks the exercises held in one position as holds', () => {
     const holds = exerciseLibrary.filter((e) => e.hold).map((e) => e.id);
-    expect(holds.sort()).toEqual(['high-plank', 'hollow-hold', 'plank', 'side-plank', 'wall-sit']);
+    expect(holds.sort()).toEqual([
+      'cat-plank',
+      'handstand',
+      'high-plank',
+      'hollow-hold',
+      'pike-hold',
+      'plank',
+      'side-plank',
+      'wall-handstand',
+      'wall-sit',
+    ]);
   });
 
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s links only to existing variants', (_id, e) => {

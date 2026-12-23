@@ -49,17 +49,33 @@ export async function logMicro(
 
 /**
  * Saves a micro set ("+1 Satz") or, with `test`, the person's own test of the exercise (clean repetitions in one
- * set, stopped on pain or when form breaks). Returns the set's id (for undo with `removePracticeSet`).
+ * set, or the seconds of a hold, stopped on pain or when form breaks). Returns the set's id (for undo with `removePracticeSet`).
  */
 export async function addMicroSet(
   db: WeekbeatDB,
-  s: { profileId: Id; exerciseId: Id; at: IsoDateTime; reps?: number; test?: boolean; source: string },
+  s: {
+    profileId: Id;
+    exerciseId: Id;
+    at: IsoDateTime;
+    reps?: number;
+    seconds?: number;
+    test?: boolean;
+    source: string;
+  },
 ): Promise<Id> {
   if (!s.exerciseId) throw new ValidationError('exercise', 'Choose an exercise');
   if (s.reps !== undefined && (!Number.isInteger(s.reps) || s.reps < 1)) {
     throw new ValidationError('reps', 'Repetitions must be a positive whole number');
   }
-  if (s.test && s.reps === undefined) throw new ValidationError('reps', 'A test needs the repetitions');
+  if (s.seconds !== undefined && (!Number.isInteger(s.seconds) || s.seconds < 1)) {
+    throw new ValidationError('seconds', 'Seconds must be a positive whole number');
+  }
+  if (s.reps !== undefined && s.seconds !== undefined) {
+    throw new ValidationError('seconds', 'A set has repetitions or seconds, not both');
+  }
+  if (s.test && s.reps === undefined && s.seconds === undefined) {
+    throw new ValidationError('reps', 'A test needs the repetitions, or the seconds of a hold');
+  }
   return db.transaction('rw', db.profiles, db.practiceSets, async () => {
     await activeProfile(db, s.profileId, s.at);
     const id = crypto.randomUUID();
@@ -70,6 +86,7 @@ export async function addMicroSet(
       at: s.at,
       source: s.source,
       ...(s.reps !== undefined ? { reps: s.reps } : {}),
+      ...(s.seconds !== undefined ? { seconds: s.seconds } : {}),
       ...(s.test ? { test: true as const } : {}),
     });
     return id;

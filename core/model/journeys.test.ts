@@ -1,0 +1,147 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { WeekbeatDB, exportAll, importAll } from './db.ts';
+import { planSnacks, removeSnack, setStepKnown, startJourney } from './journeys.ts';
+import { addMicroSet } from './micro.ts';
+import { createHousehold } from './repo.ts';
+import { validateRows } from './validate.ts';
+
+let db: WeekbeatDB;
+let profileId: string;
+beforeEach(async () => {
+  db = new WeekbeatDB(`test-${crypto.randomUUID()}`);
+  const { profile } = await createHousehold(db, 'H', {
+    name: 'A',
+    lang: 'de',
+    level: 'beginner',
+    goal: { kind: 'sessions', target: 3 },
+  });
+  profileId = profile.id;
+});
+afterEach(async () => {
+  await db.delete();
+});
+
+describe('startJourney', () => {
+  it('starts once per person and journey and keeps the first start', async () => {
+    const id = await startJourney(db, profileId, 'plank', '2026-12-23');
+    expect(await startJourney(db, profileId, 'plank', '2027-01-10')).toBe(id);
+    expect(await db.journeyRuns.toArray()).toEqual([{ id, profileId, journeyId: 'plank', startedOn: '2026-12-23' }]);
+    await startJourney(db, profileId, 'handstand', '2026-12-24');
+    expect(await db.journeyRuns.count()).toBe(2);
+  });
+
+  it('refuses unknown people, no journey and a wrong date', async () => {
+    await expect(startJourney(db, 'nobody', 'plank', '2026-12-23')).rejects.toThrow();
+    await expect(startJourney(db, profileId, '', '2026-12-23')).rejects.toThrow();
+    await expect(startJourney(db, profileId, 'plank', 'today')).rejects.toThrow();
+  });
+});
+
+describe('setStepKnown', () => {
+  it('marks a step once and takes it back', async () => {
+    const id = await startJourney(db, profileId, 'plank', '2026-12-23');
+    await setStepKnown(db, id, 'plank', true);
+    await setStepKnown(db, id, 'plank', true);
+    await setStepKnown(db, id, 'side-plank', true);
+    expect((await db.journeyRuns.get(id))!.knownStepIds).toEqual(['plank', 'side-plank']);
+    await setStepKnown(db, id, 'plank', false);
+    expect((await db.journeyRuns.get(id))!.knownStepIds).toEqual(['side-plank']);
+    await expect(setStepKnown(db, 'none', 'plank', true)).rejects.toThrow();
+  });
+});
+
+describe('planSnacks', () => {
+  const snack = (on: string, exerciseId = 'plank') => ({ on, exerciseId, journeyId: 'plank' });
+
+  it('puts snacks on days, one per exercise and day, and takes them off again', async () => {
+    await planSnacks(db, profileId, [snack('2026-12-24'), snack('2026-12-26'), snack('2026-12-24')]);
+    await planSnacks(db, profileId, [snack('2026-12-26'), snack('2026-12-26', 'side-plank')]);
+    const all = await db.plannedSnacks.toArray();
+    expect(all.map((s) => `${s.on} ${s.exerciseId}`).sort()).toEqual([
+      '2026-12-24 plank',
+      '2026-12-26 plank',
+      '2026-12-26 side-plank',
+    ]);
+    await removeSnack(db, all[0]!.id);
+    expect(await db.plannedSnacks.count()).toBe(2);
+  });
+
+  it('plans nothing at all when one day is not possible', async () => {
+    await db.profiles.update(profileId, { pausedUntil: '2026-12-25' });
+    await expect(planSnacks(db, profileId, [snack('2026-12-27'), snack('2026-12-24')])).rejects.toThrow(/rests/);
+    await expect(planSnacks(db, profileId, [snack('2026-12-27'), snack('soon')])).rejects.toThrow();
+    await expect(planSnacks(db, profileId, [snack('2026-12-27', '')])).rejects.toThrow();
+    await expect(planSnacks(db, 'nobody', [snack('2026-12-27')])).rejects.toThrow();
+    expect(await db.plannedSnacks.count()).toBe(0);
+  });
+
+  it('is never a session', async () => {
+    await planSnacks(db, profileId, [snack('2026-12-24')]);
+    expect(await db.plannedSessions.count()).toBe(0);
+  });
+});
+
+describe('holds', () => {
+  const at = '2026-12-23T10:00';
+  const hold = { exerciseId: 'plank', at, source: 'tap' };
+
+  it('saves a hold with its seconds, as a set or a test', async () => {
+    const id = await addMicroSet(db, { ...hold, profileId, seconds: 42, test: true });
+    expect(await db.practiceSets.get(id)).toMatchObject({ seconds: 42, test: true });
+    expect(await db.practiceSets.get(id)).not.toHaveProperty('reps');
+  });
+
+  it('refuses seconds that make no sense, both units, and a test without a result', async () => {
+    for (const bad of [{ seconds: 0 }, { seconds: 1.5 }, { seconds: 10, reps: 3 }, { test: true }]) {
+      await expect(addMicroSet(db, { ...hold, profileId, ...bad })).rejects.toThrow();
+    }
+  });
+});
+
+describe('export and import', () => {
+  it('keep journeys and holds', async () => {
+    const run = await startJourney(db, profileId, 'plank', '2026-12-23');
+    await setStepKnown(db, run, 'cat-plank', true);
+    await planSnacks(db, profileId, [{ exerciseId: 'plank', on: '2026-12-24', journeyId: 'plank' }]);
+    await addMicroSet(db, {
+      profileId,
+      exerciseId: 'plank',
+      at: '2026-12-23T10:00',
+      seconds: 42,
+      test: true,
+      source: 'tap',
+    });
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    const copy = new WeekbeatDB(`test-${crypto.randomUUID()}`);
+    await importAll(copy, file);
+    expect(await copy.journeyRuns.toArray()).toEqual(await db.journeyRuns.toArray());
+    expect(await copy.plannedSnacks.toArray()).toEqual(await db.plannedSnacks.toArray());
+    expect(await copy.practiceSets.toArray()).toEqual(await db.practiceSets.toArray());
+    await copy.delete();
+  });
+
+  it('still read a file from before journeys existed', async () => {
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    delete file.tables.journeyRuns;
+    delete file.tables.plannedSnacks;
+    await importAll(db, { ...file, version: 5 });
+    expect(await db.journeyRuns.count()).toBe(0);
+    expect(await db.profiles.count()).toBe(1);
+  });
+
+  it('reject wrong rows', () => {
+    const run = { id: 'r', profileId: 'p', journeyId: 'plank', startedOn: '2026-12-23' };
+    expect(validateRows('journeyRuns', [run, { ...run, knownStepIds: ['plank'] }])).toBeNull();
+    expect(validateRows('journeyRuns', [{ ...run, knownStepIds: [1] }])).toMatch(/knownStepIds/);
+    expect(validateRows('journeyRuns', [{ ...run, score: 5 }])).toMatch(/score/);
+    const snack = { id: 'n', profileId: 'p', exerciseId: 'plank', on: '2026-12-24' };
+    expect(validateRows('plannedSnacks', [snack, { ...snack, journeyId: 'plank' }])).toBeNull();
+    expect(validateRows('plannedSnacks', [{ ...snack, on: 'soon' }])).toMatch(/on/);
+    const set = { id: 's', profileId: 'p', at: '2026-12-23T10:00', source: 'tap' };
+    expect(validateRows('practiceSets', [{ ...set, exerciseId: 'plank', seconds: 30, test: true }])).toBeNull();
+    expect(validateRows('practiceSets', [{ ...set, exerciseId: 'plank', seconds: 30, reps: 3 }])).toMatch(/not both/);
+    expect(validateRows('practiceSets', [{ ...set, blockId: 'b', seconds: 30 }])).toMatch(/seconds/);
+    expect(validateRows('practiceSets', [{ ...set, exerciseId: 'plank', test: true }])).toMatch(/test/);
+  });
+});
