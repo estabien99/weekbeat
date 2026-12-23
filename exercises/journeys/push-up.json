@@ -5,8 +5,8 @@
     "en": "Push-up"
   },
   "summary": {
-    "de": "Von den Knien zum Liegestütz auf einem Bein.",
-    "en": "From your knees to a push-up on one leg."
+    "de": "Von erhöhten Händen zum ganzen Liegestütz. Dann teilt sich dein Weg.",
+    "en": "From raised hands to a full push-up. Then your way splits."
   },
   "area": "strength",
   "instrument": "bass",
@@ -44,39 +44,106 @@
         "de": "Funk-Bass",
         "en": "Funk bass"
       }
-    },
-    {
-      "id": "close-grip-push-up",
-      "exerciseId": "close-grip-push-up",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Synth-Bass",
-        "en": "Synth bass"
-      }
-    },
-    {
-      "id": "decline-push-up",
-      "exerciseId": "decline-push-up",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Wobble",
-        "en": "Wobble"
-      }
-    },
-    {
-      "id": "three-point-push-up",
-      "exerciseId": "three-point-push-up",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Bass-Solo",
-        "en": "Bass solo"
-      }
     }
-  ]
+  ],
+  "fork": {
+    "rhythm": {
+      "pathId": "strength-basics",
+      "stepId": "two-weeks-two-days"
+    },
+    "branches": [
+      {
+        "id": "power",
+        "name": {
+          "de": "Richtung Kraft",
+          "en": "Towards strength"
+        },
+        "summary": {
+          "de": "Enge Hände, hohe Füße und am Ende nur noch ein Bein.",
+          "en": "Close hands, raised feet and just one leg at the end."
+        },
+        "steps": [
+          {
+            "id": "close-grip-push-up",
+            "exerciseId": "close-grip-push-up",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Synth-Bass",
+              "en": "Synth bass"
+            }
+          },
+          {
+            "id": "decline-push-up",
+            "exerciseId": "decline-push-up",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Wobble",
+              "en": "Wobble"
+            }
+          },
+          {
+            "id": "three-point-push-up",
+            "exerciseId": "three-point-push-up",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Bass-Solo",
+              "en": "Bass solo"
+            }
+          }
+        ]
+      },
+      {
+        "id": "handstand",
+        "name": {
+          "de": "Richtung Handstand",
+          "en": "Towards the handstand"
+        },
+        "summary": {
+          "de": "Hüfte hoch, Schultern stark, dann kopfüber an die Wand.",
+          "en": "Hips up, strong shoulders, then upside down at the wall."
+        },
+        "steps": [
+          {
+            "id": "pike-hold",
+            "exerciseId": "pike-hold",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Glocken",
+              "en": "Bells"
+            }
+          },
+          {
+            "id": "pike-push-up",
+            "exerciseId": "pike-push-up",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Orgel",
+              "en": "Organ"
+            }
+          },
+          {
+            "id": "wall-handstand",
+            "exerciseId": "wall-handstand",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Großer Chor",
+              "en": "Grand choir"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
 import en from '../app/i18n/en.json' with { type: 'json' };
 import library from '../exercises/exercises.json' with { type: 'json' };
+import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
 import geocoding from '../connectors/open-meteo/fixtures/geocoding-muenchen.json' with { type: 'json' };
 
 const T = { de, en } as const;
@@ -1890,6 +1891,79 @@ for (const lang of ['de', 'en'] as const) {
     await card.getByRole('link', { name: t.practice.start }).click();
     await expect(page.getByLabel(t.practice.exercise, { exact: true })).toHaveValue('incline-push-up');
     await expectAccessible(page);
+  });
+
+  test(`journey fork: skill and rhythm open it, take a direction, change it (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const run = { id: 'run', profileId: alex.id, journeyId: 'push-up', startedOn: '2026-10-26' };
+    await seed(page, { journeyRuns: [run] });
+    const f = t.journey.fork;
+    const card = page.getByRole('region', { name: t.journey.title });
+
+    const push = journeyFile.fork.branches;
+
+    // A riddle with two keys: nothing says yet where the directions lead.
+    await page.goto('/#/reise');
+    const riddle = card.getByRole('region', { name: f.hidden });
+    await expect(riddle.locator('.fork-key.met')).toHaveCount(0);
+    for (const b of push) await expect(card).not.toContainText(b.name[lang]);
+    await expect(riddle.getByRole('link', { name: t.path.rhythm.choose })).toBeVisible();
+
+    // The skill alone is not enough: the Pfad says what is missing.
+    const knownStepIds = ['incline-push-up', 'knee-push-up', 'push-up'];
+    await seed(page, { journeyRuns: [{ ...run, knownStepIds }] });
+    await expect(riddle.locator('.fork-key.met')).toHaveCount(1);
+    await riddle.scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13d-fork-hidden', project, lang);
+    await tab(page, t.nav.path).click();
+    await expect(page.getByRole('region', { name: f.hidden })).toContainText(f.waiting.split('„')[0]!.split('“')[0]!);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '13e-path-fork-waiting', project, lang);
+
+    // Two weeks with two strength days on the path: now both are there.
+    const log = (day: string) => ({
+      id: `log-${day}`,
+      profileId: alex.id,
+      activityTypeId: 'bodyweight-moderate',
+      start: `${day}T18:00`,
+      durationMin: 30,
+      source: 'manual',
+    });
+    await seed(page, {
+      pathEnrollments: [{ id: 'walk', profileId: alex.id, pathId: 'strength-basics', startedOn: '2026-11-02' }],
+      loggedActivities: ['2026-11-02', '2026-11-04', '2026-11-09', '2026-11-11'].map(log),
+    });
+    const found = page.getByRole('region', { name: f.discovered });
+    await expect(found).toContainText(f.choose);
+    await found.getByRole('link', { name: f.see }).click();
+    await expect(found.locator('.fork-branches li')).toHaveCount(2);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13f-fork-open', project, lang);
+
+    const name = (id: string) => push.find((b) => b.id === id)!.name[lang];
+    const take = (id: string) => card.getByRole('button', { name: f.takeLabel.replace('{{name}}', name(id)) });
+    await take('handstand').click();
+    await expect(card.getByText(f.taken.replace('{{name}}', name('handstand')))).toBeVisible();
+    const now = card.locator('.journey-map .now');
+    const exercise = (id: string) => library.find((e) => e.id === id)!.name[lang];
+    await expect(now).toContainText(exercise('pike-hold'));
+    await expect(now.getByRole('button')).toBeFocused();
+    await expect(card.locator('.journey-map > li')).toHaveCount(6);
+
+    // The other direction stays open.
+    await card.getByText(f.see, { exact: true }).click();
+    await expectAccessible(page);
+    await shot(page, '13g-fork-taken', project, lang);
+    await take('power').click();
+    await expect(now).toContainText(exercise('close-grip-push-up'));
   });
 
   test(`journey snacks: plan, see on Heute and in the week, done, workout (${lang})`, async ({ page }, info) => {

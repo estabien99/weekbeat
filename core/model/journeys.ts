@@ -5,7 +5,7 @@ import type { Id, IsoDate, PlannedSnack } from './types.ts';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Starts, steps already known and planned snacks (#139). Everything else about a journey is derived (core/game/journeys.ts). */
+/** Starts, steps already known, directions taken and planned snacks (#139). Everything else about a journey is derived (core/game/journeys.ts). */
 
 /** Starts a journey, or returns the run the person already has: a rested journey simply goes on. */
 export async function startJourney(db: WeekbeatDB, profileId: Id, journeyId: Id, on: IsoDate): Promise<Id> {
@@ -29,6 +29,16 @@ export async function setStepKnown(db: WeekbeatDB, runId: Id, stepId: Id, known:
     if (!run) throw new ValidationError('journey', 'Unknown journey');
     const others = (run.knownStepIds ?? []).filter((id) => id !== stepId);
     await db.journeyRuns.update(runId, { knownStepIds: known ? [...others, stepId] : others });
+  });
+}
+
+/** Takes a direction at a journey's fork, or changes it. Whether the fork is open is derived (core/game/fork.ts). */
+export async function takeBranch(db: WeekbeatDB, runId: Id, branchId: Id): Promise<void> {
+  if (!branchId) throw new ValidationError('journey', 'Choose a direction');
+  await db.transaction('rw', db.journeyRuns, async () => {
+    if (!(await db.journeyRuns.update(runId, { branchId })) && !(await db.journeyRuns.get(runId))) {
+      throw new ValidationError('journey', 'Unknown journey');
+    }
   });
 }
 

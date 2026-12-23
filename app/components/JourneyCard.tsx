@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   JOURNEY_AREAS,
@@ -22,8 +22,9 @@ import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal, testAmount } from '../journeyText.ts';
+import { JourneyFork } from './JourneyFork.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
-import { playStepSound } from '../trackSound.ts';
+import { playStepSound, soundOf } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** Areas that have a journey, in a fixed order. */
@@ -52,6 +53,14 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     ]);
     return { runs, sets, blocks };
   }, [profile.id]);
+  // After taking a direction, go to the step it opened, once the map shows it.
+  const map = useRef<HTMLOListElement>(null);
+  const taken = useRef<Id>(undefined);
+  useEffect(() => {
+    if (!taken.current || !data?.runs.some((r) => r.branchId === taken.current)) return;
+    taken.current = undefined;
+    map.current?.querySelector<HTMLElement>('.now .journey-node, li:last-child .journey-node')?.focus();
+  });
   if (!data) return null;
 
   const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });
@@ -67,9 +76,11 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   });
   const index = Math.max(
     0,
-    picked ? journey.steps.findIndex((s) => s.id === picked) : (progress.current ?? journey.steps.length - 1),
+    picked ? progress.steps.findIndex((s) => s.step.id === picked) : (progress.current ?? progress.steps.length - 1),
   );
   const sp = progress.steps[index]!;
+  // Each direction after a fork has a phrase of its own.
+  const voice = soundOf(journey, progress.branch, index);
   const exerciseOf = (s: JourneyStepProgress) => exerciseLibrary.find((e) => e.id === s.step.exerciseId)!;
   const exercise = exerciseOf(sp);
   const paused = isPaused(profile, today);
@@ -120,12 +131,28 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     );
     if (!ok) return;
     // The tap on "save" plays what it unlocked.
-    if (beats) playStepSound(journey, index);
+    if (beats) playStepSound(voice, index);
     setTesting(false);
     setResult('');
     // Stay on this step, so the message and its sound are in view.
     setPicked(sp.step.id);
   };
+
+  const fork = journey.fork && (
+    <JourneyFork
+      key={journey.id}
+      profile={profile}
+      today={today}
+      journey={journey}
+      run={run}
+      progress={progress}
+      onTaken={(id, text) => {
+        pick(undefined);
+        taken.current = id;
+        setMessage(text);
+      }}
+    />
+  );
 
   return (
     <section className="card journey" aria-labelledby="journey-title">
@@ -166,7 +193,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       <h4>{journey.name[lang]}</h4>
       <p>{journey.summary[lang]}</p>
 
-      <ol className="journey-map">
+      <ol className="journey-map" ref={map}>
         {progress.steps.map((s, i) => (
           <li key={s.step.id} className={s.state}>
             {i > 0 && (
@@ -193,7 +220,30 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
             </button>
           </li>
         ))}
+        {journey.fork && !progress.branch && (
+          <li className={progress.atFork ? 'fork now' : 'fork'}>
+            <svg className="journey-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d={
+                  progress.steps.length % 2
+                    ? 'M11 0C11 24 15 16 15 40M11 0C11 24 85 16 85 40'
+                    : 'M89 0C89 24 15 16 15 40M89 0C89 24 85 16 85 40'
+                }
+              />
+            </svg>
+            <p className="fork-dots">
+              <span className="journey-dot" aria-hidden="true">
+                ?
+              </span>
+              <span>{t('journey.fork.hidden')}</span>
+              <span className="journey-dot" aria-hidden="true">
+                ?
+              </span>
+            </p>
+          </li>
+        )}
       </ol>
+      {progress.atFork && fork}
 
       <div className="subcard">
         <div aria-live="polite">
@@ -316,11 +366,12 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
               {t('journey.unmarkKnown')}
             </button>
           )}
-          <button type="button" className="ghost" onClick={() => playStepSound(journey, index)}>
+          <button type="button" className="ghost" onClick={() => playStepSound(voice, index)}>
             {t('journey.listen', { sound: sp.step.sound[lang] })}
           </button>
         </div>
       </div>
+      {!progress.atFork && fork}
       {run && progress.finished && <p className="ok">{t('journey.finished')}</p>}
       <p role="status" className="ok">
         {message}

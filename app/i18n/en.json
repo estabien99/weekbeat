@@ -1312,7 +1312,29 @@
       "chooseNext": "Choose the next journey",
       "open": "Open this step"
     },
-    "chooseOther": "Choose another journey"
+    "chooseOther": "Choose another journey",
+    "fork": {
+      "hidden": "Your way splits here",
+      "hiddenText": "A skill and a rhythm together open a new direction. You will see which one then.",
+      "skill": "Master: {{name}}",
+      "rhythm": "Keep the rhythm: {{name}}",
+      "met": "Done:",
+      "open": "Still open:",
+      "discovered": "New direction discovered",
+      "discoveredText": "You have mastered “{{skill}}” and keep your rhythm “{{rhythm}}”. Together they open this fork.",
+      "otherStays": "The other direction stays open. You can switch at any time and lose nothing.",
+      "sounds": "New sounds: {{sounds}}",
+      "take": "Take this direction",
+      "takeLabel": "Take this direction: {{name}}",
+      "taken": "{{name}}: the next step is open.",
+      "here": "This is your current direction.",
+      "title": "Your fork",
+      "following": "You are on your way: {{name}}. The other direction stays open.",
+      "see": "See the fork",
+      "choose": "Pick where to go next. The other direction stays open.",
+      "waiting": "You have the skill. What is missing is the rhythm “{{name}}”.",
+      "countsFrom": "The rhythm counts from the day you choose this path."
+    }
   },
   "snack": {
     "weekTitle": "How to practise this step",

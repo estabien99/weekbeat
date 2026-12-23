@@ -87,7 +87,31 @@ export class WeekbeatDB extends Dexie {
       journeyRuns: 'id, profileId',
       plannedSnacks: 'id, profileId, on',
     });
+    this.version(6)
+      .stores({})
+      .upgrade(async (tx) => {
+        const runs = tx.table<JourneyRun>('journeyRuns');
+        await runs.bulkPut((await runs.toArray()).map(keepDirection));
+      });
   }
+}
+
+/**
+ * Journeys that got a fork (#139): the steps before it and the direction that holds the steps which followed until
+ * then. Fixed history for old data; new forks need no entry unless they split a journey people already walk.
+ */
+const FORKED: Record<string, { before: string[]; branchId: string }> = {
+  'push-up': { before: ['incline-push-up', 'knee-push-up', 'push-up'], branchId: 'power' },
+  squat: { before: ['chair-squat', 'prisoner-squat', 'split-squat'], branchId: 'one-leg' },
+  'forward-fold': { before: ['lying-hamstring-stretch', 'elephant-walk'], branchId: 'toes' },
+};
+
+/** Whoever already knew every step before the fork had the next one open: it stays open, the fork closes nothing. */
+function keepDirection(run: JourneyRun): JourneyRun {
+  const fork = FORKED[run.journeyId];
+  return fork && !run.branchId && fork.before.every((id) => run.knownStepIds?.includes(id))
+    ? { ...run, branchId: fork.branchId }
+    : run;
 }
 
 export const EXPORT_FORMAT = 'weekbeat-export';
@@ -95,9 +119,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments; 4: logs may carry `device` (#128).
  * 5: profiles may carry `activityMix` and `ridesInDark`, windows `workBreak`, places `fromWorkMin` (#134).
  * 6: adds journeyRuns and plannedSnacks, practice sets may carry `seconds` (#139).
+ * 7: journey runs may carry `branchId` (#139).
  * Older files still import.
  */
-export const EXPORT_VERSION = 6;
+export const EXPORT_VERSION = 7;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
@@ -152,7 +177,9 @@ export async function importAll(db: WeekbeatDB, file: ExportFile): Promise<void>
     for (const table of tables) {
       await table.clear();
       const rows = file.tables[table.name];
-      if (rows?.length) await table.bulkAdd(rows);
+      if (!rows?.length) continue;
+      const old = table.name === 'journeyRuns' && file.version < 7;
+      await table.bulkAdd(old ? (rows as JourneyRun[]).map(keepDirection) : rows);
     }
   });
 }

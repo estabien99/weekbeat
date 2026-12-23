@@ -3,6 +3,7 @@ import type {
   Id,
   IsoDate,
   Journey,
+  JourneyBranch,
   JourneyRun,
   JourneyStep,
   PracticeBlock,
@@ -39,7 +40,19 @@ export interface JourneyProgress {
   /** Index of the step the person is on; absent when all are done. */
   current?: number;
   finished: boolean;
+  /** The direction taken at the fork; its steps follow the shared ones. */
+  branch?: JourneyBranch;
+  /** Every step before the fork is met and no direction taken yet. */
+  atFork?: true;
 }
+
+/**
+ * The direction a run follows: the one taken, else one the person already said they can do a step of (from before
+ * journeys had forks), so nobody finds a step closed that was open.
+ */
+export const branchOf = (journey: Journey, run: Pick<JourneyRun, 'branchId' | 'knownStepIds'>) =>
+  journey.fork?.branches.find((b) => b.id === run.branchId) ??
+  journey.fork?.branches.find((b) => b.steps.some((s) => run.knownStepIds?.includes(s.id)));
 
 /** The person's tests of an exercise, oldest first: from sets and, for repetitions, from their Übungsblöcke. */
 export function skillTests(
@@ -85,9 +98,10 @@ export function journeyProgress(input: {
   exercises: readonly Exercise[];
 }): JourneyProgress {
   const { journey, run, sets, exercises } = input;
+  const branch = branchOf(journey, run);
   const steps: JourneyStepProgress[] = [];
   let opens: IsoDate | undefined = run.startedOn;
-  for (const step of journey.steps) {
+  for (const step of [...journey.steps, ...(branch?.steps ?? [])]) {
     const exercise = exercises.find((e) => e.id === step.exerciseId);
     const tests = exercise ? skillTests(run.profileId, exercise, sets, input.blocks) : [];
     const top = best(tests);
@@ -119,7 +133,14 @@ export function journeyProgress(input: {
     opens = doneOn;
   }
   const current = steps.findIndex((s) => s.state === 'now');
-  return { steps, ...(current >= 0 ? { current } : {}), finished: current < 0 };
+  const atFork = current < 0 && !!journey.fork && !branch;
+  return {
+    steps,
+    ...(current >= 0 ? { current } : {}),
+    finished: current < 0 && !atFork,
+    ...(branch ? { branch } : {}),
+    ...(atFork ? { atFork } : {}),
+  };
 }
 
 /**
@@ -137,14 +158,15 @@ export function focusRun(input: {
   const all = input.runs.flatMap((run) => {
     const journey = input.journeys.find((j) => j.id === run.journeyId);
     if (!journey) return [];
+    const progress = journeyProgress({ journey, run, sets, blocks, exercises });
     const mine = (x: { profileId: Id; exerciseId?: Id }) =>
-      x.profileId === run.profileId && journey.steps.some((s) => s.exerciseId === x.exerciseId);
+      x.profileId === run.profileId && progress.steps.some((s) => s.step.exerciseId === x.exerciseId);
     const days = [
       run.startedOn,
       ...sets.filter(mine).map((s) => s.at.slice(0, 10)),
       ...blocks.filter(mine).map((b) => b.startOn),
     ].sort();
-    return [{ journey, run, last: days.at(-1)!, progress: journeyProgress({ journey, run, sets, blocks, exercises }) }];
+    return [{ journey, run, last: days.at(-1)!, progress }];
   });
   const first = all.sort(
     (a, b) =>

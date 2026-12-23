@@ -554,6 +554,25 @@ export interface Journey {
   instrument: 'bass' | 'drums' | 'melody' | 'synth' | 'percussion';
   /** Knowledge rules it is built on. */
   ruleIds: Id[];
+  /** The steps in order; with a `fork`, the ones before it. */
+  steps: JourneyStep[];
+  fork?: JourneyFork;
+}
+
+/**
+ * Where a journey splits (owner decision 23.12.2026): all steps before it and a weekly rhythm together open new
+ * directions. The person takes one and can change it at any time; nothing done on the other one is lost.
+ */
+export interface JourneyFork {
+  /** The rhythm: a weekly step of a path (core/paths), so its numbers keep that step's sources. */
+  rhythm: { pathId: Id; stepId: Id };
+  branches: JourneyBranch[];
+}
+
+export interface JourneyBranch {
+  id: Id;
+  name: I18nText;
+  summary: I18nText;
   steps: JourneyStep[];
 }
 
@@ -580,6 +599,8 @@ export interface JourneyRun {
   startedOn: IsoDate;
   /** Steps the person said they can already do, so they start where it gets interesting. */
   knownStepIds?: Id[];
+  /** The direction taken at the journey's fork. */
+  branchId?: Id;
 }
 
 /**

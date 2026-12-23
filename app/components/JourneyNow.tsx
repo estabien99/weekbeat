@@ -15,9 +15,12 @@ import {
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
+import { rhythmOf } from '../forkGate.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal } from '../journeyText.ts';
-import { JOURNEY_HASH } from '../pathPages.ts';
+import { pathGoalText } from '../pathGoal.ts';
+import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { usePathWorld } from '../practiceData.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** A ring per step, from the inside out: full when met, dashed for the current one. The text beside it says the same. */
@@ -49,6 +52,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const dateText = useDateText();
   const [error, setError] = useState('');
+  const world = usePathWorld(profile);
   const data = useLiveQuery(async () => {
     const [runs, sets, blocks] = await Promise.all([
       db.journeyRuns.where('profileId').equals(profile.id).toArray(),
@@ -71,6 +75,39 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
       setError(e instanceof ValidationError ? t(`errors.${e.field}`, { defaultValue: e.message }) : String(e));
     }
   };
+
+  if (focus?.progress.atFork) {
+    const rhythm = world && rhythmOf(focus.journey, profile, world, today);
+    if (!rhythm) return null;
+    return (
+      <section className="hero journey-now" aria-labelledby="journey-now">
+        <div className="journey-now-head">
+          <JourneyRecord progress={focus.progress} />
+          <div>
+            <p className="eyebrow">{focus.journey.name[lang]}</p>
+            <h3 className="hero-title" id="journey-now">
+              {t(rhythm.met ? 'journey.fork.discovered' : 'journey.fork.hidden')}
+            </h3>
+          </div>
+        </div>
+        <p>
+          {rhythm.met
+            ? t('journey.fork.choose')
+            : `${t('journey.fork.waiting', { name: rhythm.path.name[lang] })} ${pathGoalText(t, lang, rhythm.step)}`}
+        </p>
+        <div className="actions">
+          <a className="btn cta" href={JOURNEY_HASH}>
+            {t('journey.fork.see')}
+          </a>
+          {!rhythm.met && (
+            <a className="btn" href={RHYTHM_HASH}>
+              {t(rhythm.walking ? 'path.rhythm.open' : 'path.rhythm.choose')}
+            </a>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   if (!focus || !sp || !exercise) {
     return (
@@ -107,7 +144,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
             {exercise.name[lang]}
           </h3>
           <p className="meta">
-            {t('today.stepOf', { n: focus.progress.current! + 1, of: focus.journey.steps.length })}
+            {t('today.stepOf', { n: focus.progress.current! + 1, of: focus.progress.steps.length })}
           </p>
         </div>
       </div>

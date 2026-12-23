@@ -2180,6 +2180,93 @@ button.journey-node[aria-pressed='true'] {
   hyphens: auto;
 }
 
+/* A journey's fork: two keys, then two directions. */
+.fork-dots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 max(0px, calc(15% - 34px));
+  text-align: center;
+  font-weight: 600;
+}
+.journey-fork {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.journey-fork :is(h4, h5, p) {
+  margin: 0;
+}
+.fork-keys,
+.fork-branches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.fork-keys li {
+  display: flex;
+  gap: 12px;
+}
+.fork-keys li > span:last-child {
+  min-width: 0;
+}
+.fork-key {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--field-line);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.fork-key.met {
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.fork-branches {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.fork-branches li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fork-branches li.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.fork-branches h5 {
+  font-size: 1.125rem;
+}
+.fork-picture {
+  width: 100%;
+  max-width: 320px;
+  justify-self: center;
+}
+.fork-picture path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.fork-picture circle {
+  fill: var(--accent);
+}
+.fork-picture .end {
+  fill: var(--warm);
+}
+
 .snack-days {
   list-style: none;
   margin: 0;
