@@ -120,9 +120,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 5: profiles may carry `activityMix` and `ridesInDark`, windows `workBreak`, places `fromWorkMin` (#134).
  * 6: adds journeyRuns and plannedSnacks, practice sets may carry `seconds` (#139).
  * 7: journey runs may carry `branchId` (#139).
+ * 8: profiles may carry `genre` (#139).
  * Older files still import.
  */
-export const EXPORT_VERSION = 7;
+export const EXPORT_VERSION = 8;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

@@ -4,7 +4,7 @@
  * dependency, and the schemas sit next to the model they check.
  */
 
-import { EQUIPMENT, EXERCISE_CATEGORIES, EXERCISE_LICENCES, MIX_AMOUNTS, MUSCLE_GROUPS } from './types.ts';
+import { EQUIPMENT, EXERCISE_CATEGORIES, EXERCISE_LICENCES, GENRES, MIX_AMOUNTS, MUSCLE_GROUPS } from './types.ts';
 
 type Check = (v: unknown, path: string) => string | null;
 
@@ -179,6 +179,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     pausedUntil: opt(isoDate),
     pauses: opt(arr(obj({ from: isoDate, to: isoDate }))),
     health: opt(obj({ checkedOn: isoDate, flagged: bool, clearedOn: opt(isoDate) })),
+    genre: opt(oneOf(...GENRES)),
     restDays: opt(arr(isoDate)),
   }),
   activityTypes: obj({

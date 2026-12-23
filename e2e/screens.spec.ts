@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
 import en from '../app/i18n/en.json' with { type: 'json' };
 import library from '../exercises/exercises.json' with { type: 'json' };
+import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
 import geocoding from '../connectors/open-meteo/fixtures/geocoding-muenchen.json' with { type: 'json' };
 
@@ -1964,6 +1965,69 @@ for (const lang of ['de', 'en'] as const) {
     await shot(page, '13g-fork-taken', project, lang);
     await take('power').click();
     await expect(now).toContainText(exercise('close-grip-push-up'));
+  });
+
+  test(`journey song: grows with the journey, plays in the chosen genre (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await quickSetup(page, lang);
+    await page.goto('/#/song');
+    await expect(page.getByText(t.song.none)).toBeVisible();
+
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const set = (day: string, exerciseId: string, over = {}) => ({
+      id: `${day}${exerciseId}`,
+      profileId: alex.id,
+      exerciseId,
+      at: `${day}T10:00`,
+      source: 'tap',
+      ...over,
+    });
+    await seed(page, {
+      journeyRuns: [
+        { id: 'run', profileId: alex.id, journeyId: 'push-up', startedOn: '2026-10-05' },
+        { id: 'plank', profileId: alex.id, journeyId: 'plank', startedOn: '2026-10-01', knownStepIds: ['cat-plank'] },
+      ],
+      practiceSets: [
+        set('2026-10-05', 'incline-push-up', { test: true, reps: 8 }),
+        set('2026-10-07', 'incline-push-up'),
+        set('2026-10-09', 'incline-push-up', { test: true, reps: 10 }),
+        // A break of more than two weeks becomes a quiet part.
+        set('2026-10-28', 'knee-push-up', { test: true, reps: 6 }),
+        set('2026-10-30', 'knee-push-up', { test: true, reps: 7 }),
+        set('2026-11-02', 'push-up'),
+      ],
+    });
+    const parts = page.locator('.song-parts li');
+    await expect(parts).toHaveCount(3);
+    await expect(parts.nth(1)).toContainText(t.song.quiet);
+    await expect(parts.nth(2)).toContainText(t.song.growing);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13h-song', project, lang);
+
+    // The genre is kept and changes the length; the song plays only after a tap and stops again.
+    const before = await parts.first().innerText();
+    // Saved first, then shown: click and wait instead of check().
+    await page.getByRole('radio', { name: t.song.genres.house.name }).click();
+    await expect(page.getByRole('radio', { name: t.song.genres.house.name })).toBeChecked();
+    await expect(parts.first()).not.toHaveText(before, { useInnerText: true });
+    await page.reload();
+    await expect(page.getByRole('radio', { name: t.song.genres.house.name })).toBeChecked();
+    await parts.nth(1).getByRole('button').click();
+    await expect(parts.nth(1).getByRole('button')).toHaveAttribute('aria-current', 'true');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: t.track.stop }).click();
+    await expect(page.getByRole('button', { name: t.song.play })).toBeVisible();
+    await expect(page.locator('.song-parts [aria-current]')).toHaveCount(0);
+
+    await page.getByRole('button', { name: plankFile.name[lang] }).click();
+    await expect(parts).toHaveCount(1);
+    await tab(page, t.nav.path).click();
+    await expect(page.locator(`a[href="#/song"]`)).toContainText(t.song.genres.house.name);
+    expect(errors).toEqual([]);
   });
 
   test(`journey snacks: plan, see on Heute and in the week, done, workout (${lang})`, async ({ page }, info) => {

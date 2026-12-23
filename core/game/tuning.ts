@@ -37,6 +37,15 @@ export const SEASONAL_QUESTS = [
 
 export type BonusReason = keyof typeof GAME_TUNING.bonus;
 
+/** A journey's song (#139): how it grows. Design values, no fitness claim. */
+export const SONG_TUNING = {
+  /** Bars a practice day adds, however many sets it had. */
+  barsPerDay: 2,
+  /** This many days without practice become a quiet part of so many bars. */
+  quietAfterDays: 14,
+  quietBars: 4,
+} as const;
+
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },

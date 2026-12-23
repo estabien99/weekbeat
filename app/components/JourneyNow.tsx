@@ -2,13 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  INSTRUMENTS,
   ValidationError,
   addMicroSet,
   focusRun,
   isPaused,
   removePracticeSet,
-  type JourneyProgress,
   type Lang,
   type Profile,
 } from '../../core/index.ts';
@@ -22,29 +20,7 @@ import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { useDateText } from '../useDateText.ts';
-
-/** A ring per step, from the inside out: full when met, dashed for the current one. The text beside it says the same. */
-function JourneyRecord({ progress }: { progress?: JourneyProgress }) {
-  const steps = progress?.steps ?? [];
-  const gap = 30 / Math.max(steps.length, 1);
-  return (
-    <svg className="journey-record" viewBox="0 0 100 100" aria-hidden="true">
-      <circle className="record" cx="50" cy="50" r="49" />
-      {steps.map((s, i) => (
-        <circle
-          key={s.step.id}
-          className={`ring-note ${INSTRUMENTS[i % INSTRUMENTS.length]} ${s.state}`}
-          cx="50"
-          cy="50"
-          r={15 + (i + 0.5) * gap}
-          strokeWidth={s.state === 'done' ? gap * 0.68 : s.state === 'now' ? 2 : 1}
-          strokeDasharray={s.state === 'now' ? '1 4' : undefined}
-        />
-      ))}
-      <circle className="record-hole" cx="50" cy="50" r="8" />
-    </svg>
-  );
-}
+import { JourneyRecord } from './ui/JourneyRecord.tsx';
 
 /** "You are here" on the Pfad (#139): the journey in focus, its current step and the one thing to do about it. */
 export function JourneyNow({ profile, today }: { profile: Profile; today: string }) {
@@ -82,7 +58,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     return (
       <section className="hero journey-now" aria-labelledby="journey-now">
         <div className="journey-now-head">
-          <JourneyRecord progress={focus.progress} />
+          <JourneyRecord journey={focus.journey} progress={focus.progress} />
           <div>
             <p className="eyebrow">{focus.journey.name[lang]}</p>
             <h3 className="hero-title" id="journey-now">
@@ -113,7 +89,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     return (
       <section className="hero journey-now" aria-labelledby="journey-now">
         <div className="journey-now-head">
-          <JourneyRecord progress={focus?.progress} />
+          <JourneyRecord journey={focus?.journey} progress={focus?.progress} />
           <div>
             {focus && <p className="eyebrow">{focus.journey.name[lang]}</p>}
             <h3 className="hero-title" id="journey-now">
@@ -137,7 +113,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
   return (
     <section className="hero journey-now" aria-labelledby="journey-now">
       <div className="journey-now-head">
-        <JourneyRecord progress={focus.progress} />
+        <JourneyRecord journey={focus.journey} progress={focus.progress} />
         <div>
           <p className="eyebrow">{focus.journey.name[lang]}</p>
           <h3 className="hero-title" id="journey-now">
