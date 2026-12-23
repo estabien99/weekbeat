@@ -20,6 +20,7 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
+import { JourneyWeek } from './JourneyWeek.tsx';
 import { playStepSound } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -184,9 +185,11 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
         ))}
       </ol>
 
-      <div className="subcard" aria-live="polite">
-        <h4>{exercise.name[lang]}</h4>
-        <p>{run ? goal() : t('journey.notStarted')}</p>
+      <div className="subcard">
+        <div aria-live="polite">
+          <h4>{exercise.name[lang]}</h4>
+          <p>{run ? goal() : t('journey.notStarted')}</p>
+        </div>
         {sp.best && <p className="muted">{t('journey.best', { result: amount(sp.best) })}</p>}
         <ol className="steps">
           {exercise.steps[lang].map((s) => (
@@ -265,6 +268,9 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
               </p>
             )}
           </>
+        )}
+        {run && sp.state !== 'next' && !paused && (
+          <JourneyWeek key={exercise.id} profile={profile} today={today} exercise={exercise} journeyId={journey.id} />
         )}
         {run && paused && <p className="muted">{t('journey.paused')}</p>}
         <div className="actions">

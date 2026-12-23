@@ -2116,3 +2116,25 @@ button.journey-node[aria-pressed='true'] {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+
+.snack-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.snack-days li {
+  padding: 4px 0 4px 12px;
+  border-left: 4px solid var(--warm);
+  margin-bottom: 6px;
+}
+
+.journey-week,
+.journey-week > form:not(.subcard),
+.journey .subcard > [aria-live] {
+  display: grid;
+  gap: 10px;
+}
+.journey-week :is(h5, p),
+.journey .subcard > [aria-live] > * {
+  margin: 0;
+}

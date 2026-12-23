@@ -1805,10 +1805,10 @@ for (const lang of ['de', 'en'] as const) {
       await button(t.journey.saveTest).click();
     };
     await saveTest('0');
-    await expect(card.getByRole('alert')).toHaveText(t.errors.seconds);
+    await expect(card.getByText(t.errors.seconds)).toBeVisible();
     await card.getByLabel(t.journey.heldSeconds).fill('20');
     await button(t.journey.saveTest).click();
-    await expect(card.getByRole('status')).toHaveText(t.journey.testSaved);
+    await expect(card.getByText(t.journey.testSaved)).toBeVisible();
     await expect(node('cat-plank')).toContainText(t.journey.state.now);
     await button(t.journey.addSet).click();
     await expect(card).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
@@ -1823,7 +1823,7 @@ for (const lang of ['de', 'en'] as const) {
       practiceSets: [{ ...set, at: '2026-11-10T18:00' }],
     });
     await saveTest('25');
-    await expect(card.getByRole('status')).toContainText('Shaker');
+    await expect(card.getByText(t.journey.unlocked.replace('{{sound}}', 'Shaker'))).toBeVisible();
     await expect(node('cat-plank')).toContainText(t.journey.state.done);
     await expect(node('plank')).toContainText(t.journey.state.now);
 
@@ -1844,5 +1844,66 @@ for (const lang of ['de', 'en'] as const) {
     await node('plank').click();
     await button(t.journey.unmarkKnown).click();
     await expect(node('plank')).toContainText(t.journey.state.now);
+  });
+
+  test(`journey snacks: plan, see on Heute and in the week, done, workout (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    await page.goto('/#/pfad');
+    const card = page.getByRole('region', { name: t.journey.title });
+    const button = (name: string) => card.getByRole('button', { name, exact: true });
+    const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
+    const catPlank = library.find((e) => e.id === 'cat-plank')!.name[lang];
+    await button(plank).click();
+    await button(t.journey.start.replace('{{name}}', plank)).click();
+
+    // Today (Wednesday) and Friday are ticked; nothing is planned before the person confirms.
+    await button(t.snack.plan).click();
+    const boxes = card.getByRole('checkbox');
+    await expect(boxes).toHaveCount(5);
+    await expect(boxes.nth(0)).toBeChecked();
+    await expect(boxes.nth(2)).toBeChecked();
+    expect(await firstRow(page, 'plannedSnacks')).toBeUndefined();
+    await boxes.nth(0).uncheck();
+    await boxes.nth(2).uncheck();
+    await button(t.snack.confirm).click();
+    await expect(card.getByText(t.snack.pickDay)).toBeVisible();
+    await boxes.nth(0).check();
+    await boxes.nth(2).check();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '13a-journey-snacks', project, lang);
+    await button(t.snack.confirm).click();
+    await expect(card.getByText(t.snack.planned_other.replace('{{count}}', '2'))).toBeVisible();
+    await expect(card.locator('.snack-days li')).toHaveCount(2);
+
+    // One full workout, chosen for the step; the person picks day and time.
+    await button(t.snack.workout).click();
+    await expect(card.getByLabel(t.editor.what)).toHaveValue('workout:core-round');
+    await card.getByLabel(t.manualLog.duration).fill('25');
+    await button(t.common.save).click();
+    await expect(card.getByText(t.editor.added)).toBeVisible();
+    await expectAccessible(page);
+
+    // The week shows the snack on its day.
+    await tab(page, t.nav.week).click();
+    await expect(page.locator('.day .snack-days')).toContainText(catPlank);
+    await expectAccessible(page);
+    await shot(page, '13b-week-snack', project, lang);
+
+    // Heute says what it is, why and how; one tap and it is done.
+    await tab(page, t.nav.today).click();
+    const snack = page.getByRole('region', { name: catPlank });
+    await expect(snack).toContainText(plank);
+    await snack.scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13c-today-snack', project, lang);
+    await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', catPlank) }).click();
+    await expect(snack).toContainText(t.snack.done);
+    await expect(page.getByRole('region', { name: t.track.title })).toContainText(
+      t.track.played.replace('{{done}}', '1').replace('{{count}}', '3'),
+    );
   });
 }

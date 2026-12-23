@@ -46,6 +46,25 @@ const track = (over: Partial<TrackInput> = {}) =>
   });
 
 describe('weekTrack', () => {
+  it('plays planned snacks softly as one note a day, until the day has a set', () => {
+    const snack = (on: string, exerciseId = 'plank') => ({ id: `k${++n}`, profileId: 'p', exerciseId, on });
+    const { notes } = track({
+      sets: [set('2026-11-16T08:00')],
+      snacks: [
+        snack('2026-11-16'),
+        snack('2026-11-18'),
+        snack('2026-11-18', 'push-up'),
+        snack('2026-11-23'),
+        { ...snack('2026-11-19'), profileId: 'other' },
+      ],
+    });
+    expect(notes.map((x) => [x.day, x.kind, x.done, x.sets])).toEqual([
+      [0, 'sets', true, 1],
+      [2, 'sets', false, 2],
+    ]);
+    expect(notes[1]!.instrument).toBe('percussion');
+  });
+
   it('is empty and slow for a week with nothing in it', () => {
     expect(track()).toEqual({ weekStart: MONDAY, notes: [], bpm: 72 });
   });
