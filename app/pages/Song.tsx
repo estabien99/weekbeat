@@ -1,18 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GENRES, setGenre, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { JourneyRecord } from '../components/ui/JourneyRecord.tsx';
 import { db } from '../db.ts';
-import { genreOf, useJourneySongs } from '../journeySongs.ts';
+import { clock, genreOf, mixHash, playbackOf, useJourneySongs } from '../journeySongs.ts';
 import { JOURNEY_HASH, PATH_HASH } from '../pathPages.ts';
-import { playSong, songSeconds, type SongPlayback } from '../songSound.ts';
-import { seedOf, type TrackPlayer } from '../trackSound.ts';
-
-const clock = (seconds: number) => {
-  const s = Math.round(seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
+import { songSeconds } from '../songSound.ts';
+import { useSongPlayer } from '../useSongPlayer.ts';
 
 /**
  * "Your song" (#139): a journey as music that grows with it, in the genre the person likes. Sound only after a tap;
@@ -25,38 +20,11 @@ export function Song({ profile }: { profile: Profile }) {
   const id = useId();
   const songs = useJourneySongs(profile, today);
   const [chosen, setChosen] = useState<string>();
-  const [bar, setBar] = useState<number>();
-  const player = useRef<TrackPlayer | null>(null);
   const shown = songs?.find((s) => s.run.id === chosen) ?? songs?.[0];
   const genre = genreOf(profile);
 
-  const playback: SongPlayback | undefined = shown && {
-    genre,
-    layers: shown.song.layers,
-    bars: shown.song.bars,
-    seed: seedOf(shown.progress.branch ? `${shown.journey.id}/${shown.progress.branch.id}` : shown.journey.id),
-  };
-  // The player asks for the newest state at every step, so a new genre is heard while it runs.
-  const latest = useRef(playback);
-  useEffect(() => {
-    latest.current = playback;
-  });
-
-  const stop = useCallback(() => {
-    player.current?.stop();
-    player.current = null;
-    setBar(undefined);
-  }, []);
-  // No sound from a page nobody sees.
-  useEffect(() => {
-    const onHide = () => document.hidden && stop();
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      document.removeEventListener('visibilitychange', onHide);
-      player.current?.stop();
-      player.current = null;
-    };
-  }, [stop]);
+  const playback = shown && playbackOf(shown, genre, shown.song.bars);
+  const { bar, start, stop } = useSongPlayer(playback);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -86,10 +54,6 @@ export function Song({ profile }: { profile: Profile }) {
 
   const { song, journey, progress } = shown;
   const playing = bar !== undefined;
-  const start = (from: number) => {
-    player.current = playSong(() => latest.current!, { from, onBar: setBar, onEnd: stop });
-    setBar(from);
-  };
   const now = playing ? song.bars[bar]?.part : undefined;
   const layerName = (i: number) => {
     const layer = song.layers[i];
@@ -127,6 +91,18 @@ export function Song({ profile }: { profile: Profile }) {
           )}
         </div>
       </div>
+
+      {progress.finished && (
+        <div className="card">
+          <h3>{t('finale.done')}</h3>
+          <p>{t('finale.teaser')}</p>
+          <div className="actions">
+            <a className="btn" href={mixHash(shown.run.id)}>
+              {t('finale.open')}
+            </a>
+          </div>
+        </div>
+      )}
 
       {songs.length > 1 && (
         <div className="card">

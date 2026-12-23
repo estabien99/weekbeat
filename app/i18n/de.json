@@ -345,11 +345,12 @@
     "exercise": "Bitte eine Übung wählen.",
     "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein.",
     "seconds": "Bitte ganze Sekunden ab 1 eingeben.",
-    "genre": "Dieses Genre gibt es nicht."
+    "genre": "Dieses Genre gibt es nicht.",
+    "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG."
   },
   "data": {
     "title": "Deine Daten",
-    "explain": "Alles liegt nur auf diesem Gerät. Sichere es als Datei, um es auf ein anderes Gerät zu bringen oder aufzubewahren.",
+    "explain": "Alles liegt nur auf diesem Gerät. Sichere es als Datei, um es auf ein anderes Gerät zu bringen oder aufzubewahren. Bilder aus deinen Reisen sind nicht in der Datei.",
     "export": "Daten exportieren",
     "import": "Daten importieren",
     "exported": "Export gespeichert.",
@@ -708,7 +709,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache und gewählte Person liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache und gewählte Person liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -722,7 +723,7 @@
     },
     "control": {
       "title": "Deine Kontrolle",
-      "text": "Unter Einstellungen → Deine Daten exportierst du alles als Datei. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. Löschen kannst du alles, indem du die Website-Daten dieser Seite in den Browser-Einstellungen löschst oder die installierte App entfernst."
+      "text": "Unter Einstellungen → Deine Daten exportierst du deine Daten als Datei; was nicht dabei ist, steht auf dieser Seite beim jeweiligen Punkt. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. Löschen kannst du alles, indem du die Website-Daten dieser Seite in den Browser-Einstellungen löschst oder die installierte App entfernst."
     },
     "rights": {
       "title": "Deine Rechte",
@@ -737,7 +738,7 @@
       "text": "Schaltest du unter Einstellungen → Wetter einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 9. Dezember 2026",
+    "updated": "Stand: 23. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
@@ -1415,5 +1416,55 @@
         "text": "fast nur Luft"
       }
     }
+  },
+  "finale": {
+    "title": "Dein Mix",
+    "back": "Zum Song",
+    "done": "Reise geschafft",
+    "teaser": "Dein ganzer Song am Stück, mit der Geschichte deiner Reise und deinen Bildern.",
+    "open": "Mix und Geschichte abspielen",
+    "notYet": "Den Mix gibt es, sobald alle Schritte deiner Reise geschafft sind.",
+    "play": "Mix abspielen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "chapter": "Kapitel {{n}} von {{of}}",
+    "story": "Deine Geschichte",
+    "start": "Der Anfang",
+    "startText": "Am {{date}} ging es los.",
+    "finale": "Das Finale",
+    "finaleText": "Alle Schritte geschafft, alles spielt zusammen. Das ist dein Song, von vorn bis hinten.",
+    "known": "Das konntest du schon. Der Song nimmt es gern mit.",
+    "beat": "Am {{date}} hast du deinen eigenen Test geschlagen. Vorher: {{from}}. Jetzt: {{to}}.",
+    "practised_one": "{{count}} Übungstag, geschafft am {{date}}.",
+    "practised_other": "{{count}} Übungstage, geschafft am {{date}}.",
+    "lines": {
+      "beat": [
+        "Der Boden kennt dich jetzt beim Vornamen.",
+        "Die Nachbarn haben nichts gemerkt. Du schon.",
+        "Kein Trick, nur Übung.",
+        "Vorher Rätsel, jetzt Refrain.",
+        "Das Instrument war noch nicht ganz ausgepackt, da hast du schon gespielt.",
+        "Applaus von der Zimmerpflanze."
+      ],
+      "practise": [
+        "Erst ungewohnt, dann Gewohnheit, jetzt Musik.",
+        "Leise geübt, gut gehört.",
+        "Kleine Schritte ergeben auch einen Takt.",
+        "Der Teppich hat mitgezählt.",
+        "Das saß. Und klang.",
+        "Ganz ohne Eile auf den Punkt."
+      ]
+    },
+    "pictureTitle": "Bild für deinen Mix",
+    "pictureHint": "Eigene Bilder laufen am Ende der Reise im Mix mit. Sie bleiben auf diesem Gerät und sind nicht im Export.",
+    "pictureAdd": "Bild hinzufügen",
+    "pictureChange": "Bild ändern",
+    "pictureRemove": "Bild entfernen",
+    "pictureRemoveLabel": "Bild entfernen: {{name}}",
+    "pictureAlt": "Dein Bild zu: {{name}}",
+    "pictureFailed": "Das Bild konnte nicht gespeichert werden. Prüf den freien Speicher und versuch es noch einmal.",
+    "after": "Und jetzt?",
+    "afterText": "Alles, was du gelernt hast, bleibt frei zum Üben. Den Mix findest du bei deinen Songs.",
+    "break": "Zwischendurch war Pause. Der Song hat einfach gewartet."
   }
 }

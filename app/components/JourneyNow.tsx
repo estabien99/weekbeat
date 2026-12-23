@@ -15,6 +15,7 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { rhythmOf } from '../forkGate.ts';
 import { localDateTime } from '../format.ts';
+import { mixHash } from '../journeySongs.ts';
 import { stepGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
@@ -99,7 +100,12 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
           </div>
         </div>
         <div className="actions">
-          <a className="btn cta" href={JOURNEY_HASH}>
+          {focus && (
+            <a className="btn cta" href={mixHash(focus.run.id)}>
+              {t('finale.open')}
+            </a>
+          )}
+          <a className={focus ? 'btn' : 'btn cta'} href={JOURNEY_HASH}>
             {t(focus ? 'journey.now.chooseNext' : 'journey.choose')}
           </a>
         </div>

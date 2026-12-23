@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet } from '../model/types.ts';
 import { journeyProgress } from './journeys.ts';
-import { journeySong } from './song.ts';
+import { journeyMix, journeySong } from './song.ts';
 
 const text = { de: 'x', en: 'x' };
 const step = (id: string, goal: Journey['steps'][number]['goal']) => ({ id, exerciseId: id, goal, sound: text });
@@ -88,5 +88,36 @@ describe('journeySong', () => {
     const inBlock: PracticeSet = { id: 'x', blockId: 'blk', profileId: 'p', at: '2026-11-03T10:00', source: 'tap' };
     expect(song([inBlock], { blocks: [block] }).bars).toHaveLength(2);
     expect(song([set('2026-11-03', 'a', { profileId: 'q' })]).bars).toHaveLength(0);
+  });
+});
+
+describe('journeyMix', () => {
+  const all = { run: { knownStepIds: ['b', 'c'] } };
+
+  it('has a start, a chapter per step and a finale, with time to read each', () => {
+    const s = song(three, all);
+    const { bars, chapters } = journeyMix(s);
+    expect(chapters.map((c) => [c.kind, c.from])).toEqual([
+      ['start', 0],
+      ['part', 4],
+      ['part', 12],
+      ['part', 20],
+      ['finale', 28],
+    ]);
+    expect(bars).toHaveLength(38);
+    // Every bar knows its chapter, so the story can follow the music.
+    for (const [i, c] of chapters.entries()) expect(bars.findIndex((b) => b.part === i)).toBe(c.from);
+    expect(chapters[1]!.part).toBe(s.parts[0]);
+  });
+
+  it('keeps long parts and quiet passages whole and ends each part with its fill', () => {
+    const days = ['02', '04', '20'].map((d) => set(`2026-11-${d}`, 'a'));
+    const s = song(days, all);
+    const { bars, chapters } = journeyMix(s);
+    const first = bars.slice(chapters[1]!.from, chapters[2]!.from);
+    expect(first).toHaveLength(10);
+    expect(first.filter((b) => b.quiet)).toHaveLength(4);
+    expect(first.at(-1)!.fill).toBe(true);
+    expect(bars.at(-1)!.quiet).toBe(true);
   });
 });

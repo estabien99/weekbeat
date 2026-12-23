@@ -18,6 +18,7 @@ import type {
   Profile,
   Programme,
   Quest,
+  StepPicture,
   StoredWeather,
   XPEvent,
 } from './types.ts';
@@ -50,6 +51,8 @@ export class WeekbeatDB extends Dexie {
   pathEnrollments!: EntityTable<PathEnrollment, 'id'>;
   journeyRuns!: EntityTable<JourneyRun, 'id'>;
   plannedSnacks!: EntityTable<PlannedSnack, 'id'>;
+  /** Own pictures of journey steps; stay on the device, never exported. */
+  stepPictures!: EntityTable<StepPicture, 'id'>;
   /** Connectors the household turned on and their settings; never exported (see EXPORT_TABLES). */
   connectors!: EntityTable<ConnectorState, 'id'>;
   /** The latest forecast per day for the weather location; a cache, never exported. */
@@ -93,6 +96,9 @@ export class WeekbeatDB extends Dexie {
         const runs = tx.table<JourneyRun>('journeyRuns');
         await runs.bulkPut((await runs.toArray()).map(keepDirection));
       });
+    this.version(7).stores({
+      stepPictures: 'id, profileId',
+    });
   }
 }
 
@@ -174,7 +180,7 @@ export async function exportAll(db: WeekbeatDB): Promise<ExportFile> {
 export async function importAll(db: WeekbeatDB, file: ExportFile): Promise<void> {
   checkFile(file);
   const tables = EXPORT_TABLES.map((name) => db.table(name));
-  await db.transaction('rw', tables, async () => {
+  await db.transaction('rw', [...tables, db.stepPictures], async () => {
     for (const table of tables) {
       await table.clear();
       const rows = file.tables[table.name];
@@ -182,6 +188,9 @@ export async function importAll(db: WeekbeatDB, file: ExportFile): Promise<void>
       const old = table.name === 'journeyRuns' && file.version < 7;
       await table.bulkAdd(old ? (rows as JourneyRun[]).map(keepDirection) : rows);
     }
+    // Pictures are not in the file: those of people who are still here stay, nobody else's are left behind.
+    const people = await db.profiles.toCollection().primaryKeys();
+    await db.stepPictures.where('profileId').noneOf(people).delete();
   });
 }
 

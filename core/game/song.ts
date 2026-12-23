@@ -111,3 +111,40 @@ export function journeySong(input: {
   const unlocked = Math.min(layers.length, progress.steps.filter((s) => s.state === 'done').length);
   return { layers, unlocked, parts, bars };
 }
+
+export interface MixChapter {
+  /** The start, a step's part, or the end with everything together. */
+  kind: 'start' | 'part' | 'finale';
+  part?: SongPart;
+  /** Index of its first bar in the mix. */
+  from: number;
+}
+
+/**
+ * The final mix of a finished journey: its song with a beginning and an end. Short parts are stretched, so there is
+ * time to read their chapter of the story.
+ */
+export function journeyMix(song: JourneySong): { bars: SongBar[]; chapters: MixChapter[] } {
+  const { intro, part: least, finale, outro } = SONG_TUNING.mix;
+  const chapters: MixChapter[] = [];
+  const bars: SongBar[] = [];
+  const add = (kind: MixChapter['kind'], own: readonly Omit<SongBar, 'part'>[], part?: SongPart) => {
+    const index = chapters.length;
+    chapters.push({ kind, from: bars.length, ...(part ? { part } : {}) });
+    for (const b of own) bars.push({ ...b, part: index });
+  };
+  const same = (count: number, bar: Omit<SongBar, 'part'>) => Array.from({ length: count }, () => bar);
+  const half = Math.floor(intro / 2);
+  add('start', [...same(half, { layers: 1, quiet: true }), ...same(intro - half, { layers: 1 })]);
+  for (const part of song.parts) {
+    const own = song.bars.slice(part.from, part.from + part.bars);
+    const last = own.at(-1)!;
+    add('part', [...own.slice(0, -1), ...same(Math.max(0, least - own.length), { layers: last.layers }), last], part);
+  }
+  add('finale', [
+    ...same(finale - 1, { layers: song.unlocked }),
+    { layers: song.unlocked, fill: true },
+    ...same(outro, { layers: song.unlocked, quiet: true }),
+  ]);
+  return { bars, chapters };
+}

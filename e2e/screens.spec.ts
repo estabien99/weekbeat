@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
 import en from '../app/i18n/en.json' with { type: 'json' };
 import library from '../exercises/exercises.json' with { type: 'json' };
+import toesFile from '../exercises/journeys/forward-fold.json' with { type: 'json' };
 import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
 import geocoding from '../connectors/open-meteo/fixtures/geocoding-muenchen.json' with { type: 'json' };
@@ -2027,6 +2028,80 @@ for (const lang of ['de', 'en'] as const) {
     await expect(parts).toHaveCount(1);
     await tab(page, t.nav.path).click();
     await expect(page.locator(`a[href="#/song"]`)).toContainText(t.song.genres.house.name);
+    expect(errors).toEqual([]);
+  });
+
+  test(`journey mix: the story with and without sound, own pictures (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const f = t.finale;
+    const days = ['10-05', '10-07', '10-09', '10-28', '10-30', '11-02'];
+    const steps = toesFile.steps.concat(toesFile.fork.branches[0]!.steps);
+    const run = { id: 'run', profileId: alex.id, journeyId: 'forward-fold', startedOn: '2026-10-05', branchId: 'toes' };
+    await seed(page, {
+      journeyRuns: [{ ...run, knownStepIds: steps.slice(2, 3).map((s) => s.id) }],
+      practiceSets: days.map((d, i) => ({
+        id: d,
+        profileId: alex.id,
+        exerciseId: steps[Math.floor(i / 3)]!.exerciseId,
+        at: `2026-${d}T10:00`,
+        source: 'tap',
+      })),
+    });
+    await page.goto('/#/mix/run');
+    await expect(page.getByText(f.notYet)).toBeVisible();
+
+    await seed(page, { journeyRuns: [{ ...run, knownStepIds: steps.slice(2).map((s) => s.id) }] });
+    await tab(page, t.nav.path).click();
+    await page.getByRole('link', { name: f.open }).click();
+    const chapter = page.locator('.mix-chapter');
+    await expect(chapter).toContainText(f.start);
+    const previous = page.getByRole('button', { name: f.previous, exact: true });
+    const next = page.getByRole('button', { name: f.next, exact: true });
+    await expect(previous).toBeDisabled();
+    await next.click();
+    const name = library.find((e) => e.id === steps[0]!.exerciseId)!.name[lang];
+    await expect(chapter).toContainText(name);
+
+    // An own picture: a wrong file says so, a real one is made smaller and shown on the stage.
+    const input = page.locator('.mix-story input[type="file"]').first();
+    await input.setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('no picture') });
+    await expect(page.getByText(t.errors.picture)).toBeVisible();
+    const png = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 2000;
+      c.height = 1000;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#0c5f58';
+      ctx.fillRect(0, 0, 2000, 1000);
+      ctx.fillStyle = '#ffb26b';
+      ctx.fillRect(700, 200, 600, 600);
+      return c.toDataURL('image/png').split(',')[1]!;
+    });
+    await input.setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    const alt = f.pictureAlt.replace('{{name}}', name);
+    const stage = page.locator('.mix-stage').getByRole('img', { name: alt });
+    await expect(stage).toBeVisible();
+    expect(await stage.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(1280);
+    await expect(page.getByText(t.errors.picture)).toHaveCount(0);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13i-mix', project, lang);
+
+    // The music turns the pages; stopping stays on the page.
+    await previous.click();
+    await page.getByRole('button', { name: f.play }).click();
+    await next.click();
+    await expect(chapter).toContainText(name);
+    await page.getByRole('button', { name: t.track.stop }).click();
+    await expect(chapter).toContainText(name);
+    await page.getByRole('button', { name: f.pictureRemoveLabel.replace('{{name}}', name) }).click();
+    await expect(page.getByRole('img', { name: alt })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

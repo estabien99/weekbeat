@@ -200,3 +200,12 @@ describe('a journey with a fork', () => {
     expect(f?.progress.atFork).toBe(true);
   });
 });
+
+describe('a beaten test', () => {
+  it('is kept with the one before it', () => {
+    const hold: Journey = { ...journey, steps: [journey.steps[1]!] };
+    const sets = [held('2026-11-03', 20), held('2026-11-05', 25), held('2026-11-09', 40)];
+    const [done] = journeyProgress({ journey: hold, run: run(), sets, exercises }).steps;
+    expect(done!.beat).toEqual({ from: { on: '2026-11-03', value: 20 }, to: { on: '2026-11-05', value: 25 } });
+  });
+});
