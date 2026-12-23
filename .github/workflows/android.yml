@@ -1,0 +1,44 @@
+# Builds the Android try-out app (debug build, "Weekbeat Test") when something it consists of changes, so the
+# project keeps compiling. The APK is a workflow artifact for people with access; nothing is released or signed with
+# a real key here. Each run signs with a throwaway debug key, so a build can't update one from another run.
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - android/**
+      - capacitor.config.json
+      - package-lock.json
+      - vite.config.ts
+      - app/saveFile.ts
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Android test build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Java 21 and the Android SDK come with the runner image.
+      - run: JAVA_HOME="$JAVA_HOME_21_X64" npm run android:apk
+        env:
+          WEEKBEAT_VERSION_CODE: ${{ github.run_number }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: weekbeat-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

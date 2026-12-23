@@ -10,7 +10,7 @@ import prettier from 'eslint-config-prettier';
 const uiImports = ['react', 'react-dom', 'react-dom/*', 'react-i18next', 'i18next', 'dexie-react-hooks'];
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'coverage', 'test-results', 'playwright-report', 'screenshots'] },
+  { ignores: ['android', 'dist', 'dev-dist', 'coverage', 'test-results', 'playwright-report', 'screenshots'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

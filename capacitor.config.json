@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.estabien99.weekbeat",
+  "appName": "Weekbeat",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

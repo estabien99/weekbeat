@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- public/icon.svg without its background, scaled into the safe zone of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group
+        android:translateX="128"
+        android:translateY="112">
+        <path android:fillColor="#FFFFFF" android:pathData="M99,276h2a15,15 0 0 1 15,15v66a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-66a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M151,196h2a15,15 0 0 1 15,15v146a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-146a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M203,140h2a15,15 0 0 1 15,15v202a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-202a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M255,222h2a15,15 0 0 1 15,15v120a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-120a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M307,164h2a15,15 0 0 1 15,15v178a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-178a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M359,244h2a15,15 0 0 1 15,15v98a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-98a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M411,300h2a15,15 0 0 1 15,15v42a15,15 0 0 1 -15,15h-2a15,15 0 0 1 -15,-15v-42a15,15 0 0 1 15,-15z" />
+        <path android:fillColor="#99F6E4" android:pathData="M89,392h334a5,5 0 0 1 5,5v2a5,5 0 0 1 -5,5h-334a5,5 0 0 1 -5,-5v-2a5,5 0 0 1 5,-5z" />
+    </group>
+</vector>

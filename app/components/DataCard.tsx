@@ -13,6 +13,7 @@ import {
 } from '../../core/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { saveTextFile } from '../saveFile.ts';
 
 function formatExportDate(iso: string, lang: string | undefined): string {
   const d = new Date(iso);
@@ -52,13 +53,13 @@ export function DataCard() {
 
   const doExport = async () => {
     const file = await exportAll(db);
-    const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = exportFileName(new Date());
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    try {
+      await saveTextFile(exportFileName(new Date()), JSON.stringify(file, null, 2));
+    } catch {
+      // Closed the share sheet (app) without saving: nothing was exported, nothing to report.
+      setStatus(null);
+      return;
+    }
     setStatus({ kind: 'ok', text: t('data.exported') });
   };
 
