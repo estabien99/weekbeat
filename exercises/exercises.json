@@ -1709,5 +1709,254 @@
       "retrieved": "2026-12-02"
     },
     "lastReviewed": "2026-12-02"
+  },
+  {
+    "id": "cat-plank",
+    "name": {
+      "de": "Katzen-Planke",
+      "en": "Cat plank"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand.",
+        "Heb die Knie nur ein kleines Stück vom Boden ab.",
+        "Mach den Rücken rund, drück dich aus den Schultern nach oben und halte die Position."
+      ],
+      "en": [
+        "Get on all fours.",
+        "Raise your knees just slightly off the floor.",
+        "Round your back, push away from the floor through your shoulders and hold the position."
+      ]
+    },
+    "category": "core",
+    "primary": ["quads", "abs"],
+    "secondary": ["shoulders"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "b02825ca-bbe4-4a07-a162-2b7a6c0a662b",
+      "wgerId": 1911,
+      "url": "https://wger.de/en/exercise/1911/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["cybro", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "plank-reach",
+    "name": {
+      "de": "Planke mit Armheben",
+      "en": "Plank reach"
+    },
+    "steps": {
+      "de": [
+        "Geh in die Planke und schau auf den Boden.",
+        "Heb langsam einen Arm nach vorn und setz ihn wieder ab.",
+        "Wechsle die Seite. Der Körper bleibt so ruhig wie möglich."
+      ],
+      "en": [
+        "Get into a plank and keep your eyes on the floor.",
+        "Slowly raise one arm in front of you and put it back down.",
+        "Switch sides. Keep your body as still as possible."
+      ]
+    },
+    "category": "core",
+    "primary": ["abs"],
+    "secondary": ["shoulders", "obliques"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "12418067-6cb5-44db-8973-b5be25c0146b",
+      "wgerId": 1766,
+      "url": "https://wger.de/en/exercise/1766/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "wrist-rocks",
+    "name": {
+      "de": "Handgelenke wippen",
+      "en": "Wrist rocks"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand, die Handflächen liegen flach auf dem Boden.",
+        "Wippe langsam vor und zurück. Die Hände bleiben liegen.",
+        "Beweg dich nur so weit, wie es sich angenehm anfühlt."
+      ],
+      "en": [
+        "Get on all fours with your palms flat on the floor.",
+        "Slowly rock forward and backward, keeping your hands planted.",
+        "Move only as far as it feels comfortable."
+      ]
+    },
+    "category": "mobility",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "17eb3e8d-26b7-4bb8-8080-cb6550867ce4",
+      "wgerId": 2680,
+      "url": "https://wger.de/en/exercise/2680/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "pike-hold",
+    "name": {
+      "de": "Pike-Halte am Boden",
+      "en": "Pike hold on the floor"
+    },
+    "steps": {
+      "de": [
+        "Setz Hände und Füße sicher auf den Boden und heb die Hüfte, bis dein Körper ein umgedrehtes V bildet.",
+        "Die Ellbogen bleiben gestreckt. Drück den Boden aus den Schultern weg.",
+        "Halte ruhig. Hör auf, sobald die Haltung nachlässt."
+      ],
+      "en": [
+        "Place your hands and feet securely on the floor and raise your hips until your body forms an upside-down V.",
+        "Keep your elbows straight and push the floor away through your shoulders.",
+        "Hold still. Stop as soon as your position slips."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders"],
+    "secondary": ["abs", "arms"],
+    "equipment": ["none"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "24791f79-e5e3-4ef2-ac97-5832302172bb",
+      "wgerId": 2691,
+      "url": "https://wger.de/en/exercise/2691/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "pike-push-up",
+    "name": {
+      "de": "Pike-Liegestütz",
+      "en": "Pike push-up"
+    },
+    "steps": {
+      "de": [
+        "Geh aus der hohen Planke mit den Händen nach hinten, bis dein Körper ein umgedrehtes V bildet. Rücken, Arme und Beine sind gerade.",
+        "Beug die Ellbogen und bring den Kopf Richtung Boden. Rücken und Beine bleiben gerade.",
+        "Streck die Arme und drück die Hüfte wieder nach oben."
+      ],
+      "en": [
+        "From a high plank, walk your hands back until your body forms an upside-down V, with your back, arms and legs straight.",
+        "Bend your elbows and bring your head toward the floor, keeping your back and legs straight.",
+        "Straighten your arms and push your hips back up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["chest"],
+    "secondary": ["arms"],
+    "equipment": ["none"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "3b96a05b-9705-48da-b43e-6e098234bb35",
+      "wgerId": 454,
+      "url": "https://wger.de/en/exercise/454/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Nash", "mondstern (imported from Feeel)", "Miroslav Mazel (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "wall-handstand",
+    "name": {
+      "de": "Handstand an der Wand",
+      "en": "Wall handstand"
+    },
+    "steps": {
+      "de": [
+        "Such dir eine feste Wand und genug freien Platz um dich herum.",
+        "Stütz die Hände vor der Wand auf, die Füße zeigen zur Wand. Lauf mit den Füßen langsam die Wand hoch, die Hände wandern Stück für Stück zur Wand.",
+        "Dein Bauch zeigt zur Wand. Drück die Arme lang und halte die Position.",
+        "Lauf auf demselben Weg wieder nach unten, solange du noch Kraft dafür hast."
+      ],
+      "en": [
+        "Find a solid wall and enough free space around you.",
+        "Put your hands on the floor with your feet at the wall. Slowly walk your feet up the wall while your hands move toward it bit by bit.",
+        "Your chest faces the wall. Push your arms long and hold the position.",
+        "Walk back down the same way while you still have the strength for it."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["wall"],
+    "hold": true,
+    "source": {
+      "kind": "wger",
+      "uuid": "0d68029a-f025-41fe-9c56-6ccbc32bc43d",
+      "wgerId": 711,
+      "url": "https://wger.de/en/exercise/711/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Nash", "Wunschcoach"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23",
+    "harderId": "handstand"
+  },
+  {
+    "id": "handstand",
+    "name": {
+      "de": "Freier Handstand",
+      "en": "Handstand"
+    },
+    "steps": {
+      "de": [
+        "Übe nur mit genug freiem Platz und wenn der Handstand an der Wand sicher klappt.",
+        "Geh in den Handstand und drück die Arme fest in den Boden.",
+        "Spann Rumpf und Gesäß an und halte das Gleichgewicht."
+      ],
+      "en": [
+        "Only practise with enough free space, and once your wall handstand is steady.",
+        "Kick up into a handstand and press your arms firmly into the floor.",
+        "Tighten your core and glutes and keep your balance."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "equipment": ["none"],
+    "hold": true,
+    "easierId": "wall-handstand",
+    "source": {
+      "kind": "wger",
+      "uuid": "35008ce6-74ca-40db-b965-44a1eccfa061",
+      "wgerId": 1516,
+      "url": "https://wger.de/en/exercise/1516/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Fittness69", "LeENMYde"],
+      "changes": "adapted",
+      "retrieved": "2026-12-23"
+    },
+    "lastReviewed": "2026-12-23"
   }
 ]

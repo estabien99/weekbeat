@@ -24,6 +24,7 @@ export * from './model/health.ts';
 export * from './model/exercises.ts';
 export * from './model/practice.ts';
 export * from './model/micro.ts';
+export * from './model/journeys.ts';
 export * from './workouts/index.ts';
 export * from './practice/index.ts';
 export * from './micro/index.ts';

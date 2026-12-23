@@ -1,0 +1,123 @@
+import type {
+  Exercise,
+  Id,
+  IsoDate,
+  Journey,
+  JourneyRun,
+  JourneyStep,
+  PracticeBlock,
+  PracticeSet,
+} from '../model/types.ts';
+
+/**
+ * Progress on a journey (#139), derived from the person's own sets and tests. Steps open one after the other and stay
+ * open: an unlocked skill is free to practise for good. Nothing runs out and nothing is taken back.
+ */
+
+/** A test result: repetitions, or seconds for an exercise that is held. */
+export interface SkillTest {
+  on: IsoDate;
+  value: number;
+}
+
+export interface JourneyStepProgress {
+  step: JourneyStep;
+  state: 'done' | 'now' | 'next';
+  /** Day it was met; absent for steps the person already knew. */
+  doneOn?: IsoDate;
+  known?: true;
+  /** The person's best test of the exercise so far, at any time. */
+  best?: SkillTest;
+  /** `beat`, current step: the own test to beat; absent until there is one. */
+  toBeat?: SkillTest;
+  /** `practise`, current step: different days with a set so far. */
+  days?: number;
+}
+
+export interface JourneyProgress {
+  steps: JourneyStepProgress[];
+  /** Index of the step the person is on; absent when all are done. */
+  current?: number;
+  finished: boolean;
+}
+
+/** The person's tests of an exercise, oldest first: from sets and, for repetitions, from their Übungsblöcke. */
+export function skillTests(
+  profileId: Id,
+  exercise: Pick<Exercise, 'id' | 'hold'>,
+  sets: readonly PracticeSet[],
+  blocks: readonly PracticeBlock[] = [],
+): SkillTest[] {
+  const tests = sets.flatMap((s): SkillTest[] => {
+    const value = exercise.hold ? s.seconds : s.reps;
+    const mine = s.profileId === profileId && s.test && s.exerciseId === exercise.id;
+    return mine && value !== undefined ? [{ on: s.at.slice(0, 10), value }] : [];
+  });
+  if (!exercise.hold) {
+    for (const b of blocks) {
+      if (b.profileId !== profileId || b.exerciseId !== exercise.id) continue;
+      for (const t of [b.test, b.retest]) if (t) tests.push({ on: t.on, value: t.reps });
+    }
+  }
+  return tests.sort((a, b) => a.on.localeCompare(b.on) || a.value - b.value);
+}
+
+const best = (tests: readonly SkillTest[]): SkillTest | undefined =>
+  tests.reduce<SkillTest | undefined>((top, t) => (top && top.value >= t.value ? top : t), undefined);
+
+/**
+ * `beat`: the test to beat is the person's newest one from before the step opened, else their first one since. A
+ * better one on a later day meets the step; the same day never does, so nobody tests themselves empty in one go.
+ */
+function beatGoal(tests: readonly SkillTest[], opens: IsoDate): { toBeat?: SkillTest; doneOn?: IsoDate } {
+  const toBeat = tests.filter((t) => t.on < opens).at(-1) ?? tests.find((t) => t.on >= opens);
+  if (!toBeat) return {};
+  const beaten = tests.find((t) => t.on >= opens && t.on > toBeat.on && t.value > toBeat.value);
+  return { toBeat, ...(beaten ? { doneOn: beaten.on } : {}) };
+}
+
+export function journeyProgress(input: {
+  journey: Journey;
+  run: JourneyRun;
+  /** Sets and blocks of the person; other people's are ignored. */
+  sets: readonly PracticeSet[];
+  blocks?: readonly PracticeBlock[];
+  exercises: readonly Exercise[];
+}): JourneyProgress {
+  const { journey, run, sets, exercises } = input;
+  const steps: JourneyStepProgress[] = [];
+  let opens: IsoDate | undefined = run.startedOn;
+  for (const step of journey.steps) {
+    const exercise = exercises.find((e) => e.id === step.exerciseId);
+    const tests = exercise ? skillTests(run.profileId, exercise, sets, input.blocks) : [];
+    const top = best(tests);
+    const base = { step, ...(top ? { best: top } : {}) };
+    if (opens === undefined) {
+      steps.push({ ...base, state: 'next' });
+      continue;
+    }
+    if (run.knownStepIds?.includes(step.id)) {
+      steps.push({ ...base, state: 'done', known: true });
+      continue;
+    }
+    const from: IsoDate = opens;
+    let doneOn: IsoDate | undefined;
+    let now: Pick<JourneyStepProgress, 'toBeat' | 'days'>;
+    if (step.goal.kind === 'beat') {
+      const goal = beatGoal(tests, from);
+      doneOn = goal.doneOn;
+      now = goal.toBeat ? { toBeat: goal.toBeat } : {};
+    } else {
+      const practised = sets.filter(
+        (s) => s.profileId === run.profileId && s.exerciseId === step.exerciseId && s.at.slice(0, 10) >= from,
+      );
+      const days = [...new Set(practised.map((s) => s.at.slice(0, 10)))].sort();
+      doneOn = days[step.goal.days - 1];
+      now = { days: days.length };
+    }
+    steps.push(doneOn ? { ...base, state: 'done', doneOn } : { ...base, state: 'now', ...now });
+    opens = doneOn;
+  }
+  const current = steps.findIndex((s) => s.state === 'now');
+  return { steps, ...(current >= 0 ? { current } : {}), finished: current < 0 };
+}

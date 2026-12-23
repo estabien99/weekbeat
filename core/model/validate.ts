@@ -147,8 +147,10 @@ export const exerciseRow = obj({
 /** A set belongs to a block or (micro set, #107) to an exercise, never both; a test is a micro set with reps. */
 const practiceSetShape = (r: Record<string, unknown>, p: string): string | null => {
   if ((r.blockId === undefined) === (r.exerciseId === undefined)) return fail(p, 'expected a blockId or an exerciseId');
-  if (r.test && (r.exerciseId === undefined || r.reps === undefined))
-    return fail(`${p}.test`, 'a test needs an exercise and reps');
+  if (r.reps !== undefined && r.seconds !== undefined) return fail(p, 'expected reps or seconds, not both');
+  if (r.seconds !== undefined && r.exerciseId === undefined) return fail(`${p}.seconds`, 'seconds need an exercise');
+  if (r.test && (r.exerciseId === undefined || (r.reps ?? r.seconds) === undefined))
+    return fail(`${p}.test`, 'a test needs an exercise and reps or seconds');
   return ok;
 };
 
@@ -303,6 +305,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
       profileId: nonEmpty,
       at: isoDateTime,
       reps: opt(wholeFrom1),
+      seconds: opt(wholeFrom1),
       source: nonEmpty,
       test: opt(isTrue),
     })(v, p) ?? practiceSetShape(v as Record<string, unknown>, p),
@@ -314,6 +317,20 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     endedOn: opt(isoDate),
     coopId: opt(nonEmpty),
     refresher: opt(obj({ stepId: nonEmpty, startedOn: isoDate })),
+  }),
+  journeyRuns: obj({
+    id: nonEmpty,
+    profileId: nonEmpty,
+    journeyId: nonEmpty,
+    startedOn: isoDate,
+    knownStepIds: opt(arr(nonEmpty)),
+  }),
+  plannedSnacks: obj({
+    id: nonEmpty,
+    profileId: nonEmpty,
+    exerciseId: nonEmpty,
+    on: isoDate,
+    journeyId: opt(nonEmpty),
   }),
   xpEvents: obj({
     id: nonEmpty,

@@ -117,6 +117,10 @@ describe('usableExercises', () => {
     expect(chair).not.toContain('decline-push-up');
   });
 
+  it('leaves out steps that belong to a journey only (#139)', () => {
+    for (const id of ['pike-push-up', 'plank-reach']) expect(ids).not.toContain(id);
+  });
+
   it('leaves out categories without a dose rule', () => {
     expect(usableExercises({ ...t, categories: ['mobility'] }, exerciseLibrary, knowledgeRules)).toEqual([]);
   });

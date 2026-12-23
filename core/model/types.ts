@@ -263,6 +263,8 @@ export interface Exercise {
    * variants are for rotating at the person's level.
    */
   variantOf?: Id;
+  /** Library only: a step of a journey (#139); built-in workouts never pick it by themselves. */
+  journeyOnly?: true;
   /** Own exercises: the person's note in their own words. */
   note?: string;
   source: ExerciseSource;
@@ -455,11 +457,14 @@ export interface PracticeSet {
   at: IsoDateTime;
   /** Repetitions, when the person entered them; a tap without a number counts as the day's target set. */
   reps?: number;
+  /** Exercises held in one position (#139): how many seconds, as the person measured it. Never together with `reps`. */
+  seconds?: number;
   /** "tap", later "home-assistant", "freeletics", … */
   source: string;
   /**
    * Micro sets only: the person's own test of the exercise (clean repetitions in one set, stopped on pain or when
-   * form breaks; `reps` required). It sets the per-set cap and the level and never counts as a set.
+   * form breaks; `reps`, or `seconds` for a hold, required). It sets the per-set cap and the level and never counts
+   * as a set.
    */
   test?: true;
 }
@@ -528,6 +533,65 @@ export interface PathEnrollment {
    * the person starts it. Stored only that it was started; its progress is derived like any step's.
    */
   refresher?: { stepId: Id; startedOn: IsoDate };
+}
+
+export const JOURNEY_AREAS = ['strength', 'balance', 'mobility', 'endurance'] as const;
+export type JourneyArea = (typeof JOURNEY_AREAS)[number];
+
+/**
+ * A journey (#139): skills that unlock one after the other, each an exercise of the library. Journeys ship as data
+ * files in exercises/journeys; a person's start is a JourneyRun, and progress is derived from their sets and tests.
+ */
+export interface Journey {
+  id: Id;
+  name: I18nText;
+  /** One line on where it leads. */
+  summary: I18nText;
+  area: JourneyArea;
+  /** The track's instrument its sounds belong to (#138, `INSTRUMENTS` in core/game/track.ts). */
+  instrument: 'bass' | 'drums' | 'melody' | 'synth' | 'percussion';
+  /** Knowledge rules it is built on. */
+  ruleIds: Id[];
+  steps: JourneyStep[];
+}
+
+export interface JourneyStep {
+  id: Id;
+  exerciseId: Id;
+  goal: JourneyGoal;
+  /** Name of the sound the step unlocks. */
+  sound: I18nText;
+}
+
+/**
+ * `beat`: a test on a later day is better than the person's own test before it (repetitions, or seconds for a hold).
+ * No norms and no hold times from us: no source for one was found (knowledge/SOURCES.md). `practise`: sets of the
+ * exercise on `days` different days, for steps that prepare; not necessarily in a row or in one week.
+ */
+export type JourneyGoal = { kind: 'beat' } | { kind: 'practise'; days: number };
+
+/** A journey a person started. One per person and journey; it can rest as long as they like and loses nothing. */
+export interface JourneyRun {
+  id: Id;
+  profileId: Id;
+  journeyId: Id;
+  startedOn: IsoDate;
+  /** Steps the person said they can already do, so they start where it gets interesting. */
+  knownStepIds?: Id[];
+}
+
+/**
+ * An exercise snack put on a day (#139): a set of one exercise, whenever it fits that day. Kept apart from
+ * PlannedSession on purpose: a snack is no session, so the planner, the session goal and replanning never see it.
+ * Whether it is done is derived from the day's sets of the exercise, never stored.
+ */
+export interface PlannedSnack {
+  id: Id;
+  profileId: Id;
+  exerciseId: Id;
+  on: IsoDate;
+  /** The journey it was planned from. */
+  journeyId?: Id;
 }
 
 /** Game state: derived from logs, never edited by hand. */

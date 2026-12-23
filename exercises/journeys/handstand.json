@@ -1,0 +1,72 @@
+{
+  "id": "handstand",
+  "name": {
+    "de": "Handstand",
+    "en": "Handstand"
+  },
+  "summary": {
+    "de": "Handgelenke, Schultern, Wand und irgendwann frei.",
+    "en": "Wrists, shoulders, wall and one day freestanding."
+  },
+  "area": "balance",
+  "instrument": "synth",
+  "ruleIds": ["who-start-small", "acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "wrist-rocks",
+      "exerciseId": "wrist-rocks",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Glöckchen",
+        "en": "Little bells"
+      }
+    },
+    {
+      "id": "pike-hold",
+      "exerciseId": "pike-hold",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Fläche",
+        "en": "Pad"
+      }
+    },
+    {
+      "id": "pike-push-up",
+      "exerciseId": "pike-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Akkord",
+        "en": "Chord"
+      }
+    },
+    {
+      "id": "wall-handstand",
+      "exerciseId": "wall-handstand",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Chor",
+        "en": "Choir"
+      }
+    },
+    {
+      "id": "handstand",
+      "exerciseId": "handstand",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Orchester",
+        "en": "Orchestra"
+      }
+    }
+  ]
+}

@@ -8,9 +8,11 @@ import type {
   Household,
   LoggedActivity,
   Membership,
+  JourneyRun,
   PathEnrollment,
   Place,
   PlannedSession,
+  PlannedSnack,
   PracticeBlock,
   PracticeSet,
   Profile,
@@ -46,6 +48,8 @@ export class WeekbeatDB extends Dexie {
   practiceSets!: EntityTable<PracticeSet, 'id'>;
   /** Paths people walk; the path catalogue ships with the app (core/paths). */
   pathEnrollments!: EntityTable<PathEnrollment, 'id'>;
+  journeyRuns!: EntityTable<JourneyRun, 'id'>;
+  plannedSnacks!: EntityTable<PlannedSnack, 'id'>;
   /** Connectors the household turned on and their settings; never exported (see EXPORT_TABLES). */
   connectors!: EntityTable<ConnectorState, 'id'>;
   /** The latest forecast per day for the weather location; a cache, never exported. */
@@ -79,6 +83,10 @@ export class WeekbeatDB extends Dexie {
       connectors: 'id',
       weather: 'date',
     });
+    this.version(5).stores({
+      journeyRuns: 'id, profileId',
+      plannedSnacks: 'id, profileId, on',
+    });
   }
 }
 
@@ -86,9 +94,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
 /**
  * 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments; 4: logs may carry `device` (#128).
  * 5: profiles may carry `activityMix` and `ridesInDark`, windows `workBreak`, places `fromWorkMin` (#134).
+ * 6: adds journeyRuns and plannedSnacks, practice sets may carry `seconds` (#139).
  * Older files still import.
  */
-export const EXPORT_VERSION = 5;
+export const EXPORT_VERSION = 6;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
@@ -111,6 +120,8 @@ export const EXPORT_TABLES = [
   'practiceBlocks',
   'practiceSets',
   'pathEnrollments',
+  'journeyRuns',
+  'plannedSnacks',
 ] as const;
 
 const isSupportedVersion = (v: unknown): v is number =>
