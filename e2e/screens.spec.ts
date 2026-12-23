@@ -1775,3 +1775,74 @@ for (const lang of ['de', 'en'] as const) {
     });
   });
 }
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+
+  test(`journey: start, own test, beat it on a later day, next step opens (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    await page.goto('/#/pfad');
+    const card = page.getByRole('region', { name: t.journey.title });
+    const node = (exerciseId: string) =>
+      card.locator('.journey-node').filter({
+        has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
+      });
+    const button = (name: string) => card.getByRole('button', { name, exact: true });
+    const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
+    await button(plank).click();
+
+    // Before the start nothing can be logged.
+    await expect(card).toContainText(t.journey.notStarted);
+    await expect(button(t.journey.addSet)).toHaveCount(0);
+    await button(t.journey.start.replace('{{name}}', plank)).click();
+    await expect(card).toContainText(t.journey.firstTest);
+
+    // The first own test is only the mark to beat: the step stays open the same day.
+    const saveTest = async (seconds: string) => {
+      await button(t.journey.test).click();
+      await card.getByLabel(t.journey.heldSeconds).fill(seconds);
+      await button(t.journey.saveTest).click();
+    };
+    await saveTest('0');
+    await expect(card.getByRole('alert')).toHaveText(t.errors.seconds);
+    await card.getByLabel(t.journey.heldSeconds).fill('20');
+    await button(t.journey.saveTest).click();
+    await expect(card.getByRole('status')).toHaveText(t.journey.testSaved);
+    await expect(node('cat-plank')).toContainText(t.journey.state.now);
+    await button(t.journey.addSet).click();
+    await expect(card).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+    await button(t.practice.undo).click();
+    await expect(button(t.practice.undo)).toHaveCount(0);
+
+    // As if that test and the start were last week's.
+    const run = await firstRow<{ id: string }>(page, 'journeyRuns');
+    const set = await firstRow<{ id: string }>(page, 'practiceSets');
+    await seed(page, {
+      journeyRuns: [{ ...run, startedOn: '2026-11-09' }],
+      practiceSets: [{ ...set, at: '2026-11-10T18:00' }],
+    });
+    await saveTest('25');
+    await expect(card.getByRole('status')).toContainText('Shaker');
+    await expect(node('cat-plank')).toContainText(t.journey.state.done);
+    await expect(node('plank')).toContainText(t.journey.state.now);
+
+    // A locked step can be read and heard, not logged.
+    await node('side-plank').click();
+    await expect(card).toContainText(t.journey.locked);
+    await expect(button(t.journey.addSet)).toHaveCount(0);
+
+    // "I can already do this" opens the next one and can be taken back.
+    await node('plank').click();
+    await button(t.journey.markKnown).click();
+    await expect(node('side-plank')).toContainText(t.journey.state.now);
+    await expect(node('side-plank')).toHaveAttribute('aria-pressed', 'true');
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13-journey', project, lang);
+    await node('plank').click();
+    await button(t.journey.unmarkKnown).click();
+    await expect(node('plank')).toContainText(t.journey.state.now);
+  });
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
-import { STEPS, stepSeconds, type Voice, voicesAt } from './trackSound.ts';
+import { STEPS, stepNotes, stepSeconds, type Voice, voicesAt } from './trackSound.ts';
 
 const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}): TrackNote => ({
   id: `${day}-${instrument}`,
@@ -55,5 +55,20 @@ describe('voicesAt', () => {
 
   it('plays a week in a few seconds at every tempo', () => {
     for (const bpm of [72, 92, 112]) expect(stepSeconds(bpm) * STEPS).toBeLessThan(7);
+  });
+});
+
+describe('stepNotes', () => {
+  it('gives every step of a journey a sound of its own, on its instrument', () => {
+    for (const i of INSTRUMENTS) {
+      const heard = [0, 1, 2, 3, 4, 5].map((index) => {
+        const notes = stepNotes(i, index);
+        expect(notes.some((n) => n.instrument === i)).toBe(true);
+        return JSON.stringify(
+          all(notes, { withPlanned: true, profileId: 'step', shift: index } as typeof own).slice(0, 12),
+        );
+      });
+      expect(new Set(heard).size, i).toBeGreaterThan(2);
+    }
   });
 });

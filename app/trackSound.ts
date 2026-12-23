@@ -20,6 +20,8 @@ export interface TrackSoundOptions {
   withPlanned: boolean;
   /** Whose track it is; other people's notes answer a fifth higher and a little softer. */
   profileId: string;
+  /** Moves everything up the scale by this many notes (journey steps). */
+  shift?: number;
 }
 
 const PENTATONIC = [0, 3, 5, 7, 10] as const;
@@ -80,7 +82,7 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
         if (same.length === 0) return [];
         const partner = person !== o.profileId;
         const volume = (same.some((n) => n.done) ? 1 : SOFT) * (partner ? PARTNER : 1);
-        return voicesOf(instrument, day, inDay, volume, partner ? FIFTH : 0);
+        return voicesOf(instrument, day + (o.shift ?? 0), inDay, volume, partner ? FIFTH : 0);
       }),
     ),
   ];
@@ -89,10 +91,42 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
 /** Seconds per step; a little slower than a strict sixteenth, so a whole week takes about five seconds. */
 export const stepSeconds = (bpm: number) => (60 / bpm / 4) * 1.15;
 
+/**
+ * The sound a journey's step unlocks (#139): a short phrase on the journey's instrument that gets a new layer with
+ * every other step.
+ */
+export function stepNotes(instrument: Instrument, index: number): TrackNote[] {
+  const layers = [instrument, ...INSTRUMENTS.filter((i) => i !== instrument)].slice(0, 1 + Math.floor(index / 2));
+  return [0, 1, 2].flatMap((day) =>
+    layers.map((i): TrackNote => ({
+      id: `${day}-${i}`,
+      profileId: 'step',
+      day,
+      instrument: i,
+      done: true,
+      kind: 'session',
+    })),
+  );
+}
+
+const STEP_SOUND_STEPS = 3 * STEPS_PER_DAY;
+
+/** Plays a step's sound once; every step starts on another note, so no two of a journey sound the same. */
+export function playStepSound(instrument: Instrument, index: number): TrackPlayer {
+  const track = { notes: stepNotes(instrument, index), bpm: 100 };
+  return playTrack(
+    () => ({ track, options: { withPlanned: true, profileId: 'step', shift: index } }),
+    undefined,
+    STEP_SOUND_STEPS,
+  );
+}
+
 export interface TrackPlayer {
   stop: () => void;
 }
 
+/** Only one thing plays at a time; starting another stops it. */
+let running: TrackPlayer | undefined;
 let shared: { ac: AudioContext; out: AudioNode } | undefined;
 
 /** One audio context for the app, made on the first tap (browsers allow sound only then). */
@@ -149,22 +183,32 @@ function sound(ac: AudioContext, out: AudioNode, v: Voice, at: number): void {
 }
 
 /**
- * Plays the loop until `stop`. `current` is asked at every step, so a session ticked off while it plays is heard at
- * once. `onStep` fires when a step is heard. Call it from a tap only.
+ * Plays the loop until `stop`, or only its first `once` steps. `current` is asked at every step, so a session ticked
+ * off while it plays is heard at once. `onStep` fires when a step is heard. Call it from a tap only.
  */
 export function playTrack(
   current: () => { track: Pick<Track, 'notes' | 'bpm'>; options: TrackSoundOptions },
-  onStep: (step: number) => void,
+  onStep: (step: number) => void = () => {},
+  once?: number,
 ): TrackPlayer {
+  running?.stop();
   const { ac, out } = audio();
   void ac.resume();
   let step = 0;
+  let played = 0;
   let next = ac.currentTime + 0.06;
   const shown = new Set<ReturnType<typeof setTimeout>>();
   const timer = setInterval(() => {
     // A sleeping tab wakes up late: go on from now instead of playing everything it missed at once.
     if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.06;
-    while (next < ac.currentTime + 0.12) {
+    if (once !== undefined && played >= once) {
+      clearInterval(timer);
+      // Let the last notes ring out.
+      const id = setTimeout(() => player.stop(), 900);
+      shown.add(id);
+      return;
+    }
+    while (next < ac.currentTime + 0.12 && (once === undefined || played < once)) {
       const { track, options } = current();
       for (const v of voicesAt(track.notes, step, options)) sound(ac, out, v, next);
       const heard = step;
@@ -177,14 +221,20 @@ export function playTrack(
       );
       shown.add(id);
       step = (step + 1) % STEPS;
+      played++;
       next += stepSeconds(track.bpm);
     }
   }, 25);
-  return {
+  const player: TrackPlayer = {
     stop: () => {
       clearInterval(timer);
       shown.forEach(clearTimeout);
+      // A player that was already replaced must not silence the new one.
+      if (running !== player) return;
+      running = undefined;
       void ac.suspend();
     },
   };
+  running = player;
+  return player;
 }

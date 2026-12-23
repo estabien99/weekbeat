@@ -18,13 +18,8 @@ import {
 } from '../../core/index.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { localDateTime } from '../format.ts';
 import { SetSegments } from './ui/SetSegments.tsx';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-const nowIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 /** The family the counter offers for now (owner decision 01.12.2026: push-ups first). */
 const FAMILY: Id = 'push-up';
@@ -93,7 +88,14 @@ export function SetCounterCard({
   const dose = day.insteadId ? undefined : day.dose;
   const needsTest = !day.dose || retesting;
   const mine = data.sets
-    .filter((s) => s.profileId === profile.id && !s.blockId && !s.test && s.at.startsWith(today))
+    .filter(
+      (s) =>
+        s.profileId === profile.id &&
+        !!s.exerciseId &&
+        familyOf(s.exerciseId, exercises) === FAMILY &&
+        !s.test &&
+        s.at.startsWith(today),
+    )
     .sort((a, b) => a.at.localeCompare(b.at));
   const last = mine[mine.length - 1];
 
@@ -117,7 +119,7 @@ export function SetCounterCard({
       addMicroSet(db, {
         profileId: profile.id,
         exerciseId: day.exercise.id,
-        at: nowIso(),
+        at: localDateTime(new Date()),
         reps: n,
         test: true,
         source: 'tap',
@@ -202,7 +204,12 @@ export function SetCounterCard({
             className="cta"
             onClick={() =>
               void run(() =>
-                addMicroSet(db, { profileId: profile.id, exerciseId: doing, at: nowIso(), source: 'tap' }),
+                addMicroSet(db, {
+                  profileId: profile.id,
+                  exerciseId: doing,
+                  at: localDateTime(new Date()),
+                  source: 'tap',
+                }),
               ).then((ok) => ok && setAdded(counter.counted + 1))
             }
           >

@@ -331,7 +331,8 @@
     "minutes": "Eine Mikro-Einheit dauert 2–10 Minuten.",
     "reps": "Bitte eine ganze Zahl ab 1 eingeben.",
     "exercise": "Bitte eine Übung wählen.",
-    "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein."
+    "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein.",
+    "seconds": "Bitte ganze Sekunden ab 1 eingeben."
   },
   "data": {
     "title": "Deine Daten",
@@ -1236,5 +1237,48 @@
         "Kleine Pause"
       ]
     }
+  },
+  "journey": {
+    "title": "Deine Reisen",
+    "intro": "Skills, die sich Schritt für Schritt öffnen. Was offen ist, bleibt offen.",
+    "choose": "Reise wählen",
+    "state": {
+      "done": "Frei",
+      "now": "Hier bist du",
+      "next": "Noch zu",
+      "first": "Hier geht es los"
+    },
+    "notStarted": "Starte die Reise, dann kannst du Sätze und Tests eintragen.",
+    "start": "{{name}} starten",
+    "free": "Freigeschaltet. Üb es frei, so oft du magst.",
+    "known": "Kannst du schon. Üb es frei, so oft du magst.",
+    "locked": "Noch zu. Reinhören geht schon: So klingt es, wenn du da bist.",
+    "practise_one": "An {{done}} von {{count}} Tag geübt. Ein Satz am Tag reicht.",
+    "practise_other": "An {{done}} von {{count}} Tagen geübt. Ein Satz am Tag reicht.",
+    "beat": "Schlag deinen Test vom {{date}}: {{result}}. Dann öffnet sich der nächste Schritt.",
+    "firstTest": "Mach einmal deinen eigenen Test. An einem anderen Tag schlägst du ihn, dann öffnet sich der nächste Schritt.",
+    "best": "Dein bester Test: {{result}}",
+    "seconds_one": "{{count}} Sekunde",
+    "seconds_other": "{{count}} Sekunden",
+    "reps_one": "{{count}} Wiederholung",
+    "reps_other": "{{count}} Wiederholungen",
+    "details": "Mehr zur Übung",
+    "addSet": "+1 Satz",
+    "setSaved": "Satz drin.",
+    "setsToday_one": "Heute {{count}} Satz.",
+    "setsToday_other": "Heute {{count}} Sätze.",
+    "test": "Test eintragen",
+    "heldSeconds": "Sauber gehalten, in Sekunden",
+    "cleanReps": "Saubere Wiederholungen",
+    "testHint": "Ein Durchgang, frisch und aufgewärmt. Hör auf, wenn es wehtut oder die Haltung nachlässt.",
+    "weakerSide": "Es zählt die schwächere Seite.",
+    "saveTest": "Test speichern",
+    "testSaved": "Test gespeichert.",
+    "unlocked": "Geschafft! Neuer Sound: „{{sound}}“. Der nächste Schritt ist offen.",
+    "markKnown": "Kann ich schon",
+    "unmarkKnown": "Doch noch üben",
+    "listen": "„{{sound}}“ anhören",
+    "paused": "Dein Plan ruht gerade. Die Reise wartet auf dich.",
+    "finished": "Alle Schritte sind frei. Spiel damit, wie du magst."
   }
 }

@@ -16,13 +16,9 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { db } from '../db.ts';
+import { localDateTime } from '../format.ts';
 import { pathInputFor, usePathWorld } from '../practiceData.ts';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const nowIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 const MINUTES = Array.from({ length: MICRO_MINUTES.max - MICRO_MINUTES.min + 1 }, (_, i) => MICRO_MINUTES.min + i);
 
 /**
@@ -62,7 +58,7 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
     setError('');
     setMessage('');
     try {
-      const id = await logMicro(db, { profileId: profile.id, routineId, at: nowIso(), minutes });
+      const id = await logMicro(db, { profileId: profile.id, routineId, at: localDateTime(new Date()), minutes });
       setLastId(id);
       setMessage(t('micro.logged', { name, count: minutes }));
     } catch (e) {
