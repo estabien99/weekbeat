@@ -2026,6 +2026,10 @@ button.cover {
 }
 
 /* Journeys (#139): a winding map of buttons, top to bottom, so it reads and zooms like any list. */
+.journey-area {
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
 .journey-picks {
   display: flex;
   flex-wrap: wrap;

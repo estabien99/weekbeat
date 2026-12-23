@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
-import { STEPS, stepNotes, stepSeconds, type Voice, voicesAt } from './trackSound.ts';
+import { journeys } from '../exercises/journeys/index.ts';
+import { STEPS, stepSeconds, stepVoices, type Voice, voicesAt } from './trackSound.ts';
 
 const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}): TrackNote => ({
   id: `${day}-${instrument}`,
@@ -58,17 +59,25 @@ describe('voicesAt', () => {
   });
 });
 
-describe('stepNotes', () => {
-  it('gives every step of a journey a sound of its own, on its instrument', () => {
-    for (const i of INSTRUMENTS) {
-      const heard = [0, 1, 2, 3, 4, 5].map((index) => {
-        const notes = stepNotes(i, index);
-        expect(notes.some((n) => n.instrument === i)).toBe(true);
-        return JSON.stringify(
-          all(notes, { withPlanned: true, profileId: 'step', shift: index } as typeof own).slice(0, 12),
-        );
-      });
-      expect(new Set(heard).size, i).toBeGreaterThan(2);
+describe('stepVoices', () => {
+  it('gives every step of every journey a sound of its own', () => {
+    const all = journeys.flatMap((j) => j.steps.map((_, i) => JSON.stringify(stepVoices(j, i))));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('sounds different for journeys on the same instrument, on each of them', () => {
+    for (const instrument of INSTRUMENTS) {
+      for (const index of [0, 1, 2, 3, 4, 5]) {
+        const [a, b] = ['one', 'two'].map((id) => JSON.stringify(stepVoices({ id, instrument }, index)));
+        expect(a, instrument).not.toBe(b);
+      }
     }
+  });
+
+  it('is short, always the same, and gets more layers on the way', () => {
+    const journey = { id: 'one', instrument: 'melody' } as const;
+    expect(stepVoices(journey, 0)).toEqual(stepVoices(journey, 0));
+    expect(stepVoices(journey, 0)).toHaveLength(12);
+    expect(stepVoices(journey, 4).flat().length).toBeGreaterThan(stepVoices(journey, 0).flat().length);
   });
 });

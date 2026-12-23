@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  JOURNEY_AREAS,
   ValidationError,
   addMicroSet,
   isPaused,
@@ -23,6 +24,9 @@ import { localDateTime } from '../format.ts';
 import { JourneyWeek } from './JourneyWeek.tsx';
 import { playStepSound } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
+
+/** Areas that have a journey, in a fixed order. */
+const areas = JOURNEY_AREAS.filter((area) => journeys.some((j) => j.area === area));
 
 /**
  * Journeys (#139): a map of skills that unlock one after the other. A step opens the next one when the person beats
@@ -116,7 +120,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     );
     if (!ok) return;
     // The tap on "save" plays what it unlocked.
-    if (beats) playStepSound(journey.instrument, index);
+    if (beats) playStepSound(journey, index);
     setTesting(false);
     setResult('');
     // Stay on this step, so the message and its sound are in view.
@@ -138,22 +142,34 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     <section className="card journey" aria-labelledby="journey-title">
       <h3 id="journey-title">{t('journey.title')}</h3>
       <p className="muted">{t('journey.intro')}</p>
-      <div className="journey-picks" role="group" aria-label={t('journey.choose')}>
-        {journeys.map((j) => (
-          <button
-            key={j.id}
-            type="button"
-            className="ghost"
-            aria-pressed={j.id === journey.id}
-            onClick={() => {
-              setChosen(j.id);
-              pick(undefined);
-            }}
-          >
-            {j.name[lang]}
-          </button>
-        ))}
-      </div>
+      <span id={`${resultId}-choose`} hidden>
+        {t('journey.choose')}
+      </span>
+      {areas.map((area) => (
+        <div key={area}>
+          <p className="journey-area" id={`${resultId}-${area}`}>
+            {t(`journey.area.${area}`)}
+          </p>
+          <div className="journey-picks" role="group" aria-labelledby={`${resultId}-choose ${resultId}-${area}`}>
+            {journeys
+              .filter((j) => j.area === area)
+              .map((j) => (
+                <button
+                  key={j.id}
+                  type="button"
+                  className="ghost"
+                  aria-pressed={j.id === journey.id}
+                  onClick={() => {
+                    setChosen(j.id);
+                    pick(undefined);
+                  }}
+                >
+                  {j.name[lang]}
+                </button>
+              ))}
+          </div>
+        </div>
+      ))}
       <p>{journey.summary[lang]}</p>
 
       <ol className="journey-map">
@@ -299,7 +315,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
               {t('journey.unmarkKnown')}
             </button>
           )}
-          <button type="button" className="ghost" onClick={() => playStepSound(journey.instrument, index)}>
+          <button type="button" className="ghost" onClick={() => playStepSound(journey, index)}>
             {t('journey.listen', { sound: sp.step.sound[lang] })}
           </button>
         </div>
