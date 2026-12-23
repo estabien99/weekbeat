@@ -1,0 +1,71 @@
+{
+  "id": "dip",
+  "name": {
+    "de": "Dips",
+    "en": "Dips"
+  },
+  "summary": {
+    "de": "Vom Boden über den Stuhl in den freien Stütz.",
+    "en": "From the floor and the chair to holding yourself up."
+  },
+  "area": "strength",
+  "instrument": "bass",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "floor-dip",
+      "exerciseId": "floor-dip",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Kontrabass",
+        "en": "Double bass"
+      }
+    },
+    {
+      "id": "chair-dip",
+      "exerciseId": "chair-dip",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Walking Bass",
+        "en": "Walking bass"
+      }
+    },
+    {
+      "id": "bench-dip",
+      "exerciseId": "bench-dip",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Fretless-Bass",
+        "en": "Fretless bass"
+      }
+    },
+    {
+      "id": "bar-support",
+      "exerciseId": "bar-support",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Tiefer Ton",
+        "en": "Low drone"
+      }
+    },
+    {
+      "id": "dip",
+      "exerciseId": "dip",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Bass-Drop",
+        "en": "Bass drop"
+      }
+    }
+  ]
+}

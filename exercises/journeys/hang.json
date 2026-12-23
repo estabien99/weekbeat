@@ -1,0 +1,60 @@
+{
+  "id": "hang",
+  "name": {
+    "de": "Hängen",
+    "en": "Hang"
+  },
+  "summary": {
+    "de": "Einfach abhängen, mit System.",
+    "en": "Just hanging around, with a plan."
+  },
+  "area": "strength",
+  "instrument": "melody",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "active-hang",
+      "exerciseId": "active-hang",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Triangel",
+        "en": "Triangle"
+      }
+    },
+    {
+      "id": "chin-over-bar-hold",
+      "exerciseId": "chin-over-bar-hold",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Harfe",
+        "en": "Harp"
+      }
+    },
+    {
+      "id": "chin-up-hold",
+      "exerciseId": "chin-up-hold",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Geige",
+        "en": "Violin"
+      }
+    },
+    {
+      "id": "towel-hang",
+      "exerciseId": "towel-hang",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Kadenz",
+        "en": "Cadenza"
+      }
+    }
+  ]
+}

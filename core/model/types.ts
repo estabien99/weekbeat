@@ -189,6 +189,7 @@ export const EQUIPMENT = [
   'kettlebell',
   'dumbbell',
   'pullUpBar',
+  'dipBars',
   'bench',
   'swissBall',
 ] as const;

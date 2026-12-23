@@ -1,0 +1,71 @@
+{
+  "id": "bridge",
+  "name": {
+    "de": "Brücke",
+    "en": "Bridge"
+  },
+  "summary": {
+    "de": "Im Liegen anfangen, auf einem Bein landen.",
+    "en": "Start lying down, end up on one leg."
+  },
+  "area": "strength",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "glute-bridge",
+      "exerciseId": "glute-bridge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Hi-Hat",
+        "en": "Hi-hat"
+      }
+    },
+    {
+      "id": "frog-pump",
+      "exerciseId": "frog-pump",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Snare",
+        "en": "Snare"
+      }
+    },
+    {
+      "id": "bridge-hold",
+      "exerciseId": "bridge-hold",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Trommelwirbel",
+        "en": "Drum roll"
+      }
+    },
+    {
+      "id": "bridge-leg-extension",
+      "exerciseId": "bridge-leg-extension",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Becken",
+        "en": "Cymbal"
+      }
+    },
+    {
+      "id": "single-leg-bridge",
+      "exerciseId": "single-leg-bridge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Breakbeat",
+        "en": "Breakbeat"
+      }
+    }
+  ]
+}

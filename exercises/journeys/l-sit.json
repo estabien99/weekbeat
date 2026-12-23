@@ -1,0 +1,60 @@
+{
+  "id": "l-sit",
+  "name": {
+    "de": "L-Sitz",
+    "en": "L-sit"
+  },
+  "summary": {
+    "de": "Sitzen, nur ohne Boden.",
+    "en": "Sitting, just without the floor."
+  },
+  "area": "strength",
+  "instrument": "synth",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "l-sit-feet-down",
+      "exerciseId": "l-sit-feet-down",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Orgel",
+        "en": "Organ"
+      }
+    },
+    {
+      "id": "tuck-l-sit",
+      "exerciseId": "tuck-l-sit",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Arpeggio",
+        "en": "Arpeggio"
+      }
+    },
+    {
+      "id": "l-sit",
+      "exerciseId": "l-sit",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Streicher",
+        "en": "Strings"
+      }
+    },
+    {
+      "id": "straddle-l-sit",
+      "exerciseId": "straddle-l-sit",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Laserharfe",
+        "en": "Laser harp"
+      }
+    }
+  ]
+}
