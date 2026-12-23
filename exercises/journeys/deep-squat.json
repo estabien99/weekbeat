@@ -1,0 +1,62 @@
+{
+  "id": "deep-squat",
+  "name": {
+    "de": "Tiefe Hocke",
+    "en": "Deep squat"
+  },
+  "summary": {
+    "de": "Unten ankommen und es sich dort gemütlich machen.",
+    "en": "Get down there and make yourself comfortable."
+  },
+  "area": "mobility",
+  "instrument": "drums",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "ankle-rocks",
+      "exerciseId": "ankle-rocks",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Fingerschnipsen",
+        "en": "Finger snap"
+      }
+    },
+    {
+      "id": "supported-deep-squat",
+      "exerciseId": "supported-deep-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Tiefe Trommel",
+        "en": "Deep drum"
+      }
+    },
+    {
+      "id": "squat-sky-reach",
+      "exerciseId": "squat-sky-reach",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Besen",
+        "en": "Brushes"
+      }
+    },
+    {
+      "id": "hindu-squat",
+      "exerciseId": "hindu-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Pauke",
+        "en": "Timpani"
+      }
+    }
+  ]
+}

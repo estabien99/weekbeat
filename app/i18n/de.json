@@ -880,7 +880,8 @@
     "pullUpBar": "Klimmzugstange",
     "dipBars": "Dip-Barren oder feste Stange",
     "bench": "Bank",
-    "swissBall": "Gymnastikball"
+    "swissBall": "Gymnastikball",
+    "jumpRope": "Springseil"
   },
   "workout": {
     "title": "Workout",

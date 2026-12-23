@@ -1,0 +1,76 @@
+{
+  "id": "straddle",
+  "name": {
+    "de": "Grätsche",
+    "en": "Straddle"
+  },
+  "summary": {
+    "de": "Vom Schmetterling zum Pfannkuchen.",
+    "en": "From butterfly to pancake."
+  },
+  "area": "mobility",
+  "instrument": "bass",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "butterfly-stretch",
+      "exerciseId": "butterfly-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Flügelschlag",
+        "en": "Wingbeat"
+      }
+    },
+    {
+      "id": "frog-stretch",
+      "exerciseId": "frog-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Quaken",
+        "en": "Croak"
+      }
+    },
+    {
+      "id": "horse-stance",
+      "exerciseId": "horse-stance",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Galopp",
+        "en": "Gallop"
+      }
+    },
+    {
+      "id": "standing-pancake",
+      "exerciseId": "standing-pancake",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Brummbass",
+        "en": "Humming bass"
+      }
+    },
+    {
+      "id": "seated-pancake",
+      "exerciseId": "seated-pancake",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Dub",
+        "en": "Dub"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "front-split",
+  "name": {
+    "de": "Spagat",
+    "en": "Front split"
+  },
+  "summary": {
+    "de": "In aller Ruhe länger werden.",
+    "en": "Getting longer, in no hurry at all."
+  },
+  "area": "mobility",
+  "instrument": "synth",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "hip-flexor-stretch",
+      "exerciseId": "hip-flexor-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Echo",
+        "en": "Echo"
+      }
+    },
+    {
+      "id": "couch-stretch",
+      "exerciseId": "couch-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Lofi",
+        "en": "Lo-fi"
+      }
+    },
+    {
+      "id": "crossed-leg-reach",
+      "exerciseId": "crossed-leg-reach",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Vocoder",
+        "en": "Vocoder"
+      }
+    },
+    {
+      "id": "front-split",
+      "exerciseId": "front-split",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Sternenklang",
+        "en": "Starlight"
+      }
+    }
+  ]
+}

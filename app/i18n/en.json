@@ -880,7 +880,8 @@
     "pullUpBar": "Pull-up bar",
     "dipBars": "Dip bars or a fixed bar",
     "bench": "Bench",
-    "swissBall": "Exercise ball"
+    "swissBall": "Exercise ball",
+    "jumpRope": "Jump rope"
   },
   "workout": {
     "title": "Workout",

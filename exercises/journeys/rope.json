@@ -1,0 +1,60 @@
+{
+  "id": "rope",
+  "name": {
+    "de": "Seilspringen",
+    "en": "Rope jumping"
+  },
+  "summary": {
+    "de": "Erst ohne Seil, dann mit, dann im Takt.",
+    "en": "First without the rope, then with it, then in time."
+  },
+  "area": "endurance",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "marching-knees",
+      "exerciseId": "marching-knees",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Stampfen",
+        "en": "Stomp"
+      }
+    },
+    {
+      "id": "jumping-jack",
+      "exerciseId": "jumping-jack",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Klatschen",
+        "en": "Handclaps"
+      }
+    },
+    {
+      "id": "pogo-jump",
+      "exerciseId": "pogo-jump",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Gummiball",
+        "en": "Bouncing ball"
+      }
+    },
+    {
+      "id": "rope-jump",
+      "exerciseId": "rope-jump",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Double Time",
+        "en": "Double time"
+      }
+    }
+  ]
+}
