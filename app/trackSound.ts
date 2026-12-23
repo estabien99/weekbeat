@@ -20,8 +20,6 @@ export interface TrackSoundOptions {
   withPlanned: boolean;
   /** Whose track it is; other people's notes answer a fifth higher and a little softer. */
   profileId: string;
-  /** Moves everything up the scale by this many notes (journey steps). */
-  shift?: number;
 }
 
 const PENTATONIC = [0, 3, 5, 7, 10] as const;
@@ -82,7 +80,7 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
         if (same.length === 0) return [];
         const partner = person !== o.profileId;
         const volume = (same.some((n) => n.done) ? 1 : SOFT) * (partner ? PARTNER : 1);
-        return voicesOf(instrument, day + (o.shift ?? 0), inDay, volume, partner ? FIFTH : 0);
+        return voicesOf(instrument, day, inDay, volume, partner ? FIFTH : 0);
       }),
     ),
   ];
@@ -91,34 +89,47 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
 /** Seconds per step; a little slower than a strict sixteenth, so a whole week takes about five seconds. */
 export const stepSeconds = (bpm: number) => (60 / bpm / 4) * 1.15;
 
-/**
- * The sound a journey's step unlocks (#139): a short phrase on the journey's instrument that gets a new layer with
- * every other step.
- */
-export function stepNotes(instrument: Instrument, index: number): TrackNote[] {
-  const layers = [instrument, ...INSTRUMENTS.filter((i) => i !== instrument)].slice(0, 1 + Math.floor(index / 2));
-  return [0, 1, 2].flatMap((day) =>
-    layers.map((i): TrackNote => ({
-      id: `${day}-${i}`,
-      profileId: 'step',
-      day,
-      instrument: i,
-      done: true,
-      kind: 'session',
-    })),
-  );
+const STEP_SOUND_STEPS = 3 * STEPS_PER_DAY;
+/** The step of a day on which each instrument is heard most clearly; journey phrases are made of these. */
+const HIT: Record<Instrument, number> = { bass: 0, drums: 2, melody: 0, synth: 0, percussion: 0 };
+
+/** Which of the twelve steps a journey's phrase plays on: always the first, and four more picked by its id. */
+function phraseOf(journeyId: string): Set<number> {
+  let seed = 2166136261;
+  for (const c of journeyId) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0;
+  const free = Array.from({ length: STEP_SOUND_STEPS - 1 }, (_, i) => i + 1);
+  const hits = new Set([0]);
+  while (hits.size < 5) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    hits.add(free.splice(Math.floor((seed / 2 ** 32) * free.length), 1)[0]!);
+  }
+  return hits;
 }
 
-const STEP_SOUND_STEPS = 3 * STEPS_PER_DAY;
+/**
+ * The sound a journey's step unlocks (#139): the journey's own phrase on its instrument, three beats long. Every step
+ * starts it one place further on and one note higher, and every other step adds a new layer. The phrase comes from the
+ * journey's id, so it stays the same when journeys are added.
+ */
+export function stepVoices(journey: { id: string; instrument: Instrument }, index: number): Voice[][] {
+  const phrase = phraseOf(journey.id);
+  const layers = INSTRUMENTS.filter((i) => i !== journey.instrument).slice(0, Math.floor(index / 2));
+  return Array.from({ length: STEP_SOUND_STEPS }, (_, step) => {
+    const day = Math.floor(step / STEPS_PER_DAY) + index;
+    return [
+      ...(step % STEPS_PER_DAY === 0 ? [{ kind: 'kick', gain: 0.16 } as const] : []),
+      ...(phrase.has((step + index) % STEP_SOUND_STEPS)
+        ? voicesOf(journey.instrument, day, HIT[journey.instrument], 1, 0)
+        : []),
+      ...layers.flatMap((i) => voicesOf(i, day, step % STEPS_PER_DAY, 0.6, 0)),
+    ];
+  });
+}
 
-/** Plays a step's sound once; every step starts on another note, so no two of a journey sound the same. */
-export function playStepSound(instrument: Instrument, index: number): TrackPlayer {
-  const track = { notes: stepNotes(instrument, index), bpm: 100 };
-  return playTrack(
-    () => ({ track, options: { withPlanned: true, profileId: 'step', shift: index } }),
-    undefined,
-    STEP_SOUND_STEPS,
-  );
+/** Plays a step's sound once. */
+export function playStepSound(journey: { id: string; instrument: Instrument }, index: number): TrackPlayer {
+  const steps = stepVoices(journey, index);
+  return play((step) => ({ voices: steps[step]!, bpm: 100 }), undefined, STEP_SOUND_STEPS);
 }
 
 export interface TrackPlayer {
@@ -183,11 +194,22 @@ function sound(ac: AudioContext, out: AudioNode, v: Voice, at: number): void {
 }
 
 /**
- * Plays the loop until `stop`, or only its first `once` steps. `current` is asked at every step, so a session ticked
+ * Plays the loop until `stop`. `current` is asked at every step, so a session ticked
  * off while it plays is heard at once. `onStep` fires when a step is heard. Call it from a tap only.
  */
 export function playTrack(
   current: () => { track: Pick<Track, 'notes' | 'bpm'>; options: TrackSoundOptions },
+  onStep?: (step: number) => void,
+): TrackPlayer {
+  return play((step) => {
+    const { track, options } = current();
+    return { voices: voicesAt(track.notes, step, options), bpm: track.bpm };
+  }, onStep);
+}
+
+/** The player behind both: loops over the 28 steps, or plays only the first `once` of them. */
+function play(
+  heardAt: (step: number) => { voices: Voice[]; bpm: number },
   onStep: (step: number) => void = () => {},
   once?: number,
 ): TrackPlayer {
@@ -209,8 +231,8 @@ export function playTrack(
       return;
     }
     while (next < ac.currentTime + 0.12 && (once === undefined || played < once)) {
-      const { track, options } = current();
-      for (const v of voicesAt(track.notes, step, options)) sound(ac, out, v, next);
+      const { voices, bpm } = heardAt(step);
+      for (const v of voices) sound(ac, out, v, next);
       const heard = step;
       const id = setTimeout(
         () => {
@@ -222,7 +244,7 @@ export function playTrack(
       shown.add(id);
       step = (step + 1) % STEPS;
       played++;
-      next += stepSeconds(track.bpm);
+      next += stepSeconds(bpm);
     }
   }, 25);
   const player: TrackPlayer = {

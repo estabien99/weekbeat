@@ -1246,6 +1246,12 @@
     "title": "Deine Reisen",
     "intro": "Skills, die sich Schritt für Schritt öffnen. Was offen ist, bleibt offen.",
     "choose": "Reise wählen",
+    "area": {
+      "strength": "Kraft",
+      "balance": "Balance",
+      "mobility": "Beweglichkeit",
+      "endurance": "Ausdauer"
+    },
     "state": {
       "done": "Frei",
       "now": "Hier bist du",

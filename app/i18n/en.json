@@ -1246,6 +1246,12 @@
     "title": "Your journeys",
     "intro": "Skills that open step by step. What is open stays open.",
     "choose": "Choose a journey",
+    "area": {
+      "strength": "Strength",
+      "balance": "Balance",
+      "mobility": "Mobility",
+      "endurance": "Endurance"
+    },
     "state": {
       "done": "Free",
       "now": "You are here",
