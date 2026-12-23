@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
-import { STEPS, stepSeconds, stepVoices, type Voice, voicesAt } from './trackSound.ts';
+import { STEPS, stepSeconds, soundOf, stepVoices, type Voice, voicesAt } from './trackSound.ts';
 
 const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}): TrackNote => ({
   id: `${day}-${instrument}`,
@@ -61,7 +61,15 @@ describe('voicesAt', () => {
 
 describe('stepVoices', () => {
   it('gives every step of every journey a sound of its own', () => {
-    const all = journeys.flatMap((j) => j.steps.map((_, i) => JSON.stringify(stepVoices(j, i))));
+    const all = journeys.flatMap((j) => [
+      ...j.steps.map((_, i) => JSON.stringify(stepVoices(soundOf(j, undefined, i), i))),
+      ...(j.fork?.branches ?? []).flatMap((b) =>
+        b.steps.map((_, k) => {
+          const i = j.steps.length + k;
+          return JSON.stringify(stepVoices(soundOf(j, b, i), i));
+        }),
+      ),
+    ]);
     expect(new Set(all).size).toBe(all.length);
   });
 

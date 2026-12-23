@@ -148,3 +148,55 @@ describe('focusRun', () => {
     expect(focus([done])).toBe('k');
   });
 });
+
+describe('a journey with a fork', () => {
+  const step = (id: string, exerciseId: string) => ({ id, exerciseId, goal: { kind: 'beat' } as const, sound: text });
+  const forked: Journey = {
+    ...journey,
+    steps: [journey.steps[1]!],
+    fork: {
+      rhythm: { pathId: 'strength-basics', stepId: 'two-weeks-two-days' },
+      branches: [
+        { id: 'left', name: text, summary: text, steps: [step('push', 'push-up')] },
+        { id: 'right', name: text, summary: text, steps: [step('hang', 'hang')] },
+      ],
+    },
+  };
+  const library = [...exercises, { id: 'hang', hold: true } as Exercise];
+  const go = (over: Partial<JourneyRun>, sets: PracticeSet[] = []) =>
+    journeyProgress({ journey: forked, run: run(over), sets, exercises: library });
+  const skill = [held('2026-11-03', 20), held('2026-11-05', 25)];
+
+  it('stops at the fork once the skill is there, without being finished', () => {
+    expect(go({}).atFork).toBeUndefined();
+    const p = go({}, skill);
+    expect(states(p)).toEqual(['done']);
+    expect(p).toMatchObject({ atFork: true, finished: false });
+    expect(p.current).toBeUndefined();
+  });
+
+  it('goes on along the direction taken and finishes there', () => {
+    const p = go({ branchId: 'right' }, skill);
+    expect(states(p)).toEqual(['done', 'now']);
+    expect(p).toMatchObject({ current: 1, branch: { id: 'right' } });
+    const reps = (day: string, n: number) => set(day, 'push-up', { test: true, reps: n });
+    const left = [...skill, reps('2026-11-06', 5), reps('2026-11-08', 6)];
+    expect(go({ branchId: 'left' }, left).finished).toBe(true);
+    // Changing direction and back loses nothing.
+    expect(states(go({ branchId: 'right' }, left))).toEqual(['done', 'now']);
+    expect(go({ branchId: 'left' }, left).finished).toBe(true);
+  });
+
+  it('keeps a direction open that the person already knew a step of', () => {
+    expect(go({ knownStepIds: ['hold', 'push'] })).toMatchObject({ branch: { id: 'left' }, finished: true });
+  });
+
+  it('stays at the fork when the direction no longer exists', () => {
+    expect(go({ branchId: 'gone' }, skill).atFork).toBe(true);
+  });
+
+  it('is in focus while it waits at the fork', () => {
+    const f = focusRun({ journeys: [forked], runs: [run()], sets: skill, exercises: library });
+    expect(f?.progress.atFork).toBe(true);
+  });
+});

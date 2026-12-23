@@ -35,30 +35,100 @@
         "de": "Tuba",
         "en": "Tuba"
       }
-    },
-    {
-      "id": "toe-touch",
-      "exerciseId": "toe-touch",
-      "goal": {
-        "kind": "practise",
-        "days": 3
-      },
-      "sound": {
-        "de": "Klarinette",
-        "en": "Clarinet"
-      }
-    },
-    {
-      "id": "sit-and-reach",
-      "exerciseId": "sit-and-reach",
-      "goal": {
-        "kind": "practise",
-        "days": 3
-      },
-      "sound": {
-        "de": "Klavier",
-        "en": "Piano"
-      }
     }
-  ]
+  ],
+  "fork": {
+    "rhythm": {
+      "pathId": "stay-flexible",
+      "stepId": "three-days"
+    },
+    "branches": [
+      {
+        "id": "toes",
+        "name": {
+          "de": "Richtung Zehen",
+          "en": "Towards your toes"
+        },
+        "summary": {
+          "de": "Weiter nach vorn, erst im Stehen, dann im Sitzen.",
+          "en": "Further forward, first standing, then sitting."
+        },
+        "steps": [
+          {
+            "id": "toe-touch",
+            "exerciseId": "toe-touch",
+            "goal": {
+              "kind": "practise",
+              "days": 3
+            },
+            "sound": {
+              "de": "Klarinette",
+              "en": "Clarinet"
+            }
+          },
+          {
+            "id": "sit-and-reach",
+            "exerciseId": "sit-and-reach",
+            "goal": {
+              "kind": "practise",
+              "days": 3
+            },
+            "sound": {
+              "de": "Klavier",
+              "en": "Piano"
+            }
+          }
+        ]
+      },
+      {
+        "id": "straddle",
+        "name": {
+          "de": "Richtung Grätsche",
+          "en": "Towards the straddle"
+        },
+        "summary": {
+          "de": "Zur Seite öffnen, vom Schmetterling zum Pfannkuchen.",
+          "en": "Open up to the sides, from butterfly to pancake."
+        },
+        "steps": [
+          {
+            "id": "butterfly-stretch",
+            "exerciseId": "butterfly-stretch",
+            "goal": {
+              "kind": "practise",
+              "days": 3
+            },
+            "sound": {
+              "de": "Harfe",
+              "en": "Harp"
+            }
+          },
+          {
+            "id": "standing-pancake",
+            "exerciseId": "standing-pancake",
+            "goal": {
+              "kind": "practise",
+              "days": 3
+            },
+            "sound": {
+              "de": "Cello",
+              "en": "Cello"
+            }
+          },
+          {
+            "id": "seated-pancake",
+            "exerciseId": "seated-pancake",
+            "goal": {
+              "kind": "practise",
+              "days": 3
+            },
+            "sound": {
+              "de": "Streicher",
+              "en": "Strings"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

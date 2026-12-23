@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS } from '../../core/game/track.ts';
+import { PATHS } from '../../core/paths/catalogue.ts';
 import { JOURNEY_AREAS, type Journey } from '../../core/model/types.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
 import { exerciseLibrary } from '../index.ts';
@@ -14,7 +15,14 @@ const CLAIMS =
   /schmerz|pain|linder|reliev|heil|heal|therap|rehab|verletz|injur|krankheit|disease|abnehm|lose weight|fett|\bfat\b|kalorie|calorie|stoffwechsel|metabolism/i;
 const DOSES = /\d+\s*(sek|sec|s\b|min|wiederhol|rep|mal\b|times|runde|round|satz|sets?\b)/i;
 
-const texts = (j: Journey) => [j.name, j.summary, ...j.steps.map((s) => s.sound)];
+const branches = (j: Journey) => j.fork?.branches ?? [];
+const allSteps = (j: Journey) => [...j.steps, ...branches(j).flatMap((b) => b.steps)];
+const texts = (j: Journey) => [
+  j.name,
+  j.summary,
+  ...branches(j).flatMap((b) => [b.name, b.summary]),
+  ...allSteps(j).map((s) => s.sound),
+];
 
 describe('journey files', () => {
   it('are all loaded, each named after its id', () => {
@@ -24,15 +32,19 @@ describe('journey files', () => {
 
   it.each(journeys.map((j) => [j.id, j] as const))('%s is complete and uses known values', (_id, j) => {
     expect(j.id).toMatch(kebab);
-    expect(Object.keys(j).sort()).toEqual(KEYS);
+    expect(
+      Object.keys(j)
+        .filter((k) => k !== 'fork')
+        .sort(),
+    ).toEqual(KEYS);
     expect(JOURNEY_AREAS).toContain(j.area);
     expect(INSTRUMENTS).toContain(j.instrument);
-    expect(j.steps.length).toBeGreaterThanOrEqual(3);
+    expect(allSteps(j).length).toBeGreaterThanOrEqual(3);
     for (const t of texts(j)) for (const text of [t.de, t.en]) expect(text.trim()).not.toBe('');
   });
 
   it.each(journeys.map((j) => [j.id, j] as const))('%s has steps of its own, each a library exercise', (_id, j) => {
-    for (const s of j.steps) {
+    for (const s of allSteps(j)) {
       expect(s.id).toMatch(kebab);
       expect(
         exerciseLibrary.some((e) => e.id === s.exerciseId),
@@ -43,8 +55,8 @@ describe('journey files', () => {
         expect(Number.isInteger(s.goal.days) && s.goal.days >= 2 && s.goal.days <= 6).toBe(true);
       } else expect(s.goal).toEqual({ kind: 'beat' });
     }
-    expect(new Set(j.steps.map((s) => s.id)).size).toBe(j.steps.length);
-    expect(new Set(j.steps.map((s) => s.sound.de)).size).toBe(j.steps.length);
+    expect(new Set(allSteps(j).map((s) => s.id)).size).toBe(allSteps(j).length);
+    expect(new Set(allSteps(j).map((s) => s.sound.de)).size).toBe(allSteps(j).length);
   });
 
   it.each(journeys.map((j) => [j.id, j] as const))('%s names its rules, claims nothing and sets no dose', (_id, j) => {
@@ -59,6 +71,20 @@ describe('journey files', () => {
         expect(text).not.toMatch(CLAIMS);
         expect(text).not.toMatch(DOSES);
       }
+    }
+  });
+
+  const forks = journeys.filter((j) => j.fork);
+  it.each(forks.map((j) => [j.id, j] as const))('%s forks on a weekly step of a path', (_id, j) => {
+    const { rhythm, branches } = j.fork!;
+    const step = PATHS.find((p) => p.id === rhythm.pathId)?.steps.find((s) => s.id === rhythm.stepId);
+    expect(step?.goal).toHaveProperty('weeks');
+    expect(j.steps.length).toBeGreaterThanOrEqual(2);
+    expect(branches.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(branches.map((b) => b.id)).size).toBe(branches.length);
+    for (const b of branches) {
+      expect(b.id).toMatch(kebab);
+      expect(b.steps.length).toBeGreaterThanOrEqual(2);
     }
   });
 });

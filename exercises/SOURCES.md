@@ -99,6 +99,9 @@
     (no real steps, or a dose without a source). No sun salutation, downward dog or tree pose in wger.
 - The order of a journey's steps (`journeys/*.json`) is our own choice from the exercises' descriptions (confidence
   low); no source for a fixed order was looked for. People can skip steps they already know.
+- Forks (`fork` in `journeys/*.json`, owner decision 23.12.2026): a skill and a weekly rhythm together open two
+  directions. Which exercises make a direction is our own choice (confidence low), as with the order. The rhythm is a
+  step of an existing path, so its number of days and weeks has that step's sources in `knowledge/`.
 - Rejected sources (licence and provenance read 02.12.2026, #105), so nobody checks them again: free-exercise-db (text
   matches bodybuilding.com, the public-domain dedication is not by the author), exercemus/exercises (wger plus the same
   text), zohar-ui/open-exercise-db (merged from those, no provenance per entry, rehab content).

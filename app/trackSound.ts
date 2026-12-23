@@ -126,6 +126,16 @@ export function stepVoices(journey: { id: string; instrument: Instrument }, inde
   });
 }
 
+/** What a step's sound is built from: after a fork, the direction has a phrase of its own. */
+export const soundOf = (
+  journey: { id: string; instrument: Instrument; steps: readonly unknown[] },
+  branch: { id: string } | undefined,
+  index: number,
+) => ({
+  id: branch && index >= journey.steps.length ? `${journey.id}/${branch.id}` : journey.id,
+  instrument: journey.instrument,
+});
+
 /** Plays a step's sound once. */
 export function playStepSound(journey: { id: string; instrument: Instrument }, index: number): TrackPlayer {
   const steps = stepVoices(journey, index);

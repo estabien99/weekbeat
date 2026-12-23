@@ -235,3 +235,7 @@ When the user agrees to continue in a new session, the current session sets it u
   the user (PR #125, 07.12.2026).
 - Gradle in cloud sessions: Maven Central sometimes answers 404 through the proxy and Gradle remembers it. Build
   through a small local cache that retries (init script pointing at it), don't change the project (23.12.2026).
+- An effect must not return what `window.scrollTo` returns: newer Chromium returns a promise there and React calls it
+  as the cleanup. Write `useEffect(() => { window.scrollTo(0, 0); }, [])` with braces (PR #170, 23.12.2026).
+- A change to steps people already walk must keep open what was open: check runs with `knownStepIds`, on the device and
+  in older export files (forks, 23.12.2026).

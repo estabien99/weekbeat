@@ -12,12 +12,11 @@ import {
   refresherOf,
   startRefresher,
   type Lang,
-  type PathStep,
   type Profile,
 } from '../../core/index.ts';
-import { exerciseLibrary } from '../../exercises/index.ts';
-import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { pathGoalText } from '../pathGoal.ts';
 import { pathInputFor, usePathWorld, type PracticeData } from '../practiceData.ts';
 
 /**
@@ -55,28 +54,6 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
     } catch (e) {
       setError(e instanceof ValidationError ? t(`errors.${e.field}`, { defaultValue: e.message }) : String(e));
     }
-  };
-  const exerciseName = (id: string) => exerciseLibrary.find((e) => e.id === id)?.name[lang] ?? id;
-  const goal = ({ goal: g }: PathStep) => {
-    if (g.kind === 'block') {
-      if (!g.exerciseIds?.length) return t('path.goal.block');
-      return t('path.goal.blockWith', { exercises: g.exerciseIds.map(exerciseName).join(', ') });
-    }
-    if (g.kind === 'skill') {
-      return t('path.goal.skill', { exercise: exerciseName(g.exerciseId) });
-    }
-    const weeks = t('practice.weeksOption', { count: g.weeks });
-    if (g.kind === 'minutes') return t('path.goal.minutes', { minutes: g.minutes, weeks });
-    const days = t('path.nDays', { count: g.days });
-    if (g.kind === 'micro') return t('path.goal.micro', { days, weeks });
-    // Mid-sentence: English names in lower case, German nouns keep their capital.
-    const word = (s: string) => (lang === 'en' ? s.toLowerCase() : s);
-    const what = [
-      ...(g.categories ?? []).map((c) => word(t(`activityCategories.${c}`))),
-      ...(g.activityIds ?? []).map((id) => word(activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id)),
-      ...(g.minImpact ? [t('path.goal.impact')] : []),
-    ].join(t('path.goal.or'));
-    return t('path.goal.days', { what, days, weeks });
   };
   const detailProgress = progress?.steps.find((s) => s.step.id === detail?.id);
   const weeklyGoal = detail && detail.goal.kind !== 'block' && detail.goal.kind !== 'skill' ? detail.goal : undefined;
@@ -138,7 +115,7 @@ export function PathCard({ profile, data, today }: { profile: Profile; data: Pra
       {detail && (
         <div className="subcard" aria-live="polite">
           <h4>{detail.title[lang]}</h4>
-          <p>{goal(detail)}</p>
+          <p>{pathGoalText(t, lang, detail)}</p>
           {detailProgress?.thisWeek && weeklyGoal && (
             <p className="muted">
               {t(weeklyGoal.kind === 'minutes' ? 'path.thisWeekMinutes' : 'path.thisWeek', detailProgress.thisWeek)}

@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
-import { planSnacks, removeSnack, setStepKnown, startJourney } from './journeys.ts';
+import { planSnacks, removeSnack, setStepKnown, startJourney, takeBranch } from './journeys.ts';
 import { addMicroSet } from './micro.ts';
 import { createHousehold } from './repo.ts';
 import { validateRows } from './validate.ts';
@@ -99,10 +100,66 @@ describe('holds', () => {
   });
 });
 
+describe('takeBranch', () => {
+  it('keeps the direction taken and lets it change', async () => {
+    const run = await startJourney(db, profileId, 'push-up', '2026-12-23');
+    await takeBranch(db, run, 'power');
+    await takeBranch(db, run, 'power');
+    expect((await db.journeyRuns.get(run))!.branchId).toBe('power');
+    await takeBranch(db, run, 'handstand');
+    expect((await db.journeyRuns.get(run))!.branchId).toBe('handstand');
+  });
+
+  it('refuses an unknown journey and an empty direction', async () => {
+    await expect(takeBranch(db, 'nope', 'power')).rejects.toThrow();
+    const run = await startJourney(db, profileId, 'push-up', '2026-12-23');
+    await expect(takeBranch(db, run, '')).rejects.toThrow();
+  });
+});
+
 describe('export and import', () => {
+  it('still read a file from before forks existed', async () => {
+    await startJourney(db, profileId, 'push-up', '2026-12-23');
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    await importAll(db, { ...file, version: 6 });
+    expect((await db.journeyRuns.toArray())[0]).not.toHaveProperty('branchId');
+  });
+
+  const known = {
+    id: 'r',
+    profileId: 'p',
+    journeyId: 'push-up',
+    startedOn: '2026-12-23',
+    knownStepIds: ['push-up', 'incline-push-up', 'knee-push-up'],
+  };
+
+  it('keep the next step open for someone who was past the fork before it existed', async () => {
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    file.tables.journeyRuns = [known, { ...known, id: 's', journeyId: 'plank' }];
+    await importAll(db, { ...file, version: 6 });
+    expect((await db.journeyRuns.get('r'))!.branchId).toBe('power');
+    expect(await db.journeyRuns.get('s')).not.toHaveProperty('branchId');
+    // In a new file the same run is waiting at the fork.
+    await importAll(db, file);
+    expect(await db.journeyRuns.get('r')).not.toHaveProperty('branchId');
+  });
+
+  it('do the same for the data already on the device', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const before = new Dexie(name);
+    before.version(5).stores({ journeyRuns: 'id, profileId' });
+    await before.table('journeyRuns').bulkAdd([known, { ...known, id: 's', knownStepIds: ['push-up'] }]);
+    before.close();
+    const now = new WeekbeatDB(name);
+    expect((await now.journeyRuns.get('r'))!.branchId).toBe('power');
+    expect(await now.journeyRuns.get('s')).toEqual({ ...known, id: 's', knownStepIds: ['push-up'] });
+    await now.delete();
+  });
+
   it('keep journeys and holds', async () => {
     const run = await startJourney(db, profileId, 'plank', '2026-12-23');
     await setStepKnown(db, run, 'cat-plank', true);
+    await takeBranch(db, run, 'power');
     await planSnacks(db, profileId, [{ exerciseId: 'plank', on: '2026-12-24', journeyId: 'plank' }]);
     await addMicroSet(db, {
       profileId,
@@ -134,6 +191,8 @@ describe('export and import', () => {
     const run = { id: 'r', profileId: 'p', journeyId: 'plank', startedOn: '2026-12-23' };
     expect(validateRows('journeyRuns', [run, { ...run, knownStepIds: ['plank'] }])).toBeNull();
     expect(validateRows('journeyRuns', [{ ...run, knownStepIds: [1] }])).toMatch(/knownStepIds/);
+    expect(validateRows('journeyRuns', [{ ...run, branchId: 'power' }])).toBeNull();
+    expect(validateRows('journeyRuns', [{ ...run, branchId: 3 }])).toMatch(/branchId/);
     expect(validateRows('journeyRuns', [{ ...run, score: 5 }])).toMatch(/score/);
     const snack = { id: 'n', profileId: 'p', exerciseId: 'plank', on: '2026-12-24' };
     expect(validateRows('plannedSnacks', [snack, { ...snack, journeyId: 'plank' }])).toBeNull();

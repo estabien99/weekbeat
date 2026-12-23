@@ -1312,7 +1312,29 @@
       "chooseNext": "Nächste Reise wählen",
       "open": "Schritt öffnen"
     },
-    "chooseOther": "Andere Reise wählen"
+    "chooseOther": "Andere Reise wählen",
+    "fork": {
+      "hidden": "Hier teilt sich dein Weg",
+      "hiddenText": "Skill und Rhythmus zusammen öffnen eine neue Richtung. Welche, siehst du dann.",
+      "skill": "Schaffe: {{name}}",
+      "rhythm": "Halte den Rhythmus: {{name}}",
+      "met": "Geschafft:",
+      "open": "Noch offen:",
+      "discovered": "Neue Richtung entdeckt",
+      "discoveredText": "Du kannst „{{skill}}“ und hältst deinen Rhythmus „{{rhythm}}“. Beides zusammen öffnet diese Weiche.",
+      "otherStays": "Die andere Richtung bleibt offen. Du kannst jederzeit wechseln, nichts geht verloren.",
+      "sounds": "Neue Sounds: {{sounds}}",
+      "take": "Diese Richtung nehmen",
+      "takeLabel": "Diese Richtung nehmen: {{name}}",
+      "taken": "{{name}}: Der nächste Schritt ist offen.",
+      "here": "Hier bist du unterwegs.",
+      "title": "Deine Weiche",
+      "following": "Du bist unterwegs: {{name}}. Die andere Richtung bleibt offen.",
+      "see": "Weiche ansehen",
+      "choose": "Such dir aus, wohin es weitergeht. Die andere Richtung bleibt offen.",
+      "waiting": "Den Skill hast du. Jetzt fehlt noch der Rhythmus „{{name}}“.",
+      "countsFrom": "Der Rhythmus zählt ab dem Tag, an dem du diesen Pfad wählst."
+    }
   },
   "snack": {
     "weekTitle": "So übst du diesen Schritt",

@@ -5,8 +5,8 @@
     "en": "One-leg squat"
   },
   "summary": {
-    "de": "Vom Stuhl bis runter auf ein Bein, und wieder hoch.",
-    "en": "From the chair all the way down on one leg, and back up."
+    "de": "Vom Stuhl in den Ausfallschritt. Dann teilt sich dein Weg.",
+    "en": "From a chair to the split squat. Then your way splits."
   },
   "area": "strength",
   "instrument": "percussion",
@@ -44,39 +44,95 @@
         "de": "Conga",
         "en": "Conga"
       }
-    },
-    {
-      "id": "bulgarian-split-squat",
-      "exerciseId": "bulgarian-split-squat",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Cajón",
-        "en": "Cajón"
-      }
-    },
-    {
-      "id": "one-leg-chair-squat",
-      "exerciseId": "one-leg-chair-squat",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Djembe",
-        "en": "Djembe"
-      }
-    },
-    {
-      "id": "one-leg-squat",
-      "exerciseId": "one-leg-squat",
-      "goal": {
-        "kind": "beat"
-      },
-      "sound": {
-        "de": "Percussion-Solo",
-        "en": "Percussion solo"
-      }
     }
-  ]
+  ],
+  "fork": {
+    "rhythm": {
+      "pathId": "mtb-balance",
+      "stepId": "two-weeks-two-days"
+    },
+    "branches": [
+      {
+        "id": "one-leg",
+        "name": {
+          "de": "Richtung Einbein-Kniebeuge",
+          "en": "Towards the one-leg squat"
+        },
+        "summary": {
+          "de": "Mehr Kraft auf jeder Seite, bis ein Bein allein reicht.",
+          "en": "More strength on each side until one leg is enough."
+        },
+        "steps": [
+          {
+            "id": "bulgarian-split-squat",
+            "exerciseId": "bulgarian-split-squat",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Cajón",
+              "en": "Cajón"
+            }
+          },
+          {
+            "id": "one-leg-chair-squat",
+            "exerciseId": "one-leg-chair-squat",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Djembe",
+              "en": "Djembe"
+            }
+          },
+          {
+            "id": "one-leg-squat",
+            "exerciseId": "one-leg-squat",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Percussion-Solo",
+              "en": "Percussion solo"
+            }
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "name": {
+          "de": "Richtung Balance",
+          "en": "Towards balance"
+        },
+        "summary": {
+          "de": "Ruhig auf einem Bein stehen, am Ende mit geschlossenen Augen.",
+          "en": "Stand calmly on one leg, with your eyes closed at the end."
+        },
+        "steps": [
+          {
+            "id": "single-leg-deadlift",
+            "exerciseId": "single-leg-deadlift",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Marimba",
+              "en": "Marimba"
+            }
+          },
+          {
+            "id": "one-leg-stand-eyes-closed",
+            "exerciseId": "one-leg-stand-eyes-closed",
+            "goal": {
+              "kind": "beat"
+            },
+            "sound": {
+              "de": "Regenmacher",
+              "en": "Rainstick"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }
