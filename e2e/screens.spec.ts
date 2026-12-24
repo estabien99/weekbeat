@@ -2150,6 +2150,11 @@ for (const lang of ['de', 'en'] as const) {
     await expectAccessible(page);
     await shot(page, '13b-week-snack', project, lang);
 
+    // The track shows today's open snack as planned; it has no session to mark done (#173).
+    await page.goto('/#/track');
+    await expect(page.locator('.track-notes li')).toContainText(t.track.planned);
+    await page.goto('/#/');
+
     // Heute says what it is, why and how; one tap and it is done.
     await tab(page, t.nav.today).click();
     const snack = page.getByRole('region', { name: catPlank });

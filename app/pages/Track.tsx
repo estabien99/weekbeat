@@ -249,7 +249,7 @@ export function Track({ profile }: { profile: Profile }) {
                 </span>
                 {n.done ? (
                   <span className="ok">{t('track.done')}</span>
-                ) : n.profileId === profile.id && n.planned!.start.slice(0, 10) <= today ? (
+                ) : n.profileId === profile.id && n.planned && n.planned.start.slice(0, 10) <= today ? (
                   <button
                     type="button"
                     aria-label={t('today.doneLabel', { activity: nameOf(n) })}
