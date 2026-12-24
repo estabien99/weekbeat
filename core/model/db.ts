@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   ActivityType,
   Availability,
@@ -22,6 +22,8 @@ import type {
   StoredWeather,
   XPEvent,
 } from './types.ts';
+import { toIsoDate } from '../week.ts';
+import { movePushUpPath } from './pushUpPath.ts';
 import { validateRows } from './validate.ts';
 
 /**
@@ -99,6 +101,9 @@ export class WeekbeatDB extends Dexie {
     this.version(7).stores({
       stepPictures: 'id, profileId',
     });
+    this.version(8)
+      .stores({})
+      .upgrade((tx) => intoJourney((name) => tx.table(name)));
   }
 }
 
@@ -120,6 +125,22 @@ function keepDirection(run: JourneyRun): JourneyRun {
     : run;
 }
 
+/** Moves everyone's push-up path into the push-up journey (#177), in stored data and in older export files. */
+async function intoJourney(table: (name: string) => Table): Promise<void> {
+  const moved = movePushUpPath(
+    {
+      profiles: (await table('profiles').toArray()) as Profile[],
+      enrollments: (await table('pathEnrollments').toArray()) as PathEnrollment[],
+      runs: (await table('journeyRuns').toArray()) as JourneyRun[],
+      blocks: (await table('practiceBlocks').toArray()) as PracticeBlock[],
+      sets: (await table('practiceSets').toArray()) as PracticeSet[],
+    },
+    toIsoDate(new Date()),
+  );
+  await table('pathEnrollments').bulkPut([...moved.enrollments]);
+  await table('journeyRuns').bulkPut([...moved.runs]);
+}
+
 export const EXPORT_FORMAT = 'weekbeat-export';
 /**
  * 2: adds customExercises; 3: adds practiceBlocks, practiceSets, pathEnrollments; 4: logs may carry `device` (#128).
@@ -127,9 +148,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 6: adds journeyRuns and plannedSnacks, practice sets may carry `seconds` (#139).
  * 7: journey runs may carry `branchId` (#139).
  * 8: profiles may carry `genre` (#139).
+ * 9: the push-up path is part of the push-up journey (#177); older files are moved over on import.
  * Older files still import.
  */
-export const EXPORT_VERSION = 8;
+export const EXPORT_VERSION = 9;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
@@ -188,6 +210,7 @@ export async function importAll(db: WeekbeatDB, file: ExportFile): Promise<void>
       const old = table.name === 'journeyRuns' && file.version < 7;
       await table.bulkAdd(old ? (rows as JourneyRun[]).map(keepDirection) : rows);
     }
+    if (file.version < 9) await intoJourney((name) => db.table(name));
     // Pictures are not in the file: those of people who are still here stay, nobody else's are left behind.
     const people = await db.profiles.toCollection().primaryKeys();
     await db.stepPictures.where('profileId').noneOf(people).delete();

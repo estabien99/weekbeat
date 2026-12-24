@@ -1,22 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import {
-  pathById,
-  pathProgress,
-  toIsoDate,
-  weekOf,
-  weekTrack,
-  type Lang,
-  type PathEnrollment,
-  type Profile,
-} from '../../core/index.ts';
+import { toIsoDate, weekOf, weekTrack, type Lang, type Profile } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { SONG_HASH, genreOf, useJourneySongs } from '../journeySongs.ts';
 import { BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
-import { pathInputFor, usePathWorld, type PracticeData } from '../practiceData.ts';
+import { usePathWorld, type PracticeData } from '../practiceData.ts';
+import { rhythmLine } from '../rhythmLine.ts';
 import { mondayIso, TRACK_HASH, useTrackData } from '../trackData.ts';
 
 /** The rest of the Pfad, one line each: where it stands and the way in. Details live on their own pages (#139). */
@@ -42,25 +34,8 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
   const song = songs[0]?.song;
 
   const { notes } = weekTrack({ weekStart, profileIds: [profile.id], ...trackData, catalogue: activityCatalogue });
-  const rhythm = (enrollment: PathEnrollment | undefined) => {
-    const path = enrollment && pathById(enrollment.pathId);
-    if (!path) return [];
-    const progress = pathProgress(pathInputFor(world, profile, enrollment, path, today));
-    const now = progress.current !== undefined ? progress.steps[progress.current] : undefined;
-    const minutes = now?.step.goal.kind === 'minutes';
-    return [
-      {
-        id: path.id,
-        name: path.name[lang],
-        text: !now
-          ? t('path.finished')
-          : now.thisWeek
-            ? t(minutes ? 'path.thisWeekMinutes' : 'path.thisWeek', now.thisWeek)
-            : now.step.title[lang],
-      },
-    ];
-  };
-  const rhythms = [...rhythm(data.enrollment), ...rhythm(data.microEnrollment)];
+  const at = { world, profile, today };
+  const rhythms = [data.enrollment, data.microEnrollment].flatMap((e) => rhythmLine(t, lang, at, e)?.name ?? []);
   const { active } = data;
   const links = [
     {
@@ -68,6 +43,11 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
       title: t('path.links.journey'),
       text:
         snacks > 0 ? t('snack.planned', { count: snacks }) : t('path.links.journeyText', { count: journeys.length }),
+    },
+    {
+      href: RHYTHM_HASH,
+      title: t('path.links.rhythm'),
+      text: rhythms.length > 0 ? rhythms.join(' · ') : t('path.links.rhythmText'),
     },
     {
       href: BLOCK_HASH,
@@ -97,41 +77,19 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
   ];
 
   return (
-    <>
-      <section className="card" aria-labelledby="rhythm-title">
-        <h3 id="rhythm-title">{t('path.rhythm.title')}</h3>
-        {rhythms.length === 0 ? (
-          <p className="muted">{t('path.rhythm.none')}</p>
-        ) : (
-          <ul className="rhythms">
-            {rhythms.map((r) => (
-              <li key={r.id}>
-                <strong>{r.name}</strong>
-                <span className="muted">{r.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="actions">
-          <a className="btn" href={RHYTHM_HASH}>
-            {t(rhythms.length === 0 ? 'path.rhythm.choose' : 'path.rhythm.open')}
-          </a>
-        </div>
-      </section>
-      <nav className="card" aria-label={t('path.links.label')}>
-        <ul className="link-list path-links">
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href}>
-                <span>
-                  {l.title}
-                  <span className="muted small">{l.text}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </>
+    <nav className="card" aria-label={t('path.links.label')}>
+      <ul className="link-list path-links">
+        {links.map((l) => (
+          <li key={l.href}>
+            <a href={l.href}>
+              <span>
+                {l.title}
+                <span className="muted small">{l.text}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

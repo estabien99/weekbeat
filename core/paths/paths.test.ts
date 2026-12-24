@@ -3,7 +3,7 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import type { LoggedActivity, Path, PathEnrollment, PathStepGoal, PracticeBlock } from '../model/types.ts';
 import { profile } from '../planner/fixtures.ts';
-import { PATHS, pathById } from './catalogue.ts';
+import { ALL_PATHS, PATHS, pathById } from './catalogue.ts';
 import { activeEnrollment, coopPartners, pathProgress, refresherOf, type PathInput } from './progress.ts';
 
 describe('path catalogue', () => {
@@ -12,8 +12,8 @@ describe('path catalogue', () => {
     const activities = new Set(activityCatalogue.map((a) => a.id));
     const exercises = new Set(exerciseLibrary.map((e) => e.id));
     const categories = new Set(activityCatalogue.map((a) => a.category));
-    expect(new Set(PATHS.map((p) => p.id)).size).toBe(PATHS.length);
-    for (const p of PATHS) {
+    expect(new Set(ALL_PATHS.map((p) => p.id)).size).toBe(ALL_PATHS.length);
+    for (const p of ALL_PATHS) {
       expect(p.name.de && p.name.en && p.summary.de && p.summary.en).toBeTruthy();
       expect(new Set(p.steps.map((s) => s.id)).size).toBe(p.steps.length);
       for (const s of p.steps) {
@@ -39,6 +39,11 @@ describe('path catalogue', () => {
   it('gives the MTB path its own steps, not the strength basics again', () => {
     const steps = (id: string) => JSON.stringify(pathById(id)!.steps.map((s) => s.goal));
     expect(steps('mtb-balance')).not.toBe(steps('strength-basics'));
+  });
+
+  it('no longer offers the push-up path but still knows it (#177)', () => {
+    expect(PATHS.some((p) => p.id === 'push-up-skill')).toBe(false);
+    expect(pathById('push-up-skill')).toBeDefined();
   });
 
   it('walks the push-up path along the library’s harder variants', () => {

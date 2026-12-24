@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
+  activeEnrollment,
+  isPaused,
+  pathById,
   takeBranch,
   type Journey,
   type JourneyProgress,
@@ -13,8 +16,8 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { db } from '../db.ts';
 import { rhythmOf } from '../forkGate.ts';
 import { pathGoalText } from '../pathGoal.ts';
-import { RHYTHM_HASH } from '../pathPages.ts';
 import { usePathWorld } from '../practiceData.ts';
+import { TakeRhythm } from './TakeRhythm.tsx';
 
 /**
  * A journey's fork (#139): first a riddle with its two keys, a skill and a weekly rhythm; then the directions to
@@ -78,12 +81,15 @@ export function JourneyFork({
             </span>
           </li>
         </ul>
-        {!rhythm.met && !rhythm.walking && (
+        {!rhythm.met && !rhythm.walking && !!run && !isPaused(profile, today) && (
           <div className="actions">
             <p className="muted small">{t('journey.fork.countsFrom')}</p>
-            <a className="btn" href={RHYTHM_HASH}>
-              {t('path.rhythm.choose')}
-            </a>
+            <TakeRhythm
+              profile={profile}
+              today={today}
+              pathId={rhythm.path.id}
+              switches={!!activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind)}
+            />
           </div>
         )}
       </section>

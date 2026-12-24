@@ -579,8 +579,9 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
       // The Pfad is a short overview: no journey and no rhythm yet, each with its way in.
+      const rhythmLink = page.getByRole('link', { name: new RegExp(`^${t.path.links.rhythm}`) });
       await expect(page.getByRole('region', { name: t.journey.now.none })).toBeVisible();
-      await expect(page.getByRole('region', { name: t.path.rhythm.title })).toContainText(t.path.rhythm.none);
+      await expect(rhythmLink).toContainText(t.path.links.rhythmText);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -598,7 +599,7 @@ for (const lang of ['de', 'en'] as const) {
 
       // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
       await tab(page, t.nav.path).click();
-      await page.getByRole('link', { name: t.path.rhythm.choose, exact: true }).click();
+      await rhythmLink.click();
       await expect(page).toHaveTitle(title(t.path.rhythm.title));
       await expect(tab(page, t.nav.path)).toHaveAttribute('aria-current', 'page');
       const suggest = page.getByRole('region', { name: T[lang].path.suggest.title });
@@ -642,7 +643,10 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
       await page.getByRole('link', { name: t.track.back }).click();
-      await expect(page.locator('.rhythms li')).toHaveCount(2);
+      await expect(rhythmLink).toContainText(microName);
+      await expect(page.locator('.journey-rhythm')).toContainText(
+        lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics',
+      );
       await page.getByRole('link', { name: new RegExp(`^${t.practice.title}`) }).click();
       await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
@@ -1912,7 +1916,9 @@ for (const lang of ['de', 'en'] as const) {
     const riddle = card.getByRole('region', { name: f.hidden });
     await expect(riddle.locator('.fork-key.met')).toHaveCount(0);
     for (const b of push) await expect(card).not.toContainText(b.name[lang]);
-    await expect(riddle.getByRole('link', { name: t.path.rhythm.choose })).toBeVisible();
+    const basics = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
+    const takeRhythm = t.path.rhythm.take.replace('{{name}}', basics);
+    await expect(riddle.getByRole('button', { name: takeRhythm })).toBeVisible();
 
     // The skill alone is not enough: the Pfad says what is missing.
     const knownStepIds = ['incline-push-up', 'knee-push-up', 'push-up'];
@@ -1924,6 +1930,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13d-fork-hidden', project, lang);
     await tab(page, t.nav.path).click();
+    await expect(page.getByRole('button', { name: takeRhythm })).toBeVisible();
     await expect(page.getByRole('region', { name: f.hidden })).toContainText(f.waiting.split('„')[0]!.split('“')[0]!);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
@@ -2116,8 +2123,18 @@ for (const lang of ['de', 'en'] as const) {
     const name = squatFile.name[lang];
     const card = page.getByRole('region', { name: t.journey.title });
     await card.getByRole('button', { name, exact: true }).click();
+    // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
+    const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
+    await expect(card).toContainText(t.journey.withRhythm.replace('{{name}}', balance));
     await card.getByRole('button', { name: t.journey.start.replace('{{name}}', name), exact: true }).click();
     await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
+    expect(await firstRow(page, 'pathEnrollments')).toMatchObject({ pathId: 'mtb-balance' });
+    await tab(page, t.nav.path).click();
+    await expect(page.getByRole('region', { name: squat.name[lang], exact: true })).toContainText(balance);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13k-path-journey-rhythm', project, lang);
 
     // The micro break on Heute offers one set of the step first; it counts for the journey and can be taken back.
     await tab(page, t.nav.today).click();

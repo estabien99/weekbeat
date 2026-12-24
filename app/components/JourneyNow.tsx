@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
+  activeEnrollment,
   addMicroSet,
   focusRun,
   isPaused,
+  pathById,
   removePracticeSet,
   type Lang,
   type Profile,
@@ -19,9 +21,11 @@ import { loadJourneyData } from '../journeyData.ts';
 import { mixHash } from '../journeySongs.ts';
 import { stepGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
-import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { JOURNEY_HASH } from '../pathPages.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { useDateText } from '../useDateText.ts';
+import { JourneyRhythm } from './JourneyRhythm.tsx';
+import { TakeRhythm } from './TakeRhythm.tsx';
 import { JourneyRecord } from './ui/JourneyRecord.tsx';
 
 /** "You are here" on the Pfad (#139): the journey in focus, its current step and the one thing to do about it. */
@@ -70,12 +74,16 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
           <a className="btn cta" href={JOURNEY_HASH}>
             {t('journey.fork.see')}
           </a>
-          {!rhythm.met && (
-            <a className="btn" href={RHYTHM_HASH}>
-              {t(rhythm.walking ? 'path.rhythm.open' : 'path.rhythm.choose')}
-            </a>
+          {!rhythm.met && !rhythm.walking && !paused && (
+            <TakeRhythm
+              profile={profile}
+              today={today}
+              pathId={rhythm.path.id}
+              switches={!!activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind)}
+            />
           )}
         </div>
+        <JourneyRhythm profile={profile} today={today} />
       </section>
     );
   }
@@ -103,6 +111,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
             {t(focus ? 'journey.now.chooseNext' : 'journey.choose')}
           </a>
         </div>
+        <JourneyRhythm profile={profile} today={today} />
       </section>
     );
   }
@@ -161,6 +170,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
         </button>
       )}
       {error && <p role="alert">{error}</p>}
+      <JourneyRhythm profile={profile} today={today} journey={focus.journey} />
     </section>
   );
 }

@@ -9,3 +9,4 @@ export * from './track.ts';
 export * from './journeys.ts';
 export * from './fork.ts';
 export * from './song.ts';
+export * from './rhythm.ts';

@@ -1,5 +1,6 @@
 import type { WeekbeatDB } from './db.ts';
 import { isPaused } from './health.ts';
+import { activePathOf, enrollPath } from './practice.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, IsoDate, PlannedSnack, StepPicture } from './types.ts';
 
@@ -7,17 +8,27 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Starts, steps already known, directions taken and planned snacks (#139). Everything else about a journey is derived (core/game/journeys.ts). */
 
-/** Starts a journey, or returns the run the person already has: a rested journey simply goes on. */
-export async function startJourney(db: WeekbeatDB, profileId: Id, journeyId: Id, on: IsoDate): Promise<Id> {
+/**
+ * Starts a journey, or returns the run the person already has: a rested journey simply goes on. `rhythmPathId`: the
+ * weekly rhythm that comes with it (#177); a rhythm the person already has stays.
+ */
+export async function startJourney(
+  db: WeekbeatDB,
+  profileId: Id,
+  journeyId: Id,
+  on: IsoDate,
+  rhythmPathId?: Id,
+): Promise<Id> {
   if (!ISO.test(on)) throw new ValidationError('startedOn', 'Day must be YYYY-MM-DD');
   if (!journeyId) throw new ValidationError('journey', 'Choose a journey');
-  return db.transaction('rw', db.profiles, db.journeyRuns, async () => {
+  return db.transaction('rw', db.profiles, db.journeyRuns, db.pathEnrollments, async () => {
     if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
     const own = await db.journeyRuns.where('profileId').equals(profileId).toArray();
     const run = own.find((r) => r.journeyId === journeyId);
     if (run) return run.id;
     const id = crypto.randomUUID();
     await db.journeyRuns.add({ id, profileId, journeyId, startedOn: on });
+    if (rhythmPathId && !(await activePathOf(db, profileId))) await enrollPath(db, profileId, rhythmPathId, on);
     return id;
   });
 }
