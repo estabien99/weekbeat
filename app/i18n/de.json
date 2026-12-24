@@ -1022,7 +1022,10 @@
     "today_one": "Heute: {{count}} Bewegungspause",
     "today_other": "Heute: {{count}} Bewegungspausen",
     "noPath": "Du gehst gerade keinen Mikro-Pfad.",
-    "choosePath": "Mikro-Pfad wählen"
+    "choosePath": "Mikro-Pfad wählen",
+    "needs": "Dafür brauchst du: {{list}}.",
+    "how": "So geht’s",
+    "or": "Oder einfach kurz bewegen"
   },
   "counter": {
     "eyebrow": "Variante des Tages",

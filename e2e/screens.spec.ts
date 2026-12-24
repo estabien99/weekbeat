@@ -2119,6 +2119,21 @@ for (const lang of ['de', 'en'] as const) {
     await card.getByRole('button', { name: t.journey.start.replace('{{name}}', name), exact: true }).click();
     await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
 
+    // The micro break on Heute offers one set of the step first; it counts for the journey and can be taken back.
+    await tab(page, t.nav.today).click();
+    const micro = page.locator('.micro-journey');
+    await expect(micro).toContainText(squat.name[lang]);
+    await micro.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', squat.name[lang]) }).click();
+    await expect(micro).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+    expect(await firstRow(page, 'practiceSets')).toMatchObject({ exerciseId: squat.id });
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await micro.scrollIntoViewIfNeeded();
+    await shot(page, '13j-micro-journey', project, lang);
+    await micro.getByRole('button', { name: t.practice.undo }).click();
+    await expect(micro).not.toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+
     await tab(page, t.nav.week).click();
     const line = page.getByRole('region', { name: squat.name[lang], exact: true });
     await expect(line).toContainText(t.week.journeyNone);
@@ -2197,6 +2212,9 @@ for (const lang of ['de', 'en'] as const) {
     await tab(page, t.nav.today).click();
     const snack = page.getByRole('region', { name: catPlank });
     await expect(snack).toContainText(plank);
+    // The snack is the step already, so the micro break does not repeat it.
+    await expect(page.locator('.micro-card')).toBeVisible();
+    await expect(page.locator('.micro-journey')).toHaveCount(0);
     await snack.scrollIntoViewIfNeeded();
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
