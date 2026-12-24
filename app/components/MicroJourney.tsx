@@ -5,6 +5,7 @@ import { ValidationError, addMicroSet, removePracticeSet, type Lang, type Profil
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
+import { quickSet } from '../quickSet.ts';
 import { journeyFocusFrom, loadJourneyData } from '../journeyData.ts';
 
 /**
@@ -29,6 +30,7 @@ export function MicroJourney({ profile, today }: { profile: Profile; today: stri
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && !s.blockId && s.at.startsWith(today))
     .sort((a, b) => a.at.localeCompare(b.at));
+  const quick = quickSet(t, data.sets, profile.id, exercise);
   const equipment = exercise.equipment.filter((q) => q !== 'none');
   const run = async (fn: () => Promise<unknown>) => {
     setError('');
@@ -60,19 +62,21 @@ export function MicroJourney({ profile, today }: { profile: Profile; today: stri
         <div className="actions">
           <button
             type="button"
-            aria-label={t('snack.setLabel', { name: exercise.name[lang] })}
+            aria-label={t('snack.setLabel', { name: exercise.name[lang] }) + quick.suffix}
             onClick={() =>
               void run(() =>
                 addMicroSet(db, {
                   profileId: profile.id,
                   exerciseId: exercise.id,
                   at: localDateTime(new Date()),
+                  ...quick.amount,
                   source: 'tap',
                 }),
               )
             }
           >
             {t('snack.set')}
+            {quick.suffix}
           </button>
           {setsToday.length > 0 && (
             <button

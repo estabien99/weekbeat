@@ -134,5 +134,10 @@
         ]
       }
     ]
+  },
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "reverse-lunge",
+    "journeyId": "deep-squat"
   }
 }

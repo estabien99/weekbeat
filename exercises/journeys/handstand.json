@@ -68,5 +68,10 @@
         "en": "Orchestra"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "seconds",
+    "exerciseId": "high-plank",
+    "journeyId": "l-sit"
+  }
 }

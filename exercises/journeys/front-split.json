@@ -60,5 +60,10 @@
         "en": "Starlight"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "hamstring-stretch",
+    "journeyId": "straddle"
+  }
 }

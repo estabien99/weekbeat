@@ -78,5 +78,10 @@
         "en": "Drum solo"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "seconds",
+    "exerciseId": "bicycle-crunch",
+    "journeyId": "push-up"
+  }
 }

@@ -7,6 +7,7 @@ import {
   addMicroSet,
   focusRun,
   isPaused,
+  journeyMilestones,
   pathById,
   removePracticeSet,
   type Lang,
@@ -23,6 +24,7 @@ import { stepGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 import { usePathWorld } from '../practiceData.ts';
+import { quickSet } from '../quickSet.ts';
 import { useDateText } from '../useDateText.ts';
 import { JourneyRhythm } from './JourneyRhythm.tsx';
 import { TakeRhythm } from './TakeRhythm.tsx';
@@ -116,6 +118,8 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     );
   }
 
+  const quick = quickSet(t, data.sets, profile.id, exercise);
+  const finds = journeyMilestones({ ...focus, ...data, exercises: exerciseLibrary });
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && s.at.startsWith(today))
     .sort((a, b) => a.at.localeCompare(b.at));
@@ -145,12 +149,14 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
                   profileId: profile.id,
                   exerciseId: exercise.id,
                   at: localDateTime(new Date()),
+                  ...quick.amount,
                   source: 'tap',
                 }),
               )
             }
           >
             {t('journey.addSet')}
+            {quick.suffix}
           </button>
         )}
         <a className="btn" href={JOURNEY_HASH}>
@@ -159,6 +165,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
       </div>
       <div role="status">
         {setsToday.length > 0 && <p className="meta">{t('journey.setsToday', { count: setsToday.length })}</p>}
+        {finds.found.some((f) => f.on === today) && <p>✦ {t('journey.finds.new')}</p>}
       </div>
       {setsToday.length > 0 && !paused && (
         <button

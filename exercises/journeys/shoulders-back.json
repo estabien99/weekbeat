@@ -72,5 +72,10 @@
         "en": "Trumpet"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "doorway-chest-stretch",
+    "journeyId": "hang"
+  }
 }

@@ -67,5 +67,10 @@
         "en": "Breakbeat"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "superman",
+    "journeyId": "one-leg-balance"
+  }
 }

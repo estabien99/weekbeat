@@ -12,6 +12,7 @@ const journey: Journey = {
   area: 'strength',
   instrument: 'bass',
   ruleIds: [],
+  finds: { unit: 'reps', exerciseId: 'extra', journeyId: 'k' },
   steps: [],
   fork: { rhythm: { pathId: 'strength-basics', stepId: 'two-weeks-two-days' }, branches: [] },
 };

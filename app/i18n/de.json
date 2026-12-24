@@ -1349,7 +1349,35 @@
       "waiting": "Den Skill hast du. Jetzt fehlt noch der Rhythmus „{{name}}“.",
       "countsFrom": "Der Rhythmus zählt ab dem Tag, an dem du ihn mitnimmst."
     },
-    "withRhythm": "Dazu bekommst du den passenden Wochenrhythmus: {{name}}."
+    "withRhythm": "Dazu bekommst du den passenden Wochenrhythmus: {{name}}.",
+    "short": {
+      "reps": "{{value}} Wdh.",
+      "seconds": "{{value}} Sek."
+    },
+    "setReps": "Wiederholungen (optional)",
+    "setSeconds": "Sekunden (optional)",
+    "finds": {
+      "title": "Versteckt am Weg",
+      "hidden": "Hier ist noch etwas versteckt. Was, siehst du, wenn du da bist.",
+      "new": "Du hast etwas entdeckt!",
+      "sound": "Neuer Sound: Glockenspiel für deinen Song",
+      "exercise": "Neue Übung am Wegrand: {{name}}",
+      "journey": "Neue Richtung: Von hier geht es gut weiter zu „{{name}}“",
+      "hear": "Deinen Song hören",
+      "look": "Reise ansehen",
+      "on": "{{amount}}, am {{date}}",
+      "reps_one": "{{count}} Wiederholung",
+      "reps_other": "{{count}} Wiederholungen",
+      "seconds_one": "{{count}} Sekunde gehalten",
+      "seconds_other": "{{count}} Sekunden gehalten",
+      "days_one": "{{count}} Übungstag",
+      "days_other": "{{count}} Übungstage",
+      "how": {
+        "reps": "Es zählen saubere Wiederholungen, die du einträgst, auch von leichteren Varianten. Pro Tag bis zu {{max}}. Pausen kosten nichts.",
+        "seconds": "Es zählen saubere Sekunden, die du einträgst, auch von leichteren Varianten. Pro Tag bis zu {{max}}. Pausen kosten nichts.",
+        "days": "Es zählt jeder Übungstag, egal wie viele Sätze. Pausen kosten nichts."
+      }
+    }
   },
   "snack": {
     "weekTitle": "So übst du diesen Schritt",
@@ -1429,7 +1457,8 @@
         "name": "Ambient",
         "text": "fast nur Luft"
       }
-    }
+    },
+    "special": "Glockenspiel"
   },
   "finale": {
     "title": "Dein Mix",

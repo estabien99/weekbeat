@@ -52,6 +52,18 @@ describe('songs', () => {
     expect(quiet.every((v) => v.kind === 'tone')).toBe(true);
   });
 
+  it('ring with the special sound in two of four bars, never in a quiet part', () => {
+    const rings = (at: number, b = bar()) =>
+      steps.flatMap((step) => {
+        const o = { genre: 'funk' as const, layers, bar: b, at, step, seed: 1 };
+        return songVoices({ ...o, special: true }).slice(songVoices(o).length);
+      }).length;
+    expect([0, 1, 2, 3].map((at) => rings(at))).toEqual([0, 0, 4, 4]);
+    expect(rings(2, bar({ quiet: true }))).toBe(0);
+    // Also before the first instrument.
+    expect(rings(2, bar({ layers: 0 }))).toBe(4);
+  });
+
   it('last four beats a bar', () => {
     expect(songSeconds('house', 30)).toBeCloseTo(60);
   });

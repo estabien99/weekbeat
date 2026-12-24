@@ -2467,3 +2467,18 @@ button.journey-node[aria-pressed='true'] {
 .journey .subcard > [aria-live] > * {
   margin: 0;
 }
+
+/* A set with its repetitions or seconds (#177): the field sits above its buttons on narrow screens. */
+.add-set {
+  align-items: end;
+}
+.add-set label {
+  display: grid;
+  gap: 4px;
+}
+.add-set input {
+  width: 9rem;
+}
+.journey-finds {
+  margin-top: 16px;
+}

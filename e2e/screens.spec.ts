@@ -6,6 +6,7 @@ import library from '../exercises/exercises.json' with { type: 'json' };
 import toesFile from '../exercises/journeys/forward-fold.json' with { type: 'json' };
 import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
+import journeyDip from '../exercises/journeys/dip.json' with { type: 'json' };
 import squatFile from '../exercises/journeys/squat.json' with { type: 'json' };
 import geocoding from '../connectors/open-meteo/fixtures/geocoding-muenchen.json' with { type: 'json' };
 
@@ -1976,6 +1977,77 @@ for (const lang of ['de', 'en'] as const) {
     await expect(now).toContainText(exercise('close-grip-push-up'));
   });
 
+  test(`hidden milestones: collected repetitions bring up a sound, an exercise and a direction (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const f = t.journey.finds;
+    const set = (i: number, reps: number) => {
+      const day = new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10);
+      return {
+        id: `s${i}`,
+        profileId: alex.id,
+        exerciseId: 'incline-push-up',
+        at: `${day}T10:00`,
+        source: 'tap',
+        reps,
+      };
+    };
+    const wide = library.find((e) => e.id === 'wide-push-up')!.name[lang];
+    await seed(page, {
+      journeyRuns: [{ id: 'run', profileId: alex.id, journeyId: 'push-up', startedOn: '2026-10-01' }],
+      practiceSets: [set(0, 60), set(1, 36)],
+    });
+    await page.goto('/#/reise');
+    const finds = page.getByRole('region', { name: f.title });
+    await expect(finds).toContainText(f.hidden);
+    await expect(finds).toContainText(t.game.ofTarget.replace('{{done}}', '96').replace('{{target}}', '100'));
+    await expect(finds).not.toContainText(f.sound);
+    await expect(finds).not.toContainText(wide);
+
+    // The field offers the own last number; a set with it finds the sound.
+    const card = page.locator('.card.journey');
+    await expect(card.getByLabel(t.journey.setReps)).toHaveValue('36');
+    await card.getByLabel(t.journey.setReps).fill('8');
+    await card.getByRole('button', { name: t.journey.addSet, exact: true }).click();
+    await expect(card.getByRole('status')).toContainText(f.new);
+    await expect(finds).toContainText(f.sound);
+    await expect(finds).not.toContainText(wide);
+    await finds.scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13l-finds', project, lang);
+    await finds.getByRole('link', { name: f.hear }).click();
+    await expect(page.locator('.song .hero')).toContainText(t.song.special);
+
+    // The Pfad's one-tap set repeats the last number and says so.
+    await tab(page, t.nav.path).click();
+    const here = page.locator('.journey-now');
+    await expect(here).toContainText(f.new);
+    await here
+      .getByRole('button', { name: `${t.journey.addSet} · ${t.journey.short.reps.replace('{{value}}', '8')}` })
+      .click();
+    await expect(here).toContainText(t.journey.setsToday_other.replace('{{count}}', '2'));
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '13m-path-find', project, lang);
+
+    // A long way on, all three are there and the way leads to another journey.
+    await seed(page, { practiceSets: Array.from({ length: 20 }, (_, i) => set(i, 60)) });
+    await page.goto('/#/reise');
+    await expect(finds.locator('li')).toHaveCount(3);
+    await expect(finds).toContainText(wide);
+    await expect(finds.getByRole('progressbar')).toHaveCount(0);
+    await expectAccessible(page);
+    await shot(page, '13n-finds-all', project, lang);
+    await finds.getByRole('button', { name: f.look }).click();
+    await expect(card.locator('h4').first()).toBeFocused();
+    await expect(card.locator('h4').first()).toHaveText(journeyDip.name[lang]);
+  });
+
   test(`journey song: grows with the journey, plays in the chosen genre (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     const errors: string[] = [];
@@ -2205,7 +2277,7 @@ for (const lang of ['de', 'en'] as const) {
 
     // One full workout, chosen for the step; the person picks day and time.
     await button(t.snack.workout).click();
-    await expect(card.getByLabel(t.editor.what)).toHaveValue('workout:core-round');
+    await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('workout:core-round');
     await card.getByLabel(t.manualLog.duration).fill('25');
     await button(t.common.save).click();
     await expect(card.getByText(t.editor.added)).toBeVisible();

@@ -12,6 +12,7 @@ const journey: Journey = {
   area: 'strength',
   instrument: 'melody',
   ruleIds: [],
+  finds: { unit: 'reps', exerciseId: 'extra', journeyId: 'k' },
   steps: [
     step('a', { kind: 'practise', days: 3 }),
     step('b', { kind: 'practise', days: 2 }),

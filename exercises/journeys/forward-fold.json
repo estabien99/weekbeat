@@ -130,5 +130,10 @@
         ]
       }
     ]
+  },
+  "finds": {
+    "unit": "days",
+    "exerciseId": "knee-to-chest",
+    "journeyId": "front-split"
   }
 }

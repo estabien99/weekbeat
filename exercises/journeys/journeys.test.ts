@@ -8,7 +8,7 @@ import { journeys } from './index.ts';
 
 const files = Object.keys(import.meta.glob('./*.json')).map((f) => f.slice(2, -5));
 const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const KEYS = ['area', 'id', 'instrument', 'name', 'ruleIds', 'steps', 'summary'];
+const KEYS = ['area', 'finds', 'id', 'instrument', 'name', 'ruleIds', 'steps', 'summary'];
 
 // Not a medical device, and no doses (as in exercises.test.ts).
 const CLAIMS =
@@ -73,6 +73,25 @@ describe('journey files', () => {
       }
     }
   });
+
+  it.each(journeys.map((j) => [j.id, j] as const))(
+    '%s hides an exercise beside its way and another journey',
+    (_id, j) => {
+      const { unit, exerciseId, journeyId } = j.finds;
+      expect(allSteps(j).map((s) => s.exerciseId)).not.toContain(exerciseId);
+      const found = exerciseLibrary.find((e) => e.id === exerciseId);
+      expect(found).toBeDefined();
+      // Nothing the journey itself did not ask for: no equipment that would have to be bought.
+      expect(['none', 'wall', 'mat']).toContain(found!.equipment[0]);
+      expect(journeys.some((x) => x.id === journeyId)).toBe(true);
+      expect(journeyId).not.toBe(j.id);
+      // The unit fits what the steps ask people to do.
+      const steps = allSteps(j).map((s) => exerciseLibrary.find((e) => e.id === s.exerciseId)!);
+      if (unit === 'days') expect(j.area).toBe('mobility');
+      else
+        expect(steps.filter((e) => !!e.hold === (unit === 'seconds')).length * 2).toBeGreaterThanOrEqual(steps.length);
+    },
+  );
 
   const forks = journeys.filter((j) => j.fork);
   it.each(forks.map((j) => [j.id, j] as const))('%s forks on a weekly step of a path', (_id, j) => {

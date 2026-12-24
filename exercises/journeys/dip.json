@@ -67,5 +67,10 @@
         "en": "Bass drop"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "high-plank",
+    "journeyId": "pull-up"
+  }
 }

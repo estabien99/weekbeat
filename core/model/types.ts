@@ -562,6 +562,11 @@ export interface Journey {
   /** The steps in order; with a `fork`, the ones before it. */
   steps: JourneyStep[];
   fork?: JourneyFork;
+  /**
+   * Hidden milestones (#177): what is collected on the way (clean repetitions, seconds held or practice days), the
+   * extra exercise and the next journey it leads to. The amounts are in `MILESTONE_TUNING`.
+   */
+  finds: { unit: 'reps' | 'seconds' | 'days'; exerciseId: Id; journeyId: Id };
 }
 
 /**

@@ -56,5 +56,10 @@
         "en": "Double time"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "torso-rotation",
+    "journeyId": "one-leg-balance"
+  }
 }
