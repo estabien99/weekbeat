@@ -58,6 +58,8 @@ export interface PlanInput {
   daylight?: Daylight[];
   /** Per person, the current step of their active path when it asks for days of activity (#107). */
   pathFocus?: PathFocus[];
+  /** Per person, the open step of the journey in focus (#177). */
+  journeyFocus?: JourneyFocus[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
   weights?: ScoringWeights;
 }
@@ -76,6 +78,20 @@ export interface PathFocus {
   minImpact?: Impact;
   activityIds?: Id[];
   days: number;
+}
+
+/**
+ * The open step of the journey a person is on (#177). The planner starts a built-in workout with it where it fits and
+ * suggests days for one short set of it (`Plan.snacks`); neither adds a session beyond the goal.
+ */
+export interface JourneyFocus {
+  profileId: Id;
+  journeyId: Id;
+  journeyName: I18nText;
+  exerciseId: Id;
+  /** Days with a set of the exercise, and days with a planned snack of it. */
+  practisedOn: IsoDate[];
+  snacksOn: IsoDate[];
 }
 
 export interface Daylight {
@@ -134,7 +150,7 @@ export interface Candidate {
   /** Household members who have the same activity at the same place and start. */
   withProfileIds?: Id[];
   /** Built-in workouts: the template and the exercises picked for this week. */
-  workout?: SessionWorkout & { template: WorkoutTemplate; worked: MuscleGroup[] };
+  workout?: SessionWorkout & { template: WorkoutTemplate; worked: MuscleGroup[]; step?: JourneyFocus };
 }
 
 /** A household member's session another person could join (same activity, place and start). */
@@ -199,10 +215,20 @@ export interface PlanNote {
   text: I18nText;
 }
 
+export interface SnackProposal {
+  id: Id;
+  profileId: Id;
+  journeyId: Id;
+  exerciseId: Id;
+  on: IsoDate;
+}
+
 export interface Plan {
   weekStart: IsoDate;
   /** New proposals only (status "proposed"); anchors are not repeated. */
   proposals: Proposal[];
+  /** Days for a short set of the journey's step (#177); saved only when the person accepts them. */
+  snacks: SnackProposal[];
   offers: DeloadOffer[];
   notes: PlanNote[];
 }

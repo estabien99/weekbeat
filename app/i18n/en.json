@@ -19,7 +19,14 @@
     "hasProposal": "proposal",
     "past": "This week is over. Here you can see what you did.",
     "nothing": "Nothing logged",
-    "logged": "Logged"
+    "logged": "Logged",
+    "journeyDays_one": "On {{count}} day this week.",
+    "journeyDays_other": "On {{count}} days this week.",
+    "journeyNone": "Not in this week yet.",
+    "journeyHint": "Tap \"Plan my week\" and Weekbeat suggests days.",
+    "journey": "Your journey: {{name}}",
+    "journeySuggested_one": "{{count}} day suggested.",
+    "journeySuggested_other": "{{count}} days suggested."
   },
   "settings": {
     "language": "Language",
@@ -1361,7 +1368,8 @@
     "inWeek": "Exercise snack: {{name}}",
     "notToday": "Not today",
     "list": "Exercise snacks",
-    "weekIntro": "Pick what fits your week."
+    "weekIntro": "Pick what fits your week.",
+    "suggested": "For your journey \"{{journey}}\"."
   },
   "song": {
     "title": "Your song",

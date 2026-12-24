@@ -15,6 +15,7 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { rhythmOf } from '../forkGate.ts';
 import { localDateTime } from '../format.ts';
+import { loadJourneyData } from '../journeyData.ts';
 import { mixHash } from '../journeySongs.ts';
 import { stepGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
@@ -30,14 +31,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
   const dateText = useDateText();
   const [error, setError] = useState('');
   const world = usePathWorld(profile);
-  const data = useLiveQuery(async () => {
-    const [runs, sets, blocks] = await Promise.all([
-      db.journeyRuns.where('profileId').equals(profile.id).toArray(),
-      db.practiceSets.where('profileId').equals(profile.id).toArray(),
-      db.practiceBlocks.where('profileId').equals(profile.id).toArray(),
-    ]);
-    return { runs, sets, blocks };
-  }, [profile.id]);
+  const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   if (!data) return null;
 
   const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });

@@ -4,6 +4,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
 import { loadDaylight } from './daylight.ts';
 import { withProviderLimits } from './memberships.ts';
+import { loadJourneyFocus } from './journeyData.ts';
 import { pathFocusFor } from './pathFocus.ts';
 import { storedWeather } from './weather.ts';
 
@@ -39,6 +40,8 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     storedWeather(weekStart, weekEnd),
     loadDaylight(weekStart),
   ]);
+  const today = notBefore.slice(0, 10);
+  const focus = await Promise.all(profiles.map((p) => loadJourneyFocus(p.id, today)));
   return {
     weekStart,
     notBefore,
@@ -64,7 +67,9 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
       blocks,
       catalogue: activityCatalogue,
       rules: knowledgeRules,
-      today: notBefore.slice(0, 10),
+      today,
     }),
+    // The open step of each person's journey (#177).
+    journeyFocus: focus.filter((f) => f !== undefined),
   };
 }

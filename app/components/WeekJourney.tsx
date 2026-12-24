@@ -1,0 +1,39 @@
+import { useTranslation } from 'react-i18next';
+import { journeyDays, type JourneyFocus, type Lang, type PlannedSession } from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
+import { JOURNEY_HASH } from '../pathPages.ts';
+
+/** The week's line about the journey (#177): the open step and on how many days this week has it. */
+export function WeekJourney({
+  focus,
+  weekStart,
+  sessions,
+  suggested,
+}: {
+  focus: JourneyFocus;
+  weekStart: string;
+  sessions: readonly PlannedSession[];
+  /** Days the shown proposal has for the step; without a proposal the line says how to get one. */
+  suggested?: number;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const count = journeyDays(focus, weekStart, sessions).length;
+  const text =
+    count > 0
+      ? t('week.journeyDays', { count })
+      : suggested
+        ? t('week.journeySuggested', { count: suggested })
+        : t('week.journeyNone');
+  return (
+    <section className="card week-journey" aria-labelledby="week-journey">
+      <p className="step">{t('week.journey', { name: focus.journeyName[lang] })}</p>
+      <h3 id="week-journey">{exerciseLibrary.find((e) => e.id === focus.exerciseId)?.name[lang]}</h3>
+      <p className="muted">
+        {text}
+        {count === 0 && suggested === undefined && ` ${t('week.journeyHint')}`}
+      </p>
+      <a href={JOURNEY_HASH}>{t('journey.now.open')}</a>
+    </section>
+  );
+}

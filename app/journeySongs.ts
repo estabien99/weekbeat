@@ -15,7 +15,7 @@ import {
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
-import { db } from './db.ts';
+import { loadJourneyData } from './journeyData.ts';
 import type { SongPlayback } from './songSound.ts';
 import { seedOf } from './trackSound.ts';
 
@@ -50,23 +50,16 @@ export interface SongOfJourney {
 
 /** The songs of the person's journeys, the one in focus first; undefined while loading. */
 export function useJourneySongs(profile: Profile, today: string): SongOfJourney[] | undefined {
-  const data = useLiveQuery(async () => {
-    const [runs, sets, blocks] = await Promise.all([
-      db.journeyRuns.where('profileId').equals(profile.id).toArray(),
-      db.practiceSets.where('profileId').equals(profile.id).toArray(),
-      db.practiceBlocks.where('profileId').equals(profile.id).toArray(),
-    ]);
-    return { runs, sets, blocks };
-  }, [profile.id]);
+  const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   if (!data) return undefined;
-  const { runs, sets, blocks } = data;
-  const focus = focusRun({ journeys, runs, sets, blocks, exercises: exerciseLibrary })?.run.id;
+  const { runs, sets, blocks, sessions } = data;
+  const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.run.id;
   const pauses = pausePeriods(profile, today);
   return runs
     .flatMap((run) => {
       const journey = journeys.find((j) => j.id === run.journeyId);
       if (!journey) return [];
-      const progress = journeyProgress({ journey, run, sets, blocks, exercises: exerciseLibrary });
+      const progress = journeyProgress({ journey, run, sets, blocks, sessions, exercises: exerciseLibrary });
       return [{ journey, run, progress, song: journeySong({ journey, run, progress, sets, blocks, pauses }) }];
     })
     .sort(

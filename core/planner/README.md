@@ -43,6 +43,11 @@ Rules:
   days of activity (the app derives it, `app/pathFocus.ts`). While the week has fewer matching days, matching
   activities become options and the `path` term prefers them, with "Schritt n von m in „…“" as the why. A soft
   preference: it never adds sessions beyond the person's goal (`path.ts`).
+- **Journeys** (#177): `PlanInput.journeyFocus` holds the open step of each person's journey (the app derives it,
+  `app/journeyData.ts`). A built-in workout starts with it where it fits the template, and `Plan.snacks` suggests days
+  for one short set until the week has as many as the WHO's strength days: never on rest days or in a pause, always
+  with a day in between. Snacks are no sessions: they need no free window and never count toward the goal
+  (`journey.ts`).
 - **Programmes** (e.g. the Freeletics Coach): sessions take turns in `typicalSessions` order, one per day; a session
   with `placeIds` only goes to those places (and gets no home fallback); the programme's current `weekdays` score
   full, other days half, so the plan keeps them unless another day fits clearly better.
