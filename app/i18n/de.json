@@ -612,7 +612,8 @@
       "streak": "{{count}} Wochen in Folge",
       "variety-week": "{{count}} Bereiche in einer Woche",
       "path-finished": "Rhythmus geschafft: {{name}}",
-      "variants-tried": "Alle Varianten probiert: {{name}}"
+      "variants-tried": "Alle Varianten probiert: {{name}}",
+      "challenge": "{{name}}: {{what}}"
     },
     "questsTitle": "Aufgaben im {{month}}",
     "quests": {
@@ -1377,6 +1378,29 @@
         "seconds": "Es zählen saubere Sekunden, die du einträgst, auch von leichteren Varianten. Pro Tag bis zu {{max}}. Pausen kosten nichts.",
         "days": "Es zählt jeder Übungstag, egal wie viele Sätze. Pausen kosten nichts."
       }
+    },
+    "challenge": {
+      "title": "Große Herausforderung",
+      "reps_one": "{{count}} Wiederholung an einem Tag",
+      "reps_other": "{{count}} Wiederholungen an einem Tag",
+      "seconds_one": "{{count}} Sekunde halten an einem Tag",
+      "seconds_other": "{{count}} Sekunden halten an einem Tag",
+      "days_one": "Deinen Schritt an einem Tag",
+      "days_other": "Alle {{count}} Schritte deiner Reise an einem Tag",
+      "ready": "Du warst zuletzt schon nah dran. Wenn du Lust hast, ist das etwas für dich.",
+      "today": "Heute {{done}} von {{target}}",
+      "how": {
+        "reps": "Verteil kleine Sätze über den Tag und lass in jedem etwas übrig. Leichtere Varianten zählen genauso. Wenn etwas wehtut oder die Haltung nachlässt, hör auf.",
+        "seconds": "Verteil kurze Haltezeiten über den Tag und lass jedes Mal etwas übrig. Leichtere Varianten zählen genauso. Wenn etwas wehtut oder die Haltung nachlässt, hör auf.",
+        "days": "Ein sauberer Satz von jedem Schritt, verteilt über den Tag, wie es passt. Wenn etwas wehtut, hör auf."
+      },
+      "optional": "Ein Extra, kein Muss. Es läuft nicht ab, und deine Reise geht auch ohne weiter.",
+      "on": "Geschafft am {{date}}",
+      "new": "Große Herausforderung geschafft! Dein Track hat jetzt eine Fanfare.",
+      "sound": "Dein Track hat dafür eine Fanfare. Mit jeder weiteren wird sie länger.",
+      "hear": "Track anhören",
+      "why": "Woher die Tipps kommen",
+      "source": "Quelle"
     }
   },
   "snack": {

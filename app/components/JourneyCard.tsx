@@ -9,6 +9,7 @@ import {
   focusRun,
   isPaused,
   pathById,
+  journeyChallenges,
   journeyMilestones,
   journeyProgress,
   lastAmount,
@@ -28,6 +29,8 @@ import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal, testAmount } from '../journeyText.ts';
 import { amountOf } from '../quickSet.ts';
+import { challengeOpen } from '../challengeText.ts';
+import { JourneyChallenge } from './JourneyChallenge.tsx';
 import { JourneyFinds } from './JourneyFinds.tsx';
 import { JourneyFork } from './JourneyFork.tsx';
 import { StepPicture } from './StepPicture.tsx';
@@ -98,6 +101,19 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const milestones = (sets = data.sets) =>
     run && journeyMilestones({ journey, run, sets, sessions: data.sessions, exercises: exerciseLibrary });
   const finds = milestones();
+  const challenges = (sets = data.sets) =>
+    run &&
+    journeyChallenges({
+      journey,
+      run,
+      progress,
+      sets,
+      sessions: data.sessions,
+      exercises: exerciseLibrary,
+      today,
+      restDays: profile.restDays,
+    });
+  const challenge = challenges();
   // Repetitions or seconds of a set are only asked for where the journey collects them.
   const collects = journey.finds.unit === (exercise.hold ? 'seconds' : 'reps');
   const entered = amount ?? String(lastAmount(data.sets, profile.id, exercise) ?? '');
@@ -128,11 +144,16 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       return false;
     }
   };
-  /** Says so when a set or test brings up something hidden. */
+  /** Says so when a set or test finishes the big challenge or brings up something hidden. */
   const withFind = (text: string, value: number | undefined) => {
     const at = localDateTime(new Date());
     const set = { id: '', profileId: profile.id, exerciseId: exercise.id, at, source: 'tap' };
-    const after = milestones([...data.sets, { ...set, ...amountOf(exercise, value) }]);
+    const sets = [...data.sets, { ...set, ...amountOf(exercise, value) }];
+    const open = challenge && challengeOpen(profile, today, challenge);
+    if (open && challenges(sets)!.done.length > challenge.done.length) {
+      return `${text} ${t('journey.challenge.new')}`;
+    }
+    const after = milestones(sets);
     return after && finds && after.found.length > finds.found.length ? `${text} ${t('journey.finds.new')}` : text;
   };
   const addSet = async () => {
@@ -441,6 +462,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
         </div>
       </div>
       {!progress.atFork && fork}
+      {challenge && <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />}
       {finds && (
         <JourneyFinds
           journey={journey}

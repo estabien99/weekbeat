@@ -7,6 +7,7 @@ import {
   addMicroSet,
   focusRun,
   isPaused,
+  journeyChallenges,
   journeyMilestones,
   pathById,
   removePracticeSet,
@@ -15,6 +16,7 @@ import {
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
+import { challengeOpen, challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
 import { rhythmOf } from '../forkGate.ts';
 import { localDateTime } from '../format.ts';
@@ -53,6 +55,19 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     }
   };
 
+  const challenge =
+    focus &&
+    challengeOpen(
+      profile,
+      today,
+      journeyChallenges({ ...focus, ...data, exercises: exerciseLibrary, today, restDays: profile.restDays }),
+    );
+  const wink = challenge && (
+    <p>
+      ★ {t('journey.challenge.title')}: {challengeText(t, focus.journey.finds.unit, challenge.target)}
+    </p>
+  );
+
   if (focus?.progress.atFork) {
     const rhythm = world && rhythmOf(focus.journey, profile, world, today);
     if (!rhythm) return null;
@@ -72,6 +87,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
             ? t('journey.fork.choose')
             : `${t('journey.fork.waiting', { name: rhythm.path.name[lang] })} ${pathGoalText(t, lang, rhythm.step)}`}
         </p>
+        {wink}
         <div className="actions">
           <a className="btn cta" href={JOURNEY_HASH}>
             {t('journey.fork.see')}
@@ -103,6 +119,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
             <p className="meta">{t(focus ? 'journey.finished' : 'journey.now.noneText')}</p>
           </div>
         </div>
+        {wink}
         <div className="actions">
           {focus && (
             <a className="btn cta" href={mixHash(focus.run.id)}>
@@ -138,6 +155,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
         </div>
       </div>
       <p>{paused ? t('journey.paused') : stepGoal(t, dateText, sp, exercise)}</p>
+      {wink}
       <div className="actions">
         {!paused && (
           <button

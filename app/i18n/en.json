@@ -612,7 +612,8 @@
       "streak": "{{count}} weeks in a row",
       "variety-week": "{{count}} kinds in one week",
       "path-finished": "Rhythm finished: {{name}}",
-      "variants-tried": "Tried every variant: {{name}}"
+      "variants-tried": "Tried every variant: {{name}}",
+      "challenge": "{{name}}: {{what}}"
     },
     "questsTitle": "Quests in {{month}}",
     "quests": {
@@ -1377,6 +1378,29 @@
         "seconds": "Clean seconds you enter count, also from easier variants. Up to {{max}} a day. Breaks cost nothing.",
         "days": "Every practice day counts, however many sets. Breaks cost nothing."
       }
+    },
+    "challenge": {
+      "title": "Big challenge",
+      "reps_one": "{{count}} repetition in one day",
+      "reps_other": "{{count}} repetitions in one day",
+      "seconds_one": "{{count}} second held in one day",
+      "seconds_other": "{{count}} seconds held in one day",
+      "days_one": "Your step in one day",
+      "days_other": "All {{count}} steps of your journey in one day",
+      "ready": "You came close lately. If you feel like it, this one is for you.",
+      "today": "Today {{done}} of {{target}}",
+      "how": {
+        "reps": "Spread small sets over the day and leave something in every one. Easier variants count just the same. Stop if something hurts or your form slips.",
+        "seconds": "Spread short holds over the day and leave something every time. Easier variants count just the same. Stop if something hurts or your form slips.",
+        "days": "One clean set of every step, spread over the day as it suits you. Stop if something hurts."
+      },
+      "optional": "An extra, not a must. It does not run out, and your journey goes on without it.",
+      "on": "Done on {{date}}",
+      "new": "Big challenge done! Your track now has a fanfare.",
+      "sound": "Your track has a fanfare for it. Every further one makes it longer.",
+      "hear": "Listen to your track",
+      "why": "Where the tips come from",
+      "source": "Source"
     }
   },
   "snack": {

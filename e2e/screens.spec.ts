@@ -2048,6 +2048,62 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.locator('h4').first()).toHaveText(journeyDip.name[lang]);
   });
 
+  test(`big challenge: shows only when ready, done brings a badge and a fanfare (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const c = t.journey.challenge;
+    const set = (day: string, reps: number) => ({
+      id: `s${day}`,
+      profileId: alex.id,
+      exerciseId: 'push-up',
+      at: `${day}T07:00`,
+      source: 'tap',
+      reps,
+    });
+    const knownStepIds = ['incline-push-up', 'knee-push-up', 'push-up'];
+    const run = { id: 'run', profileId: alex.id, journeyId: 'push-up', startedOn: '2026-11-01', branchId: 'power' };
+    await seed(page, {
+      journeyRuns: [{ ...run, knownStepIds }],
+      practiceSets: [set('2026-11-09', 40), set('2026-11-11', 40)],
+    });
+    // Two days that came close are not enough, and nothing hints at a challenge.
+    await page.goto('/#/reise');
+    const card = page.locator('.card.journey');
+    await expect(card.getByRole('region', { name: t.journey.finds.title })).toBeVisible();
+    await expect(page.getByText(c.title)).toHaveCount(0);
+
+    await seed(page, { practiceSets: [set('2026-11-13', 40), set('2026-11-18', 38)] });
+    const challenge = card.getByRole('region', { name: c.title });
+    const fifty = c.reps_other.replace('{{count}}', '50');
+    await expect(challenge).toContainText(fifty);
+    await expect(challenge).toContainText(c.today.replace('{{done}}', '38').replace('{{target}}', '50'));
+    await challenge.getByText(c.why).click();
+    await challenge.scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13o-challenge', project, lang);
+    await tab(page, t.nav.path).click();
+    await expect(page.locator('.journey-now')).toContainText(fifty);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '13p-path-challenge', project, lang);
+
+    // The set that reaches it.
+    await page.goto('/#/reise');
+    await card.locator('.journey-node').nth(2).click();
+    await card.getByLabel(t.journey.setReps).fill('12');
+    await card.getByRole('button', { name: t.journey.addSet, exact: true }).click();
+    await expect(card.getByRole('status')).toContainText(c.new);
+    await expect(challenge).toContainText(c.sound);
+    await expect(challenge.getByRole('progressbar')).toHaveCount(0);
+    await expectAccessible(page);
+    await shot(page, '13q-challenge-done', project, lang);
+    await tab(page, t.nav.me).click();
+    await expect(page.locator('.card.game .badges')).toContainText(fifty);
+  });
+
   test(`journey song: grows with the journey, plays in the chosen genre (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     const errors: string[] = [];

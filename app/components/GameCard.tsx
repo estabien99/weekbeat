@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import {
   GAME_TUNING,
+  challengeBadges,
   gameState,
   householdGame,
   pathBadges,
@@ -19,7 +20,9 @@ import {
   type WeeklyGoal,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
+import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 
@@ -32,7 +35,7 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const data = useLiveQuery(async () => {
-    const [household, people, logs, planned, enrollments, blocks, sets] = await Promise.all([
+    const [household, people, logs, planned, enrollments, blocks, sets, runs] = await Promise.all([
       db.households.get(profile.householdId),
       db.profiles.where('householdId').equals(profile.householdId).toArray(),
       db.loggedActivities.toArray(),
@@ -40,9 +43,10 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
       db.pathEnrollments.toArray(),
       db.practiceBlocks.toArray(),
       db.practiceSets.toArray(),
+      db.journeyRuns.where('profileId').equals(profile.id).toArray(),
     ]);
-    return { gameMode: household?.gameMode, people, logs, planned, enrollments, blocks, sets };
-  }, [profile.householdId]);
+    return { gameMode: household?.gameMode, people, logs, planned, enrollments, blocks, sets, runs };
+  }, [profile.householdId, profile.id]);
   if (!data) return null;
 
   const stateOf = (p: Profile): GameState | null =>
@@ -73,7 +77,16 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     exercises: exerciseLibrary,
     today,
   };
-  const badges = [...state.badges, ...pathBadges(awards)].sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
+  const challenges = challengeBadges({
+    ...awards,
+    journeys,
+    runs: data.runs,
+    sessions: data.planned,
+    restDays: profile.restDays,
+  });
+  const badges = [...state.badges, ...pathBadges(awards), ...challenges].sort((a, b) =>
+    a.earnedAt.localeCompare(b.earnedAt),
+  );
   const stepQuests = pathQuests(awards);
   const others = data.people.filter((p) => p.id !== profile.id);
   const household = householdGame(
@@ -87,7 +100,12 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     return cats ? `${base} (${cats})` : base;
   };
   const badgeLabel = (b: Badge) => {
-    const [base = '', arg] = b.key.split(':');
+    const [base = '', arg, target] = b.key.split(':');
+    const journey = base === 'challenge' && journeys.find((j) => j.id === arg);
+    if (journey) {
+      const what = challengeText(t, journey.finds.unit, Number(target));
+      return t('game.badges.challenge', { name: journey.name[lang], what });
+    }
     if (base === 'first-category') return t('game.badges.first-category', { category: t(`activityCategories.${arg}`) });
     if (base === 'path-finished')
       return t('game.badges.path-finished', { name: pathById(arg ?? '')?.name[lang] ?? arg });

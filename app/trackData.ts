@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  challengeBadges,
   toIsoDate,
   weekOf,
   type LoggedActivity,
@@ -8,7 +9,10 @@ import {
   type PracticeSet,
   type Profile,
 } from '../core/index.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
+import { journeys } from '../exercises/journeys/index.ts';
 import { db } from './db.ts';
+import { loadJourneyData } from './journeyData.ts';
 
 export const TRACK_HASH = '#/track';
 
@@ -53,3 +57,11 @@ export function useTrackData(profile: Profile, weekStart: string): TrackData | u
 }
 
 export const mondayIso = (d: Date): string => toIsoDate(weekOf(d)[0]!);
+
+/** How many big challenges the person has done (#177): the fanfare of their track. */
+export function useChallengesDone(profile: Profile, today: string): number {
+  const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
+  return data
+    ? challengeBadges({ ...data, journeys, exercises: exerciseLibrary, today, restDays: profile.restDays }).length
+    : 0;
+}

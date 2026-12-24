@@ -19,7 +19,7 @@ import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
 import { sessionName } from '../sessionName.ts';
 import { songName } from '../songName.ts';
-import { mondayIso, useTrackData } from '../trackData.ts';
+import { mondayIso, useChallengesDone, useTrackData } from '../trackData.ts';
 import { dayAngle, onRing, slicePath } from '../trackGeometry.ts';
 import { playTrack, STEPS, type TrackPlayer } from '../trackSound.ts';
 
@@ -49,6 +49,7 @@ export function Track({ profile }: { profile: Profile }) {
   const head = useRef<SVGPathElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
+  const fanfare = useChallengesDone(profile, toIsoDate(now));
   const partners = data?.partners ?? [];
   const whole = weekTrack({
     weekStart,
@@ -62,9 +63,10 @@ export function Track({ profile }: { profile: Profile }) {
   // A song is what was played; plans left open in a past week are not part of it.
   const track = song ? { ...whole, notes: whole.notes.filter((n) => n.done) } : whole;
   // The player asks for the newest state at every step, so changes are heard while it runs.
-  const latest = useRef({ track, options: { withPlanned, profileId: profile.id } });
+  const options = { withPlanned, profileId: profile.id, fanfare };
+  const latest = useRef({ track, options });
   useEffect(() => {
-    latest.current = { track, options: { withPlanned, profileId: profile.id } };
+    latest.current = { track, options };
   });
 
   const stop = useCallback(() => {
@@ -100,7 +102,7 @@ export function Track({ profile }: { profile: Profile }) {
     setSong(s);
     setDay(s.track.notes[0]!.day);
     // The player starts now, before the page has drawn the song.
-    latest.current = { track: s.track, options: { withPlanned, profileId: profile.id } };
+    latest.current = { track: s.track, options };
     start();
     heading.current?.focus();
   };
