@@ -1,8 +1,9 @@
 import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
-import { WORKOUT_TEMPLATES, buildWorkout } from '../workouts/index.ts';
+import { WORKOUT_TEMPLATES, buildWorkout, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { placeFits } from './constraints.ts';
 import { matchesFocus, openFocus } from './path.ts';
+import { journeyFocusOf } from './journey.ts';
 import { progress } from './score.ts';
 import { DAY_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, Daylight, PlanInput, SharedSession } from './types.ts';
@@ -198,10 +199,14 @@ export function workoutOption(
   const days = new Map<string, number>();
   for (const d of week.done) for (const g of new Set(d.worked ?? [])) days.set(g, (days.get(g) ?? 0) + 1);
   const byId = new Map(exercises.map((e) => [e.id, e]));
+  const focus = journeyFocusOf(week.profile, input);
+  const step = focus && byId.get(focus.exerciseId);
   let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number } | undefined;
   for (const template of WORKOUT_TEMPLATES) {
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
-    const built = buildWorkout(template, exercises, input.rules);
+    const plain = buildWorkout(template, exercises, input.rules);
+    // Starts with the open step of the person's journey where it fits (#177).
+    const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;
     const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
     const total = groups.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
@@ -214,7 +219,13 @@ export function workoutOption(
         activity,
         equipment: [],
         origin: 'workout',
-        workout: { templateId: template.id, exerciseIds: built.exerciseIds, template, worked: groups },
+        workout: {
+          templateId: template.id,
+          exerciseIds: built.exerciseIds,
+          template,
+          worked: groups,
+          ...(focus && built.exerciseIds[0] === focus.exerciseId ? { step: focus } : {}),
+        },
       },
     };
   }

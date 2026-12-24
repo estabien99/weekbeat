@@ -7,11 +7,14 @@ import {
   buildWorkout,
   editSession,
   removeSession,
+  startWorkoutWith,
+  type Exercise,
   type Id,
   type IsoDate,
   type Lang,
   type PlannedSession,
   type Profile,
+  type WorkoutTemplate,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
@@ -35,6 +38,7 @@ export function SessionEditor({
   defaultTime,
   session,
   workoutId,
+  startWith,
   onDone,
   onCancel,
 }: {
@@ -49,6 +53,8 @@ export function SessionEditor({
   session?: PlannedSession;
   /** Built-in workout offered first for a new session. */
   workoutId?: Id;
+  /** Exercise a built-in workout starts with where it fits (a journey's step). */
+  startWith?: Exercise;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -81,9 +87,15 @@ export function SessionEditor({
   useEffect(() => heading.current?.focus(), []);
 
   // Built-in workouts with at least one usable exercise (the library always has some; own packs may add more).
+  const build = (tpl: WorkoutTemplate) => {
+    if (!exercises) return undefined;
+    const plain = buildWorkout(tpl, exercises, knowledgeRules);
+    return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules) : plain;
+  };
   const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
     tpl,
-    built: exercises ? buildWorkout(tpl, exercises, knowledgeRules) : undefined,
+    // The session keeps its own exercises as long as the workout stays the same.
+    built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
   })).filter((w) => !exercises || (w.built?.exerciseIds.length ?? 0) > 0);
 
   const submit = async (e: FormEvent) => {

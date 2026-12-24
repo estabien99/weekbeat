@@ -6,6 +6,7 @@ import library from '../exercises/exercises.json' with { type: 'json' };
 import toesFile from '../exercises/journeys/forward-fold.json' with { type: 'json' };
 import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
+import squatFile from '../exercises/journeys/squat.json' with { type: 'json' };
 import geocoding from '../connectors/open-meteo/fixtures/geocoding-muenchen.json' with { type: 'json' };
 
 const T = { de, en } as const;
@@ -2105,6 +2106,40 @@ for (const lang of ['de', 'en'] as const) {
     expect(errors).toEqual([]);
   });
 
+  test(`journey in the week: suggested days and workout, nothing saved before accepting (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    await page.goto('/#/reise');
+    const squat = library.find((e) => e.id === squatFile.steps[0]!.exerciseId)!;
+    const name = squatFile.name[lang];
+    const card = page.getByRole('region', { name: t.journey.title });
+    await card.getByRole('button', { name, exact: true }).click();
+    await card.getByRole('button', { name: t.journey.start.replace('{{name}}', name), exact: true }).click();
+    await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
+
+    await tab(page, t.nav.week).click();
+    const line = page.getByRole('region', { name: squat.name[lang], exact: true });
+    await expect(line).toContainText(t.week.journeyNone);
+    await expect(line).toContainText(t.week.journeyHint);
+    await page.getByRole('button', { name: t.plan.make }).click();
+    const proposed = page
+      .locator('.session.proposed')
+      .filter({ hasText: t.snack.inWeek.replace('{{name}}', squat.name[lang]) });
+    await expect(proposed).toContainText(t.snack.suggested.replace('{{journey}}', name));
+    await expect(line).toContainText(t.week.journeySuggested_other.replace('{{count}}', '2'));
+    expect(await firstRow(page, 'plannedSnacks')).toBeUndefined();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13e-week-journey', project, lang);
+    await page.getByRole('button', { name: t.plan.acceptAll }).click();
+    await expect(page.locator('.day .snack-days')).toContainText(squat.name[lang]);
+    await expect(line).toContainText(t.week.journeyDays_other.replace('{{count}}', '2'));
+    await expect(page.locator('.session.proposed')).toHaveCount(0);
+  });
+
   test(`journey snacks: plan, see on Heute and in the week, done, workout (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     await quickSetup(page, lang);
@@ -2144,8 +2179,11 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.getByText(t.editor.added)).toBeVisible();
     await expectAccessible(page);
 
-    // The week shows the snack on its day.
+    // The week knows the journey (#177) and shows the snack on its day.
     await tab(page, t.nav.week).click();
+    await expect(page.getByRole('region', { name: catPlank })).toContainText(
+      t.week.journeyDays_other.replace('{{count}}', '2'),
+    );
     await expect(page.locator('.day .snack-days')).toContainText(catPlank);
     await expectAccessible(page);
     await shot(page, '13b-week-snack', project, lang);

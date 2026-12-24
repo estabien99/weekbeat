@@ -19,7 +19,14 @@
     "hasProposal": "Vorschlag",
     "past": "Diese Woche ist vorbei. Hier siehst du, was du gemacht hast.",
     "nothing": "Nichts eingetragen",
-    "logged": "Eingetragen"
+    "logged": "Eingetragen",
+    "journeyDays_one": "Diese Woche an {{count}} Tag dabei.",
+    "journeyDays_other": "Diese Woche an {{count}} Tagen dabei.",
+    "journeyNone": "Diese Woche noch nicht dabei.",
+    "journeyHint": "Tippe auf „Woche planen“, dann schlägt Weekbeat dir Tage vor.",
+    "journey": "Deine Reise: {{name}}",
+    "journeySuggested_one": "{{count}} Tag vorgeschlagen.",
+    "journeySuggested_other": "{{count}} Tage vorgeschlagen."
   },
   "settings": {
     "language": "Sprache",
@@ -1361,7 +1368,8 @@
     "inWeek": "Übungs-Snack: {{name}}",
     "notToday": "Heute nicht",
     "list": "Übungs-Snacks",
-    "weekIntro": "Such dir aus, was in deine Woche passt."
+    "weekIntro": "Such dir aus, was in deine Woche passt.",
+    "suggested": "Für deine Reise „{{journey}}“."
   },
   "song": {
     "title": "Dein Song",

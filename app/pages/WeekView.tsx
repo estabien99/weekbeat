@@ -12,6 +12,7 @@ import {
   isoWeekday,
   mergedSessions,
   sessionOfPlanned,
+  planSnacks,
   planWeek,
   replan,
   toIsoDate,
@@ -24,9 +25,11 @@ import {
   type PlannedSession,
   type Profile,
   type ReplanOffer,
+  type SnackProposal,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
+import { WeekJourney } from '../components/WeekJourney.tsx';
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { LogEditor } from '../components/LogEditor.tsx';
@@ -39,6 +42,7 @@ import { useDateText } from '../useDateText.ts';
 import { db } from '../db.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
+import { loadJourneyFocus } from '../journeyData.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { refreshWeather, storedWeather } from '../weather.ts';
 import { ATTRIBUTION, OPEN_METEO_ID } from '../../connectors/open-meteo/openMeteo.ts';
@@ -103,6 +107,8 @@ export function WeekView({ profile }: { profile: Profile }) {
       ),
     [profile.id, weekStart, weekEnd, today],
   );
+  // The open step of the person's journey (#177).
+  const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
   const snacksOn = (iso: string) => (snacks ?? []).filter((s) => s.on === iso);
   // Logs merged into sessions (check-in + workout = combo), derived for display only.
   const logged = mergedSessions(logs ?? [], sessions ?? []);
@@ -177,6 +183,8 @@ export function WeekView({ profile }: { profile: Profile }) {
   const proposals = (plan?.proposals ?? []).filter(
     (p) => p.session.profileId === profile.id && !savedIds.has(p.session.id) && !dismissed.has(p.session.id),
   );
+  const snackProposals = (plan?.snacks ?? []).filter((s) => s.profileId === profile.id && !dismissed.has(s.id));
+  const proposed = proposals.length + snackProposals.length;
   const notes = (plan?.notes ?? []).filter((n) => n.profileId === profile.id);
   const offers = (plan?.offers ?? []).filter((o) => o.profileId === profile.id);
   // What to set in the Coach: the week's saved Coach sessions plus the ones proposed right now.
@@ -192,6 +200,23 @@ export function WeekView({ profile }: { profile: Profile }) {
   const accept = async (list: PlannedSession[]) => {
     await acceptSessions(db, list);
     setMessage(t('plan.accepted', { count: list.length }));
+  };
+  const acceptSnacks = async (list: SnackProposal[]) => {
+    await planSnacks(db, profile.id, list);
+    setMessage(t('snack.planned', { count: list.length }));
+  };
+  const acceptAll = async () => {
+    const [sessionCount, snackCount] = [proposals.length, snackProposals.length];
+    if (sessionCount > 0) await accept(proposals.map((p) => p.session));
+    if (snackCount > 0) await acceptSnacks(snackProposals);
+    setMessage(
+      [
+        sessionCount > 0 && t('plan.accepted', { count: sessionCount }),
+        snackCount > 0 && t('snack.planned', { count: snackCount }),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
   };
   const dismiss = (id: string) => setDismissed(new Set([...dismissed, id]));
   // A confirmation belongs to the action before; a new form or week clears it, so a screen reader doesn't read
@@ -288,11 +313,11 @@ export function WeekView({ profile }: { profile: Profile }) {
       ) : (
         <div className="plan-bar">
           {/* While proposals are open, accepting them is the main action; otherwise planning is. */}
-          <button type="button" className={proposals.length > 1 ? 'ghost' : undefined} onClick={showPlan}>
+          <button type="button" className={proposed > 1 ? 'ghost' : undefined} onClick={showPlan}>
             {shown ? t('plan.remake') : t('plan.make')}
           </button>
-          {proposals.length > 1 && (
-            <button type="button" onClick={() => void accept(proposals.map((p) => p.session))}>
+          {proposed > 1 && (
+            <button type="button" onClick={() => void acceptAll()}>
               {t('plan.acceptAll')}
             </button>
           )}
@@ -348,7 +373,7 @@ export function WeekView({ profile }: { profile: Profile }) {
         {message}
       </p>
 
-      {plan && (notes.length > 0 || offers.length > 0 || proposals.length === 0) && (
+      {plan && (notes.length > 0 || offers.length > 0 || proposed === 0) && (
         <div className="card notes">
           <h3>{t('plan.notesTitle')}</h3>
           <ul>
@@ -361,9 +386,23 @@ export function WeekView({ profile }: { profile: Profile }) {
             {offers.map((o) => (
               <li key={o.ruleId}>{o.text[lang]}</li>
             ))}
-            {proposals.length === 0 && notes.length === 0 && <li>{t('plan.nothing')}</li>}
+            {proposed === 0 && notes.length === 0 && <li>{t('plan.nothing')}</li>}
           </ul>
         </div>
+      )}
+
+      {journey && !past && !held && !pausedUntil && (
+        <WeekJourney
+          focus={journey}
+          weekStart={weekStart}
+          sessions={sessions ?? []}
+          suggested={
+            plan
+              ? snackProposals.length +
+                proposals.filter((p) => p.session.workout?.exerciseIds.includes(journey.exerciseId)).length
+              : undefined
+          }
+        />
       )}
 
       {coach && checklist && <CoachCard checklist={checklist} now={coach.weekdays ?? []} placeName={placeName} />}
@@ -379,7 +418,8 @@ export function WeekView({ profile }: { profile: Profile }) {
                 (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status)).length +
                 unplannedOn(iso).length +
                 snacksOn(iso).length;
-              const proposed = proposals.some((p) => p.session.start.startsWith(iso));
+              const hasProposal =
+                proposals.some((p) => p.session.start.startsWith(iso)) || snackProposals.some((s) => s.on === iso);
               return (
                 <li key={iso}>
                   <button
@@ -393,11 +433,14 @@ export function WeekView({ profile }: { profile: Profile }) {
                     <span className="strip-date" aria-hidden="true">
                       {d.getDate()}
                     </span>
-                    <span className={count > 0 ? 'dot' : proposed ? 'dot proposed' : 'dot none'} aria-hidden="true" />
+                    <span
+                      className={count > 0 ? 'dot' : hasProposal ? 'dot proposed' : 'dot none'}
+                      aria-hidden="true"
+                    />
                     <span className="sr-only">
                       {dayFmt.format(d)}, {dateFmt.format(d)}
                       {count > 0 && `, ${t('week.count', { count })}`}
-                      {proposed && `, ${t('week.hasProposal')}`}
+                      {hasProposal && `, ${t('week.hasProposal')}`}
                     </span>
                   </button>
                 </li>
@@ -410,6 +453,7 @@ export function WeekView({ profile }: { profile: Profile }) {
             const windows = availability?.windows.filter((w) => w.day === isoWeekday(d)) ?? [];
             const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
             const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
+            const daySnackProposals = snackProposals.filter((s) => s.on === iso);
             const dayLogs = unplannedOn(iso);
             return (
               <section key={iso} className="day" aria-labelledby="day-title">
@@ -451,7 +495,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                     ))}
                   </ul>
                 )}
-                {daySessions.length + dayProposals.length + dayLogs.length === 0 ? (
+                {daySessions.length + dayProposals.length + daySnackProposals.length + dayLogs.length === 0 ? (
                   !restDays.has(iso) &&
                   snacksOn(iso).length === 0 && (
                     <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
@@ -562,6 +606,38 @@ export function WeekView({ profile }: { profile: Profile }) {
                               type="button"
                               aria-label={t('plan.acceptLabel', label)}
                               onClick={() => void accept([s])}
+                            >
+                              {t('plan.accept')}
+                            </button>
+                            <button
+                              type="button"
+                              className="ghost"
+                              aria-label={t('plan.dismissLabel', label)}
+                              onClick={() => dismiss(s.id)}
+                            >
+                              {t('plan.dismiss')}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                    {daySnackProposals.map((s) => {
+                      const name = exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] ?? '';
+                      const label = { activity: name, day: dayName(s.on) };
+                      return (
+                        <li key={s.id} className="session proposed">
+                          <p className="step">{t('plan.proposed')}</p>
+                          <p className="session-title">
+                            <strong>{t('snack.inWeek', { name })}</strong>
+                          </p>
+                          <p className="why">
+                            {journey && t('snack.suggested', { journey: journey.journeyName[lang] })} {t('snack.what')}
+                          </p>
+                          <div className="actions">
+                            <button
+                              type="button"
+                              aria-label={t('plan.acceptLabel', label)}
+                              onClick={() => void acceptSnacks([s])}
                             >
                               {t('plan.accept')}
                             </button>

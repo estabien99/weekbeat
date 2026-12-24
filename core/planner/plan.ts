@@ -2,6 +2,7 @@ import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
+import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
 import { type ScoreContext, counts, progress, scoreTerms, total, unmetGoals } from './score.ts';
@@ -407,8 +408,10 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
  */
 export function planWeek(raw: PlanInput): Plan {
   const input = normalize(raw);
-  const plan: Plan = { weekStart: input.weekStart, proposals: [], offers: [], notes: [] };
+  const plan: Plan = { weekStart: input.weekStart, proposals: [], snacks: [], offers: [], notes: [] };
   for (const profile of input.profiles) planProfile(profile, input, plan);
+  const sessions = [...input.anchors, ...plan.proposals.map((p) => p.session)];
+  plan.snacks = input.profiles.flatMap((p) => suggestSnacks(p, input, sessions));
   plan.proposals.sort(
     (a, b) => a.session.start.localeCompare(b.session.start) || a.session.profileId.localeCompare(b.session.profileId),
   );

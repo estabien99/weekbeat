@@ -28,6 +28,7 @@ import { JourneyWeek } from './JourneyWeek.tsx';
 import { mixHash } from '../journeySongs.ts';
 import { useStepPictures } from '../stepPictures.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
+import { loadJourneyData } from '../journeyData.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** Areas that have a journey, in a fixed order. */
@@ -48,14 +49,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const [result, setResult] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const data = useLiveQuery(async () => {
-    const [runs, sets, blocks] = await Promise.all([
-      db.journeyRuns.where('profileId').equals(profile.id).toArray(),
-      db.practiceSets.where('profileId').equals(profile.id).toArray(),
-      db.practiceBlocks.where('profileId').equals(profile.id).toArray(),
-    ]);
-    return { runs, sets, blocks };
-  }, [profile.id]);
+  const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   // After taking a direction, go to the step it opened, once the map shows it.
   const map = useRef<HTMLOListElement>(null);
   const taken = useRef<Id>(undefined);
@@ -76,6 +70,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     run: run ?? { id: '', profileId: profile.id, journeyId: journey.id, startedOn: today },
     sets: data.sets,
     blocks: data.blocks,
+    sessions: data.sessions,
     exercises: exerciseLibrary,
   });
   const index = Math.max(

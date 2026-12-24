@@ -60,3 +60,39 @@ export function buildWorkout(
     missing: [...new Set(template.slots)].filter((g) => !worked.has(g)),
   };
 }
+
+/**
+ * The same workout, starting with a given exercise (the person's journey step, #177): it takes the place of its own
+ * family or, without one, of the first exercise that works the same muscle group, so the workout gets no longer.
+ * Unchanged when the exercise does not fit the template: other category or equipment, a hold or no sourced dose.
+ */
+export function startWorkoutWith(
+  built: BuiltWorkout,
+  template: WorkoutTemplate,
+  exercise: Exercise,
+  exercises: readonly Exercise[],
+  rules: readonly KnowledgeRule[],
+): BuiltWorkout {
+  const allowed = new Set<string>(['none', ...template.equipment]);
+  const fits =
+    template.categories.includes(exercise.category) &&
+    !exercise.hold &&
+    exercise.primary.some((g) => template.slots.includes(g)) &&
+    exercise.equipment.every((q) => allowed.has(q)) &&
+    doseFor(exercise.category, rules) !== undefined;
+  if (!fits) return built;
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  const family = (e: Exercise) => e.variantOf ?? e.id;
+  const others = built.exerciseIds.flatMap((id) => byId.get(id) ?? []);
+  const replaced =
+    others.find((e) => e.id === exercise.id) ??
+    others.find((e) => family(e) === family(exercise)) ??
+    others.find((e) => e.primary.some((g) => exercise.primary.includes(g)));
+  const exerciseIds = [exercise.id, ...built.exerciseIds.filter((id) => id !== replaced?.id)];
+  const worked = new Set([exercise, ...others.filter((e) => e !== replaced)].flatMap((e) => e.primary));
+  return {
+    templateId: built.templateId,
+    exerciseIds,
+    missing: [...new Set(template.slots)].filter((g) => !worked.has(g)),
+  };
+}

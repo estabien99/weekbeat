@@ -6,6 +6,7 @@ import type {
   JourneyBranch,
   JourneyRun,
   JourneyStep,
+  PlannedSession,
   PracticeBlock,
   PracticeSet,
 } from '../model/types.ts';
@@ -91,12 +92,25 @@ function beatGoal(tests: readonly SkillTest[], opens: IsoDate): { toBeat?: Skill
   return { toBeat, ...(beaten ? { beaten } : {}) };
 }
 
+/** Starts of the person's finished workouts that had one of the exercises. */
+const doneWorkouts = (profileId: Id, sessions: readonly PlannedSession[] = [], exerciseIds: readonly Id[]) =>
+  sessions
+    .filter(
+      (s) =>
+        s.profileId === profileId &&
+        s.status === 'done' &&
+        s.workout?.exerciseIds.some((id) => exerciseIds.includes(id)),
+    )
+    .map((s) => s.start);
+
 export function journeyProgress(input: {
   journey: Journey;
   run: JourneyRun;
   /** Sets and blocks of the person; other people's are ignored. */
   sets: readonly PracticeSet[];
   blocks?: readonly PracticeBlock[];
+  /** Planned sessions: a finished workout counts as a day of practice for each of its exercises (#177). */
+  sessions?: readonly PlannedSession[];
   exercises: readonly Exercise[];
 }): JourneyProgress {
   const { journey, run, sets, exercises } = input;
@@ -126,10 +140,11 @@ export function journeyProgress(input: {
       if (goal.toBeat && goal.beaten) beat = { from: goal.toBeat, to: goal.beaten };
       now = goal.toBeat ? { toBeat: goal.toBeat } : {};
     } else {
-      const practised = sets.filter(
-        (s) => s.profileId === run.profileId && s.exerciseId === step.exerciseId && s.at.slice(0, 10) >= from,
-      );
-      const days = [...new Set(practised.map((s) => s.at.slice(0, 10)))].sort();
+      const practised = [
+        ...sets.filter((s) => s.profileId === run.profileId && s.exerciseId === step.exerciseId).map((s) => s.at),
+        ...doneWorkouts(run.profileId, input.sessions, [step.exerciseId]),
+      ];
+      const days = [...new Set(practised.map((at) => at.slice(0, 10)))].filter((d) => d >= from).sort();
       doneOn = days[step.goal.days - 1];
       now = { days: days.length };
     }
@@ -158,19 +173,25 @@ export function focusRun(input: {
   runs: readonly JourneyRun[];
   sets: readonly PracticeSet[];
   blocks?: readonly PracticeBlock[];
+  sessions?: readonly PlannedSession[];
   exercises: readonly Exercise[];
 }): { journey: Journey; run: JourneyRun; progress: JourneyProgress } | undefined {
-  const { sets, blocks = [], exercises } = input;
+  const { sets, blocks = [], sessions, exercises } = input;
   const all = input.runs.flatMap((run) => {
     const journey = input.journeys.find((j) => j.id === run.journeyId);
     if (!journey) return [];
-    const progress = journeyProgress({ journey, run, sets, blocks, exercises });
+    const progress = journeyProgress({ journey, run, sets, blocks, sessions, exercises });
     const mine = (x: { profileId: Id; exerciseId?: Id }) =>
       x.profileId === run.profileId && progress.steps.some((s) => s.step.exerciseId === x.exerciseId);
     const days = [
       run.startedOn,
       ...sets.filter(mine).map((s) => s.at.slice(0, 10)),
       ...blocks.filter(mine).map((b) => b.startOn),
+      ...doneWorkouts(
+        run.profileId,
+        sessions,
+        progress.steps.map((s) => s.step.exerciseId),
+      ).map((at) => at.slice(0, 10)),
     ].sort();
     return [{ journey, run, last: days.at(-1)!, progress }];
   });

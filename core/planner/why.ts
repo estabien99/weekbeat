@@ -146,9 +146,13 @@ export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreCon
   const name = c.workout?.template.name ?? c.activity.name;
   const de = phrases.map((p) => p.de).join(', ');
   const en = phrases.map((p) => p.en).join(', ');
+  const step = c.workout?.step?.journeyName;
+  const own = step
+    ? { de: ` Beginnt mit deinem Schritt aus „${step.de}“.`, en: ` Starts with your step from "${step.en}".` }
+    : { de: '', en: '' };
   return {
-    de: de ? `${name.de} am ${day.de}: ${de}.` : `${name.de} am ${day.de}.`,
-    en: en ? `${name.en} on ${day.en}: ${en}.` : `${name.en} on ${day.en}.`,
+    de: (de ? `${name.de} am ${day.de}: ${de}.` : `${name.de} am ${day.de}.`) + own.de,
+    en: (en ? `${name.en} on ${day.en}: ${en}.` : `${name.en} on ${day.en}.`) + own.en,
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet } from '../model/types.ts';
+import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet, PlannedSession } from '../model/types.ts';
 import { focusRun, journeyProgress, skillTests } from './journeys.ts';
 
 const text = { de: 'x', en: 'x' };
@@ -55,6 +55,32 @@ describe('journeyProgress', () => {
       days: 1,
     });
     expect(progress(prepared).steps[0]).toMatchObject({ state: 'done', doneOn: '2026-11-04' });
+  });
+
+  it('counts a finished workout with the exercise as a day, not a planned one or someone else’s (#177)', () => {
+    const workout = (day: string, over: Partial<PlannedSession> = {}): PlannedSession => ({
+      id: day,
+      profileId: 'p',
+      activityTypeId: 'bodyweight-moderate',
+      start: `${day}T18:00`,
+      durationMin: 30,
+      why: text,
+      status: 'done',
+      workout: { templateId: 'full-body', exerciseIds: ['push-up', 'rocks'] },
+      ...over,
+    });
+    const first = (sessions: PlannedSession[]) =>
+      journeyProgress({ journey, run: run(), sets: [set('2026-11-02', 'rocks')], sessions, exercises }).steps[0]!;
+    expect(first([workout('2026-11-04')])).toMatchObject({ state: 'done', doneOn: '2026-11-04' });
+    for (const other of [
+      workout('2026-11-02'),
+      workout('2026-11-01'),
+      workout('2026-11-04', { status: 'accepted' }),
+      workout('2026-11-04', { profileId: 'q' }),
+      workout('2026-11-04', { workout: { templateId: 'full-body', exerciseIds: ['push-up'] } }),
+    ]) {
+      expect(first([other])).toMatchObject({ state: 'now', days: 1 });
+    }
   });
 
   it('asks for a first test, then to beat it on a later day', () => {

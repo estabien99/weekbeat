@@ -163,6 +163,7 @@ export function JourneyWeek({
             '18:00'
           }
           workoutId={workoutFor(exercise)}
+          startWith={exercise}
           onCancel={() => setOpen(null)}
           onDone={(text) => {
             setOpen(null);

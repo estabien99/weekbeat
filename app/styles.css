@@ -2412,6 +2412,29 @@ button.journey-node[aria-pressed='true'] {
   fill: var(--warm);
 }
 
+/* The journey's line in the week: compact, so the days stay in view. */
+.week-journey {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+}
+.week-journey :is(p, h3) {
+  margin: 0;
+  grid-column: 1;
+}
+.week-journey a {
+  grid-area: 1 / 2 / 4 / 3;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 360px) {
+  .week-journey a {
+    grid-area: auto / 1;
+  }
+}
+
 .snack-days {
   list-style: none;
   margin: 0;
