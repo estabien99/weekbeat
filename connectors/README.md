@@ -93,9 +93,9 @@ health-data processing (GDPR Art. 9) and connects their own intervals.icu accoun
 
 - **Sign-in** (owner decision 09.12.2026): OAuth as a _public client_ with PKCE (S256), straight from the browser; no
   client secret, no Worker. intervals.icu's API Terms (effective 31.12.2026) require OAuth instead of personal API keys
-  for apps used by several people. The public client id comes from the build (`VITE_INTERVALS_CLIENT_ID`); without it
-  the card says the connection is not available. Scope `ACTIVITY:READ` only; wellness (sleep, HRV) needs an owner
-  decision first.
+  for apps used by several people. The public client id comes from the build (`VITE_INTERVALS_CLIENT_ID`, set in
+  `.github/workflows/pages.yml` for the published web app); without it the card says the connection is not
+  available. Scope `ACTIVITY:READ` only; wellness (sleep, HRV) needs an owner decision first.
 - **Sent** (declared in `permissions`): the access token and the date range to `intervals.icu`; back come `id`,
   `start_date_local`, `type`, `moving_time`, `elapsed_time`, `device_name`, `source` (no GPS, heart rate or power).
   `intervals.icu` is in the CSP `connect-src`. Checked 09.12.2026: the API and the token endpoint answer CORS.
