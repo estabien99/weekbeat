@@ -58,6 +58,17 @@ export const MILESTONE_TUNING = {
   days: { at: [5, 15, 30], perDay: 1 },
 } as const;
 
+/**
+ * Big challenges (#177): how much in one day, one after the other (100 repetitions is the owner's idea, 24.12.2026).
+ * One shows after `closeDays` different days with at least `closeShare` of it. Game values, deliberately careful; no
+ * training advice.
+ */
+export const CHALLENGE_TUNING = {
+  targets: { reps: [50, 75, 100, 150], seconds: [120, 180, 240, 300] },
+  closeShare: 2 / 3,
+  closeDays: 3,
+} as const;
+
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },

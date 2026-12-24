@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
-import { STEPS, stepSeconds, soundOf, stepVoices, type Voice, voicesAt } from './trackSound.ts';
+import { STEPS, stepSeconds, soundOf, stepVoices, type TrackSoundOptions, type Voice, voicesAt } from './trackSound.ts';
 
 const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}): TrackNote => ({
   id: `${day}-${instrument}`,
@@ -13,10 +13,19 @@ const note = (day: number, instrument: Instrument, over: Partial<TrackNote> = {}
   ...over,
 });
 const own = { withPlanned: true, profileId: 'p' };
-const all = (notes: TrackNote[], o = own) => Array.from({ length: STEPS }, (_, i) => voicesAt(notes, i, o));
+const all = (notes: TrackNote[], o: TrackSoundOptions = own) =>
+  Array.from({ length: STEPS }, (_, i) => voicesAt(notes, i, o));
 const loudness = (steps: Voice[][]) => steps.flat().reduce((sum, v) => sum + v.gain, 0);
 
 describe('voicesAt', () => {
+  it('adds the fanfare to played days only, a note longer with every big challenge', () => {
+    const extra = (n: TrackNote, fanfare: number) =>
+      all([n], { ...own, fanfare }).flat().length - all([n]).flat().length;
+    expect([0, 1, 2, 9].map((n) => extra(note(2, 'bass'), n))).toEqual([0, 2, 4, 8]);
+    expect(extra(note(2, 'bass', { done: false }), 2)).toBe(0);
+    expect(extra(note(2, 'bass', { profileId: 'someone-else' }), 2)).toBe(0);
+  });
+
   it('leaves a rest day to the pulse', () => {
     const pulse = loudness(all([]));
     expect(all([]).filter((s) => s.length > 0)).toHaveLength(7);

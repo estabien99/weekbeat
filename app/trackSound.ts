@@ -20,6 +20,8 @@ export interface TrackSoundOptions {
   withPlanned: boolean;
   /** Whose track it is; other people's notes answer a fifth higher and a little softer. */
   profileId: string;
+  /** Big challenges done (#177): each lets the fanfare on the person's played days ring one note longer. */
+  fanfare?: number;
 }
 
 const PENTATONIC = [0, 3, 5, 7, 10] as const;
@@ -72,8 +74,21 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
   // A quiet pulse marks each day, so the pause is part of the beat.
   const pulse: Voice[] = inDay === 0 ? [{ kind: 'kick', gain: 0.16 }] : [];
   const people = [...new Set(heard.map((n) => n.profileId))];
+  const played = heard.some((n) => n.done && n.profileId === o.profileId);
+  const fanfare: Voice[] =
+    o.fanfare && played && inDay >= STEPS_PER_DAY - Math.min(o.fanfare, STEPS_PER_DAY)
+      ? [0, 12].map((up) => ({
+          kind: 'tone',
+          wave: 'sawtooth',
+          freq: hz(12 + degree(inDay) + up),
+          length: 0.3,
+          gain: 0.09,
+          cutoff: 2200,
+        }))
+      : [];
   return [
     ...pulse,
+    ...fanfare,
     ...people.flatMap((person) =>
       INSTRUMENTS.flatMap((instrument) => {
         const same = heard.filter((n) => n.profileId === person && n.instrument === instrument);

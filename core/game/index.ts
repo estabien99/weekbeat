@@ -11,3 +11,4 @@ export * from './fork.ts';
 export * from './song.ts';
 export * from './rhythm.ts';
 export * from './milestones.ts';
+export * from './challenges.ts';

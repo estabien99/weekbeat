@@ -20,6 +20,13 @@ export interface JourneyMilestones {
 
 const stepsOf = (journey: Journey) => [...journey.steps, ...(journey.fork?.branches.flatMap((b) => b.steps) ?? [])];
 
+/** Whether an exercise counts on a journey: its steps on every direction, its find, and all their variants. */
+export function journeyFamily(journey: Journey, exercises: readonly Exercise[]) {
+  const family = (id: Id) => exercises.find((e) => e.id === id)?.variantOf ?? id;
+  const families = new Set([...stepsOf(journey).map((s) => s.exerciseId), journey.finds.exerciseId].map(family));
+  return (id: Id | undefined) => id !== undefined && families.has(family(id));
+}
+
 export function journeyMilestones(input: {
   journey: Journey;
   run: JourneyRun;
@@ -32,9 +39,7 @@ export function journeyMilestones(input: {
   const { journey, run, sets, sessions = [], exercises } = input;
   const { unit } = journey.finds;
   const { at, perDay } = MILESTONE_TUNING[unit];
-  const family = (id: Id) => exercises.find((e) => e.id === id)?.variantOf ?? id;
-  const families = new Set([...stepsOf(journey).map((s) => s.exerciseId), journey.finds.exerciseId].map(family));
-  const counts = (id: Id | undefined) => id !== undefined && families.has(family(id));
+  const counts = journeyFamily(journey, exercises);
 
   const days = new Map<IsoDate, number>();
   const add = (when: string, amount: number) => {
