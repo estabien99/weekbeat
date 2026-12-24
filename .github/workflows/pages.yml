@@ -33,6 +33,8 @@ jobs:
         env:
           # e.g. "/weekbeat/" for https://<owner>.github.io/weekbeat/; "/" on a custom domain.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # Weekbeat's public OAuth client id at intervals.icu (#128). Not a secret: it is part of every sign-in link.
+          VITE_INTERVALS_CLIENT_ID: '2767'
       - name: Check the PWA build
         run: test -f dist/sw.js && test -f dist/manifest.webmanifest
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
