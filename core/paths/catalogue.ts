@@ -130,34 +130,6 @@ export const PATHS: readonly Path[] = [
     ],
   },
   {
-    id: 'push-up-skill',
-    name: { de: 'Liegestütz-Pfad', en: 'Push-up path' },
-    summary: {
-      de: 'Vom Liegestütz auf den Knien bis zu erhöhten Füßen: jeder Schritt schlägt deinen eigenen Test.',
-      en: 'From knee push-ups to feet raised: every step beats your own test.',
-    },
-    steps: [
-      {
-        id: 'knee-push-up',
-        title: { de: 'Liegestütz auf den Knien', en: 'Knee push-up' },
-        goal: { kind: 'skill', exerciseId: 'knee-push-up' },
-        ruleIds: ['pushup-easier-position', 'acsm-effort-reps-in-reserve', 'acsm-progression-options'],
-      },
-      {
-        id: 'push-up',
-        title: { de: 'Liegestütz', en: 'Push-up' },
-        goal: { kind: 'skill', exerciseId: 'push-up' },
-        ruleIds: ['acsm-bodyweight-counts', 'acsm-effort-reps-in-reserve', 'acsm-progression-options'],
-      },
-      {
-        id: 'decline-push-up',
-        title: { de: 'Liegestütz mit erhöhten Füßen', en: 'Decline push-up' },
-        goal: { kind: 'skill', exerciseId: 'decline-push-up' },
-        ruleIds: ['acsm-progression-options', 'acsm-progression-optional', 'acsm-effort-reps-in-reserve'],
-      },
-    ],
-  },
-  {
     id: 'active-150',
     name: { de: '150 Minuten Bewegung', en: '150 minutes of activity' },
     summary: {
@@ -245,4 +217,42 @@ export const PATHS: readonly Path[] = [
   },
 ];
 
-export const pathById = (id: string): Path | undefined => PATHS.find((p) => p.id === id);
+/**
+ * Paths nobody can start any more. They stay readable, so what people did on them keeps its badge. The push-up path
+ * became part of the push-up journey (#177, core/model/pushUpPath.ts).
+ */
+export const RETIRED_PATHS: readonly Path[] = [
+  {
+    id: 'push-up-skill',
+    name: { de: 'Liegestütz-Pfad', en: 'Push-up path' },
+    summary: {
+      de: 'Vom Liegestütz auf den Knien bis zu erhöhten Füßen: jeder Schritt schlägt deinen eigenen Test.',
+      en: 'From knee push-ups to feet raised: every step beats your own test.',
+    },
+    steps: [
+      {
+        id: 'knee-push-up',
+        title: { de: 'Liegestütz auf den Knien', en: 'Knee push-up' },
+        goal: { kind: 'skill', exerciseId: 'knee-push-up' },
+        ruleIds: ['pushup-easier-position', 'acsm-effort-reps-in-reserve', 'acsm-progression-options'],
+      },
+      {
+        id: 'push-up',
+        title: { de: 'Liegestütz', en: 'Push-up' },
+        goal: { kind: 'skill', exerciseId: 'push-up' },
+        ruleIds: ['acsm-bodyweight-counts', 'acsm-effort-reps-in-reserve', 'acsm-progression-options'],
+      },
+      {
+        id: 'decline-push-up',
+        title: { de: 'Liegestütz mit erhöhten Füßen', en: 'Decline push-up' },
+        goal: { kind: 'skill', exerciseId: 'decline-push-up' },
+        ruleIds: ['acsm-progression-options', 'acsm-progression-optional', 'acsm-effort-reps-in-reserve'],
+      },
+    ],
+  },
+];
+
+/** Every path a person may have walked, the retired ones too. */
+export const ALL_PATHS: readonly Path[] = [...PATHS, ...RETIRED_PATHS];
+
+export const pathById = (id: string): Path | undefined => ALL_PATHS.find((p) => p.id === id);

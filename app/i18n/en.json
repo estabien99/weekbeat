@@ -103,20 +103,20 @@
     "notTodayLabel": "{{activity}}: Can't make it today, show alternatives",
     "blockMore": "Go to block",
     "stepOf": "Step {{n}} of {{of}}",
-    "stepCard": "Path “{{name}}”",
+    "stepCard": "Your rhythm: {{name}}",
     "toPath": "Go to path"
   },
   "path": {
     "title": "Path",
     "intro": "Your journey and the rhythm that carries it.",
-    "pathsTitle": "Paths",
+    "pathsTitle": "Rhythms",
     "choose": {
-      "long": "Choose a path",
-      "micro": "Choose a micro path"
+      "long": "Choose a weekly rhythm",
+      "micro": "Choose a micro rhythm"
     },
-    "walk": "Walk the “{{name}}” path",
+    "walk": "Take the “{{name}}” rhythm",
     "switchTo": "Switch to “{{name}}”",
-    "leave": "Leave this path",
+    "leave": "End this rhythm",
     "goal": {
       "block": "Finish one practice block: start with a test and close with a retest after 2–4 weeks.",
       "days": "Do {{what}} on {{days}} a week, in {{weeks}}.",
@@ -134,14 +134,14 @@
     },
     "thisWeek": "This week: {{done}} of {{target}} days",
     "weeksMet": "Weeks met: {{done}} of {{target}}",
-    "finished": "You have finished every step of this path.",
+    "finished": "You have finished every step of this rhythm.",
     "nDays_one": "{{count}} day",
     "nDays_other": "{{count}} days",
     "thisWeekMinutes": "This week: {{done}} of {{target}} minutes",
     "suggest": {
       "title": "Fits you",
-      "intro": "Suggestions from what you do and from the WHO targets. You decide whether to walk a path.",
-      "complement": "This path goes well with what you did lately ({{activities}}).",
+      "intro": "Suggestions from what you do and from the WHO targets. You decide whether to take a rhythm along.",
+      "complement": "This rhythm goes well with what you did lately ({{activities}}).",
       "gap": {
         "strength": "On average {{average}} strength days a week over the last weeks; the WHO names {{target}}.",
         "aerobic": "On average {{average}} minutes of activity a week over the last weeks; the WHO names at least {{target}}."
@@ -151,14 +151,14 @@
     "coop": {
       "walk": "Walk “{{name}}” together",
       "hint": "Together: a step counts once everyone in the household has met it. Nobody is compared.",
-      "with": "You walk this path together with {{names}}. A step counts once everyone has met it.",
+      "with": "You keep this rhythm together with {{names}}. A step counts once everyone has met it.",
       "alone": "The others in the household are no longer on it. You walk on alone.",
-      "leave": "Leave the shared path",
+      "leave": "End the shared rhythm",
       "leaveNote": "If you step out, the others walk on."
     },
     "refresher": {
       "title": "Refresh",
-      "offer": "You finished the path. One step comes back to refresh it: {{step}}",
+      "offer": "You finished the rhythm. One step comes back to refresh it: {{step}}",
       "start": "Start refreshing",
       "running": "Refreshing: {{step}}",
       "done": "Refreshed: “{{step}}” is met again."
@@ -168,14 +168,16 @@
       "journey": "All journeys and steps",
       "journeyText": "{{count}} journeys, step by step",
       "blockText": "2–4 weeks focused on one exercise",
-      "blockRunning": "Running: {{name}}"
+      "blockRunning": "Running: {{name}}",
+      "rhythm": "Rhythms and their steps",
+      "rhythmText": "For the week and for short breaks"
     },
     "rhythm": {
       "title": "Your weekly rhythm",
-      "intro": "A path sets the beat of your week. It carries your journey because you keep at it.",
-      "none": "No rhythm yet. A path sets the beat of your week.",
-      "choose": "Choose a path",
-      "open": "See your rhythm"
+      "intro": "It sets the beat of your week and carries your journey. Every journey brings a matching one; you can switch at any time.",
+      "none": "None yet. It sets the beat of your week.",
+      "open": "See your rhythm",
+      "take": "Take “{{name}}” along"
     }
   },
   "me": {
@@ -343,8 +345,8 @@
     "durationMin": "The length must be a whole number of at least 1.",
     "workout": "There are no suitable exercises for this workout.",
     "log": "This entry no longer exists.",
-    "coop": "Walking a path together needs the “Together as a household” game mode and at least two people.",
-    "refresher": "This path has already been refreshed.",
+    "coop": "Keeping a rhythm together needs the “Together as a household” game mode and at least two people.",
+    "refresher": "This rhythm has already been refreshed.",
     "paused": "Your plan is resting (pause or health check). Nothing is logged until then.",
     "routine": "This break doesn't exist.",
     "minutes": "A micro session lasts 2–10 minutes.",
@@ -609,7 +611,7 @@
       "sessions": "{{count}} sessions",
       "streak": "{{count}} weeks in a row",
       "variety-week": "{{count}} kinds in one week",
-      "path-finished": "Path finished: {{name}}",
+      "path-finished": "Rhythm finished: {{name}}",
       "variants-tried": "Tried every variant: {{name}}"
     },
     "questsTitle": "Quests in {{month}}",
@@ -1021,8 +1023,8 @@
     "undone": "Break removed again.",
     "today_one": "Today: {{count}} break",
     "today_other": "Today: {{count}} breaks",
-    "noPath": "You are not walking a micro path right now.",
-    "choosePath": "Choose a micro path",
+    "noPath": "You have no micro rhythm right now.",
+    "choosePath": "Choose a micro rhythm",
     "needs": "You need: {{list}}.",
     "how": "How to do it",
     "or": "Or just move for a bit"
@@ -1345,8 +1347,9 @@
       "see": "See the fork",
       "choose": "Pick where to go next. The other direction stays open.",
       "waiting": "You have the skill. What is missing is the rhythm “{{name}}”.",
-      "countsFrom": "The rhythm counts from the day you choose this path."
-    }
+      "countsFrom": "The rhythm counts from the day you take it along."
+    },
+    "withRhythm": "The matching weekly rhythm comes with it: {{name}}."
   },
   "snack": {
     "weekTitle": "How to practise this step",

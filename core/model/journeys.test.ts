@@ -12,6 +12,8 @@ import {
   setStepPicture,
 } from './journeys.ts';
 import { addMicroSet } from './micro.ts';
+import { toIsoDate } from '../week.ts';
+import { enrollPath } from './practice.ts';
 import { createHousehold } from './repo.ts';
 import { validateRows } from './validate.ts';
 
@@ -248,5 +250,79 @@ describe('step pictures', () => {
     file.tables.profiles = [];
     await importAll(db, file);
     expect(await db.stepPictures.count()).toBe(0);
+  });
+});
+
+describe('the weekly rhythm that comes with a journey (#177)', () => {
+  const paths = async () => (await db.pathEnrollments.toArray()).map((e) => [e.pathId, e.endedOn ?? 'now']);
+
+  it('starts with the journey, and an own rhythm stays', async () => {
+    await startJourney(db, profileId, 'plank', '2026-12-23', 'strength-basics');
+    expect(await paths()).toEqual([['strength-basics', 'now']]);
+    await startJourney(db, profileId, 'straddle', '2026-12-24', 'stay-flexible');
+    expect(await paths()).toEqual([['strength-basics', 'now']]);
+  });
+
+  it('comes next to a micro rhythm, and not again when a journey goes on', async () => {
+    await enrollPath(db, profileId, 'stair-snacks', '2026-12-20');
+    await startJourney(db, profileId, 'plank', '2026-12-23');
+    await startJourney(db, profileId, 'plank', '2026-12-24', 'strength-basics');
+    expect(await paths()).toEqual([['stair-snacks', 'now']]);
+    await startJourney(db, profileId, 'dip', '2026-12-24', 'strength-basics');
+    expect((await paths()).sort()).toEqual([
+      ['stair-snacks', 'now'],
+      ['strength-basics', 'now'],
+    ]);
+  });
+});
+
+describe('the push-up path becomes part of the push-up journey (#177)', () => {
+  const today = toIsoDate(new Date());
+  const walk = { id: 'e', pathId: 'push-up-skill', startedOn: '2026-10-05' };
+  const other = { id: 'm', pathId: 'stair-snacks', startedOn: '2026-10-05' };
+  const block = {
+    id: 'b',
+    exerciseId: 'knee-push-up',
+    startOn: '2026-10-05',
+    endOn: '2026-10-25',
+    weekdays: [1, 3],
+    test: { on: '2026-10-05', reps: 8 },
+    retest: { on: '2026-10-26', reps: 12 },
+  };
+
+  it('in an older export file, once', async () => {
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    file.tables.pathEnrollments = [walk, other].map((e) => ({ ...e, profileId }));
+    await importAll(db, { ...file, version: 8 });
+    expect(await db.pathEnrollments.get('e')).toMatchObject({ pathId: 'push-up-skill', endedOn: today });
+    expect(await db.pathEnrollments.get('m')).not.toHaveProperty('endedOn');
+    const runs = await db.journeyRuns.toArray();
+    expect(runs).toMatchObject([{ profileId, journeyId: 'push-up', knownStepIds: ['incline-push-up'] }]);
+    const next = JSON.parse(JSON.stringify(await exportAll(db)));
+    await importAll(db, next);
+    expect(await db.journeyRuns.toArray()).toEqual(runs);
+  });
+
+  it('in the data already on the device', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const before = new Dexie(name);
+    before.version(7).stores({
+      profiles: 'id, householdId',
+      practiceBlocks: 'id, profileId, startOn',
+      practiceSets: 'id, blockId, profileId, at',
+      pathEnrollments: 'id, profileId',
+      journeyRuns: 'id, profileId',
+    });
+    await before.table('profiles').add(await db.profiles.get(profileId));
+    await before.table('pathEnrollments').add({ ...walk, profileId });
+    await before.table('practiceBlocks').add({ ...block, profileId });
+    before.close();
+    const after = new WeekbeatDB(name);
+    expect(await after.pathEnrollments.get('e')).toMatchObject({ endedOn: today });
+    expect(await after.practiceBlocks.count()).toBe(1);
+    const [run] = await after.journeyRuns.toArray();
+    // The knee push-up shows from the person's own tests.
+    expect(run).toMatchObject({ startedOn: '2026-10-05', knownStepIds: ['incline-push-up'] });
+    await after.delete();
   });
 });

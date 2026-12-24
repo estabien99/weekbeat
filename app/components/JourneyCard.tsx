@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next';
 import {
   JOURNEY_AREAS,
   ValidationError,
+  activeEnrollment,
   addMicroSet,
   focusRun,
   isPaused,
+  pathById,
   journeyProgress,
   removePracticeSet,
   setStepKnown,
+  rhythmPathOf,
   startJourney,
   type Id,
   type JourneyStepProgress,
@@ -28,6 +31,7 @@ import { JourneyWeek } from './JourneyWeek.tsx';
 import { mixHash } from '../journeySongs.ts';
 import { useStepPictures } from '../stepPictures.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
+import { usePathWorld } from '../practiceData.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -61,7 +65,9 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
   const journey = journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys[0]!;
   const pictures = useStepPictures(profile.id, journey.id);
-  if (!data) return null;
+  const world = usePathWorld(profile);
+  if (!data || !world) return null;
+  const walking = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind);
 
   const run = data.runs.find((r) => r.journeyId === journey.id);
   // Before the start the map shows where it would begin.
@@ -352,10 +358,16 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
             blocks={data.blocks}
           />
         )}
+        {!run && !paused && !walking && (
+          <p className="muted">{t('journey.withRhythm', { name: pathById(rhythmPathOf(journey))?.name[lang] })}</p>
+        )}
         {run && paused && <p className="muted">{t('journey.paused')}</p>}
         <div className="actions">
           {!run && !paused && (
-            <button type="button" onClick={() => void save(() => startJourney(db, profile.id, journey.id, today))}>
+            <button
+              type="button"
+              onClick={() => void save(() => startJourney(db, profile.id, journey.id, today, rhythmPathOf(journey)))}
+            >
               {t('journey.start', { name: journey.name[lang] })}
             </button>
           )}
