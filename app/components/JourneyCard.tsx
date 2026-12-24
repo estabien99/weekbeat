@@ -9,7 +9,9 @@ import {
   focusRun,
   isPaused,
   pathById,
+  journeyMilestones,
   journeyProgress,
+  lastAmount,
   removePracticeSet,
   setStepKnown,
   rhythmPathOf,
@@ -25,6 +27,8 @@ import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal, testAmount } from '../journeyText.ts';
+import { amountOf } from '../quickSet.ts';
+import { JourneyFinds } from './JourneyFinds.tsx';
 import { JourneyFork } from './JourneyFork.tsx';
 import { StepPicture } from './StepPicture.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
@@ -51,12 +55,14 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const [picked, setPicked] = useState<Id>();
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState('');
+  const [amount, setAmount] = useState<string>();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   // After taking a direction, go to the step it opened, once the map shows it.
   const map = useRef<HTMLOListElement>(null);
   const taken = useRef<Id>(undefined);
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!taken.current || !data?.runs.some((r) => r.branchId === taken.current)) return;
     taken.current = undefined;
@@ -89,6 +95,12 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const exerciseOf = (s: JourneyStepProgress) => exerciseLibrary.find((e) => e.id === s.step.exerciseId)!;
   const exercise = exerciseOf(sp);
   const paused = isPaused(profile, today);
+  const milestones = (sets = data.sets) =>
+    run && journeyMilestones({ journey, run, sets, sessions: data.sessions, exercises: exerciseLibrary });
+  const finds = milestones();
+  // Repetitions or seconds of a set are only asked for where the journey collects them.
+  const collects = journey.finds.unit === (exercise.hold ? 'seconds' : 'reps');
+  const entered = amount ?? String(lastAmount(data.sets, profile.id, exercise) ?? '');
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && s.at.startsWith(today))
     .sort((a, b) => a.at.localeCompare(b.at));
@@ -96,6 +108,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const clear = () => {
     setTesting(false);
     setResult('');
+    setAmount(undefined);
     setMessage('');
     setError('');
   };
@@ -115,6 +128,31 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       return false;
     }
   };
+  /** Says so when a set or test brings up something hidden. */
+  const withFind = (text: string, value: number | undefined) => {
+    const at = localDateTime(new Date());
+    const set = { id: '', profileId: profile.id, exerciseId: exercise.id, at, source: 'tap' };
+    const after = milestones([...data.sets, { ...set, ...amountOf(exercise, value) }]);
+    return after && finds && after.found.length > finds.found.length ? `${text} ${t('journey.finds.new')}` : text;
+  };
+  const addSet = async () => {
+    const value = collects && entered !== '' ? Number(entered) : undefined;
+    if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
+      setError(t(exercise.hold ? 'errors.seconds' : 'errors.reps'));
+      return;
+    }
+    await save(
+      () =>
+        addMicroSet(db, {
+          profileId: profile.id,
+          exerciseId: exercise.id,
+          at: localDateTime(new Date()),
+          ...amountOf(exercise, value),
+          source: 'tap',
+        }),
+      withFind(t('journey.setSaved'), value),
+    );
+  };
   const saveTest = async () => {
     const value = Number(result);
     if (!Number.isInteger(value) || value < 1) {
@@ -128,11 +166,11 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
           profileId: profile.id,
           exerciseId: exercise.id,
           at: localDateTime(new Date()),
-          ...(exercise.hold ? { seconds: value } : { reps: value }),
+          ...amountOf(exercise, value),
           test: true,
           source: 'tap',
         }),
-      beats ? t('journey.unlocked', { sound: sp.step.sound[lang] }) : t('journey.testSaved'),
+      withFind(beats ? t('journey.unlocked', { sound: sp.step.sound[lang] }) : t('journey.testSaved'), value),
     );
     if (!ok) return;
     // The tap on "save" plays what it unlocked.
@@ -195,7 +233,9 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
           </div>
         ))}
       </details>
-      <h4>{journey.name[lang]}</h4>
+      <h4 ref={title} tabIndex={-1}>
+        {journey.name[lang]}
+      </h4>
       <p>{journey.summary[lang]}</p>
 
       <ol className="journey-map" ref={map}>
@@ -295,22 +335,20 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
                 </div>
               </form>
             ) : (
-              <div className="actions">
-                <button
-                  type="button"
-                  onClick={() =>
-                    void save(
-                      () =>
-                        addMicroSet(db, {
-                          profileId: profile.id,
-                          exerciseId: exercise.id,
-                          at: localDateTime(new Date()),
-                          source: 'tap',
-                        }),
-                      t('journey.setSaved'),
-                    )
-                  }
-                >
+              <div className="actions add-set">
+                {collects && (
+                  <label>
+                    {t(exercise.hold ? 'journey.setSeconds' : 'journey.setReps')}
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={entered}
+                      onChange={(e) => setAmount(e.target.value)}
+                    />
+                  </label>
+                )}
+                <button type="button" onClick={() => void addSet()}>
                   {t('journey.addSet')}
                 </button>
                 {sp.step.goal.kind === 'beat' && (
@@ -334,6 +372,12 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
             )}
           </>
         )}
+        <p role="status" className="ok">
+          {message}
+        </p>
+        <p role="alert" className="error">
+          {error}
+        </p>
         {run && sp.state !== 'next' && pictures && (
           <details className="journey-choose">
             <summary>{t('finale.pictureTitle')}</summary>
@@ -397,6 +441,17 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
         </div>
       </div>
       {!progress.atFork && fork}
+      {finds && (
+        <JourneyFinds
+          journey={journey}
+          milestones={finds}
+          onChoose={(id) => {
+            setChosen(id);
+            pick(undefined);
+            title.current?.focus();
+          }}
+        />
+      )}
       {run && progress.finished && (
         <>
           <p className="ok">{t('journey.finished')}</p>
@@ -407,12 +462,6 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
           </div>
         </>
       )}
-      <p role="status" className="ok">
-        {message}
-      </p>
-      <p role="alert" className="error">
-        {error}
-      </p>
     </section>
   );
 }

@@ -56,5 +56,10 @@
         "en": "Laser harp"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "seconds",
+    "exerciseId": "reverse-crunch",
+    "journeyId": "handstand"
+  }
 }

@@ -56,5 +56,10 @@
         "en": "Cadenza"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "seconds",
+    "exerciseId": "cobra",
+    "journeyId": "pull-up"
+  }
 }

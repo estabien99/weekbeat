@@ -56,5 +56,10 @@
         "en": "Wind chimes"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "lunge",
+    "journeyId": "squat"
+  }
 }

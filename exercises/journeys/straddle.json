@@ -72,5 +72,10 @@
         "en": "Dub"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "childs-pose",
+    "journeyId": "forward-fold"
+  }
 }

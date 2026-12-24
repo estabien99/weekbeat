@@ -145,5 +145,10 @@
         ]
       }
     ]
+  },
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "wide-push-up",
+    "journeyId": "dip"
   }
 }

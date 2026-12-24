@@ -71,6 +71,7 @@ export function Song({ profile }: { profile: Profile }) {
             {[
               t(`song.genres.${genre}.name`),
               t('song.instruments', { count: song.unlocked }),
+              ...(shown.special ? [t('song.special')] : []),
               ...(song.bars.length > 0 ? [clock(songSeconds(genre, song.bars.length))] : []),
             ].join(' · ')}
           </p>

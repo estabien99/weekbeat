@@ -153,6 +153,8 @@ export function songVoices(o: {
   at: number;
   step: number;
   seed: number;
+  /** The journey's special sound was found (#177). */
+  special?: boolean;
 }): Voice[] {
   const { genre, bar, at, step, seed } = o;
   const style = STYLES[genre];
@@ -181,8 +183,11 @@ export function songVoices(o: {
     [0, third, 7].map((n) => tone(wave, 12 + root + n, steps, gain, cutoff));
 
   if (bar.quiet) return step === 0 ? chord(15, 0.07, 'triangle', 800) : [];
+  // Glockenspiel: a bright run in the second half of every four bars.
+  const bells =
+    o.special && at % 4 > 1 && step % 4 === 0 ? [tone('sine', 36 + note(step / 4 + at), 4, 0.08, 6000)] : [];
   // Before the first instrument there is only a soft pulse.
-  if (on.size === 0) return step % 8 === 0 ? [{ kind: 'kick', gain: 0.3 }] : [];
+  if (on.size === 0) return [...(step % 8 === 0 ? [{ kind: 'kick', gain: 0.3 } as const] : []), ...bells];
 
   const roll = bar.fill && step > 11;
   const voices: Voice[] = [];
@@ -211,13 +216,14 @@ export function songVoices(o: {
   if (on.has('solo') && (genre === 'ambient' ? step % 8 === 4 : (step + at) % 3 === 0)) {
     voices.push(tone(style.waves.lead, 36 + note(step * 2 + at * 3), 2, 0.065, 3600));
   }
-  return voices;
+  return [...voices, ...bells];
 }
 
 export interface SongPlayback {
   genre: Genre;
   layers: readonly SongLayer[];
   bars: readonly SongBar[];
+  special?: boolean;
   seed: number;
 }
 
@@ -231,13 +237,13 @@ export function playSong(
 ): TrackPlayer {
   return play(
     (n) => {
-      const { genre, layers, bars, seed } = current();
+      const { genre, layers, bars, seed, special } = current();
       const at = Math.floor(n / BAR_STEPS);
       const step = n % BAR_STEPS;
       const bar = bars[at];
       const seconds = stepLength(genre);
       return {
-        voices: bar ? songVoices({ genre, layers, bar, at, step, seed }) : [],
+        voices: bar ? songVoices({ genre, layers, bar, at, step, seed, special }) : [],
         seconds,
         late: step % 2 ? seconds * STYLES[genre].swing : 0,
       };

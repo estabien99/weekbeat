@@ -48,6 +48,16 @@ export const SONG_TUNING = {
   mix: { intro: 4, part: 8, finale: 8, outro: 2 },
 } as const;
 
+/**
+ * Hidden milestones (#177): when a journey's three finds show, and how much a day adds at most, so one long day is
+ * never the short way. Design values (100, 500, 1,000 chosen by the owner, 24.12.2026), no fitness claim.
+ */
+export const MILESTONE_TUNING = {
+  reps: { at: [100, 500, 1000], perDay: 60 },
+  seconds: { at: [180, 900, 1800], perDay: 120 },
+  days: { at: [5, 15, 30], perDay: 1 },
+} as const;
+
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },

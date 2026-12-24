@@ -10,6 +10,7 @@ const journey: Journey = {
   area: 'strength',
   instrument: 'drums',
   ruleIds: [],
+  finds: { unit: 'reps', exerciseId: 'extra', journeyId: 'k' },
   steps: [
     { id: 'prepare', exerciseId: 'rocks', goal: { kind: 'practise', days: 2 }, sound: text },
     { id: 'hold', exerciseId: 'plank', goal: { kind: 'beat' }, sound: text },

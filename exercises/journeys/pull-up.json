@@ -67,5 +67,10 @@
         "en": "Anthem"
       }
     }
-  ]
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "superman",
+    "journeyId": "hang"
+  }
 }

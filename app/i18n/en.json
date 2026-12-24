@@ -1349,7 +1349,35 @@
       "waiting": "You have the skill. What is missing is the rhythm “{{name}}”.",
       "countsFrom": "The rhythm counts from the day you take it along."
     },
-    "withRhythm": "The matching weekly rhythm comes with it: {{name}}."
+    "withRhythm": "The matching weekly rhythm comes with it: {{name}}.",
+    "short": {
+      "reps": "{{value}} reps",
+      "seconds": "{{value}} sec"
+    },
+    "setReps": "Repetitions (optional)",
+    "setSeconds": "Seconds (optional)",
+    "finds": {
+      "title": "Hidden along the way",
+      "hidden": "Something is still hidden here. You will see what it is when you get there.",
+      "new": "You found something!",
+      "sound": "New sound: glockenspiel for your song",
+      "exercise": "New exercise by the wayside: {{name}}",
+      "journey": "New direction: “{{name}}” is a good way to go on from here",
+      "hear": "Listen to your song",
+      "look": "See the journey",
+      "on": "{{amount}}, on {{date}}",
+      "reps_one": "{{count}} repetition",
+      "reps_other": "{{count}} repetitions",
+      "seconds_one": "{{count}} second held",
+      "seconds_other": "{{count}} seconds held",
+      "days_one": "{{count}} practice day",
+      "days_other": "{{count}} practice days",
+      "how": {
+        "reps": "Clean repetitions you enter count, also from easier variants. Up to {{max}} a day. Breaks cost nothing.",
+        "seconds": "Clean seconds you enter count, also from easier variants. Up to {{max}} a day. Breaks cost nothing.",
+        "days": "Every practice day counts, however many sets. Breaks cost nothing."
+      }
+    }
   },
   "snack": {
     "weekTitle": "How to practise this step",
@@ -1429,7 +1457,8 @@
         "name": "Ambient",
         "text": "almost only air"
       }
-    }
+    },
+    "special": "glockenspiel"
   },
   "finale": {
     "title": "Your mix",

@@ -14,6 +14,7 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
+import { quickSet } from '../quickSet.ts';
 
 /** Heute: today's exercise snacks (#139), each with what was picked, why, and what to do. Nothing when there is none. */
 export function SnackCard({ profile, today }: { profile: Profile; today: string }) {
@@ -25,17 +26,22 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
       db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
       db.practiceSets.where('profileId').equals(profile.id).toArray(),
     ]);
-    return { snacks: snacks.filter((s) => s.on === today), sets: sets.filter((s) => s.at.startsWith(today)) };
+    return {
+      snacks: snacks.filter((s) => s.on === today),
+      all: sets,
+      sets: sets.filter((s) => s.at.startsWith(today)),
+    };
   }, [profile.id, today]);
   if (!data || data.snacks.length === 0) return null;
 
-  const done = async (snack: PlannedSnack) => {
+  const done = async (snack: PlannedSnack, amount: ReturnType<typeof quickSet>['amount']) => {
     setError('');
     try {
       await addMicroSet(db, {
         profileId: profile.id,
         exerciseId: snack.exerciseId,
         at: localDateTime(new Date()),
+        ...amount,
         source: 'tap',
       });
     } catch (e) {
@@ -50,6 +56,7 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
         if (!exercise) return null;
         const journey = journeys.find((j) => j.id === s.journeyId);
         const name = exercise.name[lang];
+        const quick = quickSet(t, data.all, profile.id, exercise);
         return (
           <section key={s.id} className="card stack snack-card" aria-labelledby={`snack-${s.id}`}>
             <p className="eyebrow">{t('snack.eyebrow')}</p>
@@ -70,8 +77,13 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
             </div>
             {!data.sets.some((x) => x.exerciseId === s.exerciseId) && (
               <div className="actions">
-                <button type="button" aria-label={t('snack.setLabel', { name })} onClick={() => void done(s)}>
+                <button
+                  type="button"
+                  aria-label={t('snack.setLabel', { name }) + quick.suffix}
+                  onClick={() => void done(s, quick.amount)}
+                >
                   {t('snack.set')}
+                  {quick.suffix}
                 </button>
                 <button
                   type="button"

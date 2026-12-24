@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   GENRES,
   focusRun,
+  journeyMilestones,
   journeyProgress,
   journeySong,
   pausePeriods,
@@ -46,6 +47,8 @@ export interface SongOfJourney {
   run: JourneyRun;
   progress: JourneyProgress;
   song: JourneySong;
+  /** The special sound was found (#177). */
+  special: boolean;
 }
 
 /** The songs of the person's journeys, the one in focus first; undefined while loading. */
@@ -60,7 +63,8 @@ export function useJourneySongs(profile: Profile, today: string): SongOfJourney[
       const journey = journeys.find((j) => j.id === run.journeyId);
       if (!journey) return [];
       const progress = journeyProgress({ journey, run, sets, blocks, sessions, exercises: exerciseLibrary });
-      return [{ journey, run, progress, song: journeySong({ journey, run, progress, sets, blocks, pauses }) }];
+      const special = journeyMilestones({ journey, run, sets, sessions, exercises: exerciseLibrary }).found.length > 0;
+      return [{ journey, run, progress, special, song: journeySong({ journey, run, progress, sets, blocks, pauses }) }];
     })
     .sort(
       (a, b) =>
@@ -70,12 +74,13 @@ export function useJourneySongs(profile: Profile, today: string): SongOfJourney[
 
 /** What the player needs for a journey's song or mix; a direction after a fork has a melody of its own. */
 export const playbackOf = (
-  { journey, progress, song }: SongOfJourney,
+  { journey, progress, song, special }: SongOfJourney,
   genre: Genre,
   bars: readonly SongBar[],
 ): SongPlayback => ({
   genre,
   layers: song.layers,
+  special,
   bars,
   seed: seedOf(progress.branch ? `${journey.id}/${progress.branch.id}` : journey.id),
 });
