@@ -18,6 +18,7 @@ import {
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
 import { RHYTHM_HASH } from '../pathPages.ts';
+import { MicroJourney } from './MicroJourney.tsx';
 import { pathInputFor, usePathWorld } from '../practiceData.ts';
 
 const MINUTES = Array.from({ length: MICRO_MINUTES.max - MICRO_MINUTES.min + 1 }, (_, i) => MICRO_MINUTES.min + i);
@@ -77,6 +78,7 @@ export function MicroCard({ profile, today, logs }: { profile: Profile; today: s
     <section className="card stack micro-card" aria-labelledby="micro-title">
       <p className="eyebrow">{t('micro.eyebrow')}</p>
       <h3 id="micro-title">{t('micro.title')}</h3>
+      <MicroJourney profile={profile} today={today} />
       <p className="muted">{t('micro.intro')}</p>
       {microPath && (
         <div className="subcard micro-path">

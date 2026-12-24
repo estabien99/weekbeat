@@ -1713,6 +1713,9 @@ textarea {
 }
 
 /* Mikro card (#107): each routine is one big tap target with its name and a one-line how-to. */
+.micro-journey :is(h4, p) {
+  margin: 0;
+}
 .micro-card h3,
 button.micro-routine {
   overflow-wrap: anywhere;

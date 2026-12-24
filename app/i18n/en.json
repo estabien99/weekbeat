@@ -1022,7 +1022,10 @@
     "today_one": "Today: {{count}} break",
     "today_other": "Today: {{count}} breaks",
     "noPath": "You are not walking a micro path right now.",
-    "choosePath": "Choose a micro path"
+    "choosePath": "Choose a micro path",
+    "needs": "You need: {{list}}.",
+    "how": "How to do it",
+    "or": "Or just move for a bit"
   },
   "counter": {
     "eyebrow": "Variant of the day",
