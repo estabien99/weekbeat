@@ -8,6 +8,7 @@ off (`profile.game.enabled` false or household `gameMode` `'off'`).
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sessions     | `mergedSessions` (core/model/merge.ts): a check-in plus a workout counts once (combo)                                                             |
 | Weekly goal  | The person's own goals per ISO week (sessions or minutes, optional categories)                                                                    |
+| Changed goal | Each week keeps the goal it had (`goalHistory`); in the week of the change the old or the new one may count                                       |
 | Maximum      | `game.weeklyMaxSessions` if set, else the sessions goal, else the minutes goal; beyond it: no credit                                              |
 | Week streak  | Weeks in a row with every goal met; the running week and paused weeks are skipped                                                                 |
 | Missed week  | Restarts the streak quietly; `bestStreak` is kept for good; no message about it                                                                   |

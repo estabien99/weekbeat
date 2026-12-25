@@ -35,6 +35,13 @@ export interface WeeklyGoal {
   categories?: string[];
 }
 
+export interface GoalChange {
+  /** Monday of the week in which the goals changed. */
+  week: IsoDate;
+  /** The goals up to then. */
+  before: WeeklyGoal[];
+}
+
 export interface Profile {
   id: Id;
   householdId: Id;
@@ -42,6 +49,8 @@ export interface Profile {
   lang: Lang;
   level: Level;
   goals: WeeklyGoal[];
+  /** Earlier goals, oldest first (#190): past weeks keep the goal they had. See `core/model/goals.ts`. */
+  goalHistory?: GoalChange[];
   /** ActivityType ids the person already does (MTB, Freeletics, …). */
   hobbies: Id[];
   /**

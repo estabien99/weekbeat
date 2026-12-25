@@ -1,4 +1,5 @@
 import { intensityOf, intensityThresholds, matchesSuggestion } from '../knowledge.ts';
+import { goalsOfWeek } from '../model/goals.ts';
 import { healthHold } from '../model/health.ts';
 import { type MergedSession, mergedSessions } from '../model/merge.ts';
 import { gameGoals } from '../model/remix.ts';
@@ -129,12 +130,17 @@ export function gameState(input: GameInput): GameState | null {
     byWeek.set(w, [...(byWeek.get(w) ?? []), s]);
   }
 
-  // Weekly maximum: the person's own game maximum if set, else their sessions goal; minutes goals cap minutes.
-  const sessionTargets = profile.goals.filter((g) => g.kind === 'sessions').map((g) => g.target);
-  const minuteTargets = profile.goals.filter((g) => g.kind === 'minutes').map((g) => g.target);
-  const maxSessions =
-    profile.game.weeklyMaxSessions ?? (sessionTargets.length ? Math.max(...sessionTargets) : undefined);
-  const maxMinutes = maxSessions === undefined && minuteTargets.length ? Math.max(...minuteTargets) : undefined;
+  // Weekly maximum: the person's own game maximum if set, else the week's sessions goal; minutes goals cap minutes.
+  const capsOf = (sets: readonly WeeklyGoal[][]) => {
+    const targets = (kind: WeeklyGoal['kind']) => sets.flat().flatMap((g) => (g.kind === kind ? [g.target] : []));
+    const sessions = targets('sessions');
+    const minutes = targets('minutes');
+    const maxSessions = profile.game.weeklyMaxSessions ?? (sessions.length ? Math.max(...sessions) : undefined);
+    return {
+      maxSessions,
+      maxMinutes: maxSessions === undefined && minutes.length ? Math.max(...minutes) : undefined,
+    };
+  };
 
   const minutesOf = (s: MergedSession) => Math.max(...s.logs.map((l) => l.durationMin));
   const activityOf = (s: MergedSession) => activities.get(s.primary.activityTypeId);
@@ -152,6 +158,7 @@ export function gameState(input: GameInput): GameState | null {
   const weeks: GameWeek[] = [];
   const events: XPEvent[] = [];
   for (let w = firstWeek; w <= thisWeek; w = addDays(w, 7)) {
+    const { maxSessions, maxMinutes } = capsOf(goalsOfWeek(profile, w));
     const counted: MergedSession[] = [];
     let minutes = 0;
     for (const s of byWeek.get(w) ?? []) {
@@ -211,7 +218,7 @@ export function gameState(input: GameInput): GameState | null {
       weekXp += GAME_TUNING.restDayXp;
     }
 
-    const goals = gameGoals(profile, w).map((goal) => {
+    const progressOf = (goal: WeeklyGoal): GoalProgress => {
       const matching = counted.filter((s) => matchesGoal(goal, s));
       const microMinutes = micro
         .filter((l) => {
@@ -223,7 +230,10 @@ export function gameState(input: GameInput): GameState | null {
       const done =
         goal.kind === 'sessions' ? matching.length : matching.reduce((n, s) => n + minutesOf(s), 0) + microMinutes;
       return { goal, done, reached: done >= goal.target };
-    });
+    };
+    // In the week of a goal change either goal may be the one that is reached.
+    const sets = gameGoals(profile, w).map((set) => set.map(progressOf));
+    const goals = sets.find((set) => set.length > 0 && set.every((g) => g.reached)) ?? sets[0]!;
     const hasPause = Array.from({ length: 7 }, (_, i) => addDays(w, i)).some(pausedDay);
     const status: WeekStatus =
       goals.length > 0 && goals.every((g) => g.reached)

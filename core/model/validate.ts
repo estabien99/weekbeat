@@ -178,6 +178,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     lang: oneOf('de', 'en'),
     level: oneOf('beginner', 'intermediate', 'advanced'),
     goals: arr(goal),
+    goalHistory: opt(arr(obj({ week: isoDate, before: arr(goal) }))),
     hobbies: arr(nonEmpty),
     activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
     ridesInDark: opt(bool),

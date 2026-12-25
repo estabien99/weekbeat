@@ -239,3 +239,5 @@ When the user agrees to continue in a new session, the current session sets it u
   as the cleanup. Write `useEffect(() => { window.scrollTo(0, 0); }, [])` with braces (PR #170, 23.12.2026).
 - A change to steps people already walk must keep open what was open: check runs with `knownStepIds`, on the device and
   in older export files (forks, 23.12.2026).
+- Game state is derived again each time, so a rule for past weeks must not read a setting as it is today: raising the
+  weekly goal wiped old streaks until goals got a history (25.12.2026). Check new settings for the same trap.
