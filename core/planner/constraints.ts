@@ -24,6 +24,8 @@ export interface ConstraintContext {
   weekStart: IsoDate;
   /** Week minute before which nothing is planned (from PlanInput.notBefore). */
   notBefore?: number;
+  /** From PlanInput.oneADay. */
+  oneADay?: boolean;
   recovery: RecoveryData[];
   /** Present when the knowledge base has an intensity rule (needed only by recovery rules). */
   thresholds?: IntensityThresholdsData;
@@ -105,6 +107,11 @@ export function programmeDay(c: Candidate, ctx: ConstraintContext): boolean {
   if (!c.programme) return true;
   const day = dayIndexOf(c.start);
   return !ctx.week.done.some((d) => d.programmeId === c.programme!.id && dayIndexOf(d.start) === day);
+}
+
+/** A calm week: a day that has a session gets no second one. */
+export function dayFree(c: Candidate, ctx: ConstraintContext): boolean {
+  return !ctx.oneADay || !ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start));
 }
 
 export function settingFits(c: Candidate): boolean {
@@ -220,6 +227,7 @@ const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] =
   ['overlap', noOverlap],
   ['closed', open],
   ['programme-day', programmeDay],
+  ['day-taken', dayFree],
   ['recovery', recoveryGap],
   ['check-in-limit', withinCheckInLimits],
   ['weather', weatherFits],

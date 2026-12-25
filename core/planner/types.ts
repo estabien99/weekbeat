@@ -46,6 +46,8 @@ export interface PlanInput {
   exercises?: Exercise[];
   /** Earliest start for new sessions, usually "now" as the app sees it (the planner never reads the clock). */
   notBefore?: IsoDateTime;
+  /** At most one session per person and day (the first week of a new person). */
+  oneADay?: boolean;
   /**
    * Forecast for the week's days at the household's weather location (weather connector). Used only through
    * `weather` rules in `rules`; without them or without a forecast it changes nothing.
@@ -175,6 +177,7 @@ export type Rejection =
   | 'overlap'
   | 'closed'
   | 'programme-day'
+  | 'day-taken'
   | 'equipment'
   | 'setting'
   | 'recovery'

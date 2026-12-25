@@ -73,12 +73,12 @@ const setupStatus = (page: Page) => page.locator('.setup [role="status"]');
 const tile = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label} `) });
 
 const DAY_NAMES = {
-  de: { monday: 'Montag', wednesday: 'Mittwoch', saturday: 'Samstag' },
-  en: { monday: 'Monday', wednesday: 'Wednesday', saturday: 'Saturday' },
+  de: { monday: 'Montag', wednesday: 'Mittwoch', friday: 'Freitag', saturday: 'Samstag' },
+  en: { monday: 'Monday', wednesday: 'Wednesday', friday: 'Friday', saturday: 'Saturday' },
 } as const;
 
 /** A cell of setup step 2 ("Montag abends"). */
-const slot = (page: Page, lang: Lang, day: 'monday' | 'wednesday' | 'saturday', part: 'morning' | 'noon' | 'evening') =>
+const slot = (page: Page, lang: Lang, day: keyof (typeof DAY_NAMES)['de'], part: 'morning' | 'noon' | 'evening') =>
   page.getByRole('button', {
     name: T[lang].setup.times.slot
       .replace('{{day}}', DAY_NAMES[lang][day])
@@ -147,6 +147,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.setup.times.next }).click();
       await expect(page.getByRole('alert')).toHaveText(t.setup.times.none);
       await slot(page, lang, 'monday', 'evening').click();
+      await slot(page, lang, 'friday', 'evening').click();
       await slot(page, lang, 'saturday', 'morning').click();
       await expect(slot(page, lang, 'monday', 'evening')).toHaveAttribute('aria-pressed', 'true');
       await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '3') }).click();
@@ -156,15 +157,19 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '2-times', project, lang);
       await page.getByRole('button', { name: t.setup.times.next }).click();
 
-      // Step 3: the first proposal at once (Wednesday 10:00: only Saturday morning is left), swap per session
+      // Step 3: the first proposal at once (Wednesday 10:00: Friday evening and Saturday morning
+      // are left). A calm start takes one session a day and says when the full goal starts; swap per session.
       await expect(page.getByRole('heading', { name: t.setup.week.title })).toBeFocused();
       const first = page.locator('.setup-session');
-      await expect(first).toHaveCount(3);
-      await expect(first.first()).toContainText('06:00');
+      await expect(first).toHaveCount(2);
+      await expect(first.last()).toContainText('06:00');
+      await expect(page.locator('.setup-notes').first()).toContainText(
+        lang === 'de' ? 'gilt ab Montag' : 'starts on Monday',
+      );
       await expect(first.first().locator('.why')).not.toBeEmpty();
       await first.first().locator('.swap').click();
       await expect(setupStatus(page)).toContainText(t.setup.week.swapped.split('{{to}}')[0]!);
-      await expect(first).toHaveCount(3);
+      await expect(first).toHaveCount(2);
       // Planned minutes against the WHO 150 (vigorous minutes count double, so a swap may go above it).
       const ring = t.setup.week.ringLabel.replace('{{target}}', '150').split('{{minutes}}');
       await expect(page.getByRole('img', { name: new RegExp(`^${ring[0]}\\d+${ring[1]}$`) })).toBeVisible();
@@ -253,7 +258,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.locator('.strip-day').nth(5).click();
       await expect(page.locator('.strip-day').nth(5)).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('.day')).toContainText('06:00–09:00');
-      await expect(page.locator('.day .session.accepted')).toHaveCount(3);
+      await expect(page.locator('.day .session.accepted')).toHaveCount(1);
       await expect(page.locator('.session.proposed')).toHaveCount(0);
       // Planned rest on Sunday (no time window there, so the plan stays the same)
       await page.locator('.strip-day').nth(6).click();
@@ -277,7 +282,7 @@ for (const lang of ['de', 'en'] as const) {
       const letGo = lang === 'de' ? 'Diesmal auslassen – kein Problem.' : 'Let it go this time – no problem.';
       await page.getByRole('button', { name: letGo }).click();
       await expect(page.getByRole('status').filter({ hasText: t.plan.saved })).toBeVisible();
-      await expect(page.locator('.session.accepted')).toHaveCount(2);
+      await expect(page.locator('.day .session.accepted')).toHaveCount(0);
 
       // Log something unplanned: it shows up in the week's counts and the form closes with a confirmation.
       await page.getByRole('button', { name: t.manualLog.open }).click();
@@ -445,7 +450,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.strip-day')).toHaveCount(7);
       await page.getByRole('button', { name: t.household.all }).click();
       await expect(page.getByRole('list', { name: t.household.title })).toBeVisible();
-      await expect(page.locator('.household .session')).toHaveCount(2);
+      await expect(page.locator('.household .session')).toHaveCount(1);
       await expectAccessible(page);
       await shot(page, '5b-household', project, lang);
       await tab(page, t.nav.me).click();
@@ -818,13 +823,13 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByLabel(t.nav.person)).toHaveValue(/.+/);
       await expect(page.getByRole('heading', { name: t.setup.title })).toHaveCount(0);
 
-      // Heute on Saturday morning: Alex's accepted session as the big card, ready to mark as done.
-      await page.clock.setFixedTime(new Date(2026, 10, 21, 10, 0));
+      // Heute on Friday: Alex's accepted session as the big card, ready to mark as done.
+      await page.clock.setFixedTime(new Date(2026, 10, 20, 10, 0));
       await page.getByLabel(t.nav.person).selectOption({ label: 'Alex' });
       await page.reload();
       await tab(page, t.nav.today).click();
       const hero = page.locator('.hero').first();
-      await expect(hero).toContainText(t.today.at.replace('{{time}}', '06:'));
+      await expect(hero).toContainText(t.today.at.replace('{{time}}', '17:'));
       await expect(hero.getByRole('button', { name: t.plan.done })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -1192,8 +1197,8 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page).toHaveTitle(title(t.nav.today));
 
       const fullBody = lang === 'de' ? 'Ganzkörper-Kraft' : 'Full-body strength';
-      // Two sessions fit tonight's window: both are the full-body workout (WHO: 2 strength days).
-      await expect(page.getByRole('heading', { name: fullBody })).toHaveCount(2);
+      // Tonight's window would hold two, but the first week takes one session a day (#190).
+      await expect(page.getByRole('heading', { name: fullBody })).toHaveCount(1);
       await page.getByRole('link', { name: w.open }).first().click();
       await expect(page.getByRole('heading', { name: fullBody, level: 2 })).toBeFocused();
       await expect(page).toHaveTitle(title(fullBody));
