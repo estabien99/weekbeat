@@ -46,7 +46,7 @@ Rules:
 - **Journeys** (#177): `PlanInput.journeyFocus` holds the open step of each person's journey (the app derives it,
   `app/journeyData.ts`). A built-in workout starts with it where it fits the template, and `Plan.snacks` suggests days
   for one short set until the week has as many as the WHO's strength days: never on rest days or in a pause, always
-  with a day in between. Snacks are no sessions: they need no free window and never count toward the goal
+  with a day in between. Sets and coming days of an Übungsblock on the step count like snacks. Snacks are no sessions: they need no free window and never count toward the goal
   (`journey.ts`).
 - **Programmes** (e.g. the Freeletics Coach): sessions take turns in `typicalSessions` order, one per day; a session
   with `placeIds` only goes to those places (and gets no home fallback); the programme's current `weekdays` score

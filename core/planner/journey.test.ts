@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { input, MON, profile } from './fixtures.ts';
-import { journeyDays } from './journey.ts';
+import type { PracticeBlock, PracticeSet } from '../model/types.ts';
+import { blockDaysAhead, journeyDays, practisedDays } from './journey.ts';
 import { planWeek } from './plan.ts';
 import type { JourneyFocus, PlanInput } from './types.ts';
 
@@ -39,6 +40,35 @@ describe('journey steps in the week (#177)', () => {
     expect(days(plan({ profiles: noGoal }, focus({ practisedOn: [day(1)] })))).toEqual([day(3)]);
     expect(days(plan({ profiles: noGoal }, focus({ practisedOn: [day(1)], snacksOn: [day(4)] })))).toEqual([]);
     expect(days(plan({ profiles: noGoal }, focus({ practisedOn: ['2026-11-22'] })))).toEqual([day(1), day(3)]);
+  });
+
+  it('counts the sets and the coming days of an Übungsblock on the step (#184)', () => {
+    const block: PracticeBlock = {
+      id: 'b',
+      profileId: 'p-a',
+      exerciseId: 'knee-push-up',
+      startOn: MON,
+      weeks: 2,
+      weekdays: [1, 3],
+      setsPerDay: 2,
+      test: { on: MON, reps: 8 },
+    };
+    const set = (n: number, over: Partial<PracticeSet>): PracticeSet => ({
+      id: `${n}`,
+      profileId: 'p-a',
+      at: `${day(n)}T08:00`,
+      source: 'tap',
+      ...over,
+    });
+    const sets = [set(0, { blockId: 'b' }), set(1, { blockId: 'other' }), set(2, { exerciseId: 'knee-push-up' })];
+    expect(practisedDays('knee-push-up', sets, [block])).toEqual([MON, day(2)]);
+    expect(blockDaysAhead('knee-push-up', [block], day(1))).toEqual([day(2), day(7), '2026-12-02']);
+    expect(blockDaysAhead('push-up', [block], day(1))).toEqual([]);
+    expect(blockDaysAhead('knee-push-up', [{ ...block, endedOn: MON }], day(1))).toEqual([]);
+
+    const late = { profiles: noGoal, notBefore: `${day(1)}T10:00` };
+    expect(days(plan(late, focus({ practisedOn: [MON], blockOn: [day(2)] })))).toEqual([]);
+    expect(days(plan(late, focus({ blockOn: [day(4)] })))).toEqual([day(1)]);
   });
 
   it('starts the workout with the step, says so, and needs no snack for those days', () => {

@@ -23,7 +23,7 @@ export function MicroJourney({ profile, today }: { profile: Profile; today: stri
     ]);
     return { ...journey, snacks: snacks.filter((s) => s.on === today) };
   }, [profile.id, today]);
-  const focus = data && journeyFocusFrom(data, profile.id);
+  const focus = data && journeyFocusFrom(data, profile.id, today);
   const exercise = focus && exerciseLibrary.find((e) => e.id === focus.exerciseId);
   if (!exercise || focus.snacksOn.includes(today)) return null;
 

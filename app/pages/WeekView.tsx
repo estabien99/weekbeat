@@ -43,6 +43,7 @@ import { db } from '../db.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
 import { loadJourneyFocus } from '../journeyData.ts';
+import { useChallengeDays } from '../trackData.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { refreshWeather, storedWeather } from '../weather.ts';
 import { ATTRIBUTION, OPEN_METEO_ID } from '../../connectors/open-meteo/openMeteo.ts';
@@ -165,6 +166,7 @@ export function WeekView({ profile }: { profile: Profile }) {
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
+  const challengeDays = useChallengeDays(profile, today);
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
   const shortDayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   // Logged activities that belong to no planned session (a walk, a ride to work), by day.
@@ -476,7 +478,8 @@ export function WeekView({ profile }: { profile: Profile }) {
                     <strong>{t('rest.is')}</strong> <span className="muted">{t('rest.hint')}</span>
                   </p>
                 )}
-                {iso >= today && daySessions.length === 0 && (
+                {/* No rest day on a day with a big challenge done: the challenge would no longer count. */}
+                {iso >= today && daySessions.length === 0 && (restDays.has(iso) || !challengeDays.includes(iso)) && (
                   <button
                     type="button"
                     className="ghost"

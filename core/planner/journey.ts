@@ -1,6 +1,8 @@
 import { adultWeeklyTarget, doseFor } from '../knowledge.ts';
 import { isPaused } from '../model/health.ts';
-import type { IsoDate, PlannedSession, Profile } from '../model/types.ts';
+import { blockActive, blockEnd } from '../model/practice.ts';
+import type { Id, IsoDate, PlannedSession, PracticeBlock, PracticeSet, Profile } from '../model/types.ts';
+import { isoWeekday } from '../week.ts';
 import { dateOfDay } from './time.ts';
 import type { JourneyFocus, PlanInput, SnackProposal } from './types.ts';
 
@@ -14,7 +16,31 @@ export const journeyFocusOf = (profile: Profile, input: Pick<PlanInput, 'journey
 /** Days to start with for steps without a weekly rule (mobility, balance): a suggestion to change, not a norm. */
 const START_DAYS = 2;
 
-/** Days of the week (from `weekStart`) that already have the step: a set, a snack or a workout with it. */
+/** Days with a set of an exercise, inside an Übungsblock or not (a block's sets name the block, not the exercise). */
+export function practisedDays(
+  exerciseId: Id,
+  sets: readonly PracticeSet[],
+  blocks: readonly PracticeBlock[],
+): IsoDate[] {
+  const own = new Set(blocks.filter((b) => b.exerciseId === exerciseId).map((b) => b.id));
+  const has = (s: PracticeSet) => s.exerciseId === exerciseId || (s.blockId !== undefined && own.has(s.blockId));
+  return [...new Set(sets.filter(has).map((s) => s.at.slice(0, 10)))].sort();
+}
+
+/** Practice days a running Übungsblock of the exercise still has, from `today` on. */
+export function blockDaysAhead(exerciseId: Id, blocks: readonly PracticeBlock[], today: IsoDate): IsoDate[] {
+  const out: IsoDate[] = [];
+  for (const b of blocks) {
+    if (b.exerciseId !== exerciseId || !blockActive(b, today)) continue;
+    const end = blockEnd(b);
+    for (let i = 0, d = today; d <= end; d = dateOfDay(today, ++i)) {
+      if (b.weekdays.includes(isoWeekday(new Date(`${d}T12:00`)))) out.push(d);
+    }
+  }
+  return out;
+}
+
+/** Days of the week (from `weekStart`) that have the step: a set, a snack, a block's day or a workout with it. */
 export function journeyDays(focus: JourneyFocus, weekStart: IsoDate, sessions: readonly PlannedSession[]): IsoDate[] {
   const week = Array.from({ length: 7 }, (_, d) => dateOfDay(weekStart, d));
   const has = new Set(allDays(focus, sessions));
@@ -28,7 +54,12 @@ function allDays(focus: JourneyFocus, sessions: readonly PlannedSession[]): IsoD
       ['proposed', 'accepted', 'done'].includes(s.status) &&
       s.workout?.exerciseIds.includes(focus.exerciseId),
   );
-  return [...focus.practisedOn, ...focus.snacksOn, ...workouts.map((s) => s.start.slice(0, 10))];
+  return [
+    ...focus.practisedOn,
+    ...focus.snacksOn,
+    ...(focus.blockOn ?? []),
+    ...workouts.map((s) => s.start.slice(0, 10)),
+  ];
 }
 
 const dayNumber = (d: IsoDate) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
