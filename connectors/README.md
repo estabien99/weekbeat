@@ -78,6 +78,9 @@ later, separate decision (most calendar feeds send no CORS headers, and it would
   instances; time zones from the file's `VTIMEZONE` blocks, IANA `TZID`s without one, else device time. Free
   (`TRANSP:TRANSPARENT`) and cancelled events don't count; all-day events count only when marked busy
   (`TRANSP:OPAQUE`). Limits: 10 MB of text, 20,000 recurrence steps per series, 5,000 busy blocks.
+- **Writing** (`icalWrite.ts`, #197): planned sessions as an .ics file with a reminder each, which the person adds to
+  their own calendar. Entries carry `#weekbeat` in the description; the import skips those, so a calendar that comes
+  back in never blocks the plan's own times.
 - **Kept:** start and end of each busy block in the person's `Availability.busy` (`source: 'ical'`); a new import
   replaces the person's earlier calendar blocks. Titles, places, attendees and descriptions are never stored. The
   import record (`connectors` table, id `ical:<profileId>`) is never exported; the busy blocks are part of the export

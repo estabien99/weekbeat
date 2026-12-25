@@ -1,4 +1,5 @@
 import type { Availability, IsoDateTime } from '../../core/index.ts';
+import { isOwnEvent } from './icalWrite.ts';
 import type { Connector, SyncContext, SyncResult } from '../types.ts';
 
 /**
@@ -10,7 +11,8 @@ import type { Connector, SyncContext, SyncResult } from '../types.ts';
  * an .ics file or pasted iCal text. No proxy or Worker: a link fetch is a later, separate decision.
  *
  * Privacy: calendar data is personal. Only the start and end of each busy block leave this module: titles, places,
- * attendees and descriptions are never read into the app's data. Nothing is sent anywhere.
+ * attendees and descriptions are never read into the app's data (a description is only checked for Weekbeat's own mark).
+ * Nothing is sent anywhere.
  */
 export const ICAL_ID = 'ical';
 
@@ -108,8 +110,10 @@ const tzidOf = (component: IcalComponent, name: string): string | undefined => {
   return typeof value === 'string' ? value : undefined;
 };
 
-/** Whether an event blocks time: free and cancelled events don't; all-day events only when marked busy. */
+/** Whether an event blocks time: free, cancelled and Weekbeat's own events don't; all-day events only when marked busy. */
 function blocksTime(component: IcalComponent, allDay: boolean): boolean {
+  // Sessions Weekbeat put there itself (#197): the plan knows them already.
+  if (isOwnEvent(component.getFirstPropertyValue('uid'), component.getFirstPropertyValue('description'))) return false;
   const transp = String(component.getFirstPropertyValue('transp') ?? '').toUpperCase();
   const status = String(component.getFirstPropertyValue('status') ?? '').toUpperCase();
   if (status === 'CANCELLED' || transp === 'TRANSPARENT') return false;

@@ -29,6 +29,7 @@ import {
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
+import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { WeekJourney } from '../components/WeekJourney.tsx';
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
@@ -725,6 +726,14 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
             past={past}
           />
         </>
+      )}
+
+      {view === 'me' && !held && !pausedUntil && (
+        <AddToCalendar
+          key={key}
+          sessions={planned.filter((s) => s.status === 'accepted' && s.start > nowIso)}
+          placeName={placeName}
+        />
       )}
 
       <p className="hint">{t('week.hint')}</p>
