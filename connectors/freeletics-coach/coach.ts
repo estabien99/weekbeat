@@ -72,6 +72,14 @@ export function answersOf(p: Programme): CoachAnswers {
 /** Activities a person can do with Freeletics or with a built-in workout, as they like (#155). */
 const BODYWEIGHT: ReadonlySet<Id> = new Set(['bodyweight-moderate', 'bodyweight-vigorous', 'bodyweight-circuit']);
 
+/** What a watch may call a Coach session: strength training or intervals, as FIT can't tell bodyweight from weights. */
+export const COACH_RECORDING: ReadonlySet<Id> = new Set([
+  ...BODYWEIGHT,
+  'weight-training',
+  'weight-training-vigorous',
+  'hiit',
+]);
+
 /**
  * How a planned session is done: with a built-in workout, with Freeletics, or not chosen yet (`open`, bodyweight
  * sessions only). Undefined for every other session: there is nothing to choose.

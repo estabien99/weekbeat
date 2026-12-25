@@ -31,6 +31,10 @@ the Coach days in the week, and the week view says what to set in the Coach. Not
 | Data export file         | –       | –                                                                                                       | No download is offered in the app (checked by the user, 23.11.2026)                                        |
 | Screenshot reading       | later   | On-device text recognition of the Coach week                                                            | Needs a new dependency: ask first                                                                          |
 
+After a Coach day Heute asks one question (#198): done, and how long? It starts from the usual length (the middle of
+the last five). A strength or interval recording during the planned time answers it without asking; one at another time
+of that day, or for a session at a place, is offered as the answer.
+
 Logs from several sources (check-in + Freeletics + Garmin) are merged into one session before they count
 (`core/model/merge.ts`): logs of the same person that overlap in time, not at two different places, become one
 session that counts once, through the visit if there is one. A session with a visit and a Coach workout (a planned

@@ -1,7 +1,7 @@
 import type { WeekbeatDB } from './db.ts';
-import { addLog } from './merge.ts';
+import { addLog, sameSession } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, LoggedActivity } from './types.ts';
+import type { Id, LoggedActivity, PlannedSession } from './types.ts';
 
 /**
  * Corrections to logged activities (looking back at past weeks, issue #65). Only logs made in Weekbeat (the "done"
@@ -96,14 +96,31 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
   });
 }
 
+/** The accepted coach session without a place that the recording overlaps, if any. */
+async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<PlannedSession | undefined> {
+  if (l.micro || l.plannedSessionId) return undefined;
+  const planned = await db.plannedSessions.where('profileId').equals(l.profileId).toArray();
+  return planned
+    .filter((s) => s.status === 'accepted' && (s.programmeId || s.coachId) && !s.workout && !s.placeId)
+    .filter((s) => sameSession({ ...s, source: 'manual' }, l))
+    .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id))[0];
+}
+
 /**
  * Adds logs recorded by a device or app (Garmin via intervals.icu, #128) and merges each with the person's log of the
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
  * once. Returns how many were added.
+ *
+ * A recording of one of the `coachTypes` during an accepted coach session is that session (#198): it is done, without
+ * asking, and counts as the planned activity, as when tapped (a watch only says "strength"). A session at a place stays open, because only the person knows whether it was a visit there.
  */
-export async function addRecordedLogs(db: WeekbeatDB, logs: readonly LoggedActivity[]): Promise<number> {
+export async function addRecordedLogs(
+  db: WeekbeatDB,
+  logs: readonly LoggedActivity[],
+  coachTypes: ReadonlySet<Id> = new Set(),
+): Promise<number> {
   let added = 0;
-  await db.transaction('rw', db.loggedActivities, async () => {
+  await db.transaction('rw', db.loggedActivities, db.plannedSessions, async () => {
     const known = new Set<string>();
     for (const profileId of new Set(logs.map((l) => l.profileId))) {
       for (const l of await db.loggedActivities.where('profileId').equals(profileId).toArray()) {
@@ -116,7 +133,13 @@ export async function addRecordedLogs(db: WeekbeatDB, logs: readonly LoggedActiv
       const key = l.sourceRef ? `${l.profileId}|${l.sourceRef}` : '';
       if (key && known.has(key)) continue;
       if (key) known.add(key);
-      await addLog(db, { ...l, mergedIntoId: undefined });
+      const session = coachTypes.has(l.activityTypeId) ? await coachSessionOf(db, l) : undefined;
+      await addLog(db, {
+        ...l,
+        mergedIntoId: undefined,
+        ...(session ? { plannedSessionId: session.id, activityTypeId: session.activityTypeId } : {}),
+      });
+      if (session) await db.plannedSessions.update(session.id, { status: 'done' });
       added++;
     }
   });

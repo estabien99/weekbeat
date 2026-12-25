@@ -27,9 +27,15 @@ export function sameSession(a: LoggedActivity, b: LoggedActivity): boolean {
 
 const byStart = (a: LoggedActivity, b: LoggedActivity) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
 
-/** The visit (a log at a place) counts the session, so check-in limits and the value meter see it; else the earliest. */
+/**
+ * The visit (a log at a place) counts the session, so check-in limits and the value meter see it; else the earliest,
+ * and of two that start together the one of a planned session, which knows best what was done.
+ */
 function primaryOf(group: readonly LoggedActivity[]): LoggedActivity {
-  const sorted = [...group].sort(byStart);
+  const sorted = [...group].sort(
+    (a, b) =>
+      a.start.localeCompare(b.start) || Number(!!b.plannedSessionId) - Number(!!a.plannedSessionId) || byStart(a, b),
+  );
   return sorted.find((l) => l.placeId) ?? sorted[0]!;
 }
 
