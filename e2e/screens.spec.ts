@@ -71,7 +71,7 @@ const tab = (page: Page, name: string) =>
 async function openMe(
   page: Page,
   lang: Lang,
-  part: 'gesundheit' | 'personen' | 'mischung' | 'verbindungen' | 'spiel' | 'daten',
+  part: 'gesundheit' | 'personen' | 'mischung' | 'geraete' | 'verbindungen' | 'spiel' | 'daten',
 ) {
   await tab(page, T[lang].nav.me).click();
   await page.locator(`a[href="#/ich/${part}"]`).click();
@@ -1364,6 +1364,23 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.plan.done, exact: true }).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.locator('.hero', { hasText: m.nameBodyweight })).toContainText(t.plan.statusDone);
+
+      // Gear at home: tapped once, says what it opens up; the workouts count as possible from now on.
+      await openMe(page, lang, 'geraete');
+      const gearCard = page.locator('section[aria-labelledby="gear-title"]');
+      await expect(gearCard).toContainText(t.gear.none);
+      await gearCard.getByRole('button', { name: t.gear.names.band }).click();
+      await gearCard.getByRole('button', { name: t.gear.names.pullUpBar }).click();
+      await expect(gearCard.getByRole('button', { name: t.gear.names.band })).toHaveAttribute('aria-pressed', 'true');
+      await expect(gearCard).toContainText(gear);
+      await expect(gearCard.getByRole('link')).toHaveAttribute('href', '#/reise');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12h-gear', project, lang);
+      await page.reload();
+      await expect(gearCard.getByRole('button', { name: t.gear.names.band })).toHaveAttribute('aria-pressed', 'true');
+      await tab(page, t.nav.today).click();
 
       // The day after another Freeletics session: one question, filled in with the usual 15 minutes.
       const coach = {

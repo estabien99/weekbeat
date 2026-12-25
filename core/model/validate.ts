@@ -8,6 +8,7 @@ import {
   EQUIPMENT,
   EXERCISE_CATEGORIES,
   EXERCISE_LICENCES,
+  HOME_GEAR,
   GENRES,
   HUMOURS,
   REMIX_DIRECTIONS,
@@ -170,6 +171,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     memberIds: arr(nonEmpty),
     sharedGoals: arr(goal),
     gameMode: oneOf('off', 'solo', 'cooperative', 'competitive'),
+    gear: opt(arr(oneOf(...HOME_GEAR))),
   }),
   profiles: obj({
     id: nonEmpty,

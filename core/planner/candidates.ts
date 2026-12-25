@@ -1,5 +1,5 @@
 import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
-import { WORKOUT_TEMPLATES, buildWorkout, startWorkoutWith } from '../workouts/index.ts';
+import { WORKOUT_TEMPLATES, buildWorkout, gearOf, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { placeFits } from './constraints.ts';
 import { matchesFocus, openFocus } from './path.ts';
@@ -20,6 +20,8 @@ export interface Option {
   equipment: string[];
   /** Only at these places (programme sessions the person tied to places). */
   placeIds?: string[];
+  /** Only at home, where the household's gear is. */
+  atHome?: true;
   origin: Candidate['origin'];
   programme?: Programme;
   workout?: Candidate['workout'];
@@ -155,8 +157,11 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     const durationMin = lengthOf(workout.activity);
     if (durationMin === undefined) missingLength = true;
     else {
-      // The workout is a concrete session of that activity: it replaces the generic hobby or complement option.
-      const generic = options.findIndex((o) => o.activity.id === workout.activity.id && o.origin !== 'programme');
+      // The workout is a concrete session of that activity: it replaces the generic hobby or complement option. One
+      // with gear at home does not: lifting at the gym stays on offer.
+      const generic = workout.atHome
+        ? -1
+        : options.findIndex((o) => o.activity.id === workout.activity.id && o.origin !== 'programme');
       if (generic >= 0) options.splice(generic, 1);
       options.push({ ...workout, durationMin });
     }
@@ -183,7 +188,8 @@ export function strengthDays(week: ProfileWeek): number {
  * A built-in workout (issue #64), when the week still lacks the WHO strength days or a complement rule asks for
  * strength (e.g. next to MTB). Each muscle group wants the WHO strength days (all major groups on 2 days), or one day
  * when only a complement asks. Of the templates, the one whose groups miss the most days per group, then in total,
- * then template order; none when its groups miss nothing.
+ * then template order; none when its groups miss nothing. Between equals per group, one with the household's own gear
+ * comes first; templates with gear it does not have are left to the person.
  */
 export function workoutOption(
   week: ProfileWeek,
@@ -201,23 +207,29 @@ export function workoutOption(
   const byId = new Map(exercises.map((e) => [e.id, e]));
   const focus = journeyFocusOf(week.profile, input);
   const step = focus && byId.get(focus.exerciseId);
-  let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number } | undefined;
-  for (const template of WORKOUT_TEMPLATES.filter((t) => !t.byChoice)) {
+  const owned = input.gear ?? [];
+  const resting = restingIds(week.profile);
+  let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number; own: number } | undefined;
+  for (const template of WORKOUT_TEMPLATES) {
+    const own = Number(template.gear !== undefined && owned.includes(template.gear));
+    if ((template.byChoice && !own) || resting.has(template.activityTypeId)) continue;
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
     const plain = buildWorkout(template, exercises, input.rules);
     // Starts with the open step of the person's journey where it fits (#177).
-    const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules) : plain;
+    const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules, owned) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;
     const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
     const total = groups.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
     const perGroup = total / groups.length;
-    if (best && (perGroup < best.perGroup || (perGroup === best.perGroup && total <= best.total))) continue;
+    if (best && (perGroup - best.perGroup || own - best.own || total - best.total) <= 0) continue;
     best = {
       perGroup,
       total,
+      own,
       option: {
         activity,
         equipment: [],
+        ...(gearOf(built.exerciseIds, exercises).length > 0 ? { atHome: true as const } : {}),
         origin: 'workout',
         workout: {
           templateId: template.id,
@@ -271,12 +283,16 @@ export function candidatesFor(
   for (const option of options) {
     const allowed = option.placeIds;
     const at: (Place | undefined)[] = places.filter(
-      (p) => placeFits(option.activity, p) && (!allowed || allowed.includes(p.id)),
+      (p) =>
+        (option.atHome ? p.kind === 'home' : placeFits(option.activity, p)) && (!allowed || allowed.includes(p.id)),
     );
-    if (!allowed && option.equipment.length === 0 && placeFits(option.activity, undefined)) at.push(undefined);
+    if (!allowed && option.equipment.length === 0 && (option.atHome || placeFits(option.activity, undefined)))
+      at.push(undefined);
     for (const place of at) {
       const joinable = others.filter((s) => s.activityId === option.activity.id && s.placeId === place?.id);
       for (const f of free) {
+        // The gear stays at home.
+        if (option.atHome && f.workBreak) continue;
         const durationMin = f.workBreak ? breakLength(option, place, f) : option.durationMin;
         if (durationMin === undefined) continue;
         // A ride in the morning can also start at sunrise.
@@ -297,6 +313,7 @@ export function candidatesFor(
             origin: option.origin,
             ...(option.workout ? { workout: option.workout } : {}),
             equipment: option.equipment,
+            ...(option.atHome ? { atHome: true as const } : {}),
             start,
             durationMin,
             ...(f.workBreak ? { workBreak: f.workBreak } : {}),

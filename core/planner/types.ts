@@ -3,6 +3,7 @@ import type {
   ActivityType,
   Availability,
   DailyWeather,
+  Equipment,
   Exercise,
   I18nText,
   Id,
@@ -44,6 +45,8 @@ export interface PlanInput {
    * workouts.
    */
   exercises?: Exercise[];
+  /** What the household has at home (`Household.gear`): workouts built around it may be planned, at home only. */
+  gear?: Equipment[];
   /** Earliest start for new sessions, usually "now" as the app sees it (the planner never reads the clock). */
   notBefore?: IsoDateTime;
   /** The first week of a new person: a short week is explained as a calm start. */
@@ -149,6 +152,8 @@ export interface Candidate {
   /** Why the planner considered this activity at all. */
   origin: 'programme' | 'hobby' | 'complement' | 'path' | 'workout';
   equipment: string[];
+  /** A workout with the household's own gear: at home, whatever the activity's usual setting. */
+  atHome?: true;
   start: number;
   durationMin: number;
   /** In a break at work: travel counts from work, not from home. */

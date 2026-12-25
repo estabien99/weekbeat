@@ -113,7 +113,7 @@ export function dayFree(c: Candidate, ctx: ConstraintContext): boolean {
 }
 
 export function settingFits(c: Candidate): boolean {
-  return placeFits(c.activity, c.place);
+  return c.atHome ? !c.place || c.place.kind === 'home' : placeFits(c.activity, c.place);
 }
 
 const RANK: Record<Intensity, number> = { sedentary: 0, light: 1, moderate: 2, vigorous: 3 };

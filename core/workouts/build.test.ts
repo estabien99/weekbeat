@@ -166,6 +166,28 @@ describe('workouts to pick from (#155)', () => {
     expect(best.fresh).toEqual(['glutes', 'quads']);
   });
 
+  it('treats gear the household has like any other workout (#201)', () => {
+    const owned = ['dumbbell' as const];
+    const list = suggest({ owned });
+    const lacking = list.map((s) => s.template.gear !== undefined && s.template.gear !== 'dumbbell');
+    expect(lacking).toEqual([...lacking].sort());
+    expect(ids(list).indexOf('full-body-dumbbell')).toBeLessThan(ids(list).indexOf('no-equipment'));
+    // The bar takes the open step of the pull-up journey into the workout; without a bar it stays out.
+    const step = exerciseLibrary.find((e) => e.id === 'inverted-row')!;
+    expect(suggest({ step, owned: ['pullUpBar'] })[0]!.built.exerciseIds[0]).toBe('inverted-row');
+    expect(suggest({ step }).flatMap((s) => s.built.exerciseIds)).not.toContain('inverted-row');
+    // And a dumbbell squat can take the place of the lunge.
+    const swaps = swapOptions(
+      'lunge',
+      ['lunge', 'superman', 'push-up'],
+      byId('short-three'),
+      exerciseLibrary,
+      knowledgeRules,
+      owned,
+    );
+    expect(swaps.map((e) => e.id)).toContain('goblet-squat');
+  });
+
   it('starts with the journey step where it fits', () => {
     const step = exerciseLibrary.find((e) => e.id === 'knee-push-up')!;
     expect(suggest({ step })[0]!.built.exerciseIds[0]).toBe('knee-push-up');

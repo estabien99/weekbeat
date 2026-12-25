@@ -1,5 +1,19 @@
 import { doseFor } from '../knowledge.ts';
-import type { Exercise, Id, KnowledgeRule, MuscleGroup, WorkoutTemplate } from '../model/types.ts';
+import {
+  HOME_GEAR,
+  type Equipment,
+  type Exercise,
+  type Id,
+  type KnowledgeRule,
+  type MuscleGroup,
+  type WorkoutTemplate,
+} from '../model/types.ts';
+
+/** The gear from `HOME_GEAR` that a workout's exercises need; with any, it can only be planned where that gear is. */
+export function gearOf(exerciseIds: readonly Id[], exercises: readonly Exercise[]): Equipment[] {
+  const used = new Set(exercises.filter((e) => exerciseIds.includes(e.id)).flatMap((e) => e.equipment));
+  return HOME_GEAR.filter((g) => used.has(g));
+}
 
 export interface BuiltWorkout {
   templateId: Id;
@@ -66,7 +80,7 @@ export function buildWorkout(
 /**
  * The same workout, starting with a given exercise (the person's journey step, #177): it takes the place of its own
  * family or, without one, of the first exercise that works the same muscle group, so the workout gets no longer.
- * Unchanged when the exercise does not fit the template: other category or equipment, a hold or no sourced dose.
+ * Unchanged when the exercise does not fit the template: other category, equipment neither in it nor `owned`, a hold or no sourced dose.
  */
 export function startWorkoutWith(
   built: BuiltWorkout,
@@ -74,8 +88,9 @@ export function startWorkoutWith(
   exercise: Exercise,
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
+  owned: readonly Equipment[] = [],
 ): BuiltWorkout {
-  const allowed = new Set<string>(['none', ...template.equipment]);
+  const allowed = new Set<string>(['none', ...template.equipment, ...owned]);
   const fits =
     template.categories.includes(exercise.category) &&
     !exercise.hold &&
@@ -107,7 +122,7 @@ export interface WorkoutSuggestion {
 }
 
 /**
- * Every workout the person can pick for a session (#155), best fit first: workouts that need special gear last, short
+ * Every workout the person can pick for a session (#155), best fit first: workouts that need gear the household does not have last, short
  * ones first when time is short (else after the others), then the most muscle groups the week still lacks, then
  * template order. `worked`: groups the week's other sessions work. Deterministic: same inputs, same order.
  */
@@ -119,20 +134,23 @@ export function suggestWorkouts(input: {
   littleTime?: boolean;
   /** The open step of the person's journey: workouts start with it where it fits (#177). */
   step?: Exercise;
+  /** The household's gear at home. */
+  owned?: readonly Equipment[];
 }): WorkoutSuggestion[] {
-  const { exercises, rules, worked, step, littleTime = false } = input;
+  const { exercises, rules, worked, step, littleTime = false, owned = [] } = input;
+  const lacksGear = (t: WorkoutTemplate) => Number(t.gear !== undefined && !owned.includes(t.gear));
   const byId = new Map(exercises.map((e) => [e.id, e]));
   return input.templates
     .flatMap((template) => {
       const plain = buildWorkout(template, exercises, rules);
       if (plain.exerciseIds.length === 0) return [];
-      const built = step ? startWorkoutWith(plain, template, step, exercises, rules) : plain;
+      const built = step ? startWorkoutWith(plain, template, step, exercises, rules, owned) : plain;
       const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
       return [{ template, built, fresh: groups.filter((g) => !worked.has(g)) }];
     })
     .sort(
       (a, b) =>
-        Number(!!a.template.gear) - Number(!!b.template.gear) ||
+        lacksGear(a.template) - lacksGear(b.template) ||
         Number(!!a.template.short !== littleTime) - Number(!!b.template.short !== littleTime) ||
         b.fresh.length - a.fresh.length,
     );
@@ -140,7 +158,7 @@ export function suggestWorkouts(input: {
 
 /**
  * Exercises that can take the place of one in a workout (#155). They keep what only this exercise brings to the
- * workout (else they share one of its muscle groups), fit the template's equipment, have a sourced dose, and neither they
+ * workout (else they share one of its muscle groups), fit the template's or the `owned` equipment, have a sourced dose, and neither they
  * nor a variant of them is in the workout yet. Variants of the same exercise come first.
  */
 export function swapOptions(
@@ -149,10 +167,11 @@ export function swapOptions(
   template: WorkoutTemplate,
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
+  owned: readonly Equipment[] = [],
 ): Exercise[] {
   const current = exercises.find((e) => e.id === exerciseId);
   if (!current) return [];
-  const allowed = new Set<string>(['none', ...template.equipment]);
+  const allowed = new Set<string>(['none', ...template.equipment, ...owned]);
   const family = (e: Exercise) => e.variantOf ?? e.id;
   const rest = exercises.filter((e) => e.id !== exerciseId && exerciseIds.includes(e.id));
   const only = current.primary.filter((g) => template.slots.includes(g) && !rest.some((e) => e.primary.includes(g)));

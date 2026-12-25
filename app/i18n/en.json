@@ -922,6 +922,24 @@
     "swissBall": "Exercise ball",
     "jumpRope": "Jump rope"
   },
+  "gear": {
+    "title": "Gear at home",
+    "rowText": "For workouts with a band, dumbbells and the like",
+    "intro": "Tap what you have lying around. The band at the back of the cupboard counts too.",
+    "names": {
+      "band": "Resistance band",
+      "dumbbell": "Dumbbells",
+      "kettlebell": "Kettlebell",
+      "pullUpBar": "Pull-up bar",
+      "dipBars": "Dip bars"
+    },
+    "none": "Nothing? No problem, the workouts without gear stay.",
+    "workouts": "These workouts are possible now",
+    "planned": "From now on Weekbeat also suggests them by itself, for training at home.",
+    "journey": "Goes well with the journey",
+    "journeyNote": "If it is your active journey, workouts at home can start with its next step.",
+    "link": "Enter your gear at home"
+  },
   "workout": {
     "title": "Workout",
     "back": "Today",

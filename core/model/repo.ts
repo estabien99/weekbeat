@@ -2,6 +2,7 @@ import type { WeekbeatDB } from './db.ts';
 import type {
   ActivityMix,
   Availability,
+  Equipment,
   GameMode,
   Genre,
   Humour,
@@ -15,7 +16,7 @@ import type {
   WeeklyGoal,
 } from './types.ts';
 import { goalsChanged } from './goals.ts';
-import { GENRES, HUMOURS } from './types.ts';
+import { GENRES, HOME_GEAR, HUMOURS } from './types.ts';
 
 /**
  * Household, profile and availability operations. All writes go through here so that
@@ -191,6 +192,15 @@ export async function setGameMode(db: WeekbeatDB, mode: Exclude<GameMode, 'compe
   const household = await getHousehold(db);
   if (!household) throw new ValidationError('household', 'Create the household first');
   await db.households.update(household.id, { gameMode: mode });
+}
+
+/** What the household has at home for workouts; an empty list means none. */
+export async function setGear(db: WeekbeatDB, gear: readonly Equipment[]): Promise<void> {
+  const household = await getHousehold(db);
+  if (!household) throw new ValidationError('household', 'Create the household first');
+  const known = HOME_GEAR.filter((g) => gear.includes(g));
+  if (known.length !== new Set(gear).size) throw new ValidationError('gear', 'Unknown gear');
+  await db.households.update(household.id, { gear: known.length > 0 ? known : undefined });
 }
 
 /** A person's own game switch; the game state is derived, so switching back on shows everything again. */

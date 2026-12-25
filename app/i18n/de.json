@@ -922,6 +922,24 @@
     "swissBall": "Gymnastikball",
     "jumpRope": "Springseil"
   },
+  "gear": {
+    "title": "Geräte zu Hause",
+    "rowText": "Für Workouts mit Band, Hanteln und Co.",
+    "intro": "Tipp an, was bei euch herumliegt. Auch das Band ganz hinten im Schrank zählt.",
+    "names": {
+      "band": "Gummiband",
+      "dumbbell": "Kurzhanteln",
+      "kettlebell": "Kettlebell",
+      "pullUpBar": "Klimmzugstange",
+      "dipBars": "Dip-Barren"
+    },
+    "none": "Nichts dabei? Kein Problem, die Workouts ohne Geräte bleiben.",
+    "workouts": "Damit gehen diese Workouts",
+    "planned": "Weekbeat schlägt sie ab jetzt auch von selbst vor, für zu Hause.",
+    "journey": "Dazu passt die Reise",
+    "journeyNote": "Ist sie deine aktive Reise, können Workouts zu Hause mit ihrem nächsten Schritt beginnen.",
+    "link": "Geräte zu Hause eintragen"
+  },
   "workout": {
     "title": "Workout",
     "back": "Heute",
