@@ -734,7 +734,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language and the selected person are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person and your calendar reminder choice are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",

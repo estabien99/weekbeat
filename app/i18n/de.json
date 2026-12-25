@@ -734,7 +734,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache und gewählte Person liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person und deine Wahl für die Kalender-Erinnerung liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
