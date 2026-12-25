@@ -1205,7 +1205,7 @@
     "duet": "Duet with {{names}}",
     "withPlanned": "Hear planned ones too",
     "pause": "Rest",
-    "pauseText": "Rest is part of the groove.",
+    "pauseText": "This day is a pause.",
     "sets_one": "{{count}} practice set",
     "sets_other": "{{count}} practice sets",
     "done": "Played ✓",
@@ -1563,5 +1563,156 @@
     "after": "What now?",
     "afterText": "Everything you learned stays free to practise. You will find the mix with your songs.",
     "break": "There was a break in between. The song simply waited."
+  },
+  "humour": {
+    "title": "Humour",
+    "hint": "How much should Weekbeat joke? Never about bodies, never with a guilty conscience.",
+    "off": "Off",
+    "light": "Light",
+    "cheeky": "Cheeky"
+  },
+  "patterns": {
+    "title": "What works for you",
+    "open": "See patterns",
+    "back": "Back to the track",
+    "cardText": "When, how long and with whom your sessions work out.",
+    "intro": "From your last {{weeks}} weeks: what you planned and what you ticked off.",
+    "early": "Not enough to compare yet. Plan and tick off, and what works for you will show up here.",
+    "none": "Nothing stands out right now. New patterns turn up by themselves.",
+    "when": "A pattern shows only from {{count}} sessions on both sides, and only with a clear gap.",
+    "slot": "{{day}} {{part}}",
+    "parts": {
+      "morning": "morning",
+      "midday": "midday",
+      "afternoon": "afternoon",
+      "evening": "evening"
+    },
+    "columns": {
+      "morning": "to 11",
+      "midday": "to 14",
+      "afternoon": "to 17",
+      "evening": "from 17"
+    },
+    "slot-good": {
+      "title": "{{slot}} is your chorus",
+      "text": "{{hit}} of {{of}} planned sessions ticked off. At all other times: {{otherHit}} of {{otherOf}}.",
+      "action": "Prefer this time",
+      "used": "Saved. New suggestions lean towards {{slot}} when it fits.",
+      "follow": "{{slot}}: plan it more"
+    },
+    "slot-bad": {
+      "title": "{{slot}} rarely fits",
+      "text": "{{hit}} of {{of}} planned sessions ticked off. At all other times: {{otherHit}} of {{otherOf}}.",
+      "action": "Prefer other times",
+      "used": "Saved. New suggestions avoid {{slot}} when they can.",
+      "follow": "{{slot}}: rather keep it free"
+    },
+    "length": {
+      "title": "Up to {{min}} minutes works more often",
+      "text": "Up to {{min}} min: {{hit}} of {{of}} ticked off. Longer: {{otherHit}} of {{otherOf}}.",
+      "action": "Usual length: {{min}} min",
+      "used": "Saved. Your usual length is now {{min}} minutes. You can change it under “Me”."
+    },
+    "activity": {
+      "title": "{{activity}}: you follow through",
+      "text": "{{hit}} of {{of}} ticked off. Everything else: {{otherHit}} of {{otherOf}}.",
+      "action": "Suggest it more often",
+      "used": "Saved. {{activity}} will come up more often. You can change that under “Me”, in your mix."
+    },
+    "together": {
+      "title": "Together works more often",
+      "text": "Together: {{hit}} of {{of}} ticked off. Alone: {{otherHit}} of {{otherOf}}.",
+      "action": "Prefer shared times",
+      "used": "Saved. New suggestions bring you together more.",
+      "follow": "Shared times: plan them more"
+    },
+    "notTrue": "Not true",
+    "notTrueLabel": "Not true: {{title}}",
+    "rejected": "Thanks. This pattern won't come back.",
+    "followed": "What Weekbeat takes into account",
+    "undo": "Undo",
+    "undoLabel": "Undo: {{text}}",
+    "undone": "Undone.",
+    "tableTitle": "Your times",
+    "tableHint": "Ticked off out of planned, by start time. Empty means nothing was planned.",
+    "cell": "{{hit}}/{{of}}",
+    "private": "Worked out on this device only. All that is saved is what you say about it."
+  },
+  "remix": {
+    "title": "Where should your sound go?",
+    "open": "Have a listen",
+    "cardText": "Four directions for the next weeks. Listen first, then decide.",
+    "intro": "Tap a direction and hear how your week could sound with it. It works without sound too.",
+    "notNow": "Nothing to decide right now. Weekbeat asks every few weeks, once there are enough songs.",
+    "keep": {
+      "name": "Stay in the groove",
+      "text": "Carry on as before. It works, so leave it."
+    },
+    "new": {
+      "name": "New instrument",
+      "text": "Try {{activity}} for four weeks, instead of another session.",
+      "textPlace": "Try {{activity}} for four weeks, instead of another session. Possible at: {{place}}."
+    },
+    "quieter": {
+      "name": "Turn it down",
+      "text": "One week with half the goal. Then it goes on as usual, and your streak stays."
+    },
+    "louder": {
+      "name": "Turn it up",
+      "text": "One session more in the suggestions for four weeks. Only you decide that, and it earns no extra points."
+    },
+    "take": "Take this direction",
+    "later": "Not now",
+    "hint": "Starts next week, for new suggestions. What is already in your week stays. You can undo it at any time.",
+    "from": "From {{from}} to {{to}}.",
+    "until": "Running until {{to}}.",
+    "undo": "Undo",
+    "undone": "Undone. Everything goes on as before."
+  },
+  "jokes": {
+    "slot-good": {
+      "light": ["{{day}} has no idea how good it is.", "{{day}} and you make a well-rehearsed duo."],
+      "cheeky": ["{{day}} delivers. The other days are taking notes.", "{{day}} would like a pay rise now."]
+    },
+    "slot-bad": {
+      "light": ["{{day}} and you: it's complicated.", "{{day}} seems to have plans of its own."],
+      "cheeky": ["The sofa was here first.", "{{day}} has called in sick. Again."]
+    },
+    "length": {
+      "light": ["Short and sweet is still sweet.", "Short songs become hits too."],
+      "cheeky": ["Nobody ever said: luckily the workout was longer.", "Done before the excuse has loaded."]
+    },
+    "activity": {
+      "light": ["Nobody has to talk you into this one.", "You have this one on repeat."],
+      "cheeky": ["Other people have a favourite jumper.", "Almost suspicious how much you like this."]
+    },
+    "together": {
+      "light": ["It simply sounds fuller with two.", "Duet beats solo."],
+      "cheeky": ["Hard to cancel when your company is already at the door.", "Peer pressure, but the nice kind."]
+    },
+    "keep": {
+      "light": ["Never change a running beat."],
+      "cheeky": ["Rebuilding nothing takes courage too."]
+    },
+    "new": {
+      "light": ["Every instrument sounds a little off at first."],
+      "cheeky": ["The neighbours won't notice. Probably."]
+    },
+    "quieter": {
+      "light": ["Even the best songs have a quiet part."],
+      "cheeky": ["Officially approved lounging."]
+    },
+    "louder": {
+      "light": ["The dial is yours."],
+      "cheeky": ["Please remember where you left the dial."]
+    },
+    "pause": {
+      "light": ["The pause is part of the groove."],
+      "cheeky": ["Without the pause it would just be noise."]
+    },
+    "rest": {
+      "light": ["Today the sofa has the lead.", "Silence is a beat too."],
+      "cheeky": ["Today's workout: remote control, three sets.", "Do not disturb: professional nothing in progress."]
+    }
   }
 }

@@ -32,6 +32,8 @@ const INSTRUMENT_OF: Record<ActivityCategory, Instrument> = {
   swimming: 'synth',
 };
 
+export const instrumentOf = (a: ActivityType): Instrument => INSTRUMENT_OF[a.category];
+
 export interface TrackNote {
   /** Unique in the track. */
   id: string;
@@ -86,9 +88,9 @@ export function weekTrack(input: TrackInput): Track {
     return d >= 0 && d <= 6;
   };
   const activity = (id: Id) => catalogue.find((a) => a.id === id);
-  const instrumentOf = (id: Id): Instrument => {
-    const category = activity(id)?.category;
-    return category ? INSTRUMENT_OF[category] : 'drums';
+  const instrumentFor = (id: Id): Instrument => {
+    const a = activity(id);
+    return a ? instrumentOf(a) : 'drums';
   };
 
   const notes = input.profileIds.flatMap((profileId): TrackNote[] => {
@@ -105,7 +107,7 @@ export function weekTrack(input: TrackInput): Track {
           id: m.primary.id,
           profileId,
           day: dayIndex(weekStart, m.primary.start),
-          instrument: instrumentOf(m.primary.activityTypeId),
+          instrument: instrumentFor(m.primary.activityTypeId),
           done: true,
           time: m.primary.start.slice(11, 16),
           durationMin: Math.max(...m.logs.map((l) => l.durationMin)),
@@ -121,7 +123,7 @@ export function weekTrack(input: TrackInput): Track {
         id: s.id,
         profileId,
         day: dayIndex(weekStart, s.start),
-        instrument: instrumentOf(s.activityTypeId),
+        instrument: instrumentFor(s.activityTypeId),
         done: false,
         time: s.start.slice(11, 16),
         durationMin: s.durationMin,
@@ -185,7 +187,7 @@ export function weekTrack(input: TrackInput): Track {
  * The tempo is the week's character, not its size: calm activities make it slow, lively ones fast, and a session
  * more or less changes nothing by itself.
  */
-function trackBpm(notes: readonly TrackNote[], metOf: (id: Id) => number | undefined): number {
+export function trackBpm(notes: readonly TrackNote[], metOf: (id: Id) => number | undefined): number {
   const { min, max, base, perMet } = TRACK_TUNING.bpm;
   const mets = notes.flatMap((n) => {
     const met = n.kind === 'session' && n.activityTypeId ? metOf(n.activityTypeId) : undefined;

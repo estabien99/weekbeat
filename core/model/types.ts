@@ -76,12 +76,40 @@ export interface Profile {
   health?: HealthCheck;
   /** How the person's journey song sounds (#139); without one the app picks the first of `GENRES`. */
   genre?: Genre;
+  /** How much the app jokes with the person (#138); without one it is `light`. */
+  humour?: Humour;
+  /** What the person said to patterns in their weeks (#138). The patterns themselves are derived, never stored. */
+  patternAnswers?: PatternAnswer[];
+  /** Directions the person chose for the next weeks (#138), oldest first; past ones stay, the game reads them. */
+  remixes?: Remix[];
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
 }
 
 export const GENRES = ['hiphop', 'lofi', 'house', 'funk', 'synthwave', 'acoustic', 'ambient'] as const;
 export type Genre = (typeof GENRES)[number];
+
+export const HUMOURS = ['off', 'light', 'cheeky'] as const;
+export type Humour = (typeof HUMOURS)[number];
+
+export interface PatternAnswer {
+  /** Id of the pattern (`core/model/patterns.ts`). */
+  id: string;
+  /** `use`: the planner follows it; `no`: it isn't true and doesn't come back. */
+  answer: 'use' | 'no';
+}
+
+export const REMIX_DIRECTIONS = ['keep', 'new', 'quieter', 'louder'] as const;
+export type RemixDirection = (typeof REMIX_DIRECTIONS)[number];
+
+export interface Remix {
+  /** Day it was answered; the next question comes some weeks later. */
+  on: IsoDate;
+  /** `later`: not now. */
+  direction: RemixDirection | 'later';
+  /** `new`: the activity to try. */
+  activityTypeId?: Id;
+}
 
 export const MIX_AMOUNTS = ['more', 'less', 'off'] as const;
 export type MixAmount = (typeof MIX_AMOUNTS)[number];

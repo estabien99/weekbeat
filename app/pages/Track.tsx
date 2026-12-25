@@ -13,10 +13,14 @@ import {
   type TrackNote,
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { RemixCard } from '../components/RemixCard.tsx';
+import { Joke } from '../components/ui/Joke.tsx';
 import { TrackAlbums } from '../components/TrackAlbums.tsx';
 import { TrackRings } from '../components/ui/TrackRings.tsx';
 import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
+import { joke } from '../humour.ts';
+import { PATTERNS_HASH } from '../patternText.ts';
 import { sessionName } from '../sessionName.ts';
 import { songName } from '../songName.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
@@ -239,7 +243,10 @@ export function Track({ profile }: { profile: Profile }) {
       <div className="card" aria-live="polite">
         <h3>{longDays[day]}</h3>
         {ofDay.length === 0 ? (
-          <p>{t('track.pauseText')}</p>
+          <>
+            <p>{t('track.pauseText')}</p>
+            <Joke text={joke(t, profile, 'pause', day)} />
+          </>
         ) : (
           <ul className="track-notes">
             {ofDay.map((n) => (
@@ -270,6 +277,19 @@ export function Track({ profile }: { profile: Profile }) {
       <p role="status" className="ok">
         {message}
       </p>
+
+      {!song && <RemixCard profile={profile} now={now} />}
+      {!song && (
+        <section className="card" aria-labelledby="track-patterns">
+          <h3 id="track-patterns">{t('patterns.title')}</h3>
+          <p className="muted">{t('patterns.cardText')}</p>
+          <div className="actions">
+            <a className="btn" href={PATTERNS_HASH}>
+              {t('patterns.open')}
+            </a>
+          </div>
+        </section>
+      )}
 
       <TrackAlbums profile={profile} weekStart={thisWeek} selected={song?.track.weekStart} onPlay={openSong} />
 

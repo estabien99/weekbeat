@@ -150,9 +150,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 8: profiles may carry `genre` (#139).
  * 9: the push-up path is part of the push-up journey (#177); older files are moved over on import.
  * 10: planned sessions may carry `coachId` (#155).
+ * 11: profiles may carry `humour`, `patternAnswers` and `remixes` (#138).
  * Older files still import.
  */
-export const EXPORT_VERSION = 10;
+export const EXPORT_VERSION = 11;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

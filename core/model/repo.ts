@@ -4,6 +4,7 @@ import type {
   Availability,
   GameMode,
   Genre,
+  Humour,
   Household,
   Id,
   Lang,
@@ -12,7 +13,7 @@ import type {
   TimeWindow,
   WeeklyGoal,
 } from './types.ts';
-import { GENRES } from './types.ts';
+import { GENRES, HUMOURS } from './types.ts';
 
 /**
  * Household, profile and availability operations. All writes go through here so that
@@ -248,6 +249,13 @@ export async function addHobby(db: WeekbeatDB, id: Id, activityTypeId: Id): Prom
     if (!existing) throw new ValidationError('profile', 'Unknown profile');
     await db.profiles.update(id, { hobbies: [...new Set([...existing.hobbies, activityTypeId])].sort() });
   });
+}
+
+/** How much the app jokes with the person (#138). */
+export async function setHumour(db: WeekbeatDB, id: Id, humour: Humour): Promise<void> {
+  if (!HUMOURS.includes(humour)) throw new ValidationError('humour', 'Unknown humour');
+  if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+  await db.profiles.update(id, { humour });
 }
 
 /** The genre of the person's journey song; it changes only how the song sounds. */

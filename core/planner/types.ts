@@ -107,6 +107,7 @@ export const TERMS = [
   'programme',
   'path',
   'together',
+  'rhythm',
   'complement',
   'goalFit',
   'variety',
@@ -134,6 +135,7 @@ export const DEFAULT_WEIGHTS: ScoringWeights = {
   membership: 1,
   spread: 1.5,
   distance: 1,
+  rhythm: 2,
 };
 
 /** A possible session before constraints and scoring. Times are week minutes (see time.ts). */

@@ -73,8 +73,8 @@ function complementPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined
   };
 }
 
-function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nText | undefined {
-  switch (term) {
+function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext): I18nText | undefined {
+  switch (t.term) {
     case 'programme': {
       const p = c.programme;
       if (!p) return undefined;
@@ -110,6 +110,9 @@ function phrase(term: ScoreTerm['term'], c: Candidate, ctx: ScoreContext): I18nT
       return { de: 'mit deiner Mitgliedschaft', en: 'covered by your membership' };
     case 'spread':
       return { de: 'an einem sonst freien Tag', en: 'on an otherwise free day' };
+    case 'rhythm':
+      // Only what suits the person is a reason; "not a bad time" is none.
+      return t.value === 1 ? { de: 'klappt bei dir meistens', en: 'usually works for you' } : undefined;
     case 'distance':
       return travelTo(c.place, c.workBreak) === 0 ? { de: 'ohne Anfahrt', en: 'no travel' } : undefined;
   }
@@ -133,7 +136,7 @@ export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreCon
     .sort((a, b) => b.weighted - a.weighted || TERMS.indexOf(a.term) - TERMS.indexOf(b.term));
   const phrases: I18nText[] = [];
   for (const t of ranked) {
-    const p = phrase(t.term, c, ctx);
+    const p = phrase(t, c, ctx);
     if (p) phrases.push(p);
     if (phrases.length === 2) break;
   }
