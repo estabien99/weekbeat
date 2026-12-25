@@ -15,6 +15,7 @@ import { MixFields, type Mix } from '../components/MixFields.tsx';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
+import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
 import { localeOf, weekdayNames } from '../format.ts';
 import {
@@ -224,17 +225,6 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
         </>
       )}
     </section>
-  );
-}
-
-function StepBars({ n, of, label }: { n: number; of: number; label: string }) {
-  return (
-    <div className="step-bars">
-      <p className="sr-only">{label}</p>
-      {Array.from({ length: of }, (_, i) => (
-        <span key={i} className={i < n ? 'on' : undefined} aria-hidden="true" />
-      ))}
-    </div>
   );
 }
 

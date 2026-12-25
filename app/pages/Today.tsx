@@ -26,6 +26,7 @@ import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TrackCard } from '../components/TrackCard.tsx';
+import { WeekChangeCard } from '../components/WeekChangeCard.tsx';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
@@ -233,6 +234,8 @@ export function Today({ profile }: { profile: Profile }) {
       <p role="status" className="ok">
         {message}
       </p>
+
+      {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 
       <div className="card progress-card">
         <ProgressRing

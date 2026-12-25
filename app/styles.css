@@ -2572,3 +2572,43 @@ button.fork-choice[aria-pressed='true'] {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+
+/* Week change (#191) */
+.sunday-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.sunday-song > div {
+  flex: 1 1 9rem;
+  gap: 10px;
+  min-width: 0;
+}
+.sunday-song > div:has(.track-cover) {
+  flex: 0 0 auto;
+  justify-items: center;
+}
+.sunday-song .track-cover {
+  width: 140px;
+  height: 140px;
+}
+.sunday-song p {
+  margin: 0;
+}
+.sunday-week {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sunday-week li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 8px;
+}
+.sunday-day {
+  font-weight: 700;
+  color: var(--accent);
+}
