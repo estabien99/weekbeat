@@ -1,5 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
-import { addLog, sameSession } from './merge.ts';
+import { addLog, overlapMin } from './merge.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, LoggedActivity, PlannedSession } from './types.ts';
 
@@ -96,14 +96,22 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
   });
 }
 
-/** The accepted coach session without a place that the recording overlaps, if any. */
+/**
+ * The accepted coach session without a place that the recording clearly is: it covers most of the planned time, and no
+ * other session or log of the person shares as much time with it. A recording can't be corrected in the app, so an
+ * unclear one completes nothing; the person is asked instead.
+ */
 async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<PlannedSession | undefined> {
   if (l.micro || l.plannedSessionId) return undefined;
-  const planned = await db.plannedSessions.where('profileId').equals(l.profileId).toArray();
-  return planned
-    .filter((s) => s.status === 'accepted' && (s.programmeId || s.coachId) && !s.workout && !s.placeId)
-    .filter((s) => sameSession({ ...s, source: 'manual' }, l))
-    .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id))[0];
+  const planned = (await db.plannedSessions.where('profileId').equals(l.profileId).toArray()).filter(
+    (s) => s.status === 'accepted' || s.status === 'done',
+  );
+  const logs = (await db.loggedActivities.where('profileId').equals(l.profileId).toArray()).filter((o) => !o.micro);
+  return planned.find((s) => {
+    if (s.status !== 'accepted' || !(s.programmeId || s.coachId) || s.workout || s.placeId) return false;
+    const shared = overlapMin(s, l);
+    return shared * 2 > s.durationMin && [...planned, ...logs].every((o) => o.id === s.id || overlapMin(o, l) < shared);
+  });
 }
 
 /**
@@ -111,7 +119,7 @@ async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<Planne
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
  * once. Returns how many were added.
  *
- * A recording of one of the `coachTypes` during an accepted coach session is that session (#198): it is done, without
+ * A recording of one of the `coachTypes` that clearly is an accepted coach session (`coachSessionOf`) completes it (#198): it is done, without
  * asking, and counts as the planned activity, as when tapped (a watch only says "strength"). A session at a place stays open, because only the person knows whether it was a visit there.
  */
 export async function addRecordedLogs(

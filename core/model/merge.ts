@@ -12,6 +12,15 @@ function minutes(iso: string): number {
   return Date.UTC(y!, mo! - 1, d!, h!, mi!) / 60000;
 }
 
+/** Minutes two sessions have in common; 0 when they don't overlap. */
+export function overlapMin(
+  a: Pick<LoggedActivity, 'start' | 'durationMin'>,
+  b: Pick<LoggedActivity, 'start' | 'durationMin'>,
+): number {
+  const [as, bs] = [minutes(a.start), minutes(b.start)];
+  return Math.max(0, Math.min(as + a.durationMin, bs + b.durationMin) - Math.max(as, bs));
+}
+
 /**
  * Same person, overlapping time, not at two different places and not two different planned sessions. A micro session
  * never merges with a session (#107): it would vanish into it or turn it into a micro session.

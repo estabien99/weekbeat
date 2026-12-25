@@ -172,6 +172,43 @@ describe('recorded logs (device or app)', () => {
     expect(await status('hit')).toBe('missed');
   });
 
+  it('leaves a coach session open when the recording may be another session', async () => {
+    const plan = (id: string, start: string, durationMin: number, over = {}) => ({
+      id,
+      profileId: 'p',
+      activityTypeId: 'weight-training',
+      start,
+      durationMin,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+      ...over,
+    });
+    const coach = { programmeId: 'freeletics' };
+    const types = new Set(['weight-training']);
+    const rec = (n: number, start: string, durationMin: number) =>
+      garmin({ id: `g${n}`, sourceRef: `intervals:${n}`, activityTypeId: 'weight-training', start, durationMin });
+    const status = async (id: string) => (await db.plannedSessions.get(id))!.status;
+    await acceptSessions(db, [
+      // Back to back: the weights are ticked, and their recording runs a minute into the Coach session.
+      plan('weights', '2026-11-16T17:00', 60),
+      plan('after', '2026-11-16T18:00', 30, coach),
+      // Back to back and nothing ticked: the recording covers both.
+      plan('first', '2026-11-17T17:00', 60),
+      plan('second', '2026-11-17T18:00', 30, coach),
+      // Only the last minutes of the planned time.
+      plan('late', '2026-11-18T18:00', 30, coach),
+    ]);
+    await completeSession(db, 'weights');
+    await addRecordedLogs(
+      db,
+      [rec(1, '2026-11-16T17:00', 61), rec(2, '2026-11-17T17:00', 90), rec(3, '2026-11-18T18:20', 30)],
+      types,
+    );
+    for (const id of ['after', 'second', 'late']) expect(await status(id)).toBe('accepted');
+    const monday = (await db.loggedActivities.toArray()).filter((l) => l.start.startsWith('2026-11-16'));
+    expect(mergedSessions(monday)).toHaveLength(1);
+  });
+
   it('merges with a session answered with the time and length of the recording', async () => {
     const s = { id: 's', profileId: 'p', activityTypeId: 'bodyweight-vigorous', start: '2026-11-16T18:00' };
     await acceptSessions(db, [{ ...s, durationMin: 30, why: { de: '', en: '' }, status: 'proposed' }]);
