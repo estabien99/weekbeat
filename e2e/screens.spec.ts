@@ -1363,6 +1363,55 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.plan.done, exact: true }).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.locator('.hero', { hasText: m.nameBodyweight })).toContainText(t.plan.statusDone);
+
+      // The day after another Freeletics session: one question, filled in with the usual 15 minutes.
+      const coach = {
+        profileId: id,
+        activityTypeId: 'bodyweight-vigorous',
+        durationMin: 30,
+        status: 'accepted',
+        coachId: 'freeletics-coach',
+        why: { de: 'Deine eigene Einheit', en: 'Your own session' },
+      };
+      await seed(page, {
+        plannedSessions: [
+          { ...coach, id: 'yesterday', start: '2026-11-17T18:00' },
+          { ...coach, id: 'monday', start: '2026-11-16T18:00' },
+        ],
+        loggedActivities: [
+          {
+            id: 'watch',
+            profileId: id,
+            activityTypeId: 'weight-training',
+            start: '2026-11-16T20:15',
+            durationMin: 38,
+            source: 'garmin',
+            sourceRef: 'intervals:w1',
+            device: 'Forerunner 255',
+          },
+        ],
+      });
+      const ask = page.getByRole('region', { name: t.coachDone.title });
+      await expect(ask.locator('output')).toContainText('15');
+      await ask.getByRole('button', { name: t.coachDone.more }).click();
+      await expect(ask.locator('output')).toContainText('20');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12f-coach-done', project, lang);
+      await ask.getByRole('button', { name: t.coachDone.done, exact: true }).click();
+      await expect(page.getByText(t.coachDone.saved)).toBeVisible();
+
+      // Monday's session has a recording at another time: offered as the answer, counted once.
+      await expect(ask).toContainText('Garmin Forerunner 255');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12g-coach-recorded', project, lang);
+      // Once each: (15 + 20 + 38) minutes, doubled as vigorous.
+      await ask.getByRole('button', { name: t.coachDone.yes }).click();
+      await expect(ask).toHaveCount(0);
+      await expect(page.locator('.progress-card').first()).toContainText('146');
     });
   });
 }

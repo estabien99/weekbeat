@@ -124,6 +124,104 @@ describe('recorded logs (device or app)', () => {
     expect(await db.loggedActivities.count()).toBe(0);
   });
 
+  it('completes a coach session it overlaps, and only that', async () => {
+    const coach = (id: string, day: string, over = {}) => ({
+      id,
+      profileId: 'p',
+      activityTypeId: 'bodyweight-vigorous',
+      start: `2026-11-${day}T18:00`,
+      durationMin: 30,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+      programmeId: 'freeletics',
+      ...over,
+    });
+    await acceptSessions(db, [
+      coach('hit', '16'),
+      coach('gym', '17', { placeId: 'gym' }),
+      coach('jog', '18'),
+      coach('own', '19', { programmeId: undefined }),
+      coach('early', '20'),
+    ]);
+    const rec = (n: number, day: string, over = {}) =>
+      garmin({ id: `g${n}`, sourceRef: `intervals:${n}`, start: `2026-11-${day}T18:10`, durationMin: 41, ...over });
+    const strength = { activityTypeId: 'weight-training' };
+    await addRecordedLogs(
+      db,
+      [
+        rec(1, '16', strength),
+        rec(2, '17', strength),
+        rec(3, '18'),
+        rec(4, '19', strength),
+        rec(5, '20', { ...strength, start: '2026-11-20T12:00' }),
+      ],
+      new Set(['weight-training']),
+    );
+    const status = async (id: string) => (await db.plannedSessions.get(id))!.status;
+    expect(await status('hit')).toBe('done');
+    expect(await db.loggedActivities.get('g1')).toMatchObject({
+      plannedSessionId: 'hit',
+      activityTypeId: 'bodyweight-vigorous',
+      durationMin: 41,
+    });
+    for (const id of ['gym', 'jog', 'own', 'early']) expect(await status(id)).toBe('accepted');
+    // Tapping "done" as well logs nothing twice; without the recording the session did not happen.
+    await completeSession(db, 'hit');
+    expect(await db.loggedActivities.count()).toBe(5);
+    await removeRecordedLogs(db, 'p', 'intervals:');
+    expect(await status('hit')).toBe('missed');
+  });
+
+  it('leaves a coach session open when the recording may be another session', async () => {
+    const plan = (id: string, start: string, durationMin: number, over = {}) => ({
+      id,
+      profileId: 'p',
+      activityTypeId: 'weight-training',
+      start,
+      durationMin,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+      ...over,
+    });
+    const coach = { programmeId: 'freeletics' };
+    const types = new Set(['weight-training']);
+    const rec = (n: number, start: string, durationMin: number) =>
+      garmin({ id: `g${n}`, sourceRef: `intervals:${n}`, activityTypeId: 'weight-training', start, durationMin });
+    const status = async (id: string) => (await db.plannedSessions.get(id))!.status;
+    await acceptSessions(db, [
+      // Back to back: the weights are ticked, and their recording runs a minute into the Coach session.
+      plan('weights', '2026-11-16T17:00', 60),
+      plan('after', '2026-11-16T18:00', 30, coach),
+      // Back to back and nothing ticked: the recording covers both.
+      plan('first', '2026-11-17T17:00', 60),
+      plan('second', '2026-11-17T18:00', 30, coach),
+      // Only the last minutes of the planned time.
+      plan('late', '2026-11-18T18:00', 30, coach),
+    ]);
+    await completeSession(db, 'weights');
+    await addRecordedLogs(
+      db,
+      [rec(1, '2026-11-16T17:00', 61), rec(2, '2026-11-17T17:00', 90), rec(3, '2026-11-18T18:20', 30)],
+      types,
+    );
+    for (const id of ['after', 'second', 'late']) expect(await status(id)).toBe('accepted');
+    const monday = (await db.loggedActivities.toArray()).filter((l) => l.start.startsWith('2026-11-16'));
+    expect(mergedSessions(monday)).toHaveLength(1);
+  });
+
+  it('merges with a session answered with the time and length of the recording', async () => {
+    const s = { id: 's', profileId: 'p', activityTypeId: 'bodyweight-vigorous', start: '2026-11-16T18:00' };
+    await acceptSessions(db, [{ ...s, durationMin: 30, why: { de: '', en: '' }, status: 'proposed' }]);
+    await addRecordedLogs(db, [garmin({ id: '0', start: '2026-11-16T20:30', durationMin: 41 })]);
+    await expect(completeSession(db, 's', { durationMin: 0 })).rejects.toThrow(/whole number/);
+    await expect(completeSession(db, 's', { start: 'late' })).rejects.toThrow(/YYYY/);
+    await completeSession(db, 's', { start: '2026-11-16T20:30', durationMin: 41 });
+    const [only, ...more] = mergedSessions(await db.loggedActivities.toArray());
+    expect(more).toEqual([]);
+    expect(only!.primary).toMatchObject({ durationMin: 41, activityTypeId: 'bodyweight-vigorous' });
+    expect(await db.plannedSessions.get('s')).toMatchObject({ status: 'done', durationMin: 30 });
+  });
+
   it('adds a recording without a reference every time', async () => {
     expect(await addRecordedLogs(db, [garmin({ sourceRef: undefined })])).toBe(1);
   });

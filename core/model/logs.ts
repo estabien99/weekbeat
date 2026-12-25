@@ -1,7 +1,7 @@
 import type { WeekbeatDB } from './db.ts';
-import { addLog } from './merge.ts';
+import { addLog, overlapMin } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, LoggedActivity } from './types.ts';
+import type { Id, LoggedActivity, PlannedSession } from './types.ts';
 
 /**
  * Corrections to logged activities (looking back at past weeks, issue #65). Only logs made in Weekbeat (the "done"
@@ -97,13 +97,38 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
 }
 
 /**
+ * The accepted coach session without a place that the recording clearly is: it covers most of the planned time, and no
+ * other session or log of the person shares as much time with it. A recording can't be corrected in the app, so an
+ * unclear one completes nothing; the person is asked instead.
+ */
+async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<PlannedSession | undefined> {
+  if (l.micro || l.plannedSessionId) return undefined;
+  const planned = (await db.plannedSessions.where('profileId').equals(l.profileId).toArray()).filter(
+    (s) => s.status === 'accepted' || s.status === 'done',
+  );
+  const logs = (await db.loggedActivities.where('profileId').equals(l.profileId).toArray()).filter((o) => !o.micro);
+  return planned.find((s) => {
+    if (s.status !== 'accepted' || !(s.programmeId || s.coachId) || s.workout || s.placeId) return false;
+    const shared = overlapMin(s, l);
+    return shared * 2 > s.durationMin && [...planned, ...logs].every((o) => o.id === s.id || overlapMin(o, l) < shared);
+  });
+}
+
+/**
  * Adds logs recorded by a device or app (Garmin via intervals.icu, #128) and merges each with the person's log of the
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
  * once. Returns how many were added.
+ *
+ * A recording of one of the `coachTypes` that clearly is an accepted coach session (`coachSessionOf`) completes it (#198): it is done, without
+ * asking, and counts as the planned activity, as when tapped (a watch only says "strength"). A session at a place stays open, because only the person knows whether it was a visit there.
  */
-export async function addRecordedLogs(db: WeekbeatDB, logs: readonly LoggedActivity[]): Promise<number> {
+export async function addRecordedLogs(
+  db: WeekbeatDB,
+  logs: readonly LoggedActivity[],
+  coachTypes: ReadonlySet<Id> = new Set(),
+): Promise<number> {
   let added = 0;
-  await db.transaction('rw', db.loggedActivities, async () => {
+  await db.transaction('rw', db.loggedActivities, db.plannedSessions, async () => {
     const known = new Set<string>();
     for (const profileId of new Set(logs.map((l) => l.profileId))) {
       for (const l of await db.loggedActivities.where('profileId').equals(profileId).toArray()) {
@@ -116,7 +141,13 @@ export async function addRecordedLogs(db: WeekbeatDB, logs: readonly LoggedActiv
       const key = l.sourceRef ? `${l.profileId}|${l.sourceRef}` : '';
       if (key && known.has(key)) continue;
       if (key) known.add(key);
-      await addLog(db, { ...l, mergedIntoId: undefined });
+      const session = coachTypes.has(l.activityTypeId) ? await coachSessionOf(db, l) : undefined;
+      await addLog(db, {
+        ...l,
+        mergedIntoId: undefined,
+        ...(session ? { plannedSessionId: session.id, activityTypeId: session.activityTypeId } : {}),
+      });
+      if (session) await db.plannedSessions.update(session.id, { status: 'done' });
       added++;
     }
   });

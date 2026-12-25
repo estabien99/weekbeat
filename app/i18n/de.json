@@ -985,6 +985,23 @@
     "shortSource": "Quelle: Übersichtsarbeit zu Krafttraining mit wenig Zeit (2021)",
     "shortNote": "Ohne Stange oder Band wird aus dem Ziehen hier eine Rückenübung am Boden."
   },
+  "coachDone": {
+    "title": "Freeletics: geschafft?",
+    "when": "{{day}}, {{time}} Uhr",
+    "length": "Wie lange?",
+    "less": "5 Minuten weniger",
+    "more": "5 Minuten mehr",
+    "done": "Geschafft",
+    "not": "Diesmal nicht",
+    "recorded_one": "{{device}} hat um {{time}} Uhr {{count}} Minute Training aufgezeichnet. War es das?",
+    "recorded_other": "{{device}} hat um {{time}} Uhr {{count}} Minuten Training aufgezeichnet. War es das?",
+    "yes": "Ja, das war’s",
+    "other": "Das war etwas anderes",
+    "sync": "Mit Garmin aufgezeichnet?",
+    "syncLink": "Erst abgleichen",
+    "saved": "Eingetragen. Zählt für deine Woche.",
+    "skipped": "Alles klar, weiter geht’s."
+  },
   "coverage": {
     "title": "Diese Woche trainiert",
     "open": "{{area}} offen",

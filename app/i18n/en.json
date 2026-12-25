@@ -985,6 +985,23 @@
     "shortSource": "Source: review of strength training with little time (2021)",
     "shortNote": "Without a bar or a band, the pull becomes a back exercise on the floor here."
   },
+  "coachDone": {
+    "title": "Freeletics: done?",
+    "when": "{{day}}, {{time}}",
+    "length": "How long?",
+    "less": "5 minutes less",
+    "more": "5 minutes more",
+    "done": "Done",
+    "not": "Not this time",
+    "recorded_one": "{{device}} recorded {{count}} minute of training at {{time}}. Was that it?",
+    "recorded_other": "{{device}} recorded {{count}} minutes of training at {{time}}. Was that it?",
+    "yes": "Yes, that was it",
+    "other": "That was something else",
+    "sync": "Recorded with Garmin?",
+    "syncLink": "Sync first",
+    "saved": "Saved. It counts for your week.",
+    "skipped": "All right, on we go."
+  },
   "coverage": {
     "title": "Trained this week",
     "open": "{{area}} open",

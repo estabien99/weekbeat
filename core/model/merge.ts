@@ -12,6 +12,15 @@ function minutes(iso: string): number {
   return Date.UTC(y!, mo! - 1, d!, h!, mi!) / 60000;
 }
 
+/** Minutes two sessions have in common; 0 when they don't overlap. */
+export function overlapMin(
+  a: Pick<LoggedActivity, 'start' | 'durationMin'>,
+  b: Pick<LoggedActivity, 'start' | 'durationMin'>,
+): number {
+  const [as, bs] = [minutes(a.start), minutes(b.start)];
+  return Math.max(0, Math.min(as + a.durationMin, bs + b.durationMin) - Math.max(as, bs));
+}
+
 /**
  * Same person, overlapping time, not at two different places and not two different planned sessions. A micro session
  * never merges with a session (#107): it would vanish into it or turn it into a micro session.
@@ -27,9 +36,15 @@ export function sameSession(a: LoggedActivity, b: LoggedActivity): boolean {
 
 const byStart = (a: LoggedActivity, b: LoggedActivity) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
 
-/** The visit (a log at a place) counts the session, so check-in limits and the value meter see it; else the earliest. */
+/**
+ * The visit (a log at a place) counts the session, so check-in limits and the value meter see it; else the earliest,
+ * and of two that start together the one of a planned session, which knows best what was done.
+ */
 function primaryOf(group: readonly LoggedActivity[]): LoggedActivity {
-  const sorted = [...group].sort(byStart);
+  const sorted = [...group].sort(
+    (a, b) =>
+      a.start.localeCompare(b.start) || Number(!!b.plannedSessionId) - Number(!!a.plannedSessionId) || byStart(a, b),
+  );
   return sorted.find((l) => l.placeId) ?? sorted[0]!;
 }
 

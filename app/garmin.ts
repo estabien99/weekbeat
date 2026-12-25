@@ -11,6 +11,7 @@ import {
   revoke,
   toLogs,
 } from '../connectors/intervals-icu/intervalsIcu.ts';
+import { COACH_RECORDING } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { weekStartOf } from './calendar.ts';
 import { db } from './db.ts';
@@ -159,7 +160,7 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
   const own = (await db.activityTypes.toArray()).filter((a) => !activityCatalogue.some((c) => c.id === a.id));
   const types = [...activityCatalogue, ...own];
   const { logs, unknownTypes } = toLogs(page.activities, profileId, types, () => crypto.randomUUID());
-  const added = await addRecordedLogs(db, logs);
+  const added = await addRecordedLogs(db, logs, COACH_RECORDING);
   await db.connectors.update(state.id, { syncedAt: now.toISOString() });
   return { added, unknownTypes, unavailable: page.unavailable };
 }

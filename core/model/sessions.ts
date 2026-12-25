@@ -147,11 +147,24 @@ export async function removeSession(db: WeekbeatDB, id: Id): Promise<void> {
 /**
  * Marks a session done and logs it, so the game and later weeks can count it (game state is derived from logs). A
  * session at a place is logged as a visit (a check-in), so it counts toward check-in limits and the value meter
- * too; other sessions are logged as `manual`. Marking it done twice logs it once.
+ * too; other sessions are logged as `manual`. Marking it done twice logs it once. `actual` is what really happened when
+ * it differs from the plan (#198): the log gets it, the plan stays.
  */
-export async function completeSession(db: WeekbeatDB, id: Id): Promise<void> {
+export async function completeSession(
+  db: WeekbeatDB,
+  id: Id,
+  actual: { start?: string; durationMin?: number } = {},
+): Promise<void> {
+  if (actual.start !== undefined && !LOCAL_DATE_TIME.test(actual.start)) {
+    throw new ValidationError('time', 'Start must be YYYY-MM-DDTHH:mm');
+  }
+  if (actual.durationMin !== undefined && (!Number.isInteger(actual.durationMin) || actual.durationMin < 1)) {
+    throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
+  }
   const s = await db.plannedSessions.get(id);
   if (!s) throw new ValidationError('session', 'Unknown session');
+  const start = actual.start ?? s.start.slice(0, 16);
+  const durationMin = actual.durationMin ?? s.durationMin;
   const logged = await db.loggedActivities.where('plannedSessionId').equals(id).count();
   if (logged > 0) {
     await setSessionStatus(db, id, 'done');
@@ -164,8 +177,8 @@ export async function completeSession(db: WeekbeatDB, id: Id): Promise<void> {
         id: newId(),
         profileId: s.profileId,
         activityTypeId: s.activityTypeId,
-        start: s.start.slice(0, 16),
-        durationMin: s.durationMin,
+        start,
+        durationMin,
         source: 'manual',
         plannedSessionId: s.id,
       });
@@ -176,8 +189,8 @@ export async function completeSession(db: WeekbeatDB, id: Id): Promise<void> {
     profileId: s.profileId,
     placeId: s.placeId,
     activityTypeId: s.activityTypeId,
-    start: s.start.slice(0, 16),
-    durationMin: s.durationMin,
+    start,
+    durationMin,
     plannedSessionId: s.id,
   });
 }

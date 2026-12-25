@@ -2620,3 +2620,21 @@ button.fork-choice[aria-pressed='true'] {
   font-weight: 700;
   color: var(--accent);
 }
+
+/* The one question after a Freeletics day (#198). */
+.minutes-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block: 8px 12px;
+}
+.minutes-step button {
+  min-width: 48px;
+  font-size: 1.25rem;
+}
+.minutes-step output {
+  min-width: 5.5rem;
+  text-align: center;
+  font-weight: 700;
+}

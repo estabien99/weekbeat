@@ -9,6 +9,7 @@ import {
   healthHold,
   mergedSessions,
   replan,
+  setSessionStatus,
   toIsoDate,
   weekOf,
   type Lang,
@@ -17,6 +18,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
@@ -27,9 +29,11 @@ import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TrackCard } from '../components/TrackCard.tsx';
 import { WeekChangeCard } from '../components/WeekChangeCard.tsx';
+import { coachQuestion, localDaysBack, USUAL_DAYS } from '../coachDone.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
+import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
@@ -78,13 +82,24 @@ export function Today({ profile }: { profile: Profile }) {
   const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
   const exercises = useExercises(lang);
-  if (sessions === undefined || logs === undefined) return null;
+  const usualFrom = localDaysBack(now, USUAL_DAYS);
+  // Reaches back past the week, so Monday still sees Sunday's session.
+  const coach = useLiveQuery(async () => {
+    const [planned, logged, garmin] = await Promise.all([
+      db.plannedSessions.where('[profileId+start]').between([profile.id, usualFrom], [profile.id, weekEnd]).toArray(),
+      db.loggedActivities.where('[profileId+start]').between([profile.id, usualFrom], [profile.id, weekEnd]).toArray(),
+      db.connectors.get(garminStateId(profile.id)),
+    ]);
+    return { planned, logged, garmin: !!garmin?.accessToken };
+  }, [profile.id, usualFrom, weekEnd]);
+  if (sessions === undefined || logs === undefined || coach === undefined) return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
   const todays = planned.filter((s) => s.start.startsWith(today));
   const next = todays.length === 0 ? planned.find((s) => s.status === 'accepted' && s.start > nowIso) : undefined;
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
+  const question = held || pausedUntil ? undefined : coachQuestion(coach.planned, coach.logged, now);
   const activity = (id: string) => activityCatalogue.find((a) => a.id === id);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -118,6 +133,16 @@ export function Today({ profile }: { profile: Profile }) {
     await applyReplan(db, offer.kind === 'skip' ? { replaces: offer.replaces } : offer, replanning.reason);
     setReplanning(null);
     setMessage(t('plan.saved'));
+  };
+
+  const replanPanel = replanning && (
+    <ReplanPanel offers={replanning.offers} onChoose={(o) => void choose(o)} onCancel={() => setReplanning(null)} />
+  );
+  // Today's session gets the usual offers; a session of an earlier day simply did not happen.
+  const coachNot = async (s: PlannedSession) => {
+    if (s.start.startsWith(today)) return openReplan(s);
+    await setSessionStatus(db, s.id, 'missed');
+    setMessage(t('coachDone.skipped'));
   };
 
   const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
@@ -182,18 +207,29 @@ export function Today({ profile }: { profile: Profile }) {
         </p>
       )}
 
-      {todays.map((s) => (
-        <div key={s.id} className="stack">
-          {card(s, t('today.at', { time: s.start.slice(11, 16) }), true)}
-          {replanning?.session.id === s.id && (
-            <ReplanPanel
-              offers={replanning.offers}
-              onChoose={(o) => void choose(o)}
-              onCancel={() => setReplanning(null)}
-            />
-          )}
-        </div>
-      ))}
+      {question && (
+        <CoachDoneCard
+          key={question.session.id}
+          question={question}
+          garminConnected={coach.garmin}
+          onDone={() => {
+            setReplanning(null);
+            setMessage(t('coachDone.saved'));
+          }}
+          onNot={() => void coachNot(question.session)}
+        >
+          {replanning?.session.id === question.session.id && replanPanel}
+        </CoachDoneCard>
+      )}
+
+      {todays
+        .filter((s) => s.id !== question?.session.id)
+        .map((s) => (
+          <div key={s.id} className="stack">
+            {card(s, t('today.at', { time: s.start.slice(11, 16) }), true)}
+            {replanning?.session.id === s.id && replanPanel}
+          </div>
+        ))}
 
       {todays.length === 0 &&
         !held &&
