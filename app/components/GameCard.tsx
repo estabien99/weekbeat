@@ -26,6 +26,9 @@ import { challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 
+/** Badges shown at once. */
+const SHOWN_BADGES = 3;
+
 /**
  * Game card (issue #7): this week's goal, weeks in a row, level, this month's quests and badges, all derived
  * from logs. Shown only when the game is on. No loss wording: a missed week is never mentioned, paused weeks
@@ -87,6 +90,9 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   const badges = [...state.badges, ...pathBadges(awards), ...challenges].sort((a, b) =>
     a.earnedAt.localeCompare(b.earnedAt),
   );
+  // The newest come first; the rest waits behind a tap, so the page stays short.
+  const newest = badges.slice(-SHOWN_BADGES).reverse();
+  const earlier = badges.slice(0, -SHOWN_BADGES).reverse();
   const stepQuests = pathQuests(awards);
   const others = data.people.filter((p) => p.id !== profile.id);
   const household = householdGame(
@@ -135,6 +141,13 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     q.key === 'complement' ? knowledgeRules.find((r) => r.id === q.ruleId)?.summary[lang] : undefined;
   const dateFmt = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short', year: 'numeric' });
   const monthName = new Intl.DateTimeFormat(localeOf(lang), { month: 'long' }).format(new Date(`${today}T12:00`));
+
+  const badgeItem = (b: Badge) => (
+    <li key={b.key}>
+      <span className="badge-mark" aria-hidden="true" />
+      <span>{badgeLabel(b)}</span> <span className="muted small">{dateFmt.format(new Date(b.earnedAt))}</span>
+    </li>
+  );
 
   return (
     <section className="card game" aria-labelledby="game-title">
@@ -222,14 +235,13 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
       {badges.length > 0 && (
         <>
           <h4>{t('game.badgesTitle')}</h4>
-          <ul className="badges">
-            {badges.map((b) => (
-              <li key={b.key}>
-                <span className="badge-mark" aria-hidden="true" />
-                <span>{badgeLabel(b)}</span> <span className="muted small">{dateFmt.format(new Date(b.earnedAt))}</span>
-              </li>
-            ))}
-          </ul>
+          <ul className="badges">{newest.map(badgeItem)}</ul>
+          {earlier.length > 0 && (
+            <details>
+              <summary>{t('game.badgesEarlier', { count: earlier.length })}</summary>
+              <ul className="badges">{earlier.map(badgeItem)}</ul>
+            </details>
+          )}
         </>
       )}
       <p className="muted small">{t('game.hint')}</p>

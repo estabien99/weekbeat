@@ -14,6 +14,7 @@ import {
 import { activityCatalogue } from '../knowledge/index.ts';
 import { weekStartOf } from './calendar.ts';
 import { db } from './db.ts';
+import { meHash } from './mePages.ts';
 
 /**
  * Garmin activities via intervals.icu in the app (#128). Each person connects their own intervals.icu account
@@ -105,7 +106,7 @@ export async function finishConnect(fetchFn: typeof fetch = fetch): Promise<Redi
 async function completeRedirect(fetchFn: typeof fetch): Promise<RedirectResult> {
   const q = new URLSearchParams(location.search);
   if (!q.has('code') && !q.has('error')) return { kind: 'none' };
-  history.replaceState(null, '', `${location.pathname}#/ich`);
+  history.replaceState(null, '', `${location.pathname}${meHash('connect')}`);
   const pending = readPending();
   if (q.has('error')) return { kind: 'error', reason: 'denied' };
   if (!pending || q.get('state') !== pending.state) return { kind: 'error', reason: 'state' };

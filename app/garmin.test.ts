@@ -95,7 +95,7 @@ describe('connecting', () => {
     expect(garmin.peekRedirect()).toEqual(result);
     // The code is gone from the address; the settings page shows.
     expect(b.location.search).toBe('');
-    expect(b.location.hash).toBe('#/ich');
+    expect(b.location.hash).toBe('#/ich/verbindungen');
     const body = Object.fromEntries(calls[0]!.init!.body as URLSearchParams);
     expect(body.client_id).toBe('weekbeat-test');
     expect(body.code).toBe('abc');

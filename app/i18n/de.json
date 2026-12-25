@@ -30,7 +30,6 @@
   },
   "settings": {
     "language": "Sprache",
-    "title": "Einstellungen",
     "app": "App",
     "people": "Personen im Haushalt {{household}}",
     "addPerson": "Person hinzufügen",
@@ -181,7 +180,21 @@
     }
   },
   "me": {
-    "more": "Mehr"
+    "links": {
+      "label": "Einstellungen und mehr",
+      "held": "{{name}}: Plan ruht nach dem Check",
+      "paused": "{{name}}: Pause bis {{date}}",
+      "people": "Personen und Zeiten",
+      "mixText": "Was öfter, seltener oder gar nicht vorkommt",
+      "placesText": "Studios, Anfahrt und Mitgliedschaften",
+      "exercisesText": "Anleitungen zum Nachschlagen",
+      "connect": "Garmin, Kalender und Wetter",
+      "connectText": "Freiwillig, für passendere Vorschläge",
+      "game": "Spiel und Humor",
+      "gameText": "Zusammen spielen, Punkte und Witze",
+      "data": "Sprache und Daten",
+      "dataText": "Deutsch oder Englisch, sichern und übertragen"
+    }
   },
   "setup": {
     "step": "Schritt {{n}} von {{of}}",
@@ -401,7 +414,7 @@
     },
     "auto": {
       "title": "Soll Weekbeat deine Woche automatisch vorschlagen?",
-      "hint": "Am Sonntag oder sobald eine neue Woche noch keinen Plan hat. Du bestätigst jeden Vorschlag selbst und kannst das jederzeit in den Einstellungen ändern.",
+      "hint": "Am Sonntag oder sobald eine neue Woche noch keinen Plan hat. Du bestätigst jeden Vorschlag selbst und kannst das jederzeit unter „Ich“ ändern.",
       "yes": "Ja, jede Woche automatisch vorschlagen",
       "no": "Nein, ich starte die Planung selbst"
     },
@@ -576,7 +589,7 @@
     },
     "where": "Wo hast du die Gewichte?",
     "whereHint": "Einheiten mit Gewichten plant Weekbeat nur an diesen Orten.",
-    "noPlaces": "Noch keine Orte. Lege sie unter „Orte“ an und wähle sie danach hier (Einstellungen → Vorlieben).",
+    "noPlaces": "Noch keine Orte. Lege sie unter „Orte“ an und wähle sie danach hier („Ich“ → „Personen und Zeiten“).",
     "weekdays": "Welche Tage sind im Coach gerade eingestellt?",
     "weekdaysHint": "Optional. Weekbeat behält sie möglichst bei.",
     "checklist": {
@@ -634,7 +647,9 @@
       "title": "Diese Woche",
       "step": "Schritt {{n}} von {{total}} in „{{path}}“: {{step}}",
       "refresher": "Auffrischen in „{{path}}“: {{step}}"
-    }
+    },
+    "badgesEarlier_one": "{{count}} früheres Abzeichen",
+    "badgesEarlier_other": "{{count}} frühere Abzeichen"
   },
   "health": {
     "title": "Gesundheit und Pause",
@@ -646,7 +661,7 @@
     "submit": "Check abschließen",
     "flaggedTitle": "Bitte erst ärztlich abklären",
     "flagged": "Mindestens eine Antwort war Ja. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du trainierst, {{name}}. Das ist keine Diagnose: Diese Fragen zeigen nur, wann eine Rücksprache vor dem Start empfohlen wird.",
-    "flaggedNext": "Bis dahin ruht dein Plan, Ziele und Serie sind eingefroren. Wenn deine Ärztin oder dein Arzt sagt, dass du trainieren darfst, bestätige das unter Einstellungen → Gesundheit und Pause.",
+    "flaggedNext": "Bis dahin ruht dein Plan, Ziele und Serie sind eingefroren. Wenn deine Ärztin oder dein Arzt sagt, dass du trainieren darfst, bestätige das unter „Ich“ → „Gesundheit und Pause“.",
     "none": "Noch kein Gesundheits-Check.",
     "held": "Gesundheits-Check vom {{date}}: mindestens ein Ja. Der Plan ruht.",
     "clear": "Gesundheits-Check vom {{date}}: alles Nein.",
@@ -733,7 +748,7 @@
     },
     "control": {
       "title": "Deine Kontrolle",
-      "text": "Unter Einstellungen → Deine Daten exportierst du deine Daten als Datei; was nicht dabei ist, steht auf dieser Seite beim jeweiligen Punkt. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. Löschen kannst du alles, indem du die Website-Daten dieser Seite in den Browser-Einstellungen löschst oder die installierte App entfernst."
+      "text": "Unter „Ich“ → „Sprache und Daten“ exportierst du deine Daten als Datei; was nicht dabei ist, steht auf dieser Seite beim jeweiligen Punkt. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. Löschen kannst du alles, indem du die Website-Daten dieser Seite in den Browser-Einstellungen löschst oder die installierte App entfernst."
     },
     "rights": {
       "title": "Deine Rechte",
@@ -745,7 +760,7 @@
     },
     "weather": {
       "title": "Wetter (Open-Meteo)",
-      "text": "Schaltest du unter Einstellungen → Wetter einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
+      "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
     "updated": "Stand: 23. Dezember 2026",
@@ -753,11 +768,11 @@
     "link": "Datenschutz",
     "calendar": {
       "title": "Kalender",
-      "text": "Wenn du unter Einstellungen → Kalender einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie."
+      "text": "Wenn du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie."
     },
     "garmin": {
       "title": "Garmin-Aktivitäten (intervals.icu)",
-      "text": "Verbindest du unter Einstellungen → Garmin-Aktivitäten dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
+      "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
       "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
     }
   },

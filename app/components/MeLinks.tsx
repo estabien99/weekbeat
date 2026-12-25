@@ -1,0 +1,55 @@
+import { useTranslation } from 'react-i18next';
+import { healthHold, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
+import { EXERCISES_HASH } from '../exerciseLibrary.ts';
+import { localeOf } from '../format.ts';
+import { meHash } from '../mePages.ts';
+import { useDateText } from '../useDateText.ts';
+
+/** Everything to set, one line each with where it stands; the pause comes first, it is needed in a hurry (#190). */
+export function MeLinks({ profiles }: { profiles: Profile[] }) {
+  const { t, i18n } = useTranslation();
+  const date = useDateText();
+  const locale = localeOf((i18n.resolvedLanguage ?? 'de') as Lang);
+  const today = toIsoDate(new Date());
+  const resting = profiles.flatMap((p) => {
+    if (healthHold(p)) return [t('me.links.held', { name: p.name })];
+    return p.pausedUntil && p.pausedUntil >= today
+      ? [t('me.links.paused', { name: p.name, date: date(p.pausedUntil) })]
+      : [];
+  });
+  const links = [
+    {
+      href: meHash('health'),
+      title: t('health.title'),
+      text: resting.length > 0 ? resting.join(' · ') : t('health.notPaused'),
+    },
+    {
+      href: meHash('people'),
+      title: t('me.links.people'),
+      text: new Intl.ListFormat(locale, { type: 'conjunction' }).format(profiles.map((p) => p.name)),
+    },
+    ...(profiles.some((p) => p.hobbies.length > 0)
+      ? [{ href: meHash('mix'), title: t('mix.title'), text: t('me.links.mixText') }]
+      : []),
+    { href: '#/orte', title: t('nav.places'), text: t('me.links.placesText') },
+    { href: EXERCISES_HASH, title: t('exercises.title'), text: t('me.links.exercisesText') },
+    { href: meHash('connect'), title: t('me.links.connect'), text: t('me.links.connectText') },
+    { href: meHash('game'), title: t('me.links.game'), text: t('me.links.gameText') },
+    { href: meHash('data'), title: t('me.links.data'), text: t('me.links.dataText') },
+  ];
+  return (
+    <nav className="card" aria-label={t('me.links.label')}>
+      <ul className="link-list path-links">
+        {links.map((l) => (
+          <li key={l.href}>
+            <a href={l.href}>
+              <span>
+                {l.title} <span className="muted small">{l.text}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

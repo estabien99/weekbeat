@@ -7,6 +7,7 @@ import { PwaPrompt } from './PwaPrompt.tsx';
 import { TabBar, type Tab } from './components/ui/TabBar.tsx';
 import { Imprint } from './pages/Imprint.tsx';
 import { Me } from './pages/Me.tsx';
+import { Settings } from './pages/Settings.tsx';
 import { Mix } from './pages/Mix.tsx';
 import { Patterns } from './pages/Patterns.tsx';
 import { Remix } from './pages/Remix.tsx';
@@ -28,6 +29,7 @@ import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
+import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
@@ -38,6 +40,7 @@ import { finishConnect } from './garmin.ts';
 type Page =
   | Tab
   | PathPart
+  | 'settings'
   | 'places'
   | 'privacy'
   | 'imprint'
@@ -63,7 +66,7 @@ const PAGES: Record<string, Page> = {
   [PATTERNS_HASH]: 'patterns',
   [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
-  '#/ich': 'me',
+  [ME_HASH]: 'me',
   // Older links to the settings page.
   '#/einstellungen': 'me',
   '#/orte': 'places',
@@ -76,6 +79,7 @@ const PAGES: Record<string, Page> = {
 function pageFromHash(hash: string): Page {
   if (isBlockHash(hash)) return 'block';
   if (runIdFromMixHash(hash)) return 'mix';
+  if (mePartFromHash(hash)) return 'settings';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
@@ -131,6 +135,8 @@ export function App() {
       week: t('nav.week'),
       path: t('nav.path'),
       me: t('nav.me'),
+      // The settings pages belong to "Ich" and say what they are about in their heading.
+      settings: t('nav.me'),
       places: t('nav.places'),
       privacy: t('privacy.title'),
       imprint: t('imprint.title'),
@@ -198,6 +204,8 @@ export function App() {
             />
           ) : page === 'me' ? (
             <Me profiles={profiles} active={active} />
+          ) : page === 'settings' ? (
+            <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} />
           ) : page === 'exercises' ? (
             <Exercises activeId={active?.id} />
           ) : page === 'exercise' ? (

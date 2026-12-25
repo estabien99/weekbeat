@@ -51,6 +51,7 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
+import { meHash } from '../mePages.ts';
 
 const HIDDEN = new Set(['moved', 'skipped']);
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -329,7 +330,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
 
       {!past && profile.hobbies.length > 0 && (
         <p className="small">
-          <a href="#/ich">{t('mix.change')}</a>
+          <a href={meHash('mix')}>{t('mix.change')}</a>
         </p>
       )}
 

@@ -66,6 +66,16 @@ const tab = (page: Page, name: string) =>
     .or(page.getByRole('navigation', { name: en.nav.label }))
     .getByRole('link', { name, exact: true });
 
+/** A page behind "Ich", opened the way a person does: the tab, then its row. */
+async function openMe(
+  page: Page,
+  lang: Lang,
+  part: 'gesundheit' | 'personen' | 'mischung' | 'verbindungen' | 'spiel' | 'daten',
+) {
+  await tab(page, T[lang].nav.me).click();
+  await page.locator(`a[href="#/ich/${part}"]`).click();
+}
+
 /** The guided setup's own status line (tile count, swaps). */
 const setupStatus = (page: Page) => page.locator('.setup [role="status"]');
 
@@ -194,7 +204,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
 
       // The optional details now live under "Ich": length, membership, Coach and automatic proposals.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'personen');
       await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
       const q1 = t.interview.hobbies.title.replace('{{name}}', 'Alex');
       await expect(page.getByRole('heading', { name: q1 })).toBeFocused();
@@ -417,7 +427,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(micro.getByRole('status')).toHaveText(t.micro.undone);
 
       // Settings: add a second person, switch to them
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'personen');
       await expect(page).toHaveTitle(title(t.nav.me));
       await page.getByRole('button', { name: t.settings.addPerson }).click();
       await page.getByLabel(t.profile.name).fill('Sam');
@@ -453,7 +463,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.household .session')).toHaveCount(1);
       await expectAccessible(page);
       await shot(page, '5b-household', project, lang);
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'daten');
 
       // Export, then import the same file again (replaces data after confirmation)
       const downloadP = page.waitForEvent('download');
@@ -477,7 +487,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('alertdialog')).toContainText(t.data.confirmText);
       await page.getByRole('button', { name: t.data.confirm }).click();
       await expect(page.getByRole('status').filter({ hasText: t.data.imported })).toBeVisible();
+      await openMe(page, lang, 'personen');
       await expect(page.locator('.people li')).toHaveCount(2);
+      await openMe(page, lang, 'daten');
 
       // A wrong file is refused with a clear message
       await page
@@ -486,6 +498,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('alert')).toHaveText(t.data.errors['not-weekbeat']);
 
       // Places: Sam gets a Plus 1 linked to Alex's Wellpass, then a partner place covered by both
+      await tab(page, t.nav.me).click();
       await page.getByRole('link', { name: t.nav.places }).click();
       await expect(page).toHaveTitle(title(t.nav.places));
       await expect(page.getByRole('heading', { name: t.places.title, level: 2 })).toBeVisible();
@@ -554,7 +567,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '8-value', project, lang);
 
       // Alex adds the Coach plan in Settings: weights at Studio Nord, Coach set to Monday and Thursday.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'personen');
       await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
       for (let i = 0; i < 3; i++) await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await page.getByRole('radio', { name: t.coach.yes }).check();
@@ -690,13 +703,14 @@ for (const lang of ['de', 'en'] as const) {
       await expect(practice.locator('.seg.on')).toHaveCount(1);
 
       // Settings: the household plays together; the week view then shows the shared line.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'spiel');
       await page.getByRole('radio', { name: t.settings.game.modes.cooperative }).check();
       await expect(page.getByRole('checkbox', { name: 'Sam' })).toBeChecked();
-      await page.getByRole('heading', { name: t.settings.game.title }).scrollIntoViewIfNeeded();
+      await page.getByRole('heading', { name: t.settings.game.title, exact: true }).scrollIntoViewIfNeeded();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '11-game-settings', project, lang);
+      await tab(page, t.nav.me).click();
       await expect(page.locator('.card.game')).toContainText(
         t.game.household.replace('{{met}}', '0').replace('{{active}}', '2'),
       );
@@ -772,7 +786,7 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
 
       // Settings → health and pause: Sam repeats the check with a yes, the plan rests until a doctor's OK.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'gesundheit');
       await page.getByRole('button', { name: t.health.again.replace('{{name}}', 'Sam') }).click();
       await answerHealth(page, lang, 'no', 1);
       await expect(page.getByRole('heading', { name: t.health.flaggedTitle })).toBeFocused();
@@ -798,10 +812,15 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '13-pause', project, lang);
+      // "Ich" says so in its first row.
+      await tab(page, t.nav.me).click();
+      await expect(page.locator('a[href="#/ich/gesundheit"]')).toContainText(
+        t.me.links.paused.split('{{date}}')[0]!.replace('{{name}}', 'Alex'),
+      );
       await tab(page, t.nav.week).click();
       await expect(page.locator('.pause-banner')).toBeVisible();
       await shot(page, '14-week-paused', project, lang);
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'gesundheit');
       await alex.getByRole('button', { name: t.health.pauseEnd }).click();
       await expect(alex.getByRole('status')).toHaveText(t.health.pauseEnded);
       await tab(page, t.nav.week).click();
@@ -886,7 +905,7 @@ for (const lang of ['de', 'en'] as const) {
       await answerHealth(page, lang, 'no');
 
       // Under "Ich" the mix keeps what the setup chose and saves at once.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'mischung');
       const mix = page.getByRole('region', { name: t.mix.title });
       await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('less');
       await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.off });
@@ -898,6 +917,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('off');
 
       // A membership offers what it can be used for; the starter hall is completed, not added twice.
+      await tab(page, t.nav.me).click();
       await page.getByRole('link', { name: t.nav.places }).click();
       await expect(page.locator('.places li')).toHaveCount(1);
       await page.getByRole('button', { name: t.membership.add }).click();
@@ -919,7 +939,7 @@ for (const lang of ['de', 'en'] as const) {
       await uses.getByRole('button', { name: t.membership.use.pool }).click();
       await page.getByRole('button', { name: t.common.save }).click();
       await expect(page.locator('.places li')).toHaveCount(2);
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'mischung');
       const swim = lang === 'de' ? 'Bahnenschwimmen, locker' : 'Lap swimming, easy';
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
     });
@@ -1417,7 +1437,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
 
       // Off by default: nothing was sent yet.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       const card = page.locator('.weather-card');
       await expect(card.getByRole('heading', { name: w.title })).toBeVisible();
       expect(asked).toEqual([]);
@@ -1458,7 +1478,7 @@ for (const lang of ['de', 'en'] as const) {
       await day.locator('.session').getByRole('button').filter({ hasText: t.plan.move }).click();
       const panel = day.locator('.replan');
       await expect(panel).toBeVisible();
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       await card.getByRole('button', { name: w.turnOff }).click();
       await expect(card.getByRole('status')).toHaveText(w.off);
       await tab(page, t.nav.week).click();
@@ -1506,7 +1526,7 @@ for (const lang of ['de', 'en'] as const) {
       await monday.click();
       await expect(page.locator('section.day .session').first()).toBeVisible();
 
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       const card = page.locator('.calendar-card');
       await expect(card.getByRole('heading', { name: c.title })).toBeVisible();
       await card.getByText(c.howTitle).click();
@@ -1538,7 +1558,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('section.day .session')).toHaveCount(0);
 
       // Removing the calendar frees Monday again.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       await card.getByRole('button', { name: c.remove }).click();
       await expect(card.getByRole('status')).toHaveText(c.removed.replace('{{name}}', 'Alex'));
       await tab(page, t.nav.week).click();
@@ -1608,7 +1628,7 @@ for (const lang of ['de', 'en'] as const) {
       const project = info.project.name;
       const asked = await fakeIntervals(page);
       await quickSetup(page, lang);
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       const card = page.locator('.garmin-card');
       await expect(card.getByRole('heading', { name: g.title })).toBeVisible();
       // No sign-in without consent.
@@ -1647,7 +1667,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '32c-garmin-week', project, lang);
 
       // Disconnect withdraws access; the activity stays until deleted.
-      await tab(page, t.nav.me).click();
+      await openMe(page, lang, 'verbindungen');
       await card.getByRole('button', { name: g.disconnect }).click();
       await expect(card.getByRole('status')).toHaveText(g.disconnected.replace('{{name}}', 'Alex'));
       expect(asked.some((a) => a.url.includes('/disconnect-app') && a.method === 'DELETE')).toBe(true);
@@ -1939,7 +1959,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(remixCard).toContainText(t.remix.undone);
 
       // Humour off: the jokes are gone, everything else stays.
-      await page.goto('/#/ich');
+      await page.goto('/#/ich/spiel');
       const humour = page.getByRole('group', { name: t.humour.title });
       await expect(humour.getByRole('button', { name: t.humour.light })).toHaveAttribute('aria-pressed', 'true');
       await humour.getByRole('button', { name: t.humour.off, exact: true }).click();
