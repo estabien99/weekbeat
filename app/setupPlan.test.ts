@@ -92,30 +92,52 @@ describe('first week', () => {
     expect(swapped!.declined.some((d) => d.id === sessions[0]!.id && d.status === 'skipped')).toBe(true);
   });
 
-  it('offers the same activity in another slot when nothing else fits', () => {
-    // Nothing picked: sessions at home only, Monday and Wednesday evening.
-    const only = draftInput(choices({ tiles: [], slots: ['1-evening', '3-evening'], frequency: 2 }), base);
+  it('offers the same activity on another free day when nothing else fits', () => {
+    // Nothing picked: sessions at home only, on two of three free days.
+    const only = draftInput(choices({ tiles: [], slots: ['1-evening', '4-evening', '6-morning'], frequency: 2 }), base);
     const { sessions } = firstWeek(only);
-    const slot = (s: { start: string; activityTypeId: string }) => `${s.start} ${s.activityTypeId}`;
-    expect(sessions.map(slot)).toEqual([
-      '2026-11-23T17:30 bodyweight-moderate',
-      '2026-11-25T17:30 bodyweight-moderate',
-    ]);
+    const days = (xs: { start: string }[]) => xs.map((s) => s.start.slice(0, 10));
+    expect(days(sessions)).toEqual(['2026-11-23', '2026-11-26']);
     const swapped = swapSession(only, sessions, 0, [])!;
-    expect(swapped.sessions.map(slot)).toEqual([
-      '2026-11-25T17:30 bodyweight-moderate',
-      '2026-11-25T18:45 bodyweight-moderate',
-    ]);
-    // Monday is declined now, Wednesday is full: nothing else fits.
+    expect(days(swapped.sessions)).toEqual(['2026-11-26', '2026-11-28']);
+    // Every free day is declined or has its session now: nothing else fits.
     expect(swapSession(only, swapped.sessions, 0, swapped.declined)).toBeNull();
   });
 
   it('returns null when nothing else fits or the index is wrong', () => {
     const tight = draftInput(choices({ tiles: ['home'], slots: ['1-morning'], frequency: 2 }), base);
     const { sessions } = firstWeek(tight);
-    expect(sessions).toHaveLength(2);
+    expect(sessions).toHaveLength(1);
     expect(swapSession(tight, sessions, 5, [])).toBeNull();
     expect(swapSession(tight, sessions, 0, [])).toBeNull();
+  });
+});
+
+describe('a calm first week (#190)', () => {
+  const daysOf = (xs: { start: string }[]) => xs.map((s) => s.start.slice(0, 10));
+  const midweek = { ...base, notBefore: '2026-11-25T10:00' };
+
+  it('never plans two sessions on one day, and says that the goal starts on Monday', () => {
+    const input = draftInput(choices({ tiles: ['mtb', 'yoga'], slots: ['1-evening', '6-morning', '6-noon'] }), midweek);
+    const { sessions, notes } = firstWeek(input);
+    expect(daysOf(sessions)).toEqual(['2026-11-28']);
+    expect(notes.map((n) => n.text.de)).toEqual([
+      'Ein ruhiger Start mit höchstens einer Einheit am Tag. Dein Ziel von 3 Einheiten gilt ab Montag.',
+    ]);
+    const swapped = swapSession(input, sessions, 0, [])!;
+    expect(daysOf(swapped.sessions)).toEqual(['2026-11-28']);
+  });
+
+  it('spreads a full week over the free days, without a note', () => {
+    const { sessions, notes } = firstWeek(draftInput(choices(), base));
+    expect(new Set(daysOf(sessions)).size).toBe(3);
+    expect(notes).toEqual([]);
+  });
+
+  it('asks for more free days when a full week has too few of them', () => {
+    const { sessions, notes } = firstWeek(draftInput(choices({ slots: ['1-evening', '6-morning'] }), base));
+    expect(sessions).toHaveLength(2);
+    expect(notes[0]!.text.de).toContain('Mit mehr freien Tagen');
   });
 });
 

@@ -1605,9 +1605,14 @@ textarea {
   gap: 14px;
   overflow-wrap: anywhere;
 }
-.workout-list > li {
-  display: grid;
-  gap: 6px;
+/* Not a grid: the item has to stay a list item to keep its number. */
+.workout-list > li > a,
+.workout-list > li > span {
+  display: block;
+  width: fit-content;
+}
+.workout-list > li > * + * {
+  margin-top: 6px;
 }
 .notice {
   font-weight: 600;

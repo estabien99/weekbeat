@@ -91,6 +91,7 @@ export function contexts(week: ProfileWeek, input: PlanInput): { cctx: Constrain
       week,
       weekStart: input.weekStart,
       notBefore: input.notBefore === undefined ? undefined : minuteOfWeek(input.notBefore, input.weekStart),
+      oneADay: input.oneADay,
       ...recoveryContext(input.rules),
       avoidOutdoor: avoidOutdoorDates(input.rules, input.weather),
       daylight: input.daylight,
@@ -152,6 +153,25 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
       de: `Diese Woche passen ${reached} von ${goal.target} ${unit.de} in deine freien Zeiten.`,
       en: `${reached} of ${goal.target} ${unit.en} fit into your free time this week.`,
     },
+  };
+}
+
+/** Fewer sessions than the goal because the first week takes one a day; nothing to catch up on. */
+function calmNote(profile: Profile, goal: WeeklyGoal, input: PlanInput): PlanNote {
+  const started = input.notBefore !== undefined && input.notBefore.slice(0, 10) > input.weekStart;
+  const unit = goal.kind === 'sessions' ? { de: 'Einheiten', en: 'sessions' } : { de: 'Minuten', en: 'minutes' };
+  return {
+    kind: 'goal-short',
+    profileId: profile.id,
+    text: started
+      ? {
+          de: `Ein ruhiger Start mit höchstens einer Einheit am Tag. Dein Ziel von ${goal.target} ${unit.de} gilt ab Montag.`,
+          en: `A calm start with one session a day at most. Your goal of ${goal.target} ${unit.en} starts on Monday.`,
+        }
+      : {
+          de: `Zum Start plant Weekbeat höchstens eine Einheit am Tag. Mit mehr freien Tagen passt dein Ziel von ${goal.target} ${unit.de} besser.`,
+          en: `To start with, Weekbeat plans one session a day at most. With more free days your goal of ${goal.target} ${unit.en} fits better.`,
+        },
   };
 }
 
@@ -397,7 +417,8 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   plan.notes.push(...limitNotes(week, input.weekStart));
 
   if (stop === 'goal-short') {
-    for (const g of unmetGoals(week)) plan.notes.push(shortNote(profile, g, progress(g, week.done)));
+    for (const g of unmetGoals(week))
+      plan.notes.push(input.oneADay ? calmNote(profile, g, input) : shortNote(profile, g, progress(g, week.done)));
     if (missing) plan.notes.push({ kind: 'no-duration', profileId: profile.id, text: NOTE_TEXT['no-duration'] });
   } else if (stop) {
     plan.notes.push({ kind: stop, profileId: profile.id, text: NOTE_TEXT[stop] });
