@@ -734,7 +734,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language and the selected person are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person and your calendar reminder choice are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -763,12 +763,12 @@
       "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 23 December 2026",
+    "updated": "Last updated: 25 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
       "title": "Calendar",
-      "text": "If you import a calendar under “Me” → “Garmin, calendar and weather” (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them."
+      "text": "If you import a calendar under “Me” → “Garmin, calendar and weather” (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them. The other way round, you can create a calendar file of your planned sessions. It holds their name, time, place and reminder. The app sends the file nowhere; if you add it to a calendar that syncs with a provider, that provider sees the events."
     },
     "garmin": {
       "title": "Garmin activities (intervals.icu)",
@@ -1170,6 +1170,23 @@
     },
     "restored_one": "{{count}} busy time up to {{until}}, restored from an export.",
     "restored_other": "{{count}} busy times up to {{until}}, restored from an export."
+  },
+  "toCalendar": {
+    "title": "Into your calendar",
+    "text_one": "One session is still ahead. As a calendar event, your phone reminds you of it.",
+    "text_other": "{{count}} sessions are still ahead. As calendar events, your phone reminds you of them.",
+    "remind": "Reminder",
+    "before": {
+      "15": "15 minutes before",
+      "30": "30 minutes before",
+      "60": "1 hour before",
+      "120": "2 hours before",
+      "0": "None"
+    },
+    "save": "Create calendar file",
+    "saved": "File created. Open it and choose your calendar.",
+    "failed": "That did not work. Please try again.",
+    "hint": "The file holds the name, time and place of the sessions. Some calendars use their own reminder instead of this one. If you change something in Weekbeat later, change it in the calendar too."
   },
   "garmin": {
     "title": "Garmin activities (via intervals.icu)",

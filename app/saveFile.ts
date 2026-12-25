@@ -3,7 +3,11 @@
  * to the system's share sheet (save to Drive, Files, …). The app keeps only the latest one, in its private cache.
  * Says whether it was handed over or the person closed the share sheet; everything else that goes wrong throws.
  */
-export async function saveTextFile(name: string, text: string): Promise<'saved' | 'cancelled'> {
+export async function saveTextFile(
+  name: string,
+  text: string,
+  type: 'application/json' | 'text/calendar' = 'application/json',
+): Promise<'saved' | 'cancelled'> {
   if (import.meta.env.VITE_NATIVE === '1') {
     const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([
       import('@capacitor/filesystem'),
@@ -27,7 +31,7 @@ export async function saveTextFile(name: string, text: string): Promise<'saved' 
     }
     return 'saved';
   }
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = name;

@@ -734,7 +734,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache und gewählte Person liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person und deine Wahl für die Kalender-Erinnerung liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -763,12 +763,12 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 23. Dezember 2026",
+    "updated": "Stand: 25. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
       "title": "Kalender",
-      "text": "Wenn du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie."
+      "text": "Wenn du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Kalender importierst (als Datei oder eingefügten Text), liest die App ihn auf deinem Gerät. Sie behält nur Beginn und Ende belegter Termine für die nächsten Wochen, damit der Planer um sie herum plant; Titel, Orte, Teilnehmende und Beschreibungen übernimmt sie nicht. Dabei wird nichts gesendet. Die belegten Zeiten sind Teil deines Exports, damit eine Sicherung gleich plant. Mit „Kalenderzeiten entfernen“ löschst du sie. Umgekehrt kannst du deine geplanten Einheiten als Kalenderdatei erstellen. Darin stehen Name, Zeit, Ort und Erinnerung. Die App sendet die Datei nirgendwohin; fügst du sie einem Kalender hinzu, der mit einem Anbieter abgeglichen wird, sieht dieser Anbieter die Termine."
     },
     "garmin": {
       "title": "Garmin-Aktivitäten (intervals.icu)",
@@ -1170,6 +1170,23 @@
     },
     "restored_one": "{{count}} belegte Zeit bis {{until}}, aus einem Export wiederhergestellt.",
     "restored_other": "{{count}} belegte Zeiten bis {{until}}, aus einem Export wiederhergestellt."
+  },
+  "toCalendar": {
+    "title": "In deinen Kalender",
+    "text_one": "Eine Einheit liegt noch vor dir. Als Kalendertermin erinnert dich dein Handy daran.",
+    "text_other": "{{count}} Einheiten liegen noch vor dir. Als Kalendertermine erinnert dich dein Handy daran.",
+    "remind": "Erinnerung",
+    "before": {
+      "15": "15 Minuten vorher",
+      "30": "30 Minuten vorher",
+      "60": "1 Stunde vorher",
+      "120": "2 Stunden vorher",
+      "0": "Keine"
+    },
+    "save": "Kalenderdatei erstellen",
+    "saved": "Datei erstellt. Öffne sie und wähle deinen Kalender.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "hint": "In der Datei stehen Name, Zeit und Ort der Einheiten. Manche Kalender nehmen statt dieser Erinnerung ihre eigene. Änderst du später etwas in Weekbeat, ändere es auch im Kalender."
   },
   "garmin": {
     "title": "Garmin-Aktivitäten (über intervals.icu)",

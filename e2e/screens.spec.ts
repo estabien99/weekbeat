@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
@@ -2132,7 +2133,21 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.sunday.next.take }).click();
       await expect(h2).toHaveText(t.sunday.end.title);
       await expect(page.locator('.joke')).toBeVisible();
+      // The accepted week as a calendar file, with the reminder chosen here.
+      const toCalendar = page.getByRole('region', { name: t.toCalendar.title });
+      await toCalendar.getByLabel(t.toCalendar.remind).selectOption({ label: t.toCalendar.before['30'] });
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        toCalendar.getByRole('button', { name: t.toCalendar.save }).click(),
+      ]);
+      expect(file.suggestedFilename()).toBe('weekbeat-2026-11-23.ics');
+      const calendar = readFileSync(await file.path(), 'utf8');
+      expect(calendar.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+      expect(calendar).toContain('TRIGGER:-PT30M');
+      await expect(toCalendar.getByRole('status')).toHaveText(t.toCalendar.saved);
       await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
       await shot(page, '19f-week-change-end', project, lang);
       await page.getByRole('link', { name: t.sunday.end.today }).click();
       await expect(card).toContainText(t.sunday.cardPlanned);
