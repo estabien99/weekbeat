@@ -201,8 +201,7 @@ export function draftInput(
 ): PlanInput {
   return {
     ...base,
-    // A calm start: a week that is half over never piles everything on one morning (#190).
-    oneADay: true,
+    starting: true,
     profiles: [draftProfile(c, base.rules)],
     availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots, c.workBreak), busy: [] }],
     places: starterPlaces(c.tiles, c.lang),
