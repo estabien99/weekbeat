@@ -251,3 +251,38 @@ describe('levels', () => {
     expect(s.events).toEqual([]);
   });
 });
+
+describe('changing the goal (#190)', () => {
+  const goals = (target: number) => [{ kind: 'sessions' as const, target }];
+  const days = ['09', '10', '11', '16', '17', '18', '23', '24', '25'];
+  const logs = days.map((d) => log(`2026-11-${d}T07:00`));
+  const before = gameState(input({ logs, profile: profile({ goals: goals(3) }) }))!;
+  const changed = (target: number, week = '2026-11-23') =>
+    gameState(input({ logs, profile: profile({ goals: goals(target), goalHistory: [{ week, before: goals(3) }] }) }))!;
+
+  it('takes no streak, points or badges away, up or down', () => {
+    expect(before.streak).toBe(3);
+    for (const target of [2, 4, 7]) {
+      const after = changed(target);
+      expect(after).toMatchObject({ streak: 3, bestStreak: 3, xp: before.xp, level: before.level });
+      expect(after.badges).toEqual(before.badges);
+    }
+  });
+
+  it('counts the week of the change by the goal that is reached, else shows the new one', () => {
+    expect(week(changed(4), '2026-11-23').goals[0]).toMatchObject({ done: 3, reached: true, goal: { target: 3 } });
+    const open = gameState(
+      input({
+        logs: logs.slice(0, 7),
+        profile: profile({ goals: goals(4), goalHistory: [{ week: '2026-11-23', before: goals(3) }] }),
+      }),
+    )!;
+    expect(week(open, '2026-11-23')).toMatchObject({ status: 'open', goals: [{ done: 1, goal: { target: 4 } }] });
+  });
+
+  it('asks for the new goal from the week after the change', () => {
+    const s = changed(4, '2026-11-16');
+    expect(s.weeks.map((w) => w.status)).toEqual(['met', 'met', 'open']);
+    expect(week(s, '2026-11-23').goals[0]).toMatchObject({ done: 3, goal: { target: 4 } });
+  });
+});

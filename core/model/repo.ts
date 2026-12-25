@@ -7,12 +7,14 @@ import type {
   Humour,
   Household,
   Id,
+  IsoDate,
   Lang,
   Level,
   Profile,
   TimeWindow,
   WeeklyGoal,
 } from './types.ts';
+import { goalsChanged } from './goals.ts';
 import { GENRES, HUMOURS } from './types.ts';
 
 /**
@@ -168,7 +170,7 @@ export async function addProfile(db: WeekbeatDB, p: NewProfile): Promise<Profile
   });
 }
 
-export async function updateProfile(db: WeekbeatDB, id: Id, p: NewProfile): Promise<void> {
+export async function updateProfile(db: WeekbeatDB, id: Id, p: NewProfile, today: IsoDate): Promise<void> {
   validateProfile(p);
   const existing = await db.profiles.get(id);
   if (!existing) throw new ValidationError('profile', 'Unknown profile');
@@ -179,6 +181,7 @@ export async function updateProfile(db: WeekbeatDB, id: Id, p: NewProfile): Prom
     lang: p.lang,
     level: p.level,
     goals,
+    goalHistory: goalsChanged(existing, goals, today),
     preferredSessionMin: p.sessionMin,
   });
 }

@@ -9,6 +9,7 @@ import {
   setGameEnabled,
   setGameMode,
   setWindows,
+  toIsoDate,
   updateProfile,
   type Id,
   type Lang,
@@ -237,7 +238,7 @@ function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; on
       initial={initial}
       onCancel={onClose}
       onSubmit={async (v) => {
-        await updateProfile(db, id, v);
+        await updateProfile(db, id, v, toIsoDate(new Date()));
         onClose();
       }}
     />

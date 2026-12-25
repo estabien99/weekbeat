@@ -1,5 +1,6 @@
 import { toIsoDate, weekOf } from '../week.ts';
 import type { WeekbeatDB } from './db.ts';
+import { goalsOfWeek } from './goals.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, IsoDate, Profile, Remix, RemixDirection, WeeklyGoal } from './types.ts';
 
@@ -37,16 +38,25 @@ export function remixOf(profile: Pick<Profile, 'remixes'>, weekStart: IsoDate): 
 /** Half the goal, for a quieter week. */
 export const quieterTarget = (target: number) => Math.ceil(target / 2);
 
-/** What the game asks of a week: less in a quieter one, never more in a louder one. */
-export function gameGoals(profile: Pick<Profile, 'goals' | 'remixes'>, weekStart: IsoDate): WeeklyGoal[] {
-  if (remixOf(profile, weekStart)?.direction !== 'quieter') return profile.goals;
-  return profile.goals.map((g) => ({ ...g, target: quieterTarget(g.target) }));
+const quieter = (goals: readonly WeeklyGoal[]): WeeklyGoal[] =>
+  goals.map((g) => ({ ...g, target: quieterTarget(g.target) }));
+
+/**
+ * What the game may ask of a week, the newest goals first (two sets in the week of a change): less in a quieter one,
+ * never more in a louder one.
+ */
+export function gameGoals(
+  profile: Pick<Profile, 'goals' | 'goalHistory' | 'remixes'>,
+  weekStart: IsoDate,
+): WeeklyGoal[][] {
+  const sets = goalsOfWeek(profile, weekStart);
+  return remixOf(profile, weekStart)?.direction === 'quieter' ? sets.map(quieter) : sets;
 }
 
 /** The profile as the planner sees it in that week. */
 export function remixed(profile: Profile, weekStart: IsoDate): Profile {
   const r = remixOf(profile, weekStart);
-  if (r?.direction === 'quieter') return { ...profile, goals: gameGoals(profile, weekStart) };
+  if (r?.direction === 'quieter') return { ...profile, goals: quieter(profile.goals) };
   if (r?.direction === 'louder')
     return {
       ...profile,

@@ -31,6 +31,8 @@ afterEach(async () => {
   await db.delete();
 });
 
+const TODAY = '2026-11-25'; // Wednesday
+
 describe('household and profiles', () => {
   it('creates a household with its first profile and empty availability', async () => {
     const { household, profile } = await createHousehold(db, 'Unser Nest', anna);
@@ -69,22 +71,22 @@ describe('household and profiles', () => {
     await db.profiles.update(profile.id, {
       goals: [anna.goal, { kind: 'minutes', target: 60, categories: ['strength'] }],
     });
-    await updateProfile(db, profile.id, { ...anna, name: 'Anna M.', goal: { kind: 'sessions', target: 4 } });
+    await updateProfile(db, profile.id, { ...anna, name: 'Anna M.', goal: { kind: 'sessions', target: 4 } }, TODAY);
     const p = await db.profiles.get(profile.id);
     expect(p?.name).toBe('Anna M.');
     expect(p?.goals).toHaveLength(2);
     expect(p?.goals[0]?.target).toBe(4);
-    await expect(updateProfile(db, 'nope', anna)).rejects.toThrow(/Unknown/);
+    await expect(updateProfile(db, 'nope', anna, TODAY)).rejects.toThrow(/Unknown/);
   });
 
   it('stores, validates and clears the usual session length', async () => {
     const { profile } = await createHousehold(db, 'Wir', { ...anna, sessionMin: 45 });
     expect((await db.profiles.get(profile.id))?.preferredSessionMin).toBe(45);
     for (const sessionMin of [0, -10, 12.5, Number.NaN])
-      await expect(updateProfile(db, profile.id, { ...anna, sessionMin })).rejects.toThrow(/Session length/);
-    await updateProfile(db, profile.id, { ...anna, sessionMin: 30 });
+      await expect(updateProfile(db, profile.id, { ...anna, sessionMin }, TODAY)).rejects.toThrow(/Session length/);
+    await updateProfile(db, profile.id, { ...anna, sessionMin: 30 }, TODAY);
     expect((await db.profiles.get(profile.id))?.preferredSessionMin).toBe(30);
-    await updateProfile(db, profile.id, anna);
+    await updateProfile(db, profile.id, anna, TODAY);
     const cleared = await db.profiles.get(profile.id);
     expect(cleared && 'preferredSessionMin' in cleared).toBe(false);
     expect((await addProfile(db, ben)).preferredSessionMin).toBeUndefined();
@@ -205,7 +207,7 @@ describe('setGenre', () => {
   it('keeps the genre, also when the profile is edited, and refuses unknown ones', async () => {
     const { profile } = await createHousehold(db, 'Home', anna);
     await setGenre(db, profile.id, 'hiphop');
-    await updateProfile(db, profile.id, { ...anna, name: 'Anna M.' });
+    await updateProfile(db, profile.id, { ...anna, name: 'Anna M.' }, TODAY);
     expect((await db.profiles.get(profile.id))!.genre).toBe('hiphop');
     await expect(setGenre(db, profile.id, 'polka' as 'funk')).rejects.toThrow(/genre/);
     await expect(setGenre(db, 'nope', 'funk')).rejects.toThrow(/Unknown/);
