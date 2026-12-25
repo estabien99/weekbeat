@@ -3,24 +3,31 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   WORKOUT_TEMPLATES,
+  chooseMeans,
   completeSession,
   doseFor,
   setSessionLength,
   type Exercise,
   type Id,
   type Lang,
+  type WorkoutSuggestion,
 } from '../../core/index.ts';
+import { COACH_ACTIVITY, COACH_ID, meansOf } from '../../connectors/freeletics-coach/coach.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
+import { FreeleticsSteps, FreshGroups, SwapExercise, WorkoutChoices } from '../components/SessionMeans.tsx';
 import { Chips } from '../components/ui/Chips.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { exerciseHash, useExercises } from '../exerciseLibrary.ts';
+import { sessionName } from '../sessionName.ts';
 import { LENGTH_CHOICES } from '../workout.ts';
+import { useWorkoutSuggestions } from '../workoutSuggestions.ts';
 
 type Mode = 'overview' | 'run' | 'finished';
 
 /**
- * A built-in workout (issue #64): its exercises with muscle groups and easier variants, the dose from the sourced
+ * The page of a planned session that is done with a built-in workout or with Freeletics (#155): which of the two, and
+ * for Freeletics what to do. A built-in workout (issue #64) shows its exercises with muscle groups and easier variants, the dose from the sourced
  * `dose` rules, the length, and a simple guided run-through that logs the session at the end.
  */
 export function Workout({ sessionId }: { sessionId: Id }) {
@@ -48,10 +55,13 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     return () => window.clearInterval(timer);
   }, [mode]);
 
+  const suggestions = useWorkoutSuggestions(session, exercises);
+  const means = session ? meansOf(session) : undefined;
   const template = WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
+  const pageName = session && means ? sessionName(session, lang) : t('workout.title');
   useEffect(() => {
-    document.title = t('app.pageTitle', { page: template?.name[lang] ?? t('workout.title') });
-  }, [template, lang, t]);
+    document.title = t('app.pageTitle', { page: pageName });
+  }, [pageName, t]);
 
   if (!loaded) return null;
   const back = (
@@ -59,7 +69,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       <a href="#/">‹ {t('workout.back')}</a>
     </p>
   );
-  if (!session || !session.workout || !template) {
+  if (!session || !means || (means === 'workout' && !template)) {
     return (
       <section aria-labelledby="workout-title" className="stack">
         {back}
@@ -72,8 +82,9 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   }
 
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  const list = session.workout.exerciseIds.flatMap((id) => byId.get(id) ?? []);
-  const name = template.name[lang];
+  const exerciseIds = session.workout?.exerciseIds ?? [];
+  const list = exerciseIds.flatMap((id) => byId.get(id) ?? []);
+  const name = pageName;
   const dose = list[0] ? doseFor(list[0].category, knowledgeRules) : undefined;
   const sets = dose?.sets;
   const reserve = dose?.repsInReserve;
@@ -189,6 +200,51 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     );
   }
 
+  // Freeletics or a built-in workout: for bodyweight sessions, until they are done (#155).
+  const editable = session.status === 'accepted';
+  const choosable = editable && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
+  const take = async (s: WorkoutSuggestion) => {
+    const { template: tpl, built } = s;
+    await chooseMeans(db, session.id, {
+      activityTypeId: tpl.activityTypeId,
+      workout: { templateId: tpl.id, exerciseIds: built.exerciseIds },
+    });
+    setStatus(t('means.chosen', { name: tpl.name[lang] }));
+  };
+  const swap = async (from: Exercise, to: Exercise) => {
+    await chooseMeans(db, session.id, {
+      activityTypeId: session.activityTypeId,
+      workout: { templateId: template!.id, exerciseIds: exerciseIds.map((x) => (x === from.id ? to.id : x)) },
+    });
+    setStatus(t('means.swapped', { from: from.name[lang], to: to.name[lang] }));
+  };
+  const chooser = choosable && (
+    <section className="stack" aria-labelledby="means-title">
+      <h3 id="means-title">{t('means.question')}</h3>
+      {means === 'open' && <p>{t('means.openIntro')}</p>}
+      <Segmented
+        label={t('means.question')}
+        options={[
+          { value: 'coach', text: t('means.coach') },
+          { value: 'workout', text: t('means.suggest') },
+        ]}
+        value={means}
+        onChange={(v) => {
+          if (v === means) return;
+          if (v === 'workout') {
+            if (suggestions?.[0]) void take(suggestions[0]);
+            return;
+          }
+          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID }).then(() =>
+            setStatus(t('means.chosenCoach')),
+          );
+        }}
+      />
+    </section>
+  );
+  const suggestion = suggestions?.find((s) => s.template.id === template?.id);
+  const shortRule = template?.short && knowledgeRules.find((r) => r.id === 'time-efficient-three-movements');
+
   const preset = LENGTH_CHOICES.find((c) => c === session.durationMin);
   return (
     <article aria-labelledby="workout-title" className="stack workout">
@@ -199,13 +255,44 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       <p className="muted">
         {[
           t('today.minutes', { count: session.durationMin }),
-          t('workout.exerciseCount', { count: list.length }),
-          equipment.length ? equipment.map((q) => t(`equipment.${q}`)).join(', ') : t('equipment.none'),
+          ...(template
+            ? [
+                t('workout.exerciseCount', { count: list.length }),
+                equipment.length ? equipment.map((q) => t(`equipment.${q}`)).join(', ') : t('equipment.none'),
+              ]
+            : []),
         ].join(' · ')}
       </p>
       <p role="status" className="ok">
         {status}
       </p>
+      {chooser}
+      {means === 'open' && suggestions && (
+        <WorkoutChoices suggestions={suggestions} exercises={exercises} onTake={(s) => void take(s)} />
+      )}
+      {means === 'coach' && <FreeleticsSteps minutes={session.durationMin} />}
+      {template && (
+        <div className="stack">
+          <p>{template.summary[lang]}</p>
+          {!done && suggestion && <FreshGroups groups={suggestion.fresh} />}
+          {shortRule && (
+            <p className="muted small">
+              {shortRule.summary[lang]} {t('means.shortNote')}{' '}
+              <a href={shortRule.source.url} target="_blank" rel="noopener noreferrer">
+                {t('means.shortSource')}
+              </a>
+            </p>
+          )}
+          {choosable && suggestions && (
+            <WorkoutChoices
+              suggestions={suggestions}
+              exercises={exercises}
+              current={template.id}
+              onTake={(s) => void take(s)}
+            />
+          )}
+        </div>
+      )}
 
       {!done && (
         <section className="card stack" aria-labelledby="workout-length">
@@ -213,7 +300,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           <Segmented
             label={t('workout.length')}
             options={LENGTH_CHOICES.map((c) => ({ value: c, text: t('today.minutes', { count: c }) }))}
-            value={preset ?? (0 as number)}
+            value={preset ?? 0}
             onChange={(v) => void saveLength(v)}
           />
           <form
@@ -248,38 +335,62 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </section>
       )}
 
-      <section className="card stack" aria-labelledby="workout-dose">
-        <h3 id="workout-dose">{t('workout.doseTitle')}</h3>
-        {doseLine}
-        <p>{t('workout.rest')}</p>
-        {sourceRule && (
-          <p className="muted small">
-            {t('workout.source')}{' '}
-            <a href={sourceRule.source.url} target="_blank" rel="noopener noreferrer">
-              {t('workout.sourceName')}
-            </a>
-          </p>
-        )}
-      </section>
+      {template && (
+        <>
+          <section className="card stack" aria-labelledby="workout-dose">
+            <h3 id="workout-dose">{t('workout.doseTitle')}</h3>
+            {doseLine}
+            <p>{t('workout.rest')}</p>
+            {sourceRule && (
+              <p className="muted small">
+                {t('workout.source')}{' '}
+                <a href={sourceRule.source.url} target="_blank" rel="noopener noreferrer">
+                  {t('workout.sourceName')}
+                </a>
+              </p>
+            )}
+          </section>
 
-      <section className="card stack" aria-labelledby="workout-exercises">
-        <h3 id="workout-exercises">{t('workout.exercises')}</h3>
-        <ol className="workout-list">
-          {list.map((e) => (
-            <li key={e.id}>
-              <a href={exerciseHash(e.id)}>{e.name[lang]}</a>
-              {e.sides && <span className="muted small">{t(`exercises.sides.${e.sides}`)}</span>}
-              <Chips items={e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) }))} />
-              {easierOf(e)}
-            </li>
-          ))}
-        </ol>
-      </section>
+          <section className="card stack" aria-labelledby="workout-exercises">
+            <h3 id="workout-exercises">{t('workout.exercises')}</h3>
+            <ol className="workout-list">
+              {list.map((e) => (
+                <li key={e.id}>
+                  <a href={exerciseHash(e.id)}>{e.name[lang]}</a>
+                  {e.sides && <span className="muted small">{t(`exercises.sides.${e.sides}`)}</span>}
+                  <Chips items={e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) }))} />
+                  {easierOf(e)}
+                  {editable && (
+                    <SwapExercise
+                      exercise={e}
+                      exerciseIds={exerciseIds}
+                      template={template}
+                      exercises={exercises}
+                      onSwap={(to) => void swap(e, to)}
+                    />
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
 
-      {stopNote}
+          {stopNote}
+        </>
+      )}
       {done ? (
         <p className="ok">{t('plan.statusDone')}</p>
-      ) : (
+      ) : means === 'coach' ? (
+        <button
+          type="button"
+          className="cta"
+          onClick={async () => {
+            await completeSession(db, session.id);
+            location.hash = '#/';
+          }}
+        >
+          {t('plan.done')}
+        </button>
+      ) : template ? (
         <button
           type="button"
           className="cta"
@@ -293,7 +404,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         >
           {t('workout.start')}
         </button>
-      )}
+      ) : null}
     </article>
   );
 }

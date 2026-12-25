@@ -31,7 +31,7 @@ import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
 import { sessionName } from '../sessionName.ts';
-import { workoutHash } from '../workout.ts';
+import { pageLinkKey, workoutHash } from '../workout.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -118,6 +118,7 @@ export function Today({ profile }: { profile: Profile }) {
 
   const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
     const name = sessionName(s, lang);
+    const link = pageLinkKey(s);
     return (
       <SessionCard
         key={s.id}
@@ -132,9 +133,9 @@ export function Today({ profile }: { profile: Profile }) {
           <p className="ok">{t('plan.statusDone')}</p>
         ) : actions ? (
           <>
-            {s.workout && (
+            {link && (
               <a className="btn" href={workoutHash(s.id)}>
-                {t('workout.open')}
+                {t(link)}
               </a>
             )}
             <button

@@ -2356,7 +2356,8 @@ button.journey-node[aria-pressed='true'] {
   margin: 0;
 }
 .fork-keys,
-.fork-branches {
+.fork-branches,
+.workout-choices {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2385,10 +2386,12 @@ button.journey-node[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
 }
-.fork-branches {
+.fork-branches,
+.workout-choices {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
-.fork-branches li {
+.fork-branches li,
+.workout-choices > li {
   display: grid;
   gap: 8px;
   align-content: start;
@@ -2398,11 +2401,16 @@ button.journey-node[aria-pressed='true'] {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
-.fork-branches li.current {
+.fork-branches li.current,
+.workout-choices > li.current {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.fork-branches h5 {
+.workout-choices > li.current .chip {
+  background: var(--surface);
+}
+.fork-branches h5,
+.workout-choices h4 {
   font-size: 1.125rem;
 }
 .fork-picture {

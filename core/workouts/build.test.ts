@@ -3,7 +3,7 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { newOwnExercise } from '../model/exercises.ts';
 import { EQUIPMENT, MUSCLE_GROUPS, type WorkoutTemplate } from '../model/types.ts';
-import { buildWorkout, usableExercises } from './build.ts';
+import { buildWorkout, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
 import { WORKOUT_TEMPLATES } from './templates.ts';
 
 const byId = (id: string) => WORKOUT_TEMPLATES.find((t) => t.id === id)!;
@@ -89,6 +89,7 @@ describe('usableExercises', () => {
   const t: WorkoutTemplate = {
     id: 't',
     name: { de: 't', en: 't' },
+    summary: { de: 't', en: 't' },
     slots: ['abs'],
     categories: ['core', 'strength'],
     equipment: [],
@@ -123,5 +124,73 @@ describe('usableExercises', () => {
 
   it('leaves out categories without a dose rule', () => {
     expect(usableExercises({ ...t, categories: ['mobility'] }, exerciseLibrary, knowledgeRules)).toEqual([]);
+  });
+});
+
+describe('workouts to pick from (#155)', () => {
+  const suggest = (over: Partial<Parameters<typeof suggestWorkouts>[0]> = {}) =>
+    suggestWorkouts({
+      templates: WORKOUT_TEMPLATES,
+      exercises: exerciseLibrary,
+      rules: knowledgeRules,
+      worked: new Set(),
+      ...over,
+    });
+  const ids = (list: ReturnType<typeof suggest>) => list.map((s) => s.template.id);
+
+  it('the short one has an exercise each for legs, back and pushing', () => {
+    expect(buildWorkout(byId('short-three'), exerciseLibrary, knowledgeRules)).toMatchObject({
+      exerciseIds: ['lunge', 'superman', 'push-up'],
+      missing: [],
+    });
+  });
+
+  it('workouts with gear use it first, and the one without equipment needs none', () => {
+    const equipment = (id: string) =>
+      buildWorkout(byId(id), exerciseLibrary, knowledgeRules).exerciseIds.map(
+        (x) => exerciseLibrary.find((e) => e.id === x)!.equipment,
+      );
+    expect(equipment('no-equipment').flat()).toEqual(Array(6).fill('none'));
+    for (const t of WORKOUT_TEMPLATES.filter((x) => x.gear)) {
+      expect(equipment(t.id).filter((q) => q.includes(t.gear!)).length).toBeGreaterThan(2);
+    }
+  });
+
+  it('offers what the week lacks first, short ones first with little time, special gear last', () => {
+    expect(ids(suggest())[0]).toBe('full-body');
+    expect(ids(suggest({ littleTime: true }))[0]).toBe('short-three');
+    const gear = suggest().map((s) => !!s.template.gear);
+    expect(gear).toEqual([...gear].sort());
+    // Upper body and abs are done: legs fit best and the reason names them.
+    const best = suggest({ worked: new Set(['chest', 'upperBack', 'shoulders', 'arms', 'abs']) })[0]!;
+    expect(best.fresh).toEqual(['glutes', 'quads']);
+  });
+
+  it('starts with the journey step where it fits', () => {
+    const step = exerciseLibrary.find((e) => e.id === 'knee-push-up')!;
+    expect(suggest({ step })[0]!.built.exerciseIds[0]).toBe('knee-push-up');
+  });
+
+  it('swaps an exercise for one that works the same muscles, variants first', () => {
+    const w = buildWorkout(byId('full-body'), exerciseLibrary, knowledgeRules).exerciseIds;
+    const swaps = (id: string) =>
+      swapOptions(id, w, byId('full-body'), exerciseLibrary, knowledgeRules).map((e) => e.id);
+    expect(swaps('push-up')).toEqual([
+      'close-grip-push-up',
+      'decline-push-up',
+      'knee-push-up',
+      'three-point-push-up',
+      'wide-push-up',
+    ]);
+    expect(swaps('lunge')).toContain('prisoner-squat');
+    expect(swaps('lunge')).not.toContain('glute-bridge'); // already in it
+    expect(swaps('lunge')).not.toContain('goblet-squat'); // needs a dumbbell
+    expect(swaps('unknown')).toEqual([]);
+    // The short workout keeps its legs, and never gets two kinds of push-up.
+    const short = ['lunge', 'superman', 'push-up'];
+    const inShort = (id: string) =>
+      swapOptions(id, short, byId('short-three'), exerciseLibrary, knowledgeRules).map((e) => e.id);
+    expect(inShort('lunge')).toEqual(['prisoner-squat', 'reverse-lunge']);
+    expect(inShort('superman')).toEqual([]);
   });
 });

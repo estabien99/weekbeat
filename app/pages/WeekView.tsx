@@ -49,6 +49,7 @@ import { refreshWeather, storedWeather } from '../weather.ts';
 import { ATTRIBUTION, OPEN_METEO_ID } from '../../connectors/open-meteo/openMeteo.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 
 const HIDDEN = new Set(['moved', 'skipped']);
@@ -507,6 +508,7 @@ export function WeekView({ profile }: { profile: Profile }) {
                   <ul className="sessions" aria-label={t('plan.sessions')}>
                     {daySessions.map((s) => {
                       const label = { activity: sessionName(s, lang), day: dayName(s.start) };
+                      const link = pageLinkKey(s);
                       const due = s.start <= nowIso;
                       return (
                         <li key={s.id} className={`session ${s.status}`}>
@@ -539,6 +541,14 @@ export function WeekView({ profile }: { profile: Profile }) {
                           {s.status === 'missed' && <p className="muted">{t('plan.statusMissed')}</p>}
                           {s.status === 'accepted' && (
                             <div className="actions">
+                              {link && (
+                                <a className="btn" href={workoutHash(s.id)}>
+                                  {t(link)}
+                                  <span className="sr-only">
+                                    : {label.activity}, {label.day}
+                                  </span>
+                                </a>
+                              )}
                               {due ? (
                                 <>
                                   <button

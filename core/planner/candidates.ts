@@ -202,7 +202,7 @@ export function workoutOption(
   const focus = journeyFocusOf(week.profile, input);
   const step = focus && byId.get(focus.exerciseId);
   let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number } | undefined;
-  for (const template of WORKOUT_TEMPLATES) {
+  for (const template of WORKOUT_TEMPLATES.filter((t) => !t.byChoice)) {
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
     const plain = buildWorkout(template, exercises, input.rules);
     // Starts with the open step of the person's journey where it fits (#177).

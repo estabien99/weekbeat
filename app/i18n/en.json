@@ -940,6 +940,36 @@
     "finishedText": "{{name}} is done. Well done.",
     "log": "Log as done"
   },
+  "means": {
+    "question": "What are you training with?",
+    "coach": "Freeletics",
+    "suggest": "Suggest one",
+    "howTo": "How it works",
+    "nameBodyweight": "Freeletics (bodyweight)",
+    "nameWeighted": "Freeletics (weights)",
+    "openIntro": "With Freeletics or with a workout from Weekbeat. You can change it any time before you train.",
+    "stepsTitle": "How it works with Freeletics",
+    "steps": {
+      "open": "Open Freeletics and start your Coach session or any workout you feel like.",
+      "time_one": "The plan has {{count}} minute for it. The exercises come from Freeletics, the time from Weekbeat.",
+      "time_other": "The plan has {{count}} minutes for it. The exercises come from Freeletics, the time from Weekbeat.",
+      "done": "Then tap \"Done\" here, and the session counts for your week."
+    },
+    "note": "Weekbeat sends nothing to Freeletics and reads nothing there.",
+    "best": "Best fit",
+    "workouts": "Workouts to choose from",
+    "other": "Choose another workout",
+    "fresh": "Not trained yet this week: {{list}}.",
+    "take": "I'll take this one",
+    "takeLabel": "{{name}}: I'll take this one",
+    "chosen": "Chosen: {{name}}.",
+    "chosenCoach": "Chosen: Freeletics.",
+    "swap": "Swap",
+    "swapLabel": "Swap {{name}}",
+    "swapped": "{{to}} instead of {{from}}.",
+    "shortSource": "Source: review of strength training with little time (2021)",
+    "shortNote": "Without a bar or a band, the pull becomes a back exercise on the floor here."
+  },
   "coverage": {
     "title": "Trained this week",
     "open": "{{area}} open",

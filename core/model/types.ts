@@ -369,8 +369,13 @@ export interface PlannedSession {
   status: SessionStatus;
   /** Shared session in the household view. */
   withProfileIds?: Id[];
-  /** Built-in workout, with its exercises fixed when the session was planned. */
+  /**
+   * Built-in workout, with its exercises fixed when the session was planned. On a programme's session (`programmeId`)
+   * it is done instead of the programme's own workout; the session keeps the programme's slot (#155).
+   */
   workout?: SessionWorkout;
+  /** Connector id of the coach app the person does this session with, when no programme planned it (#155). */
+  coachId?: Id;
 }
 
 /** A built-in workout template (core/workouts): which muscle groups it works and with what. */
@@ -388,6 +393,14 @@ export interface WorkoutTemplate {
   equipment: Equipment[];
   /** Catalogue activity the session is planned and logged as. */
   activityTypeId: Id;
+  /** One line on what it is for. */
+  summary: I18nText;
+  /** Special equipment the workout is built around: exercises with it come first, and without it nobody needs it. */
+  gear?: Equipment;
+  /** Few exercises, for a day with little time. */
+  short?: true;
+  /** Only the person picks it: Weekbeat doesn't know their equipment, or whether they want it short. */
+  byChoice?: true;
 }
 
 export interface SessionWorkout {

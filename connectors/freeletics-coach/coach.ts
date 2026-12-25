@@ -69,6 +69,21 @@ export function answersOf(p: Programme): CoachAnswers {
   };
 }
 
+/** Activities a person can do with Freeletics or with a built-in workout, as they like (#155). */
+const BODYWEIGHT: ReadonlySet<Id> = new Set(['bodyweight-moderate', 'bodyweight-vigorous', 'bodyweight-circuit']);
+
+/**
+ * How a planned session is done: with a built-in workout, with Freeletics, or not chosen yet (`open`, bodyweight
+ * sessions only). Undefined for every other session: there is nothing to choose.
+ */
+export function meansOf(
+  s: Pick<PlannedSession, 'activityTypeId' | 'programmeId' | 'coachId' | 'workout'>,
+): 'workout' | 'coach' | 'open' | undefined {
+  if (s.workout) return 'workout';
+  if (s.programmeId || s.coachId) return 'coach';
+  return BODYWEIGHT.has(s.activityTypeId) ? 'open' : undefined;
+}
+
 const PLANNED: ReadonlySet<string> = new Set(['proposed', 'accepted', 'done']);
 
 export interface CoachChecklist {
@@ -86,7 +101,8 @@ export interface CoachChecklist {
  */
 export function coachChecklist(p: Programme, week: readonly PlannedSession[]): CoachChecklist | undefined {
   const own = week
-    .filter((s) => s.programmeId === p.id && PLANNED.has(s.status))
+    // A Coach day done with a built-in workout (#155) needs no day in the Coach.
+    .filter((s) => s.programmeId === p.id && !s.workout && PLANNED.has(s.status))
     .sort((a, b) => a.start.localeCompare(b.start));
   if (own.length === 0) return undefined;
   const sessions = own.map((s) => ({

@@ -940,6 +940,36 @@
     "finishedText": "{{name}} ist durch. Gut gemacht.",
     "log": "Als erledigt eintragen"
   },
+  "means": {
+    "question": "Womit trainierst du?",
+    "coach": "Freeletics",
+    "suggest": "Vorschlag",
+    "howTo": "So geht’s",
+    "nameBodyweight": "Freeletics (Körpergewicht)",
+    "nameWeighted": "Freeletics (Gewichte)",
+    "openIntro": "Mit Freeletics oder mit einem Workout von Weekbeat. Bis zum Training kannst du es jederzeit ändern.",
+    "stepsTitle": "So geht’s mit Freeletics",
+    "steps": {
+      "open": "Öffne Freeletics und starte dein Coach-Training oder ein Workout, auf das du Lust hast.",
+      "time_one": "Eingeplant ist {{count}} Minute. Die Übungen kommen von Freeletics, die Zeit von Weekbeat.",
+      "time_other": "Eingeplant sind {{count}} Minuten. Die Übungen kommen von Freeletics, die Zeit von Weekbeat.",
+      "done": "Tipp danach hier auf „Erledigt“. Dann zählt die Einheit für deine Woche."
+    },
+    "note": "Weekbeat sendet nichts an Freeletics und liest dort nichts.",
+    "best": "Passt am besten",
+    "workouts": "Workouts zur Auswahl",
+    "other": "Anderes Workout wählen",
+    "fresh": "Diese Woche noch nicht dran: {{list}}.",
+    "take": "Das nehme ich",
+    "takeLabel": "{{name}}: das nehme ich",
+    "chosen": "Gewählt: {{name}}.",
+    "chosenCoach": "Gewählt: Freeletics.",
+    "swap": "Tauschen",
+    "swapLabel": "{{name}} tauschen",
+    "swapped": "{{to}} statt {{from}}.",
+    "shortSource": "Quelle: Übersichtsarbeit zu Krafttraining mit wenig Zeit (2021)",
+    "shortNote": "Ohne Stange oder Band wird aus dem Ziehen hier eine Rückenübung am Boden."
+  },
   "coverage": {
     "title": "Diese Woche trainiert",
     "open": "{{area}} offen",

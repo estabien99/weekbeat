@@ -106,7 +106,10 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     kind: 'new-slot',
     replaces: affected.id,
     score: r.score,
-    session: toSession(r.c, input.weekStart, `replan:${affected.id}:${r.c.start}`, explain(r.c, r.terms, sctx)),
+    session: {
+      ...toSession(r.c, input.weekStart, `replan:${affected.id}:${r.c.start}`, explain(r.c, r.terms, sctx)),
+      ...(affected.coachId ? { coachId: affected.coachId } : {}),
+    },
   }));
   if (fallback) {
     const day = WEEKDAYS[dayIndexOf(fallback.c.start)]!;
