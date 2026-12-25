@@ -54,10 +54,13 @@ describe('replan', () => {
   it('respects the earliest start and the number of slots asked for', () => {
     const one = replan(week(), { sessionId: 's-mon', notBefore: '2026-11-24T08:00', maxSlots: 1 });
     expect(one.filter((o) => o.kind === 'new-slot')).toHaveLength(1);
-    // Friday 19:00: the gym is closed on Saturday, so only the home fallback after the MTB ride is left.
+    // Friday 19:00: the gym is closed on Saturday, and the MTB ride takes that day at home too.
     const late = replan(week(), { sessionId: 's-mon', notBefore: '2026-11-27T19:00' });
-    expect(late.map((o) => o.kind)).toEqual(['fallback', 'skip']);
-    expect(late[0]!.kind === 'fallback' && late[0]!.session.start).toBe('2026-11-28T11:00');
+    expect(late.map((o) => o.kind)).toEqual(['skip']);
+    // Without the ride the short session at home fits.
+    const free = replan(week({ anchors: [monday] }), { sessionId: 's-mon', notBefore: '2026-11-27T19:00' });
+    expect(free.map((o) => o.kind)).toEqual(['fallback', 'skip']);
+    expect(free[0]!.kind === 'fallback' && free[0]!.session.start.slice(0, 10)).toBe('2026-11-28');
   });
 
   it('falls back to one of the person’s own options when the activity needs no home', () => {

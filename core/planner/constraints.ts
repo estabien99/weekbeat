@@ -24,8 +24,6 @@ export interface ConstraintContext {
   weekStart: IsoDate;
   /** Week minute before which nothing is planned (from PlanInput.notBefore). */
   notBefore?: number;
-  /** From PlanInput.oneADay. */
-  oneADay?: boolean;
   recovery: RecoveryData[];
   /** Present when the knowledge base has an intensity rule (needed only by recovery rules). */
   thresholds?: IntensityThresholdsData;
@@ -109,9 +107,9 @@ export function programmeDay(c: Candidate, ctx: ConstraintContext): boolean {
   return !ctx.week.done.some((d) => d.programmeId === c.programme!.id && dayIndexOf(d.start) === day);
 }
 
-/** A calm week: a day that has a session gets no second one. */
+/** A day that has a session gets no second one; only the person adds that (owner decision, no training rule). */
 export function dayFree(c: Candidate, ctx: ConstraintContext): boolean {
-  return !ctx.oneADay || !ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start));
+  return !ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start));
 }
 
 export function settingFits(c: Candidate): boolean {

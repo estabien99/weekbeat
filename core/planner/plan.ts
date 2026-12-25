@@ -91,7 +91,6 @@ export function contexts(week: ProfileWeek, input: PlanInput): { cctx: Constrain
       week,
       weekStart: input.weekStart,
       notBefore: input.notBefore === undefined ? undefined : minuteOfWeek(input.notBefore, input.weekStart),
-      oneADay: input.oneADay,
       ...recoveryContext(input.rules),
       avoidOutdoor: avoidOutdoorDates(input.rules, input.weather),
       daylight: input.daylight,
@@ -150,13 +149,13 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
     kind: 'goal-short',
     profileId: profile.id,
     text: {
-      de: `Diese Woche passen ${reached} von ${goal.target} ${unit.de} in deine freien Zeiten.`,
-      en: `${reached} of ${goal.target} ${unit.en} fit into your free time this week.`,
+      de: `Diese Woche passen ${reached} von ${goal.target} ${unit.de} in deine freien Zeiten. Weekbeat plant höchstens eine Einheit am Tag.`,
+      en: `${reached} of ${goal.target} ${unit.en} fit into your free time this week. Weekbeat plans one session a day at most.`,
     },
   };
 }
 
-/** Fewer sessions than the goal because the first week takes one a day; nothing to catch up on. */
+/** Fewer sessions than the goal because a first week often starts late; nothing to catch up on. */
 function calmNote(profile: Profile, goal: WeeklyGoal, input: PlanInput): PlanNote {
   const started = input.notBefore !== undefined && input.notBefore.slice(0, 10) > input.weekStart;
   const unit = goal.kind === 'sessions' ? { de: 'Einheiten', en: 'sessions' } : { de: 'Minuten', en: 'minutes' };
@@ -418,7 +417,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
 
   if (stop === 'goal-short') {
     for (const g of unmetGoals(week))
-      plan.notes.push(input.oneADay ? calmNote(profile, g, input) : shortNote(profile, g, progress(g, week.done)));
+      plan.notes.push(input.starting ? calmNote(profile, g, input) : shortNote(profile, g, progress(g, week.done)));
     if (missing) plan.notes.push({ kind: 'no-duration', profileId: profile.id, text: NOTE_TEXT['no-duration'] });
   } else if (stop) {
     plan.notes.push({ kind: stop, profileId: profile.id, text: NOTE_TEXT[stop] });

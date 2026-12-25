@@ -6,6 +6,7 @@ import { MON, WINDOWS, gym, home, input, profile, weekday } from './fixtures.ts'
 import { planWeek } from './plan.ts';
 import { replan } from './replan.ts';
 import type { Daylight, PlanInput } from './types.ts';
+import { buildWeek } from './week.ts';
 
 const plan = (person: Partial<Profile>, over: Partial<PlanInput> = {}, windows: TimeWindow[] = WINDOWS) =>
   planWeek(
@@ -62,7 +63,11 @@ describe('daylight', () => {
   });
 
   it('starts a morning ride at sunrise', () => {
-    const p = plan({ hobbies: ['mtb'] }, { daylight: light('07:50', '16:20') }, [weekday(6, '06:00', '09:00')]);
+    // One session a day: without the sessions for balance, which would take the day at 06:00.
+    const rules = input().rules.filter((r) => r.part !== 'complement');
+    const p = plan({ hobbies: ['mtb'] }, { daylight: light('07:50', '16:20'), exercises: [], rules }, [
+      weekday(6, '06:00', '09:00'),
+    ]);
     expect(p.proposals.find((x) => x.session.activityTypeId === 'mtb')?.session.start).toBe('2026-11-28T07:50');
   });
 
@@ -131,10 +136,13 @@ describe('work breaks', () => {
       why: { de: '', en: '' },
       status: 'accepted' as const,
     };
-    // Busy from home's 30 minutes would start at 11:35; from work it is 12:00, so the morning window stays free.
-    const morning = weekday(2, '11:00', '12:00');
-    const p = plan({ hobbies: ['jogging'] }, { places: [nearGym], anchors: [fixed] }, [morning, lunch]);
-    expect(p.proposals.map((x) => x.session.start)).toContain('2026-11-24T11:00');
+    // From home it would be 30 minutes.
+    const over = input({
+      availability: [{ id: 'av', profileId: 'p-a', windows: [lunch], busy: [] }],
+      places: [nearGym],
+      anchors: [fixed],
+    });
+    expect(buildWeek(profile(), over).done.map((d) => d.travelMin)).toEqual([5]);
   });
 
   it('offers no "at home" fallback inside a work break', () => {

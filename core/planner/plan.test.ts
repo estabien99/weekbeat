@@ -191,6 +191,24 @@ describe('planWeek', () => {
     expect(extra.proposals).toHaveLength(1);
   });
 
+  it('never puts two sessions on one day, however much time there is', () => {
+    const windows = [weekday(1, '08:00', '21:00'), weekday(6, '08:00', '18:00')];
+    const free = { availability: [{ id: 'av', profileId: 'p-a', windows, busy: [] }] };
+    const days = (p: ReturnType<typeof planWeek>) => p.proposals.map((x) => x.session.start.slice(0, 10));
+    expect(days(planWeek(input({ ...free, anchors: [] })))).toEqual(['2026-11-23', '2026-11-28']);
+    // A day that already has one, planned or simply done, is taken; a second one is only the person's to add.
+    expect(days(planWeek(input(free)))).toEqual(['2026-11-23']);
+    const walk: LoggedActivity = {
+      id: 'l',
+      profileId: 'p-a',
+      activityTypeId: 'yoga',
+      start: '2026-11-23T07:00',
+      durationMin: 30,
+      source: 'manual',
+    };
+    expect(days(planWeek(input({ ...free, logs: [walk] })))).toEqual([]);
+  });
+
   it('explains when the week has fewer free slots than the goal, without blame', () => {
     const windows = [weekday(1, '18:00', '19:00')];
     const plan = planWeek(input({ availability: [{ id: 'av', profileId: 'p-a', windows, busy: [] }] }));
@@ -200,8 +218,8 @@ describe('planWeek', () => {
         kind: 'goal-short',
         profileId: 'p-a',
         text: {
-          de: 'Diese Woche passen 2 von 3 Einheiten in deine freien Zeiten.',
-          en: '2 of 3 sessions fit into your free time this week.',
+          de: 'Diese Woche passen 2 von 3 Einheiten in deine freien Zeiten. Weekbeat plant höchstens eine Einheit am Tag.',
+          en: '2 of 3 sessions fit into your free time this week. Weekbeat plans one session a day at most.',
         },
       },
     ]);
