@@ -1844,6 +1844,107 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.track .hero')).toContainText(played(4));
     });
 
+    test(`patterns, remix and the humour setting (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      // Nothing to say yet: the page explains when it will.
+      await page.goto('/#/muster');
+      await expect(page.locator('main')).toContainText(t.patterns.early);
+      await page.goto('/#/remix');
+      await expect(page.locator('main')).toContainText(t.remix.notNow);
+
+      // Eight weeks: Tuesday evenings always, Friday evenings mostly not (today is Wednesday, 18 November 2026).
+      const at = (week: number, offset: number) => {
+        const d = new Date(Date.UTC(2026, 10, 16 - week * 7 + offset));
+        return `${d.toISOString().slice(0, 10)}T18:00`;
+      };
+      const weeks = [1, 2, 3, 4, 5, 6, 7, 8];
+      const session = (id: string, start: string, activityTypeId: string, done: boolean) => ({
+        id,
+        profileId: alex.id,
+        start,
+        activityTypeId,
+        durationMin: 45,
+        status: done ? 'done' : 'missed',
+        why: { de: 'Passt.', en: 'Fits.' },
+      });
+      await seed(page, {
+        plannedSessions: weeks.flatMap((w) => [
+          session(`t${w}`, at(w, 1), 'weight-training', true),
+          session(`f${w}`, at(w, 4), 'yoga', w < 3),
+        ]),
+        loggedActivities: weeks.map((w) => ({
+          id: `lt${w}`,
+          profileId: alex.id,
+          start: at(w, 1),
+          activityTypeId: 'weight-training',
+          durationMin: 45,
+          source: 'manual',
+          plannedSessionId: `t${w}`,
+        })),
+      });
+      const part = t.patterns.parts.evening;
+      const slot = (day: string) => t.patterns.slot.replace('{{day}}', day).replace('{{part}}', part);
+      const [tuesday, friday] = lang === 'de' ? ['Dienstag', 'Freitag'] : ['Tuesday', 'Friday'];
+      const good = t.patterns['slot-good'].title.replace('{{slot}}', slot(tuesday!));
+      const bad = t.patterns['slot-bad'].title.replace('{{slot}}', slot(friday!));
+
+      await page.goto('/#/track');
+      await page.getByRole('link', { name: t.patterns.open }).click();
+      await expect(page).toHaveTitle(title(t.patterns.title));
+      await expect(page.getByRole('article', { name: good })).toContainText('8');
+      await expect(page.getByRole('article', { name: good }).locator('.joke')).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12f-patterns', project, lang);
+
+      // One change and one "not true": both cards go, only the change is listed and can be taken back.
+      await page.getByRole('button', { name: t.patterns['slot-good'].action }).click();
+      await expect(page.getByRole('status')).toBeFocused();
+      await page.getByRole('button', { name: t.patterns.notTrueLabel.replace('{{title}}', bad) }).click();
+      await expect(page.getByRole('article')).toHaveCount(0);
+      const followed = page.getByRole('region', { name: t.patterns.followed });
+      await expect(followed.getByRole('listitem')).toHaveCount(1);
+      await expectAccessible(page);
+      await shot(page, '12g-patterns-used', project, lang);
+      await followed.getByRole('button').click();
+      await expect(page.getByRole('article', { name: good })).toBeVisible();
+
+      // Enough songs now: the question is on the track page. Tapping a direction only plays it.
+      await page.getByRole('link', { name: t.patterns.back }).click();
+      const remixCard = page.getByRole('region', { name: t.remix.title });
+      await remixCard.getByRole('link', { name: t.remix.open }).click();
+      await expect(page).toHaveTitle(title(t.remix.title));
+      const take = page.getByRole('button', { name: t.remix.take });
+      await expect(take).toHaveCount(0);
+      const louder = page.getByRole('button', { name: new RegExp(t.remix.louder.name) });
+      await louder.click();
+      await expect(louder).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.joke')).toHaveText(t.jokes.louder.light[0]!);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12h-remix', project, lang);
+      await take.click();
+      await expect(remixCard).toContainText(t.remix.louder.name);
+      await shot(page, '12i-remix-chosen', project, lang);
+      await remixCard.getByRole('button', { name: t.remix.undo }).click();
+      await expect(remixCard).toContainText(t.remix.undone);
+
+      // Humour off: the jokes are gone, everything else stays.
+      await page.goto('/#/ich');
+      const humour = page.getByRole('group', { name: t.humour.title });
+      await expect(humour.getByRole('button', { name: t.humour.light })).toHaveAttribute('aria-pressed', 'true');
+      await humour.getByRole('button', { name: t.humour.off, exact: true }).click();
+      await humour.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await page.goto('/#/muster');
+      await expect(page.getByRole('article', { name: good })).toBeVisible();
+      await expect(page.locator('.joke')).toHaveCount(0);
+    });
+
     test(`track album: past weeks as songs, open one, back to this week (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       await quickSetup(page, lang);

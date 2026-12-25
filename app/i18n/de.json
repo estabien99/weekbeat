@@ -1205,7 +1205,7 @@
     "duet": "Duett mit {{names}}",
     "withPlanned": "Geplantes mithören",
     "pause": "Pause",
-    "pauseText": "Pause gehört zum Groove.",
+    "pauseText": "An diesem Tag ist Pause.",
     "sets_one": "{{count}} Übungssatz",
     "sets_other": "{{count}} Übungssätze",
     "done": "Gespielt ✓",
@@ -1563,5 +1563,162 @@
     "after": "Und jetzt?",
     "afterText": "Alles, was du gelernt hast, bleibt frei zum Üben. Den Mix findest du bei deinen Songs.",
     "break": "Zwischendurch war Pause. Der Song hat einfach gewartet."
+  },
+  "humour": {
+    "title": "Humor",
+    "hint": "Wie viel soll Weekbeat scherzen? Nie über Körper, nie mit schlechtem Gewissen.",
+    "off": "Aus",
+    "light": "Leicht",
+    "cheeky": "Frech"
+  },
+  "patterns": {
+    "title": "Was bei dir funktioniert",
+    "open": "Muster ansehen",
+    "back": "Zum Track",
+    "cardText": "Wann, wie lang und mit wem deine Einheiten klappen.",
+    "intro": "Aus deinen letzten {{weeks}} Wochen: was du geplant und was du abgehakt hast.",
+    "early": "Noch zu wenig zum Vergleichen. Plane und hake ab, dann taucht hier auf, was bei dir klappt.",
+    "none": "Gerade sticht nichts heraus. Neue Muster kommen von selbst dazu.",
+    "when": "Ein Muster zeigt sich erst ab {{count}} Einheiten auf beiden Seiten und nur bei klarem Abstand.",
+    "slot": "{{day}}{{part}}",
+    "parts": {
+      "morning": "morgen",
+      "midday": "mittag",
+      "afternoon": "nachmittag",
+      "evening": "abend"
+    },
+    "columns": {
+      "morning": "bis 11",
+      "midday": "bis 14",
+      "afternoon": "bis 17",
+      "evening": "ab 17"
+    },
+    "slot-good": {
+      "title": "{{slot}} ist dein Refrain",
+      "text": "{{hit}} von {{of}} geplanten Einheiten abgehakt. Zu allen anderen Zeiten: {{otherHit}} von {{otherOf}}.",
+      "action": "Diese Zeit bevorzugen",
+      "used": "Gespeichert. Neue Vorschläge liegen eher am {{slot}}, wenn es passt.",
+      "follow": "{{slot}}: lieber einplanen"
+    },
+    "slot-bad": {
+      "title": "{{slot}} passt selten",
+      "text": "{{hit}} von {{of}} geplanten Einheiten abgehakt. Zu allen anderen Zeiten: {{otherHit}} von {{otherOf}}.",
+      "action": "Lieber andere Zeiten",
+      "used": "Gespeichert. Neue Vorschläge weichen dem {{slot}} aus, wenn es geht.",
+      "follow": "{{slot}}: lieber frei lassen"
+    },
+    "length": {
+      "title": "Bis {{min}} Minuten klappt öfter",
+      "text": "Bis {{min}} Min.: {{hit}} von {{of}} abgehakt. Länger: {{otherHit}} von {{otherOf}}.",
+      "action": "Übliche Länge: {{min}} Min.",
+      "used": "Gespeichert. Deine übliche Länge ist jetzt {{min}} Minuten. Ändern kannst du sie unter „Ich“."
+    },
+    "activity": {
+      "title": "{{activity}} ziehst du durch",
+      "text": "{{hit}} von {{of}} abgehakt. Alles andere: {{otherHit}} von {{otherOf}}.",
+      "action": "Öfter vorschlagen",
+      "used": "Gespeichert. {{activity}} kommt öfter vor. Ändern kannst du das unter „Ich“ bei „Deine Mischung“."
+    },
+    "together": {
+      "title": "Gemeinsam klappt es öfter",
+      "text": "Gemeinsam: {{hit}} von {{of}} abgehakt. Allein: {{otherHit}} von {{otherOf}}.",
+      "action": "Gemeinsame Zeiten bevorzugen",
+      "used": "Gespeichert. Neue Vorschläge legen euch eher zusammen.",
+      "follow": "Gemeinsame Zeiten: lieber einplanen"
+    },
+    "notTrue": "Stimmt nicht",
+    "notTrueLabel": "Stimmt nicht: {{title}}",
+    "rejected": "Danke. Dieses Muster kommt nicht wieder.",
+    "followed": "Das berücksichtigt Weekbeat",
+    "undo": "Zurücknehmen",
+    "undoLabel": "Zurücknehmen: {{text}}",
+    "undone": "Zurückgenommen.",
+    "tableTitle": "Deine Zeiten",
+    "tableHint": "Abgehakt von geplant, nach Uhrzeit des Beginns. Leer heißt: nichts geplant.",
+    "cell": "{{hit}}/{{of}}",
+    "private": "Nur auf diesem Gerät berechnet. Gespeichert wird allein, was du dazu sagst."
+  },
+  "remix": {
+    "title": "Wohin soll dein Sound?",
+    "open": "Reinhören",
+    "cardText": "Vier Richtungen für die nächsten Wochen. Erst hören, dann entscheiden.",
+    "intro": "Tippe eine Richtung an und hör, wie deine Woche damit klingen könnte. Es geht auch ohne Ton.",
+    "notNow": "Gerade gibt es nichts zu entscheiden. Weekbeat fragt alle paar Wochen, wenn genug Songs da sind.",
+    "keep": {
+      "name": "Im Groove bleiben",
+      "text": "Weiter wie zuletzt. Läuft, also lassen."
+    },
+    "new": {
+      "name": "Neues Instrument",
+      "text": "{{activity}} ausprobieren, vier Wochen lang, statt einer anderen Einheit.",
+      "textPlace": "{{activity}} ausprobieren, vier Wochen lang, statt einer anderen Einheit. Geht bei: {{place}}."
+    },
+    "quieter": {
+      "name": "Leiser drehen",
+      "text": "Eine Woche mit halbem Ziel. Danach geht es normal weiter, deine Serie bleibt."
+    },
+    "louder": {
+      "name": "Lauter drehen",
+      "text": "Vier Wochen lang eine Einheit mehr im Vorschlag. Das entscheidest nur du, Extrapunkte gibt es dafür nicht."
+    },
+    "take": "Diese Richtung nehmen",
+    "later": "Jetzt nicht",
+    "hint": "Gilt ab nächster Woche für neue Vorschläge. Was schon in deiner Woche steht, bleibt. Du kannst es jederzeit zurücknehmen.",
+    "from": "Ab {{from}}, bis {{to}}.",
+    "until": "Läuft bis {{to}}.",
+    "undo": "Zurücknehmen",
+    "undone": "Zurückgenommen. Alles geht weiter wie vorher."
+  },
+  "jokes": {
+    "slot-good": {
+      "light": ["Der {{day}} hat keine Ahnung, wie gut er ist.", "Der {{day}} und du, das ist ein eingespieltes Duo."],
+      "cheeky": [
+        "Der {{day}} liefert. Die anderen Tage machen sich Notizen.",
+        "Der {{day}} will jetzt eine Gehaltserhöhung."
+      ]
+    },
+    "slot-bad": {
+      "light": ["Der {{day}} und du: Es ist kompliziert.", "Der {{day}} hat offenbar eigene Pläne."],
+      "cheeky": ["Das Sofa hat hier ältere Rechte.", "Der {{day}} hat sich krankgemeldet. Wieder."]
+    },
+    "length": {
+      "light": ["Kurz und gut ist auch gut.", "Kleine Lieder werden auch Hits."],
+      "cheeky": ["Niemand hat je gesagt: Zum Glück war das Workout länger.", "Fertig, bevor die Ausrede geladen hat."]
+    },
+    "activity": {
+      "light": ["Da muss dich niemand überreden.", "Das läuft bei dir auf Dauerschleife."],
+      "cheeky": ["Andere Leute haben einen Lieblingspulli.", "Fast schon verdächtig, wie gern du das machst."]
+    },
+    "together": {
+      "light": ["Zu zweit klingt es einfach voller.", "Duett schlägt Solo."],
+      "cheeky": ["Absagen ist schwer, wenn die Begleitung schon in der Tür steht.", "Gruppenzwang, aber der nette."]
+    },
+    "keep": {
+      "light": ["Never change a running Beat."],
+      "cheeky": ["Mutig ist auch, einfach nichts umzubauen."]
+    },
+    "new": {
+      "light": ["Am Anfang klingt jedes Instrument ein bisschen schief."],
+      "cheeky": ["Die Nachbarn werden nichts merken. Vermutlich."]
+    },
+    "quieter": {
+      "light": ["Auch die besten Songs haben eine leise Stelle."],
+      "cheeky": ["Offiziell genehmigtes Rumliegen."]
+    },
+    "louder": {
+      "light": ["Der Regler gehört dir."],
+      "cheeky": ["Bitte den Regler danach wiederfinden."]
+    },
+    "pause": {
+      "light": ["Pause gehört zum Groove."],
+      "cheeky": ["Ohne Pause wäre es nur Lärm."]
+    },
+    "rest": {
+      "light": ["Heute spielt das Sofa die Hauptrolle.", "Stille ist auch ein Takt."],
+      "cheeky": [
+        "Heutiges Workout: Fernbedienung, drei Sätze.",
+        "Bitte nicht stören, hier wird professionell nichts getan."
+      ]
+    }
   }
 }

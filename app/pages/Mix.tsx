@@ -4,6 +4,7 @@ import { journeyMix, toIsoDate, type Lang, type Profile } from '../../core/index
 import { StepPicture } from '../components/StepPicture.tsx';
 import { JourneyRecord } from '../components/ui/JourneyRecord.tsx';
 import { SONG_HASH, clock, genreOf, playbackOf, useJourneySongs } from '../journeySongs.ts';
+import { humourOf } from '../humour.ts';
 import { storyChapter } from '../journeyStory.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 import { songSeconds } from '../songSound.ts';
@@ -51,7 +52,7 @@ export function Mix({ profile, runId }: { profile: Profile; runId?: string }) {
   const playing = bar !== undefined;
   // While it plays, the music turns the pages.
   const current = playing ? bars[bar]!.part : picked;
-  const story = chapters.map((c) => storyChapter(t, lang, dateText, own, c));
+  const story = chapters.map((c) => storyChapter(t, lang, dateText, humourOf(profile), own, c));
   const shown = story[current]!;
   const pictureOf = (i: number) => pictures?.get(chapters[i]!.part?.step.step.id ?? '');
   const picture = pictureOf(current);

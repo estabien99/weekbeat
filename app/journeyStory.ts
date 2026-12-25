@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { JourneyStepProgress, Lang, MixChapter } from '../core/index.ts';
+import type { Humour, JourneyStepProgress, Lang, MixChapter } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { testAmount } from './journeyText.ts';
 import type { SongOfJourney } from './journeySongs.ts';
@@ -17,6 +17,7 @@ export function storyChapter(
   t: TFunction,
   lang: Lang,
   dateText: (iso: string) => string,
+  humour: Humour,
   { journey, run }: Pick<SongOfJourney, 'journey' | 'run'>,
   { kind, part }: MixChapter,
 ): StoryChapter {
@@ -37,7 +38,7 @@ export function storyChapter(
     text: [
       fact(t, dateText, step, exercise, part.days),
       part.quiet ? t('finale.break') : '',
-      step.known ? '' : lines[part.index % lines.length]!,
+      step.known || humour === 'off' ? '' : lines[part.index % lines.length]!,
     ]
       .filter(Boolean)
       .join(' '),

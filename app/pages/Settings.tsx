@@ -21,6 +21,7 @@ import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
+import { HumourCard } from '../components/HumourCard.tsx';
 import { MixCard } from '../components/MixCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
@@ -153,6 +154,8 @@ export function Settings({ profiles }: { profiles: Profile[] }) {
       <HealthPauseCard profiles={profiles} />
 
       {household && <GameSettings mode={household.gameMode} profiles={profiles} />}
+
+      <HumourCard profiles={profiles} />
 
       <WeatherCard />
 

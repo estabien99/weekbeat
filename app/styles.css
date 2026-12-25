@@ -2490,3 +2490,80 @@ button.journey-node[aria-pressed='true'] {
 .journey-finds {
   margin-top: 16px;
 }
+
+/* Patterns and remix (#138). */
+.joke {
+  justify-self: start;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--warm);
+  color: var(--on-warm);
+  font-weight: 500;
+}
+.slot-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 0.875rem;
+}
+.slot-table th {
+  padding: 4px 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.slot-table thead td {
+  width: 2.25rem;
+}
+.slot-table abbr {
+  text-decoration: none;
+}
+.slot-table tbody td {
+  height: 40px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.slot-table td[data-share='3'] {
+  background: var(--accent-soft);
+}
+.slot-table td[data-share='4'] {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+.forks {
+  display: grid;
+  gap: 12px;
+  max-width: 40rem;
+}
+button.fork-choice {
+  width: 100%;
+  height: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+}
+button.fork-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.fork-choice .track-cover {
+  width: 92px;
+  height: 92px;
+}
+.fork-choice > span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}

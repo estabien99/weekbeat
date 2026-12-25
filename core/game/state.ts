@@ -1,6 +1,7 @@
 import { intensityOf, intensityThresholds, matchesSuggestion } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import { type MergedSession, mergedSessions } from '../model/merge.ts';
+import { gameGoals } from '../model/remix.ts';
 import type {
   ActivityType,
   Badge,
@@ -210,7 +211,7 @@ export function gameState(input: GameInput): GameState | null {
       weekXp += GAME_TUNING.restDayXp;
     }
 
-    const goals = profile.goals.map((goal) => {
+    const goals = gameGoals(profile, w).map((goal) => {
       const matching = counted.filter((s) => matchesGoal(goal, s));
       const microMinutes = micro
         .filter((l) => {

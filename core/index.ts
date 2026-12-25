@@ -13,6 +13,8 @@ export {
   type ExportFile,
 } from './model/db.ts';
 export * from './model/repo.ts';
+export * from './model/patterns.ts';
+export * from './model/remix.ts';
 export * from './knowledge.ts';
 export * from './planner/index.ts';
 export * from './model/sessions.ts';

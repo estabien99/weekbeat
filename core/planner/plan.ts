@@ -1,5 +1,6 @@
 import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
+import { remixed } from '../model/remix.ts';
 import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { suggestSnacks } from './journey.ts';
@@ -124,7 +125,9 @@ export function normalize(input: PlanInput): PlanInput {
   return {
     ...input,
     // A hobby that rests right now is none for this week: it asks for no complement either.
-    profiles: byId(input.profiles).map((p) => {
+    profiles: byId(input.profiles).map((own) => {
+      // The direction the person chose for these weeks (#138).
+      const p = remixed(own, input.weekStart);
       const resting = restingIds(p);
       return resting.size > 0 ? { ...p, hobbies: p.hobbies.filter((h) => !resting.has(h)) } : p;
     }),

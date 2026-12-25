@@ -1,7 +1,8 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
+import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
 import type { ActivityType, KnowledgeRule, Weekday, WeeklyGoal } from '../model/types.ts';
 import { addsFocusDay, focusDays } from './path.ts';
-import { dayIndexOf } from './time.ts';
+import { DAY_MIN, dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
 import { travelTo } from './workBreak.ts';
 import type { Done, ProfileWeek } from './week.ts';
@@ -100,6 +101,15 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   spread: (c, ctx) => (ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start)) ? 0 : 1),
   /** Share of the time spent training rather than travelling. */
   distance: (c) => c.durationMin / (c.durationMin + 2 * travelTo(c.place, c.workBreak)),
+  /** What the person said about their patterns (#138): times that suit them, times that don't, company. */
+  rhythm: (c, ctx) => {
+    const followed = followedPatterns(ctx.week.profile);
+    if (followed.size === 0) return 0;
+    const at = (good: boolean) =>
+      followed.has(slotPatternId(good, dayIndexOf(c.start), dayPartOf(Math.floor((c.start % DAY_MIN) / 60))));
+    if (at(true) || (c.withProfileIds?.length && followed.has(TOGETHER_PATTERN))) return 1;
+    return at(false) ? 0 : 0.5;
+  },
 };
 
 export function scoreTerms(c: Candidate, ctx: ScoreContext, weights: ScoringWeights): ScoreTerm[] {

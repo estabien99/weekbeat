@@ -9,6 +9,8 @@ export * from './track.ts';
 export * from './journeys.ts';
 export * from './fork.ts';
 export * from './song.ts';
+export * from './patterns.ts';
+export * from './remix.ts';
 export * from './rhythm.ts';
 export * from './milestones.ts';
 export * from './challenges.ts';

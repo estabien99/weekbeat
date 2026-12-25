@@ -73,3 +73,31 @@ export const CHALLENGE_TUNING = {
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },
 } as const;
+
+/** Patterns (#138): when one is shown. Design values that keep chance out of it, no fitness claim. */
+export const PATTERN_TUNING = {
+  /** Weeks looked at, the running one not included. */
+  weeks: 12,
+  /** Sessions needed on both sides of a comparison, and how far apart their shares must be. */
+  minSessions: 6,
+  minGap: 0.3,
+  /** Share ticked off that makes a pattern good, and the one that makes a time a bad fit. */
+  good: 0.8,
+  bad: 0.4,
+  /** Session lengths compared: up to so many minutes against longer ones. */
+  lengths: [30, 45, 60],
+  /** How many are shown at once. */
+  shown: 3,
+} as const;
+
+/** Remix (#138): design values, no fitness claim. */
+export const REMIX_TUNING = {
+  /** Weeks with songs before the first question. */
+  minSongs: 4,
+  /** Recent songs the examples start from. */
+  recentSongs: 4,
+  /** An activity counts as new when it was not done for so many weeks. */
+  unheardWeeks: 12,
+  /** Sessions an example aims for when the person has no sessions goal. */
+  exampleSessions: 3,
+} as const;

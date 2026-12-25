@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  isoWeekday,
   applyReplan,
   completeSession,
   gameEnabled,
@@ -20,6 +21,7 @@ import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
+import { Joke } from '../components/ui/Joke.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
@@ -27,6 +29,7 @@ import { TrackCard } from '../components/TrackCard.tsx';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
+import { joke } from '../humour.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
@@ -203,6 +206,7 @@ export function Today({ profile }: { profile: Profile }) {
             <div>
               <strong>{t('today.restTitle')}</strong>
               <span className="muted">{t('today.restText')}</span>
+              <Joke text={joke(t, profile, 'rest', isoWeekday(now))} />
             </div>
           </div>
         ) : (

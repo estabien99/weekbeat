@@ -8,6 +8,8 @@ import { TabBar, type Tab } from './components/ui/TabBar.tsx';
 import { Imprint } from './pages/Imprint.tsx';
 import { Me } from './pages/Me.tsx';
 import { Mix } from './pages/Mix.tsx';
+import { Patterns } from './pages/Patterns.tsx';
+import { Remix } from './pages/Remix.tsx';
 import { Path } from './pages/Path.tsx';
 import { PathDetail, type PathPart } from './pages/PathDetail.tsx';
 import { ExerciseDetail } from './pages/ExerciseDetail.tsx';
@@ -26,6 +28,7 @@ import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
+import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
@@ -41,6 +44,8 @@ type Page =
   | 'exerciseSources'
   | 'workout'
   | 'track'
+  | 'patterns'
+  | 'remix'
   | 'song'
   | 'mix';
 
@@ -50,6 +55,8 @@ const PAGES: Record<string, Page> = {
   [JOURNEY_HASH]: 'journey',
   [RHYTHM_HASH]: 'rhythm',
   [TRACK_HASH]: 'track',
+  [PATTERNS_HASH]: 'patterns',
+  [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
   '#/ich': 'me',
   // Older links to the settings page.
@@ -68,7 +75,7 @@ function pageFromHash(hash: string): Page {
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-const PATH_PAGES: readonly Page[] = ['track', 'song', 'mix', 'journey', 'rhythm', 'block'];
+const PATH_PAGES: readonly Page[] = ['track', 'patterns', 'remix', 'song', 'mix', 'journey', 'rhythm', 'block'];
 /** Which tab is current; a workout belongs to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
   TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : PATH_PAGES.includes(page) ? 'path' : 'me';
@@ -122,6 +129,8 @@ export function App() {
       exerciseSources: t('exercises.sources.title'),
       workout: t('workout.title'),
       track: t('track.title'),
+      patterns: t('patterns.title'),
+      remix: t('remix.title'),
       song: t('song.title'),
       mix: t('mix.title'),
       journey: t('journey.title'),
@@ -193,6 +202,10 @@ export function App() {
             <Path profile={active} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
+          ) : page === 'patterns' ? (
+            <Patterns key={active.id} profile={active} />
+          ) : page === 'remix' ? (
+            <Remix key={active.id} profile={active} />
           ) : page === 'song' ? (
             <Song key={active.id} profile={active} />
           ) : page === 'mix' ? (
