@@ -97,6 +97,42 @@ describe('journeyChallenges', () => {
   });
 });
 
+describe('a challenge on a journey with directions', () => {
+  const branch = (id: string) => ({ id, name: text, summary: text, steps: [step(id)] });
+  const forked: Journey = {
+    ...stretch,
+    steps: [step('a')],
+    fork: { rhythm: { pathId: 'x', stepId: 'y' }, branches: [branch('b'), branch('c')] },
+  };
+  const both = [set(3, undefined, 'a'), set(3, undefined, 'b')];
+  const badges = (branchId?: string, sets = both) =>
+    challengeBadges({
+      journeys: [forked],
+      runs: [run({ knownStepIds: ['a', 'b', 'c'], journeyId: 's', ...(branchId ? { branchId } : {}) })],
+      sets,
+      blocks: [],
+      exercises,
+      today: day(9),
+    }).map((b) => b.key);
+
+  it('stays when the direction is changed, once per direction', () => {
+    expect(badges('b')).toEqual(['challenge:s:2:b']);
+    expect(badges('c')).toEqual(['challenge:s:2:b']);
+    expect(badges('c', [...both, set(4, undefined, 'a'), set(4, undefined, 'c')])).toEqual([
+      'challenge:s:2:b',
+      'challenge:s:2:c',
+    ]);
+  });
+
+  it('offers only the one of the current direction', () => {
+    const r = run({ knownStepIds: ['a', 'b', 'c'], branchId: 'c' });
+    expect(of(both, 9, r, forked)).toEqual({
+      done: [{ target: 2, on: day(3), branchId: 'b' }],
+      open: { target: 2, today: 0 },
+    });
+  });
+});
+
 describe('challengeBadges', () => {
   it('gives one per challenge done', () => {
     const sets = [...close, set(9, 50)];

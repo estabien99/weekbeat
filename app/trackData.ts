@@ -58,10 +58,12 @@ export function useTrackData(profile: Profile, weekStart: string): TrackData | u
 
 export const mondayIso = (d: Date): string => toIsoDate(weekOf(d)[0]!);
 
-/** How many big challenges the person has done (#177): the fanfare of their track. */
-export function useChallengesDone(profile: Profile, today: string): number {
+/** Days on which the person did a big challenge (#177): the fanfare of their track. */
+export function useChallengeDays(profile: Profile, today: string): string[] {
   const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   return data
-    ? challengeBadges({ ...data, journeys, exercises: exerciseLibrary, today, restDays: profile.restDays }).length
-    : 0;
+    ? challengeBadges({ ...data, journeys, exercises: exerciseLibrary, today, restDays: profile.restDays }).map(
+        (b) => b.earnedAt,
+      )
+    : [];
 }

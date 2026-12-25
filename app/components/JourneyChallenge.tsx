@@ -30,6 +30,10 @@ export function JourneyChallenge({
   const open = challengeOpen(profile, today, challenges);
   if (!open && done.length === 0) return null;
   const { unit } = journey.finds;
+  const direction = (id?: string) => {
+    const name = journey.fork?.branches.find((b) => b.id === id)?.name[lang];
+    return name && `${name}: `;
+  };
   const sources = knowledgeRules.filter((r) => RULES.includes(r.id));
   return (
     <section className="subcard journey-finds" aria-labelledby="challenge-title">
@@ -38,12 +42,15 @@ export function JourneyChallenge({
         <>
           <ul className="fork-keys">
             {done.map((d) => (
-              <li key={d.target}>
+              <li key={`${d.branchId}:${d.target}`}>
                 <span className="fork-key met" aria-hidden="true">
                   ★
                 </span>
                 <span>
-                  <strong>{challengeText(t, unit, d.target)}</strong>
+                  <strong>
+                    {direction(d.branchId)}
+                    {challengeText(t, unit, d.target)}
+                  </strong>
                   <br />
                   <span className="muted small">{t('journey.challenge.on', { date: dateText(d.on) })}</span>
                 </span>

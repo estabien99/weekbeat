@@ -19,7 +19,7 @@ import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
 import { sessionName } from '../sessionName.ts';
 import { songName } from '../songName.ts';
-import { mondayIso, useChallengesDone, useTrackData } from '../trackData.ts';
+import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { dayAngle, onRing, slicePath } from '../trackGeometry.ts';
 import { playTrack, STEPS, type TrackPlayer } from '../trackSound.ts';
 
@@ -49,7 +49,7 @@ export function Track({ profile }: { profile: Profile }) {
   const head = useRef<SVGPathElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const fanfare = useChallengesDone(profile, toIsoDate(now));
+  const fanfare = useChallengeDays(profile, toIsoDate(now)).length;
   const partners = data?.partners ?? [];
   const whole = weekTrack({
     weekStart,

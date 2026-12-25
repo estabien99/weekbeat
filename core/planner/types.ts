@@ -92,6 +92,8 @@ export interface JourneyFocus {
   /** Days with a set of the exercise, and days with a planned snack of it. */
   practisedOn: IsoDate[];
   snacksOn: IsoDate[];
+  /** Days a running Übungsblock of the exercise still has, from today on. */
+  blockOn?: IsoDate[];
 }
 
 export interface Daylight {

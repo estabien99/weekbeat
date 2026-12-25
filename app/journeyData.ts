@@ -1,5 +1,7 @@
 import {
+  blockDaysAhead,
   focusRun,
+  practisedDays,
   type JourneyFocus,
   type JourneyRun,
   type PlannedSession,
@@ -35,6 +37,7 @@ export async function loadJourneyData(profileId: string): Promise<JourneyData> {
 export function journeyFocusFrom(
   data: JourneyData & { snacks: readonly PlannedSnack[] },
   profileId: string,
+  today: string,
 ): JourneyFocus | undefined {
   const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });
   const step = focus?.progress.current !== undefined ? focus.progress.steps[focus.progress.current]?.step : undefined;
@@ -45,8 +48,9 @@ export function journeyFocusFrom(
     journeyId: focus.journey.id,
     journeyName: focus.journey.name,
     exerciseId: step.exerciseId,
-    practisedOn: days(data.sets.filter((s) => s.exerciseId === step.exerciseId).map((s) => s.at)),
+    practisedOn: practisedDays(step.exerciseId, data.sets, data.blocks),
     snacksOn: days(data.snacks.filter((s) => s.exerciseId === step.exerciseId).map((s) => s.on)),
+    blockOn: blockDaysAhead(step.exerciseId, data.blocks, today),
   };
 }
 
@@ -56,5 +60,5 @@ export async function loadJourneyFocus(profileId: string, today: string): Promis
     loadJourneyData(profileId),
     db.plannedSnacks.where('profileId').equals(profileId).toArray(),
   ]);
-  return journeyFocusFrom({ ...data, snacks: snacks.filter((s) => s.on >= today) }, profileId);
+  return journeyFocusFrom({ ...data, snacks: snacks.filter((s) => s.on >= today) }, profileId, today);
 }

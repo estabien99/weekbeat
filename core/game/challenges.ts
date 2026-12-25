@@ -1,6 +1,7 @@
 import type {
   Badge,
   Exercise,
+  Id,
   IsoDate,
   Journey,
   JourneyRun,
@@ -19,7 +20,8 @@ import { CHALLENGE_TUNING } from './tuning.ts';
  * a challenge stays done; the next one needs new days that come close. Derived from the sets, never stored.
  */
 export interface JourneyChallenges {
-  done: { target: number; on: IsoDate }[];
+  /** `branchId`: the direction it was done on, on a journey with a fork whose challenge is the way itself. */
+  done: { target: number; on: IsoDate; branchId?: Id }[];
   /** The one the person is ready for, with what today has so far. */
   open?: { target: number; today: number };
 }
@@ -31,6 +33,7 @@ interface ChallengeInput {
   /** Sets of the person; other people's are ignored. */
   sets: readonly PracticeSet[];
   sessions?: readonly PlannedSession[];
+  blocks?: readonly PracticeBlock[];
   exercises: readonly Exercise[];
   today: IsoDate;
   /** Planned rest days: a challenge never counts on one, so resting is never the losing choice. */
@@ -48,7 +51,25 @@ function masteredOn({ journey, run, progress }: ChallengeInput): IsoDate | undef
     .at(-1);
 }
 
+/**
+ * On a stretching journey the challenge is the way itself, so what was done on one direction stays when the person
+ * changes to the other; only the current direction offers one.
+ */
 export function journeyChallenges(input: ChallengeInput): JourneyChallenges {
+  const { journey, run, progress } = input;
+  const current = challengesOn(input);
+  if (journey.finds.unit !== 'days' || !journey.fork) return current;
+  const done = journey.fork.branches.flatMap((b) => {
+    const way =
+      b.id === progress.branch?.id
+        ? current
+        : challengesOn({ ...input, progress: journeyProgress({ ...input, run: { ...run, branchId: b.id } }) });
+    return way.done.map((d) => ({ ...d, branchId: b.id }));
+  });
+  return { ...current, done: done.sort((a, b) => a.on.localeCompare(b.on)) };
+}
+
+function challengesOn(input: ChallengeInput): JourneyChallenges {
   const { journey, run, progress, sets, sessions = [], exercises, today } = input;
   const { unit } = journey.finds;
   const mastered = masteredOn(input);
@@ -101,7 +122,7 @@ export function journeyChallenges(input: ChallengeInput): JourneyChallenges {
   return { done, ...(open ? { open: { target: next, today: days.get(today) ?? 0 } } : {}) };
 }
 
-/** A badge per challenge done: `challenge:<journeyId>:<target>`, never taken away. */
+/** A badge per challenge done: `challenge:<journeyId>:<target>`, plus the direction where it matters. Never taken away. */
 export function challengeBadges(
   input: Omit<ChallengeInput, 'journey' | 'run' | 'progress'> & {
     journeys: readonly Journey[];
@@ -113,8 +134,8 @@ export function challengeBadges(
     const journey = input.journeys.find((j) => j.id === run.journeyId);
     if (!journey) return [];
     const progress = journeyProgress({ ...input, journey, run });
-    return journeyChallenges({ ...input, journey, run, progress }).done.map(({ target, on }) => {
-      const key = `challenge:${journey.id}:${target}`;
+    return journeyChallenges({ ...input, journey, run, progress }).done.map(({ target, on, branchId }) => {
+      const key = `challenge:${journey.id}:${target}${branchId ? `:${branchId}` : ''}`;
       return { id: `${run.profileId}:${key}`, profileId: run.profileId, key, earnedAt: on };
     });
   });

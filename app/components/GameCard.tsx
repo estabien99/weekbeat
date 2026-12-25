@@ -100,11 +100,12 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     return cats ? `${base} (${cats})` : base;
   };
   const badgeLabel = (b: Badge) => {
-    const [base = '', arg, target] = b.key.split(':');
+    const [base = '', arg, target, branchId] = b.key.split(':');
     const journey = base === 'challenge' && journeys.find((j) => j.id === arg);
     if (journey) {
       const what = challengeText(t, journey.finds.unit, Number(target));
-      return t('game.badges.challenge', { name: journey.name[lang], what });
+      const name = (journey.fork?.branches.find((x) => x.id === branchId) ?? journey).name[lang];
+      return t('game.badges.challenge', { name, what });
     }
     if (base === 'first-category') return t('game.badges.first-category', { category: t(`activityCategories.${arg}`) });
     if (base === 'path-finished')
