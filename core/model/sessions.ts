@@ -34,6 +34,29 @@ export async function setSessionLength(db: WeekbeatDB, id: Id, durationMin: numb
   if (n === 0 && !(await db.plannedSessions.get(id))) throw new ValidationError('session', 'Unknown session');
 }
 
+/** What a planned session is done with: a built-in workout, or a coach app by its connector id. */
+export type SessionMeans = { workout: SessionWorkout; activityTypeId: Id } | { coachId: Id; activityTypeId: Id };
+
+/**
+ * Chooses what a planned session is done with (#155), as often as the person likes until it is done. Day, time,
+ * length, place and the planner's reason stay; a programme's session keeps its slot either way.
+ */
+export async function chooseMeans(db: WeekbeatDB, id: Id, means: SessionMeans): Promise<void> {
+  const workout = 'workout' in means ? means.workout : undefined;
+  if (workout && workout.exerciseIds.length === 0) throw new ValidationError('workout', 'A workout needs exercises');
+  await db.transaction('rw', db.plannedSessions, async () => {
+    const s = await db.plannedSessions.get(id);
+    if (!s) throw new ValidationError('session', 'Unknown session');
+    if (s.status !== 'accepted') throw new ValidationError('session', 'Only planned sessions can be changed');
+    // Dexie removes properties updated to undefined.
+    await db.plannedSessions.update(id, {
+      activityTypeId: means.activityTypeId,
+      workout,
+      coachId: 'coachId' in means && !s.programmeId ? means.coachId : undefined,
+    });
+  });
+}
+
 /** What the person sets when adding or changing a session in the week editor. */
 export interface SessionChange {
   activityTypeId: Id;
@@ -101,6 +124,7 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       workout: c.workout ? (s.workout?.templateId === c.workout.templateId ? s.workout : c.workout) : undefined,
       start: c.start,
       durationMin: c.durationMin,
+      coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
       why: s.why.de === OWN_WHY.de ? OWN_WHY : CHANGED_WHY,
     });
   });

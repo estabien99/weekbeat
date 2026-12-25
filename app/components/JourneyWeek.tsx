@@ -29,7 +29,7 @@ import { SessionEditor } from './SessionEditor.tsx';
 function workoutFor(exercise: Exercise): Id | undefined {
   const share = (slots: readonly string[]) =>
     slots.filter((s) => (exercise.primary as readonly string[]).includes(s)).length / slots.length;
-  return [...WORKOUT_TEMPLATES].sort((a, b) => share(b.slots) - share(a.slots))[0]?.id;
+  return WORKOUT_TEMPLATES.filter((t) => !t.byChoice).sort((a, b) => share(b.slots) - share(a.slots))[0]?.id;
 }
 
 /**

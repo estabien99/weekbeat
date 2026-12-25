@@ -9,6 +9,7 @@ import {
   acceptSessions,
   addOwnSession,
   applyReplan,
+  chooseMeans,
   completeSession,
   editSession,
   logActivity,
@@ -189,5 +190,49 @@ describe('week editor', () => {
     await expect(removeSession(db, 'nope')).rejects.toThrow(/Unknown/);
     await removeSession(db, 's2');
     expect(await db.plannedSessions.get('s2')).toBeUndefined();
+  });
+});
+
+describe('what a session is done with (#155)', () => {
+  const workout = { templateId: 'short-three', exerciseIds: ['lunge', 'superman', 'push-up'] };
+  const suggested = { workout, activityTypeId: 'bodyweight-moderate' };
+  const coach = { coachId: 'freeletics-coach', activityTypeId: 'bodyweight-vigorous' };
+  const stored = () => db.plannedSessions.get('s1');
+
+  it('switches between a built-in workout and the coach app, keeping time and reason', async () => {
+    await acceptSessions(db, [session({ activityTypeId: 'bodyweight-moderate' })]);
+    await chooseMeans(db, 's1', coach);
+    expect(await stored()).toEqual(session({ status: 'accepted', ...coach }));
+    await chooseMeans(db, 's1', suggested);
+    expect(await stored()).toEqual(session({ status: 'accepted', ...suggested }));
+  });
+
+  it("keeps a programme's slot and needs no mark of its own there", async () => {
+    await acceptSessions(db, [session({ activityTypeId: 'bodyweight-vigorous', programmeId: 'prog' })]);
+    await chooseMeans(db, 's1', suggested);
+    expect(await stored()).toMatchObject({ programmeId: 'prog', workout });
+    await chooseMeans(db, 's1', coach);
+    expect(await stored()).toEqual(
+      session({ status: 'accepted', programmeId: 'prog', activityTypeId: 'bodyweight-vigorous' }),
+    );
+  });
+
+  it('refuses done sessions, unknown ones and empty workouts', async () => {
+    await acceptSessions(db, [session()]);
+    await expect(chooseMeans(db, 'nope', coach)).rejects.toThrow(/Unknown/);
+    await expect(
+      chooseMeans(db, 's1', { ...suggested, workout: { templateId: 't', exerciseIds: [] } }),
+    ).rejects.toThrow(ValidationError);
+    await setSessionStatus(db, 's1', 'done');
+    await expect(chooseMeans(db, 's1', coach)).rejects.toThrow(ValidationError);
+  });
+
+  it('forgets the coach app when the person changes the activity, not when they move the session', async () => {
+    await acceptSessions(db, [session({ ...coach })]);
+    const change = { activityTypeId: coach.activityTypeId, start: '2026-11-24T18:00', durationMin: 45 };
+    await editSession(db, 's1', change);
+    expect(await stored()).toMatchObject({ coachId: 'freeletics-coach', start: change.start });
+    await editSession(db, 's1', { ...change, activityTypeId: 'yoga' });
+    expect(await stored()).not.toHaveProperty('coachId');
   });
 });

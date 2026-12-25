@@ -1,4 +1,4 @@
-/** Segmented choice: a labelled group of toggle buttons, exactly one pressed. */
+/** Segmented choice: a labelled group of toggle buttons, exactly one pressed (none while `value` is not an option yet). */
 export function Segmented<T extends string | number>({
   label,
   options,
@@ -7,7 +7,7 @@ export function Segmented<T extends string | number>({
 }: {
   label: string;
   options: readonly { value: T; text: string }[];
-  value: T;
+  value: T | string | number;
   onChange: (v: T) => void;
 }) {
   return (

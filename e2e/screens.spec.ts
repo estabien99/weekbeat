@@ -1242,6 +1242,106 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const m = t.means;
+
+  test.describe(`${lang} bodyweight session`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`bodyweight session: Freeletics or a suggested workout, swap an exercise (${lang})`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(90_000);
+      const project = info.project.name;
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await slot(page, lang, 'wednesday', 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await expect(page.locator('.yes-no')).toHaveCount(5);
+      await answerHealth(page, lang, 'no');
+      await expect(page).toHaveTitle(title(t.nav.today));
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, {
+        plannedSessions: [
+          {
+            id: 'open',
+            profileId: id,
+            start: '2026-11-18T12:00',
+            activityTypeId: 'bodyweight-moderate',
+            durationMin: 15,
+            status: 'accepted',
+            why: { de: 'Deine eigene Einheit', en: 'Your own session' },
+          },
+        ],
+      });
+
+      // Not chosen yet: the suggestions are there, and with 15 minutes the short workout fits best.
+      await page.getByRole('link', { name: m.question }).click();
+      const main = page.getByRole('main');
+      const pick = page.getByRole('group', { name: m.question });
+      const freeletics = pick.getByRole('button', { name: m.coach });
+      const suggest = pick.getByRole('button', { name: m.suggest });
+      await expect(freeletics).toHaveAttribute('aria-pressed', 'false');
+      await expect(suggest).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.locator('.workout-choices > li')).toHaveCount(9);
+      await expect(page.locator('.workout-choices > li:visible')).toHaveCount(1);
+      const short = lang === 'de' ? 'Kurz und rund' : 'Short and complete';
+      await expect(page.locator('.workout-choices > li').first()).toContainText(short);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12c-means-open', project, lang);
+
+      // Freeletics: three steps, no workout of its own.
+      await freeletics.click();
+      await expect(main.getByRole('status')).toHaveText(m.chosenCoach);
+      await expect(page.getByRole('heading', { name: m.nameBodyweight, level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: m.stepsTitle })).toBeVisible();
+      await expect(page.locator('.workout-list')).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12d-means-freeletics', project, lang);
+
+      // A suggestion instead: the best fit at once, with its exercises; one of them swapped.
+      await suggest.click();
+      await expect(page.getByRole('heading', { name: short, level: 2 })).toBeVisible();
+      const exercises = page.locator('.workout-list > li');
+      await expect(exercises).toHaveCount(3);
+      const first = exercises.first();
+      const before = await first.getByRole('link').first().innerText();
+      await first.locator('summary').click();
+      const other = first.locator('details button').first();
+      const after = await other.innerText();
+      await other.click();
+      await expect(first.getByRole('link').first()).toHaveText(after);
+      await expect(main.getByRole('status')).toHaveText(m.swapped.replace('{{to}}', after).replace('{{from}}', before));
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12e-means-suggested', project, lang);
+
+      // Another workout from the list; the week names the session by it and links here.
+      await page.getByText(m.other).click();
+      const gear = lang === 'de' ? 'Ganzkörper mit Band' : 'Full body with a band';
+      await page.getByRole('button', { name: m.takeLabel.replace('{{name}}', gear) }).click();
+      await expect(page.getByRole('heading', { name: gear, level: 2 })).toBeVisible();
+      await freeletics.click();
+      await expect(main.getByRole('status')).toHaveText(m.chosenCoach);
+      await tab(page, t.nav.week).click();
+      await expect(page.getByText(m.nameBodyweight).first()).toBeVisible();
+      await page.getByRole('link', { name: m.howTo }).click();
+      await page.getByRole('button', { name: t.plan.done, exact: true }).click();
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await expect(page.locator('.hero', { hasText: m.nameBodyweight })).toContainText(t.plan.statusDone);
+    });
+  });
+}
+
 /**
  * Open-Meteo answers from fixtures (no network in tests): the recorded town search, and a forecast for the clock's
  * week with thunderstorms on Thursday 19 Nov (WMO 95). Returns the URLs the app asked for.

@@ -1,4 +1,5 @@
-import type { Id } from '../core/index.ts';
+import type { Id, PlannedSession } from '../core/index.ts';
+import { meansOf } from '../connectors/freeletics-coach/coach.ts';
 
 /** The workout screen of a planned session: "#/workout/<session id>". */
 export const WORKOUT_HASH = '#/workout';
@@ -11,6 +12,12 @@ export function workoutIdFromHash(hash: string): Id | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Text key of the link to a session's page: what it holds. Undefined when the session has no page. */
+export function pageLinkKey(s: PlannedSession): string | undefined {
+  const means = meansOf(s);
+  return means && { workout: 'workout.open', coach: 'means.howTo', open: 'means.question' }[means];
 }
 
 /** Lengths offered on the workout screen (issue #64); the person can also enter any whole number of minutes. */

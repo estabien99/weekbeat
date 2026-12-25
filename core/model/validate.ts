@@ -257,6 +257,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     status: oneOf('proposed', 'accepted', 'done', 'missed', 'moved', 'skipped'),
     withProfileIds: opt(arr(nonEmpty)),
     workout: opt(obj({ templateId: nonEmpty, exerciseIds: arr(nonEmpty) })),
+    coachId: opt(nonEmpty),
   }),
   loggedActivities: obj({
     id: nonEmpty,

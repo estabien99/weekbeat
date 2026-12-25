@@ -149,9 +149,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 7: journey runs may carry `branchId` (#139).
  * 8: profiles may carry `genre` (#139).
  * 9: the push-up path is part of the push-up journey (#177); older files are moved over on import.
+ * 10: planned sessions may carry `coachId` (#155).
  * Older files still import.
  */
-export const EXPORT_VERSION = 9;
+export const EXPORT_VERSION = 10;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

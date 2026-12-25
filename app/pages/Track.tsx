@@ -123,7 +123,7 @@ export function Track({ profile }: { profile: Profile }) {
   const nameOf = (n: TrackNote) =>
     n.kind === 'sets'
       ? t('track.sets', { count: n.sets })
-      : sessionName({ activityTypeId: n.activityTypeId!, workout: n.planned?.workout }, lang);
+      : sessionName({ ...n.planned, activityTypeId: n.activityTypeId! }, lang);
   const metaOf = (n: TrackNote) =>
     [
       n.profileId === profile.id ? undefined : partners.find((p) => p.id === n.profileId)?.name,

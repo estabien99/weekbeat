@@ -15,6 +15,10 @@ the Coach days in the week, and the week view says what to set in the Coach. Not
   (`ProgrammeSession.placeIds`), and the days the Coach is set to now are preferred (`programme` scoring term).
 - **Checklist** (`coachChecklist`): the week's training days, whether they differ from the Coach's current days,
   and the place (Workout Space) per session. The person changes the Coach by hand.
+- **Freeletics or a built-in workout** (`meansOf`, #155): until a bodyweight session is done, the person chooses on its
+  page. A Coach day done with a built-in workout keeps its Coach slot (`programmeId`), so the planner adds no other one,
+  and it leaves the checklist. A session no programme planned remembers the choice as `coachId`. The page says what to do
+  and shows no Freeletics content.
 - **Done:** "Erledigt" logs the session (`manual`, or a check-in at a place), so the game can count it later.
 
 ## Import paths (planned)

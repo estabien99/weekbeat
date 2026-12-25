@@ -375,6 +375,22 @@
     "lastReviewed": "2026-11-30"
   },
   {
+    "id": "time-efficient-three-movements",
+    "part": "principle",
+    "summary": {
+      "de": "Bei wenig Zeit mindestens drei Übungen: eine für die Beine, eine, bei der der Oberkörper zieht, und eine, bei der er drückt.",
+      "en": "When time is short, at least three exercises: one for the legs, one upper-body pull and one upper-body push."
+    },
+    "data": {},
+    "source": {
+      "title": "Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No Time to Lift? Designing Time-Efficient Training Programs for Strength and Hypertrophy: A Narrative Review. Sports Med 2021;51(10):2079–2095. doi:10.1007/s40279-021-01490-1",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/"
+    },
+    "quote": "[…] to perform a minimum of one leg pressing exercise (e.g. squats), one upper-body pulling exercise (e.g. pull-up) […]",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-25"
+  },
+  {
     "id": "minimal-dose-frequency-free",
     "part": "principle",
     "summary": {

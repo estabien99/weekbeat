@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession, Programme } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
-import { COACH_ACTIVITY, COACH_ID, answersOf, coachChecklist, coachProgramme, type CoachAnswers } from './coach.ts';
+import {
+  COACH_ACTIVITY,
+  COACH_ID,
+  answersOf,
+  coachChecklist,
+  coachProgramme,
+  meansOf,
+  type CoachAnswers,
+} from './coach.ts';
 
 const answers = (over: Partial<CoachAnswers> = {}): CoachAnswers => ({
   daysPerWeek: 3,
@@ -64,5 +72,23 @@ describe('Freeletics Coach', () => {
     expect(coachChecklist(p, week.slice(0, 2))?.change).toBe(true);
     expect(coachChecklist(programme(answers({ weekdays: [] })), week)?.change).toBe(true);
     expect(coachChecklist(p, [])).toBeUndefined();
+  });
+});
+
+describe('Freeletics or a built-in workout (#155)', () => {
+  const workout = { templateId: 'full-body', exerciseIds: ['lunge'] };
+
+  it('knows how a session is done', () => {
+    expect(meansOf(session('2026-12-21T18:00'))).toBe('coach');
+    expect(meansOf(session('2026-12-21T18:00', { workout }))).toBe('workout');
+    const own = { programmeId: undefined };
+    expect(meansOf(session('2026-12-21T18:00', own))).toBe('open');
+    expect(meansOf(session('2026-12-21T18:00', { ...own, coachId: COACH_ID }))).toBe('coach');
+    expect(meansOf(session('2026-12-21T18:00', { ...own, activityTypeId: 'yoga' }))).toBeUndefined();
+  });
+
+  it('asks for no Coach day for one done with a built-in workout', () => {
+    const week = [session('2026-12-21T18:00'), session('2026-12-23T18:00', { workout })];
+    expect(coachChecklist(programme(), week)?.days).toEqual([1]);
   });
 });

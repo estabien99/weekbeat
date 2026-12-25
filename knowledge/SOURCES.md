@@ -148,3 +148,9 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   ("isolated ≤ 1-min bouts of vigorous exercise performed periodically throughout the day"), which is about
   vigorous cardio bouts, not strength sets. Holds (plank, dead hang) and stretches still have no sourced dose, so
   blocks are repetition exercises only.
+- **Short workout (#155, 25.12.2026):** `time-efficient-three-movements` (Iversen 2021, a narrative review, so
+  `medium`) names one leg pressing, one upper-body pulling and one upper-body pushing exercise as the minimum; the
+  third is in the sentence after the quoted part. The built-in short workout follows it, with one gap: without a bar
+  or a band the library has no pulling exercise, so the back is worked on the floor (superman). The same review
+  recommends at least 4 weekly sets per muscle group; not used, as the app has no weekly set count. No source gives
+  minutes per exercise, so workouts show how many exercises they have and never claim how long those take.

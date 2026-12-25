@@ -37,7 +37,7 @@ export function usableExercises(
 
 /**
  * Fills the template's slots in order: each takes an exercise not yet in the workout that works the slot's group
- * as a primary muscle, the most focused first (fewest primary groups), then by id. A slot nothing fills is
+ * as a primary muscle, ones with the template's own gear first, then the most focused (fewest primary groups), then by id. A slot nothing fills is
  * skipped. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
@@ -45,8 +45,10 @@ export function buildWorkout(
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
 ): BuiltWorkout {
+  const { gear } = template;
+  const withGear = (e: Exercise) => Number(gear !== undefined && e.equipment.includes(gear));
   const pool = usableExercises(template, exercises, rules).sort(
-    (a, b) => a.primary.length - b.primary.length || a.id.localeCompare(b.id),
+    (a, b) => withGear(b) - withGear(a) || a.primary.length - b.primary.length || a.id.localeCompare(b.id),
   );
   const picked: Exercise[] = [];
   for (const group of template.slots) {
@@ -95,4 +97,79 @@ export function startWorkoutWith(
     exerciseIds,
     missing: [...new Set(template.slots)].filter((g) => !worked.has(g)),
   };
+}
+
+export interface WorkoutSuggestion {
+  template: WorkoutTemplate;
+  built: BuiltWorkout;
+  /** Muscle groups of the workout that nothing else in the week works. */
+  fresh: MuscleGroup[];
+}
+
+/**
+ * Every workout the person can pick for a session (#155), best fit first: workouts that need special gear last, short
+ * ones first when time is short (else after the others), then the most muscle groups the week still lacks, then
+ * template order. `worked`: groups the week's other sessions work. Deterministic: same inputs, same order.
+ */
+export function suggestWorkouts(input: {
+  templates: readonly WorkoutTemplate[];
+  exercises: readonly Exercise[];
+  rules: readonly KnowledgeRule[];
+  worked: ReadonlySet<MuscleGroup>;
+  littleTime?: boolean;
+  /** The open step of the person's journey: workouts start with it where it fits (#177). */
+  step?: Exercise;
+}): WorkoutSuggestion[] {
+  const { exercises, rules, worked, step, littleTime = false } = input;
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  return input.templates
+    .flatMap((template) => {
+      const plain = buildWorkout(template, exercises, rules);
+      if (plain.exerciseIds.length === 0) return [];
+      const built = step ? startWorkoutWith(plain, template, step, exercises, rules) : plain;
+      const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
+      return [{ template, built, fresh: groups.filter((g) => !worked.has(g)) }];
+    })
+    .sort(
+      (a, b) =>
+        Number(!!a.template.gear) - Number(!!b.template.gear) ||
+        Number(!!a.template.short !== littleTime) - Number(!!b.template.short !== littleTime) ||
+        b.fresh.length - a.fresh.length,
+    );
+}
+
+/**
+ * Exercises that can take the place of one in a workout (#155). They keep what only this exercise brings to the
+ * workout (else they share one of its muscle groups), fit the template's equipment, have a sourced dose, and neither they
+ * nor a variant of them is in the workout yet. Variants of the same exercise come first.
+ */
+export function swapOptions(
+  exerciseId: Id,
+  exerciseIds: readonly Id[],
+  template: WorkoutTemplate,
+  exercises: readonly Exercise[],
+  rules: readonly KnowledgeRule[],
+): Exercise[] {
+  const current = exercises.find((e) => e.id === exerciseId);
+  if (!current) return [];
+  const allowed = new Set<string>(['none', ...template.equipment]);
+  const family = (e: Exercise) => e.variantOf ?? e.id;
+  const rest = exercises.filter((e) => e.id !== exerciseId && exerciseIds.includes(e.id));
+  const only = current.primary.filter((g) => template.slots.includes(g) && !rest.some((e) => e.primary.includes(g)));
+  const keeps = (e: Exercise) =>
+    only.length > 0 ? only.every((g) => e.primary.includes(g)) : e.primary.some((g) => current.primary.includes(g));
+  const other = (e: Exercise) => Number(family(e) !== family(current));
+  return exercises
+    .filter(
+      (e) =>
+        !exerciseIds.includes(e.id) &&
+        !e.hold &&
+        !e.journeyOnly &&
+        template.categories.includes(e.category) &&
+        keeps(e) &&
+        !rest.some((r) => family(r) === family(e)) &&
+        e.equipment.every((q) => allowed.has(q)) &&
+        doseFor(e.category, rules) !== undefined,
+    )
+    .sort((a, b) => other(a) - other(b) || a.id.localeCompare(b.id));
 }
