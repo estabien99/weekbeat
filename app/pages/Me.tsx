@@ -1,32 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { toIsoDate, type Profile } from '../../core/index.ts';
 import { GameCard } from '../components/GameCard.tsx';
-import { Settings } from './Settings.tsx';
+import { MeLinks } from '../components/MeLinks.tsx';
 
-/** Ich: progress (when the game is on), people, preferences, game, health and pause, data; places one tap away. */
+/** Ich: progress (when the game is on), then one row for each thing to set; each has a page of its own (#190). */
 export function Me({ profiles, active }: { profiles: Profile[]; active?: Profile }) {
   const { t } = useTranslation();
   return (
-    <div className="stack">
+    <section aria-labelledby="me-title" className="stack">
+      <div className="page-head">
+        <h2 id="me-title">{t('nav.me')}</h2>
+      </div>
       {active && <GameCard profile={active} today={toIsoDate(new Date())} />}
-      <Settings profiles={profiles} />
-      <section className="card" aria-labelledby="me-more">
-        <h3 id="me-more">{t('me.more')}</h3>
-        <ul className="link-list">
-          <li>
-            <a href="#/uebungen">{t('exercises.title')}</a>
-          </li>
-          <li>
-            <a href="#/orte">{t('nav.places')}</a>
-          </li>
-          <li>
-            <a href="#/datenschutz">{t('privacy.link')}</a>
-          </li>
-          <li>
-            <a href="#/impressum">{t('imprint.link')}</a>
-          </li>
-        </ul>
-      </section>
-    </div>
+      <MeLinks profiles={profiles} />
+    </section>
   );
 }

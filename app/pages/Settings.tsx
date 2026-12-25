@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
@@ -26,6 +26,7 @@ import { MixCard } from '../components/MixCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
+import { ME_HASH, type MePart } from '../mePages.ts';
 import { emptyProfile } from '../profileDefaults.ts';
 import { db } from '../db.ts';
 import { LANGS, setLang } from '../i18n/index.ts';
@@ -38,133 +39,157 @@ type Editing =
   | { kind: 'prefs'; id: Id }
   | null;
 
-export function Settings({ profiles }: { profiles: Profile[] }) {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+/** One page behind "Ich" (#190). Cards with a title of their own need no second one on the page. */
+export function Settings({ part, profiles }: { part: MePart; profiles: Profile[] }) {
+  const { t } = useTranslation();
   const household = useLiveQuery(() => getHousehold(db), []);
-  const [editing, setEditing] = useState<Editing>(null);
-
+  // Opened from further down another page: start at the top (braces: see PathDetail).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [part]);
+  const own = part === 'health' ? 'health.title' : part === 'mix' ? 'mix.title' : undefined;
   return (
     <section aria-labelledby="settings-title" className="stack">
-      <h2 id="settings-title">{t('settings.title')}</h2>
-
-      <div className="card">
-        <h3>{t('settings.app')}</h3>
-        <div className="field">
-          <label htmlFor="ui-lang">{t('settings.language')}</label>
-          <select id="ui-lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {l === 'de' ? 'Deutsch' : 'English'}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="card">
-        <h3>{t('settings.people', { household: household?.name ?? '' })}</h3>
-        <ul className="people">
-          {profiles.map((p) => (
-            <li key={p.id}>
-              <div>
-                <strong>{p.name}</strong>
-                <span className="muted">
-                  {' · '}
-                  {t(`profile.levels.${p.level}`)}
-                  {p.goals[0] &&
-                    ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
-                  {` · ${
-                    p.preferredSessionMin !== undefined
-                      ? t('profile.sessionMinSummary', { count: p.preferredSessionMin })
-                      : t('profile.sessionMinAuto')
-                  }`}
-                  {p.autoPlan && ` · ${t('profile.autoPlanOn')}`}
-                </span>
-              </div>
-              <div className="actions">
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={t('settings.editPerson', { name: p.name })}
-                  onClick={() => setEditing({ kind: 'edit', id: p.id })}
-                >
-                  {t('settings.editPerson', { name: p.name })}
-                </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={t('settings.editTimes', { name: p.name })}
-                  onClick={() => setEditing({ kind: 'times', id: p.id })}
-                >
-                  {t('settings.editTimes', { name: p.name })}
-                </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={t('settings.editPrefs', { name: p.name })}
-                  onClick={() => setEditing({ kind: 'prefs', id: p.id })}
-                >
-                  {t('settings.editPrefs', { name: p.name })}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {editing === null && (
-          <button type="button" onClick={() => setEditing({ kind: 'new' })}>
-            {t('settings.addPerson')}
-          </button>
-        )}
-        {editing?.kind === 'new' && (
-          <PersonForm
-            title={t('settings.addPerson')}
-            initial={emptyProfile(lang)}
-            onCancel={() => setEditing(null)}
-            onSubmit={async (v) => {
-              const p = await addProfile(db, v);
-              setEditing({ kind: 'health', id: p.id });
-            }}
-          />
-        )}
-        {editing?.kind === 'edit' && (
-          <PersonEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />
-        )}
-        {editing?.kind === 'health' && (
-          <NewPersonHealth
-            id={editing.id}
-            profiles={profiles}
-            onDone={() => setEditing({ kind: 'times', id: editing.id, next: 'prefs' })}
-          />
-        )}
-        {editing?.kind === 'times' && (
-          <TimesEdit
-            id={editing.id}
-            profiles={profiles}
-            onClose={() => setEditing(editing.next === 'prefs' ? { kind: 'prefs', id: editing.id } : null)}
-          />
-        )}
-        {editing?.kind === 'prefs' && (
-          <PrefsEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />
-        )}
-      </div>
-
-      <MixCard profiles={profiles} />
-
-      <HealthPauseCard profiles={profiles} />
-
-      {household && <GameSettings mode={household.gameMode} profiles={profiles} />}
-
-      <HumourCard profiles={profiles} />
-
-      <WeatherCard />
-
-      <CalendarCard profiles={profiles} />
-
-      <GarminCard profiles={profiles} />
-
-      <DataCard />
+      <p>
+        <a href={ME_HASH}>‹ {t('nav.me')}</a>
+      </p>
+      <h2 id="settings-title" className={own ? 'sr-only' : undefined}>
+        {t(own ?? `me.links.${part}`)}
+      </h2>
+      {part === 'health' ? (
+        <HealthPauseCard profiles={profiles} />
+      ) : part === 'people' ? (
+        <PeopleCard household={household?.name ?? ''} profiles={profiles} />
+      ) : part === 'mix' ? (
+        <MixCard profiles={profiles} />
+      ) : part === 'connect' ? (
+        <>
+          <GarminCard profiles={profiles} />
+          <CalendarCard profiles={profiles} />
+          <WeatherCard />
+        </>
+      ) : part === 'game' ? (
+        <>
+          {household && <GameSettings mode={household.gameMode} profiles={profiles} />}
+          <HumourCard profiles={profiles} />
+        </>
+      ) : (
+        <>
+          <LanguageCard />
+          <DataCard />
+        </>
+      )}
     </section>
+  );
+}
+
+function LanguageCard() {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  return (
+    <div className="card">
+      <h3>{t('settings.app')}</h3>
+      <div className="field">
+        <label htmlFor="ui-lang">{t('settings.language')}</label>
+        <select id="ui-lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+          {LANGS.map((l) => (
+            <option key={l} value={l}>
+              {l === 'de' ? 'Deutsch' : 'English'}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+function PeopleCard({ household, profiles }: { household: string; profiles: Profile[] }) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const [editing, setEditing] = useState<Editing>(null);
+  return (
+    <div className="card">
+      <h3>{t('settings.people', { household })}</h3>
+      <ul className="people">
+        {profiles.map((p) => (
+          <li key={p.id}>
+            <div>
+              <strong>{p.name}</strong>
+              <span className="muted">
+                {' · '}
+                {t(`profile.levels.${p.level}`)}
+                {p.goals[0] &&
+                  ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
+                {` · ${
+                  p.preferredSessionMin !== undefined
+                    ? t('profile.sessionMinSummary', { count: p.preferredSessionMin })
+                    : t('profile.sessionMinAuto')
+                }`}
+                {p.autoPlan && ` · ${t('profile.autoPlanOn')}`}
+              </span>
+            </div>
+            <div className="actions">
+              <button
+                type="button"
+                className="ghost"
+                aria-label={t('settings.editPerson', { name: p.name })}
+                onClick={() => setEditing({ kind: 'edit', id: p.id })}
+              >
+                {t('settings.editPerson', { name: p.name })}
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                aria-label={t('settings.editTimes', { name: p.name })}
+                onClick={() => setEditing({ kind: 'times', id: p.id })}
+              >
+                {t('settings.editTimes', { name: p.name })}
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                aria-label={t('settings.editPrefs', { name: p.name })}
+                onClick={() => setEditing({ kind: 'prefs', id: p.id })}
+              >
+                {t('settings.editPrefs', { name: p.name })}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {editing === null && (
+        <button type="button" onClick={() => setEditing({ kind: 'new' })}>
+          {t('settings.addPerson')}
+        </button>
+      )}
+      {editing?.kind === 'new' && (
+        <PersonForm
+          title={t('settings.addPerson')}
+          initial={emptyProfile(lang)}
+          onCancel={() => setEditing(null)}
+          onSubmit={async (v) => {
+            const p = await addProfile(db, v);
+            setEditing({ kind: 'health', id: p.id });
+          }}
+        />
+      )}
+      {editing?.kind === 'edit' && <PersonEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
+      {editing?.kind === 'health' && (
+        <NewPersonHealth
+          id={editing.id}
+          profiles={profiles}
+          onDone={() => setEditing({ kind: 'times', id: editing.id, next: 'prefs' })}
+        />
+      )}
+      {editing?.kind === 'times' && (
+        <TimesEdit
+          id={editing.id}
+          profiles={profiles}
+          onClose={() => setEditing(editing.next === 'prefs' ? { kind: 'prefs', id: editing.id } : null)}
+        />
+      )}
+      {editing?.kind === 'prefs' && <PrefsEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
+    </div>
   );
 }
 

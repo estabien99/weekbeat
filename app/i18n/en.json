@@ -30,7 +30,6 @@
   },
   "settings": {
     "language": "Language",
-    "title": "Settings",
     "app": "App",
     "people": "People in household {{household}}",
     "addPerson": "Add person",
@@ -181,7 +180,21 @@
     }
   },
   "me": {
-    "more": "More"
+    "links": {
+      "label": "Settings and more",
+      "held": "{{name}}: plan rests after the check",
+      "paused": "{{name}}: paused until {{date}}",
+      "people": "People and times",
+      "mixText": "What comes up more, less or not at all",
+      "placesText": "Gyms, travel and memberships",
+      "exercisesText": "Instructions to look things up",
+      "connect": "Garmin, calendar and weather",
+      "connectText": "Optional, for suggestions that fit better",
+      "game": "Game and humour",
+      "gameText": "Playing together, points and jokes",
+      "data": "Language and data",
+      "dataText": "German or English, back up and move"
+    }
   },
   "setup": {
     "step": "Step {{n}} of {{of}}",
@@ -401,7 +414,7 @@
     },
     "auto": {
       "title": "Should Weekbeat propose your week automatically?",
-      "hint": "On Sunday, or as soon as a new week has no plan yet. You confirm every proposal yourself and can change this any time in the settings.",
+      "hint": "On Sunday, or as soon as a new week has no plan yet. You confirm every proposal yourself and can change this any time under “Me”.",
       "yes": "Yes, propose every week automatically",
       "no": "No, I will start planning myself"
     },
@@ -576,7 +589,7 @@
     },
     "where": "Where do you have the weights?",
     "whereHint": "Weekbeat plans sessions with weights only at these places.",
-    "noPlaces": "No places yet. Add them under “Places” and pick them here afterwards (Settings → Preferences).",
+    "noPlaces": "No places yet. Add them under “Places” and pick them here afterwards (“Me” → “People and times”).",
     "weekdays": "Which days is the Coach set to now?",
     "weekdaysHint": "Optional. Weekbeat keeps them where it can.",
     "checklist": {
@@ -634,7 +647,9 @@
       "title": "This week",
       "step": "Step {{n}} of {{total}} in “{{path}}”: {{step}}",
       "refresher": "Refresher in “{{path}}”: {{step}}"
-    }
+    },
+    "badgesEarlier_one": "{{count}} earlier badge",
+    "badgesEarlier_other": "{{count}} earlier badges"
   },
   "health": {
     "title": "Health and pause",
@@ -646,7 +661,7 @@
     "submit": "Finish the check",
     "flaggedTitle": "Please check with a doctor first",
     "flagged": "At least one answer was yes. Please talk to a doctor before you train, {{name}}. This is not a diagnosis: these questions only show when talking to a doctor before you start is recommended.",
-    "flaggedNext": "Until then your plan rests, and goals and streak are frozen. When your doctor says you may train, confirm it under Settings → Health and pause.",
+    "flaggedNext": "Until then your plan rests, and goals and streak are frozen. When your doctor says you may train, confirm it under “Me” → “Health and pause”.",
     "none": "No health check yet.",
     "held": "Health check of {{date}}: at least one yes. The plan rests.",
     "clear": "Health check of {{date}}: all no.",
@@ -733,7 +748,7 @@
     },
     "control": {
       "title": "You are in control",
-      "text": "Under Settings → Your data you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
+      "text": "Under “Me” → “Language and data” you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
     },
     "rights": {
       "title": "Your rights",
@@ -745,7 +760,7 @@
     },
     "weather": {
       "title": "Weather (Open-Meteo)",
-      "text": "If you turn on a place under Settings → Weather, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
+      "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
     "updated": "Last updated: 23 December 2026",
@@ -753,11 +768,11 @@
     "link": "Privacy",
     "calendar": {
       "title": "Calendar",
-      "text": "If you import a calendar under Settings → Calendar (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them."
+      "text": "If you import a calendar under “Me” → “Garmin, calendar and weather” (as a file or pasted text), the app reads it on your device. It keeps only the start and end of busy events for the coming weeks, so the planner plans around them; it does not keep titles, places, attendees or descriptions. Nothing is sent for this. The busy times are part of your export, so a restored backup plans the same. “Remove calendar times” deletes them."
     },
     "garmin": {
       "title": "Garmin activities (intervals.icu)",
-      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under Settings → Garmin activities, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of this week and the four weeks before; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
+      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of this week and the four weeks before; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
       "policy": "intervals.icu: privacy policy"
     }
   },

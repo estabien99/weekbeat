@@ -1181,6 +1181,14 @@ a.btn {
   font-size: 1.25rem;
 }
 
+/* Long German words in the explanations have to break at 200 % text on 320 px. */
+.garmin-card p,
+.calendar-card p,
+.weather-card p {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 /* Guided setup (issue #61): teal in both themes like the hero card; tap tiles, a day × time grid and the first
    week. Unpicked controls without text (grid cells) keep a light outline for 3:1 against the teal. */
 .setup {

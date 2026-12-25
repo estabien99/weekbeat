@@ -1,0 +1,16 @@
+/** The pages behind "Ich": progress stays on top, everything to set has a page of its own (#190). */
+export const ME_HASH = '#/ich';
+export const ME_PARTS = ['health', 'people', 'mix', 'connect', 'game', 'data'] as const;
+export type MePart = (typeof ME_PARTS)[number];
+
+const SLUG: Record<MePart, string> = {
+  health: 'gesundheit',
+  people: 'personen',
+  mix: 'mischung',
+  connect: 'verbindungen',
+  game: 'spiel',
+  data: 'daten',
+};
+
+export const meHash = (part: MePart) => `${ME_HASH}/${SLUG[part]}`;
+export const mePartFromHash = (hash: string): MePart | undefined => ME_PARTS.find((p) => meHash(p) === hash);
