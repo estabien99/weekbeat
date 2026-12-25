@@ -1669,6 +1669,56 @@
     "undo": "Zurücknehmen",
     "undone": "Zurückgenommen. Alles geht weiter wie vorher."
   },
+  "sunday": {
+    "title": "Wochenwechsel",
+    "cardText": "Eine Minute: die Woche abschließen, reinhören, die nächste planen.",
+    "cardPlanned": "Deine nächste Woche steht. Den Song dieser Woche gibt es trotzdem.",
+    "open": "Los geht’s",
+    "again": "Nochmal ansehen",
+    "step": "Schritt {{n}} von {{of}}",
+    "skip": "Überspringen",
+    "notNow": "Den Wochenwechsel gibt es sonntags und montags.",
+    "resting": "Dein Plan ruht gerade. Der Wochenwechsel kommt danach wieder.",
+    "catch": {
+      "title": "War da noch was?",
+      "text": "Das ist noch offen. Beides ist in Ordnung.",
+      "done": "Geschafft",
+      "doneLabel": "Geschafft: {{activity}}, {{day}}",
+      "not": "Diesmal nicht",
+      "notLabel": "Diesmal nicht: {{activity}}, {{day}}",
+      "undo": "Doch noch offen",
+      "undoLabel": "Doch noch offen: {{activity}}, {{day}}",
+      "later": "Später klären",
+      "said": {
+        "done": "{{activity}} ist abgehakt.",
+        "missed": "{{activity}} ist abgelegt.",
+        "accepted": "{{activity}} ist wieder offen."
+      }
+    },
+    "song": {
+      "title": "Deine Woche",
+      "listen": "Anhören",
+      "loudest": "Am lautesten: {{instrument}} ({{what}}).",
+      "fullest": "Der vollste Takt: {{day}}.",
+      "quiet_one": "{{count}} Tag Pause. Die gehört in jeden Song.",
+      "quiet_other": "{{count}} Tage Pause. Die gehören in jeden Song.",
+      "silent": "Diese Woche blieb still. Auch das kommt vor, nächste Woche spielt die Musik weiter."
+    },
+    "question": {
+      "title": "Eine Frage"
+    },
+    "next": {
+      "title": "Nächste Woche",
+      "take": "Passt, übernehmen",
+      "adjust": "Selbst anpassen",
+      "standing": "Steht schon in deiner Woche.",
+      "empty": "Dafür gibt es gerade keinen Vorschlag."
+    },
+    "end": {
+      "title": "Fertig. Schönen Tag noch!",
+      "today": "Zu Heute"
+    }
+  },
   "jokes": {
     "slot-good": {
       "light": ["Der {{day}} hat keine Ahnung, wie gut er ist.", "Der {{day}} und du, das ist ein eingespieltes Duo."],
@@ -1718,6 +1768,13 @@
       "cheeky": [
         "Heutiges Workout: Fernbedienung, drei Sätze.",
         "Bitte nicht stören, hier wird professionell nichts getan."
+      ]
+    },
+    "sunday": {
+      "light": ["Woche im Kasten, Füße hoch.", "Eine Minute. Der Kaffee ist noch warm."],
+      "cheeky": [
+        "Mehr Verwaltung gibt es hier nicht. Raus mit dir, oder aufs Sofa.",
+        "Schneller fertig als jedes Montagsmeeting."
       ]
     }
   }

@@ -1669,6 +1669,56 @@
     "undo": "Undo",
     "undone": "Undone. Everything goes on as before."
   },
+  "sunday": {
+    "title": "Week change",
+    "cardText": "One minute: close the week, listen to it, plan the next one.",
+    "cardPlanned": "Your next week is set. This week’s song is still here for you.",
+    "open": "Let’s go",
+    "again": "Look again",
+    "step": "Step {{n}} of {{of}}",
+    "skip": "Skip",
+    "notNow": "The week change is here on Sundays and Mondays.",
+    "resting": "Your plan is resting. The week change comes back afterwards.",
+    "catch": {
+      "title": "Anything left?",
+      "text": "These are still open. Either answer is fine.",
+      "done": "Did it",
+      "doneLabel": "Did it: {{activity}}, {{day}}",
+      "not": "Not this time",
+      "notLabel": "Not this time: {{activity}}, {{day}}",
+      "undo": "Still open after all",
+      "undoLabel": "Still open after all: {{activity}}, {{day}}",
+      "later": "Sort out later",
+      "said": {
+        "done": "{{activity}} is ticked off.",
+        "missed": "{{activity}} is put away.",
+        "accepted": "{{activity}} is open again."
+      }
+    },
+    "song": {
+      "title": "Your week",
+      "listen": "Listen",
+      "loudest": "Loudest: {{instrument}} ({{what}}).",
+      "fullest": "The fullest bar: {{day}}.",
+      "quiet_one": "{{count}} day of rest. Every song needs one.",
+      "quiet_other": "{{count}} days of rest. Every song needs them.",
+      "silent": "This week stayed quiet. That happens; the music plays on next week."
+    },
+    "question": {
+      "title": "One question"
+    },
+    "next": {
+      "title": "Next week",
+      "take": "Looks good, take it",
+      "adjust": "Adjust it myself",
+      "standing": "Already in your week.",
+      "empty": "There is no suggestion for it right now."
+    },
+    "end": {
+      "title": "Done. Enjoy the rest of your day!",
+      "today": "To Today"
+    }
+  },
   "jokes": {
     "slot-good": {
       "light": ["{{day}} has no idea how good it is.", "{{day}} and you make a well-rehearsed duo."],
@@ -1713,6 +1763,13 @@
     "rest": {
       "light": ["Today the sofa has the lead.", "Silence is a beat too."],
       "cheeky": ["Today's workout: remote control, three sets.", "Do not disturb: professional nothing in progress."]
+    },
+    "sunday": {
+      "light": ["That’s a wrap, feet up.", "One minute. The coffee is still warm."],
+      "cheeky": [
+        "That is all the paperwork there is. Off you go, or off to the sofa.",
+        "Done faster than any Monday meeting."
+      ]
     }
   }
 }

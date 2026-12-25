@@ -18,6 +18,7 @@ import { Exercises } from './pages/Exercises.tsx';
 import { Places } from './pages/Places.tsx';
 import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
+import { Sunday } from './pages/Sunday.tsx';
 import { Today } from './pages/Today.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
@@ -29,6 +30,7 @@ import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibr
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
+import { SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
@@ -43,6 +45,7 @@ type Page =
   | 'exercise'
   | 'exerciseSources'
   | 'workout'
+  | 'sunday'
   | 'track'
   | 'patterns'
   | 'remix'
@@ -51,6 +54,8 @@ type Page =
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
+  [SUGGEST_HASH]: 'week',
+  [SUNDAY_HASH]: 'sunday',
   [PATH_HASH]: 'path',
   [JOURNEY_HASH]: 'journey',
   [RHYTHM_HASH]: 'rhythm',
@@ -76,9 +81,15 @@ function pageFromHash(hash: string): Page {
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
 const PATH_PAGES: readonly Page[] = ['track', 'patterns', 'remix', 'song', 'mix', 'journey', 'rhythm', 'block'];
-/** Which tab is current; a workout belongs to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
+/** Which tab is current; a workout and the week change belong to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
-  TABS.includes(page) ? (page as Tab) : page === 'workout' ? 'today' : PATH_PAGES.includes(page) ? 'path' : 'me';
+  TABS.includes(page)
+    ? (page as Tab)
+    : page === 'workout' || page === 'sunday'
+      ? 'today'
+      : PATH_PAGES.includes(page)
+        ? 'path'
+        : 'me';
 
 export function App() {
   const { t } = useTranslation();
@@ -128,6 +139,7 @@ export function App() {
       exercise: t('exercises.title'),
       exerciseSources: t('exercises.sources.title'),
       workout: t('workout.title'),
+      sunday: t('sunday.title'),
       track: t('track.title'),
       patterns: t('patterns.title'),
       remix: t('remix.title'),
@@ -197,7 +209,9 @@ export function App() {
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (
-            <WeekView profile={active} />
+            <WeekView profile={active} suggest={hash === SUGGEST_HASH} />
+          ) : page === 'sunday' ? (
+            <Sunday key={active.id} profile={active} />
           ) : page === 'path' ? (
             <Path profile={active} />
           ) : page === 'track' ? (

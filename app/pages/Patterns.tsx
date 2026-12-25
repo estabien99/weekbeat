@@ -5,22 +5,17 @@ import {
   DAY_PARTS,
   PATTERN_TUNING,
   TOGETHER_PATTERN,
-  answerPattern,
   followedPatterns,
   forgetPattern,
-  isoWeek,
   patternsOf,
   slotKey,
   type DayPart,
   type Lang,
-  type Pattern,
   type Profile,
 } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
-import { Joke } from '../components/ui/Joke.tsx';
+import { PatternCard } from '../components/PatternCard.tsx';
 import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
-import { joke } from '../humour.ts';
 import { slotName } from '../patternText.ts';
 import { TRACK_HASH, mondayIso } from '../trackData.ts';
 
@@ -46,30 +41,8 @@ export function Patterns({ profile }: { profile: Profile }) {
   if (!rows) return null;
   const { patterns, slots, sessions } = patternsOf({ profile, weekStart, ...rows });
   const days = weekdayNames(lang);
-  const activityName = (id: string) => activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id;
 
-  const valuesOf = (p: Pattern) => ({
-    slot: p.kind === 'slot-good' || p.kind === 'slot-bad' ? slotName(t, lang, p.day, p.part) : '',
-    day: p.kind === 'slot-good' || p.kind === 'slot-bad' ? days[p.day] : '',
-    min: p.kind === 'length' ? p.maxMin : 0,
-    activity: p.kind === 'activity' ? activityName(p.activityTypeId) : '',
-    hit: p.tally.hit,
-    of: p.tally.of,
-    otherHit: p.other.hit,
-    otherOf: p.other.of,
-  });
   const say = (text: string) => setMessage({ text });
-  const use = async (p: Pattern) => {
-    await answerPattern(db, profile.id, p.id, 'use', {
-      sessionMin: p.kind === 'length' ? p.maxMin : undefined,
-      moreOf: p.kind === 'activity' ? p.activityTypeId : undefined,
-    });
-    say(t(`patterns.${p.kind}.used`, valuesOf(p)));
-  };
-  const reject = async (p: Pattern) => {
-    await answerPattern(db, profile.id, p.id, 'no');
-    say(t('patterns.rejected'));
-  };
 
   // Times and company are only a wish to the planner and are listed here; length and mix live under "Ich".
   const followed = [...followedPatterns(profile)].flatMap((id) => {
@@ -97,29 +70,9 @@ export function Patterns({ profile }: { profile: Profile }) {
           <p className="muted small">{t('patterns.when', { count: PATTERN_TUNING.minSessions })}</p>
         </div>
       )}
-      {patterns.map((p) => {
-        const values = valuesOf(p);
-        return (
-          <article key={p.id} className="card" aria-labelledby={`p-${p.id}`}>
-            <h3 id={`p-${p.id}`}>{t(`patterns.${p.kind}.title`, values)}</h3>
-            <p>{t(`patterns.${p.kind}.text`, values)}</p>
-            <Joke text={joke(t, profile, p.kind, isoWeek(now).week, values)} />
-            <div className="actions">
-              <button type="button" onClick={() => void use(p)}>
-                {t(`patterns.${p.kind}.action`, values)}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                aria-label={t('patterns.notTrueLabel', { title: t(`patterns.${p.kind}.title`, values) })}
-                onClick={() => void reject(p)}
-              >
-                {t('patterns.notTrue')}
-              </button>
-            </div>
-          </article>
-        );
-      })}
+      {patterns.map((p) => (
+        <PatternCard key={p.id} profile={profile} pattern={p} now={now} onAnswer={say} />
+      ))}
       {followed.length > 0 && (
         <section className="card" aria-labelledby="patterns-followed">
           <h3 id="patterns-followed">{t('patterns.followed')}</h3>

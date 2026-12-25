@@ -65,9 +65,9 @@ interface Replanning {
 
 /**
  * The week: free windows, planned sessions and, on request or automatically (interview setting), the planner's
- * proposal. Nothing is saved until the person accepts it; missed or moved sessions get replan offers.
+ * proposal. `suggest` opens it with the proposal (from the week change, #191). Nothing is saved until the person accepts it; missed or moved sessions get replan offers.
  */
-export function WeekView({ profile }: { profile: Profile }) {
+export function WeekView({ profile, suggest = false }: { profile: Profile; suggest?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const locale = localeOf(lang);
@@ -76,7 +76,7 @@ export function WeekView({ profile }: { profile: Profile }) {
   const today = toIsoDate(now);
   // On Sundays the automatic proposal is about the coming week.
   // Weeks from this one: negative looks back, positive ahead.
-  const [offset, setOffset] = useState(() => (isoWeekday(now) === 7 && profile.autoPlan ? 1 : 0));
+  const [offset, setOffset] = useState(() => (isoWeekday(now) === 7 && (profile.autoPlan || suggest) ? 1 : 0));
   const days = weekOf(addDays(now, 7 * offset));
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
@@ -148,7 +148,7 @@ export function WeekView({ profile }: { profile: Profile }) {
   const [message, setMessage] = useState('');
   // Which week the proposal is shown for. Automatic (interview setting) when the week has nothing planned yet;
   // set while rendering, React's pattern for state derived from props (no effect, no extra render pass).
-  const [shownFor, setShownFor] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState<string | null>(suggest ? key : null);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const planned = sessions?.filter((s) => s.status === 'accepted' || s.status === 'done') ?? [];
   if (profile.autoPlan && !past && sessions !== undefined && planned.length === 0 && shownFor !== key) {

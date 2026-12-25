@@ -1950,6 +1950,142 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.joke')).toHaveCount(0);
     });
 
+    test(`the week change on Sunday (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      // Eight weeks before: Tuesday evenings always, Friday evenings mostly not. This week: one done, two still open.
+      const day = (offset: number) => new Date(Date.UTC(2026, 10, 16 + offset)).toISOString().slice(0, 10);
+      const session = (id: string, start: string, activityTypeId: string, status: string) => ({
+        id,
+        profileId: alex.id,
+        start,
+        activityTypeId,
+        durationMin: 45,
+        status,
+        why: { de: 'Passt.', en: 'Fits.' },
+      });
+      const log = (id: string, start: string) => ({
+        id: `l-${id}`,
+        profileId: alex.id,
+        start,
+        activityTypeId: 'weight-training',
+        durationMin: 45,
+        source: 'manual',
+        plannedSessionId: id,
+      });
+      const weeks = [1, 2, 3, 4, 5, 6, 7, 8];
+      await seed(page, {
+        plannedSessions: [
+          ...weeks.flatMap((w) => [
+            session(`t${w}`, `${day(1 - 7 * w)}T18:00`, 'weight-training', 'done'),
+            session(`f${w}`, `${day(4 - 7 * w)}T18:00`, 'yoga', w < 3 ? 'done' : 'missed'),
+          ]),
+          session('now-done', `${day(1)}T18:00`, 'weight-training', 'done'),
+          session('now-thu', `${day(3)}T18:00`, 'weight-training', 'accepted'),
+          session('now-sat', `${day(5)}T11:00`, 'yoga', 'accepted'),
+        ],
+        loggedActivities: [log('now-done', `${day(1)}T18:00`)],
+      });
+      const card = page.getByRole('region', { name: t.sunday.title });
+      const h2 = page.getByRole('heading', { level: 2 });
+      // Wednesday: no offer, and the page says when it is there.
+      await page.goto('/#/');
+      await expect(page.getByRole('region', { name: t.track.title })).toBeVisible();
+      await expect(card).toHaveCount(0);
+      await page.goto('/#/sonntag');
+      await expect(page.locator('main')).toContainText(t.sunday.notNow);
+
+      await page.clock.setFixedTime(new Date(2026, 10, 22, 18, 0));
+      await page.goto('/#/');
+      await page.reload();
+      await expect(card).toContainText(t.sunday.cardText);
+      await expectAccessible(page);
+      await shot(page, '19a-week-change-offer', project, lang);
+      await card.getByRole('link', { name: t.sunday.open }).click();
+      await expect(page).toHaveTitle(title(t.sunday.title));
+
+      // 1: what is still open. One done, one not (and back, and not again).
+      const stepText = (n: number) => t.sunday.step.replace('{{n}}', String(n)).replace('{{of}}', '4');
+      await expect(h2).toHaveText(t.sunday.catch.title);
+      await expect(page.getByText(stepText(1))).toBeAttached();
+      await expect(page.getByRole('button', { name: t.sunday.catch.later })).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '19b-week-change-open', project, lang);
+      const main = page.locator('main');
+      await main.getByRole('listitem').nth(0).getByRole('button', { name: t.sunday.catch.done }).click();
+      const second = main.getByRole('listitem').nth(1);
+      await second.getByRole('button', { name: t.sunday.catch.not }).click();
+      await second.getByRole('button', { name: t.sunday.catch.undo }).click();
+      await second.getByRole('button', { name: t.sunday.catch.not }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+
+      // 2: the week as a song, with the session just ticked off in it. Mostly drums, so the name is from that list.
+      await expect(h2).toHaveText(t.track.songs.drums[47 % t.track.songs.drums.length]!);
+      await expect(h2).toBeFocused();
+      await expect(page.locator('.hero')).toContainText(t.track.notes_other.replace('{{count}}', '2'));
+      await expect(main).toContainText(t.sunday.song.quiet_other.replace('{{count}}', '5'));
+      await page.getByRole('button', { name: t.sunday.song.listen }).click();
+      await expect(page.getByRole('button', { name: t.track.stop })).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '19c-week-change-song', project, lang);
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+
+      // 3: one question; the answer is confirmed before it goes on.
+      await expect(h2).toHaveText(t.sunday.question.title);
+      await expect(page.getByRole('article')).toHaveCount(1);
+      await expect(page.getByRole('button', { name: t.sunday.skip })).toBeVisible();
+      await expectAccessible(page);
+      await shot(page, '19d-week-change-question', project, lang);
+      await page.getByRole('article').getByRole('button').first().click();
+      await expect(page.getByRole('status')).toBeFocused();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+
+      // 4: next week. Adjusting by hand opens the week with the proposal; taking it saves it.
+      await expect(h2).toHaveText(t.sunday.next.title);
+      await expect(main.getByRole('listitem').first()).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '19e-week-change-next', project, lang);
+      await page.getByRole('link', { name: t.sunday.next.adjust }).click();
+      await expect(h2).toHaveText(t.week.title.replace('{{week}}', '48'));
+      await expect(page.locator('.dot.proposed').first()).toBeVisible();
+      // Back in: nothing is open any more, so it starts with the song; the next pattern is asked, passed over here.
+      await page.goto('/#/sonntag');
+      await expect(h2).toHaveText(t.track.songs.drums[47 % t.track.songs.drums.length]!);
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await page.getByRole('button', { name: t.sunday.skip }).click();
+      await page.getByRole('button', { name: t.sunday.next.take }).click();
+      await expect(h2).toHaveText(t.sunday.end.title);
+      await expect(page.locator('.joke')).toBeVisible();
+      await expectAccessible(page);
+      await shot(page, '19f-week-change-end', project, lang);
+      await page.getByRole('link', { name: t.sunday.end.today }).click();
+      await expect(card).toContainText(t.sunday.cardPlanned);
+
+      // With enough songs the question is where the sound should go. On Monday the offer is gone: the week stands.
+      await seed(page, { loggedActivities: weeks.map((w) => log(`t${w}`, `${day(1 - 7 * w)}T18:00`)) });
+      await card.getByRole('link', { name: t.sunday.again }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await expect(h2).toHaveText(t.remix.title);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await page.getByRole('button', { name: new RegExp(t.remix.keep.name) }).click();
+      await page.getByRole('button', { name: t.remix.take }).click();
+      await expect(h2).toHaveText(t.sunday.next.title);
+      await expect(main).toContainText(t.sunday.next.standing);
+      await page.clock.setFixedTime(new Date(2026, 10, 23, 8, 0));
+      await page.goto('/#/');
+      await page.reload();
+      await expect(page.getByRole('region', { name: t.track.title })).toBeVisible();
+      await expect(card).toHaveCount(0);
+    });
+
     test(`track album: past weeks as songs, open one, back to this week (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       await quickSetup(page, lang);
