@@ -7,6 +7,7 @@ import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { SONG_HASH, genreOf, useJourneySongs } from '../journeySongs.ts';
 import { BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { ADVENTURE_HASH, useStory } from '../storyData.ts';
 import { usePathWorld, type PracticeData } from '../practiceData.ts';
 import { rhythmLine } from '../rhythmLine.ts';
 import { mondayIso, TRACK_HASH, useTrackData } from '../trackData.ts';
@@ -30,7 +31,8 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
     [profile.id, today, lastDay],
   );
   const songs = useJourneySongs(profile, today);
-  if (!world || !trackData || !exercises || !songs || snacks === undefined) return null;
+  const story = useStory(profile);
+  if (!world || !trackData || !exercises || !songs || snacks === undefined || story === undefined) return null;
   const song = songs[0]?.song;
 
   const { notes } = weekTrack({ weekStart, profileIds: [profile.id], ...trackData, catalogue: activityCatalogue });
@@ -38,6 +40,15 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
   const rhythms = [data.enrollment, data.microEnrollment].flatMap((e) => rhythmLine(t, lang, at, e)?.name ?? []);
   const { active } = data;
   const links = [
+    {
+      href: ADVENTURE_HASH,
+      title: t('story.title'),
+      text: !story
+        ? t('story.linkText')
+        : story.finished
+          ? t('story.linkEnd', { name: story.story.name[lang] })
+          : `${story.story.name[lang]} · ${t('story.episode', { n: story.episode + 1, of: story.story.episodes.length })}`,
+    },
     {
       href: JOURNEY_HASH,
       title: t('path.links.journey'),

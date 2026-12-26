@@ -2044,6 +2044,58 @@ for (const lang of ['de', 'en'] as const) {
   test.describe(`${lang} track`, () => {
     test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
 
+    test(`adventure: start, a session opens a scene, decide, the way is remembered (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      const tour = lang === 'de' ? 'Die Bandtour' : 'The band tour';
+      const sheep = lang === 'de' ? 'Dem Schaf folgen' : 'Follow the sheep';
+      await quickSetup(page, lang);
+      await tab(page, t.nav.path).click();
+      await page.locator('a[href="#/abenteuer"]').click();
+      await expect(page).toHaveTitle(title(t.story.title));
+      await check('28a-adventure-choose');
+      await page.getByRole('button', { name: t.story.start.replace('{{name}}', tour) }).click();
+      await expect(page.getByText(t.story.waits)).toBeVisible();
+      await expect(page.getByRole('button', { name: t.story.next })).toHaveCount(0);
+
+      // Two sessions since the start: two more scenes, and Heute says so.
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      const done = (n: string, start: string) => ({
+        id: n,
+        profileId: id,
+        start,
+        activityTypeId: 'yoga',
+        durationMin: 30,
+        source: 'manual',
+      });
+      await seed(page, { loggedActivities: [done('a1', '2026-11-19T18:00'), done('a2', '2026-11-20T18:00')] });
+      await tab(page, t.nav.today).click();
+      const card = page.getByRole('region', { name: tour });
+      await expect(card).toContainText(t.story.cardNext);
+      await check('28b-adventure-today');
+      await card.getByRole('link', { name: t.story.read }).click();
+      await page.getByRole('button', { name: t.story.next }).click();
+      await expect(page.getByRole('group', { name: t.story.choose })).toBeVisible();
+      await check('28c-adventure-decide');
+      await page.getByRole('button', { name: sheep }).click();
+      await page.getByRole('button', { name: t.story.next }).click();
+      await expect(page.getByRole('heading', { name: t.story.aboard })).toBeVisible();
+      await expect(page.getByText(t.story.waits)).toBeVisible();
+      await page.getByText(t.story.earlier).click();
+      await check('28d-adventure-aboard');
+
+      // Put aside, Heute stays quiet; the page keeps its place.
+      await page.getByRole('button', { name: t.story.rest }).click();
+      await expect(page.getByText(t.story.resting)).toBeVisible();
+    });
+
     test(`track: the week as a loop, sound after a tap, duet, done (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       // Counts the sounds that are really started, without anything to listen to.

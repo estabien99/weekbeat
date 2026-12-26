@@ -2004,19 +2004,43 @@
     "title": "Wie möchtest du starten?",
     "later": "Du kannst das jederzeit unter „Ich“ ändern.",
     "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
-    "toJourneys": "Reise aussuchen",
     "simple": {
       "name": "Einfach",
       "text": "Ein Ziel für die Woche, den Rest macht Weekbeat."
     },
     "adventure": {
       "name": "Abenteuer",
-      "text": "Dazu eine Reise: Schritt für Schritt zu etwas Neuem, mit eigenem Song."
+      "text": "Ein Ziel für die Woche, und deine Einheiten erzählen eine Geschichte."
     },
     "personal": {
       "name": "Persönlich",
       "text": "Deine Band: mehrere Aktivitäten, jede mit eigenem Wochenziel."
     },
-    "use": "Wie möchtest du Weekbeat nutzen?"
+    "use": "Wie möchtest du Weekbeat nutzen?",
+    "toStory": "Zur Geschichte"
+  },
+  "story": {
+    "title": "Abenteuer",
+    "intro": "Jede erledigte Einheit erzählt die Geschichte weiter, egal welche. Ab und zu entscheidest du.",
+    "length_one": "{{count}} Folge, je drei kurze Szenen",
+    "length_other": "{{count}} Folgen, je drei kurze Szenen",
+    "start": "„{{name}}“ starten",
+    "episode": "Folge {{n}} von {{of}}",
+    "choose": "Was macht ihr?",
+    "picked": "Entschieden: {{choice}}.",
+    "waits": "Die nächste Szene öffnet sich mit einer erledigten Einheit.",
+    "next": "Weiterlesen",
+    "end": "Ende. Danke fürs Mitfahren!",
+    "again": "Noch einmal, vielleicht anders abbiegen",
+    "aboard": "Im Bus dabei",
+    "earlier": "Bisher geschehen",
+    "how": "Bis zu drei Szenen pro Woche. Mehr Training erzählt nicht schneller, und die Geschichte wartet, so lange du willst.",
+    "rest": "Geschichte weglegen",
+    "resting": "Weggelegt. Sie wartet hier, und unter „Heute“ meldet sie sich nicht.",
+    "read": "Lesen",
+    "cardNext": "Es geht weiter: Eine neue Szene ist offen.",
+    "cardChoose": "Eine Entscheidung wartet auf dich.",
+    "linkText": "Eine Geschichte, die mit jeder Einheit weitergeht",
+    "linkEnd": "{{name}}: zu Ende gelesen"
   }
 }
