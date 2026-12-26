@@ -976,6 +976,53 @@ for (const lang of ['de', 'en'] as const) {
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
     });
 
+    test(`setup with Freeletics: the Coach days are asked, planned and kept (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      const next = page.getByRole('button', { name: t.common.next, exact: true });
+      const day = (d: string) => page.getByRole('button', { name: d, exact: true });
+      const [thu, sat] = lang === 'de' ? ['Donnerstag', 'Samstag'] : ['Thursday', 'Saturday'];
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await next.click();
+      await tile(page, t.setup.tiles.mtb.label).click();
+      await tile(page, t.setup.tiles.freeletics.label).click();
+      await day(thu!).click();
+      await next.click();
+      await expect(page.getByRole('alert')).toHaveText(t.setup.coach.error);
+      await day(sat!).click();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await check('1c-likes-freeletics');
+      await next.click();
+
+      // Both days are ticked already; one more for the bike.
+      await expect(page.getByText(t.setup.coach.times)).toBeVisible();
+      await expect(slot(page, lang, 'saturday', 'evening')).toHaveAttribute('aria-pressed', 'true');
+      await slot(page, lang, 'friday', 'evening').click();
+      await check('2b-times-freeletics');
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      const sessions = page.locator('.setup-session');
+      await expect(sessions.filter({ hasText: 'Freeletics' })).toHaveCount(2);
+      await expect(page.getByText(t.setup.week.needsCoach)).toHaveCount(0);
+      await check('3b-week-freeletics');
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await expect(page.getByText(t.setup.step.replace('{{n}}', '4').replace('{{of}}', '4'))).toBeAttached();
+      await answerHealth(page, lang, 'no');
+      await expect(page).toHaveTitle(title(t.nav.today));
+
+      // The week is planned: suggesting more is there, but not the main button.
+      await tab(page, t.nav.week).click();
+      await expect(page.getByRole('button', { name: t.plan.make })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: t.plan.more })).toHaveClass('ghost');
+      await check('4b-week-planned');
+    });
+
     test(`band: personal start, kilometres and strength side by side, back to simple (${lang})`, async ({
       page,
     }, info) => {
@@ -990,8 +1037,6 @@ for (const lang of ['de', 'en'] as const) {
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');
       await page.getByLabel(t.setup.name).fill('Alex');
-      await expect(page.getByRole('radio', { name: t.style.simple.name })).toBeChecked();
-      await page.getByRole('radio', { name: t.style.personal.name }).check();
       await page.getByRole('button', { name: t.common.next }).click();
       await tile(page, t.setup.tiles.mtb.label).click();
       await tile(page, t.setup.tiles.yoga.label).click();
@@ -1002,7 +1047,13 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.setup.week.accept }).click();
       await answerHealth(page, lang, 'no');
 
-      // The setup leads straight to the band: a suggestion from what Alex likes, nothing saved yet.
+      // Everyone starts simple and on Heute (#220); several goals are a choice under "Ich".
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await page.goto('/#/ich/band');
+      await expect(page.getByRole('radio', { name: t.style.simple.name })).toBeChecked();
+      await page.getByRole('radio', { name: t.style.personal.name }).check();
+
+      // A suggestion from what Alex likes, nothing saved yet.
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
       const member = (name: string) => page.getByRole('group', { name, exact: true });
       await expect(page.getByRole('heading', { name: t.band.members })).toBeVisible();
@@ -3082,7 +3133,7 @@ for (const lang of ['de', 'en'] as const) {
     await tab(page, t.nav.week).click();
     const line = page.getByRole('region', { name: squat.name[lang], exact: true });
     await expect(line).toContainText(t.week.journeyNone);
-    await expect(line).toContainText(t.week.journeyHint);
+    await expect(line).toContainText(t.week.journeyHint.replace('{{button}}', t.plan.make));
     await page.getByRole('button', { name: t.plan.make }).click();
     const proposed = page
       .locator('.session.proposed')

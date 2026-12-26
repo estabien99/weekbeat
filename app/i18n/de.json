@@ -23,7 +23,7 @@
     "journeyDays_one": "Diese Woche an {{count}} Tag dabei.",
     "journeyDays_other": "Diese Woche an {{count}} Tagen dabei.",
     "journeyNone": "Diese Woche noch nicht dabei.",
-    "journeyHint": "Tippe auf „Woche planen“, dann schlägt Weekbeat dir Tage vor.",
+    "journeyHint": "Tippe auf „{{button}}“, dann schlägt Weekbeat dir Tage vor.",
     "journey": "Deine Reise: {{name}}",
     "journeySuggested_one": "{{count}} Tag vorgeschlagen.",
     "journeySuggested_other": "{{count}} Tage vorgeschlagen."
@@ -201,7 +201,7 @@
   "setup": {
     "step": "Schritt {{n}} von {{of}}",
     "title": "Willkommen bei Weekbeat",
-    "intro": "Drei kurze Schritte, dann steht deine erste Woche. Alles bleibt auf diesem Gerät.",
+    "intro": "Vier kurze Schritte: Sport, Zeiten, deine erste Woche und fünf Fragen zur Gesundheit. Alles bleibt auf diesem Gerät.",
     "name": "Wie heißt du?",
     "likes": {
       "title": "Was machst du gern?",
@@ -279,7 +279,7 @@
     },
     "week": {
       "title": "Deine erste Woche",
-      "intro": "Gebaut um {{list}}. Tausch, was nicht passt.",
+      "intro": "Aus deinen Zeiten und dem, was du gern machst. Tausch, was nicht passt.",
       "introHome": "Einheiten für zu Hause. Tausch, was nicht passt.",
       "empty": "Diese Woche passt nichts mehr in deine Zeiten. Unter „Woche“ planst du die nächste.",
       "listLabel": "Vorschlag für diese Woche",
@@ -293,14 +293,20 @@
       "whoBelow": "{{minutes}} von {{target}} Minuten des WHO-Wochenziels geplant (moderat gerechnet). Jede Bewegung zählt.",
       "strength_one": "Kraft an {{count}} Tag (WHO: an {{min}} Tagen).",
       "strength_other": "Kraft an {{count}} Tagen (WHO: an {{min}} Tagen).",
-      "needsCoach": "Freeletics: Trag deine Coach-Tage unter „Ich“ ein, dann plant Weekbeat sie mit.",
+      "needsCoach": "Freeletics ist noch nicht dabei: Trag deine Coach-Tage unter „Ich“ → „Personen und Zeiten“ ein, dann plant Weekbeat sie mit.",
       "needsPlace": "Studio, Schwimmbad oder Boulderhalle: Weekbeat plant erst einmal ohne Anfahrt. Anfahrt, Zeiten und Mitgliedschaft ergänzt du unter „Ich“ → „Orte“.",
       "accept": "Passt, los geht's",
       "healthNext": "Vorher noch kurz: {{count}} Fragen zur Gesundheit.",
       "mix": "Mehr oder weniger davon?",
       "mixed": "Woche neu vorgeschlagen."
     },
-    "healthTitle": "Kurz zur Gesundheit"
+    "healthTitle": "Kurz zur Gesundheit",
+    "coach": {
+      "days": "An welchen Tagen trainierst du mit dem Coach?",
+      "hint": "Diese Tage plant Weekbeat für Freeletics ein. Weißt du sie noch nicht, geh einfach weiter.",
+      "error": "Der Coach trainiert 2- bis 5-mal pro Woche. Wähl 2 bis 5 Tage oder keinen.",
+      "times": "Deine Freeletics-Tage sind schon angekreuzt. Trainierst du dann zu einer anderen Zeit, ändere sie hier."
+    }
   },
   "profile": {
     "name": "Vorname",
@@ -494,7 +500,8 @@
     "nothing": "Für diese Woche gibt es gerade keinen Vorschlag.",
     "sessions": "Einheiten",
     "fallbackTitle": "Kurze Alternative: {{day}}, {{from}}–{{to}}",
-    "combo": "Kombi: Besuch und Workout in einer Einheit"
+    "combo": "Kombi: Besuch und Workout in einer Einheit",
+    "more": "Mehr vorschlagen"
   },
   "membership": {
     "title": "Mitgliedschaften",
@@ -2002,8 +2009,6 @@
     }
   },
   "style": {
-    "title": "Wie möchtest du starten?",
-    "later": "Du kannst das jederzeit unter „Ich“ ändern.",
     "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
     "simple": {
       "name": "Einfach",
