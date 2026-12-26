@@ -149,14 +149,17 @@ export function gameState(input: GameInput): GameState | null {
     goalAmount(g, { durationMin: minutesOf(s), distanceKm: distanceOf(s.logs) });
   /**
    * Several goals side by side (#210): a session counts while a goal it serves is still open, so a long ride earns no
-   * more than itself. One that serves none may stand in for a goal, as often as there are open goals.
+   * more than itself. One that brings no goal further (none covers it, or a ride without known kilometres) may stand
+   * in for a goal, as often as there are open goals.
    */
+  const standsIn = (goals: readonly WeeklyGoal[], s: MergedSession) =>
+    !goals.some((g) => matchesGoal(g, s) && amountOf(g, s) > 0);
   const countsInMix = (goals: readonly WeeklyGoal[], before: readonly MergedSession[], s: MergedSession): boolean => {
     const open = goals.filter(
       (g) => before.filter((b) => matchesGoal(g, b)).reduce((n, b) => n + amountOf(g, b), 0) < g.target,
     );
-    if (goals.some((g) => matchesGoal(g, s))) return open.some((g) => matchesGoal(g, s));
-    return before.filter((b) => !goals.some((g) => matchesGoal(g, b))).length < open.length;
+    if (goals.some((g) => matchesGoal(g, s)) && !open.some((g) => matchesGoal(g, s))) return false;
+    return !standsIn(goals, s) || before.filter((b) => standsIn(goals, b)).length < open.length;
   };
 
   const thisWeek = mondayOf(today);

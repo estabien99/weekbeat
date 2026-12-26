@@ -1982,6 +1982,7 @@
     "usualKm": "{{name}}: übliche Runde in Kilometern",
     "usualMin": "{{name}}: übliche Runde in Minuten",
     "kmIn": "km in",
+    "own": "Das planst du selbst: in der Woche als eigene Einheit oder danach als Aktivität. Es zählt genauso.",
     "usualHint": "Damit teilt Weekbeat deine Kilometer auf. Sobald du Runden mit Kilometern eingetragen hast, nimmt es deine eigenen Werte.",
     "known": "Deine übliche Runde laut deinen Einträgen: {{km}} km in {{min}} Minuten.",
     "lead": "Gibt den Ton an",

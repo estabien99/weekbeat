@@ -80,7 +80,9 @@ export function BandCard({ profile }: { profile: Profile }) {
       <ul className="band">
         {members.map((m, i) => {
           const name = nameOf(m.about);
-          const first = activitiesOf(m.about)[0];
+          const activities = activitiesOf(m.about);
+          const first = activities[0];
+          const own = activities.length > 0 && activities.every((a) => a.suggest === 'never');
           const known = m.kind === 'distance' ? knownRound(profile.id, m.about, logs) : undefined;
           return (
             <li key={m.about}>
@@ -143,6 +145,7 @@ export function BandCard({ profile }: { profile: Profile }) {
                       <p className="muted small">{t('band.usualHint')}</p>
                     </fieldset>
                   ))}
+                {own && <p className="muted small">{t('band.own')}</p>}
                 <div className="band-foot">
                   <label className="choice">
                     <input

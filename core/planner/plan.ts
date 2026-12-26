@@ -172,6 +172,18 @@ function mixNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
   const { profile } = week;
   return unmetGoals(week).map((g): PlanNote => {
     const name = goalName(g, input.catalogue, CATEGORIES) ?? { de: 'Deine Woche', en: 'Your week' };
+    const covered = input.catalogue.filter((a) => goalCovers(g, a));
+    // Day hikes, football, tennis …: Weekbeat never proposes them, so more free time would not help (#224).
+    if (covered.length > 0 && covered.every((a) => a.suggest === 'never')) {
+      return {
+        kind: 'goal-own',
+        profileId: profile.id,
+        text: {
+          de: `${name.de}: Das planst du selbst, Weekbeat schlägt es nicht vor. Trag es in der Woche als eigene Einheit ein oder danach als Aktivität. Es zählt genauso.`,
+          en: `${name.en}: this one is yours to plan, Weekbeat does not suggest it. Add it to the week as your own session or log it afterwards. It counts just the same.`,
+        },
+      };
+    }
     const liked = input.catalogue.filter((a) => profile.hobbies.includes(a.id) && goalCovers(g, a));
     if (g.kind === 'distance' && !liked.some((a) => usualRound(profile.id, a.id, g, input.logs))) {
       return {

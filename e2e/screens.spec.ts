@@ -1074,6 +1074,13 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByText(t.band.saved)).toBeVisible();
       await expect(page.getByRole('alert')).toHaveCount(0);
       await check('29b-band');
+      // A sport Weekbeat never proposes says so at once (#224); not kept here.
+      await page.getByLabel(t.band.add).selectOption('activity:football');
+      await page.getByRole('button', { name: t.band.addButton }).click();
+      const football = lang === 'de' ? 'Fußball' : 'Football (soccer)';
+      await expect(member(football)).toContainText(t.band.own);
+      await expectTextFitsAt200(page);
+      await page.getByRole('button', { name: t.band.remove.replace('{{name}}', football), exact: true }).click();
 
       // Next week is planned for all three, and says what each one gets.
       await tab(page, t.nav.week).click();
