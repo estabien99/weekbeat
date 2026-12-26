@@ -1,7 +1,7 @@
 import { intensityOf, intensityThresholds, matchesSuggestion } from '../knowledge.ts';
-import { goalsOfWeek } from '../model/goals.ts';
+import { goalAmount, goalCovers, goalsOfWeek, isMix, roundAmount } from '../model/goals.ts';
 import { healthHold } from '../model/health.ts';
-import { type MergedSession, mergedSessions } from '../model/merge.ts';
+import { type MergedSession, distanceOf, mergedSessions } from '../model/merge.ts';
 import { gameGoals } from '../model/remix.ts';
 import type {
   ActivityType,
@@ -144,8 +144,20 @@ export function gameState(input: GameInput): GameState | null {
 
   const minutesOf = (s: MergedSession) => Math.max(...s.logs.map((l) => l.durationMin));
   const activityOf = (s: MergedSession) => activities.get(s.primary.activityTypeId);
-  const matchesGoal = (g: WeeklyGoal, s: MergedSession) =>
-    !g.categories?.length || g.categories.includes(activityOf(s)?.category ?? '');
+  const matchesGoal = (g: WeeklyGoal, s: MergedSession) => goalCovers(g, activityOf(s));
+  const amountOf = (g: WeeklyGoal, s: MergedSession) =>
+    goalAmount(g, { durationMin: minutesOf(s), distanceKm: distanceOf(s.logs) });
+  /**
+   * Several goals side by side (#210): a session counts while a goal it serves is still open, so a long ride earns no
+   * more than itself. One that serves none may stand in for a goal, as often as there are open goals.
+   */
+  const countsInMix = (goals: readonly WeeklyGoal[], before: readonly MergedSession[], s: MergedSession): boolean => {
+    const open = goals.filter(
+      (g) => before.filter((b) => matchesGoal(g, b)).reduce((n, b) => n + amountOf(g, b), 0) < g.target,
+    );
+    if (goals.some((g) => matchesGoal(g, s))) return open.some((g) => matchesGoal(g, s));
+    return before.filter((b) => !goals.some((g) => matchesGoal(g, b))).length < open.length;
+  };
 
   const thisWeek = mondayOf(today);
   const firstWeek = [
@@ -158,13 +170,18 @@ export function gameState(input: GameInput): GameState | null {
   const weeks: GameWeek[] = [];
   const events: XPEvent[] = [];
   for (let w = firstWeek; w <= thisWeek; w = addDays(w, 7)) {
-    const { maxSessions, maxMinutes } = capsOf(goalsOfWeek(profile, w));
+    const goalSets = goalsOfWeek(profile, w);
+    const mix = goalSets.some(isMix);
+    const caps = capsOf(goalSets);
+    const maxSessions = mix ? profile.game.weeklyMaxSessions : caps.maxSessions;
+    const maxMinutes = mix ? undefined : caps.maxMinutes;
     const counted: MergedSession[] = [];
     let minutes = 0;
     for (const s of byWeek.get(w) ?? []) {
       if (pausedDay(day(s.primary.start))) continue;
       if (maxSessions !== undefined && counted.length >= maxSessions) break;
       if (maxMinutes !== undefined && minutes >= maxMinutes) break;
+      if (mix && !goalSets.some((goals) => countsInMix(goals, counted, s))) continue;
       counted.push(s);
       minutes += minutesOf(s);
     }
@@ -223,12 +240,12 @@ export function gameState(input: GameInput): GameState | null {
       const microMinutes = micro
         .filter((l) => {
           const d = day(l.start);
-          const category = activities.get(l.activityTypeId)?.category ?? '';
-          return mondayOf(d) === w && !pausedDay(d) && (!goal.categories?.length || goal.categories.includes(category));
+          return mondayOf(d) === w && !pausedDay(d) && goalCovers(goal, activities.get(l.activityTypeId));
         })
         .reduce((n, l) => n + l.durationMin, 0);
-      const done =
-        goal.kind === 'sessions' ? matching.length : matching.reduce((n, s) => n + minutesOf(s), 0) + microMinutes;
+      const done = roundAmount(
+        matching.reduce((n, s) => n + amountOf(goal, s), 0) + (goal.kind === 'minutes' ? microMinutes : 0),
+      );
       return { goal, done, reached: done >= goal.target };
     };
     // In the week of a goal change either goal may be the one that is reached.

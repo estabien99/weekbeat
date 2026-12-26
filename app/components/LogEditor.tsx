@@ -14,6 +14,8 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import { optionalNumber } from '../memberships.ts';
+import { DistanceField } from './DistanceField.tsx';
+import { hasDistance, kmText } from '../distance.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -51,6 +53,8 @@ export function LogEditor({
   const [day, setDay] = useState(log.start.slice(0, 10));
   const [time, setTime] = useState(log.start.slice(11, 16));
   const [duration, setDuration] = useState(String(log.durationMin));
+  const [km, setKm] = useState(log.distanceKm === undefined ? '' : kmText(log.distanceKm, lang));
+  const withKm = hasDistance(activity);
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
 
@@ -69,6 +73,7 @@ export function LogEditor({
         activityTypeId: activity,
         start,
         durationMin: optionalNumber(duration) ?? Number.NaN,
+        distanceKm: withKm ? optionalNumber(km) : undefined,
       });
       onDone(t('logEditor.changed'));
     } catch (err) {
@@ -116,6 +121,7 @@ export function LogEditor({
             onChange={(e) => setDuration(e.target.value)}
           />
         </label>
+        {withKm && <DistanceField value={km} onChange={setKm} />}
       </div>
       {error && (
         <p className="error" role="alert">

@@ -154,9 +154,11 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 12: profiles may carry `goalHistory` (#190).
  * 13: households may carry `gear` (gear at home).
  * 14: planned sessions may carry `booking` (#203).
+ * 15: goals may count kilometres or certain activities and carry `lead`, profiles `style`, sessions and logs
+ *     `distanceKm` (#210).
  * Older files still import.
  */
-export const EXPORT_VERSION = 14;
+export const EXPORT_VERSION = 15;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

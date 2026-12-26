@@ -120,6 +120,12 @@ export function mergedSessions(
     });
 }
 
+/** Kilometres of a session: its logs are the same outing, so the longest distance one of them knows. */
+export function distanceOf(logs: readonly Pick<LoggedActivity, 'distanceKm'>[]): number | undefined {
+  const known = logs.flatMap((l) => (l.distanceKm === undefined ? [] : [l.distanceKm]));
+  return known.length > 0 ? Math.max(...known) : undefined;
+}
+
 /** The merged session a planned session was logged as, if any. */
 export function sessionOfPlanned(sessions: readonly MergedSession[], plannedId: Id): MergedSession | undefined {
   return sessions.find((s) => s.logs.some((l) => l.plannedSessionId === plannedId));

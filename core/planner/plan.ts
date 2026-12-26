@@ -143,8 +143,14 @@ export function normalize(input: PlanInput): PlanInput {
   };
 }
 
+const UNITS: Record<WeeklyGoal['kind'], I18nText> = {
+  sessions: { de: 'Einheiten', en: 'sessions' },
+  minutes: { de: 'Minuten', en: 'minutes' },
+  distance: { de: 'Kilometern', en: 'kilometres' },
+};
+
 function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNote {
-  const unit = goal.kind === 'sessions' ? { de: 'Einheiten', en: 'sessions' } : { de: 'Minuten', en: 'minutes' };
+  const unit = UNITS[goal.kind];
   return {
     kind: 'goal-short',
     profileId: profile.id,
@@ -158,7 +164,7 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
 /** Fewer sessions than the goal because a first week often starts late; nothing to catch up on. */
 function calmNote(profile: Profile, goal: WeeklyGoal, input: PlanInput): PlanNote {
   const started = input.notBefore !== undefined && input.notBefore.slice(0, 10) > input.weekStart;
-  const unit = goal.kind === 'sessions' ? { de: 'Einheiten', en: 'sessions' } : { de: 'Minuten', en: 'minutes' };
+  const unit = UNITS[goal.kind];
   return {
     kind: 'goal-short',
     profileId: profile.id,

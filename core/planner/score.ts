@@ -1,4 +1,5 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
+import { goalAmount, goalCovers, roundAmount } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
 import type { ActivityType, KnowledgeRule, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
 import { addsFocusDay, focusDays } from './path.ts';
@@ -9,14 +10,10 @@ import type { Done, ProfileWeek } from './week.ts';
 
 /** Step 3, scoring: each term is a small function returning 0…1; the weighted sum ranks candidates. */
 
-export function counts(goal: WeeklyGoal, activity: ActivityType | undefined): boolean {
-  if (!goal.categories) return true;
-  return !!activity && goal.categories.includes(activity.category);
-}
+export const counts: (goal: WeeklyGoal, activity: ActivityType | undefined) => boolean = goalCovers;
 
 export function progress(goal: WeeklyGoal, done: readonly Done[]): number {
-  const relevant = done.filter((d) => counts(goal, d.activity));
-  return goal.kind === 'sessions' ? relevant.length : relevant.reduce((sum, d) => sum + d.durationMin, 0);
+  return roundAmount(done.filter((d) => counts(goal, d.activity)).reduce((sum, d) => sum + goalAmount(goal, d), 0));
 }
 
 export function unmetGoals(week: ProfileWeek): WeeklyGoal[] {

@@ -102,7 +102,7 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
   );
 
   const goalLabel = (g: WeeklyGoal) => {
-    const base = t(g.kind === 'sessions' ? 'game.goalSessions' : 'game.goalMinutes');
+    const base = t(`game.goal.${g.kind}`);
     const cats = g.categories?.map((c) => t(`activityCategories.${c}`, { defaultValue: c })).join(', ');
     return cats ? `${base} (${cats})` : base;
   };

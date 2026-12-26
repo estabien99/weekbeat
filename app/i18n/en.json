@@ -369,7 +369,8 @@
     "seconds": "Please enter whole seconds from 1.",
     "genre": "This genre does not exist.",
     "picture": "The app cannot read this picture. A JPEG or PNG works best.",
-    "cancelBy": "The deadline must be before the class starts."
+    "cancelBy": "The deadline must be before the class starts.",
+    "distanceKm": "Kilometres must be a number above 0 and at most 1000."
   },
   "data": {
     "title": "Your data",
@@ -605,8 +606,6 @@
   },
   "game": {
     "title": "Progress ({{name}})",
-    "goalSessions": "Sessions this week",
-    "goalMinutes": "Minutes this week",
     "ofTarget": "{{done}} of {{target}}",
     "streak": "Weeks in a row",
     "met": "Weekly goal reached. More sessions earn no extra points; rest is part of it.",
@@ -649,7 +648,12 @@
       "refresher": "Refresher in “{{path}}”: {{step}}"
     },
     "badgesEarlier_one": "{{count}} earlier badge",
-    "badgesEarlier_other": "{{count}} earlier badges"
+    "badgesEarlier_other": "{{count}} earlier badges",
+    "goal": {
+      "sessions": "Sessions this week",
+      "minutes": "Minutes this week",
+      "distance": "Kilometres this week"
+    }
   },
   "tour": {
     "level": "Level {{level}} of your tour",
@@ -792,7 +796,7 @@
     },
     "garmin": {
       "title": "Garmin activities (intervals.icu)",
-      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, source and device of your activities of this week and the four weeks before; no routes, heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
+      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, distance, source and device of your activities of this week and the four weeks before; no maps or places, no heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
       "policy": "intervals.icu: privacy policy"
     }
   },
@@ -1249,7 +1253,7 @@
     "intro": "Connect your intervals.icu account and Weekbeat takes your activities from there, for example from a Garmin watch. They count like logged sessions and are merged with a check-in at the same time into one session. Off until you connect.",
     "person": "Account of",
     "howTitle": "What do I need?",
-    "how": "A free intervals.icu account with Garmin Connect connected (in its settings). When you connect, you sign in at intervals.icu and allow Weekbeat to read your activities. Weekbeat reads only the type, start, length and device, no routes, heart rate or sleep data.",
+    "how": "A free intervals.icu account with Garmin Connect connected (in its settings). When you connect, you sign in at intervals.icu and allow Weekbeat to read your activities. Weekbeat reads only the type, start, length, distance and device, no maps or places, no heart rate or sleep data.",
     "sendsTitle": "What is transferred:",
     "consent": "I agree that Weekbeat fetches {{name}}'s activities from intervals.icu and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
     "connect": "Connect with intervals.icu",
@@ -1283,7 +1287,9 @@
       "rate-limit": "intervals.icu is not taking more requests right now. Please try again later.",
       "network": "intervals.icu can't be reached right now. Please check the connection and try again.",
       "bad-response": "The answer from intervals.icu could not be read."
-    }
+    },
+    "distanceConsent": "New: Weekbeat can also fetch the kilometres of {{name}}'s activities, for goals such as “50 km a week”. By tapping you agree to that too (Art. 9 GDPR). Maps or places are not fetched.",
+    "addDistance": "Fetch kilometres too"
   },
   "mix": {
     "title": "Your mix",
@@ -1919,5 +1925,9 @@
         "The jet lag would like an autograph."
       ]
     }
+  },
+  "distance": {
+    "label": "Kilometres (optional)",
+    "km": "{{km}} km"
   }
 }
