@@ -1034,6 +1034,31 @@ for (const lang of ['de', 'en'] as const) {
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
     });
 
+    test(`setup with a yes in the health check: the plan rests, no week is planned (${lang})`, async ({ page }) => {
+      const next = page.getByRole('button', { name: t.common.next, exact: true });
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByRole('button', { name: t.setup.start }).click();
+      await next.click();
+      await slot(page, lang, 'friday', 'evening').click();
+      await next.click();
+      // A no first, then back to correct it: the yes counts.
+      await answerHealth(page, lang, 'no');
+      await expect(page.locator('.setup-session')).toHaveCount(1);
+      await page.getByRole('button', { name: t.common.back }).click();
+      await answerHealth(page, lang, 'no', 2);
+      await expect(page.getByRole('heading', { name: t.health.flaggedTitle })).toBeFocused();
+      await expect(page.getByText(t.health.flagged_self)).toBeVisible();
+      await expectAccessible(page);
+      await next.click();
+      await expect(page).toHaveTitle(title(t.nav.today));
+      await expect(page.locator('.pause-banner')).toHaveText(t.health.banner.held);
+      await tab(page, t.nav.week).click();
+      await expect(page.locator('.strip-day')).toHaveCount(7);
+      await expect(page.locator('.strip-day .dot:not(.none)')).toHaveCount(0);
+      expect(await firstRow(page, 'plannedSessions')).toBeUndefined();
+    });
+
     test(`setup with Freeletics: the Coach days are asked, planned and kept (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       const check = async (name: string) => {
