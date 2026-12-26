@@ -2135,6 +2135,17 @@ button.cover {
 .mix-story p {
   margin: 0 0 6px;
 }
+/* Season mix (#207) */
+.season-stage {
+  width: min(70%, 240px);
+}
+.season-stage .track-cover {
+  width: 100%;
+  height: 100%;
+}
+.shared-days {
+  font-weight: 600;
+}
 .step-picture {
   display: grid;
   gap: 10px;
@@ -2652,16 +2663,4 @@ button.fork-choice[aria-pressed='true'] {
 .gear-tiles + div ul {
   margin: 0;
   padding-left: 20px;
-}
-
-/* Season mix (#207) */
-.season-stage {
-  width: min(70%, 240px);
-}
-.season-stage .track-cover {
-  width: 100%;
-  height: 100%;
-}
-.shared-days {
-  font-weight: 600;
 }
