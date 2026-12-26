@@ -22,6 +22,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { journeyFocusFrom, loadJourneyData } from '../journeyData.ts';
+import { StoryCard } from '../components/StoryCard.tsx';
 import { kmText } from '../distance.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
@@ -319,6 +320,8 @@ export function Today({ profile }: { profile: Profile }) {
             </div>
           </div>
         ))}
+
+      <StoryCard profile={profile} />
 
       {next &&
         card(

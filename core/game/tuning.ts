@@ -14,6 +14,8 @@ export const GAME_TUNING = {
   restDayXp: 20,
   /** Level n + 1 is reached at levelStep × n(n+1)/2 total XP: 500, 1500, 3000, … */
   levelStep: 500,
+  /** Scenes of a story the sessions of one week can open (#218): nobody has to train more to see the end. */
+  storyScenesPerWeek: 3,
   /** Badges: total counted sessions, weeks in a row, categories in one week. */
   badgeSessions: [10, 50, 100],
   badgeStreaks: [4, 12, 26],

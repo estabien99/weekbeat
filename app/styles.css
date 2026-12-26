@@ -2802,3 +2802,60 @@ button.fork-choice[aria-pressed='true'] {
 .today-more > .stack {
   margin-top: 12px;
 }
+
+/* Adventure (#218): the tour bus and the scene that is open. */
+.story h3:focus {
+  outline: none;
+}
+.story p {
+  margin: 0;
+}
+.story-choices {
+  display: grid;
+  gap: 10px;
+}
+.band-bus {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-md);
+  background: #073f3b;
+}
+.b-moon {
+  fill: #ffe7d3;
+}
+.b-hills {
+  fill: #0b5f58;
+}
+.b-dark {
+  fill: #0b1514;
+}
+.b-shape {
+  fill: #0e7a71;
+  stroke: #e6f0ee;
+  stroke-width: 1.5;
+}
+.b-light {
+  fill: #e6f0ee;
+  stroke: #0b1514;
+  stroke-width: 1;
+}
+.b-warm {
+  fill: #ffb26b;
+}
+.b-line,
+.b-ink,
+.b-road {
+  fill: none;
+  stroke: #e6f0ee;
+  stroke-width: 2.5;
+}
+.b-ink {
+  stroke: #0b1514;
+}
+.b-road {
+  stroke: #ffb26b;
+  stroke-dasharray: 18 14;
+}
+.story-past :is(h4, p) {
+  margin: 8px 0 0;
+}

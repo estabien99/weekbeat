@@ -80,6 +80,8 @@ export interface Profile {
   ridesInDark?: boolean;
   /** How much of Weekbeat the person wants to see (#210); not set until they choose. It sets defaults, nothing more. */
   style?: PlanStyle;
+  /** Stories the person follows (#218), oldest first; the last one is current. */
+  adventures?: AdventureRun[];
   /** Free text the person enters; the planner only reads structured limitations. */
   limitations: { tag: string; note?: string }[];
   /** weeklyMaxSessions comes from the knowledge base (load rules), never a hard-coded number. */
@@ -146,6 +148,19 @@ export type MixAmount = (typeof MIX_AMOUNTS)[number];
 export interface ActivityMix {
   activityTypeId: Id;
   amount: MixAmount;
+}
+
+/** One time through a story (#218). How far it may go follows from the logs, see `core/game/story.ts`. */
+export interface AdventureRun {
+  storyId: Id;
+  /** Local date and time; sessions from then on move the story on. */
+  startedAt: IsoDateTime;
+  /** The scene the person is at, counted through the whole story from 0. */
+  at: number;
+  /** Ids of the choices made. */
+  picks: Id[];
+  /** Put aside: no card on "Heute" until it is taken up again. */
+  resting?: true;
 }
 
 export interface HealthCheck {
