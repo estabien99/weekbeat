@@ -368,7 +368,8 @@
     "fromWorkMin": "The time from work must be a whole number from 0.",
     "seconds": "Please enter whole seconds from 1.",
     "genre": "This genre does not exist.",
-    "picture": "The app cannot read this picture. A JPEG or PNG works best."
+    "picture": "The app cannot read this picture. A JPEG or PNG works best.",
+    "cancelBy": "The deadline must be before the class starts."
   },
   "data": {
     "title": "Your data",
@@ -1054,7 +1055,7 @@
     "titlePast": "Trained that week"
   },
   "editor": {
-    "add": "+ Own session on this day",
+    "add": "+ Own session or class",
     "addTitle": "Own session",
     "edit": "Change",
     "editLabel": "Change {{activity}} on {{day}}",
@@ -1067,6 +1068,23 @@
     "remove": "Delete session",
     "removeQuestion": "Delete this session?",
     "removed": "Session deleted."
+  },
+  "booking": {
+    "is": "This is a booked class",
+    "name": "Name of the class (optional)",
+    "place": "Where",
+    "noPlace": "No place chosen",
+    "cancelBy": "Can be cancelled until (optional)",
+    "cancelByHint": "You find it in your booking. Weekbeat shows the deadline on the day it ends.",
+    "until": "Can be cancelled until {{when}}",
+    "page": "Booking at {{name}}",
+    "today": "You can still cancel today until {{time}}",
+    "todayHint": "Going? Then there is nothing to do. Cancelling too late can cost something, depending on the provider. Weekbeat cancels nothing for you.",
+    "cancelled": "I cancelled it",
+    "cancelledLabel": "{{name}}: I cancelled it",
+    "missed": "Wasn’t there",
+    "missedLabel": "{{name}}: wasn’t there",
+    "dropped": "Noted. The time is free again."
   },
   "logEditor": {
     "open": "Correct",
@@ -1170,6 +1188,7 @@
     "temps": "{{max}}° / {{min}}°",
     "rainChance": "Rain {{percent}} %",
     "stormNote": "Thunderstorms forecast. Better outdoors on another day, or indoors – “Move” shows you options.",
+    "stormBooked": "Thunderstorm forecast. If the class is outdoors, ask the provider whether it takes place.",
     "condition": {
       "clear": "Sunny",
       "cloudy": "Cloudy",

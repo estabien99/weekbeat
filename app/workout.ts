@@ -16,6 +16,8 @@ export function workoutIdFromHash(hash: string): Id | undefined {
 
 /** Text key of the link to a session's page: what it holds. Undefined when the session has no page. */
 export function pageLinkKey(s: PlannedSession): string | undefined {
+  // A booked class brings its own content.
+  if (s.booking) return undefined;
   const means = meansOf(s);
   return means && { workout: 'workout.open', coach: 'means.howTo', open: 'means.question' }[means];
 }

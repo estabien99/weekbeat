@@ -2,7 +2,7 @@ import type { WeekbeatDB } from './db.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout } from './types.ts';
+import type { Booking, I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout } from './types.ts';
 
 const newId = (): Id => crypto.randomUUID();
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -65,11 +65,15 @@ export interface SessionChange {
   /** Local date and time, YYYY-MM-DDTHH:mm. */
   start: string;
   durationMin: number;
+  /** A booked class, and where it is; only a booked class sets the place here. */
+  booking?: Booking;
+  placeId?: Id;
 }
 
 /** The "why" line of sessions the person added or changed themselves: no planner reason applies any more. */
 export const OWN_WHY: I18nText = { de: 'Deine eigene Einheit', en: 'Your own session' };
 export const CHANGED_WHY: I18nText = { de: 'Von dir geändert', en: 'Changed by you' };
+export const BOOKED_WHY: I18nText = { de: 'Gebuchter Kurs', en: 'Booked class' };
 
 function validateChange(c: SessionChange): void {
   if (!LOCAL_DATE_TIME.test(c.start)) throw new ValidationError('time', 'Start must be YYYY-MM-DDTHH:mm');
@@ -79,11 +83,24 @@ function validateChange(c: SessionChange): void {
   if (!c.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
   if (c.workout && c.workout.exerciseIds.length === 0)
     throw new ValidationError('workout', 'A workout needs exercises');
+  if (c.booking && c.workout) throw new ValidationError('workout', 'A booked class has its own content');
+  const until = c.booking?.cancelBy;
+  if (until !== undefined && (!LOCAL_DATE_TIME.test(until) || until > c.start)) {
+    throw new ValidationError('cancelBy', 'The deadline must be before the class starts');
+  }
+}
+
+/** The booking as it is stored: no empty name. */
+function bookingOf(c: SessionChange): Booking | undefined {
+  if (!c.booking) return undefined;
+  const name = c.booking.name?.trim();
+  return { ...(name ? { name } : {}), ...(c.booking.cancelBy ? { cancelBy: c.booking.cancelBy } : {}) };
 }
 
 /** Adds a session the person planned themselves on any day; it is accepted at once and counts like any other. */
 export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionChange): Promise<PlannedSession> {
   validateChange(c);
+  const booking = bookingOf(c);
   return db.transaction('rw', db.profiles, db.plannedSessions, async () => {
     if (!(await db.profiles.get(profileId))) throw new ValidationError('profile', 'Unknown profile');
     const session: PlannedSession = {
@@ -92,9 +109,10 @@ export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionCha
       activityTypeId: c.activityTypeId,
       start: c.start,
       durationMin: c.durationMin,
-      why: OWN_WHY,
+      why: booking ? BOOKED_WHY : OWN_WHY,
       status: 'accepted',
       ...(c.workout ? { workout: c.workout } : {}),
+      ...(booking ? { booking, ...(c.placeId ? { placeId: c.placeId } : {}) } : {}),
     };
     await db.plannedSessions.add(session);
     return session;
@@ -108,6 +126,7 @@ export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionCha
  */
 export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Promise<void> {
   validateChange(c);
+  const booking = bookingOf(c);
   await db.transaction('rw', db.plannedSessions, async () => {
     const s = await db.plannedSessions.get(id);
     if (!s) throw new ValidationError('session', 'Unknown session');
@@ -116,7 +135,11 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       s.activityTypeId === c.activityTypeId &&
       s.workout?.templateId === c.workout?.templateId &&
       s.start === c.start &&
-      s.durationMin === c.durationMin;
+      s.durationMin === c.durationMin &&
+      !s.booking === !booking &&
+      s.booking?.name === booking?.name &&
+      s.booking?.cancelBy === booking?.cancelBy &&
+      (!booking || s.placeId === c.placeId);
     if (same) return;
     // Dexie removes properties updated to undefined.
     await db.plannedSessions.update(id, {
@@ -125,7 +148,10 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       start: c.start,
       durationMin: c.durationMin,
       coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
-      why: s.why.de === OWN_WHY.de ? OWN_WHY : CHANGED_WHY,
+      booking,
+      // A booked class is where it was booked; other sessions keep their place.
+      ...(booking ? { placeId: c.placeId } : {}),
+      why: booking ? BOOKED_WHY : s.why.de === OWN_WHY.de || s.booking ? OWN_WHY : CHANGED_WHY,
     });
   });
 }
@@ -193,6 +219,16 @@ export async function completeSession(
     durationMin,
     plannedSessionId: s.id,
   });
+}
+
+/**
+ * A booked class the person cancelled (`skipped`) or, once it has started, did not get to (`missed`). There is nothing
+ * to move, so no offers; the time is free again.
+ */
+export async function dropBooked(db: WeekbeatDB, id: Id, now: string): Promise<void> {
+  const s = await db.plannedSessions.get(id);
+  if (!s?.booking || s.status !== 'accepted') throw new ValidationError('session', 'Not an open booked class');
+  await setSessionStatus(db, id, s.start > now ? 'skipped' : 'missed');
 }
 
 /**
