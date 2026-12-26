@@ -5,6 +5,7 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import { optionalNumber } from '../memberships.ts';
+import { ActivityOptions } from './ActivityOptions.tsx';
 import { DistanceField } from './DistanceField.tsx';
 import { hasDistance } from '../distance.ts';
 
@@ -86,11 +87,7 @@ export function ManualLogForm({
       <div className="field">
         <label htmlFor={`${id}-activity`}>{t('manualLog.activity')}</label>
         <select id={`${id}-activity`} value={activity} onChange={(e) => setActivity(e.target.value)}>
-          {activities.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name[lang]}
-            </option>
-          ))}
+          <ActivityOptions activities={activities} hobbies={profile.hobbies} />
         </select>
       </div>
       <div className="field">

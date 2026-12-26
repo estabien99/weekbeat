@@ -244,6 +244,18 @@
       "boulder": {
         "label": "Bouldern",
         "sub": "in der Halle"
+      },
+      "box": {
+        "label": "Boxen",
+        "sub": "auch ohne Sandsack"
+      },
+      "hiit": {
+        "label": "Tabata",
+        "sub": "kurz und kräftig"
+      },
+      "dance": {
+        "label": "Tanzen",
+        "sub": "Aerobic, Dance-Fitness"
       }
     },
     "times": {
@@ -408,7 +420,8 @@
     "finish": "Fertig",
     "hobbies": {
       "title": "Was machst du gern, {{name}}?",
-      "hint": "Wähle alles, was passt – auch, was du ausprobieren möchtest. Weekbeat plant daraus und ergänzt, was dazu passt."
+      "hint": "Wähle alles, was passt – auch, was du ausprobieren möchtest. Weekbeat plant daraus und ergänzt, was dazu passt.",
+      "own": "Tageswanderungen, Trekking, Skifahren, Tennis oder Fußball planst du selbst: in der Woche als eigene Einheit oder danach als Eintrag. Sie zählen genauso."
     },
     "length": {
       "title": "Wie lange dauert eine Einheit meistens?",
@@ -437,7 +450,15 @@
     "hiit": "HIIT",
     "mobility": "Mobilität",
     "swimming": "Schwimmen",
-    "climbing": "Klettern"
+    "climbing": "Klettern",
+    "combat": "Kampfsport",
+    "dance": "Tanzen und Aerobic",
+    "ball": "Ballsport und Rückschlagspiele",
+    "snow": "Wintersport",
+    "water": "Wassersport"
+  },
+  "activityGroups": {
+    "liked": "Was du gern machst"
   },
   "plan": {
     "thisWeek": "Diese Woche",
@@ -511,7 +532,9 @@
       "gym": "Fitnessstudio",
       "pool": "Schwimmbad",
       "boulder": "Boulderhalle",
-      "classes": "Yoga & Kurse"
+      "classes": "Yoga & Kurse",
+      "hiit": "HIIT und Functional",
+      "boxing": "Boxen"
     }
   },
   "places": {
@@ -1066,7 +1089,6 @@
     "editTitle": "Einheit ändern",
     "what": "Was",
     "workouts": "Weekbeat-Workouts",
-    "activities": "Aktivitäten",
     "added": "Einheit eingeplant.",
     "changed": "Einheit geändert.",
     "remove": "Einheit löschen",

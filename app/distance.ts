@@ -3,7 +3,7 @@ import { activityCatalogue } from '../knowledge/index.ts';
 import { localeOf } from './format.ts';
 
 /** Categories whose activities cover ground; stairs do not, they go up. */
-const COVERS_GROUND = new Set(['cycling', 'endurance', 'swimming']);
+const COVERS_GROUND = new Set(['cycling', 'endurance', 'swimming', 'snow', 'water']);
 
 /** Whether the forms ask for kilometres (always optional). */
 export function hasDistance(activityTypeId: Id): boolean {

@@ -168,10 +168,15 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       options.push({ ...workout, durationMin });
     }
   }
+  // Some activities are only proposed to people who like them, and some never: the person enters those.
+  const allowed = ({ origin, activity }: Option) =>
+    activity.suggest === undefined ||
+    (activity.suggest === 'liked' && profile.hobbies.includes(activity.id)) ||
+    origin === 'programme';
   // What rests right now is not suggested from anywhere (their own programme stays theirs).
   const resting = restingIds(profile);
   return {
-    options: options.filter((o) => o.origin === 'programme' || !resting.has(o.activity.id)),
+    options: options.filter((o) => allowed(o) && (o.origin === 'programme' || !resting.has(o.activity.id))),
     missingLength,
   };
 }

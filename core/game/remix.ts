@@ -41,7 +41,7 @@ export function newInstrument(input: {
   const mine = new Set(input.memberships.filter((m) => m.ownerProfileId === profile.id).map((m) => m.id));
   const covered = (p?: Place) => !!p?.membershipIds.some((id) => mine.has(id));
   return catalogue
-    .filter((a) => !known.has(a.id))
+    .filter((a) => !known.has(a.id) && a.suggest !== 'never')
     .flatMap((activity) => {
       const at = input.places.filter((p) => placeFits(activity, p));
       const place = at.find(covered) ?? at[0];

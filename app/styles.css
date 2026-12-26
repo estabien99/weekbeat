@@ -2258,6 +2258,7 @@ button.cover {
 }
 
 /* Journeys (#139): a winding map of buttons, top to bottom, so it reads and zooms like any list. */
+.hobby-kind summary,
 .journey-choose summary {
   min-height: 44px;
   align-content: center;

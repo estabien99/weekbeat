@@ -238,7 +238,18 @@ describe('activity types', () => {
     expect(matchActivityType(INTERVALS_TO_FIT.OpenWaterSwim, types)?.id).toBe('swimming-open-water');
     // Training has no generic type in the catalogue: nothing is guessed.
     expect(matchActivityType({ sport: 'training', subSport: 'cardioTraining' }, types)).toBeUndefined();
-    expect(matchActivityType(INTERVALS_TO_FIT.Rowing, types)).toBeUndefined();
+    // The sports of #213 land on their own activity; nothing stands in for a sport that is not there.
+    const named = (type: string) => matchActivityType(INTERVALS_TO_FIT[type], types)?.id;
+    expect(['Rowing', 'VirtualRow', 'Crossfit', 'TrailRun', 'Elliptical', 'Hike', 'Tennis'].map(named)).toEqual([
+      'rowing',
+      'rowing-machine',
+      'functional-fitness',
+      'trail-running',
+      'elliptical',
+      'hiking',
+      'tennis',
+    ]);
+    expect(named('Golf')).toBeUndefined();
     expect(matchActivityType(undefined, types)).toBeUndefined();
   });
 
@@ -247,7 +258,7 @@ describe('activity types', () => {
     const page = parseActivities([
       activity(),
       activity({ id: 'i102', type: 'Run', source: 'UPLOAD', device_name: null }),
-      activity({ id: 'i103', type: 'Rowing' }),
+      activity({ id: 'i103', type: 'Golf' }),
       activity({ id: 'i104', type: 'Kitesurf' }),
       activity({ id: 'i105', type: 'Kitesurf' }),
     ]);
@@ -273,7 +284,7 @@ describe('activity types', () => {
         sourceRef: 'intervals:i102',
       },
     ]);
-    expect(unknownTypes).toEqual({ Rowing: 1, Kitesurf: 2 });
+    expect(unknownTypes).toEqual({ Golf: 1, Kitesurf: 2 });
   });
 
   it('attributes Garmin data as "Garmin [device model]"', () => {

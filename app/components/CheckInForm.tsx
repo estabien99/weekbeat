@@ -14,6 +14,7 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { optionalNumber } from '../memberships.ts';
 import { sessionName } from '../sessionName.ts';
+import { ActivityOptions } from './ActivityOptions.tsx';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -106,11 +107,7 @@ export function CheckInForm({
       <div className="field">
         <label htmlFor={`${id}-activity`}>{t('checkIn.activity')}</label>
         <select id={`${id}-activity`} value={activity} onChange={(e) => setActivity(e.target.value)}>
-          {fitting.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name[lang]}
-            </option>
-          ))}
+          <ActivityOptions activities={fitting} hobbies={profile.hobbies} />
         </select>
       </div>
       <div className="row">

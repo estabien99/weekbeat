@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ACTIVITY_CATEGORIES,
   ValidationError,
   addHobby,
   addMembership,
@@ -13,7 +14,6 @@ import {
   monthlyLimit,
   toIsoDate,
   withLinked,
-  type ActivityCategory,
   type Id,
   type Lang,
   type Membership,
@@ -43,7 +43,6 @@ import {
   type MembershipUse,
 } from '../memberships.ts';
 
-const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming', 'climbing'];
 const KINDS: Place['kind'][] = ['partner', 'own', 'outdoor', 'home'];
 
 type Editing =
@@ -603,7 +602,7 @@ function PlaceForm({
 
       <fieldset className="choices">
         <legend>{t('places.categories')}</legend>
-        {CATEGORIES.map((c) => (
+        {ACTIVITY_CATEGORIES.map((c) => (
           <label key={c} className="choice">
             <input
               type="checkbox"

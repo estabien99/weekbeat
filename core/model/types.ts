@@ -175,7 +175,21 @@ export interface CompendiumEntry {
 /** Bone-loading impact: low = non-impact (e.g. cycling, swimming). */
 export type Impact = 'low' | 'medium' | 'high';
 
-export type ActivityCategory = 'cycling' | 'strength' | 'hiit' | 'mobility' | 'endurance' | 'swimming' | 'climbing';
+export const ACTIVITY_CATEGORIES = [
+  'cycling',
+  'endurance',
+  'strength',
+  'hiit',
+  'combat',
+  'mobility',
+  'dance',
+  'swimming',
+  'climbing',
+  'ball',
+  'snow',
+  'water',
+] as const;
+export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
 /**
  * An activity the planner can schedule. Catalogue entries ship in knowledge/activities.json; users may add
@@ -195,6 +209,11 @@ export interface ActivityType {
   muscleGroupsSource?: MuscleGroupsSource;
   /** Bone-loading impact; catalogue values must match an `impact` rule in knowledge/rules.json. */
   impact?: Impact;
+  /**
+   * How freely the planner may propose it. Absent: whenever it fits a need. `liked`: only when the person likes it.
+   * `never`: the person enters it (long tours, snow, team and partner sports); it counts like everything else.
+   */
+  suggest?: 'liked' | 'never';
   mapping: ActivityMapping;
   /** Open question about a mapping, to settle with real data. */
   mappingNote?: string;
