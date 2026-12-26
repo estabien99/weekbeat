@@ -25,6 +25,7 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { TourCard } from './TourCard.tsx';
 
 /** Badges shown at once. */
 const SHOWN_BADGES = 3;
@@ -169,15 +170,12 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
           <dt>{t('game.streak')}</dt>
           <dd>{state.streak}</dd>
         </div>
-        <div>
-          <dt>{t('game.level')}</dt>
-          <dd>{state.level}</dd>
-        </div>
       </dl>
       <p className="muted small">
-        {t('game.xp', { xp: state.xp, left: state.nextLevelXp - state.xp, next: state.level + 1 })}
+        {t('game.xp', { xp: state.xp })}
         {state.bestStreak > state.streak && ` · ${t('game.best', { count: state.bestStreak })}`}
       </p>
+      <TourCard profile={profile} state={state} />
 
       {household && household.members > 1 && (
         <p>

@@ -2653,3 +2653,65 @@ button.fork-choice[aria-pressed='true'] {
   margin: 0;
   padding-left: 20px;
 }
+
+/* Your tour (#205): the level as a stop with a picture; hero colours, the same in both themes. */
+.tour {
+  margin-block: var(--s-4);
+}
+.tour h4 {
+  margin: var(--s-2) 0 0;
+}
+.tour p {
+  margin: var(--s-1) 0;
+}
+.tour > progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.tour-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  background: var(--hero-bg);
+}
+.tour-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  gap: var(--s-3);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tour-plan li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.t-shape {
+  fill: var(--hero-chip);
+  stroke: var(--hero-muted);
+  stroke-width: 1.5;
+}
+.t-cut {
+  fill: var(--hero-bg);
+  stroke: var(--hero-muted);
+  stroke-width: 1.5;
+}
+.t-line,
+.t-cutline {
+  fill: none;
+  stroke: var(--hero-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.t-warm {
+  fill: var(--warm);
+}
+.t-beam {
+  fill: var(--warm);
+  opacity: 0.25;
+}
+.t-crowd {
+  fill: var(--hero-muted);
+}
