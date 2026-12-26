@@ -2016,7 +2016,7 @@
   },
   "story": {
     "title": "Adventure",
-    "intro": "Every session you finish moves the story on, whichever it is. Now and then you decide.",
+    "intro": "An adventure is a short story to read. Every session you finish opens the next scene, whichever sport it is. Now and then you decide how it goes on. Your plan stays the same.",
     "length_one": "{{count}} episode, three short scenes each",
     "length_other": "{{count}} episodes, three short scenes each",
     "start": "Start “{{name}}”",
@@ -2025,9 +2025,8 @@
     "picked": "Decided: {{choice}}.",
     "waits": "The next scene opens with a finished session.",
     "next": "Read on",
-    "end": "The end. Thanks for riding along!",
-    "again": "Once more, maybe another turn",
-    "aboard": "On the bus",
+    "end": "The end. Thanks for reading!",
+    "again": "Once more, with other choices",
     "earlier": "The story so far",
     "how": "Up to three scenes a week. More training does not tell it faster, and the story waits as long as you like.",
     "rest": "Put the story aside",
@@ -2036,6 +2035,9 @@
     "cardNext": "It goes on: a new scene is open.",
     "cardChoose": "A decision is waiting for you.",
     "linkText": "A story that goes on with every session",
-    "linkEnd": "{{name}}: read to the end"
+    "linkEnd": "{{name}}: read to the end",
+    "other": "Another story",
+    "otherText": "This one stays where it is. You can come back any time.",
+    "resume": "Go on with “{{name}}”"
   }
 }

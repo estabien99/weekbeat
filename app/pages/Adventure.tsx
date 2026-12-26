@@ -6,12 +6,15 @@ import {
   nextScene,
   pickInStory,
   restAdventure,
+  resumeAdventure,
   startAdventure,
+  storyState,
+  type Id,
   type Lang,
   type Profile,
   type StoryState,
 } from '../../core/index.ts';
-import { BandBus } from '../components/BandBus.tsx';
+import { StoryArt } from '../components/StoryArt.tsx';
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
 import { PATH_HASH } from '../pathPages.ts';
@@ -31,34 +34,53 @@ export function Adventure({ profile }: { profile: Profile }) {
         <a href={PATH_HASH}>‹ {t('nav.path')}</a>
       </p>
       <h2 id="adventure-title">{t('story.title')}</h2>
-      {state === undefined ? null : state ? <Reading profile={profile} state={state} /> : <Choose profile={profile} />}
+      {state === undefined ? null : state ? (
+        <Reading profile={profile} state={state} />
+      ) : (
+        <>
+          <p>{t('story.intro')}</p>
+          <Choose profile={profile} />
+        </>
+      )}
     </section>
   );
 }
 
-function Choose({ profile }: { profile: Profile }) {
+/** The stories to choose from; without the one being read. One begun earlier goes on where it was. */
+function Choose({ profile, without }: { profile: Profile; without?: Id }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   return (
     <>
-      <p>{t('story.intro')}</p>
-      {STORIES.map((s) => (
-        <div key={s.id} className="hero">
-          <BandBus finds={[]} />
-          <h3>{s.name[lang]}</h3>
-          <p>{s.teaser[lang]}</p>
-          <p className="meta">{t('story.length', { count: s.episodes.length })}</p>
-          <div className="actions">
-            <button
-              type="button"
-              className="cta"
-              onClick={() => void startAdventure(db, profile.id, s.id, localDateTime(new Date()))}
-            >
-              {t('story.start', { name: s.name[lang] })}
-            </button>
+      {STORIES.filter((s) => s.id !== without).map((s) => {
+        const old = storyState(
+          { ...profile, adventures: profile.adventures?.filter((r) => r.storyId === s.id) },
+          STORIES,
+          [],
+        );
+        const begun = !!old && !old.finished;
+        return (
+          <div key={s.id} className="hero">
+            <StoryArt storyId={s.id} finds={begun ? findsOf(s, old.run).map((f) => f.id) : []} />
+            <h3>{s.name[lang]}</h3>
+            <p>{s.teaser[lang]}</p>
+            <p className="meta">{t('story.length', { count: s.episodes.length })}</p>
+            <div className="actions">
+              <button
+                type="button"
+                className="cta"
+                onClick={() =>
+                  void (begun
+                    ? resumeAdventure(db, profile.id, s.id)
+                    : startAdventure(db, profile.id, s.id, localDateTime(new Date())))
+                }
+              >
+                {t(begun ? 'story.resume' : 'story.start', { name: s.name[lang] })}
+              </button>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </>
   );
 }
@@ -68,21 +90,21 @@ function Reading({ profile, state }: { profile: Profile; state: StoryState }) {
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const { story, run, at, scene } = state;
   const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef(`${run.startedAt}|${at}`);
+  const shown = useRef(`${run.storyId}|${run.startedAt}|${at}`);
   // A new scene replaces the button that was tapped: go to its heading.
   useEffect(() => {
-    const now = `${run.startedAt}|${at}`;
+    const now = `${run.storyId}|${run.startedAt}|${at}`;
     if (shown.current === now) return;
     shown.current = now;
     heading.current?.focus();
-  }, [run.startedAt, at]);
+  }, [run.storyId, run.startedAt, at]);
   const finds = findsOf(story, run);
   const picked = scene.choices?.find((c) => run.picks.includes(c.id));
   const earlier = story.episodes.flatMap((e) => e.scenes).slice(0, at);
   return (
     <>
       <div className="hero story">
-        <BandBus finds={finds.map((f) => f.id)} />
+        <StoryArt storyId={story.id} finds={finds.map((f) => f.id)} />
         <p className="eyebrow">
           {t('story.episode', { n: state.episode + 1, of: story.episodes.length })}:{' '}
           {story.episodes[state.episode]!.title[lang]}
@@ -147,7 +169,7 @@ function Reading({ profile, state }: { profile: Profile; state: StoryState }) {
 
       {finds.length > 0 && (
         <div className="card">
-          <h3>{t('story.aboard')}</h3>
+          <h3>{story.collects[lang]}</h3>
           <ul>
             {finds.map((f) => (
               <li key={f.id}>{f.find[lang]}</li>
@@ -167,6 +189,16 @@ function Reading({ profile, state }: { profile: Profile; state: StoryState }) {
               ))}
             </div>
           ))}
+        </details>
+      )}
+
+      {state.finished ? (
+        <Choose profile={profile} without={story.id} />
+      ) : (
+        <details key={story.id} className="card">
+          <summary>{t('story.other')}</summary>
+          <p>{t('story.otherText')}</p>
+          <Choose profile={profile} without={story.id} />
         </details>
       )}
 

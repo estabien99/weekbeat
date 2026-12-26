@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { nextScene, pickInStory, restAdventure, startAdventure } from '../model/adventure.ts';
+import { nextScene, pickInStory, restAdventure, resumeAdventure, startAdventure } from '../model/adventure.ts';
 import { WeekbeatDB, exportAll, importAll } from '../model/db.ts';
 import { createHousehold } from '../model/repo.ts';
 import type { AdventureRun, LoggedActivity } from '../model/types.ts';
@@ -11,6 +11,7 @@ const story: Story = {
   id: 's',
   name: text('S'),
   teaser: text('T'),
+  collects: text('C'),
   episodes: [
     {
       title: text('1'),
@@ -133,6 +134,17 @@ describe('reading it', () => {
     await restAdventure(db, id, false);
     await startAdventure(db, id, 's', '2026-12-01T12:00');
     expect(await runs()).toEqual([run({ at: 1, picks: ['left'] }), run({ startedAt: '2026-12-01T12:00' })]);
+  });
+
+  it('changes to another story and back without losing the place', async () => {
+    await startAdventure(db, id, 's', '2026-11-23T12:00');
+    await pickInStory(db, id, 0, 'left', ['left', 'right']);
+    await startAdventure(db, id, 'x', '2026-11-24T12:00');
+    await resumeAdventure(db, id, 's');
+    expect((await runs())!.map((r) => r.storyId)).toEqual(['x', 's']);
+    expect((await runs())!.at(-1)).toEqual(run({ picks: ['left'] }));
+    await resumeAdventure(db, id, 'unknown');
+    expect(await runs()).toHaveLength(2);
   });
 
   it('refuses an unknown person', async () => {

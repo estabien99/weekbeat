@@ -8,6 +8,7 @@ export const bandtour: Story = {
     de: 'Ein Bus, der „pling“ macht, ein Schaf mit Ortskenntnis und eine Band ohne Steckdose.',
     en: 'A bus that goes “pling”, a sheep that knows the way and a band without a socket.',
   },
+  collects: { de: 'Im Bus dabei', en: 'On the bus' },
   episodes: [
     {
       title: { de: 'Der Bus macht Geräusche', en: 'The bus makes noises' },

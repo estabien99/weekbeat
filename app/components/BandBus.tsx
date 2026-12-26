@@ -68,7 +68,7 @@ const FINDS: Record<string, ReactNode> = {
 /** The tour bus with everything it has picked up so far (#218). Decoration: the list beside it says the same. */
 export function BandBus({ finds }: { finds: readonly string[] }) {
   return (
-    <svg className="band-bus" viewBox="0 0 320 130" aria-hidden="true" focusable="false">
+    <svg className="story-art" viewBox="0 0 320 130" aria-hidden="true" focusable="false">
       <circle className="b-moon" cx="284" cy="24" r="13" />
       <path className="b-hills" d="M0 90L60 44l50 38 62-50 70 54 40-24 38 24v44H0z" />
       <path className="b-dark" d="M0 106h320v24H0z" />

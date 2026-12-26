@@ -2094,7 +2094,7 @@ for (const lang of ['de', 'en'] as const) {
       await check('28c-adventure-decide');
       await page.getByRole('button', { name: sheep }).click();
       await page.getByRole('button', { name: t.story.next }).click();
-      await expect(page.getByRole('heading', { name: t.story.aboard })).toBeVisible();
+      await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
       await expect(page.getByText(t.story.waits)).toBeVisible();
       await page.getByText(t.story.earlier).click();
       await check('28d-adventure-aboard');
@@ -2102,6 +2102,19 @@ for (const lang of ['de', 'en'] as const) {
       // Put aside, Heute stays quiet; the page keeps its place.
       await page.getByRole('button', { name: t.story.rest }).click();
       await expect(page.getByText(t.story.resting)).toBeVisible();
+
+      // Another story, and back to the place in the first one.
+      const beat = lang === 'de' ? 'Wer hat den Takt geklaut?' : 'Who stole the beat?';
+      await page.getByText(t.story.other, { exact: true }).click();
+      await page.getByRole('button', { name: t.story.start.replace('{{name}}', beat) }).click();
+      // Both sessions came after its start, so its next scene is open too.
+      const first = lang === 'de' ? 'Montag, kurz nach ungefähr' : 'Monday, a little past roughly';
+      await expect(page.getByRole('heading', { name: first })).toBeVisible();
+      await expect(page.getByRole('button', { name: t.story.next })).toBeVisible();
+      await check('28e-adventure-beat');
+      await page.getByText(t.story.other, { exact: true }).click();
+      await page.getByRole('button', { name: t.story.resume.replace('{{name}}', tour) }).click();
+      await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
     });
 
     test(`track: the week as a loop, sound after a tap, duet, done (${lang})`, async ({ page }, info) => {
