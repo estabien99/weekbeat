@@ -228,7 +228,8 @@ export type NoteKind =
   | 'check-in-limit'
   | 'skipped-often'
   | 'dark'
-  | 'no-distance';
+  | 'no-distance'
+  | 'goal-own';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */
 export interface PlanNote {

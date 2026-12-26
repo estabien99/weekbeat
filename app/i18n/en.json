@@ -1976,6 +1976,7 @@
     "usualKm": "{{name}}: usual round in kilometres",
     "usualMin": "{{name}}: usual round in minutes",
     "kmIn": "km in",
+    "own": "This one is yours to plan: as your own session in the week, or logged afterwards. It counts just the same.",
     "usualHint": "Weekbeat uses it to share out your kilometres. Once you have logged rounds with kilometres, it takes your own values.",
     "known": "Your usual round from your entries: {{km}} km in {{min}} minutes.",
     "lead": "Sets the tone",

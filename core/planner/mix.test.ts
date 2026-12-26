@@ -75,6 +75,21 @@ describe('several goals side by side (#210)', () => {
     expect(p.notes.map((n) => n.kind)).toEqual(['no-distance']);
   });
 
+  it.each([
+    ['day-hike', 'sessions', 1],
+    ['football', 'sessions', 1],
+    ['day-hike', 'distance', 20],
+  ] as const)('says that %s (%s) is planned by the person, not that time is missing (#224)', (id, kind, target) => {
+    const p = plan([
+      { kind, target, activityTypeIds: [id], ...(kind === 'distance' ? { usual: USUAL } : {}) },
+      STRENGTH,
+    ]);
+    expect(of(p, id)).toHaveLength(0);
+    expect(p.notes.map((n) => n.kind)).toEqual(['goal-own']);
+    expect(p.notes[0]!.text.de).toContain('planst du selbst');
+    expect(of(p, 'cycling')).toHaveLength(0);
+  });
+
   it('gives the leading goal the days when not everything fits, and says which one does not', () => {
     const windows = ALL_DAY.filter((w) => w.day === 2 || w.day === 6);
     const over = { availability: [{ id: 'a', profileId: 'p-a', windows, busy: [] }] };
