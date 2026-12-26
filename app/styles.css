@@ -589,6 +589,7 @@ button.danger {
 }
 /* WCAG 2.2 1.4.4 Resize Text: at 200 % text long German compounds ("Körpergewichtstraining") must break
    inside the box instead of running into the next choice. */
+.coach li,
 .choice > span {
   min-width: 0;
   overflow-wrap: anywhere;

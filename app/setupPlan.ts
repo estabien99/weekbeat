@@ -4,14 +4,15 @@ import {
   createHousehold,
   intensityOf,
   intensityThresholds,
+  isoWeekday,
   moderateEquivalentMinutes,
   normalizeWindows,
   planWeek,
   saveActivityMix,
   saveHealthCheck,
   savePreferences,
+  saveProgramme,
   setStyle,
-  type PlanStyle,
   setWindows,
   type ActivityMix,
   type ActivityType,
@@ -27,10 +28,12 @@ import {
   type PlanNote,
   type PlannedSession,
   type Profile,
+  type Programme,
   type TimeWindow,
   type Weekday,
   type WeeklyTargetData,
 } from '../core/index.ts';
+import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
@@ -85,14 +88,14 @@ export interface SetupChoices {
   lang: Lang;
   tiles: TileId[];
   slots: Slot[];
+  /** Days the Freeletics Coach is set to. */
+  coachDays?: Weekday[];
   frequency: Frequency;
   /** The midday slots from Monday to Friday are a break at work. */
   workBreak?: boolean;
   /** More or less of something, set next to the proposal. */
   activityMix?: ActivityMix[];
   ridesInDark?: boolean;
-  /** Simple, adventure or personal (#210); it changes nothing about the first week. */
-  style?: PlanStyle;
 }
 
 /**
@@ -120,12 +123,27 @@ export function starterPlaces(tiles: readonly TileId[], lang: Lang): (NewPlace &
 
 /** Id of the person while the setup runs; replaced by the stored profile's id on save. */
 export const DRAFT_ID = 'setup-draft';
+const DRAFT_COACH_ID = 'setup-draft-coach';
 
-/** Activity ids for the picked tiles; none picked → the home tile's (sessions at home). */
-export function hobbiesOf(tiles: readonly TileId[]): Id[] {
+/** Freeletics Coach days, if the person picked Freeletics and said which (#220). */
+export const coachDaysOf = (c: Pick<SetupChoices, 'tiles' | 'coachDays'>): Weekday[] =>
+  c.tiles.includes('freeletics') ? [...(c.coachDays ?? [])].sort((a, b) => a - b) : [];
+
+/** The Coach trains 2 to 5 times a week (connectors/freeletics-coach/README.md); no day at all means "not yet". */
+export const coachDaysFit = (days: readonly Weekday[]): boolean =>
+  days.length === 0 || (days.length >= 2 && days.length <= 5);
+
+/** The times to start from: a Coach day without a time gets the evening, which the person sees and can change. */
+export const withCoachDays = (slots: readonly Slot[], days: readonly Weekday[]): Slot[] => [
+  ...slots,
+  ...days.filter((d) => !slots.some((s) => s.startsWith(`${d}-`))).map((d) => slotOf(d, 'evening')),
+];
+
+/** Activity ids for the picked tiles; none picked → the home tile's, unless the Coach plan already fills the week. */
+export function hobbiesOf(tiles: readonly TileId[], coachDays: readonly Weekday[] = []): Id[] {
   const ids = TILES.filter((t) => tiles.includes(t.id)).flatMap((t) => [...t.activities]);
   const fallback = TILES.find((t) => t.id === HOME_TILE)!.activities;
-  return [...new Set(ids.length > 0 ? ids : fallback)].sort();
+  return [...new Set(ids.length > 0 || coachDays.length > 0 ? ids : fallback)].sort();
 }
 
 /** Picked tiles with something left to add later: the Coach plan, and details of the starter places. */
@@ -175,10 +193,51 @@ export function goalOf(
   return { sessions, sessionMin: Math.round(minutes / sessions) };
 }
 
+/** The goal of the setup: "Weekbeat wählt" makes room for every Coach day, and takes only those if that is all. */
+export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { sessions: number; sessionMin: number } {
+  const days = coachDaysOf(c);
+  const goal = goalOf(c.frequency, c.slots, rules);
+  if (c.frequency !== 'auto' || days.length === 0) return goal;
+  const sessions = hobbiesOf(c.tiles, days).length === 0 ? days.length : Math.max(goal.sessions, days.length);
+  return { sessions, sessionMin: Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions) };
+}
+
+/** The Coach plan as far as the setup knows it; kind, length and places can be changed under "Ich". */
+function setupCoach(
+  c: SetupChoices,
+  profileId: Id,
+  rules: readonly KnowledgeRule[],
+): Omit<Programme, 'id'> | undefined {
+  const weekdays = coachDaysOf(c);
+  if (weekdays.length === 0) return undefined;
+  const durationMin = setupGoal(c, rules).sessionMin;
+  return coachProgramme(profileId, {
+    daysPerWeek: weekdays.length,
+    durationMin,
+    kind: 'bodyweight',
+    weightPlaceIds: [],
+    weekdays,
+  });
+}
+
+/** For the first week only the Coach days still ahead; the ones gone are not made up on other days. */
+function draftCoach(c: SetupChoices, notBefore: IsoDateTime, rules: readonly KnowledgeRule[]): Programme[] {
+  const p = setupCoach(c, DRAFT_ID, rules);
+  if (!p) return [];
+  const today = isoWeekday(new Date(notBefore));
+  const time = notBefore.slice(11, 16);
+  const ahead = p.weekdays!.filter(
+    (d) =>
+      d > today ||
+      (d === today && c.slots.some((s) => s.startsWith(`${d}-`) && PARTS[s.slice(2) as Part].from >= time)),
+  );
+  return ahead.length > 0 ? [{ ...p, id: DRAFT_COACH_ID, daysPerWeek: ahead.length, weekdays: ahead }] : [];
+}
+
 /** The person as the planner sees them during setup (nothing stored yet). */
 export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): Profile {
   // No length of its own: the planner's auto length shares the WHO minimum over the sessions (issue #64).
-  const { sessions } = goalOf(c.frequency, c.slots, rules);
+  const { sessions } = setupGoal(c, rules);
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
@@ -186,8 +245,9 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     lang: c.lang,
     level: 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
-    hobbies: hobbiesOf(c.tiles),
-    style: c.style ?? 'simple',
+    hobbies: hobbiesOf(c.tiles, coachDaysOf(c)),
+    // Everyone starts simple (owner decision 26.12.2026, #220); the rest is under "Ich" when they want it.
+    style: 'simple',
     limitations: [],
     game: { enabled: true },
     autoPlan: false,
@@ -196,7 +256,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   };
 }
 
-/** Planner input for the first week: only what the setup knows (starter places, no memberships or programmes yet). */
+/** Planner input for the first week: only what the setup knows (starter places and Coach days, no memberships yet). */
 export function draftInput(
   c: SetupChoices,
   base: {
@@ -214,7 +274,7 @@ export function draftInput(
     availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots, c.workBreak), busy: [] }],
     places: starterPlaces(c.tiles, c.lang),
     memberships: [],
-    programmes: [],
+    programmes: draftCoach(c, base.notBefore, base.rules),
     anchors: [],
     logs: [],
     // Nothing of the household's own yet: built-in workouts use the library.
@@ -224,13 +284,27 @@ export function draftInput(
 
 const byStart = (a: PlannedSession, b: PlannedSession) => a.start.localeCompare(b.start);
 
-/** The first proposal; `declined` are slots the person swapped away. */
-export function firstWeek(
-  input: PlanInput,
-  declined: readonly PlannedSession[] = [],
-): { sessions: PlannedSession[]; notes: PlanNote[] } {
-  const plan = planWeek({ ...input, anchors: [...declined] });
-  return { sessions: plan.proposals.map((p) => p.session).sort(byStart), notes: plan.notes };
+/** The Coach days (#220): they are set in the Coach, so they get their day before anything else is planned. */
+function coachSessions(input: PlanInput): PlannedSession[] {
+  const days = input.programmes.flatMap((p) => p.weekdays ?? []);
+  if (days.length === 0) return [];
+  const plan = planWeek({
+    ...input,
+    availability: input.availability.map((a) => ({ ...a, windows: a.windows.filter((w) => days.includes(w.day)) })),
+  });
+  return plan.proposals.map((p) => p.session).filter((s) => s.programmeId);
+}
+
+/** The first proposal: the Coach days, and the rest of the week around them. */
+export function firstWeek(input: PlanInput): { sessions: PlannedSession[]; notes: PlanNote[] } {
+  const coach = coachSessions(input);
+  const plan = planWeek({ ...input, anchors: coach });
+  const rest = plan.proposals.map((p) => p.session);
+  // Once more next to the rest, so each reason counts the whole week ("2 von 3").
+  const told = coachSessions({ ...input, anchors: rest });
+  const whys = new Map(told.map((s) => [s.start, s.why]));
+  const sessions = [...coach.map((s) => ({ ...s, why: whys.get(s.start) ?? s.why })), ...rest].sort(byStart);
+  return { sessions, notes: plan.notes };
 }
 
 /** How many alternatives a swap looks through for a different activity before it takes another slot. */
@@ -312,7 +386,7 @@ export async function saveSetup(
   const draft = draftProfile(c, rules);
   return db.transaction(
     'rw',
-    [db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships],
+    [db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships, db.programmes],
     async () => {
       // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
       const { profile } = await createHousehold(db, draft.name, {
@@ -326,6 +400,8 @@ export async function saveSetup(
       await saveActivityMix(db, profile.id, { activityMix: c.activityMix ?? [], ridesInDark: c.ridesInDark ?? false });
       const placeIds = new Map<Id, Id>();
       for (const { id, ...place } of starterPlaces(c.tiles, c.lang)) placeIds.set(id, (await addPlace(db, place)).id);
+      const coach = setupCoach(c, profile.id, rules);
+      const programmeId = coach && (await saveProgramme(db, coach));
       await saveHealthCheck(db, profile.id, health.today, health.flagged);
       if (!health.flagged) {
         await acceptSessions(
@@ -334,11 +410,12 @@ export async function saveSetup(
             ...s,
             id: s.id.replace(DRAFT_ID, profile.id),
             profileId: profile.id,
+            ...(s.programmeId && programmeId ? { programmeId } : {}),
             ...(s.placeId ? { placeId: placeIds.get(s.placeId) } : {}),
           })),
         );
       }
-      await setStyle(db, profile.id, c.style ?? 'simple', health.today);
+      await setStyle(db, profile.id, 'simple', health.today);
       return profile.id;
     },
   );

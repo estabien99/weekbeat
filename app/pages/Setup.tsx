@@ -7,12 +7,10 @@ import {
   type Id,
   type Lang,
   type PlanNote,
-  type PlanStyle,
   type PlannedSession,
   type Weekday,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
-import { StyleFields } from '../components/StyleFields.tsx';
 import { MixFields, type Mix } from '../components/MixFields.tsx';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
@@ -25,6 +23,8 @@ import {
   FREQUENCIES,
   PART_IDS,
   TILES,
+  coachDaysFit,
+  coachDaysOf,
   draftInput,
   draftProfile,
   firstWeek,
@@ -35,6 +35,7 @@ import {
   slotOf,
   swapSession,
   weekSummary,
+  withCoachDays,
   type Frequency,
   type SetupChoices,
   type Slot,
@@ -43,7 +44,7 @@ import {
 import { sessionName } from '../sessionName.ts';
 
 type Stage = 'name' | 'likes' | 'times' | 'week' | 'health';
-const STEPS: Stage[] = ['likes', 'times', 'week'];
+const STEPS: Stage[] = ['likes', 'times', 'week', 'health'];
 const QUESTION_COUNT = screeningQuestions(knowledgeRules).length;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -72,14 +73,15 @@ const planBase = (weekStart: string, notBefore: string) => ({
  * swap and accept — then the health self-check. Nothing is stored until the self-check is answered; then
  * everything is written at once (the app shell can't jump past a step while the person is still choosing).
  */
-export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id, style: PlanStyle) => void }) {
+export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id) => void }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [stage, setStage] = useState<Stage>('name');
   const [name, setName] = useState('');
-  const [style, setStyle] = useState<PlanStyle>('simple');
   const [nameError, setNameError] = useState(false);
   const [tiles, setTiles] = useState<TileId[]>([]);
+  const [coachDays, setCoachDays] = useState<Weekday[]>([]);
+  const [coachError, setCoachError] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [frequency, setFrequency] = useState<Frequency>('auto');
   const [workBreak, setWorkBreak] = useState(false);
@@ -101,8 +103,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ name, lang, tiles, slots, frequency, workBreak, style, ...mix }),
-    [name, lang, tiles, slots, frequency, workBreak, style, mix],
+    () => ({ name, lang, tiles, coachDays, slots, frequency, workBreak, ...mix }),
+    [name, lang, tiles, coachDays, slots, frequency, workBreak, mix],
   );
   const input = useMemo(() => week && draftInput(choices, planBase(week.weekStart, week.notBefore)), [week, choices]);
 
@@ -129,7 +131,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
     const weekStart = toIsoDate(weekOf(now)[0]!);
     const notBefore = localIso(now);
     // What was picked may have changed since the mix was set.
-    const hobbies = hobbiesOf(tiles);
+    const hobbies = hobbiesOf(tiles, coachDaysOf(choices));
     const kept = { ...mix, activityMix: mix.activityMix.filter((m) => hobbies.includes(m.activityTypeId)) };
     setMix(kept);
     const { sessions, notes } = firstWeek(draftInput({ ...choices, ...kept }, planBase(weekStart, notBefore)));
@@ -137,17 +139,17 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
     go('week');
   };
 
-  const step = STEPS.indexOf(stage === 'health' ? 'week' : stage);
+  const step = STEPS.indexOf(stage);
   return (
     <section className="setup" aria-labelledby="setup-h">
-      {step >= 0 && <StepBars n={step + 1} of={STEPS.length} label={t('setup.step', { n: step + 1, of: 3 })} />}
+      {step >= 0 && (
+        <StepBars n={step + 1} of={STEPS.length} label={t('setup.step', { n: step + 1, of: STEPS.length })} />
+      )}
       {stage === 'name' && (
         <NameStep
           heading={heading}
           name={name}
           error={nameError}
-          style={style}
-          onStyle={setStyle}
           onChange={(v) => {
             setName(v);
             setNameError(false);
@@ -163,13 +165,29 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           heading={heading}
           tiles={tiles}
           onChange={setTiles}
+          coachDays={coachDays}
+          coachError={coachError}
+          onCoachDays={(d) => {
+            setCoachDays(d);
+            setCoachError(false);
+          }}
           onBack={() => go('name')}
-          onNext={() => go('times')}
+          onNext={() => {
+            const days = coachDaysOf(choices);
+            if (!coachDaysFit(days)) {
+              setCoachError(true);
+              return;
+            }
+            setSlots(withCoachDays(slots, days));
+            setSlotsError(false);
+            go('times');
+          }}
         />
       )}
       {stage === 'times' && (
         <TimesStep
           heading={heading}
+          coached={coachDaysOf(choices).length > 0}
           slots={slots}
           frequency={frequency}
           error={slotsError}
@@ -187,7 +205,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
       {stage === 'week' && week && input && (
         <WeekStep
           heading={heading}
-          tiles={tiles}
+          choices={choices}
           week={week}
           message={message}
           mix={mix}
@@ -223,7 +241,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
                   flagged,
                 });
               }}
-              onDone={() => onDone(savedId.current!, style)}
+              onDone={() => onDone(savedId.current!)}
               onCancel={() => go('week')}
             />
           </div>
@@ -255,16 +273,12 @@ function NameStep({
   heading,
   name,
   error,
-  style,
-  onStyle,
   onChange,
   onNext,
 }: {
   heading: Heading;
   name: string;
   error: boolean;
-  style: PlanStyle;
-  onStyle: (s: PlanStyle) => void;
   onChange: (v: string) => void;
   onNext: () => void;
 }) {
@@ -296,8 +310,6 @@ function NameStep({
           </p>
         )}
       </div>
-      <StyleFields legend={t('style.title')} value={style} onChange={onStyle} />
-      <p className="small">{t('style.later')}</p>
       <Actions nextLabel={t('common.next')} />
       <p className="small">{t('health.disclaimer')}</p>
     </form>
@@ -308,16 +320,24 @@ function LikesStep({
   heading,
   tiles,
   onChange,
+  coachDays,
+  coachError,
+  onCoachDays,
   onBack,
   onNext,
 }: {
   heading: Heading;
   tiles: TileId[];
   onChange: (t: TileId[]) => void;
+  coachDays: Weekday[];
+  coachError: boolean;
+  onCoachDays: (d: Weekday[]) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const long = weekdayNames(i18n.resolvedLanguage);
+  const short = weekdayNames(i18n.resolvedLanguage, 'short');
   const toggle = (id: TileId) => onChange(tiles.includes(id) ? tiles.filter((x) => x !== id) : [...tiles, id]);
   return (
     <div className="setup-body">
@@ -342,6 +362,32 @@ function LikesStep({
       <p className="small" role="status">
         {tiles.length > 0 ? t('setup.likes.picked', { count: tiles.length }) : t('setup.likes.none')}
       </p>
+      {tiles.includes('freeletics') && (
+        <fieldset className="freq">
+          <legend>{t('setup.coach.days')}</legend>
+          <div className="freq-options">
+            {DAYS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={coachDays.includes(d)}
+                onClick={() =>
+                  onCoachDays(coachDays.includes(d) ? coachDays.filter((x) => x !== d) : [...coachDays, d])
+                }
+              >
+                <span aria-hidden="true">{short[d - 1]}</span>
+                <span className="sr-only">{long[d - 1]}</span>
+              </button>
+            ))}
+          </div>
+          <p className="small">{t('setup.coach.hint')}</p>
+          {coachError && (
+            <p className="error" role="alert">
+              {t('setup.coach.error')}
+            </p>
+          )}
+        </fieldset>
+      )}
       <Actions onBack={onBack} next={onNext} nextLabel={t('common.next')} />
     </div>
   );
@@ -357,6 +403,7 @@ function Check() {
 
 function TimesStep({
   heading,
+  coached,
   slots,
   frequency,
   workBreak,
@@ -368,6 +415,8 @@ function TimesStep({
   onNext,
 }: {
   heading: Heading;
+  /** The Coach days already have a time in the grid. */
+  coached: boolean;
   slots: Slot[];
   frequency: Frequency;
   workBreak: boolean;
@@ -388,6 +437,7 @@ function TimesStep({
         {t('setup.times.title')}
       </h2>
       <p className="lead">{t('setup.times.intro')}</p>
+      {coached && <p>{t('setup.coach.times')}</p>}
       <div className="slot-grid" role="group" aria-labelledby="setup-h">
         <span aria-hidden="true" />
         {PART_IDS.map((p) => (
@@ -467,7 +517,7 @@ function SlotRow({
 
 function WeekStep({
   heading,
-  tiles,
+  choices,
   week,
   message,
   mix,
@@ -477,7 +527,7 @@ function WeekStep({
   onNext,
 }: {
   heading: Heading;
-  tiles: TileId[];
+  choices: SetupChoices;
   week: Week;
   message: string;
   mix: Mix;
@@ -491,9 +541,10 @@ function WeekStep({
   const locale = localeOf(lang);
   const short = weekdayNames(lang, 'short');
   const long = weekdayNames(lang);
+  const { tiles } = choices;
+  const coachDays = coachDaysOf(choices);
   const needs = needsOf(tiles);
-  const labels = TILES.filter((x) => tiles.includes(x.id)).map((x) => t(`setup.tiles.${x.id}.label`));
-  const list = new Intl.ListFormat(locale, { type: 'conjunction' }).format(labels);
+  const hobbies = hobbiesOf(tiles, coachDays);
   const sum = weekSummary(week.sessions, activityCatalogue, knowledgeRules);
   const reached = sum.minutes >= sum.target;
   return (
@@ -501,7 +552,7 @@ function WeekStep({
       <h2 id="setup-h" ref={heading} tabIndex={-1}>
         {t('setup.week.title')}
       </h2>
-      <p className="lead">{labels.length > 0 ? t('setup.week.intro', { list }) : t('setup.week.introHome')}</p>
+      <p className="lead">{tiles.length > 0 ? t('setup.week.intro') : t('setup.week.introHome')}</p>
       {week.sessions.length === 0 ? (
         <p className="setup-empty">{t('setup.week.empty')}</p>
       ) : (
@@ -548,10 +599,12 @@ function WeekStep({
           })}
         </ul>
       )}
-      <fieldset className="setup-mix">
-        <legend>{t('setup.week.mix')}</legend>
-        <MixFields hobbies={hobbiesOf(tiles)} value={mix} onChange={onMix} withOff={false} />
-      </fieldset>
+      {hobbies.length > 0 && (
+        <fieldset className="setup-mix">
+          <legend>{t('setup.week.mix')}</legend>
+          <MixFields hobbies={hobbies} value={mix} onChange={onMix} withOff={false} />
+        </fieldset>
+      )}
       <p className="small" role="status">
         {message}
       </p>
@@ -577,9 +630,9 @@ function WeekStep({
             ' ' + t('setup.week.strength', { count: sum.strengthDays, min: sum.strengthDaysMin })}
         </p>
       </div>
-      {(needs.coach || needs.place) && (
+      {((needs.coach && coachDays.length === 0) || needs.place) && (
         <ul className="setup-notes">
-          {needs.coach && <li>{t('setup.week.needsCoach')}</li>}
+          {needs.coach && coachDays.length === 0 && <li>{t('setup.week.needsCoach')}</li>}
           {needs.place && <li>{t('setup.week.needsPlace')}</li>}
         </ul>
       )}

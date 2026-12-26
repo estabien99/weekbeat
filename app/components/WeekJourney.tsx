@@ -9,12 +9,15 @@ export function WeekJourney({
   weekStart,
   sessions,
   suggested,
+  planLabel,
 }: {
   focus: JourneyFocus;
   weekStart: string;
   sessions: readonly PlannedSession[];
   /** Days the shown proposal has for the step; without a proposal the line says how to get one. */
   suggested?: number;
+  /** What the button for a proposal says right now. */
+  planLabel: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -31,7 +34,7 @@ export function WeekJourney({
       <h3 id="week-journey">{exerciseLibrary.find((e) => e.id === focus.exerciseId)?.name[lang]}</h3>
       <p className="muted">
         {text}
-        {count === 0 && suggested === undefined && ` ${t('week.journeyHint')}`}
+        {count === 0 && suggested === undefined && ` ${t('week.journeyHint', { button: planLabel })}`}
       </p>
       <a href={JOURNEY_HASH}>{t('journey.now.open')}</a>
     </section>

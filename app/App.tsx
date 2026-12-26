@@ -32,7 +32,7 @@ import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibr
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { Adventure } from './pages/Adventure.tsx';
-import { ME_HASH, meHash, mePartFromHash } from './mePages.ts';
+import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
@@ -216,11 +216,11 @@ export function App() {
           ) : !ready ? null : household === null || setupActive ? (
             <Setup
               onStart={() => setSetupActive(true)}
-              onDone={(id, style) => {
+              onDone={(id) => {
                 select(id);
                 setSetupActive(false);
-                // The first week is planned and accepted in the setup: start on "Heute", or on what the person asked for.
-                location.hash = style === 'adventure' ? ADVENTURE_HASH : style === 'personal' ? meHash('mix') : '#/';
+                // The first week is planned and accepted in the setup: everyone starts on "Heute" (#220).
+                location.hash = '#/';
               }}
             />
           ) : page === 'me' ? (

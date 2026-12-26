@@ -2,17 +2,21 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
+import type { Weekday } from '../core/index.ts';
 import {
   DRAFT_ID,
+  coachDaysFit,
   draftInput,
   firstWeek,
   goalOf,
   hobbiesOf,
   needsOf,
   saveSetup,
+  setupGoal,
   swapSession,
   weekSummary,
   windowsOf,
+  withCoachDays,
   type SetupChoices,
 } from './setupPlan.ts';
 
@@ -63,6 +67,67 @@ describe('setup choices', () => {
     expect(goalOf('auto', ['1-evening', '3-evening', '5-evening'], knowledgeRules).sessions).toBe(3);
     const all = ([1, 2, 3, 4, 5, 6, 7] as const).map((d) => `${d}-evening` as const);
     expect(goalOf('auto', all, knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
+  });
+});
+
+describe('Freeletics Coach days (#220)', () => {
+  const all = ([1, 2, 3, 4, 5, 6] as const).map((d) => `${d}-evening` as const);
+  const coached = (over: Partial<SetupChoices> = {}) =>
+    choices({ tiles: ['mtb', 'freeletics'], coachDays: [4, 2], slots: all, frequency: 'auto', ...over });
+  const coachDates = (c: SetupChoices, notBefore = base.notBefore) =>
+    firstWeek(draftInput(c, { ...base, notBefore }))
+      .sessions.filter((s) => s.programmeId)
+      .map((s) => s.start.slice(0, 10));
+
+  it('takes 2 to 5 days, or none for now', () => {
+    expect([[], [1], [1, 2], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]].map((d) => coachDaysFit(d as Weekday[]))).toEqual([
+      true,
+      false,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('gives a day without a time the evening', () => {
+    expect(withCoachDays(['2-morning'], [2, 4])).toEqual(['2-morning', '4-evening']);
+  });
+
+  it.each([
+    [['mtb', 'freeletics']],
+    [['freeletics']],
+    [['freeletics', 'gym', 'home']],
+    [['freeletics', 'run', 'yoga', 'box', 'hiit']],
+  ] as const)('puts Freeletics on exactly those days with %j', (tiles) => {
+    for (const coachDays of [
+      [2, 4],
+      [1, 3, 5],
+      [1, 2, 3, 4, 5],
+      [5, 6],
+    ] as Weekday[][]) {
+      const dates = coachDates(coached({ tiles: [...tiles], coachDays }));
+      expect(dates).toEqual(coachDays.map((d) => `2026-11-${22 + d}`));
+    }
+  });
+
+  it('counts through the whole week in the reasons', () => {
+    const whys = firstWeek(draftInput(coached({ coachDays: [2, 6], slots: all, frequency: 3 }), base)).sessions;
+    expect(whys.map((s) => /\((\d) von 3\)/.exec(s.why.de)?.[1])).toEqual(['1', '2', '3']);
+  });
+
+  it('does not make up Coach days already gone', () => {
+    expect(coachDates(coached(), '2026-11-25T10:00')).toEqual(['2026-11-26']);
+    expect(coachDates(coached(), '2026-11-27T10:00')).toEqual([]);
+  });
+
+  it('plans nothing else when Freeletics is all the person picked', () => {
+    const c = coached({ tiles: ['freeletics'], coachDays: [1, 3, 5] });
+    expect(setupGoal(c, knowledgeRules).sessions).toBe(3);
+    expect(firstWeek(draftInput(c, base)).sessions.every((s) => s.programmeId)).toBe(true);
+  });
+
+  it('ignores the days once Freeletics is not picked', () => {
+    expect(coachDates(coached({ tiles: ['mtb'] }))).toEqual([]);
   });
 });
 
@@ -197,6 +262,23 @@ describe('saveSetup', () => {
     const stored = await db.plannedSessions.toArray();
     expect(stored).toHaveLength(3);
     expect(stored.every((s) => s.profileId === id && s.status === 'accepted' && !s.id.includes(DRAFT_ID))).toBe(true);
+  });
+
+  it('stores the Coach plan and ties its sessions to it', async () => {
+    const c = choices({
+      tiles: ['mtb', 'freeletics'],
+      coachDays: [1, 3],
+      slots: ['1-evening', '3-evening', '6-morning'],
+    });
+    const { sessions } = firstWeek(draftInput(c, base));
+    const id = await saveSetup(db, c, knowledgeRules, sessions, { today: MON, flagged: false });
+    const [coach] = await db.programmes.toArray();
+    expect(coach).toMatchObject({ profileId: id, connectorId: 'freeletics-coach', daysPerWeek: 2, weekdays: [1, 3] });
+    const stored = (await db.plannedSessions.toArray()).filter((s) => s.programmeId);
+    expect(stored.map((s) => [s.start.slice(0, 10), s.programmeId])).toEqual([
+      ['2026-11-23', coach!.id],
+      ['2026-11-25', coach!.id],
+    ]);
   });
 
   it('keeps the week unsaved when the self-check had a yes (the plan rests)', async () => {

@@ -23,7 +23,7 @@
     "journeyDays_one": "On {{count}} day this week.",
     "journeyDays_other": "On {{count}} days this week.",
     "journeyNone": "Not in this week yet.",
-    "journeyHint": "Tap \"Plan my week\" and Weekbeat suggests days.",
+    "journeyHint": "Tap \"{{button}}\" and Weekbeat suggests days.",
     "journey": "Your journey: {{name}}",
     "journeySuggested_one": "{{count}} day suggested.",
     "journeySuggested_other": "{{count}} days suggested."
@@ -201,7 +201,7 @@
   "setup": {
     "step": "Step {{n}} of {{of}}",
     "title": "Welcome to Weekbeat",
-    "intro": "Three short steps and your first week is ready. Everything stays on this device.",
+    "intro": "Four short steps: sports, times, your first week and five questions about health. Everything stays on this device.",
     "name": "What's your name?",
     "likes": {
       "title": "What do you like doing?",
@@ -279,7 +279,7 @@
     },
     "week": {
       "title": "Your first week",
-      "intro": "Built around {{list}}. Swap what doesn't fit.",
+      "intro": "From your times and what you like to do. Swap what doesn’t fit.",
       "introHome": "Sessions at home. Swap what doesn't fit.",
       "empty": "Nothing fits your times this week any more. Plan the next one under “Week”.",
       "listLabel": "Proposal for this week",
@@ -293,14 +293,20 @@
       "whoBelow": "{{minutes}} of the {{target}} minutes of the WHO weekly target planned (counted as moderate). Every bit of movement counts.",
       "strength_one": "Strength on {{count}} day (WHO: on {{min}} days).",
       "strength_other": "Strength on {{count}} days (WHO: on {{min}} days).",
-      "needsCoach": "Freeletics: add your Coach days under “Me” and Weekbeat plans them in.",
+      "needsCoach": "Freeletics isn’t in yet: enter your Coach days under “Me” → “People and times”, then Weekbeat plans them.",
       "needsPlace": "Gym, pool or bouldering hall: Weekbeat plans without travel time for now. Add travel, hours and membership under “Me” → “Places”.",
       "accept": "Looks good, let's go",
       "healthNext": "One more thing first: {{count}} questions about your health.",
       "mix": "More or less of it?",
       "mixed": "Week proposed again."
     },
-    "healthTitle": "A quick health check"
+    "healthTitle": "A quick health check",
+    "coach": {
+      "days": "On which days do you train with the Coach?",
+      "hint": "Weekbeat plans these days for Freeletics. If you don’t know them yet, just go on.",
+      "error": "The Coach trains 2 to 5 times a week. Choose 2 to 5 days or none.",
+      "times": "Your Freeletics days are already ticked. If you train at another time then, change it here."
+    }
   },
   "profile": {
     "name": "First name",
@@ -494,7 +500,8 @@
     "nothing": "There is no proposal for this week right now.",
     "sessions": "Sessions",
     "fallbackTitle": "Short alternative: {{day}}, {{from}}–{{to}}",
-    "combo": "Combo: visit and workout in one session"
+    "combo": "Combo: visit and workout in one session",
+    "more": "Suggest more"
   },
   "membership": {
     "title": "Memberships",
@@ -1996,8 +2003,6 @@
     }
   },
   "style": {
-    "title": "How would you like to start?",
-    "later": "You can change this any time under “Me”.",
     "keeps": "Change it any time. Your goals and entries stay.",
     "simple": {
       "name": "Simple",

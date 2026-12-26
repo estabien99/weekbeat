@@ -203,6 +203,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     ? coachChecklist(coach, [...(sessions ?? []), ...proposals.map((p) => p.session)])
     : undefined;
 
+  const planLabel = t(shown ? 'plan.remake' : planned.length > 0 ? 'plan.more' : 'plan.make');
   const showPlan = () => {
     setShownFor(key);
     setDismissed(new Set());
@@ -327,9 +328,9 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
         <p className="muted">{t('week.past')}</p>
       ) : (
         <div className="plan-bar">
-          {/* While proposals are open, accepting them is the main action; otherwise planning is. */}
-          <button type="button" className={proposed > 1 ? 'ghost' : undefined} onClick={showPlan}>
-            {shown ? t('plan.remake') : t('plan.make')}
+          {/* Planning is the main action only while the week is empty; with open proposals, accepting them is (#220). */}
+          <button type="button" className={proposed > 1 || planned.length > 0 ? 'ghost' : undefined} onClick={showPlan}>
+            {planLabel}
           </button>
           {proposed > 1 && (
             <button type="button" onClick={() => void acceptAll()}>
@@ -418,6 +419,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
       {journey && !past && !held && !pausedUntil && (
         <WeekJourney
           focus={journey}
+          planLabel={planLabel}
           weekStart={weekStart}
           sessions={sessions ?? []}
           suggested={
