@@ -5,6 +5,7 @@ import type { Id, Lang, Profile } from '../../core/index.ts';
 import { IntervalsError, intervalsIcu } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import {
   CLIENT_ID,
+  allowDistance,
   deleteGarminActivities,
   disconnectGarmin,
   garminStatus,
@@ -98,6 +99,10 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
       setWorking(false);
     }
   };
+  const addDistance = async () => {
+    await allowDistance(person.id, new Date());
+    await sync(person.id);
+  };
   const disconnect = async () => {
     setError('');
     const r = await disconnectGarmin(person.id, false);
@@ -144,6 +149,14 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
               ? t('garmin.lastSync', { when: date(status.state.syncedAt), count: status.activities })
               : ''}
           </p>
+          {!status.state.distance && (
+            <div className="subcard">
+              <p>{t('garmin.distanceConsent', { name: person.name })}</p>
+              <button type="button" disabled={working} onClick={() => void addDistance()}>
+                {t('garmin.addDistance')}
+              </button>
+            </div>
+          )}
           <div className="actions">
             <button type="button" disabled={working} onClick={() => void sync(person.id)}>
               {working ? t('garmin.syncing') : t('garmin.syncNow')}

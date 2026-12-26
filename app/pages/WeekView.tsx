@@ -12,6 +12,7 @@ import {
   isoWeek,
   isoWeekday,
   mergedSessions,
+  distanceOf,
   sessionOfPlanned,
   planSnacks,
   planWeek,
@@ -43,6 +44,7 @@ import { Segmented } from '../components/ui/Segmented.tsx';
 import { WeekReview } from '../components/WeekReview.tsx';
 import { useDateText } from '../useDateText.ts';
 import { db } from '../db.ts';
+import { kmText } from '../distance.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
 import { membershipLabel } from '../memberships.ts';
 import { loadJourneyFocus } from '../journeyData.ts';
@@ -528,6 +530,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
                           {s.status === 'done' && (
                             <p className="ok">
                               {t('plan.statusDone')}
+                              <Km logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />
                               {sessionOfPlanned(logged, s.id)?.combo && ` · ${t('plan.combo')}`}
                             </p>
                           )}
@@ -696,6 +699,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
                               from: m.primary.start.slice(11, 16),
                               to: endTime(m.primary.start, m.primary.durationMin),
                             })}
+                            <Km logs={m.logs} />
                           </span>
                         </p>
                         <p className="ok">{t('week.logged')}</p>
@@ -879,6 +883,14 @@ function CoachCard({
 }
 
 /** "Garmin [device model]" under a session with Garmin data (Garmin API Brand Guidelines, #128). */
+/** " · 18,2 km" next to a time, when one of the logs knows it. */
+function Km({ logs }: { logs: readonly LoggedActivity[] }) {
+  const { t, i18n } = useTranslation();
+  const km = distanceOf(logs);
+  if (km === undefined) return null;
+  return <> · {t('distance.km', { km: kmText(km, (i18n.resolvedLanguage ?? 'de') as Lang) })}</>;
+}
+
 function RecordedWith({ logs }: { logs: readonly LoggedActivity[] }) {
   const { t } = useTranslation();
   const garmin = logs.find((l) => l.source === GARMIN_SOURCE);

@@ -26,6 +26,8 @@ export const REVOKE_URL = `${INTERVALS_ORIGIN}/api/v1/disconnect-app`;
 export const SCOPE = 'ACTIVITY:READ';
 /** The fields read from each activity; nothing else is requested. */
 export const FIELDS = ['id', 'start_date_local', 'type', 'moving_time', 'elapsed_time', 'device_name', 'source'];
+/** Read as well once the person agreed to it (#210). */
+export const DISTANCE_FIELD = 'distance';
 
 /** `LoggedActivity.source` of activities that came from Garmin Connect; others from intervals.icu keep this one. */
 export const GARMIN_SOURCE = 'garmin';
@@ -149,6 +151,7 @@ export interface IntervalsActivity {
   startLocal: string;
   type: string;
   durationMin: number;
+  distanceKm?: number;
   device?: string;
   source: string;
 }
@@ -190,6 +193,10 @@ export function parseActivities(json: unknown): ActivityPage {
       startLocal: start.slice(0, 16),
       type,
       durationMin: Math.max(1, Math.round(seconds / 60)),
+      // Metres in the answer; two decimals are plenty. Indoor sessions often come with 0.
+      ...(typeof raw.distance === 'number' && raw.distance >= 10
+        ? { distanceKm: Math.round(raw.distance / 10) / 100 }
+        : {}),
       ...(device ? { device } : {}),
       source,
     });
@@ -199,10 +206,14 @@ export function parseActivities(json: unknown): ActivityPage {
 
 /** GET the person's activities between two local dates (inclusive), newest first. */
 export async function fetchActivities(
-  p: { accessToken: string; from: string; to: string; signal?: AbortSignal },
+  p: { accessToken: string; from: string; to: string; distance?: boolean; signal?: AbortSignal },
   fetchFn: FetchFn = fetch,
 ): Promise<ActivityPage> {
-  const q = new URLSearchParams({ oldest: p.from, newest: p.to, fields: FIELDS.join(',') });
+  const q = new URLSearchParams({
+    oldest: p.from,
+    newest: p.to,
+    fields: [...FIELDS, ...(p.distance ? [DISTANCE_FIELD] : [])].join(','),
+  });
   let res: Response;
   try {
     res = await fetchFn(`${INTERVALS_ORIGIN}/api/v1/athlete/0/activities?${q.toString()}`, {
@@ -300,6 +311,7 @@ export function toLogs(
       activityTypeId: type.id,
       start: a.startLocal,
       durationMin: a.durationMin,
+      ...(a.distanceKm !== undefined ? { distanceKm: a.distanceKm } : {}),
       source: garmin ? GARMIN_SOURCE : INTERVALS_SOURCE,
       sourceRef: `${REF_PREFIX}${a.id}`,
       ...(a.device ? { device: a.device } : {}),
@@ -330,8 +342,8 @@ export const intervalsIcu: Connector = {
     {
       host: INTERVALS_HOST,
       sends: {
-        de: 'Beim Verbinden und Abrufen: der Zugangsschlüssel, den intervals.icu dafür ausgibt, und der Zeitraum. intervals.icu schickt zurück: Art, Beginn, Dauer und Gerät deiner Aktivitäten. Nichts aus Weekbeat wird hochgeladen.',
-        en: 'When connecting and fetching: the access key intervals.icu issues for it, and the date range. intervals.icu sends back the type, start, length and device of your activities. Nothing from Weekbeat is uploaded.',
+        de: 'Beim Verbinden und Abrufen: der Zugangsschlüssel, den intervals.icu dafür ausgibt, und der Zeitraum. intervals.icu schickt zurück: Art, Beginn, Dauer, Kilometer und Gerät deiner Aktivitäten. Nichts aus Weekbeat wird hochgeladen.',
+        en: 'When connecting and fetching: the access key intervals.icu issues for it, and the date range. intervals.icu sends back the type, start, length, distance and device of your activities. Nothing from Weekbeat is uploaded.',
       },
       healthData: true,
     },

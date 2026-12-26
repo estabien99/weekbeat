@@ -8,6 +8,7 @@ import type {
   PlannedSession,
   Profile,
 } from '../model/types.ts';
+import { distanceOf } from '../model/merge.ts';
 import { DAY_MIN, type Interval, hhmmToMin, minuteOfWeek } from './time.ts';
 import { travelTo } from './workBreak.ts';
 import type { Candidate, PlanInput } from './types.ts';
@@ -18,6 +19,8 @@ export interface Done {
   activity?: ActivityType;
   start: number;
   durationMin: number;
+  /** Kilometres, when known (#210). */
+  distanceKm?: number;
   travelMin: number;
   programmeId?: Id;
   /** Where it happens or happened: visits count toward check-in limits. */
@@ -96,11 +99,19 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
       ? [...new Set(s.workout.exerciseIds.flatMap((id) => exercises.get(id)?.primary ?? []))]
       : ((byId.get(s.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]);
   const inBreak = (m: number) => windows.some((w) => w.workBreak && w.start <= m && m < w.end);
+  // The kilometres of a session: from any of its logs, whatever source knew them.
+  const groupKm = (primaryId: Id) =>
+    distanceOf(input.logs.filter((l) => l.id === primaryId || l.mergedIntoId === primaryId));
+  const loggedKm = (plannedId: Id) => {
+    const log = input.logs.find((l) => l.plannedSessionId === plannedId);
+    return log && groupKm(log.mergedIntoId ?? log.id);
+  };
   const fromAnchors: Done[] = anchors.map((s) => ({
     activity: byId.get(s.activityTypeId),
     worked: workedBy(s),
     start: minuteOfWeek(s.start, weekStart),
     durationMin: s.durationMin,
+    distanceKm: loggedKm(s.id) ?? (s.status === 'done' ? undefined : s.distanceKm),
     travelMin: travelTo(s.placeId ? places.get(s.placeId) : undefined, inBreak(minuteOfWeek(s.start, weekStart))),
     programmeId: s.programmeId,
     placeId: s.placeId,
@@ -114,6 +125,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
       worked: workedBy(l),
       start: minuteOfWeek(l.start, weekStart),
       durationMin: l.durationMin,
+      distanceKm: groupKm(l.id),
       travelMin: 0,
       placeId: l.placeId,
     }));

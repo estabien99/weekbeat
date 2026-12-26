@@ -1,5 +1,6 @@
 import type { WeekbeatDB } from './db.ts';
 import { addLog, overlapMin } from './merge.ts';
+import { validDistance } from './goals.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, LoggedActivity, PlannedSession } from './types.ts';
 
@@ -17,6 +18,8 @@ export interface LogCorrection {
   /** Local date and time, YYYY-MM-DDTHH:mm. */
   start: string;
   durationMin: number;
+  /** Kilometres; undefined clears them. */
+  distanceKm?: number;
 }
 
 /** Logs made in Weekbeat itself: a manual entry, the "done" tap or a check-in. */
@@ -69,6 +72,7 @@ export async function correctLog(db: WeekbeatDB, id: Id, c: LogCorrection): Prom
   if (!Number.isInteger(c.durationMin) || c.durationMin < 1) {
     throw new ValidationError('durationMin', 'Duration must be a positive whole number of minutes');
   }
+  if (!validDistance(c.distanceKm)) throw new ValidationError('distanceKm', 'Distance must be above 0 km');
   if (!c.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
   await db.transaction('rw', db.loggedActivities, db.plannedSessions, async () => {
     const log = await editable(db, id);
@@ -78,7 +82,7 @@ export async function correctLog(db: WeekbeatDB, id: Id, c: LogCorrection): Prom
       group,
       group.filter((l) => l.id !== id),
     );
-    await addLog(db, { ...log, ...c, mergedIntoId: undefined });
+    await addLog(db, { ...log, ...c, distanceKm: c.distanceKm, mergedIntoId: undefined });
   });
 }
 
@@ -117,7 +121,7 @@ async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<Planne
 /**
  * Adds logs recorded by a device or app (Garmin via intervals.icu, #128) and merges each with the person's log of the
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
- * once. Returns how many were added.
+ * once; it only gets its kilometres when it had none yet (#210). Returns how many were added.
  *
  * A recording of one of the `coachTypes` that clearly is an accepted coach session (`coachSessionOf`) completes it (#198): it is done, without
  * asking, and counts as the planned activity, as when tapped (a watch only says "strength"). A session at a place stays open, because only the person knows whether it was a visit there.
@@ -129,18 +133,23 @@ export async function addRecordedLogs(
 ): Promise<number> {
   let added = 0;
   await db.transaction('rw', db.loggedActivities, db.plannedSessions, async () => {
-    const known = new Set<string>();
+    const known = new Map<string, LoggedActivity>();
     for (const profileId of new Set(logs.map((l) => l.profileId))) {
       for (const l of await db.loggedActivities.where('profileId').equals(profileId).toArray()) {
-        if (l.sourceRef) known.add(`${profileId}|${l.sourceRef}`);
+        if (l.sourceRef) known.set(`${profileId}|${l.sourceRef}`, l);
       }
     }
     const sorted = [...logs].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
     for (const l of sorted) {
       if (correctable(l)) throw new ValidationError('log', 'Only device or app recordings come in this way');
       const key = l.sourceRef ? `${l.profileId}|${l.sourceRef}` : '';
-      if (key && known.has(key)) continue;
-      if (key) known.add(key);
+      const before = known.get(key);
+      if (before) {
+        if (before.distanceKm === undefined && l.distanceKm !== undefined)
+          await db.loggedActivities.update(before.id, { distanceKm: l.distanceKm });
+        continue;
+      }
+      if (key) known.set(key, l);
       const session = coachTypes.has(l.activityTypeId) ? await coachSessionOf(db, l) : undefined;
       await addLog(db, {
         ...l,

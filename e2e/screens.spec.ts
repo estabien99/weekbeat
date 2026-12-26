@@ -305,11 +305,14 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await shot(page, '4c-log', project, lang);
       await page.getByLabel(t.manualLog.duration).fill('40');
+      // Kilometres are optional and show next to the time.
+      await page.getByLabel(t.distance.label).fill(lang === 'de' ? '12,5' : '12.5');
       await page.getByRole('button', { name: t.manualLog.save }).click();
       await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
       // It shows on today's day as logged.
       await page.locator('.strip-day').nth(2).click();
       await expect(page.locator('.day .session.logged')).toContainText(t.week.logged);
+      await expect(page.locator('.day .session.logged')).toContainText(lang === 'de' ? '12,5 km' : '12.5 km');
       // "Trained this week": six body areas, the ones not trained yet dashed; open areas go first in planning.
       const coverage = page.getByRole('region', { name: t.coverage.title });
       await expect(coverage.locator('.chip')).toHaveCount(6);
@@ -1752,6 +1755,7 @@ async function fakeIntervals(page: Page) {
           start_date_local: '2026-11-17T18:00:00',
           type: 'MountainBikeRide',
           moving_time: 5400,
+          distance: 18240.6,
           device_name: 'Edge 530',
           source: 'GARMIN_CONNECT',
         },
@@ -1811,6 +1815,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: new RegExp(`^${lang === 'de' ? 'Dienstag' : 'Tuesday'}`) }).click();
       const ride = page.locator('section.day .session.logged');
       await expect(ride).toContainText(t.garmin.recordedWith.replace('{{device}}', 'Garmin Edge 530'));
+      await expect(ride).toContainText(lang === 'de' ? '18,24 km' : '18.24 km');
       await expectAccessible(page);
       await shot(page, '32c-garmin-week', project, lang);
 

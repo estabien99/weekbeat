@@ -138,6 +138,14 @@ describe('token exchange and revoke', () => {
 });
 
 describe('activities', () => {
+  it('reads the distance in kilometres when asked to, and nothing from an indoor 0', async () => {
+    const s = stub(() => json([activity({ distance: 18240.6 }), activity({ id: 'i2', distance: 0 })]));
+    const p = { accessToken: 'tok', from: '2026-11-09', to: '2026-12-09', distance: true };
+    const page = await fetchActivities(p, s.fn);
+    expect(new URL(s.calls[0]!.url).searchParams.get('fields')).toContain('distance');
+    expect(page.activities.map((a) => a.distanceKm)).toEqual([18.24, undefined]);
+  });
+
   it('asks for one date range and only the fields it needs', async () => {
     const s = stub(() => json([activity()]));
     const page = await fetchActivities({ accessToken: 'tok', from: '2026-11-09', to: '2026-12-09' }, s.fn);
