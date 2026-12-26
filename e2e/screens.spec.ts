@@ -1925,6 +1925,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.track.duet.replace('{{names}}', 'Sam') }).click();
       await expect(list.locator('li')).toHaveCount(2);
       await expect(list).toContainText('Sam');
+      // Both were active on Monday: a second voice, and the card says so.
+      await expect(page.getByText(t.track.secondVoice)).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '12b-track-duet', project, lang);
@@ -2224,6 +2226,59 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await expect(page.getByRole('region', { name: t.track.title })).toBeVisible();
       await expect(card).toHaveCount(0);
+    });
+
+    test(`season mix: a finished season in one go, with both stories (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string; householdId: string }>(page, 'profiles');
+      const home = await firstRow<{ id: string; memberIds: string[] }>(page, 'households');
+      const log = (profileId: string, start: string, activityTypeId: string) => ({
+        id: `m-${profileId}-${start}`,
+        profileId,
+        start,
+        activityTypeId,
+        durationMin: 40,
+        source: 'manual',
+      });
+      await seed(page, {
+        profiles: [{ ...alex, id: 'sam', name: 'Sam' }],
+        households: [{ ...home, memberIds: [alex.id, 'sam'], gameMode: 'cooperative' }],
+        loggedActivities: [
+          log(alex.id, '2026-06-24T18:00', 'mtb'),
+          log(alex.id, '2026-07-06T18:00', 'weight-training'),
+          log(alex.id, '2026-07-08T18:00', 'bodyweight-circuit'),
+          log('sam', '2026-07-08T19:00', 'yoga'),
+          log('sam', '2026-07-15T19:00', 'swimming-laps'),
+          log(alex.id, '2026-10-20T18:00', 'yoga'),
+          log(alex.id, '2026-10-27T18:00', 'yoga'),
+        ],
+      });
+      await page.goto('/#/track');
+      // Autumn still runs, so only the summer has a mix.
+      const open = page.getByRole('link', { name: t.season.open });
+      await expect(open).toHaveCount(1);
+      await open.click();
+      await expect(page).toHaveTitle(title(t.season.title));
+      const hero = page.locator('.track .hero');
+      await expect(hero).toContainText(t.season.songs_other.replace('{{count}}', '3'));
+      await expect(hero.getByRole('button', { name: t.finale.previous })).toBeDisabled();
+      await hero.getByRole('button', { name: t.finale.next }).click();
+      await expect(hero).toContainText('Yoga');
+      const shared = t.season.together.replace('{{days}}', DAY_NAMES[lang].wednesday);
+      await expect(hero).toContainText(shared);
+      await expect(page.locator('.mix-story li')).toHaveCount(3);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12e-season-mix', project, lang);
+      await hero.getByRole('button', { name: t.finale.play }).click();
+      await hero.getByRole('button', { name: t.track.stop, exact: true }).click();
+      await expect(hero.getByRole('button', { name: t.finale.play })).toBeVisible();
+
+      // A season that still runs has none yet.
+      await page.goto('/#/saison/autumn-2026');
+      await expect(page.locator('main')).toContainText(t.season.notYet);
     });
 
     test(`track album: past weeks as songs, open one, back to this week (${lang})`, async ({ page }, info) => {

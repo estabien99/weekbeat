@@ -1386,7 +1386,22 @@
         "Coffee's On",
         "Little Break"
       ]
-    }
+    },
+    "secondVoice": "You were active on the same day. The duet gets a second voice here."
+  },
+  "season": {
+    "title": "Season mix",
+    "back": "To the track",
+    "open": "Play the season mix",
+    "notYet": "The mix is there once a season is over and has songs.",
+    "songs_one": "{{count}} song in a row",
+    "songs_other": "{{count}} songs in a row",
+    "week": "Week {{week}} · song {{n}} of {{of}}",
+    "story": "Your season",
+    "storyShared": "Your season together",
+    "you": "You",
+    "small": "Little things in between",
+    "together": "Active on the same day: {{days}}."
   },
   "journey": {
     "title": "Your journeys",

@@ -198,7 +198,15 @@ export function trackBpm(notes: readonly TrackNote[], metOf: (id: Id) => number 
   return Math.min(max, Math.max(min, Math.round(base + perMet * average)));
 }
 
-export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+/** Days (0 = Monday) on which at least two people did something: the duet's second voice (#207). */
+export function sharedDays(notes: readonly TrackNote[]): number[] {
+  const people = new Map<number, Set<Id>>();
+  for (const n of notes) if (n.done) people.set(n.day, (people.get(n.day) ?? new Set()).add(n.profileId));
+  return [...people].flatMap(([day, who]) => (who.size > 1 ? [day] : [])).sort((a, b) => a - b);
+}
+
+export const SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const;
+export type Season = (typeof SEASONS)[number];
 
 /** A past week as a song: its done notes and what its name is picked from. */
 export interface Song {
@@ -218,7 +226,7 @@ export interface Album {
 const mondayOf = (iso: string): IsoDate => toIsoDate(weekOf(new Date(`${iso.slice(0, 10)}T12:00`))[0]!);
 
 /** The season most of the week lies in, by calendar month of its Thursday (as the ISO week's year is decided). */
-function seasonOf(weekStart: IsoDate): { season: Season; year: number } {
+export function seasonOf(weekStart: IsoDate): { season: Season; year: number } {
   const thursday = weekOf(new Date(`${weekStart}T12:00`))[3]!;
   const month = thursday.getMonth() + 1;
   const year = thursday.getFullYear();
@@ -268,4 +276,32 @@ export function trackAlbums(input: Omit<TrackInput, 'profileIds'> & { profileId:
     else albums.push({ season, year, songs: [song] });
   }
   return albums;
+}
+
+/** A week in a season's mix: everyone's done notes, and the days on which two of them were active. */
+export interface MixWeek extends Song {
+  shared: number[];
+}
+
+/**
+ * A finished season as one long mix (#207), oldest week first: the songs of everyone in `profileIds`, week by week.
+ * The first person's song names the week, else the other's. Empty while the season runs. No totals and no order of
+ * people by what they did.
+ */
+export function seasonMix(input: Omit<TrackInput, 'snacks'> & { season: Season; year: number }): MixWeek[] {
+  const { season, year, profileIds, catalogue, ...rows } = input;
+  const now = seasonOf(input.weekStart);
+  if (now.season === season && now.year === year) return [];
+  const weeks = new Map<IsoDate, Song[]>();
+  for (const profileId of profileIds) {
+    const album = trackAlbums({ ...rows, catalogue, profileId }).find((a) => a.season === season && a.year === year);
+    for (const s of album?.songs ?? []) weeks.set(s.track.weekStart, [...(weeks.get(s.track.weekStart) ?? []), s]);
+  }
+  return [...weeks]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([weekStart, songs]) => {
+      const notes = songs.flatMap((s) => s.track.notes);
+      const bpm = trackBpm(notes, (id) => catalogue.find((a) => a.id === id)?.met);
+      return { ...songs[0]!, track: { weekStart, notes, bpm }, shared: sharedDays(notes) };
+    });
 }

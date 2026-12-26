@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import type { LoggedActivity, PlannedSession, PracticeSet } from '../model/types.ts';
-import { INSTRUMENTS, type TrackInput, trackAlbums, weekTrack } from './track.ts';
+import { INSTRUMENTS, type TrackInput, seasonMix, sharedDays, trackAlbums, weekTrack } from './track.ts';
 
 // 2026-11-16 is a Monday.
 const MONDAY = '2026-11-16';
@@ -217,5 +217,50 @@ describe('trackAlbums', () => {
     const songs = albums({ logs: [watch, log('2026-11-09T00:05', { mergedIntoId: watch.id })] })[0]!.songs;
     expect(songs).toHaveLength(1);
     expect(songs[0]!.track.notes).toHaveLength(1);
+  });
+});
+
+describe('seasonMix (#207)', () => {
+  const mix = (over: Partial<Parameters<typeof seasonMix>[0]> = {}) =>
+    seasonMix({
+      season: 'summer',
+      year: 2026,
+      weekStart: MONDAY,
+      profileIds: ['p', 'q'],
+      logs: [],
+      planned: [],
+      sets: [],
+      catalogue: activityCatalogue,
+      ...over,
+    });
+  const logs = [
+    log('2026-07-06T18:00'),
+    log('2026-07-06T19:00', { profileId: 'q', activityTypeId: 'yoga' }),
+    log('2026-07-08T18:00', { profileId: 'q', activityTypeId: 'yoga' }),
+    log('2026-06-24T18:00', { profileId: 'q', activityTypeId: 'yoga' }),
+    log('2026-10-07T18:00'),
+    log('2026-07-07T18:00', { profileId: 'stranger' }),
+  ];
+
+  it('plays everyone’s weeks of the season in order, with the days two were active', () => {
+    expect(mix({ logs }).map((w) => [w.track.weekStart, w.theme, w.track.notes.length, w.shared])).toEqual([
+      ['2026-06-22', 'melody', 1, []],
+      ['2026-07-06', 'drums', 3, [0]],
+    ]);
+    expect(mix({ logs, profileIds: ['p'] }).map((w) => w.track.notes.length)).toEqual([1]);
+  });
+
+  it('has nothing for a season that still runs or had no songs', () => {
+    expect(mix({ logs, season: 'autumn' })).toEqual([]);
+    expect(mix({ logs, season: 'spring' })).toEqual([]);
+  });
+
+  it('counts a day as shared only when both have done something', () => {
+    const { notes } = track({
+      profileIds: ['p', 'q'],
+      logs: [log('2026-11-16T18:00'), log('2026-11-16T19:00'), log('2026-11-17T18:00')],
+      planned: [session('2026-11-17T18:00', { profileId: 'q' })],
+    });
+    expect(sharedDays(notes)).toEqual([]);
   });
 });
