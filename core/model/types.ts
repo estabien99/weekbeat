@@ -418,6 +418,16 @@ export interface PlannedSession {
   workout?: SessionWorkout;
   /** Connector id of the coach app the person does this session with, when no programme planned it (#155). */
   coachId?: Id;
+  /** A class the person booked elsewhere (#203): it stands, so nothing offers to move it. */
+  booking?: Booking;
+}
+
+/** As the person typed it from their booking; Weekbeat neither books nor cancels. */
+export interface Booking {
+  /** What the class is called; without it the activity's name. */
+  name?: string;
+  /** Local date and time until which it can be cancelled. */
+  cancelBy?: IsoDateTime;
 }
 
 /** A built-in workout template (core/workouts): which muscle groups it works and with what. */

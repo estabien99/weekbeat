@@ -3,11 +3,12 @@ import { COACH_ACTIVITY, meansOf } from '../connectors/freeletics-coach/coach.ts
 import i18n from './i18n/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 
-/** What a planned session is called: a built-in workout by its own name, a coach session by the coach app's (#155), else its activity's name. */
+/** What a planned session is called: a booked class as booked (#203), a built-in workout by its own name, a coach session by the coach app's (#155), else its activity's name. */
 export function sessionName(
-  s: Pick<PlannedSession, 'activityTypeId' | 'workout' | 'programmeId' | 'coachId'>,
+  s: Pick<PlannedSession, 'activityTypeId' | 'workout' | 'programmeId' | 'coachId' | 'booking'>,
   lang: Lang,
 ): string {
+  if (s.booking?.name) return s.booking.name;
   const template = s.workout && WORKOUT_TEMPLATES.find((t) => t.id === s.workout!.templateId);
   if (template) return template.name[lang];
   if (meansOf(s) === 'coach') {

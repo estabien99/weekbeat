@@ -7,10 +7,12 @@ import {
   CHANGED_WHY,
   OWN_WHY,
   acceptSessions,
+  BOOKED_WHY,
   addOwnSession,
   applyReplan,
   chooseMeans,
   completeSession,
+  dropBooked,
   editSession,
   logActivity,
   removeSession,
@@ -234,5 +236,61 @@ describe('what a session is done with (#155)', () => {
     expect(await stored()).toMatchObject({ coachId: 'freeletics-coach', start: change.start });
     await editSession(db, 's1', { ...change, activityTypeId: 'yoga' });
     expect(await stored()).not.toHaveProperty('coachId');
+  });
+});
+
+describe('booked classes (#203)', () => {
+  let db: WeekbeatDB;
+  beforeEach(() => {
+    db = new WeekbeatDB(`booked-${crypto.randomUUID()}`);
+  });
+  afterEach(async () => {
+    await db.delete();
+  });
+  const anna = { name: 'Anna', lang: 'de', level: 'beginner', goal: { kind: 'sessions', target: 3 } } as const;
+  const yoga = { activityTypeId: 'yoga', start: '2026-11-26T18:30', durationMin: 60 };
+  const booking = { name: ' Yoga Flow ', cancelBy: '2026-11-26T12:30' };
+
+  it('stands where and when it was booked', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    const s = await addOwnSession(db, profile.id, { ...yoga, booking, placeId: 'studio' });
+    expect(s).toMatchObject({
+      booking: { name: 'Yoga Flow', cancelBy: '2026-11-26T12:30' },
+      placeId: 'studio',
+      status: 'accepted',
+      why: BOOKED_WHY,
+    });
+    // Saving it unchanged changes nothing; another place does; no longer booked makes it an own session again.
+    await editSession(db, s.id, { ...yoga, booking, placeId: 'studio' });
+    expect(await db.plannedSessions.get(s.id)).toEqual(s);
+    await editSession(db, s.id, { ...yoga, booking: {} });
+    const moved = await db.plannedSessions.get(s.id);
+    expect(moved!.booking).toEqual({});
+    expect(moved).not.toHaveProperty('placeId');
+    await editSession(db, s.id, yoga);
+    const own = await db.plannedSessions.get(s.id);
+    expect(own).not.toHaveProperty('booking');
+    expect(own!.why).toEqual(OWN_WHY);
+  });
+
+  it('refuses a deadline after the start and a workout of Weekbeat', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    const add = (over: object) => addOwnSession(db, profile.id, { ...yoga, booking, ...over });
+    await expect(add({ booking: { cancelBy: '2026-11-26T19:00' } })).rejects.toThrow(/deadline/);
+    await expect(add({ booking: { cancelBy: 'noon' } })).rejects.toThrow(/deadline/);
+    await expect(add({ workout: { templateId: 't', exerciseIds: ['x'] } })).rejects.toThrow(/own content/);
+  });
+
+  it('is cancelled before it starts and missed after, and only a booked one', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    const a = await addOwnSession(db, profile.id, { ...yoga, booking });
+    const b = await addOwnSession(db, profile.id, { ...yoga, booking });
+    const c = await addOwnSession(db, profile.id, yoga);
+    await dropBooked(db, a.id, '2026-11-26T09:00');
+    await dropBooked(db, b.id, '2026-11-26T20:00');
+    expect((await db.plannedSessions.get(a.id))!.status).toBe('skipped');
+    expect((await db.plannedSessions.get(b.id))!.status).toBe('missed');
+    await expect(dropBooked(db, a.id, '2026-11-26T09:00')).rejects.toThrow(/booked/);
+    await expect(dropBooked(db, c.id, '2026-11-26T09:00')).rejects.toThrow(/booked/);
   });
 });

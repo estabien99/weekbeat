@@ -153,9 +153,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 11: profiles may carry `humour`, `patternAnswers` and `remixes` (#138).
  * 12: profiles may carry `goalHistory` (#190).
  * 13: households may carry `gear` (gear at home).
+ * 14: planned sessions may carry `booking` (#203).
  * Older files still import.
  */
-export const EXPORT_VERSION = 13;
+export const EXPORT_VERSION = 14;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

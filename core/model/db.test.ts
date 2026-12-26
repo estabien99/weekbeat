@@ -255,6 +255,24 @@ describe('validateRows', () => {
     expect(validateRows('households', [{ ...household, gear: ['trampoline'] }])).toMatch(/gear/);
   });
 
+  it('round-trips a booked class (#203), and rejects a wrong deadline', async () => {
+    db = new WeekbeatDB('test-booking');
+    const s = {
+      id: 's1',
+      profileId: 'p1',
+      activityTypeId: 'yoga',
+      start: '2026-11-26T18:30',
+      durationMin: 60,
+      why: { de: 'x', en: 'x' },
+      status: 'accepted' as const,
+      booking: { name: 'Yoga Flow', cancelBy: '2026-11-26T12:30' },
+    };
+    await db.plannedSessions.add(s);
+    await importAll(db, parseExportFile(JSON.stringify(await exportAll(db))));
+    expect(await db.plannedSessions.get('s1')).toEqual(s);
+    expect(validateRows('plannedSessions', [{ ...s, booking: { cancelBy: 'soon' } }])).toMatch(/cancelBy/);
+  });
+
   const badge = { id: 'b1', profileId: 'p1', key: 'k', earnedAt: '2026-11-22T10:00' };
 
   it('rejects keys that exist only on the prototype chain (#29)', () => {

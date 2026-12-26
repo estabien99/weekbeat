@@ -1275,6 +1275,87 @@ for (const lang of ['de', 'en'] as const) {
   test.describe(`${lang} bodyweight session`, () => {
     test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
 
+    test(`booked class: fixed in the week, deadline on Heute, cancelled (${lang})`, async ({ page }, info) => {
+      test.setTimeout(90_000);
+      const project = info.project.name;
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await slot(page, lang, 'wednesday', 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await expect(page.locator('.yes-no')).toHaveCount(5);
+      await answerHealth(page, lang, 'no');
+      await expect(page).toHaveTitle(title(t.nav.today));
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      const place = {
+        id: 'studio',
+        name: 'Studio am Park',
+        kind: 'partner',
+        membershipIds: [],
+        categories: [],
+        equipment: [],
+        bookingUrl: 'https://example.org/booking',
+      };
+      await seed(page, { places: [place] });
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.editor.add }).click();
+      await page.getByLabel(t.booking.is).check();
+      await page.getByLabel(t.editor.what, { exact: true }).selectOption({ label: 'Yoga' });
+      await page.getByLabel(t.manualLog.time, { exact: true }).fill('18:30');
+      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('60');
+      await page.getByLabel(t.booking.name, { exact: true }).fill('Yoga Flow');
+      await page.getByLabel(t.booking.place, { exact: true }).selectOption({ label: 'Studio am Park' });
+      await page.getByLabel(t.booking.cancelBy, { exact: true }).fill('2026-11-18T19:30');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.cancelBy);
+      await page.getByLabel(t.booking.cancelBy, { exact: true }).fill('2026-11-18T12:30');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '4g-booked-edit', project, lang);
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('status').filter({ hasText: t.editor.added })).toBeVisible();
+      const own = page.locator('.day .session.accepted', { hasText: 'Yoga Flow' });
+      await expect(own).toContainText('Yoga Flow');
+      await expect(own).toContainText('12:30');
+      await expect(own.getByRole('link', { name: 'Studio am Park' })).toHaveAttribute('href', place.bookingUrl);
+      await expect(own.getByRole('button', { name: t.plan.move })).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '4h-booked-week', project, lang);
+
+      // Next Monday's class with a deadline today: Heute shows both, today's class as a card as well.
+      await seed(page, {
+        plannedSessions: [
+          {
+            id: 'monday',
+            profileId: id,
+            activityTypeId: 'pilates',
+            start: '2026-11-23T08:00',
+            durationMin: 45,
+            status: 'accepted',
+            why: { de: 'Gebuchter Kurs', en: 'Booked class' },
+            booking: { cancelBy: '2026-11-18T20:00' },
+          },
+        ],
+      });
+      await tab(page, t.nav.today).click();
+      const deadline = (time: string) => page.getByRole('region', { name: t.booking.today.replace('{{time}}', time) });
+      await expect(deadline('12:30')).toContainText('Studio am Park');
+      await expect(deadline('20:00')).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '4i-booked-today', project, lang);
+      await deadline('12:30').getByRole('button').click();
+      await expect(page.getByText(t.booking.dropped)).toBeVisible();
+      await expect(deadline('12:30')).toHaveCount(0);
+      await expect(page.locator('.hero', { hasText: 'Yoga Flow' })).toHaveCount(0);
+    });
+
     test(`bodyweight session: Freeletics or a suggested workout, swap an exercise (${lang})`, async ({
       page,
     }, info) => {

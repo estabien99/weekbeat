@@ -368,7 +368,8 @@
     "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein.",
     "seconds": "Bitte ganze Sekunden ab 1 eingeben.",
     "genre": "Dieses Genre gibt es nicht.",
-    "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG."
+    "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG.",
+    "cancelBy": "Die Absagefrist muss vor dem Kurs enden."
   },
   "data": {
     "title": "Deine Daten",
@@ -1035,7 +1036,7 @@
     "titlePast": "In dieser Woche trainiert"
   },
   "editor": {
-    "add": "+ Eigene Einheit an diesem Tag",
+    "add": "+ Eigene Einheit oder Kurs",
     "addTitle": "Eigene Einheit",
     "edit": "Ändern",
     "editLabel": "{{activity}} am {{day}} ändern",
@@ -1048,6 +1049,23 @@
     "remove": "Einheit löschen",
     "removeQuestion": "Diese Einheit löschen?",
     "removed": "Einheit gelöscht."
+  },
+  "booking": {
+    "is": "Das ist ein gebuchter Kurs",
+    "name": "Name des Kurses (freiwillig)",
+    "place": "Wo",
+    "noPlace": "Kein Ort ausgewählt",
+    "cancelBy": "Absagen möglich bis (freiwillig)",
+    "cancelByHint": "Steht in deiner Buchung. Weekbeat zeigt dir die Frist an dem Tag, an dem sie endet.",
+    "until": "Absagen möglich bis {{when}}",
+    "page": "Buchung bei {{name}}",
+    "today": "Absagen geht heute noch bis {{time}}",
+    "todayHint": "Du gehst hin? Dann ist nichts zu tun. Zu spät absagen kann je nach Anbieter etwas kosten. Weekbeat sagt nichts für dich ab.",
+    "cancelled": "Habe abgesagt",
+    "cancelledLabel": "{{name}}: habe abgesagt",
+    "missed": "War nicht da",
+    "missedLabel": "{{name}}: war nicht da",
+    "dropped": "Notiert. Die Zeit ist wieder frei."
   },
   "logEditor": {
     "open": "Korrigieren",
@@ -1151,6 +1169,7 @@
     "temps": "{{max}}° / {{min}}°",
     "rainChance": "Regen {{percent}} %",
     "stormNote": "Gewitter vorhergesagt. Draußen lieber an einem anderen Tag oder drinnen – „Verschieben“ zeigt dir Möglichkeiten.",
+    "stormBooked": "Gewitter vorhergesagt. Findet der Kurs draußen statt, frag beim Anbieter nach.",
     "condition": {
       "clear": "Sonnig",
       "cloudy": "Bewölkt",

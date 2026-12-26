@@ -84,6 +84,11 @@ export function SessionEditor({
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
   const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);
   const [duration, setDuration] = useState(String(session?.durationMin ?? profile.preferredSessionMin ?? ''));
+  const [booked, setBooked] = useState(!!session?.booking);
+  const [className, setClassName] = useState(session?.booking?.name ?? '');
+  const [placeId, setPlaceId] = useState(session?.placeId ?? '');
+  const [cancelBy, setCancelBy] = useState(session?.booking?.cancelBy?.slice(0, 16) ?? '');
+  const places = useLiveQuery(() => db.places.toArray(), []);
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
 
@@ -118,7 +123,14 @@ export function SessionEditor({
     } else {
       change = { activityTypeId: what.slice(ACTIVITY.length) };
     }
-    const full = { ...change, start: `${date}T${time}`, durationMin: optionalNumber(duration) ?? Number.NaN };
+    const full = {
+      ...change,
+      start: `${date}T${time}`,
+      durationMin: optionalNumber(duration) ?? Number.NaN,
+      ...(booked
+        ? { booking: { name: className, ...(cancelBy ? { cancelBy } : {}) }, ...(placeId ? { placeId } : {}) }
+        : {}),
+    };
     try {
       if (session) await editSession(db, session.id, full);
       else await addOwnSession(db, profile.id, full);
@@ -133,16 +145,32 @@ export function SessionEditor({
       <h4 id={`${id}-title`} ref={heading} tabIndex={-1}>
         {t(session ? 'editor.editTitle' : 'editor.addTitle')}
       </h4>
+      {!startWith && (
+        <label className="choice">
+          <input
+            type="checkbox"
+            checked={booked}
+            onChange={(e) => {
+              setBooked(e.target.checked);
+              // A class is an activity, never one of Weekbeat's workouts.
+              if (e.target.checked && what.startsWith(WORKOUT)) setWhat(ACTIVITY + (activities[0]?.id ?? ''));
+            }}
+          />
+          <span>{t('booking.is')}</span>
+        </label>
+      )}
       <div className="field">
         <label htmlFor={`${id}-what`}>{t('editor.what')}</label>
         <select id={`${id}-what`} value={what} onChange={(e) => setWhat(e.target.value)}>
-          <optgroup label={t('editor.workouts')}>
-            {workouts.map(({ tpl }) => (
-              <option key={tpl.id} value={WORKOUT + tpl.id}>
-                {tpl.name[lang]}
-              </option>
-            ))}
-          </optgroup>
+          {!booked && (
+            <optgroup label={t('editor.workouts')}>
+              {workouts.map(({ tpl }) => (
+                <option key={tpl.id} value={WORKOUT + tpl.id}>
+                  {tpl.name[lang]}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <optgroup label={t('editor.activities')}>
             {activities.map((a) => (
               <option key={a.id} value={ACTIVITY + a.id}>
@@ -178,6 +206,46 @@ export function SessionEditor({
           />
         </label>
       </div>
+      {booked && (
+        <>
+          <div className="field">
+            <label htmlFor={`${id}-class`}>{t('booking.name')}</label>
+            <input
+              id={`${id}-class`}
+              autoComplete="off"
+              value={className}
+              onChange={(e) => setClassName(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-place`}>{t('booking.place')}</label>
+            <select id={`${id}-place`} value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+              <option value="">{t('booking.noPlace')}</option>
+              {[...(places ?? [])]
+                .sort((a, b) => a.name.localeCompare(b.name, lang))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-cancel`}>{t('booking.cancelBy')}</label>
+            <input
+              id={`${id}-cancel`}
+              type="datetime-local"
+              value={cancelBy}
+              max={`${date}T${time}`}
+              aria-describedby={`${id}-cancel-hint`}
+              onChange={(e) => setCancelBy(e.target.value)}
+            />
+            <p id={`${id}-cancel-hint`} className="muted small">
+              {t('booking.cancelByHint')}
+            </p>
+          </div>
+        </>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}

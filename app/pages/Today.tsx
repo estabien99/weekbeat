@@ -5,6 +5,7 @@ import {
   isoWeekday,
   applyReplan,
   completeSession,
+  dropBooked,
   gameEnabled,
   healthHold,
   mergedSessions,
@@ -18,6 +19,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -92,6 +94,16 @@ export function Today({ profile }: { profile: Profile }) {
     ]);
     return { planned, logged, garmin: !!garmin?.accessToken };
   }, [profile.id, usualFrom, weekEnd]);
+  // A deadline can end days before its class, also across the week change.
+  const booked = useLiveQuery(
+    () =>
+      db.plannedSessions
+        .where('[profileId+start]')
+        .between([profile.id, today], [profile.id, '9999'])
+        .filter((s) => !!s.booking)
+        .toArray(),
+    [profile.id, today],
+  );
   if (sessions === undefined || logs === undefined || coach === undefined) return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
@@ -145,6 +157,11 @@ export function Today({ profile }: { profile: Profile }) {
     setMessage(t('coachDone.skipped'));
   };
 
+  const drop = async (id: string) => {
+    await dropBooked(db, id, nowIso);
+    setMessage(t('booking.dropped'));
+  };
+
   const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
     const name = sessionName(s, lang);
     const link = pageLinkKey(s);
@@ -175,15 +192,26 @@ export function Today({ profile }: { profile: Profile }) {
             >
               {t('plan.done')}
             </button>
-            <button
-              type="button"
-              className="ghost"
-              aria-label={t('today.notTodayLabel', { activity: name })}
-              aria-expanded={replanning?.session.id === s.id}
-              onClick={() => void openReplan(s)}
-            >
-              {t('today.notToday')}
-            </button>
+            {s.booking ? (
+              <button
+                type="button"
+                className="ghost"
+                aria-label={t(s.start > nowIso ? 'booking.cancelledLabel' : 'booking.missedLabel', { name })}
+                onClick={() => void drop(s.id)}
+              >
+                {t(s.start > nowIso ? 'booking.cancelled' : 'booking.missed')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="ghost"
+                aria-label={t('today.notTodayLabel', { activity: name })}
+                aria-expanded={replanning?.session.id === s.id}
+                onClick={() => void openReplan(s)}
+              >
+                {t('today.notToday')}
+              </button>
+            )}
           </>
         ) : (
           <a className="btn" href="#/woche">
@@ -206,6 +234,13 @@ export function Today({ profile }: { profile: Profile }) {
           {held ? t('health.banner.held') : t('health.banner.paused', { date: dateText(pausedUntil!) })}
         </p>
       )}
+
+      <BookingDeadlines
+        sessions={booked ?? []}
+        places={places ?? []}
+        nowIso={nowIso}
+        onCancelled={(id) => void drop(id)}
+      />
 
       {question && (
         <CoachDoneCard

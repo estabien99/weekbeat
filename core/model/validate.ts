@@ -275,6 +275,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     withProfileIds: opt(arr(nonEmpty)),
     workout: opt(obj({ templateId: nonEmpty, exerciseIds: arr(nonEmpty) })),
     coachId: opt(nonEmpty),
+    booking: opt(obj({ name: opt(nonEmpty), cancelBy: opt(isoDateTime) })),
   }),
   loggedActivities: obj({
     id: nonEmpty,

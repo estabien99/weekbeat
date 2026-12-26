@@ -6,6 +6,7 @@ import {
   applyReplan,
   completeSession,
   correctable,
+  dropBooked,
   getAvailability,
   healthHold,
   isoWeek,
@@ -30,6 +31,7 @@ import {
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
+import { BookingLine, BookingLink } from '../components/BookingDeadlines.tsx';
 import { WeekJourney } from '../components/WeekJourney.tsx';
 import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
@@ -274,6 +276,10 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
     setReplanning({ session, reason, offers });
   };
+  const drop = async (s: PlannedSession) => {
+    await dropBooked(db, s.id, nowIso);
+    setMessage(t('booking.dropped'));
+  };
   const choose = async (offer: ReplanOffer) => {
     if (!replanning) return;
     await applyReplan(db, offer.kind === 'skip' ? { replaces: offer.replaces } : offer, replanning.reason);
@@ -515,7 +521,10 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
                       return (
                         <li key={s.id} className={`session ${s.status}`}>
                           <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
-                          {conflicts.has(s.id) && <p className="weather-note">{t('weather.stormNote')}</p>}
+                          <BookingLine s={s} nowIso={nowIso} />
+                          {conflicts.has(s.id) && (
+                            <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'weather.stormNote')}</p>
+                          )}
                           {s.status === 'done' && (
                             <p className="ok">
                               {t('plan.statusDone')}
@@ -551,7 +560,17 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
                                   </span>
                                 </a>
                               )}
-                              {due ? (
+                              {s.booking && !due && <BookingLink place={places?.find((p) => p.id === s.placeId)} />}
+                              {s.booking && !due ? (
+                                <button
+                                  type="button"
+                                  className="ghost"
+                                  aria-label={t('booking.cancelledLabel', { name: label.activity })}
+                                  onClick={() => void drop(s)}
+                                >
+                                  {t('booking.cancelled')}
+                                </button>
+                              ) : due ? (
                                 <>
                                   <button
                                     type="button"
@@ -564,7 +583,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
                                     type="button"
                                     className="ghost"
                                     aria-label={t('plan.missedLabel', label)}
-                                    onClick={() => void openReplan(s, 'missed')}
+                                    onClick={() => void (s.booking ? drop(s) : openReplan(s, 'missed'))}
                                   >
                                     {t('plan.missed')}
                                   </button>
