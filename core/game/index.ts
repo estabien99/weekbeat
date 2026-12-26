@@ -5,6 +5,7 @@ export * from './tuning.ts';
 export * from './extras.ts';
 export * from './household.ts';
 export * from './band.ts';
+export * from './story.ts';
 export * from './pathAwards.ts';
 export * from './track.ts';
 export * from './journeys.ts';

@@ -30,6 +30,8 @@ import { keepStorage } from './persistStorage.ts';
 import { useActiveProfile } from './useActiveProfile.ts';
 import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibrary.ts';
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
+import { ADVENTURE_HASH } from './storyData.ts';
+import { Adventure } from './pages/Adventure.tsx';
 import { ME_HASH, meHash, mePartFromHash } from './mePages.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
@@ -55,6 +57,7 @@ type Page =
   | 'patterns'
   | 'remix'
   | 'song'
+  | 'adventure'
   | 'mix'
   | 'season';
 
@@ -69,6 +72,7 @@ const PAGES: Record<string, Page> = {
   [PATTERNS_HASH]: 'patterns',
   [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
+  [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
   // Older links to the settings page.
   '#/einstellungen': 'me',
@@ -93,6 +97,7 @@ const PATH_PAGES: readonly Page[] = [
   'patterns',
   'remix',
   'song',
+  'adventure',
   'mix',
   'season',
   'journey',
@@ -148,6 +153,7 @@ export function App() {
       today: t('nav.today'),
       week: t('nav.week'),
       path: t('nav.path'),
+      adventure: t('story.title'),
       me: t('nav.me'),
       // The settings pages belong to "Ich" and say what they are about in their heading.
       settings: t('nav.me'),
@@ -214,7 +220,7 @@ export function App() {
                 select(id);
                 setSetupActive(false);
                 // The first week is planned and accepted in the setup: start on "Heute", or on what the person asked for.
-                location.hash = style === 'adventure' ? JOURNEY_HASH : style === 'personal' ? meHash('mix') : '#/';
+                location.hash = style === 'adventure' ? ADVENTURE_HASH : style === 'personal' ? meHash('mix') : '#/';
               }}
             />
           ) : page === 'me' ? (
@@ -243,6 +249,8 @@ export function App() {
             <Patterns key={active.id} profile={active} />
           ) : page === 'remix' ? (
             <Remix key={active.id} profile={active} />
+          ) : page === 'adventure' ? (
+            <Adventure key={active.id} profile={active} />
           ) : page === 'song' ? (
             <Song key={active.id} profile={active} />
           ) : page === 'mix' ? (

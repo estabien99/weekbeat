@@ -195,6 +195,9 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
     ridesInDark: opt(bool),
     style: opt(oneOf(...PLAN_STYLES)),
+    adventures: opt(
+      arr(obj({ storyId: nonEmpty, startedAt: nonEmpty, at: whole, picks: arr(nonEmpty), resting: opt(isTrue) })),
+    ),
     limitations: arr(obj({ tag: str, note: opt(str) })),
     game: obj({ enabled: bool, weeklyMaxSessions: opt(num) }),
     preferredSessionMin: opt(positive),

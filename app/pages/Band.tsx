@@ -6,7 +6,8 @@ import { MixCard } from '../components/MixCard.tsx';
 import { StyleFields } from '../components/StyleFields.tsx';
 import { WeekGoalCard } from '../components/WeekGoalCard.tsx';
 import { db } from '../db.ts';
-import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { RHYTHM_HASH } from '../pathPages.ts';
+import { ADVENTURE_HASH } from '../storyData.ts';
 
 /** "Deine Band" under Ich (#210): how much of Weekbeat it should be, the weekly goals and the mix, in one place. */
 export function Band({ profile }: { profile: Profile }) {
@@ -31,8 +32,8 @@ export function Band({ profile }: { profile: Profile }) {
         <p className="muted small">{t('style.keeps')}</p>
         {style === 'adventure' && (
           <div className="actions">
-            <a className="btn" href={JOURNEY_HASH}>
-              {t('style.toJourneys')}
+            <a className="btn" href={ADVENTURE_HASH}>
+              {t('style.toStory')}
             </a>
           </div>
         )}
