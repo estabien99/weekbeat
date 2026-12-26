@@ -114,6 +114,9 @@ export function suggestPaths(input: SuggestInput): PathSuggestion[] {
     );
     if (days < target.strengthDaysMin) {
       for (const p of free) {
+        // A path for something special (a tour, yoga next to strength) asks for strength later; the basics come first.
+        const first = p.steps[0]?.goal;
+        if (first?.kind !== 'days' || !first.categories?.includes('strength')) continue;
         const asksStrength = p.steps.some(
           (s) =>
             s.goal.kind === 'days' &&
@@ -157,7 +160,9 @@ export function suggestPaths(input: SuggestInput): PathSuggestion[] {
         target: aerobicMin,
       };
       for (const p of free) {
-        const reaches = p.steps.some((s) => s.goal.kind === 'minutes' && s.goal.minutes >= aerobicMin);
+        const reaches = p.steps.some(
+          (s) => s.goal.kind === 'minutes' && !s.goal.categories?.length && s.goal.minutes >= aerobicMin,
+        );
         // Every bout counts toward the weekly minutes (WHO), so a micro path that cites it helps here too.
         const bouts = p.kind === 'micro' && p.steps.some((s) => s.ruleIds.includes(BOUT_RULE));
         if (reaches || bouts) add(p.id, reason);

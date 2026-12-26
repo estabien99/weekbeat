@@ -7,6 +7,7 @@ import {
   activeEnrollment,
   addMicroSet,
   focusRun,
+  getHousehold,
   isPaused,
   pathById,
   journeyChallenges,
@@ -37,6 +38,7 @@ import { StepPicture } from './StepPicture.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
 import { mixHash } from '../journeySongs.ts';
 import { useStepPictures } from '../stepPictures.ts';
+import { FIRST_JOURNEY, surpriseJourney } from '../surpriseJourney.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { loadJourneyData } from '../journeyData.ts';
@@ -72,7 +74,9 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     map.current?.querySelector<HTMLElement>('.now .journey-node, li:last-child .journey-node')?.focus();
   });
   const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
-  const journey = journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys[0]!;
+  const journey =
+    journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys.find((j) => j.id === FIRST_JOURNEY)!;
+  const gear = useLiveQuery(async () => (await getHousehold(db))?.gear, []);
   const pictures = useStepPictures(profile.id, journey.id);
   const world = usePathWorld(profile);
   if (!data || !world) return null;
@@ -228,6 +232,18 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
       {/* Open until the first journey starts; after that the person's own step comes first. */}
       <details className="journey-choose" open={!focus}>
         <summary>{t(focus ? 'journey.chooseOther' : 'journey.choose')}</summary>
+        <button
+          type="button"
+          onClick={() => {
+            const j = surpriseJourney(journeys, data.runs, gear ?? [], journey.id);
+            if (!j) return;
+            setChosen(j.id);
+            pick(undefined);
+            title.current?.focus();
+          }}
+        >
+          {t('journey.surprise')}
+        </button>
         {areas.map((area) => (
           <div key={area}>
             <p className="journey-area" id={`${resultId}-${area}`}>

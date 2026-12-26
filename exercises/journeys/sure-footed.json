@@ -1,0 +1,66 @@
+{
+  "id": "sure-footed",
+  "name": {
+    "de": "Trittsicher",
+    "en": "Sure-footed"
+  },
+  "summary": {
+    "de": "Für Waldwege, Geröll und die Treppe im Dunkeln.",
+    "en": "For forest trails, scree and the stairs in the dark."
+  },
+  "area": "balance",
+  "instrument": "percussion",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "ankle-rocks",
+      "exerciseId": "ankle-rocks",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Kieselsteine",
+        "en": "Pebbles"
+      }
+    },
+    {
+      "id": "marching-knees",
+      "exerciseId": "marching-knees",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Wanderstiefel",
+        "en": "Hiking boots"
+      }
+    },
+    {
+      "id": "reverse-lunge",
+      "exerciseId": "reverse-lunge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Holzbrücke",
+        "en": "Wooden bridge"
+      }
+    },
+    {
+      "id": "one-leg-stand-eyes-closed",
+      "exerciseId": "one-leg-stand-eyes-closed",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Nachtwald",
+        "en": "Forest at night"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "lunge",
+    "journeyId": "one-leg-balance"
+  }
+}

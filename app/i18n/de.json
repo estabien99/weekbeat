@@ -124,7 +124,8 @@
       "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) mindestens eine saubere Wiederholung mehr als beim Starttest.",
       "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
       "or": " oder ",
-      "impact": "eine Aktivität mit Stoßbelastung"
+      "impact": "eine Aktivität mit Stoßbelastung",
+      "minutesOf": "Komme auf {{minutes}} Minuten {{what}} pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}."
     },
     "state": {
       "done": "erledigt",
@@ -1551,7 +1552,8 @@
       "hear": "Track anhören",
       "why": "Woher die Tipps kommen",
       "source": "Quelle"
-    }
+    },
+    "surprise": "Such eine für mich aus"
   },
   "snack": {
     "weekTitle": "So übst du diesen Schritt",

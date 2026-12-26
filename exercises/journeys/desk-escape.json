@@ -1,0 +1,69 @@
+{
+  "id": "desk-escape",
+  "name": {
+    "de": "Schreibtischflucht",
+    "en": "Desk escape"
+  },
+  "summary": {
+    "de": "Der Stuhl wartet gern. Er hat sonst nichts vor.",
+    "en": "The chair will wait. It has no other plans."
+  },
+  "area": "mobility",
+  "instrument": "melody",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "wrist-rocks",
+      "exerciseId": "wrist-rocks",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Tastenklappern",
+        "en": "Key clatter"
+      }
+    },
+    {
+      "id": "doorway-chest-stretch",
+      "exerciseId": "doorway-chest-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Türglocke",
+        "en": "Doorbell"
+      }
+    },
+    {
+      "id": "wall-shoulder-stretch",
+      "exerciseId": "wall-shoulder-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Flurfunk",
+        "en": "Hallway hum"
+      }
+    },
+    {
+      "id": "hip-flexor-stretch",
+      "exerciseId": "hip-flexor-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Freizeichen",
+        "en": "Dial tone"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "torso-rotation",
+    "journeyId": "evening"
+  }
+}

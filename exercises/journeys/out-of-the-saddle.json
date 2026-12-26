@@ -1,0 +1,69 @@
+{
+  "id": "out-of-the-saddle",
+  "name": {
+    "de": "Raus aus dem Sattel",
+    "en": "Out of the saddle"
+  },
+  "summary": {
+    "de": "Für alle, die viel Rad fahren. Das Rad darf zuschauen.",
+    "en": "For everyone who rides a lot. The bike may watch."
+  },
+  "area": "mobility",
+  "instrument": "melody",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "cobra",
+      "exerciseId": "cobra",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Fahrtwind",
+        "en": "Headwind"
+      }
+    },
+    {
+      "id": "hamstring-stretch",
+      "exerciseId": "hamstring-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Freilauf",
+        "en": "Freewheel"
+      }
+    },
+    {
+      "id": "quadruped-rotation",
+      "exerciseId": "quadruped-rotation",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Speichenharfe",
+        "en": "Spoke harp"
+      }
+    },
+    {
+      "id": "couch-stretch",
+      "exerciseId": "couch-stretch",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Zielgerade",
+        "en": "Home straight"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "knee-to-chest",
+    "journeyId": "front-split"
+  }
+}

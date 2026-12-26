@@ -158,6 +158,62 @@ export const PATHS: readonly Path[] = [
     ],
   },
   {
+    id: 'strength-meets-yoga',
+    name: { de: 'Kraft trifft Yoga', en: 'Strength meets yoga' },
+    summary: {
+      de: 'Zu deinen Krafttagen kommt Yoga oder Dehnen dazu, erst an einem Tag, dann an zwei.',
+      en: 'Yoga or stretching joins your strength days, first on one day, then on two.',
+    },
+    steps: [
+      {
+        id: 'first-calm-day',
+        title: { de: 'Ein ruhiger Tag', en: 'One calm day' },
+        goal: { kind: 'days', categories: ['mobility'], days: 1, weeks: 1 },
+        ruleIds: ['who-start-small', 'yoga-weekly-beginners'],
+      },
+      {
+        id: 'two-strength-days',
+        title: { de: 'Zwei Krafttage', en: 'Two strength days' },
+        goal: { kind: 'days', categories: ['strength'], days: 2, weeks: 1 },
+        ruleIds: ['who-weekly-targets-adults', 'acsm-strength-two-sessions'],
+      },
+      {
+        id: 'two-weeks-two-calm-days',
+        title: { de: 'Zwei Wochen mit zwei ruhigen Tagen', en: 'Two weeks with two calm days' },
+        goal: { kind: 'days', categories: ['mobility'], days: 2, weeks: 2 },
+        ruleIds: ['who-start-small', 'stretch-flexibility-dose'],
+      },
+    ],
+  },
+  {
+    id: 'big-tour',
+    name: { de: 'Auf große Tour', en: 'Ready for a big tour' },
+    summary: {
+      de: 'Ausdauer und Kraft für lange Wanderungen: Schritt für Schritt mehr Gehen, Laufen oder Wandern in der Woche.',
+      en: 'Endurance and strength for long hikes: step by step more walking, running or hiking in the week.',
+    },
+    steps: [
+      {
+        id: 'two-days-out',
+        title: { de: 'Zwei Tage unterwegs', en: 'Two days on your feet' },
+        goal: { kind: 'days', categories: ['endurance'], days: 2, weeks: 1 },
+        ruleIds: ['who-start-small', 'who-any-bout-counts'],
+      },
+      {
+        id: 'strong-legs',
+        title: { de: 'Zwei Krafttage', en: 'Two strength days' },
+        goal: { kind: 'days', categories: ['strength'], days: 2, weeks: 1 },
+        ruleIds: ['who-weekly-targets-adults', 'acsm-strength-two-sessions'],
+      },
+      {
+        id: 'two-weeks-on-the-way',
+        title: { de: 'Zwei Wochen mit 150 Minuten unterwegs', en: 'Two weeks with 150 minutes on your feet' },
+        goal: { kind: 'minutes', categories: ['endurance'], minutes: 150, weeks: 2 },
+        ruleIds: ['who-weekly-targets-adults', 'who-any-bout-counts'],
+      },
+    ],
+  },
+  {
     id: 'active-breaks',
     kind: 'micro',
     name: { de: 'Bewegte Pause', en: 'Active breaks' },
