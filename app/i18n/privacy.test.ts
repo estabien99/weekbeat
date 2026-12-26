@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import de from './de.json';
 import en from './en.json';
@@ -12,13 +11,14 @@ const STATE = {
   en: { updated: 'Last updated: 26 December 2026', hash: 'c7e7f544a93c2d59' },
 };
 
-const stateOf = ({ updated, ...text }: { updated: string }) => ({
-  updated,
-  hash: createHash('sha256').update(JSON.stringify(text)).digest('hex').slice(0, 16),
-});
+const stateOf = async ({ updated, ...text }: { updated: string }) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(text)));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return { updated, hash: hex.slice(0, 16) };
+};
 
 describe('privacy page date', () => {
-  it('is set anew whenever the text changes', () => {
-    expect({ de: stateOf(de.privacy), en: stateOf(en.privacy) }).toEqual(STATE);
+  it('is set anew whenever the text changes', async () => {
+    expect({ de: await stateOf(de.privacy), en: await stateOf(en.privacy) }).toEqual(STATE);
   });
 });
