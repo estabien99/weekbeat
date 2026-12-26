@@ -152,9 +152,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 10: planned sessions may carry `coachId` (#155).
  * 11: profiles may carry `humour`, `patternAnswers` and `remixes` (#138).
  * 12: profiles may carry `goalHistory` (#190).
+ * 13: households may carry `gear` (gear at home).
  * Older files still import.
  */
-export const EXPORT_VERSION = 12;
+export const EXPORT_VERSION = 13;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

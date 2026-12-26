@@ -74,3 +74,73 @@ describe('built-in workouts in the plan', () => {
     for (const o of moved) if (o.kind === 'new-slot') expect(o.session.workout).toEqual(session.workout);
   });
 });
+
+describe('workouts with the gear at home (#201)', () => {
+  const gear = ['dumbbell' as const];
+  const home = { ...base, gear, profiles: [plain] };
+
+  it('plans them by itself, at home, and never without the gear', () => {
+    const w = workouts(planWeek(input(home)));
+    expect(w[0]!.session.workout!.templateId).toBe('full-body-dumbbell');
+    expect(w[0]!.session.activityTypeId).toBe('weight-training');
+    expect(w[0]!.session.placeId).toBe('home');
+    // Without a place called home it needs none, although weights are an indoor activity.
+    const [first] = workouts(planWeek(input({ ...home, places: [] })));
+    expect(first!.session.workout!.templateId).toBe('full-body-dumbbell');
+    expect(first!.session.placeId).toBeUndefined();
+    expect(
+      workouts(planWeek(input({ ...home, gear: ['pullUpBar'] }))).map((x) => x.session.workout!.templateId),
+    ).toEqual(['full-body', 'full-body']);
+  });
+
+  it('never puts them at the gym or into a break at work', () => {
+    const gym = {
+      id: 'gym',
+      name: 'Gym',
+      kind: 'partner' as const,
+      membershipIds: [],
+      categories: [],
+      equipment: ['dumbbell'],
+      fromWorkMin: 0,
+    };
+    const lunch = { day: 1 as const, from: '12:00', to: '14:00', workBreak: true as const };
+    const evening = { day: 3 as const, from: '18:00', to: '21:00' };
+    const plan = planWeek(
+      input({
+        ...home,
+        places: [gym],
+        availability: [{ id: 'a', profileId: plain.id, windows: [lunch, evening], busy: [] }],
+      }),
+    );
+    const withGear = workouts(plan).filter((x) => x.session.workout!.templateId === 'full-body-dumbbell');
+    expect(withGear.map((x) => [x.session.placeId, x.session.start.slice(11, 13)])).toEqual([[undefined, '18']]);
+  });
+
+  it('respects that weights rest right now', () => {
+    const resting = profile({
+      hobbies: [],
+      goals: plain.goals,
+      activityMix: [{ activityTypeId: 'weight-training', amount: 'off' }],
+    });
+    const w = workouts(planWeek(input({ ...home, profiles: [resting] })));
+    expect(w.map((x) => x.session.workout!.templateId)).toEqual(['full-body', 'full-body']);
+  });
+
+  it('keeps lifting at the gym on offer for someone who does that', () => {
+    const lifter = profile({ hobbies: ['weight-training'], goals: [{ kind: 'sessions', target: 4 }] });
+    const lifting = (p: ReturnType<typeof planWeek>) =>
+      p.proposals.filter((x) => x.session.activityTypeId === 'weight-training' && !x.session.workout).length;
+    const before = lifting(planWeek(input({ ...base, profiles: [lifter] })));
+    expect(before).toBeGreaterThan(0);
+    expect(lifting(planWeek(input({ ...home, profiles: [lifter] })))).toBe(before);
+  });
+
+  it('moves one to another evening at home', () => {
+    const plan = planWeek(input(home));
+    const session = { ...workouts(plan)[0]!.session, status: 'accepted' as const };
+    const offers = replan(input({ ...home, anchors: [session] }), { sessionId: session.id, notBefore: session.start });
+    const slots = offers.filter((o) => o.kind === 'new-slot');
+    expect(slots.length).toBeGreaterThan(0);
+    expect(slots[0]!.session!.workout!.templateId).toBe('full-body-dumbbell');
+  });
+});

@@ -23,6 +23,7 @@ import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
+import { GearCard } from '../components/GearCard.tsx';
 import { MixCard } from '../components/MixCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
@@ -48,7 +49,8 @@ export function Settings({ part, profiles }: { part: MePart; profiles: Profile[]
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [part]);
-  const own = part === 'health' ? 'health.title' : part === 'mix' ? 'mix.title' : undefined;
+  const own =
+    part === 'health' ? 'health.title' : part === 'mix' ? 'mix.title' : part === 'gear' ? 'gear.title' : undefined;
   return (
     <section aria-labelledby="settings-title" className="stack">
       <p>
@@ -63,6 +65,8 @@ export function Settings({ part, profiles }: { part: MePart; profiles: Profile[]
         <PeopleCard household={household?.name ?? ''} profiles={profiles} />
       ) : part === 'mix' ? (
         <MixCard profiles={profiles} />
+      ) : part === 'gear' ? (
+        <GearCard />
       ) : part === 'connect' ? (
         <>
           <GarminCard profiles={profiles} />

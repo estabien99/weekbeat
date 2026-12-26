@@ -2638,3 +2638,18 @@ button.fork-choice[aria-pressed='true'] {
   text-align: center;
   font-weight: 700;
 }
+
+/* Gear at home (#201): what the household has, tapped on and off. */
+.gear-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gear-tiles button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.gear-tiles + div ul {
+  margin: 0;
+  padding-left: 20px;
+}

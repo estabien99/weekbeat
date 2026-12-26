@@ -40,7 +40,8 @@ Rules:
   adult rule's `strengthDaysMin`, or a complement rule asks for strength, the planner offers a workout from
   `core/workouts`. Each muscle group wants that many days (one when only a complement asks); the template whose
   groups miss the most days per group wins (then in total, then template order). Done sessions count their workout's
-  exercises, else the activity's sourced `muscleGroups`. The session stores its exercises and keeps them when moved.
+  exercises, else the activity's sourced `muscleGroups`. With `input.gear` (the household's gear) the templates built
+  around it join in and win ties per group; they are planned at home only, never in a work break. The session stores its exercises and keeps them when moved.
 - **Paths** (#107): `PlanInput.pathFocus` holds each person's current step of their active path when it asks for
   days of activity (the app derives it, `app/pathFocus.ts`). While the week has fewer matching days, matching
   activities become options and the `path` term prefers them, with "Schritt n von m in „…“" as the why. A soft

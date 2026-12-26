@@ -239,6 +239,22 @@ describe('validateRows', () => {
     expect(validateRows('places', [{ ...place, fromWorkMin: 'near' }])).toMatch(/fromWorkMin/);
   });
 
+  it('round-trips the gear at home (#201), and rejects unknown gear', async () => {
+    db = new WeekbeatDB('test-gear');
+    const household = {
+      id: 'h1',
+      name: 'Wir',
+      memberIds: [],
+      sharedGoals: [],
+      gameMode: 'solo' as const,
+      gear: ['band' as const, 'pullUpBar' as const],
+    };
+    await db.households.add(household);
+    await importAll(db, parseExportFile(JSON.stringify(await exportAll(db))));
+    expect(await db.households.get('h1')).toEqual(household);
+    expect(validateRows('households', [{ ...household, gear: ['trampoline'] }])).toMatch(/gear/);
+  });
+
   const badge = { id: 'b1', profileId: 'p1', key: 'k', earnedAt: '2026-11-22T10:00' };
 
   it('rejects keys that exist only on the prototype chain (#29)', () => {

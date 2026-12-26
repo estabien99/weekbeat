@@ -26,6 +26,8 @@ export interface Household {
   memberIds: Id[];
   sharedGoals: WeeklyGoal[];
   gameMode: GameMode;
+  /** What the household has at home for workouts, from `HOME_GEAR`; without it Weekbeat assumes none. */
+  gear?: Equipment[];
 }
 
 export interface WeeklyGoal {
@@ -238,6 +240,9 @@ export const EQUIPMENT = [
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
+/** Gear a household can say it has at home. The rest is in most homes or changes no workout. */
+export const HOME_GEAR = ['band', 'dumbbell', 'kettlebell', 'pullUpBar', 'dipBars'] as const satisfies Equipment[];
+
 /** Licences an exercise text may come under; everything in exercises/ is shared as CC BY-SA 4.0. */
 export const EXERCISE_LICENCES = ['CC-BY-SA-4.0', 'CC-BY-SA-3.0', 'CC-BY-4.0', 'CC0-1.0'] as const;
 export type ExerciseLicence = (typeof EXERCISE_LICENCES)[number];
@@ -436,7 +441,7 @@ export interface WorkoutTemplate {
   gear?: Equipment;
   /** Few exercises, for a day with little time. */
   short?: true;
-  /** Only the person picks it: Weekbeat doesn't know their equipment, or whether they want it short. */
+  /** Only the person picks it, unless it is built around gear the household has (`Household.gear`). */
   byChoice?: true;
 }
 

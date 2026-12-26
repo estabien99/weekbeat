@@ -1,4 +1,4 @@
-import { WORKOUT_TEMPLATES } from '../workouts/index.ts';
+import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
 import type { I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
 import { type Option, candidatesFor, optionsFor } from './candidates.ts';
 import type { Candidate } from './types.ts';
@@ -75,6 +75,10 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
     programme,
     ...(workout ? { workout } : {}),
+    // With gear and no place it was planned at home, so it moves there.
+    ...(workout && !affected.placeId && gearOf(workout.exerciseIds, input.exercises ?? []).length > 0
+      ? { atHome: true as const }
+      : {}),
   };
   const later = (r: Ranked) => r.c.start >= notBefore;
 

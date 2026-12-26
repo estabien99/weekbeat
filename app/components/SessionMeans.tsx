@@ -1,5 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import {
+  getHousehold,
   swapOptions,
   type Exercise,
   type Id,
@@ -9,7 +11,9 @@ import {
   type WorkoutTemplate,
 } from '../../core/index.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
+import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { meHash } from '../mePages.ts';
 import { Chips } from './ui/Chips.tsx';
 
 /**
@@ -100,6 +104,9 @@ export function WorkoutChoices({
         <ul className="workout-choices" aria-label={t('means.workouts')}>
           {others.map(card)}
         </ul>
+        <p className="small">
+          <a href={meHash('gear')}>{t('gear.link')}</a>
+        </p>
       </details>
     </>
   );
@@ -121,7 +128,8 @@ export function SwapExercise({
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const options = swapOptions(exercise.id, exerciseIds, template, exercises, knowledgeRules);
+  const gear = useLiveQuery(async () => (await getHousehold(db))?.gear ?? [], []);
+  const options = swapOptions(exercise.id, exerciseIds, template, exercises, knowledgeRules, gear);
   if (options.length === 0) return null;
   return (
     <details className="journey-choose">

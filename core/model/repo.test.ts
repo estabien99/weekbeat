@@ -14,6 +14,7 @@ import {
   savePreferences,
   setGameEnabled,
   setGameMode,
+  setGear,
   setWindows,
   setGenre,
   updateProfile,
@@ -153,6 +154,18 @@ describe('game switches', () => {
     await setGameEnabled(db, profile.id, false);
     expect((await db.profiles.get(profile.id))?.game).toEqual({ enabled: false, weeklyMaxSessions: 4 });
     await expect(setGameEnabled(db, 'nope', true)).rejects.toThrow(/Unknown/);
+  });
+});
+
+describe('gear at home (#201)', () => {
+  it('keeps what the household has in a fixed order, and nothing when it has none', async () => {
+    await expect(setGear(db, ['band'])).rejects.toThrow(ValidationError);
+    await createHousehold(db, 'Wir', anna);
+    await setGear(db, ['kettlebell', 'band']);
+    expect((await getHousehold(db))?.gear).toEqual(['band', 'kettlebell']);
+    await expect(setGear(db, ['bench'])).rejects.toThrow(/Unknown gear/);
+    await setGear(db, []);
+    expect(await getHousehold(db)).not.toHaveProperty('gear');
   });
 });
 

@@ -1,4 +1,11 @@
-import { allExercises, toIsoDate, type IsoDate, type IsoDateTime, type PlanInput } from '../core/index.ts';
+import {
+  allExercises,
+  getHousehold,
+  toIsoDate,
+  type IsoDate,
+  type IsoDateTime,
+  type PlanInput,
+} from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
@@ -25,6 +32,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     blocks,
     weather,
     daylight,
+    household,
   ] = await Promise.all([
     db.profiles.toArray(),
     db.availability.toArray(),
@@ -39,6 +47,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     // The stored forecast for this week's days (weather connector, when the person turned it on).
     storedWeather(weekStart, weekEnd),
     loadDaylight(weekStart),
+    getHousehold(db),
   ]);
   const today = notBefore.slice(0, 10);
   const focus = await Promise.all(profiles.map((p) => loadJourneyFocus(p.id, today)));
@@ -58,6 +67,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     weather: weather.map(({ date, condition }) => ({ date, condition })),
     // Built-in workouts use the library plus the household's own and imported exercises.
     exercises: allExercises(exerciseLibrary, custom),
+    ...(household?.gear ? { gear: household.gear } : {}),
     // The current step of each person's active path is a soft preference (#107).
     pathFocus: pathFocusFor({
       profiles,

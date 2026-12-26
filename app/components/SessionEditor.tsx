@@ -1,8 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
   WORKOUT_TEMPLATES,
+  getHousehold,
   addOwnSession,
   buildWorkout,
   editSession,
@@ -63,6 +65,7 @@ export function SessionEditor({
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const exercises = useExercises(lang);
+  const gear = useLiveQuery(async () => (await getHousehold(db))?.gear, []);
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
   const activities = [...activityCatalogue].sort(
     (a, b) =>
@@ -90,7 +93,7 @@ export function SessionEditor({
   const build = (tpl: WorkoutTemplate) => {
     if (!exercises) return undefined;
     const plain = buildWorkout(tpl, exercises, knowledgeRules);
-    return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules) : plain;
+    return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, gear) : plain;
   };
   const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
     tpl,
