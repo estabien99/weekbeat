@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  activeEnrollment,
   isoWeekday,
   applyReplan,
   completeSession,
@@ -9,6 +10,7 @@ import {
   gameEnabled,
   healthHold,
   mergedSessions,
+  pathById,
   replan,
   setSessionStatus,
   toIsoDate,
@@ -19,6 +21,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { journeyFocusFrom, loadJourneyData } from '../journeyData.ts';
 import { kmText } from '../distance.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
@@ -105,7 +108,18 @@ export function Today({ profile }: { profile: Profile }) {
         .toArray(),
     [profile.id, today],
   );
-  if (sessions === undefined || logs === undefined || coach === undefined) return null;
+  const microChosen = useLiveQuery(async () => {
+    const [all, journey, snacks] = await Promise.all([
+      db.pathEnrollments.where('profileId').equals(profile.id).toArray(),
+      loadJourneyData(profile.id),
+      db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
+    ]);
+    return (
+      !!activeEnrollment(all, profile.id, (id) => pathById(id)?.kind, 'micro') ||
+      !!journeyFocusFrom({ ...journey, snacks }, profile.id, today)
+    );
+  }, [profile.id, today]);
+  if (sessions === undefined || logs === undefined || coach === undefined || microChosen === undefined) return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
   const todays = planned.filter((s) => s.start.startsWith(today));
@@ -229,6 +243,13 @@ export function Today({ profile }: { profile: Profile }) {
     );
   };
 
+  // "Simple" (#210) keeps the extras behind one line; a micro rhythm or journey the person chose stays in sight.
+  const simple = profile.style === 'simple';
+  const active = !held && !pausedUntil;
+  const micro = active && <MicroCard profile={profile} today={today} logs={logs} />;
+  const counter = active && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />;
+  const track = household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />;
+
   return (
     <section aria-labelledby="today-title" className="stack">
       <div className="page-head">
@@ -328,12 +349,23 @@ export function Today({ profile }: { profile: Profile }) {
       </div>
 
       {!held && !pausedUntil && <SnackCard profile={profile} today={today} />}
-      {!held && !pausedUntil && <MicroCard profile={profile} today={today} logs={logs} />}
-      {!held && !pausedUntil && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
+      {(!simple || microChosen) && micro}
+      {!simple && counter}
 
       <TodayPractice profile={profile} today={today} />
 
-      {household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />}
+      {!simple && track}
+
+      {simple && (counter || track || !microChosen) && (
+        <details className="today-more">
+          <summary>{t('today.more')}</summary>
+          <div className="stack">
+            {!microChosen && micro}
+            {counter}
+            {track}
+          </div>
+        </details>
+      )}
     </section>
   );
 }

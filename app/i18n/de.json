@@ -103,7 +103,8 @@
     "blockMore": "Zum Block",
     "stepOf": "Schritt {{n}} von {{of}}",
     "stepCard": "Dein Rhythmus: {{name}}",
-    "toPath": "Zum Pfad"
+    "toPath": "Zum Pfad",
+    "more": "Mehr für heute"
   },
   "path": {
     "title": "Pfad",
@@ -2007,7 +2008,7 @@
     "toJourneys": "Reise aussuchen",
     "simple": {
       "name": "Einfach",
-      "text": "Ein Ziel für die Woche, den Rest macht Weekbeat."
+      "text": "Ein Wochenziel und nur das, was du dir aussuchst."
     },
     "adventure": {
       "name": "Abenteuer",

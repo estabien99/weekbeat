@@ -103,7 +103,8 @@
     "blockMore": "Go to block",
     "stepOf": "Step {{n}} of {{of}}",
     "stepCard": "Your rhythm: {{name}}",
-    "toPath": "Go to path"
+    "toPath": "Go to path",
+    "more": "More for today"
   },
   "path": {
     "title": "Path",
@@ -2001,7 +2002,7 @@
     "toJourneys": "Choose a journey",
     "simple": {
       "name": "Simple",
-      "text": "One goal for the week, Weekbeat does the rest."
+      "text": "One weekly goal and only what you choose."
     },
     "adventure": {
       "name": "Adventure",

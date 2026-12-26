@@ -148,8 +148,18 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   };
   const hobbies = [...profile.hobbies].sort().flatMap((id) => byId.get(id) ?? []);
   const weekIds = [...profile.hobbies, ...week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
+  // "Simple" (#210): what the person chose and nothing on top, except where none of it can meet a goal of theirs.
+  const chosen = [
+    ...hobbies,
+    ...input.programmes
+      .filter((p) => p.profileId === profile.id)
+      .flatMap((p) => p.typicalSessions.flatMap((x) => byId.get(x.activityTypeId) ?? [])),
+  ];
+  const unserved = profile.goals.filter((g) => !chosen.some((a) => goalCovers(g, a)));
+  const welcome = (a: ActivityType) => profile.style !== 'simple' || unserved.some((g) => goalCovers(g, a));
   const complements = openComplements(weekIds, input.catalogue, input.rules)
     .flatMap((o) => o.candidates)
+    .filter(welcome)
     .sort((a, b) => a.id.localeCompare(b.id));
   // The open step of the person's path (#107): activities that match it, like complement options.
   const focus = openFocus(week, input);
@@ -184,7 +194,9 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     pathActivities.some((a) => a.category === 'strength') ||
     open.some((g) => g.categories?.includes('strength'));
   const workout = workoutOption(week, input, strengthNeed);
-  if (workout) {
+  const wanted = (a: ActivityType) =>
+    welcome(a) || [...hobbies, ...pathActivities, ...asked].some((x) => x.id === a.id);
+  if (workout && wanted(workout.activity)) {
     const size = sized(workout.activity);
     if (size === undefined) missingLength = true;
     else {
