@@ -25,6 +25,16 @@ const changeRun = (db: WeekbeatDB, profileId: Id, f: (run: AdventureRun) => Adve
 export const startAdventure = (db: WeekbeatDB, profileId: Id, storyId: Id, now: string): Promise<void> =>
   change(db, profileId, (runs) => [...runs, { storyId, startedAt: now, at: 0, picks: [] }]);
 
+/** Back to a story begun earlier, where it was left; without one nothing changes. */
+export const resumeAdventure = (db: WeekbeatDB, profileId: Id, storyId: Id): Promise<void> =>
+  change(db, profileId, (runs) => {
+    const i = runs.findLastIndex((r) => r.storyId === storyId);
+    if (i < 0) return runs;
+    const run = { ...runs[i]! };
+    delete run.resting;
+    return [...runs.slice(0, i), ...runs.slice(i + 1), run];
+  });
+
 /** Goes on from scene `from`; a second tap on the same button changes nothing. */
 export const nextScene = (db: WeekbeatDB, profileId: Id, from: number): Promise<void> =>
   changeRun(db, profileId, (run) => (run.at === from ? { ...run, at: from + 1 } : run));

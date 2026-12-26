@@ -2814,7 +2814,13 @@ button.fork-choice[aria-pressed='true'] {
   display: grid;
   gap: 10px;
 }
-.band-bus {
+.b-empty {
+  fill: none;
+  stroke: #9fc4be;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.story-art {
   display: block;
   width: 100%;
   border-radius: var(--r-md);

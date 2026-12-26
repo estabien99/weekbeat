@@ -11,6 +11,7 @@ describe.each(STORIES)('story $id', (story) => {
     const texts = [
       story.name,
       story.teaser,
+      story.collects,
       ...story.episodes.map((e) => e.title),
       ...scenes.flatMap((s) => [s.title, ...s.lines.map((l) => l.text)]),
       ...choices.flatMap((c) => [c.label, c.find]),

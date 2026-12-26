@@ -29,6 +29,8 @@ export interface Story {
   id: Id;
   name: I18nText;
   teaser: I18nText;
+  /** Heading of what the choices bring along. */
+  collects: I18nText;
   /** In order; every episode has scenes of its own. */
   episodes: { title: I18nText; scenes: StoryScene[] }[];
 }
