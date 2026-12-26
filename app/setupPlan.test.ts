@@ -10,20 +10,23 @@ import {
   firstWeek,
   goalOf,
   hobbiesOf,
+  moveOptions,
   needsOf,
+  openSlots,
+  otherSport,
+  partOf,
   saveSetup,
   setupGoal,
-  swapSession,
   weekSummary,
   windowsOf,
   withCoachDays,
+  withSession,
   type SetupChoices,
 } from './setupPlan.ts';
 
 const MON = '2026-11-23'; // date -d 2026-11-23 +%A → Monday
 const base = { weekStart: MON, notBefore: `${MON}T00:00`, catalogue: activityCatalogue, rules: knowledgeRules };
 const choices = (over: Partial<SetupChoices> = {}): SetupChoices => ({
-  name: ' Alex ',
   lang: 'de',
   tiles: ['mtb', 'home'],
   slots: ['1-evening', '3-evening', '5-evening', '6-morning', '6-noon'],
@@ -62,11 +65,11 @@ describe('setup choices', () => {
     expect(goalOf(4, [], knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
   });
 
-  it('"Weekbeat wählt" takes one session per free day, within 2–4', () => {
+  it('"Weekbeat wählt" takes one session per free day, 2 or 3, so other days stay free', () => {
     expect(goalOf('auto', ['1-morning', '1-evening'], knowledgeRules).sessions).toBe(2);
     expect(goalOf('auto', ['1-evening', '3-evening', '5-evening'], knowledgeRules).sessions).toBe(3);
     const all = ([1, 2, 3, 4, 5, 6, 7] as const).map((d) => `${d}-evening` as const);
-    expect(goalOf('auto', all, knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
+    expect(goalOf('auto', all, knowledgeRules)).toEqual({ sessions: 3, sessionMin: 50 });
   });
 });
 
@@ -146,35 +149,65 @@ describe('first week', () => {
     expect(firstWeek(input)).toEqual(firstWeek(input));
   });
 
-  it('swaps one session for another activity and keeps the rest', () => {
+  const slots = (xs: { slot: string }[]) => xs.map((x) => x.slot);
+
+  it('moves a session to any other time of the person that is still free, and nothing else changes', () => {
     const { sessions } = firstWeek(input);
-    const swapped = swapSession(input, sessions, 0, []);
-    expect(swapped).not.toBeNull();
-    expect(swapped!.sessions).toHaveLength(3);
-    for (const s of sessions.slice(1)) expect(swapped!.sessions).toContainEqual(s);
-    const added = swapped!.sessions.find((s) => !sessions.some((x) => x.id === s.id))!;
-    expect(added.activityTypeId).not.toBe(sessions[0]!.activityTypeId);
-    expect(swapped!.declined.some((d) => d.id === sessions[0]!.id && d.status === 'skipped')).toBe(true);
+    const taken = sessions.map((s) => s.start.slice(0, 10));
+    const options = moveOptions(input, sessions, 0);
+    // Saturday has two times; days with a session are out.
+    const free = openSlots(input).filter((x) => !taken.includes(`2026-11-${22 + Number(x[0])}`));
+    const sameDay = openSlots(input).filter((x) => taken[0] === `2026-11-${22 + Number(x[0])}`);
+    expect(slots(options).length).toBeGreaterThan(0);
+    expect([...free, ...sameDay]).toEqual(expect.arrayContaining(slots(options)));
+    for (const { slot, session } of options) {
+      expect(session.activityTypeId).toBe(sessions[0]!.activityTypeId);
+      expect(session.durationMin).toBe(sessions[0]!.durationMin);
+      expect(`${Number(session.start.slice(8, 10)) - 22}-${partOf(session.start.slice(11))}`).toBe(slot);
+      const moved = withSession(sessions, 0, session);
+      expect(moved).toHaveLength(3);
+      for (const s of sessions.slice(1)) expect(moved).toContainEqual(s);
+      expect(new Set(moved.map((s) => s.id)).size).toBe(3);
+    }
   });
 
-  it('offers the same activity on another free day when nothing else fits', () => {
-    // Nothing picked: sessions at home only, on two of three free days.
-    const only = draftInput(choices({ tiles: [], slots: ['1-evening', '4-evening', '6-morning'], frequency: 2 }), base);
-    const { sessions } = firstWeek(only);
-    const days = (xs: { start: string }[]) => xs.map((s) => s.start.slice(0, 10));
-    expect(days(sessions)).toEqual(['2026-11-23', '2026-11-26']);
-    const swapped = swapSession(only, sessions, 0, [])!;
-    expect(days(swapped.sessions)).toEqual(['2026-11-26', '2026-11-28']);
-    // Every free day is declined or has its session now: nothing else fits.
-    expect(swapSession(only, swapped.sessions, 0, swapped.declined)).toBeNull();
-  });
-
-  it('returns null when nothing else fits or the index is wrong', () => {
-    const tight = draftInput(choices({ tiles: ['home'], slots: ['1-morning'], frequency: 2 }), base);
+  it('offers no time that is over, and none when every day is taken', () => {
+    const late = draftInput(choices(), { ...base, notBefore: '2026-11-25T21:30' });
+    expect(openSlots(late)).toEqual(['5-evening', '6-morning', '6-noon']);
+    const tight = draftInput(choices({ slots: ['1-evening', '3-evening'], frequency: 2 }), base);
     const { sessions } = firstWeek(tight);
-    expect(sessions).toHaveLength(1);
-    expect(swapSession(tight, sessions, 5, [])).toBeNull();
-    expect(swapSession(tight, sessions, 0, [])).toBeNull();
+    expect(sessions).toHaveLength(2);
+    expect(moveOptions(tight, sessions, 0)).toEqual([]);
+    expect(moveOptions(tight, sessions, 7)).toEqual([]);
+  });
+
+  it('changes the sport at the same time, round and round, with home as the last one', () => {
+    const only = draftInput(choices({ tiles: ['run', 'yoga'] }), base);
+    let { sessions } = firstWeek(only);
+    const start = sessions[0]!;
+    const seen = [start.activityTypeId];
+    for (let i = 0; i < 3; i++) {
+      const next = otherSport(only, sessions, 0)!;
+      expect(next.start.slice(0, 10)).toBe(start.start.slice(0, 10));
+      expect(partOf(next.start.slice(11))).toBe(partOf(start.start.slice(11)));
+      sessions = withSession(sessions, 0, next);
+      seen.push(next.activityTypeId);
+    }
+    expect(seen.slice(0, 3).sort()).toEqual(['bodyweight-moderate', 'jogging', 'yoga']);
+    expect(seen[3]).toBe(seen[0]);
+  });
+
+  it('keeps the only sport there is, and a Coach day', () => {
+    const home = draftInput(choices({ tiles: [] }), base);
+    expect(otherSport(home, firstWeek(home).sessions, 0)).toBeUndefined();
+    const c = draftInput(choices({ tiles: ['mtb', 'freeletics'], coachDays: [1, 3] }), base);
+    const { sessions } = firstWeek(c);
+    const i = sessions.findIndex((s) => s.programmeId);
+    expect(otherSport(c, sessions, i)).toBeUndefined();
+    // Moving it is fine: it stays a Coach session.
+    const options = moveOptions(c, sessions, i);
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.every((o) => o.session.programmeId === sessions[i]!.programmeId)).toBe(true);
   });
 });
 
@@ -189,8 +222,8 @@ describe('a calm first week (#190)', () => {
     expect(notes.map((n) => n.text.de)).toEqual([
       'Ein ruhiger Start mit höchstens einer Einheit am Tag. Dein Ziel von 3 Einheiten gilt ab Montag.',
     ]);
-    const swapped = swapSession(input, sessions, 0, [])!;
-    expect(daysOf(swapped.sessions)).toEqual(['2026-11-28']);
+    // The other time that day is the only one left to move to.
+    expect(moveOptions(input, sessions, 0).map((o) => o.slot[0])).toEqual(['6']);
   });
 
   it('spreads a full week over the free days, without a note', () => {
@@ -247,10 +280,10 @@ describe('saveSetup', () => {
     const { sessions } = firstWeek(input);
     const id = await saveSetup(db, choices(), knowledgeRules, sessions, { today: MON, flagged: false });
     const [household] = await db.households.toArray();
-    expect(household!.name).toBe('Alex');
+    expect(household!.name).toBe('Ich');
     const p = (await db.profiles.get(id))!;
     expect(p).toMatchObject({
-      name: 'Alex',
+      name: 'Ich',
       level: 'beginner',
       goals: [{ kind: 'sessions', target: 3 }],
       hobbies: ['bodyweight-moderate', 'mtb'],
@@ -289,12 +322,11 @@ describe('saveSetup', () => {
     expect(await db.plannedSessions.count()).toBe(0);
   });
 
-  it('stores the starter places, the mix and the work break, and points the sessions at the places', async () => {
+  it('stores the starter places and the work break, and points the sessions at the places', async () => {
     const c = choices({
       tiles: ['gym', 'boulder'],
       slots: ['1-noon', '3-evening', '6-morning', '6-noon'],
       workBreak: true,
-      activityMix: [{ activityTypeId: 'bouldering', amount: 'more' }],
     });
     const { sessions } = firstWeek(draftInput(c, base));
     expect(sessions.some((s) => s.activityTypeId === 'bouldering')).toBe(true);
@@ -304,16 +336,17 @@ describe('saveSetup', () => {
     const hall = places.find((p) => p.categories.includes('climbing'))!;
     const stored = await db.plannedSessions.toArray();
     expect(stored.filter((s) => s.activityTypeId === 'bouldering').every((s) => s.placeId === hall.id)).toBe(true);
-    expect((await db.profiles.get(id))?.activityMix).toEqual(c.activityMix);
     const windows = (await db.availability.where('profileId').equals(id).first())!.windows;
     // Only workdays: Saturday midday stays free time.
     expect(windows.filter((w) => w.workBreak)).toEqual([{ day: 1, from: '12:00', to: '13:00', workBreak: true }]);
   });
 
   it('writes nothing when a step fails', async () => {
-    await expect(
-      saveSetup(db, choices({ name: '  ' }), knowledgeRules, [], { today: MON, flagged: false }),
-    ).rejects.toThrow();
+    const { sessions } = firstWeek(draftInput(choices(), base));
+    db.plannedSessions.hook('creating', () => {
+      throw new Error('full');
+    });
+    await expect(saveSetup(db, choices(), knowledgeRules, sessions, { today: MON, flagged: false })).rejects.toThrow();
     expect(await db.households.count()).toBe(0);
     expect(await db.profiles.count()).toBe(0);
   });

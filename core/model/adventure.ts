@@ -25,6 +25,9 @@ const changeRun = (db: WeekbeatDB, profileId: Id, f: (run: AdventureRun) => Adve
 export const startAdventure = (db: WeekbeatDB, profileId: Id, storyId: Id, now: string): Promise<void> =>
   change(db, profileId, (runs) => [...runs, { storyId, startedAt: now, at: 0, picks: [] }]);
 
+/** "No thanks" to the offer of a story (#220): an empty list, so it is not offered again. Runs already there stay. */
+export const declineStories = (db: WeekbeatDB, profileId: Id): Promise<void> => change(db, profileId, (runs) => runs);
+
 /** Back to a story begun earlier, where it was left; without one nothing changes. */
 export const resumeAdventure = (db: WeekbeatDB, profileId: Id, storyId: Id): Promise<void> =>
   change(db, profileId, (runs) => {

@@ -4,6 +4,7 @@ import { EXERCISES_HASH } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { meHash } from '../mePages.ts';
 import { useDateText } from '../useDateText.ts';
+import { who } from '../person.ts';
 
 /** Everything to set, one line each with where it stands; the pause comes first, it is needed in a hurry (#190). */
 export function MeLinks({ profiles }: { profiles: Profile[] }) {
@@ -12,9 +13,9 @@ export function MeLinks({ profiles }: { profiles: Profile[] }) {
   const locale = localeOf((i18n.resolvedLanguage ?? 'de') as Lang);
   const today = toIsoDate(new Date());
   const resting = profiles.flatMap((p) => {
-    if (healthHold(p)) return [t('me.links.held', { name: p.name })];
+    if (healthHold(p)) return [t('me.links.held', who(p))];
     return p.pausedUntil && p.pausedUntil >= today
-      ? [t('me.links.paused', { name: p.name, date: date(p.pausedUntil) })]
+      ? [t('me.links.paused', { ...who(p), date: date(p.pausedUntil) })]
       : [];
   });
   const links = [

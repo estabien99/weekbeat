@@ -1262,6 +1262,11 @@ a.btn {
   color: var(--hero-text);
   border-color: var(--hero-text);
 }
+.step-label {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  color: var(--hero-muted);
+}
 .step-bars {
   display: flex;
   gap: 6px;
@@ -1419,17 +1424,6 @@ a.btn {
   flex: 0 1 11rem;
   min-width: 0;
 }
-.setup-mix {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.setup-mix legend {
-  padding: 0;
-  margin-bottom: 8px;
-  font-weight: 700;
-}
 .setup .choice {
   border-color: var(--hero-muted);
 }
@@ -1448,47 +1442,74 @@ a.btn {
   padding: 0;
   list-style: none;
 }
-.setup-session {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.setup-week > li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 8px;
+}
+.setup-week .day-name {
+  padding-top: 12px;
+  font-weight: 700;
+}
+.setup-week li > p {
+  margin: 0;
   padding: 12px 14px;
-  border-radius: 16px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.setup-week .possible,
+.week-key .possible {
+  border: 2px dashed var(--hero-muted);
+  border-radius: 14px;
+}
+.setup-week .none {
+  color: var(--hero-muted);
+}
+.setup-session {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--text);
 }
-.setup-session .when {
+.setup-session > button {
   display: grid;
-  justify-items: center;
-  width: 2.75rem;
-  flex: none;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-.setup-session .when strong {
-  font-family: var(--font-head);
-  font-size: 1.125rem;
-  color: var(--text);
-}
-.setup-session .what {
-  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
   gap: 2px;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 .setup-session .meta,
 .setup-session .why {
+  margin: 0;
   font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--muted);
 }
-.setup .setup-session button.ghost.swap {
-  flex: none;
-  width: 44px;
-  padding: 0;
+.session-panel {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+.session-panel [role='group'] {
+  display: grid;
+  gap: 8px;
+}
+.session-panel [role='status']:empty {
+  display: none;
+}
+.setup .session-panel button {
   background: var(--surface);
   color: var(--accent-text);
   border-color: var(--field-line);
@@ -1496,35 +1517,68 @@ a.btn {
 .setup .setup-session :focus-visible {
   outline-color: var(--accent);
 }
+.week-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.week-key span {
+  padding: 4px 12px;
+  border-radius: 14px;
+}
+.week-key .planned {
+  border: 2px solid var(--surface);
+  background: var(--surface);
+  color: var(--text);
+}
+.setup [role='status']:empty {
+  display: none;
+}
+.setup-tell {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--hero-chip);
+}
+.setup-how {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setup-how li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 1.0625rem;
+}
+.how-picture rect {
+  stroke: var(--hero-text);
+  stroke-width: 2;
+}
+.how-picture .open {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+.how-picture .filled {
+  fill: var(--hero-text);
+}
+.how-picture path {
+  fill: none;
+  stroke: var(--hero-bg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .setup-notes {
   margin: 0;
   padding-left: 1.25rem;
   color: var(--hero-muted);
   font-size: 0.875rem;
-}
-.setup-empty {
-  margin: 0;
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--hero-chip);
-}
-.who {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--hero-chip);
-}
-.who p {
-  margin: 0;
-  font-size: 0.875rem;
-}
-.who .ring-track {
-  stroke: var(--hero-bg);
-}
-.who .ring-value {
-  stroke: var(--warm);
 }
 /* The self-check reads best on a plain panel: its choices and links use the normal colours. */
 .setup-panel {
@@ -1548,17 +1602,10 @@ a.btn {
 .setup .setup-panel .error {
   color: var(--error);
 }
-/* Narrow phones (320 px): more room for the session text. */
+/* Narrow phones (320 px): more room for the text. */
 @media (max-width: 379.98px) {
   .setup {
     padding: var(--s-5) var(--s-3) var(--s-4);
-  }
-  .setup-session {
-    gap: 8px;
-    padding: 10px;
-  }
-  .setup-session .when {
-    width: 2rem;
   }
 }
 

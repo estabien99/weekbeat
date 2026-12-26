@@ -1,6 +1,13 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { nextScene, pickInStory, restAdventure, resumeAdventure, startAdventure } from '../model/adventure.ts';
+import {
+  declineStories,
+  nextScene,
+  pickInStory,
+  restAdventure,
+  resumeAdventure,
+  startAdventure,
+} from '../model/adventure.ts';
 import { WeekbeatDB, exportAll, importAll } from '../model/db.ts';
 import { createHousehold } from '../model/repo.ts';
 import type { AdventureRun, LoggedActivity } from '../model/types.ts';
@@ -119,6 +126,15 @@ describe('reading it', () => {
   });
   afterEach(() => db.delete());
   const runs = async () => (await db.profiles.get(id))!.adventures;
+
+  it('remembers "no thanks" to a story, and leaves one already begun alone (#220)', async () => {
+    expect(await runs()).toBeUndefined();
+    await declineStories(db, id);
+    expect(await runs()).toEqual([]);
+    await startAdventure(db, id, 's', '2026-11-23T12:00');
+    await declineStories(db, id);
+    expect(await runs()).toHaveLength(1);
+  });
 
   it('decides once, turns one page per tap, rests, starts again and survives export', async () => {
     await startAdventure(db, id, 's', '2026-11-23T12:00');

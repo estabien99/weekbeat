@@ -47,6 +47,7 @@ import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
+import { who } from '../person.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -255,7 +256,7 @@ export function Today({ profile }: { profile: Profile }) {
     <section aria-labelledby="today-title" className="stack">
       <div className="page-head">
         <p className="eyebrow">{dayFmt.format(now)}</p>
-        <h2 id="today-title">{t('today.hello', { name: profile.name })}</h2>
+        <h2 id="today-title">{t('today.hello', who(profile))}</h2>
       </div>
 
       {(held || pausedUntil) && (

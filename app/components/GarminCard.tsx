@@ -17,6 +17,7 @@ import {
 } from '../garmin.ts';
 import { localeOf } from '../format.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import { who } from '../person.ts';
 
 /**
  * Settings → Garmin activities via intervals.icu (#128). Each person connects their own intervals.icu account after
@@ -107,12 +108,12 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
     setError('');
     const r = await disconnectGarmin(person.id, false);
     setConsent(false);
-    setMessage(t(r.revoked ? 'garmin.disconnected' : 'garmin.disconnectedLocal', { name: person.name }));
+    setMessage(t(r.revoked ? 'garmin.disconnected' : 'garmin.disconnectedLocal', { ...who(person) }));
   };
   const removeActivities = async () => {
     const n = await deleteGarminActivities(person.id);
     setConfirmDelete(false);
-    setMessage(t('garmin.deleted', { count: n, name: person.name }));
+    setMessage(t('garmin.deleted', { count: n, ...who(person) }));
   };
 
   return (
@@ -151,7 +152,7 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
           </p>
           {!status.state.distance && (
             <div className="subcard">
-              <p>{t('garmin.distanceConsent', { name: person.name })}</p>
+              <p>{t('garmin.distanceConsent', { ...who(person) })}</p>
               <button type="button" disabled={working} onClick={() => void addDistance()}>
                 {t('garmin.addDistance')}
               </button>
@@ -180,7 +181,7 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
             </p>
             <label className="choice">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{t('garmin.consent', { name: person.name })}</span>
+              <span>{t('garmin.consent', { ...who(person) })}</span>
             </label>
           </div>
           <div className="actions">
@@ -199,7 +200,7 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
       )}
       {confirmDelete && (
         <ConfirmRemove
-          text={t('garmin.deleteConfirm', { count: status?.activities ?? 0, name: person.name })}
+          text={t('garmin.deleteConfirm', { count: status?.activities ?? 0, ...who(person) })}
           onYes={removeActivities}
           onNo={() => setConfirmDelete(false)}
         />

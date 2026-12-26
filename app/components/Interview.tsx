@@ -22,6 +22,7 @@ import { COACH_ID, coachProgramme } from '../../connectors/freeletics-coach/coac
 import { coachDraftError, coachDraftOf, type CoachDraft } from '../coach.ts';
 import { CoachFields } from './CoachFields.tsx';
 import { MembershipFields } from './MembershipFields.tsx';
+import { who } from '../person.ts';
 
 const STEPS = ['hobbies', 'length', 'membership', 'coach', 'auto'] as const;
 
@@ -171,7 +172,7 @@ export function Interview({
     >
       <p className="step">{t('interview.progress', { n: step + 1, of: STEPS.length })}</p>
       <h3 id={`${id}-q`} ref={heading} tabIndex={-1}>
-        {t(`interview.${current}.title`, { name: profile.name })}
+        {t(`interview.${current}.title`, who(profile))}
       </h3>
       <p className="muted" id={`${id}-hint`}>
         {t(`interview.${current}.hint`)}
@@ -260,7 +261,7 @@ export function Interview({
 
       {current === 'auto' && (
         <fieldset className="choices" aria-describedby={`${id}-hint`}>
-          <legend className="sr-only">{t('interview.auto.title', { name: profile.name })}</legend>
+          <legend className="sr-only">{t('interview.auto.title', who(profile))}</legend>
           {([true, false] as const).map((on) => (
             <label key={String(on)} className="choice">
               <input

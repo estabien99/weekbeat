@@ -31,11 +31,14 @@
   "settings": {
     "language": "Sprache",
     "app": "App",
-    "people": "Personen im Haushalt {{household}}",
+    "people": "Personen im Haushalt",
     "addPerson": "Person hinzufügen",
     "editPerson": "{{name}} bearbeiten",
+    "editPerson_self": "Angaben bearbeiten",
     "editTimes": "Zeiten von {{name}}",
+    "editTimes_self": "Deine Zeiten",
     "editPrefs": "Vorlieben von {{name}}",
+    "editPrefs_self": "Deine Vorlieben",
     "game": {
       "title": "Spiel",
       "mode": "Wie wird gespielt?",
@@ -46,6 +49,11 @@
       },
       "people": "Spiel anzeigen für",
       "hint": "Punkte, Abzeichen und Aufgaben werden aus euren Einheiten berechnet. Ausschalten löscht nichts."
+    },
+    "ownName": {
+      "title": "Zu zweit braucht ihr Namen",
+      "why": "Dann seht ihr, wessen Woche gerade zu sehen ist.",
+      "label": "Wie heißt du?"
     }
   },
   "pwa": {
@@ -84,6 +92,7 @@
   },
   "today": {
     "hello": "Hallo {{name}}",
+    "hello_self": "Hallo!",
     "at": "Heute, {{time}}",
     "minutes": "{{count}} Min.",
     "toWeek": "Zur Woche",
@@ -185,7 +194,9 @@
     "links": {
       "label": "Einstellungen und mehr",
       "held": "{{name}}: Plan ruht nach dem Check",
+      "held_self": "Dein Plan ruht nach dem Check",
       "paused": "{{name}}: Pause bis {{date}}",
+      "paused_self": "Pause bis {{date}}",
       "people": "Personen und Zeiten",
       "mixText": "Wochenziele, Mischung und Rhythmus",
       "placesText": "Studios, Anfahrt und Mitgliedschaften",
@@ -200,15 +211,12 @@
   },
   "setup": {
     "step": "Schritt {{n}} von {{of}}",
-    "title": "Willkommen bei Weekbeat",
-    "intro": "Vier kurze Schritte: Sport, Zeiten, deine erste Woche und fünf Fragen zur Gesundheit. Alles bleibt auf diesem Gerät.",
-    "name": "Wie heißt du?",
+    "title": "Deine Woche mit Bewegung, ohne Grübeln",
     "likes": {
       "title": "Was machst du gern?",
-      "intro": "Antippen, was dazugehört. Weekbeat baut die Woche drumherum.",
-      "picked_one": "{{count}} ausgewählt. Später jederzeit änderbar.",
-      "picked_other": "{{count}} ausgewählt. Später jederzeit änderbar.",
-      "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor."
+      "intro": "Weekbeat plant nur, was du hier antippst.",
+      "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor.",
+      "more": "Mehr Sportarten zeigen"
     },
     "tiles": {
       "mtb": {
@@ -261,52 +269,61 @@
       }
     },
     "times": {
-      "title": "Wann passt es dir?",
-      "intro": "Grob reicht. Genaue Zeiten kannst du später unter „Ich“ feinstellen.",
+      "title": "Wann hättest du Zeit?",
+      "intro": "Das sind Möglichkeiten, noch keine Termine. Tipp lieber eine zu viel an.",
       "parts": {
         "morning": "morgens",
         "noon": "mittags",
         "evening": "abends"
       },
       "slot": "{{day}} {{part}}",
-      "none": "Wähl mindestens eine Zeit, in der Bewegung passt.",
-      "howOften": "Wie oft pro Woche?",
+      "howOften": "Wie oft möchtest du?",
       "auto": "Weekbeat wählt",
       "perWeek": "{{count}}×",
-      "autoHint": "„Weekbeat wählt“ richtet sich nach dem WHO-Wochenziel und deinen freien Tagen.",
-      "next": "Woche zeigen",
-      "workBreak": "Mittags von Montag bis Freitag ist meine Arbeitspause (12–13 Uhr, nur was in der Nähe geht)"
+      "workBreak": "Mittags von Montag bis Freitag ist meine Arbeitspause (12–13 Uhr, nur was in der Nähe geht)",
+      "tellNone": "Wähl mindestens eine Zeit.",
+      "tellRoom": "An {{days}} Tagen ginge es, Weekbeat nimmt davon {{count}}. Die anderen bleiben frei zum Verschieben.",
+      "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr lässt sich besser verschieben.",
+      "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr lässt sich besser verschieben."
     },
     "week": {
       "title": "Deine erste Woche",
-      "intro": "Aus deinen Zeiten und dem, was du gern machst. Tausch, was nicht passt.",
-      "introHome": "Einheiten für zu Hause. Tausch, was nicht passt.",
       "empty": "Diese Woche passt nichts mehr in deine Zeiten. Unter „Woche“ planst du die nächste.",
-      "listLabel": "Vorschlag für diese Woche",
+      "listLabel": "Deine erste Woche, Tag für Tag",
       "minutes_one": "{{count}} Min.",
       "minutes_other": "{{count}} Min.",
-      "swap": "{{name}} am {{day}} tauschen",
-      "swapped": "Getauscht: {{to}} statt {{from}}.",
-      "noSwap": "Für {{name}} passt gerade nichts anderes. Du kannst es auch so lassen.",
-      "ringLabel": "Geplant: {{minutes}} von {{target}} Minuten",
-      "whoReached": "{{minutes}} Minuten geplant (moderat gerechnet), das WHO-Wochenziel von {{target}} ist drin.",
-      "whoBelow": "{{minutes}} von {{target}} Minuten des WHO-Wochenziels geplant (moderat gerechnet). Jede Bewegung zählt.",
-      "strength_one": "Kraft an {{count}} Tag (WHO: an {{min}} Tagen).",
-      "strength_other": "Kraft an {{count}} Tagen (WHO: an {{min}} Tagen).",
+      "swap": "Anderer Sport",
+      "swapped": "Jetzt {{to}} statt {{from}}.",
+      "noSwap": "Für diese Zeit passt gerade nichts anderes.",
       "needsCoach": "Freeletics ist noch nicht dabei: Trag deine Coach-Tage unter „Ich“ → „Personen und Zeiten“ ein, dann plant Weekbeat sie mit.",
       "needsPlace": "Studio, Schwimmbad oder Boulderhalle: Weekbeat plant erst einmal ohne Anfahrt. Anfahrt, Zeiten und Mitgliedschaft ergänzt du unter „Ich“ → „Orte“.",
-      "accept": "Passt, los geht's",
-      "healthNext": "Vorher noch kurz: {{count}} Fragen zur Gesundheit.",
-      "mix": "Mehr oder weniger davon?",
-      "mixed": "Woche neu vorgeschlagen."
+      "accept": "Passt so",
+      "intro_one": "Ein Termin aus deinen Zeiten. Tipp ihn an, um ihn zu verschieben oder den Sport zu tauschen.",
+      "intro_other": "{{count}} Termine aus deinen Zeiten. Tipp einen an, um ihn zu verschieben oder den Sport zu tauschen.",
+      "planned": "geplant",
+      "possible": "möglich",
+      "free": "Frei, {{parts}} wäre möglich",
+      "past": "vorbei",
+      "noTime": "keine Zeit angegeben",
+      "moveTo": "Verschieben auf",
+      "moveNone": "Gerade passt keine andere Zeit.",
+      "moved": "{{name}} ist jetzt am {{day}}.",
+      "coachSet": "Diesen Tag hast du für Freeletics angegeben."
     },
     "healthTitle": "Kurz zur Gesundheit",
     "coach": {
-      "days": "An welchen Tagen trainierst du mit dem Coach?",
-      "hint": "Diese Tage plant Weekbeat für Freeletics ein. Weißt du sie noch nicht, geh einfach weiter.",
+      "days": "An welchen Tagen trainierst du mit Freeletics?",
+      "hint": "Diese Tage plant Weekbeat genau so ein. Weißt du sie noch nicht, geh einfach weiter.",
       "error": "Der Coach trainiert 2- bis 5-mal pro Woche. Wähl 2 bis 5 Tage oder keinen.",
       "times": "Deine Freeletics-Tage sind schon angekreuzt. Trainierst du dann zu einer anderen Zeit, ändere sie hier."
-    }
+    },
+    "how": {
+      "could": "Du sagst, wann du Zeit hättest.",
+      "pick": "Weekbeat sucht davon ein paar Termine aus.",
+      "done": "Du hakst ab. Passt es doch nicht, verschiebst du."
+    },
+    "start": "Los geht’s",
+    "startHint": "Vier kurze Schritte. Alles bleibt auf diesem Gerät."
   },
   "profile": {
     "name": "Vorname",
@@ -430,6 +447,7 @@
     "finish": "Fertig",
     "hobbies": {
       "title": "Was machst du gern, {{name}}?",
+      "title_self": "Was machst du gern?",
       "hint": "Wähle alles, was passt – auch, was du ausprobieren möchtest. Weekbeat plant daraus und ergänzt, was dazu passt.",
       "own": "Tageswanderungen, Trekking, Skifahren, Tennis oder Fußball planst du selbst: in der Woche als eigene Einheit oder danach als Eintrag. Sie zählen genauso."
     },
@@ -445,11 +463,13 @@
     },
     "membership": {
       "title": "Hast du eine Mitgliedschaft, {{name}}?",
+      "title_self": "Hast du eine Mitgliedschaft?",
       "hint": "Zum Beispiel Wellpass, Urban Sports Club, Wellhub oder ein eigenes Studio. Die Orte dazu legst du danach unter „Orte“ an.",
       "none": "Keine Mitgliedschaft"
     },
     "coach": {
       "title": "Trainierst du mit dem Freeletics Coach, {{name}}?",
+      "title_self": "Trainierst du mit dem Freeletics Coach?",
       "hint": "Dann plant Weekbeat deine Coach-Tage in die Woche und sagt dir, was du im Coach einstellen kannst. An Freeletics wird nichts gesendet."
     }
   },
@@ -593,6 +613,7 @@
   "checkIn": {
     "open": "Bei {{name}} einchecken",
     "title": "Check-in bei {{place}} ({{name}})",
+    "title_self": "Check-in bei {{place}}",
     "planned": "Das ist meine geplante Einheit: {{activity}} um {{time}}",
     "activity": "Was machst du dort?",
     "time": "Uhrzeit (heute)",
@@ -603,6 +624,7 @@
   },
   "value": {
     "title": "{{month}} bei euren Mitgliedschaften ({{name}})",
+    "title_self": "{{month}} bei deinen Mitgliedschaften",
     "none": "Noch keine Besuche in diesem Monat.",
     "visits": "Besuche",
     "worth_one": "Wert zu Einzelpreisen ({{count}} Besuch mit Preis)",
@@ -640,6 +662,7 @@
   },
   "game": {
     "title": "Fortschritt ({{name}})",
+    "title_self": "Dein Fortschritt",
     "ofTarget": "{{done}} von {{target}}",
     "streak": "Wochen in Folge",
     "met": "Wochenziel erreicht. Weitere Einheiten bringen keine Extrapunkte, Erholung gehört dazu.",
@@ -712,6 +735,7 @@
   "health": {
     "title": "Gesundheit und Pause",
     "intro": "Bevor es losgeht, ein kurzer Gesundheits-Check für {{name}}. Gespeichert wird nur das Ergebnis, nicht deine Antworten.",
+    "intro_self": "Bevor es losgeht, ein kurzer Gesundheits-Check für dich. Gespeichert wird nur das Ergebnis, nicht deine Antworten.",
     "answerAll": "Bitte beantworte jede Frage mit Ja oder Nein.",
     "privacy": "Die Fragen sind eine kurze Auswahl in eigenen Worten, kein vollständiger Fragebogen. Ausführlicher ist der offizielle PAR-Q+:",
     "parq": "PAR-Q+ (englisch, eparmedx.com)",
@@ -719,6 +743,7 @@
     "submit": "Check abschließen",
     "flaggedTitle": "Bitte erst ärztlich abklären",
     "flagged": "Mindestens eine Antwort war Ja. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du trainierst, {{name}}. Das ist keine Diagnose: Diese Fragen zeigen nur, wann eine Rücksprache vor dem Start empfohlen wird.",
+    "flagged_self": "Mindestens eine Antwort war Ja. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du trainierst. Das ist keine Diagnose: Diese Fragen zeigen nur, wann eine Rücksprache vor dem Start empfohlen wird.",
     "flaggedNext": "Bis dahin ruht dein Plan, Ziele und Serie sind eingefroren. Wenn deine Ärztin oder dein Arzt sagt, dass du trainieren darfst, bestätige das unter „Ich“ → „Gesundheit und Pause“.",
     "none": "Noch kein Gesundheits-Check.",
     "held": "Gesundheits-Check vom {{date}}: mindestens ein Ja. Der Plan ruht.",
@@ -727,7 +752,9 @@
     "clearedNow": "Freigabe gespeichert. Weekbeat plant wieder.",
     "doctorOk": "Meine Ärztin oder mein Arzt sagt: Ich darf trainieren",
     "start": "Gesundheits-Check für {{name}}",
+    "start_self": "Gesundheits-Check",
     "again": "Check wiederholen ({{name}})",
+    "again_self": "Check wiederholen",
     "pausedUntil": "Pausiert bis einschließlich {{date}}: Ziele und Serie ruhen.",
     "notPaused": "Keine Pause.",
     "pauseUntil": "Pause bis einschließlich",
@@ -754,6 +781,7 @@
   "manualLog": {
     "open": "Aktivität eintragen",
     "title": "Aktivität eintragen ({{name}})",
+    "title_self": "Aktivität eintragen",
     "activity": "Was hast du gemacht?",
     "day": "Tag",
     "time": "Uhrzeit",
@@ -1253,9 +1281,12 @@
     "pasteLabel": "Kalendertext (beginnt mit BEGIN:VCALENDAR)",
     "importText": "Text importieren",
     "imported_one": "{{count}} belegte Zeit für {{name}} bis {{until}} übernommen.",
+    "imported_self_one": "{{count}} belegte Zeit für dich bis {{until}} übernommen.",
     "imported_other": "{{count}} belegte Zeiten für {{name}} bis {{until}} übernommen.",
+    "imported_self_other": "{{count}} belegte Zeiten für dich bis {{until}} übernommen.",
     "truncated": "Der Kalender war sehr groß; nicht alle Termine wurden übernommen.",
     "removed": "Die Kalenderzeiten von {{name}} sind entfernt.",
+    "removed_self": "Deine Kalenderzeiten sind entfernt.",
     "kept": "Weekbeat übernimmt nur Beginn und Ende belegter Termine für diese und die nächsten zwölf Wochen, keine Titel, Orte oder Teilnehmenden. Termine, die als „frei“ markiert oder abgesagt sind, und ganztägige Termine (außer als „beschäftigt“ markiert) zählen nicht. Alles bleibt auf diesem Gerät.",
     "errors": {
       "not-ical": "Das ist keine Kalenderdatei (iCal), oder sie lässt sich nicht lesen.",
@@ -1289,6 +1320,7 @@
     "how": "Ein kostenloses Konto bei intervals.icu, in dem Garmin Connect verbunden ist (dort unter Einstellungen). Beim Verbinden meldest du dich bei intervals.icu an und erlaubst Weekbeat, deine Aktivitäten zu lesen. Weekbeat liest nur Art, Beginn, Dauer, Kilometer und Gerät, keine Karten oder Orte, keine Puls- oder Schlafdaten.",
     "sendsTitle": "Was dabei übertragen wird:",
     "consent": "Ich willige ein, dass Weekbeat die Aktivitäten von {{name}} bei intervals.icu abruft und auf diesem Gerät speichert. Das sind Gesundheitsdaten (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
+    "consent_self": "Ich willige ein, dass Weekbeat meine Aktivitäten bei intervals.icu abruft und auf diesem Gerät speichert. Das sind Gesundheitsdaten (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
     "connect": "Mit intervals.icu verbinden",
     "notAvailable": "Die Verbindung zu intervals.icu ist in dieser Version noch nicht freigeschaltet.",
     "connectedAs": "Verbunden mit intervals.icu als {{athlete}}.",
@@ -1304,13 +1336,19 @@
     "unavailable_one": "{{count}} Aktivität gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kam.",
     "unavailable_other": "{{count}} Aktivitäten gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kamen.",
     "disconnected": "Die Verbindung von {{name}} ist getrennt und der Zugang bei intervals.icu zurückgezogen. Übernommene Aktivitäten bleiben, bis du sie löschst.",
+    "disconnected_self": "Deine Verbindung ist getrennt und der Zugang bei intervals.icu zurückgezogen. Übernommene Aktivitäten bleiben, bis du sie löschst.",
     "disconnectedLocal": "Die Verbindung von {{name}} ist auf diesem Gerät getrennt. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps. Übernommene Aktivitäten bleiben, bis du sie löschst.",
+    "disconnectedLocal_self": "Deine Verbindung ist auf diesem Gerät getrennt. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps. Übernommene Aktivitäten bleiben, bis du sie löschst.",
     "delete_one": "{{count}} übernommene Aktivität löschen",
     "delete_other": "{{count}} übernommene Aktivitäten löschen",
     "deleteConfirm_one": "{{count}} von intervals.icu übernommene Aktivität von {{name}} löschen? Check-ins und eigene Einträge bleiben.",
+    "deleteConfirm_self_one": "{{count}} von intervals.icu übernommene Aktivität von dir löschen? Check-ins und eigene Einträge bleiben.",
     "deleteConfirm_other": "{{count}} von intervals.icu übernommene Aktivitäten von {{name}} löschen? Check-ins und eigene Einträge bleiben.",
+    "deleteConfirm_self_other": "{{count}} von intervals.icu übernommene Aktivitäten von dir löschen? Check-ins und eigene Einträge bleiben.",
     "deleted_one": "{{count}} übernommene Aktivität von {{name}} ist gelöscht.",
+    "deleted_self_one": "{{count}} übernommene Aktivität von dir ist gelöscht.",
     "deleted_other": "{{count}} übernommene Aktivitäten von {{name}} sind gelöscht.",
+    "deleted_self_other": "{{count}} übernommene Aktivitäten von dir sind gelöscht.",
     "kept": "Weekbeat ruft die Aktivitäten dieser Woche und der vier Wochen davor ab, wenn du es auslöst. Der Zugang bleibt nur auf diesem Gerät und ist nicht im Export; die übernommenen Aktivitäten sind Teil deines Exports.",
     "recordedWith": "Aufgezeichnet: {{device}}",
     "errors": {
@@ -1322,6 +1360,7 @@
       "bad-response": "Die Antwort von intervals.icu ließ sich nicht lesen."
     },
     "distanceConsent": "Neu: Weekbeat kann zu den Aktivitäten von {{name}} auch die Kilometer abrufen, für Ziele wie „50 km pro Woche“. Mit dem Tippen willigst du auch dafür ein (Art. 9 DSGVO). Karten oder Orte werden nicht abgerufen.",
+    "distanceConsent_self": "Neu: Weekbeat kann zu den Aktivitäten von dir auch die Kilometer abrufen, für Ziele wie „50 km pro Woche“. Mit dem Tippen willigst du auch dafür ein (Art. 9 DSGVO). Karten oder Orte werden nicht abgerufen.",
     "addDistance": "Auch Kilometer abrufen"
   },
   "mix": {
@@ -2050,6 +2089,13 @@
     "linkEnd": "{{name}}: zu Ende gelesen",
     "other": "Eine andere Geschichte",
     "otherText": "Diese hier bleibt, wo sie ist. Du kannst jederzeit zurück.",
-    "resume": "„{{name}}“ weiterlesen"
+    "resume": "„{{name}}“ weiterlesen",
+    "offer": {
+      "title": "Lust auf eine Geschichte dazu?",
+      "text": "Mit deinen Einheiten geht sie Szene für Szene weiter. An deinem Plan ändert sich nichts.",
+      "yes": "Ja, gern",
+      "no": "Nein danke",
+      "declined": "Alles klar, keine Geschichte. Unter „Pfad“ findest du sie, falls du doch mal magst."
+    }
   }
 }

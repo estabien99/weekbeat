@@ -15,6 +15,7 @@ import { db } from '../db.ts';
 import { optionalNumber } from '../memberships.ts';
 import { sessionName } from '../sessionName.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { who } from '../person.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -91,7 +92,7 @@ export function CheckInForm({
   return (
     <form className="subcard" onSubmit={(e) => void submit(e)} noValidate>
       <h4 ref={heading} tabIndex={-1}>
-        {t('checkIn.title', { place: place.name, name: profile.name })}
+        {t('checkIn.title', { place: place.name, ...who(profile) })}
       </h4>
       {planned && (
         <label className="choice">

@@ -8,6 +8,7 @@ import { optionalNumber } from '../memberships.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
 import { DistanceField } from './DistanceField.tsx';
 import { hasDistance } from '../distance.ts';
+import { who } from '../person.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -82,7 +83,7 @@ export function ManualLogForm({
   return (
     <form className="subcard" onSubmit={(e) => void submit(e)} noValidate aria-labelledby={`${id}-title`}>
       <h4 id={`${id}-title`} ref={heading} tabIndex={-1}>
-        {t('manualLog.title', { name: profile.name })}
+        {t('manualLog.title', who(profile))}
       </h4>
       <div className="field">
         <label htmlFor={`${id}-activity`}>{t('manualLog.activity')}</label>

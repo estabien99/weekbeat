@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Id, Lang, Membership, NewMembership, Place, Profile } from '../core/index.ts';
+import { isUnnamed } from './person.ts';
 import { providerById, type ProviderLimit } from '../connectors/membership/providers.ts';
 
 /** "Wellpass", "Eigenes Studio oder Verein", … in the UI language. */
@@ -18,8 +19,9 @@ export function membershipName(m: Membership, t: TFunction, lang: Lang): string 
 
 /** "Wellpass Plus 1 (Sam)": unique enough to tell memberships of a household apart. */
 export function membershipLabel(m: Membership, profiles: readonly Profile[], t: TFunction, lang: Lang): string {
-  const owner = profiles.find((p) => p.id === m.ownerProfileId)?.name ?? '?';
-  return `${membershipName(m, t, lang)} (${owner})`;
+  const owner = profiles.find((p) => p.id === m.ownerProfileId);
+  const name = membershipName(m, t, lang);
+  return owner && isUnnamed(owner) ? name : `${name} (${owner?.name ?? '?'})`;
 }
 
 /**
