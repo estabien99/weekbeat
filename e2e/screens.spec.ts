@@ -213,6 +213,16 @@ for (const lang of ['de', 'en'] as const) {
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
       await expect(page.getByRole('checkbox', { name: mtb })).toBeChecked();
       await expect(page.getByRole('checkbox', { name: 'Yoga', exact: true })).toBeChecked();
+      // Kinds with nothing picked are folded; treks and team sports are not on the list, a note says how they count.
+      const boxing = page.getByRole('checkbox', { name: lang === 'de' ? 'Boxtraining' : 'Boxing workout' });
+      await expect(boxing).toBeHidden();
+      await page.locator('.hobby-kind summary', { hasText: t.activityCategories.combat }).click();
+      await boxing.check();
+      await expect(
+        page.locator('.hobby-kind summary', { hasText: `${t.activityCategories.combat} (1)` }),
+      ).toBeVisible();
+      await boxing.uncheck();
+      await expect(page.getByText(t.interview.hobbies.own)).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -304,6 +314,11 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('alert')).toHaveText(t.errors.sessionMin);
       await expectAccessible(page);
       await shot(page, '4c-log', project, lang);
+      // Long tours are in the list too.
+      const activity = page.getByLabel(t.manualLog.activity);
+      const liked = await activity.inputValue();
+      await activity.selectOption('trekking');
+      await activity.selectOption(liked);
       await page.getByLabel(t.manualLog.duration).fill('40');
       await page.getByRole('button', { name: t.manualLog.save }).click();
       await expect(page.getByRole('status').filter({ hasText: t.manualLog.done })).toBeVisible();
@@ -925,7 +940,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
       await page.getByRole('button', { name: t.common.save }).click();
       const uses = page.getByRole('group', { name: t.membership.usesFor.replace('{{label}}', 'Wellpass (Alex)') });
-      await expect(uses.getByRole('button')).toHaveCount(4);
+      await expect(uses.getByRole('button')).toHaveCount(6);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -936,7 +951,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.places.fromWork).fill('5');
       await expectAccessible(page);
       await page.getByRole('button', { name: t.common.save }).click();
-      await expect(uses.getByRole('button')).toHaveCount(3);
+      await expect(uses.getByRole('button')).toHaveCount(5);
       await uses.getByRole('button', { name: t.membership.use.pool }).click();
       await page.getByRole('button', { name: t.common.save }).click();
       await expect(page.locator('.places li')).toHaveCount(2);

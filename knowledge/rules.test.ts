@@ -21,7 +21,7 @@ const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 // Platform vocabularies, verified 22.11.2026 against the sources listed in knowledge/SOURCES.md
-// (`stairs` and `floorClimbing` on 01.12.2026, #107).
+// (`stairs` and `floorClimbing` on 01.12.2026, #107; the kinds of #213 on 26.12.2026).
 const HEALTH_KIT = new Set([
   'cycling',
   'functionalStrengthTraining',
@@ -38,6 +38,32 @@ const HEALTH_KIT = new Set([
   'climbing',
   'stairs',
   'other',
+  'badminton',
+  'basketball',
+  'boxing',
+  'cardioDance',
+  'crossCountrySkiing',
+  'crossTraining',
+  'downhillSkiing',
+  'elliptical',
+  'handball',
+  'jumpRope',
+  'kickboxing',
+  'martialArts',
+  'paddleSports',
+  'rowing',
+  'skatingSports',
+  'snowSports',
+  'snowboarding',
+  'soccer',
+  'socialDance',
+  'squash',
+  'stepTraining',
+  'surfingSports',
+  'tableTennis',
+  'taiChi',
+  'tennis',
+  'volleyball',
 ]);
 const FIT_SPORT = new Set([
   'generic',
@@ -51,6 +77,26 @@ const FIT_SPORT = new Set([
   'hiit',
   'floorClimbing',
   'rockClimbing',
+  'rowing',
+  'alpineSkiing',
+  'basketball',
+  'boxing',
+  'crossCountrySkiing',
+  'dance',
+  'iceSkating',
+  'inlineSkating',
+  'jumpRope',
+  'kayaking',
+  'mixedMartialArts',
+  'racket',
+  'snowboarding',
+  'snowshoeing',
+  'soccer',
+  'standUpPaddleboarding',
+  'surfing',
+  'teamSport',
+  'tennis',
+  'volleyball',
 ]);
 const FIT_SUB = new Set([
   'generic',
@@ -68,6 +114,16 @@ const FIT_SUB = new Set([
   'pilates',
   'hiit',
   'bouldering',
+  'amrap',
+  'badminton',
+  'elliptical',
+  'emom',
+  'expedition',
+  'indoorClimbing',
+  'indoorRowing',
+  'squash',
+  'tabata',
+  'tableTennis',
 ]);
 
 describe('knowledge rules', () => {

@@ -5,6 +5,7 @@
  */
 
 import {
+  ACTIVITY_CATEGORIES,
   EQUIPMENT,
   EXERCISE_CATEGORIES,
   EXERCISE_LICENCES,
@@ -202,13 +203,14 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
   activityTypes: obj({
     id: nonEmpty,
     name: text,
-    category: oneOf('cycling', 'strength', 'hiit', 'mobility', 'endurance', 'swimming', 'climbing'),
+    category: oneOf(...ACTIVITY_CATEGORIES),
     met: num,
     compendium: opt(obj({ code: str, met: num, description: str })),
     setting: oneOf('indoor', 'outdoor', 'both'),
     muscleGroups: opt(arr(str)),
     muscleGroupsSource: opt(obj({ title: str, url: httpsUrl, confidence, lastReviewed: isoDate })),
     impact: opt(oneOf('low', 'medium', 'high')),
+    suggest: opt(oneOf('liked', 'never')),
     mapping: obj({
       healthConnect: opt(str),
       healthKit: opt(str),

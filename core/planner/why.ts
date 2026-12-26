@@ -37,6 +37,11 @@ export const CATEGORIES: Record<ActivityCategory, I18nText> = {
   endurance: { de: 'Ausdauer', en: 'endurance' },
   swimming: { de: 'Schwimmen', en: 'swimming' },
   climbing: { de: 'Klettern', en: 'climbing' },
+  combat: { de: 'Kampfsport', en: 'martial arts' },
+  dance: { de: 'Tanzen', en: 'dancing' },
+  ball: { de: 'Ballsport', en: 'ball sports' },
+  snow: { de: 'Wintersport', en: 'winter sports' },
+  water: { de: 'Wassersport', en: 'water sports' },
 };
 
 const join = (parts: string[], and: string) =>

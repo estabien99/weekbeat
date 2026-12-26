@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ACTIVITY_CATEGORIES,
   ValidationError,
   addMembership,
   deleteMembership,
@@ -22,7 +23,6 @@ import { coachDraftError, coachDraftOf, type CoachDraft } from '../coach.ts';
 import { CoachFields } from './CoachFields.tsx';
 import { MembershipFields } from './MembershipFields.tsx';
 
-const CATEGORIES: ActivityCategory[] = ['cycling', 'endurance', 'strength', 'hiit', 'mobility', 'swimming', 'climbing'];
 const STEPS = ['hobbies', 'length', 'membership', 'coach', 'auto'] as const;
 
 /**
@@ -70,6 +70,12 @@ export function Interview({
   // Move focus to the new question so screen reader and keyboard users start there.
   useEffect(() => heading.current?.focus(), [step]);
 
+  // What was picked when the form opened; unticking the last one must not fold the list under the finger.
+  const [openKinds] = useState(() =>
+    ACTIVITY_CATEGORIES.filter((c) =>
+      activityCatalogue.some((a) => a.category === c && profile.hobbies.includes(a.id)),
+    ),
+  );
   const toggle = (activityId: string, on: boolean) =>
     setPrefs((p) => ({ ...p, hobbies: on ? [...p.hobbies, activityId] : p.hobbies.filter((h) => h !== activityId) }));
 
@@ -151,6 +157,8 @@ export function Interview({
   };
 
   const current = STEPS[step]!;
+  const pickedIn = (cat: ActivityCategory) =>
+    activityCatalogue.filter((a) => a.category === cat && prefs.hobbies.includes(a.id)).length;
   return (
     <form
       className="interview"
@@ -170,24 +178,34 @@ export function Interview({
       </p>
 
       {current === 'hobbies' &&
-        CATEGORIES.map((cat) => (
-          <fieldset key={cat} className="choices" aria-describedby={`${id}-hint`}>
-            <legend>{t(`activityCategories.${cat}`)}</legend>
-            {activityCatalogue
-              .filter((a) => a.category === cat)
-              .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
-              .map((a) => (
-                <label key={a.id} className="choice">
-                  <input
-                    type="checkbox"
-                    checked={prefs.hobbies.includes(a.id)}
-                    onChange={(e) => toggle(a.id, e.target.checked)}
-                  />
-                  <span>{a.name[lang]}</span>
-                </label>
-              ))}
-          </fieldset>
+        ACTIVITY_CATEGORIES.filter((cat) =>
+          activityCatalogue.some((a) => a.category === cat && a.suggest !== 'never'),
+        ).map((cat) => (
+          // Kinds with something picked start open, the rest stay folded: the whole list is long.
+          <details key={cat} className="hobby-kind" open={openKinds.includes(cat)}>
+            <summary>
+              {t(`activityCategories.${cat}`)}
+              {pickedIn(cat) > 0 && ` (${pickedIn(cat)})`}
+            </summary>
+            <fieldset className="choices" aria-describedby={`${id}-hint`}>
+              <legend className="sr-only">{t(`activityCategories.${cat}`)}</legend>
+              {activityCatalogue
+                .filter((a) => a.category === cat && a.suggest !== 'never')
+                .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
+                .map((a) => (
+                  <label key={a.id} className="choice">
+                    <input
+                      type="checkbox"
+                      checked={prefs.hobbies.includes(a.id)}
+                      onChange={(e) => toggle(a.id, e.target.checked)}
+                    />
+                    <span>{a.name[lang]}</span>
+                  </label>
+                ))}
+            </fieldset>
+          </details>
         ))}
+      {current === 'hobbies' && <p className="small muted">{t('interview.hobbies.own')}</p>}
 
       {current === 'length' && (
         <div className="field">

@@ -30,6 +30,8 @@ export const MEMBERSHIP_USES = [
   { id: 'gym', category: 'strength', activityTypeId: 'weight-training' },
   { id: 'pool', category: 'swimming', activityTypeId: 'swimming-laps' },
   { id: 'boulder', category: 'climbing', activityTypeId: 'bouldering' },
+  { id: 'hiit', category: 'hiit', activityTypeId: 'hiit' },
+  { id: 'boxing', category: 'combat', activityTypeId: 'boxing-bag' },
   { id: 'classes', category: 'mobility', activityTypeId: 'yoga' },
 ] as const;
 export type MembershipUse = (typeof MEMBERSHIP_USES)[number];

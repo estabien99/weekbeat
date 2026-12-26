@@ -244,6 +244,18 @@
       "boulder": {
         "label": "Bouldering",
         "sub": "in a hall"
+      },
+      "box": {
+        "label": "Boxing",
+        "sub": "no punching bag needed"
+      },
+      "hiit": {
+        "label": "Tabata",
+        "sub": "short and intense"
+      },
+      "dance": {
+        "label": "Dancing",
+        "sub": "aerobics, dance fitness"
       }
     },
     "times": {
@@ -407,7 +419,8 @@
     "finish": "Done",
     "hobbies": {
       "title": "What do you like to do, {{name}}?",
-      "hint": "Pick everything that fits, including things you would like to try. Weekbeat plans from these and adds what complements them."
+      "hint": "Pick everything that fits, including things you would like to try. Weekbeat plans from these and adds what complements them.",
+      "own": "Day hikes, trekking, skiing, tennis or football are yours to plan: as your own session in the week, or logged afterwards. They count just the same."
     },
     "length": {
       "title": "How long is a session usually?",
@@ -436,7 +449,15 @@
     "hiit": "HIIT",
     "mobility": "Mobility",
     "swimming": "Swimming",
-    "climbing": "Climbing"
+    "climbing": "Climbing",
+    "combat": "Martial arts",
+    "dance": "Dance and aerobics",
+    "ball": "Ball and racket sports",
+    "snow": "Winter sports",
+    "water": "Water sports"
+  },
+  "activityGroups": {
+    "liked": "What you like"
   },
   "plan": {
     "thisWeek": "This week",
@@ -510,7 +531,9 @@
       "gym": "Gym",
       "pool": "Swimming pool",
       "boulder": "Bouldering hall",
-      "classes": "Yoga & classes"
+      "classes": "Yoga & classes",
+      "hiit": "HIIT and functional",
+      "boxing": "Boxing"
     }
   },
   "places": {
@@ -1062,7 +1085,6 @@
     "editTitle": "Change session",
     "what": "What",
     "workouts": "Weekbeat workouts",
-    "activities": "Activities",
     "added": "Session planned.",
     "changed": "Session changed.",
     "remove": "Delete session",

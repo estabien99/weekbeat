@@ -24,6 +24,7 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { optionalNumber } from '../memberships.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import { ActivityOptions } from './ActivityOptions.tsx';
 
 const WORKOUT = 'workout:';
 const ACTIVITY = 'activity:';
@@ -171,13 +172,7 @@ export function SessionEditor({
               ))}
             </optgroup>
           )}
-          <optgroup label={t('editor.activities')}>
-            {activities.map((a) => (
-              <option key={a.id} value={ACTIVITY + a.id}>
-                {a.name[lang]}
-              </option>
-            ))}
-          </optgroup>
+          <ActivityOptions activities={activities} hobbies={profile.hobbies} prefix={ACTIVITY} />
         </select>
       </div>
       <div className="field">

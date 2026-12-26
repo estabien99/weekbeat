@@ -47,6 +47,9 @@ export const TILES = [
   { id: 'swim', activities: ['swimming-laps'], needs: 'place' },
   { id: 'gym', activities: ['weight-training'], needs: 'place' },
   { id: 'boulder', activities: ['bouldering'], needs: 'place' },
+  { id: 'box', activities: ['boxing'] },
+  { id: 'hiit', activities: ['tabata'] },
+  { id: 'dance', activities: ['dance-fitness'] },
   { id: 'home', activities: ['bodyweight-moderate'] },
   { id: 'walk', activities: ['brisk-walking'] },
 ] as const satisfies readonly { id: string; activities: readonly string[]; needs?: 'coach' | 'place' }[];
