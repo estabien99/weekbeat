@@ -427,7 +427,10 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '4d-today', project, lang);
 
       // Mikro card (#107): one tap logs a short break; undo takes it back.
+      // "Einfach" keeps it behind one line (#210).
       const micro = page.locator('.micro-card');
+      await expect(micro).toBeHidden();
+      await openMore(page, lang);
       await expect(micro.locator('.micro-routine')).toHaveCount(2);
       await micro.locator('.micro-routine').first().click();
       await expect(micro.getByRole('status')).toContainText(t.micro.logged.split(':')[0]!);
@@ -1130,6 +1133,11 @@ for (const lang of ['de', 'en'] as const) {
 }
 
 /** Quick setup: nothing picked, Monday evenings only; ends on "Heute". */
+/** Opens the extras that the simple style keeps behind one line on Heute. */
+async function openMore(page: Page, lang: Lang) {
+  await page.getByText(T[lang].today.more, { exact: true }).click();
+}
+
 async function quickSetup(page: Page, lang: Lang) {
   const t = T[lang];
   await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
@@ -2121,6 +2129,7 @@ for (const lang of ['de', 'en'] as const) {
       // Heute shows this week's cover and the way in.
       const played = (done: number) => t.track.played.replace('{{done}}', String(done)).replace('{{count}}', '6');
       const card = page.getByRole('region', { name: t.track.title });
+      await openMore(page, lang);
       await expect(card).toContainText(played(3));
       await card.scrollIntoViewIfNeeded();
       await shot(page, '12-today-track', project, lang);
@@ -2350,6 +2359,7 @@ for (const lang of ['de', 'en'] as const) {
       const h2 = page.getByRole('heading', { level: 2 });
       // Wednesday: no offer, and the page says when it is there.
       await page.goto('/#/');
+      await openMore(page, lang);
       await expect(page.getByRole('region', { name: t.track.title })).toBeVisible();
       await expect(card).toHaveCount(0);
       await page.goto('/#/sonntag');
@@ -2455,6 +2465,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.clock.setFixedTime(new Date(2026, 10, 23, 8, 0));
       await page.goto('/#/');
       await page.reload();
+      await openMore(page, lang);
       await expect(page.getByRole('region', { name: t.track.title })).toBeVisible();
       await expect(card).toHaveCount(0);
     });
@@ -3143,6 +3154,7 @@ for (const lang of ['de', 'en'] as const) {
     await shot(page, '13c-today-snack', project, lang);
     await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', catPlank) }).click();
     await expect(snack).toContainText(t.snack.done);
+    await openMore(page, lang);
     await expect(page.getByRole('region', { name: t.track.title })).toContainText(
       t.track.played.replace('{{done}}', '1').replace('{{count}}', '3'),
     );

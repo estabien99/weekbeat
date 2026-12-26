@@ -187,6 +187,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     level: 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
     hobbies: hobbiesOf(c.tiles),
+    style: c.style ?? 'simple',
     limitations: [],
     game: { enabled: true },
     autoPlan: false,

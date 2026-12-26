@@ -2280,6 +2280,7 @@ button.cover {
 }
 
 /* Journeys (#139): a winding map of buttons, top to bottom, so it reads and zooms like any list. */
+.today-more summary,
 .hobby-kind summary,
 .journey-choose summary {
   min-height: 44px;
@@ -2796,6 +2797,10 @@ button.fork-choice[aria-pressed='true'] {
 }
 .band-usual input {
   width: 6rem;
+}
+
+.today-more > .stack {
+  margin-top: 12px;
 }
 
 /* Adventure (#218): the tour bus and the scene that is open. */
