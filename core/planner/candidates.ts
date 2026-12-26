@@ -53,15 +53,17 @@ function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): numbe
 /**
  * Auto length (issue #64), when the person set no length of their own: the minutes still open this week ÷ the
  * sessions still open toward their sessions goal, so a long MTB ride makes the other sessions shorter. Once the
- * minutes are reached, the whole target ÷ sessions goal. Undefined without a sessions goal or when it is reached.
+ * minutes are reached, the whole target ÷ sessions goal. Sessions picked in this run do not count, so the order of the
+ * picks never changes a length; a programme's sessions do, their length is set. Undefined without a sessions goal or when it is reached.
  */
 export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
   const sessions = week.profile.goals.find((g) => g.kind === 'sessions' && !g.categories);
   const target = minutesTarget(week.profile, rules);
   if (!sessions || target === undefined || sessions.target <= 0) return undefined;
-  const openSessions = sessions.target - progress(sessions, week.done);
-  if (openSessions <= 0) return undefined;
-  const openMinutes = target - week.done.reduce((sum, d) => sum + d.durationMin, 0);
+  if (progress(sessions, week.done) >= sessions.target) return undefined;
+  const known = week.done.filter((d) => !d.picked);
+  const openSessions = sessions.target - progress(sessions, known);
+  const openMinutes = target - known.reduce((sum, d) => sum + d.durationMin, 0);
   return validLength(Math.round(openMinutes > 0 ? openMinutes / openSessions : target / sessions.target));
 }
 

@@ -8,7 +8,7 @@ no clock, no storage, no randomness. Entry point: `planWeek(input)`.
 | Collect inputs   | `week.ts`        | One person's week in week minutes: windows, busy blocks, anchors, logs, memberships                                                                                                |
 |                  | `candidates.ts`  | Options (programme days, hobbies, sourced complements, path step) × places × free stretches                                                                                        |
 | Hard constraints | `constraints.ts` | Health hold, pause, planned rest days, setting, equipment, window, overlap (travel included), opening hours, programme days, one session a day, recovery, check-in limits, weather |
-| Score candidates | `score.ts`       | Goal fit, programme, path, together, complement, variety, membership, spread, distance (0…1 each)                                                                                  |
+| Score candidates | `score.ts`       | Goal fit, programme, path, together, complement, own, variety, balance, membership, spread, distance (0…1 each)                                                                    |
 | Pick and explain | `plan.ts`        | Greedy pick up to the goal and the weekly maximum, fixed tie-break order                                                                                                           |
 |                  | `why.ts`         | One line per session, de + en, from the two strongest terms                                                                                                                        |
 | Offers and notes | `plan.ts`        | Deload offers (never applied) and neutral notes when the week falls short                                                                                                          |
@@ -27,11 +27,15 @@ Rules:
   gets no proposal and no replan offer; only the person adds a second one. Micro sessions and snacks do not count.
 - **Never more than the goal.** The planner plans up to the person's own goals and, if set, their
   `game.weeklyMaxSessions`; there is no other weekly maximum.
+- **The person's own activities first** (owner decision 26.12.2026): hobbies, their programme and what they want more
+  of go before what Weekbeat adds (complements, workouts), which never outnumbers them: three sessions for a cyclist
+  are two rides and one other. An open path step is the person's choice too.
+- **Spread** (same decision, not a training rule): sessions keep at least a free day in between where the times allow.
 - **Session length** comes from the programme, else `profile.preferredSessionMin`. Without that the planner is in
   **auto mode** (issue #64): an activity the person has logged keeps the median of their own logs (a long MTB ride
   stays long); everything else gets the minutes still open this week (own minutes goal, else the WHO adult minimum)
   ÷ the sessions still open, capped at the longest free stretch; once the minutes are reached, target ÷ sessions
-  goal. Without a sessions goal or weekly target, hobbies and complements are not planned and a note asks for a
+  goal. Sessions picked in the same run do not change it (a programme's do). Without a sessions goal or weekly target, hobbies and complements are not planned and a note asks for a
   length.
 - **Weights** (`DEFAULT_WEIGHTS`) are engine tuning, not fitness rules: they only rank options that passed every hard
   constraint.

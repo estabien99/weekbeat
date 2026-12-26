@@ -3,6 +3,7 @@ import { adultWeeklyTarget } from '../knowledge.ts';
 import { strengthDays } from './candidates.ts';
 import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
 import { dayIndexOf } from './time.ts';
+import type { ProfileWeek } from './week.ts';
 import { travelTo } from './workBreak.ts';
 import { type Candidate, type ScoreTerm, TERMS } from './types.ts';
 
@@ -73,12 +74,12 @@ function complementPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined
   };
 }
 
-function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext): I18nText | undefined {
+function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWeek): I18nText | undefined {
   switch (t.term) {
     case 'programme': {
       const p = c.programme;
       if (!p) return undefined;
-      const n = ctx.week.done.filter((d) => d.programmeId === p.id).length + 1;
+      const n = before.done.filter((d) => d.programmeId === p.id).length + 1;
       return { de: `Tag ${n} von ${p.daysPerWeek} in „${p.name}“`, en: `day ${n} of ${p.daysPerWeek} in "${p.name}"` };
     }
     case 'path': {
@@ -99,12 +100,13 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext): I18nText | undef
       const goal = unmetGoals(ctx.week).find((g) => counts(g, c.activity));
       if (!goal) return undefined;
       const add = goal.kind === 'sessions' ? 1 : c.durationMin;
-      return goalPhrase(goal, progress(goal, ctx.week.done) + add);
+      return goalPhrase(goal, progress(goal, before.done) + add);
     }
     case 'variety':
       return { de: 'bringt Abwechslung in die Woche', en: 'adds variety to your week' };
     case 'balance':
-      // Only ranks activities against each other; the other terms say what the session is good for.
+    case 'own':
+      // Only rank activities against each other; the other terms say what the session is good for.
       return undefined;
     case 'membership':
       return { de: 'mit deiner Mitgliedschaft', en: 'covered by your membership' };
@@ -119,9 +121,9 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext): I18nText | undef
 }
 
 /** "Krafttag 1 von 2 (WHO)" while the week has fewer strength days than the WHO recommends. */
-function strengthPhrase(ctx: ScoreContext): I18nText | undefined {
+function strengthPhrase(ctx: ScoreContext, before: ProfileWeek): I18nText | undefined {
   const min = adultWeeklyTarget(ctx.rules)?.strengthDaysMin;
-  const done = strengthDays(ctx.week);
+  const done = strengthDays(before);
   if (min === undefined || done >= min) return undefined;
   return {
     de: `Krafttag ${done + 1} von ${min}, wie die WHO empfiehlt`,
@@ -129,19 +131,28 @@ function strengthPhrase(ctx: ScoreContext): I18nText | undefined {
   };
 }
 
-/** The "why" line, from the state of the week before this session is added. */
-export function explain(c: Candidate, terms: readonly ScoreTerm[], ctx: ScoreContext): I18nText {
+/**
+ * The "why" line. The reasons come from the week as it was when the session was picked (`ctx`), the counts ("2 of 3")
+ * from the sessions before it in the whole week (`all`), so they go up from Monday to Sunday.
+ */
+export function explain(
+  c: Candidate,
+  terms: readonly ScoreTerm[],
+  ctx: ScoreContext,
+  all: ProfileWeek = ctx.week,
+): I18nText {
+  const before = { ...all, done: all.done.filter((d) => d.start < c.start) };
   const ranked = [...terms]
     .filter((t) => t.weighted > 0)
     .sort((a, b) => b.weighted - a.weighted || TERMS.indexOf(a.term) - TERMS.indexOf(b.term));
   const phrases: I18nText[] = [];
   for (const t of ranked) {
-    const p = phrase(t, c, ctx);
+    const p = phrase(t, c, ctx, before);
     if (p) phrases.push(p);
     if (phrases.length === 2) break;
   }
   // A built-in workout names its template and, while the week lacks strength days, says which one this is.
-  const strength = c.workout ? strengthPhrase(ctx) : undefined;
+  const strength = c.workout ? strengthPhrase(ctx, before) : undefined;
   if (strength) phrases.splice(0, phrases.length, ...[strength, ...phrases].slice(0, 2));
   // In a work break, that it fits there says more than the second reason.
   if (c.workBreak) phrases.splice(1, 1, { de: 'passt in deine Arbeitspause', en: 'fits your work break' });

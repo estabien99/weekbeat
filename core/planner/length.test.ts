@@ -54,8 +54,8 @@ describe('auto session length', () => {
       log('l3', '2026-11-21T09:00', 120),
     ];
     const plan = planWeek(input({ programmes: [], anchors: [], logs, profiles: [auto()] }));
-    // The first pick shares the open minutes (150 ÷ 3); MTB keeps the person's 120 min.
-    expect(lengths(plan)).toEqual(['bodyweight-circuit:50', 'mtb:120', 'mtb:120']);
+    // MTB keeps the person's 120 min; the other shares the open minutes (150 ÷ 3), whatever is picked first.
+    expect(lengths(plan)).toEqual(['mtb:120', 'bodyweight-circuit:50', 'mtb:120']);
   });
 
   it('is never longer than the longest free stretch of the week', () => {

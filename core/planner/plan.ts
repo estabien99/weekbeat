@@ -368,6 +368,8 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     }
   };
   let firstRound = true;
+  // The why lines count through the finished week, so they are written once every session is picked.
+  const explainLater: (() => void)[] = [];
 
   for (;;) {
     const unmet = unmetGoals(week);
@@ -399,9 +401,14 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       stop = options.length > 0 ? 'goal-short' : missingLength ? 'no-duration' : 'no-activity';
       break;
     }
-    const why = explain(best.c, best.terms, sctx);
     const start = isoAt(input.weekStart, best.c.start);
-    const session = toSession(best.c, input.weekStart, `plan:${profile.id}:${start}:${best.c.activity.id}`, why);
+    const session = toSession(best.c, input.weekStart, `plan:${profile.id}:${start}:${best.c.activity.id}`, {
+      de: '',
+      en: '',
+    });
+    const { c, terms } = best;
+    const then = { ...sctx, week: { ...week, done: [...week.done] } };
+    explainLater.push(() => (session.why = explain(c, terms, then, week)));
     // The member being joined sees it too (their why line stays as it was planned).
     for (const other of plan.proposals) {
       const s = other.session;
@@ -412,6 +419,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     plan.proposals.push({ session, score: best.score, terms: best.terms });
     addPick(week, best.c);
   }
+  for (const write of explainLater) write();
 
   plan.notes.push(...limitNotes(week, input.weekStart));
 

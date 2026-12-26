@@ -18,11 +18,11 @@ const coachDays = (p: ReturnType<typeof planWeek>) =>
 
 describe('programme sessions', () => {
   it('prefers the days the programme is set to now', () => {
-    // Without weekdays the first free days win (Mon, Tue); set to Wed and Fri, those win.
-    expect(coachDays(planWeek(input({ programmes: [coach()] })))).toEqual(['2026-11-23', '2026-11-24']);
-    expect(coachDays(planWeek(input({ programmes: [coach({ weekdays: [3, 5] })] })))).toEqual([
+    // Without weekdays the first days with a free day in between win (Mon, Wed); set to Tue and Wed, those win.
+    expect(coachDays(planWeek(input({ programmes: [coach()] })))).toEqual(['2026-11-23', '2026-11-25']);
+    expect(coachDays(planWeek(input({ programmes: [coach({ weekdays: [2, 3] })] })))).toEqual([
+      '2026-11-24',
       '2026-11-25',
-      '2026-11-27',
     ]);
   });
 
