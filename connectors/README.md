@@ -100,7 +100,7 @@ health-data processing (GDPR Art. 9) and connects their own intervals.icu accoun
   `.github/workflows/pages.yml` for the published web app); without it the card says the connection is not
   available. Scope `ACTIVITY:READ` only; wellness (sleep, HRV) needs an owner decision first.
 - **Sent** (declared in `permissions`): the access token and the date range to `intervals.icu`; back come `id`,
-  `start_date_local`, `type`, `moving_time`, `elapsed_time`, `device_name`, `source` (no GPS, heart rate or power).
+  `start_date_local`, `type`, `moving_time`, `elapsed_time`, `device_name`, `source`, and `distance` only once the person agreed to kilometres (no GPS, heart rate or power).
   `intervals.icu` is in the CSP `connect-src`. Checked 09.12.2026: the API and the token endpoint answer CORS.
 - **Stored:** the token per person in `connectors` (`intervals-icu:<profileId>`, never exported); activities as logs
   (`source` `garmin` for Garmin Connect, else `intervals.icu`; `sourceRef` `intervals:<id>` so a second sync adds

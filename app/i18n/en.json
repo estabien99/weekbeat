@@ -821,7 +821,7 @@
       "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 25 December 2026",
+    "updated": "Last updated: 26 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
