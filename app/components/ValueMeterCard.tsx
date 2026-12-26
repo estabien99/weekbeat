@@ -9,6 +9,7 @@ import {
 } from '../../core/index.ts';
 import { localeOf } from '../format.ts';
 import { formatEur } from '../memberships.ts';
+import { who } from '../person.ts';
 
 /**
  * The value meter (issue #8): this month's visits through the person's memberships, what they would have cost
@@ -37,7 +38,7 @@ export function ValueMeterCard({
 
   return (
     <div className="card value-meter">
-      <h3>{t('value.title', { month: monthName, name: profile.name })}</h3>
+      <h3>{t('value.title', { month: monthName, ...who(profile) })}</h3>
       {meter.visits === 0 ? (
         <p className="muted">{t('value.none')}</p>
       ) : (

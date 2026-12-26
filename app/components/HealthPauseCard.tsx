@@ -12,6 +12,7 @@ import {
 import { db } from '../db.ts';
 import { useDateText } from '../useDateText.ts';
 import { HealthCheck } from './HealthCheck.tsx';
+import { isUnnamed, who } from '../person.ts';
 
 /** Settings → health and pause (issue #4): self-check status, doctor's OK, pause mode with an editable end. */
 export function HealthPauseCard({ profiles }: { profiles: Profile[] }) {
@@ -54,7 +55,7 @@ function PersonHealth({ profile: p }: { profile: Profile }) {
 
   return (
     <li className="health-person">
-      <h4>{p.name}</h4>
+      {!isUnnamed(p) && <h4>{p.name}</h4>}
       {!checking && (
         <>
           <p>
@@ -77,7 +78,7 @@ function PersonHealth({ profile: p }: { profile: Profile }) {
               </button>
             )}
             <button type="button" className="ghost" onClick={() => setChecking(true)}>
-              {t(p.health ? 'health.again' : 'health.start', { name: p.name })}
+              {t(p.health ? 'health.again' : 'health.start', who(p))}
             </button>
           </div>
         </>

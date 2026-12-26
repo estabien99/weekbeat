@@ -107,6 +107,28 @@ const slot = (page: Page, lang: Lang, day: keyof (typeof DAY_NAMES)['de'], part:
     exact: true,
   });
 
+/** The guided setup from its first page to "Heute", with only these tiles and times. */
+async function runSetup(
+  page: Page,
+  lang: Lang,
+  slots: [day: keyof (typeof DAY_NAMES)['de'], part: 'morning' | 'noon' | 'evening'][],
+  tiles: (keyof typeof de.setup.tiles)[] = [],
+) {
+  const t = T[lang];
+  const next = page.getByRole('button', { name: t.common.next, exact: true });
+  await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+  await page.goto('/');
+  await page.getByRole('button', { name: t.setup.start }).click();
+  for (const id of tiles) await tile(page, t.setup.tiles[id].label).click();
+  await next.click();
+  for (const [day, part] of slots) await slot(page, lang, day, part).click();
+  await next.click();
+  await expect(page.locator('.yes-no')).toHaveCount(5); // wait for the step before answering
+  await answerHealth(page, lang, 'no');
+  await page.getByRole('button', { name: t.setup.week.accept }).click();
+  await expect(page).toHaveTitle(title(t.nav.today));
+}
+
 /** WCAG 2.2 2.4.2 Page Titled: each view names itself in the tab. */
 const title = (page: string) => `${page} – Weekbeat`;
 
@@ -139,85 +161,100 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
 
-      // Name first, then three taps: what Alex likes, when it fits, the first week.
+      // How a week works comes first; nothing is asked before that, not even a name (#220).
       await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
       await expect(page).toHaveTitle(t.setup.title);
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await shot(page, '1-setup', project, lang);
-      await page.getByRole('button', { name: t.common.next }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.name);
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
+      await expect(page.locator('.setup-how li')).toHaveCount(3);
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      const next = page.getByRole('button', { name: t.common.next, exact: true });
+      await check('1-setup');
+      await page.getByRole('button', { name: t.setup.start }).click();
 
-      // Step 1: tiles; nothing picked means sessions at home
+      // Step 1: six tiles, the rest on request; nothing picked means sessions at home.
       await expect(page.getByRole('heading', { name: t.setup.likes.title })).toBeFocused();
       await expect(setupStatus(page)).toHaveText(t.setup.likes.none);
+      await expect(page.locator('.tile')).toHaveCount(6);
       await tile(page, t.setup.tiles.mtb.label).click();
       await tile(page, t.setup.tiles.yoga.label).click();
       await expect(tile(page, t.setup.tiles.mtb.label)).toHaveAttribute('aria-pressed', 'true');
-      await expect(setupStatus(page)).toHaveText(t.setup.likes.picked_other.replace('{{count}}', '2'));
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await expectTextFitsAt200(page);
-      await shot(page, '1b-likes', project, lang);
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await expect(setupStatus(page)).toHaveText('');
+      await check('1b-likes');
+      await page.getByRole('button', { name: t.setup.likes.more }).click();
+      await expect(tile(page, t.setup.tiles.swim.label)).toBeFocused();
+      await expect(page.locator('.tile')).toHaveCount(12);
+      await check('1d-likes-all');
+      await next.click();
 
-      // Step 2: day × time of day, and how often
+      // Step 2: when Alex could, and at once how many of those times Weekbeat takes.
       await expect(page.getByRole('heading', { name: t.setup.times.title })).toBeFocused();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.setup.times.none);
+      await next.click();
+      await expect(page.getByRole('alert')).toHaveText(t.setup.times.tellNone);
       await slot(page, lang, 'monday', 'evening').click();
+      await expect(setupStatus(page)).toHaveText(t.setup.times.tellFull_one);
       await slot(page, lang, 'friday', 'evening').click();
       await slot(page, lang, 'saturday', 'morning').click();
       await expect(slot(page, lang, 'monday', 'evening')).toHaveAttribute('aria-pressed', 'true');
-      await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '3') }).click();
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await expectTextFitsAt200(page);
-      await shot(page, '2-times', project, lang);
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-
-      // Step 3: the first proposal at once (Wednesday 10:00: Friday evening and Saturday morning
-      // are left). A calm start takes one session a day and says when the full goal starts; swap per session.
-      await expect(page.getByRole('heading', { name: t.setup.week.title })).toBeFocused();
-      const first = page.locator('.setup-session');
-      await expect(first).toHaveCount(2);
-      await expect(first.last()).toContainText('06:00');
-      await expect(page.locator('.setup-notes').first()).toContainText(
-        lang === 'de' ? 'gilt ab Montag' : 'starts on Monday',
+      await expect(setupStatus(page)).toHaveText(t.setup.times.tellFull_other.replaceAll('{{count}}', '3'));
+      const twice = page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '2') });
+      await twice.click();
+      await expect(setupStatus(page)).toHaveText(
+        t.setup.times.tellRoom.replace('{{days}}', '3').replace('{{count}}', '2'),
       );
-      await expect(first.first().locator('.why')).not.toBeEmpty();
-      await first.first().locator('.swap').click();
-      await expect(setupStatus(page)).toContainText(t.setup.week.swapped.split('{{to}}')[0]!);
-      await expect(first).toHaveCount(2);
-      // Planned minutes against the WHO 150 (vigorous minutes count double, so a swap may go above it).
-      const ring = t.setup.week.ringLabel.replace('{{target}}', '150').split('{{minutes}}');
-      await expect(page.getByRole('img', { name: new RegExp(`^${ring[0]}\\d+${ring[1]}$`) })).toBeVisible();
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await expectTextFitsAt200(page);
-      await shot(page, '3-first-week', project, lang);
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await check('2-times');
+      await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '3') }).click();
+      await next.click();
 
-      // Then the health self-check (own wording, only the outcome is stored); every question needs an answer
+      // Step 3: the health self-check (own wording, only the outcome is stored); every question needs an answer.
       await expect(page.getByRole('heading', { name: t.setup.healthTitle })).toBeFocused();
       await expect(page.locator('.yes-no')).toHaveCount(5);
       await page.getByRole('button', { name: t.health.submit }).click();
       await expect(page.getByRole('alert')).toHaveText(t.health.answerAll);
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await shot(page, '3b-health', project, lang);
+      await check('3b-health');
       await answerHealth(page, lang, 'no');
 
-      // Setup ends on "Heute" with the first week accepted.
+      // Step 4: the week day by day (Wednesday 10:00: Friday evening and Saturday morning are left).
+      await expect(page.getByRole('heading', { name: t.setup.week.title })).toBeFocused();
+      const first = page.locator('.setup-session');
+      await expect(first).toHaveCount(2);
+      await expect(page.locator('.setup-week > li')).toHaveCount(7);
+      await expect(page.locator('.setup-week > li').first()).toContainText(t.setup.week.past);
+      await expect(page.locator('.setup-week > li').last()).toContainText(t.setup.week.noTime);
+      // No exact time that nobody has set.
+      await expect(page.locator('.setup-week')).not.toContainText(/\d:\d\d/);
+      await expect(page.locator('.setup-notes').first()).toContainText(
+        lang === 'de' ? 'gilt ab Montag' : 'starts on Monday',
+      );
+      // Back shows the check as it was answered; no need to do it again.
+      await page.getByRole('button', { name: t.common.back }).click();
+      await expect(page.locator('.yes-no input:checked')).toHaveCount(5);
+      await page.getByRole('button', { name: t.health.submit }).click();
+      // Another sport at the same time; the focus stays on the session.
+      const row = first.first().getByRole('button').first();
+      await row.click();
+      await expect(row).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByText(t.setup.week.moveNone)).toBeVisible();
+      await page.getByRole('button', { name: t.setup.week.swap }).click();
+      await expect(setupStatus(page)).toContainText(
+        t.setup.week.swapped.split('{{to}}')[1]!.split('{{from}}')[0]!.trim(),
+      );
+      await expect(row).toBeFocused();
+      await expect(first).toHaveCount(2);
+      await check('3-first-week');
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+
+      // Setup ends on "Heute" with the first week accepted; without a name the app just says hello.
       await expect(page).toHaveTitle(title(t.nav.today));
-      await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
+      await expect(page.getByRole('heading', { name: t.today.hello_self, exact: true })).toBeVisible();
 
       // The optional details now live under "Ich": length, membership, Coach and automatic proposals.
       await openMe(page, lang, 'personen');
-      await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
-      const q1 = t.interview.hobbies.title.replace('{{name}}', 'Alex');
+      await page.getByRole('button', { name: t.settings.editPrefs_self, exact: true }).click();
+      const q1 = t.interview.hobbies.title_self;
       await expect(page.getByRole('heading', { name: q1 })).toBeFocused();
       // The setup's tiles are already ticked.
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
@@ -244,9 +281,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.profile.sessionMin).fill('45');
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       // Membership question: provider list with names only; details appear once a provider is chosen.
-      await expect(
-        page.getByRole('heading', { name: t.interview.membership.title.replace('{{name}}', 'Alex') }),
-      ).toBeFocused();
+      await expect(page.getByRole('heading', { name: t.interview.membership.title_self })).toBeFocused();
       await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
       await page.getByLabel(t.membership.share).fill('-3');
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
@@ -257,9 +292,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '3d-membership', project, lang);
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       // Freeletics Coach: weights need a place; there is none yet, so Alex answers "no" for now.
-      await expect(
-        page.getByRole('heading', { name: t.interview.coach.title.replace('{{name}}', 'Alex') }),
-      ).toBeFocused();
+      await expect(page.getByRole('heading', { name: t.interview.coach.title_self })).toBeFocused();
       await page.getByRole('radio', { name: t.coach.yes }).check();
       await page.getByLabel(t.coach.daysPerWeek).fill('2');
       await page.getByRole('radio', { name: t.coach.kinds.weighted }).check();
@@ -317,7 +350,7 @@ for (const lang of ['de', 'en'] as const) {
 
       // Log something unplanned: it shows up in the week's counts and the form closes with a confirmation.
       await page.getByRole('button', { name: t.manualLog.open }).click();
-      await expect(page.getByRole('heading', { name: t.manualLog.title.replace('{{name}}', 'Alex') })).toBeFocused();
+      await expect(page.getByRole('heading', { name: t.manualLog.title_self })).toBeFocused();
       await expect(weekStatus(page)).toBeEmpty();
       await page.getByLabel(t.manualLog.duration).fill('0');
       await page.getByRole('button', { name: t.manualLog.save }).click();
@@ -415,7 +448,7 @@ for (const lang of ['de', 'en'] as const) {
       // Heute on Wednesday: no session today, so a rest day and the next session; the ring counts what was logged.
       await tab(page, t.nav.today).click();
       await expect(page).toHaveTitle(title(t.nav.today));
-      await expect(page.getByRole('heading', { name: t.today.hello.replace('{{name}}', 'Alex') })).toBeVisible();
+      await expect(page.getByRole('heading', { name: t.today.hello_self })).toBeVisible();
       await expect(page.getByText(t.today.restTitle)).toBeVisible();
       await expect(page.locator('.hero')).toHaveCount(1);
       await expect(page.locator('.hero .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
@@ -462,6 +495,13 @@ for (const lang of ['de', 'en'] as const) {
       await openMe(page, lang, 'personen');
       await expect(page).toHaveTitle(title(t.nav.me));
       await page.getByRole('button', { name: t.settings.addPerson }).click();
+      // Now both need a name; the first person's is asked first.
+      await expect(page.getByLabel(t.settings.ownName.label)).toBeFocused();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.name);
+      await check('4f-own-name');
+      await page.getByLabel(t.settings.ownName.label).fill('Alex');
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await page.getByLabel(t.profile.name).fill('Sam');
       await page.getByLabel(t.profile.sessionMin).fill('0');
       await page.getByRole('button', { name: t.common.save }).click();
@@ -896,17 +936,33 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: t.plan.replanTitle })).toHaveCount(0);
       await hero.getByRole('button', { name: t.plan.done }).click();
       await expect(hero).toContainText(t.plan.statusDone);
+
+      // With something done, a story is offered once; "no" stays no (#220).
+      const offer = page.getByRole('region', { name: t.story.offer.title });
+      await expect(offer.getByRole('link', { name: t.story.offer.yes })).toHaveAttribute('href', '#/abenteuer');
+      await check('15c-story-offer');
+      await offer.getByRole('button', { name: t.story.offer.no }).click();
+      await expect(page.getByText(t.story.offer.declined)).toBeFocused();
+      await page.reload();
+      await expect(hero).toContainText(t.plan.statusDone);
+      await expect(offer).toHaveCount(0);
     });
 
     test(`mix, work break and membership uses (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
+      await page.getByRole('button', { name: t.setup.start }).click();
       await tile(page, t.setup.tiles.mtb.label).click();
       await tile(page, t.setup.tiles.home.label).click();
+      await page.getByRole('button', { name: t.setup.likes.more }).click();
       await tile(page, t.setup.tiles.boulder.label).click();
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
 
@@ -921,25 +977,27 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '2b-work-break', project, lang);
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-
-      // The mix next to the proposal plans it again at once.
-      const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
-      await page.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.less });
-      await expect(setupStatus(page)).toHaveText(t.setup.week.mixed);
-      await expect(page.locator('.setup-session').first()).toBeVisible();
-      await expect(page.getByRole('checkbox', { name: t.mix.dark })).not.toBeChecked();
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await expectTextFitsAt200(page);
-      await shot(page, '3a-mix', project, lang);
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await answerHealth(page, lang, 'no');
 
-      // Under "Ich" the mix keeps what the setup chose and saves at once.
+      // Moving a session to another time of the same or another day (#220).
+      const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+      const rows = page.locator('.setup-session');
+      await expect(rows).toHaveCount(2);
+      await rows.first().getByRole('button').first().click();
+      const move = page.getByRole('group', { name: t.setup.week.moveTo });
+      await check('3a-move');
+      await move.getByRole('button').first().click();
+      await expect(setupStatus(page)).toContainText(
+        t.setup.week.moved.split('{{day}}')[0]!.split('{{name}}')[1]!.trim(),
+      );
+      await expect(rows).toHaveCount(2);
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+
+      // More or less of something is set under "Ich" and saved at once.
       await openMe(page, lang, 'band');
       const mix = page.getByRole('region', { name: t.mix.title });
-      await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('less');
+      await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.less });
       await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.off });
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -955,14 +1013,14 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.membership.add }).click();
       await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
       await page.getByRole('button', { name: t.common.save }).click();
-      const uses = page.getByRole('group', { name: t.membership.usesFor.replace('{{label}}', 'Wellpass (Alex)') });
+      const uses = page.getByRole('group', { name: t.membership.usesFor.replace('{{label}}', 'Wellpass') });
       await expect(uses.getByRole('button')).toHaveCount(6);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '7b-uses', project, lang);
       await uses.getByRole('button', { name: t.membership.use.boulder }).click();
-      await expect(page.getByRole('checkbox', { name: 'Wellpass (Alex)' })).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: 'Wellpass' })).toBeChecked();
       await expect(page.getByRole('checkbox', { name: t.activityCategories.climbing })).toBeChecked();
       await page.getByLabel(t.places.fromWork).fill('5');
       await expectAccessible(page);
@@ -989,8 +1047,7 @@ for (const lang of ['de', 'en'] as const) {
       const [thu, sat] = lang === 'de' ? ['Donnerstag', 'Samstag'] : ['Thursday', 'Saturday'];
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await next.click();
+      await page.getByRole('button', { name: t.setup.start }).click();
       await tile(page, t.setup.tiles.mtb.label).click();
       await tile(page, t.setup.tiles.freeletics.label).click();
       await day(thu!).click();
@@ -1001,19 +1058,26 @@ for (const lang of ['de', 'en'] as const) {
       await check('1c-likes-freeletics');
       await next.click();
 
-      // Both days are ticked already; one more for the bike.
+      // Both days are ticked already; two more, one of them stays free.
       await expect(page.getByText(t.setup.coach.times)).toBeVisible();
       await expect(slot(page, lang, 'saturday', 'evening')).toHaveAttribute('aria-pressed', 'true');
+      await slot(page, lang, 'wednesday', 'evening').click();
       await slot(page, lang, 'friday', 'evening').click();
       await check('2b-times-freeletics');
-      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await next.click();
+      await answerHealth(page, lang, 'no');
+      await expect(page.getByText(t.setup.step.replace('{{n}}', '4').replace('{{of}}', '4'))).toBeVisible();
       const sessions = page.locator('.setup-session');
       await expect(sessions.filter({ hasText: 'Freeletics' })).toHaveCount(2);
       await expect(page.getByText(t.setup.week.needsCoach)).toHaveCount(0);
+      await expect(page.locator('.setup-week .possible')).toHaveCount(1);
+      // A Coach day can move this week, but stays Freeletics.
+      await sessions.filter({ hasText: 'Freeletics' }).first().getByRole('button').first().click();
+      await expect(page.getByText(t.setup.week.coachSet)).toBeVisible();
+      await expect(page.getByRole('button', { name: t.setup.week.swap })).toHaveCount(0);
+      await expect(page.getByRole('group', { name: t.setup.week.moveTo }).getByRole('button')).toHaveCount(1);
       await check('3b-week-freeletics');
       await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.getByText(t.setup.step.replace('{{n}}', '4').replace('{{of}}', '4'))).toBeAttached();
-      await answerHealth(page, lang, 'no');
       await expect(page).toHaveTitle(title(t.nav.today));
 
       // The week is planned: suggesting more is there, but not the main button.
@@ -1034,18 +1098,17 @@ for (const lang of ['de', 'en'] as const) {
         await expectTextFitsAt200(page);
         await shot(page, name, project, lang);
       };
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await tile(page, t.setup.tiles.mtb.label).click();
-      await tile(page, t.setup.tiles.yoga.label).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      for (const day of ['monday', 'wednesday', 'friday', 'saturday'] as const)
-        await slot(page, lang, day, day === 'saturday' ? 'morning' : 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await answerHealth(page, lang, 'no');
+      await runSetup(
+        page,
+        lang,
+        [
+          ['monday', 'evening'],
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['mtb', 'yoga'],
+      );
 
       // Everyone starts simple and on Heute (#220); several goals are a choice under "Ich".
       await expect(page).toHaveTitle(title(t.nav.today));
@@ -1155,19 +1218,8 @@ for (const lang of ['de', 'en'] as const) {
       test.setTimeout(60_000);
       // Sunday 22 Nov 2026, 10:00 local: the last day of the week.
       await page.clock.setFixedTime(new Date(2026, 10, 22, 10, 0));
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
       // Quick setup: nothing picked, Monday evenings only, so nothing fits the rest of this Sunday.
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await slot(page, lang, 'monday', 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await expect(page.getByText(t.setup.week.empty)).toBeVisible();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.locator('.yes-no')).toHaveCount(5); // wait for the step before answering
-      await answerHealth(page, lang, 'no');
-      await expect(page).toHaveTitle(title(T[lang].nav.today));
+      await runSetup(page, lang, [['monday', 'evening']]);
       await tab(page, t.nav.week).click();
       await expect(page.locator('.strip-day')).toHaveCount(7);
 
@@ -1197,18 +1249,7 @@ async function openMore(page: Page, lang: Lang) {
 }
 
 async function quickSetup(page: Page, lang: Lang) {
-  const t = T[lang];
-  await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-  await page.goto('/');
-  await page.getByLabel(t.setup.name).fill('Alex');
-  await page.getByRole('button', { name: t.common.next }).click();
-  await page.getByRole('button', { name: t.common.next, exact: true }).click();
-  await slot(page, lang, 'monday', 'evening').click();
-  await page.getByRole('button', { name: t.setup.times.next }).click();
-  await page.getByRole('button', { name: t.setup.week.accept }).click();
-  await expect(page.locator('.yes-no')).toHaveCount(5);
-  await answerHealth(page, lang, 'no');
-  await expect(page).toHaveTitle(title(t.nav.today));
+  await runSetup(page, lang, [['monday', 'evening']]);
 }
 
 /** A small exercise pack built from a library entry, as a file for the file picker. */
@@ -1367,17 +1408,7 @@ for (const lang of ['de', 'en'] as const) {
       test.setTimeout(90_000);
       const project = info.project.name;
       // Nothing picked, Wednesday evenings: today (Wednesday 10:00) gets a built-in workout tonight.
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await slot(page, lang, 'wednesday', 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.locator('.yes-no')).toHaveCount(5);
-      await answerHealth(page, lang, 'no');
-      await expect(page).toHaveTitle(title(t.nav.today));
+      await runSetup(page, lang, [['wednesday', 'evening']]);
 
       const fullBody = lang === 'de' ? 'Ganzkörper-Kraft' : 'Full-body strength';
       // Tonight's window would hold two, but the first week takes one session a day (#190).
@@ -1440,17 +1471,7 @@ for (const lang of ['de', 'en'] as const) {
     test(`booked class: fixed in the week, deadline on Heute, cancelled (${lang})`, async ({ page }, info) => {
       test.setTimeout(90_000);
       const project = info.project.name;
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await slot(page, lang, 'wednesday', 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.locator('.yes-no')).toHaveCount(5);
-      await answerHealth(page, lang, 'no');
-      await expect(page).toHaveTitle(title(t.nav.today));
+      await runSetup(page, lang, [['wednesday', 'evening']]);
       const { id } = await firstRow<{ id: string }>(page, 'profiles');
       const place = {
         id: 'studio',
@@ -1523,17 +1544,7 @@ for (const lang of ['de', 'en'] as const) {
     }, info) => {
       test.setTimeout(90_000);
       const project = info.project.name;
-      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
-      await page.goto('/');
-      await page.getByLabel(t.setup.name).fill('Alex');
-      await page.getByRole('button', { name: t.common.next }).click();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await slot(page, lang, 'wednesday', 'evening').click();
-      await page.getByRole('button', { name: t.setup.times.next }).click();
-      await page.getByRole('button', { name: t.setup.week.accept }).click();
-      await expect(page.locator('.yes-no')).toHaveCount(5);
-      await answerHealth(page, lang, 'no');
-      await expect(page).toHaveTitle(title(t.nav.today));
+      await runSetup(page, lang, [['wednesday', 'evening']]);
       const { id } = await firstRow<{ id: string }>(page, 'profiles');
       await seed(page, {
         plannedSessions: [
@@ -1845,7 +1856,7 @@ for (const lang of ['de', 'en'] as const) {
         mimeType: 'text/calendar',
         buffer: Buffer.from(CALENDAR),
       });
-      await expect(card.getByRole('status')).toContainText('Alex');
+      await expect(card.getByRole('status')).toContainText(lang === 'de' ? 'für dich' : 'for you');
       await expect(card.getByRole('button', { name: c.remove })).toBeVisible();
       await expect(card).not.toContainText('Choir');
       await card.scrollIntoViewIfNeeded();
@@ -1870,7 +1881,7 @@ for (const lang of ['de', 'en'] as const) {
       // Removing the calendar frees Monday again.
       await openMe(page, lang, 'verbindungen');
       await card.getByRole('button', { name: c.remove }).click();
-      await expect(card.getByRole('status')).toHaveText(c.removed.replace('{{name}}', 'Alex'));
+      await expect(card.getByRole('status')).toHaveText(c.removed_self);
       await tab(page, t.nav.week).click();
       await page.getByRole('button', { name: t.plan.nextWeek }).click();
       await propose.click();
@@ -1981,13 +1992,11 @@ for (const lang of ['de', 'en'] as const) {
       // Disconnect withdraws access; the activity stays until deleted.
       await openMe(page, lang, 'verbindungen');
       await card.getByRole('button', { name: g.disconnect }).click();
-      await expect(card.getByRole('status')).toHaveText(g.disconnected.replace('{{name}}', 'Alex'));
+      await expect(card.getByRole('status')).toHaveText(g.disconnected_self);
       expect(asked.some((a) => a.url.includes('/disconnect-app') && a.method === 'DELETE')).toBe(true);
       await card.getByRole('button', { name: g.delete_one.replace('{{count}}', '1') }).click();
       await card.getByRole('button', { name: t.common.removeConfirm }).click();
-      await expect(card.getByRole('status')).toHaveText(
-        g.deleted_one.replace('{{count}}', '1').replace('{{name}}', 'Alex'),
-      );
+      await expect(card.getByRole('status')).toHaveText(g.deleted_self_one.replace('{{count}}', '1'));
       await expect(card.getByRole('button', { name: g.connect })).toBeVisible();
     });
   });

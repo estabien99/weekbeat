@@ -28,6 +28,7 @@ import { goalTitle } from '../band.ts';
 import { kmText } from '../distance.ts';
 import { localeOf } from '../format.ts';
 import { TourCard } from './TourCard.tsx';
+import { who } from '../person.ts';
 
 /** Badges shown at once. */
 const SHOWN_BADGES = 3;
@@ -154,7 +155,7 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
 
   return (
     <section className="card game" aria-labelledby="game-title">
-      <h3 id="game-title">{t('game.title', { name: profile.name })}</h3>
+      <h3 id="game-title">{t('game.title', who(profile))}</h3>
       {week.status === 'paused' ? (
         <p>{t('game.paused')}</p>
       ) : (

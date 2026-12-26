@@ -1,12 +1,16 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Lang, Profile } from '../../core/index.ts';
+import { declineStories, type Lang, type Profile } from '../../core/index.ts';
+import { db } from '../db.ts';
 import { ADVENTURE_HASH, useStory } from '../storyData.ts';
 
-/** On "Heute" only while the story has something new: a scene to read or a decision (#218). */
+/** On "Heute" only while the story has something new (#218), and once as an offer after the first session (#220). */
 export function StoryCard({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const state = useStory(profile);
+  if (state === null) return <StoryOffer profile={profile} />;
   if (!state || state.run.resting || !(state.next || state.choose)) return null;
   return (
     <section className="card" aria-labelledby="story-card">
@@ -16,6 +20,54 @@ export function StoryCard({ profile }: { profile: Profile }) {
         <a className="btn" href={ADVENTURE_HASH}>
           {t('story.read')}
         </a>
+      </div>
+    </section>
+  );
+}
+
+function StoryOffer({ profile }: { profile: Profile }) {
+  const { t } = useTranslation();
+  const [declined, setDeclined] = useState(false);
+  const answer = useRef<HTMLParagraphElement>(null);
+  // Short breaks are not sessions: the offer waits for a real one.
+  const trained = useLiveQuery(
+    async () =>
+      (await db.loggedActivities
+        .where('profileId')
+        .equals(profile.id)
+        .filter((l) => !l.micro)
+        .count()) > 0,
+    [profile.id],
+  );
+  // The button that was tapped is gone: go on at the answer.
+  useEffect(() => {
+    if (declined) answer.current?.focus();
+  }, [declined]);
+  if (declined)
+    return (
+      <p ref={answer} className="muted" tabIndex={-1}>
+        {t('story.offer.declined')}
+      </p>
+    );
+  if (!trained || profile.adventures) return null;
+  return (
+    <section className="card" aria-labelledby="story-offer">
+      <h3 id="story-offer">{t('story.offer.title')}</h3>
+      <p>{t('story.offer.text')}</p>
+      <div className="actions">
+        <a className="btn" href={ADVENTURE_HASH}>
+          {t('story.offer.yes')}
+        </a>
+        <button
+          type="button"
+          className="ghost"
+          onClick={() => {
+            setDeclined(true);
+            void declineStories(db, profile.id);
+          }}
+        >
+          {t('story.offer.no')}
+        </button>
       </div>
     </section>
   );

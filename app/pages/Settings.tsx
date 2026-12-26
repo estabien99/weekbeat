@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
@@ -33,9 +33,11 @@ import { ME_HASH, type MePart } from '../mePages.ts';
 import { emptyProfile } from '../profileDefaults.ts';
 import { db } from '../db.ts';
 import { LANGS, setLang } from '../i18n/index.ts';
+import { isUnnamed, who } from '../person.ts';
 
 type Editing =
   | { kind: 'new' }
+  | { kind: 'ownName' }
   | { kind: 'edit'; id: Id }
   | { kind: 'health'; id: Id }
   | { kind: 'times'; id: Id; next?: 'prefs' }
@@ -62,7 +64,7 @@ export function Settings({ part, profiles, active }: { part: MePart; profiles: P
       {part === 'health' ? (
         <HealthPauseCard profiles={profiles} />
       ) : part === 'people' ? (
-        <PeopleCard household={household?.name ?? ''} profiles={profiles} />
+        <PeopleCard profiles={profiles} />
       ) : part === 'mix' ? (
         <Band key={active.id} profile={active} />
       ) : part === 'gear' ? (
@@ -108,13 +110,14 @@ function LanguageCard() {
   );
 }
 
-function PeopleCard({ household, profiles }: { household: string; profiles: Profile[] }) {
+function PeopleCard({ profiles }: { profiles: Profile[] }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [editing, setEditing] = useState<Editing>(null);
+  const unnamed = profiles.find(isUnnamed);
   return (
     <div className="card">
-      <h3>{t('settings.people', { household })}</h3>
+      <h3>{t('settings.people')}</h3>
       <ul className="people">
         {profiles.map((p) => (
           <li key={p.id}>
@@ -139,35 +142,38 @@ function PeopleCard({ household, profiles }: { household: string; profiles: Prof
               <button
                 type="button"
                 className="ghost"
-                aria-label={t('settings.editPerson', { name: p.name })}
+                aria-label={t('settings.editPerson', who(p))}
                 onClick={() => setEditing({ kind: 'edit', id: p.id })}
               >
-                {t('settings.editPerson', { name: p.name })}
+                {t('settings.editPerson', who(p))}
               </button>
               <button
                 type="button"
                 className="ghost"
-                aria-label={t('settings.editTimes', { name: p.name })}
+                aria-label={t('settings.editTimes', who(p))}
                 onClick={() => setEditing({ kind: 'times', id: p.id })}
               >
-                {t('settings.editTimes', { name: p.name })}
+                {t('settings.editTimes', who(p))}
               </button>
               <button
                 type="button"
                 className="ghost"
-                aria-label={t('settings.editPrefs', { name: p.name })}
+                aria-label={t('settings.editPrefs', who(p))}
                 onClick={() => setEditing({ kind: 'prefs', id: p.id })}
               >
-                {t('settings.editPrefs', { name: p.name })}
+                {t('settings.editPrefs', who(p))}
               </button>
             </div>
           </li>
         ))}
       </ul>
       {editing === null && (
-        <button type="button" onClick={() => setEditing({ kind: 'new' })}>
+        <button type="button" onClick={() => setEditing({ kind: unnamed ? 'ownName' : 'new' })}>
           {t('settings.addPerson')}
         </button>
+      )}
+      {editing?.kind === 'ownName' && unnamed && (
+        <OwnName profile={unnamed} onDone={() => setEditing({ kind: 'new' })} onCancel={() => setEditing(null)} />
       )}
       {editing?.kind === 'new' && (
         <PersonForm
@@ -252,21 +258,74 @@ function GameSettings({ mode, profiles }: { mode: string; profiles: Profile[] })
   );
 }
 
+const editable = (p: Profile): NewProfile => ({
+  name: p.name,
+  lang: p.lang,
+  level: p.level,
+  goal: p.goals[0] ?? { kind: 'sessions', target: 3 },
+  sessionMin: p.preferredSessionMin,
+});
+
+/** The setup asked no name (#220); with a second person both need one, so the first is asked here. */
+function OwnName({ profile, onDone, onCancel }: { profile: Profile; onDone: () => void; onCancel: () => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [name, setName] = useState('');
+  const [error, setError] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => field.current?.focus(), []);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || isUnnamed({ name: name.trim() })) {
+      setError(true);
+      return;
+    }
+    await updateProfile(db, profile.id, { ...editable(profile), name }, toIsoDate(new Date()));
+    onDone();
+  };
+  return (
+    <form className="subcard" onSubmit={(e) => void submit(e)} noValidate>
+      <h4>{t('settings.ownName.title')}</h4>
+      <p className="muted">{t('settings.ownName.why')}</p>
+      <div className="field">
+        <label htmlFor={`${id}-name`}>{t('settings.ownName.label')}</label>
+        <input
+          id={`${id}-name`}
+          ref={field}
+          value={name}
+          required
+          autoComplete="given-name"
+          aria-invalid={error || undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(false);
+          }}
+        />
+      </div>
+      {error && (
+        <p className="error" id={`${id}-error`} role="alert">
+          {t('errors.name')}
+        </p>
+      )}
+      <div className="actions">
+        <button type="submit">{t('common.next')}</button>
+        <button type="button" className="ghost" onClick={onCancel}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onClose: () => void }) {
   const { t } = useTranslation();
   const p = profiles.find((x) => x.id === id);
   if (!p) return null;
-  const initial: NewProfile = {
-    name: p.name,
-    lang: p.lang,
-    level: p.level,
-    goal: p.goals[0] ?? { kind: 'sessions', target: 3 },
-    sessionMin: p.preferredSessionMin,
-  };
   return (
     <PersonForm
-      title={t('settings.editPerson', { name: p.name })}
-      initial={initial}
+      title={t('settings.editPerson', who(p))}
+      initial={editable(p)}
       withGoal={!isMix(p.goals)}
       onCancel={onClose}
       onSubmit={async (v) => {
@@ -284,7 +343,7 @@ function NewPersonHealth({ id, profiles, onDone }: { id: Id; profiles: Profile[]
   if (!p) return null;
   return (
     <div className="subcard">
-      <h4>{t('health.start', { name: p.name })}</h4>
+      <h4>{t('health.start', who(p))}</h4>
       <HealthCheck profile={p} onDone={onDone} />
     </div>
   );
@@ -296,7 +355,7 @@ function PrefsEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
   if (!p) return null;
   return (
     <div className="subcard">
-      <h4>{t('settings.editPrefs', { name: p.name })}</h4>
+      <h4>{t('settings.editPrefs', who(p))}</h4>
       <Interview profile={p} skipLabel={t('common.cancel')} onDone={onClose} onSkip={onClose} />
     </div>
   );
@@ -309,7 +368,7 @@ function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
   if (!p || availability === undefined) return null;
   return (
     <div className="subcard">
-      <h4>{t('settings.editTimes', { name: p.name })}</h4>
+      <h4>{t('settings.editTimes', who(p))}</h4>
       <AvailabilityEditor
         initial={availability.windows}
         withBreaks

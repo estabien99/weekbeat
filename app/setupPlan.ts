@@ -4,17 +4,16 @@ import {
   createHousehold,
   intensityOf,
   intensityThresholds,
+  addDays,
   isoWeekday,
   moderateEquivalentMinutes,
   normalizeWindows,
   planWeek,
-  saveActivityMix,
   saveHealthCheck,
   savePreferences,
   saveProgramme,
   setStyle,
   setWindows,
-  type ActivityMix,
   type ActivityType,
   type Daylight,
   type Id,
@@ -34,6 +33,7 @@ import {
   type WeeklyTargetData,
 } from '../core/index.ts';
 import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
+import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
@@ -47,18 +47,20 @@ import { exerciseLibrary } from '../exercises/index.ts';
 export const TILES = [
   { id: 'mtb', activities: ['mtb'] },
   { id: 'freeletics', activities: [], needs: 'coach' },
+  { id: 'gym', activities: ['weight-training'], needs: 'place' },
   { id: 'run', activities: ['jogging'] },
   { id: 'yoga', activities: ['yoga'] },
+  { id: 'home', activities: ['bodyweight-moderate'] },
   { id: 'swim', activities: ['swimming-laps'], needs: 'place' },
-  { id: 'gym', activities: ['weight-training'], needs: 'place' },
   { id: 'boulder', activities: ['bouldering'], needs: 'place' },
   { id: 'box', activities: ['boxing'] },
   { id: 'hiit', activities: ['tabata'] },
   { id: 'dance', activities: ['dance-fitness'] },
-  { id: 'home', activities: ['bodyweight-moderate'] },
   { id: 'walk', activities: ['brisk-walking'] },
 ] as const satisfies readonly { id: string; activities: readonly string[]; needs?: 'coach' | 'place' }[];
 export type TileId = (typeof TILES)[number]['id'];
+/** The rest waits behind "Mehr Sportarten zeigen" (#220). */
+export const FIRST_TILES = 6;
 
 /** With nothing picked, Weekbeat suggests sessions at home (mockup "Setup 1"). */
 const HOME_TILE = 'home' satisfies TileId;
@@ -82,9 +84,10 @@ export const slotOf = (day: Weekday, part: Part): Slot => `${day}-${part}`;
 /** "Weekbeat wählt" or a fixed number of sessions per week (the choices of the mockup). */
 export const FREQUENCIES = ['auto', 2, 3, 4] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
+/** "Weekbeat wählt" stops here, so other free days stay for moving things (owner decision 26.12.2026, #220). */
+const AUTO_MOST = 3;
 
 export interface SetupChoices {
-  name: string;
   lang: Lang;
   tiles: TileId[];
   slots: Slot[];
@@ -93,9 +96,6 @@ export interface SetupChoices {
   frequency: Frequency;
   /** The midday slots from Monday to Friday are a break at work. */
   workBreak?: boolean;
-  /** More or less of something, set next to the proposal. */
-  activityMix?: ActivityMix[];
-  ridesInDark?: boolean;
 }
 
 /**
@@ -178,20 +178,21 @@ export function weeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTargetData 
 
 /**
  * Sessions per week and their length: the WHO weekly minimum split over the sessions (user decision 29.11.2026).
- * "Weekbeat wählt" takes one session per free day, within the choices offered (2–4).
+ * "Weekbeat wählt" takes one session per free day, 2 or 3 in all.
  */
 export function goalOf(
   frequency: Frequency,
   slots: readonly Slot[],
   rules: readonly KnowledgeRule[],
 ): { sessions: number; sessionMin: number } {
-  const offered = FREQUENCIES.filter((f): f is Exclude<Frequency, 'auto'> => f !== 'auto');
-  const days = new Set(slots.map((s) => s.split('-')[0])).size;
-  const sessions =
-    frequency === 'auto' ? Math.min(Math.max(days, Math.min(...offered)), Math.max(...offered)) : frequency;
+  const least = Math.min(...FREQUENCIES.filter((f) => f !== 'auto'));
+  const sessions = frequency === 'auto' ? Math.min(Math.max(daysOf(slots), least), AUTO_MOST) : frequency;
   const minutes = weeklyTarget(rules).moderateMinutes!.min;
   return { sessions, sessionMin: Math.round(minutes / sessions) };
 }
+
+/** On how many days the person could; with one session a day, the most a week can hold. */
+export const daysOf = (slots: readonly Slot[]): number => new Set(slots.map((s) => s[0])).size;
 
 /** The goal of the setup: "Weekbeat wählt" makes room for every Coach day, and takes only those if that is all. */
 export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { sessions: number; sessionMin: number } {
@@ -241,7 +242,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
-    name: c.name.trim(),
+    name: UNNAMED[c.lang],
     lang: c.lang,
     level: 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
@@ -251,8 +252,6 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     limitations: [],
     game: { enabled: true },
     autoPlan: false,
-    ...(c.activityMix?.length ? { activityMix: c.activityMix } : {}),
-    ...(c.ridesInDark ? { ridesInDark: true } : {}),
   };
 }
 
@@ -307,38 +306,95 @@ export function firstWeek(input: PlanInput): { sessions: PlannedSession[]; notes
   return { sessions, notes: plan.notes };
 }
 
-/** How many alternatives a swap looks through for a different activity before it takes another slot. */
-const SWAP_TRIES = 20;
+/** The part of the day a session or window starts in. */
+export const partOf = (time: string): Part => PART_IDS.findLast((p) => time >= PARTS[p].from) ?? 'morning';
 
-const skipped = (s: PlannedSession): PlannedSession => ({ ...s, status: 'skipped' });
+const isoDay = (input: PlanInput, day: Weekday): IsoDate => addDays(input.weekStart, day - 1);
+const dayOf = (s: PlannedSession): Weekday => isoWeekday(new Date(`${s.start}:00`));
 
-/**
- * Swaps one session of the proposal for the planner's next best one, preferring a different activity; the
- * others stay as they are. Returns null when nothing else fits. The planner decides; this only tells it which
- * slots the person declined.
- */
-export function swapSession(
+/** The person's times of this week that are not over yet. */
+export function openSlots(input: PlanInput): Slot[] {
+  return (input.availability[0]?.windows ?? [])
+    .filter((w) => !input.notBefore || `${isoDay(input, w.day)}T${w.to}` > input.notBefore)
+    .map((w) => slotOf(w.day, partOf(w.from)));
+}
+
+/** What the planner would do with `activityTypeId` (or the Coach day) at `slot`, next to the `others`. */
+function planAt(
+  input: PlanInput,
+  others: readonly PlannedSession[],
+  slot: Slot,
+  what: { activityTypeId: Id; programmeId?: Id; durationMin?: number },
+): PlannedSession | undefined {
+  const day = Number(slot[0]) as Weekday;
+  const own = what.programmeId !== undefined;
+  const coached = others.filter((s) => s.programmeId).length;
+  const plan = planWeek({
+    ...input,
+    profiles: input.profiles.map((p) => ({
+      ...p,
+      hobbies: own ? [] : [what.activityTypeId],
+      // Room for this one, whatever the goal.
+      goals: [{ kind: 'sessions', target: Math.max(others.length + 1, p.goals[0]!.target) }],
+      ...(what.durationMin ? { preferredSessionMin: what.durationMin } : {}),
+    })),
+    availability: input.availability.map((a) => ({
+      ...a,
+      windows: a.windows.filter((w) => slotOf(w.day, partOf(w.from)) === slot),
+    })),
+    programmes: own ? input.programmes.map((p) => ({ ...p, daysPerWeek: coached + 1, weekdays: [day] })) : [],
+    anchors: [...others],
+  });
+  return plan.proposals
+    .map((p) => p.session)
+    .find((s) => (own ? s.programmeId === what.programmeId : s.activityTypeId === what.activityTypeId));
+}
+
+/** Where session `index` could go instead: the person's other times on days without a session, as the planner sees it. */
+export function moveOptions(
   input: PlanInput,
   sessions: readonly PlannedSession[],
   index: number,
-  declined: readonly PlannedSession[],
-): { sessions: PlannedSession[]; declined: PlannedSession[] } | null {
+): { slot: Slot; session: PlannedSession }[] {
   const target = sessions[index];
-  if (!target) return null;
-  const kept = sessions.filter((_, i) => i !== index);
-  const base = [...declined, skipped(target)];
-  let tried = base;
-  for (let i = 0; i < SWAP_TRIES; i++) {
-    const next = planWeek({ ...input, anchors: [...kept, ...tried] }).proposals[0]?.session;
-    if (!next) break;
-    if (next.activityTypeId !== target.activityTypeId) {
-      return { sessions: [...kept, next].sort(byStart), declined: tried };
-    }
-    tried = [...tried, skipped(next)];
+  if (!target) return [];
+  const others = sessions.filter((_, i) => i !== index);
+  const taken = new Set(others.map(dayOf));
+  const here = slotOf(dayOf(target), partOf(target.start.slice(11)));
+  return openSlots(input).flatMap((slot) => {
+    if (slot === here || taken.has(Number(slot[0]) as Weekday)) return [];
+    const session = planAt(input, others, slot, target);
+    return session ? [{ slot, session }] : [];
+  });
+}
+
+/** `sessions` with number `index` replaced, in order. */
+export const withSession = (
+  sessions: readonly PlannedSession[],
+  index: number,
+  session: PlannedSession,
+): PlannedSession[] => [...sessions.filter((_, i) => i !== index), session].sort(byStart);
+
+/**
+ * Another sport at the same time: the next of the person's sports that fits there, then a session at home, round and
+ * round. A Coach day stays one, it is set in the Coach.
+ */
+export function otherSport(
+  input: PlanInput,
+  sessions: readonly PlannedSession[],
+  index: number,
+): PlannedSession | undefined {
+  const target = sessions[index];
+  if (!target || target.programmeId) return undefined;
+  const others = sessions.filter((_, i) => i !== index);
+  const slot = slotOf(dayOf(target), partOf(target.start.slice(11)));
+  const sports = [...new Set([...input.profiles[0]!.hobbies, ...TILES.find((t) => t.id === HOME_TILE)!.activities])];
+  const at = sports.indexOf(target.activityTypeId);
+  for (const activityTypeId of [...sports.slice(at + 1), ...sports.slice(0, Math.max(at, 0))]) {
+    const session = planAt(input, others, slot, { activityTypeId });
+    if (session) return session;
   }
-  // Only the same activity fits: offer it in its next best slot.
-  const same = planWeek({ ...input, anchors: [...kept, ...base] }).proposals[0]?.session;
-  return same ? { sessions: [...kept, same].sort(byStart), declined: base } : null;
+  return undefined;
 }
 
 /**
@@ -388,7 +444,7 @@ export async function saveSetup(
     'rw',
     [db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships, db.programmes],
     async () => {
-      // The household is named after its first person (user decision 29.11.2026; the app doesn't show it yet).
+      // Nobody is asked for a name yet (#220); a second person brings the question.
       const { profile } = await createHousehold(db, draft.name, {
         name: draft.name,
         lang: draft.lang,
@@ -397,7 +453,6 @@ export async function saveSetup(
       });
       await setWindows(db, profile.id, windowsOf(c.slots, c.workBreak));
       await savePreferences(db, profile.id, { hobbies: draft.hobbies, autoPlan: false });
-      await saveActivityMix(db, profile.id, { activityMix: c.activityMix ?? [], ridesInDark: c.ridesInDark ?? false });
       const placeIds = new Map<Id, Id>();
       for (const { id, ...place } of starterPlaces(c.tiles, c.lang)) placeIds.set(id, (await addPlace(db, place)).id);
       const coach = setupCoach(c, profile.id, rules);

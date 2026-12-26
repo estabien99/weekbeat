@@ -5,6 +5,7 @@ import type { Id, Lang, Profile } from '../../core/index.ts';
 import { IcalError } from '../../connectors/ical/ical.ts';
 import { calendarStatus, importCalendar, removeCalendar } from '../calendar.ts';
 import { localeOf } from '../format.ts';
+import { who } from '../person.ts';
 
 /**
  * Settings → calendar (#124). Each person imports their own calendar (.ics file or pasted text); only busy times are
@@ -38,7 +39,7 @@ export function CalendarCard({ profiles }: { profiles: Profile[] }) {
       const r = await importCalendar(person.id, calendar, new Date());
       setText('');
       setMessage(
-        t('calendar.imported', { count: r.blocks, name: person.name, until: lastDay(r.until) }) +
+        t('calendar.imported', { count: r.blocks, ...who(person), until: lastDay(r.until) }) +
           (r.truncated ? ` ${t('calendar.truncated')}` : ''),
       );
     } catch (e) {
@@ -51,7 +52,7 @@ export function CalendarCard({ profiles }: { profiles: Profile[] }) {
   const remove = async () => {
     await removeCalendar(person.id);
     setError('');
-    setMessage(t('calendar.removed', { name: person.name }));
+    setMessage(t('calendar.removed', who(person)));
   };
 
   return (

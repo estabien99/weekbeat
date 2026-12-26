@@ -1,94 +1,88 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  screeningQuestions,
+  isoWeekday,
   toIsoDate,
   weekOf,
   type Id,
   type Lang,
+  type PlanInput,
   type PlanNote,
   type PlannedSession,
   type Weekday,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
-import { MixFields, type Mix } from '../components/MixFields.tsx';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
-import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
 import { localeOf, weekdayNames } from '../format.ts';
 import {
   DAYS,
+  FIRST_TILES,
   FREQUENCIES,
   PART_IDS,
   TILES,
   coachDaysFit,
   coachDaysOf,
+  daysOf,
   draftInput,
   draftProfile,
   firstWeek,
   hasWorkdayNoon,
-  hobbiesOf,
+  moveOptions,
   needsOf,
+  openSlots,
+  otherSport,
+  partOf,
   saveSetup,
+  setupGoal,
   slotOf,
-  swapSession,
-  weekSummary,
   withCoachDays,
+  withSession,
   type Frequency,
+  type Part,
   type SetupChoices,
   type Slot,
   type TileId,
 } from '../setupPlan.ts';
 import { sessionName } from '../sessionName.ts';
 
-type Stage = 'name' | 'likes' | 'times' | 'week' | 'health';
-const STEPS: Stage[] = ['likes', 'times', 'week', 'health'];
-const QUESTION_COUNT = screeningQuestions(knowledgeRules).length;
+type Stage = 'welcome' | 'likes' | 'times' | 'health' | 'week';
+const STEPS: Stage[] = ['likes', 'times', 'health', 'week'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** The proposal as shown in step 3, with the slots swapped away so far. */
+/** The first week as shown in the last step, with what the person moved or changed. */
 interface Week {
-  weekStart: string;
-  notBefore: string;
+  input: PlanInput;
   sessions: PlannedSession[];
-  declined: PlannedSession[];
   /** The planner's notes on the first proposal (e.g. fewer sessions fit than wished). */
   notes: PlanNote[];
 }
 
-const planBase = (weekStart: string, notBefore: string) => ({
-  weekStart,
-  notBefore,
-  catalogue: activityCatalogue,
-  rules: knowledgeRules,
-  daylight: daylightFor(weekStart, fallbackSpot()),
-});
-
 /**
- * First run (issue #61): a name, then three taps — what the person likes, when it fits, and the first week to
- * swap and accept — then the health self-check. Nothing is stored until the self-check is answered; then
- * everything is written at once (the app shell can't jump past a step while the person is still choosing).
+ * First run (#61, #220): three pictures of how a week works, then what the person likes, when they could, the health
+ * self-check, and the first week to look at and change. Nothing is stored before the end; a yes in the self-check
+ * ends the setup there, and the plan rests.
  */
 export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id) => void }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const [stage, setStage] = useState<Stage>('name');
-  const [name, setName] = useState('');
-  const [nameError, setNameError] = useState(false);
+  const [stage, setStage] = useState<Stage>('welcome');
   const [tiles, setTiles] = useState<TileId[]>([]);
   const [coachDays, setCoachDays] = useState<Weekday[]>([]);
   const [coachError, setCoachError] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [frequency, setFrequency] = useState<Frequency>('auto');
   const [workBreak, setWorkBreak] = useState(false);
-  const [mix, setMix] = useState<Mix>({ activityMix: [], ridesInDark: false });
   const [slotsError, setSlotsError] = useState(false);
+  /** The self-check was answered with no throughout. */
+  const [checked, setChecked] = useState(false);
   const [week, setWeek] = useState<Week | null>(null);
-  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const savedId = useRef<Id | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -103,63 +97,50 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ name, lang, tiles, coachDays, slots, frequency, workBreak, ...mix }),
-    [name, lang, tiles, coachDays, slots, frequency, workBreak, mix],
+    () => ({ lang, tiles, coachDays, slots, frequency, workBreak }),
+    [lang, tiles, coachDays, slots, frequency, workBreak],
   );
-  const input = useMemo(() => week && draftInput(choices, planBase(week.weekStart, week.notBefore)), [week, choices]);
-
-  const go = (next: Stage) => {
-    setMessage('');
-    setStage(next);
-  };
-
-  /** The first proposal again with another mix; earlier swaps no longer apply. */
-  const changeMix = (m: Mix) => {
-    if (!week) return;
-    setMix(m);
-    const next = firstWeek(draftInput({ ...choices, ...m }, planBase(week.weekStart, week.notBefore)));
-    setWeek({ ...week, ...next, declined: [] });
-    setMessage(t('setup.week.mixed'));
-  };
 
   const showWeek = () => {
-    if (slots.length === 0) {
-      setSlotsError(true);
-      return;
-    }
     const now = new Date();
     const weekStart = toIsoDate(weekOf(now)[0]!);
-    const notBefore = localIso(now);
-    // What was picked may have changed since the mix was set.
-    const hobbies = hobbiesOf(tiles, coachDaysOf(choices));
-    const kept = { ...mix, activityMix: mix.activityMix.filter((m) => hobbies.includes(m.activityTypeId)) };
-    setMix(kept);
-    const { sessions, notes } = firstWeek(draftInput({ ...choices, ...kept }, planBase(weekStart, notBefore)));
-    setWeek({ weekStart, notBefore, sessions, declined: [], notes });
-    go('week');
+    const input = draftInput(choices, {
+      weekStart,
+      notBefore: localIso(now),
+      catalogue: activityCatalogue,
+      rules: knowledgeRules,
+      daylight: daylightFor(weekStart, fallbackSpot()),
+    });
+    setWeek({ input, ...firstWeek(input) });
+    setStage('week');
+  };
+
+  const save = async (sessions: PlannedSession[], flagged: boolean) => {
+    onStart();
+    savedId.current = await saveSetup(db, choices, knowledgeRules, sessions, {
+      today: toIsoDate(new Date()),
+      flagged,
+    });
+  };
+  const finish = async (sessions: PlannedSession[]) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await save(sessions, false);
+      onDone(savedId.current!);
+    } catch (err) {
+      setSaveError(String(err));
+      setSaving(false);
+    }
   };
 
   const step = STEPS.indexOf(stage);
   return (
     <section className="setup" aria-labelledby="setup-h">
       {step >= 0 && (
-        <StepBars n={step + 1} of={STEPS.length} label={t('setup.step', { n: step + 1, of: STEPS.length })} />
+        <StepBars n={step + 1} of={STEPS.length} label={t('setup.step', { n: step + 1, of: STEPS.length })} visible />
       )}
-      {stage === 'name' && (
-        <NameStep
-          heading={heading}
-          name={name}
-          error={nameError}
-          onChange={(v) => {
-            setName(v);
-            setNameError(false);
-          }}
-          onNext={() => {
-            if (!name.trim()) setNameError(true);
-            else go('likes');
-          }}
-        />
-      )}
+      {stage === 'welcome' && <Welcome heading={heading} onNext={() => setStage('likes')} />}
       {stage === 'likes' && (
         <LikesStep
           heading={heading}
@@ -171,7 +152,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
             setCoachDays(d);
             setCoachError(false);
           }}
-          onBack={() => go('name')}
+          onBack={() => setStage('welcome')}
           onNext={() => {
             const days = coachDaysOf(choices);
             if (!coachDaysFit(days)) {
@@ -180,7 +161,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
             }
             setSlots(withCoachDays(slots, days));
             setSlotsError(false);
-            go('times');
+            setStage('times');
           }}
         />
       )}
@@ -190,6 +171,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           coached={coachDaysOf(choices).length > 0}
           slots={slots}
           frequency={frequency}
+          sessions={setupGoal(choices, knowledgeRules).sessions}
           error={slotsError}
           onSlots={(s) => {
             setSlots(s);
@@ -198,35 +180,14 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           onFrequency={setFrequency}
           workBreak={workBreak}
           onWorkBreak={setWorkBreak}
-          onBack={() => go('likes')}
-          onNext={showWeek}
-        />
-      )}
-      {stage === 'week' && week && input && (
-        <WeekStep
-          heading={heading}
-          choices={choices}
-          week={week}
-          message={message}
-          mix={mix}
-          onMix={changeMix}
-          onSwap={(i) => {
-            const before = week.sessions[i]!;
-            const next = swapSession(input, week.sessions, i, week.declined);
-            const nameOf = (s: PlannedSession) => sessionName(s, lang);
-            if (!next) {
-              setMessage(t('setup.week.noSwap', { name: nameOf(before) }));
-              return;
-            }
-            const added = next.sessions.find((s) => !week.sessions.some((x) => x.id === s.id))!;
-            setWeek({ ...week, sessions: next.sessions, declined: next.declined });
-            setMessage(t('setup.week.swapped', { from: nameOf(before), to: nameOf(added) }));
+          onBack={() => setStage('likes')}
+          onNext={() => {
+            if (slots.length === 0) setSlotsError(true);
+            else setStage('health');
           }}
-          onBack={() => go('times')}
-          onNext={() => go('health')}
         />
       )}
-      {stage === 'health' && week && (
+      {stage === 'health' && (
         <>
           <h2 id="setup-h" ref={heading} tabIndex={-1}>
             {t('setup.healthTitle')}
@@ -234,18 +195,28 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           <div className="setup-panel">
             <HealthCheck
               profile={draftProfile(choices, knowledgeRules)}
+              allNo={checked}
               onSave={async (flagged) => {
-                onStart();
-                savedId.current = await saveSetup(db, choices, knowledgeRules, week.sessions, {
-                  today: toIsoDate(new Date()),
-                  flagged,
-                });
+                if (flagged) await save([], true);
+                else setChecked(true);
               }}
-              onDone={() => onDone(savedId.current!)}
-              onCancel={() => go('week')}
+              onDone={() => (savedId.current ? onDone(savedId.current) : showWeek())}
+              onCancel={() => setStage('times')}
+              cancelLabel={t('common.back')}
             />
           </div>
         </>
+      )}
+      {stage === 'week' && week && (
+        <WeekStep
+          heading={heading}
+          choices={choices}
+          week={week}
+          error={saveError}
+          onSessions={(sessions) => setWeek({ ...week, sessions })}
+          onBack={() => setStage('health')}
+          onNext={() => void finish(week.sessions)}
+        />
       )}
     </section>
   );
@@ -253,7 +224,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
 
 type Heading = RefObject<HTMLHeadingElement | null>;
 
-function Actions({ onBack, next, nextLabel }: { onBack?: () => void; next?: () => void; nextLabel: string }) {
+function Actions({ onBack, onNext, nextLabel }: { onBack?: () => void; onNext: () => void; nextLabel: string }) {
   const { t } = useTranslation();
   return (
     <div className="setup-actions">
@@ -262,57 +233,55 @@ function Actions({ onBack, next, nextLabel }: { onBack?: () => void; next?: () =
           {t('common.back')}
         </button>
       )}
-      <button type={next ? 'button' : 'submit'} className="cta" onClick={next}>
+      <button type="button" className="cta" onClick={onNext}>
         {nextLabel}
       </button>
     </div>
   );
 }
 
-function NameStep({
-  heading,
-  name,
-  error,
-  onChange,
-  onNext,
-}: {
-  heading: Heading;
-  name: string;
-  error: boolean;
-  onChange: (v: string) => void;
-  onNext: () => void;
-}) {
+const HOW = ['could', 'pick', 'done'] as const;
+
+/** How a week works, in three pictures, before anything is asked (#220). */
+function Welcome({ heading, onNext }: { heading: Heading; onNext: () => void }) {
   const { t } = useTranslation();
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    onNext();
-  };
   return (
-    <form onSubmit={submit} noValidate className="setup-body">
+    <div className="setup-body">
       <h2 id="setup-h" ref={heading} tabIndex={-1}>
         {t('setup.title')}
       </h2>
-      <p className="lead">{t('setup.intro')}</p>
-      <div className="field">
-        <label htmlFor="setup-name">{t('setup.name')}</label>
-        <input
-          id="setup-name"
-          value={name}
-          required
-          autoComplete="given-name"
-          aria-invalid={error || undefined}
-          aria-describedby={error ? 'setup-name-error' : undefined}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        {error && (
-          <p className="error" id="setup-name-error" role="alert">
-            {t('errors.name')}
-          </p>
-        )}
-      </div>
-      <Actions nextLabel={t('common.next')} />
+      <ol className="setup-how">
+        {HOW.map((k) => (
+          <li key={k}>
+            <HowPicture step={k} />
+            <span>{t(`setup.how.${k}`)}</span>
+          </li>
+        ))}
+      </ol>
+      <Actions onNext={onNext} nextLabel={t('setup.start')} />
+      <p className="small">{t('setup.startHint')}</p>
       <p className="small">{t('health.disclaimer')}</p>
-    </form>
+    </div>
+  );
+}
+
+const CELLS = [
+  [4, 5],
+  [25, 5],
+  [4, 25],
+  [25, 25],
+] as const;
+
+/** Dashed = possible, filled = planned, ticked = done: the same three looks as in the week. */
+function HowPicture({ step }: { step: (typeof HOW)[number] }) {
+  return (
+    <svg className="how-picture" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      {CELLS.map(([x, y], i) => {
+        const filled = step !== 'could' && (i === 0 || i === 3);
+        return <rect key={i} className={filled ? 'filled' : 'open'} x={x} y={y} width="15" height="14" rx="4" />;
+      })}
+      {step === 'done' && <path d="M8 12l3 3 5-6" />}
+    </svg>
   );
 }
 
@@ -336,6 +305,14 @@ function LikesStep({
   onNext: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  // Open from the start when something behind it is already picked (coming back).
+  const [all, setAll] = useState(() => TILES.slice(FIRST_TILES).some((x) => tiles.includes(x.id)));
+  const more = useRef<HTMLButtonElement>(null);
+  const showAll = () => {
+    setAll(true);
+    // The button is gone: go on with the first new tile.
+    requestAnimationFrame(() => more.current?.focus());
+  };
   const long = weekdayNames(i18n.resolvedLanguage);
   const short = weekdayNames(i18n.resolvedLanguage, 'short');
   const toggle = (id: TileId) => onChange(tiles.includes(id) ? tiles.filter((x) => x !== id) : [...tiles, id]);
@@ -348,10 +325,17 @@ function LikesStep({
         {t('setup.likes.intro')}
       </p>
       <div className="tiles" role="group" aria-labelledby="setup-h" aria-describedby="setup-likes-hint">
-        {TILES.map((tile) => {
+        {(all ? TILES : TILES.slice(0, FIRST_TILES)).map((tile, i) => {
           const on = tiles.includes(tile.id);
           return (
-            <button key={tile.id} type="button" className="tile" aria-pressed={on} onClick={() => toggle(tile.id)}>
+            <button
+              key={tile.id}
+              ref={i === FIRST_TILES ? more : undefined}
+              type="button"
+              className="tile"
+              aria-pressed={on}
+              onClick={() => toggle(tile.id)}
+            >
               <span className="tile-label">{t(`setup.tiles.${tile.id}.label`)}</span>{' '}
               <span className="tile-sub">{t(`setup.tiles.${tile.id}.sub`)}</span>
               {on && <Check />}
@@ -359,8 +343,13 @@ function LikesStep({
           );
         })}
       </div>
+      {!all && (
+        <button type="button" className="ghost" onClick={showAll}>
+          {t('setup.likes.more')}
+        </button>
+      )}
       <p className="small" role="status">
-        {tiles.length > 0 ? t('setup.likes.picked', { count: tiles.length }) : t('setup.likes.none')}
+        {tiles.length === 0 && t('setup.likes.none')}
       </p>
       {tiles.includes('freeletics') && (
         <fieldset className="freq">
@@ -388,7 +377,7 @@ function LikesStep({
           )}
         </fieldset>
       )}
-      <Actions onBack={onBack} next={onNext} nextLabel={t('common.next')} />
+      <Actions onBack={onBack} onNext={onNext} nextLabel={t('common.next')} />
     </div>
   );
 }
@@ -406,6 +395,7 @@ function TimesStep({
   coached,
   slots,
   frequency,
+  sessions,
   workBreak,
   error,
   onSlots,
@@ -419,6 +409,8 @@ function TimesStep({
   coached: boolean;
   slots: Slot[];
   frequency: Frequency;
+  /** How many sessions Weekbeat would plan in a full week. */
+  sessions: number;
   workBreak: boolean;
   error: boolean;
   onSlots: (s: Slot[]) => void;
@@ -430,6 +422,7 @@ function TimesStep({
   const { t, i18n } = useTranslation();
   const long = weekdayNames(i18n.resolvedLanguage);
   const short = weekdayNames(i18n.resolvedLanguage, 'short');
+  const days = daysOf(slots);
   const toggle = (s: Slot) => onSlots(slots.includes(s) ? slots.filter((x) => x !== s) : [...slots, s]);
   return (
     <div className="setup-body">
@@ -449,11 +442,6 @@ function TimesStep({
           <SlotRow key={d} day={d} short={short[d - 1]!} long={long[d - 1]!} slots={slots} onToggle={toggle} />
         ))}
       </div>
-      {error && (
-        <p className="error" role="alert">
-          {t('setup.times.none')}
-        </p>
-      )}
       {hasWorkdayNoon(slots) && (
         <label className="choice">
           <input type="checkbox" checked={workBreak} onChange={(e) => onWorkBreak(e.target.checked)} />
@@ -469,9 +457,18 @@ function TimesStep({
             </button>
           ))}
         </div>
-        <p className="small">{t('setup.times.autoHint')}</p>
       </fieldset>
-      <Actions onBack={onBack} next={onNext} nextLabel={t('setup.times.next')} />
+      <p className="setup-tell" role="status">
+        {days > sessions
+          ? t('setup.times.tellRoom', { days, count: sessions })
+          : days > 0 && t('setup.times.tellFull', { count: days })}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {t('setup.times.tellNone')}
+        </p>
+      )}
+      <Actions onBack={onBack} onNext={onNext} nextLabel={t('common.next')} />
     </div>
   );
 }
@@ -515,129 +512,205 @@ function SlotRow({
   );
 }
 
+const partOfSlot = (s: Slot) => s.slice(2) as Part;
+
+/** The first week, day by day: what is planned, what else would be possible; a tap opens a session (#220). */
 function WeekStep({
   heading,
   choices,
   week,
-  message,
-  mix,
-  onMix,
-  onSwap,
+  error,
+  onSessions,
   onBack,
   onNext,
 }: {
   heading: Heading;
   choices: SetupChoices;
   week: Week;
-  message: string;
-  mix: Mix;
-  onMix: (m: Mix) => void;
-  onSwap: (i: number) => void;
+  error: string;
+  onSessions: (s: PlannedSession[]) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const locale = localeOf(lang);
   const short = weekdayNames(lang, 'short');
   const long = weekdayNames(lang);
-  const { tiles } = choices;
-  const coachDays = coachDaysOf(choices);
-  const needs = needsOf(tiles);
-  const hobbies = hobbiesOf(tiles, coachDays);
-  const sum = weekSummary(week.sessions, activityCatalogue, knowledgeRules);
-  const reached = sum.minutes >= sum.target;
+  const { input, sessions, notes } = week;
+  const [open, setOpen] = useState<Weekday | null>(null);
+  const [message, setMessage] = useState('');
+  const rows = useRef(new Map<Weekday, HTMLButtonElement>());
+  const target = useRef<Weekday | null>(null);
+  // The button that was tapped is gone: go on at the session it was about.
+  useEffect(() => {
+    if (target.current === null) return;
+    rows.current.get(target.current)?.focus();
+    target.current = null;
+  }, [sessions]);
+
+  const ahead = openSlots(input);
+  const today = isoWeekday(new Date(input.notBefore ?? `${input.weekStart}T00:00`));
+  const possible = new Intl.ListFormat(localeOf(lang), { type: 'disjunction' });
+  const partNames = (parts: Part[]) =>
+    possible.format(PART_IDS.filter((p) => parts.includes(p)).map((p) => t(`setup.times.parts.${p}`)));
+  const dayOf = (s: PlannedSession) => isoWeekday(new Date(`${s.start}:00`));
+  const needs = needsOf(choices.tiles);
+  const needsCoach = needs.coach && coachDaysOf(choices).length === 0;
+
+  const change = (index: number, next: PlannedSession, text: string) => {
+    target.current = dayOf(next);
+    setOpen(null);
+    setMessage(text);
+    onSessions(withSession(sessions, index, next));
+  };
+
   return (
     <div className="setup-body">
       <h2 id="setup-h" ref={heading} tabIndex={-1}>
         {t('setup.week.title')}
       </h2>
-      <p className="lead">{tiles.length > 0 ? t('setup.week.intro') : t('setup.week.introHome')}</p>
-      {week.sessions.length === 0 ? (
-        <p className="setup-empty">{t('setup.week.empty')}</p>
-      ) : (
-        <ul className="setup-week" aria-label={t('setup.week.listLabel')}>
-          {week.sessions.map((s, i) => {
-            const date = new Date(`${s.start}:00`);
-            const dayIndex = (date.getDay() + 6) % 7;
-            const title = sessionName(s, lang);
-            return (
-              <li key={s.id} className="setup-session">
-                <span className="when" aria-hidden="true">
-                  <span>{short[dayIndex]}</span>
-                  <strong>{date.getDate()}</strong>
-                </span>
-                <span className="what">
-                  <span className="sr-only">
-                    {long[dayIndex]}, {date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })}:{' '}
-                  </span>
-                  <strong>{title}</strong>
-                  <span className="meta">
-                    {date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })} ·{' '}
-                    {t('setup.week.minutes', { count: s.durationMin })}
-                  </span>
-                  <span className="why">{s.why[lang]}</span>
-                </span>
-                <button
-                  type="button"
-                  className="ghost swap"
-                  aria-label={t('setup.week.swap', { name: title, day: long[dayIndex] })}
-                  onClick={() => onSwap(i)}
-                >
-                  <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
-                    <path
-                      d="M3 6h11l-3-3M15 12H4l3 3"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      fill="none"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {hobbies.length > 0 && (
-        <fieldset className="setup-mix">
-          <legend>{t('setup.week.mix')}</legend>
-          <MixFields hobbies={hobbies} value={mix} onChange={onMix} withOff={false} />
-        </fieldset>
-      )}
+      <p className={sessions.length > 0 ? 'lead' : 'setup-tell'}>
+        {sessions.length > 0 ? t('setup.week.intro', { count: sessions.length }) : t('setup.week.empty')}
+      </p>
+      <p className="week-key" aria-hidden="true">
+        <span className="planned">{t('setup.week.planned')}</span>
+        <span className="possible">{t('setup.week.possible')}</span>
+      </p>
       <p className="small" role="status">
         {message}
       </p>
-      {week.notes.length > 0 && (
+      <ul className="setup-week" aria-label={t('setup.week.listLabel')}>
+        {DAYS.map((d) => {
+          const index = sessions.findIndex((s) => dayOf(s) === d);
+          const s = sessions[index];
+          const free = ahead.filter((x) => Number(x[0]) === d).map((x) => partOfSlot(x));
+          return (
+            <li key={d}>
+              <span className="day-name" aria-hidden="true">
+                {short[d - 1]}
+              </span>
+              {s ? (
+                <div className="setup-session">
+                  <button
+                    type="button"
+                    ref={(el) => {
+                      if (el) rows.current.set(d, el);
+                      else rows.current.delete(d);
+                    }}
+                    aria-expanded={open === d}
+                    onClick={() => {
+                      setMessage('');
+                      setOpen(open === d ? null : d);
+                    }}
+                  >
+                    <span className="sr-only">{long[d - 1]}, </span>
+                    <strong>{sessionName(s, lang)}</strong>
+                    <span className="meta">
+                      {t(`setup.times.parts.${partOf(s.start.slice(11))}`)} ·{' '}
+                      {t('setup.week.minutes', { count: s.durationMin })}
+                    </span>
+                  </button>
+                  {open === d && <SessionPanel input={input} sessions={sessions} index={index} onChange={change} />}
+                </div>
+              ) : free.length > 0 ? (
+                <p className="possible">
+                  <span className="sr-only">{long[d - 1]}: </span>
+                  {t('setup.week.free', { parts: partNames(free) })}
+                </p>
+              ) : (
+                <p className="none">
+                  <span className="sr-only">{long[d - 1]}: </span>
+                  {t(
+                    d < today || choices.slots.some((x) => Number(x[0]) === d)
+                      ? 'setup.week.past'
+                      : 'setup.week.noTime',
+                  )}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {(notes.length > 0 || needsCoach || needs.place) && (
         <ul className="setup-notes">
-          {week.notes.map((n, i) => (
+          {notes.map((n, i) => (
             <li key={i}>{n.text[lang]}</li>
           ))}
-        </ul>
-      )}
-      <div className="who">
-        <ProgressRing
-          value={sum.minutes}
-          max={sum.target}
-          size={56}
-          label={t('setup.week.ringLabel', { minutes: sum.minutes, target: sum.target })}
-        />
-        <p>
-          {reached
-            ? t('setup.week.whoReached', { minutes: sum.minutes, target: sum.target })
-            : t('setup.week.whoBelow', { minutes: sum.minutes, target: sum.target })}
-          {sum.strengthDaysMin !== undefined &&
-            ' ' + t('setup.week.strength', { count: sum.strengthDays, min: sum.strengthDaysMin })}
-        </p>
-      </div>
-      {((needs.coach && coachDays.length === 0) || needs.place) && (
-        <ul className="setup-notes">
-          {needs.coach && coachDays.length === 0 && <li>{t('setup.week.needsCoach')}</li>}
+          {needsCoach && <li>{t('setup.week.needsCoach')}</li>}
           {needs.place && <li>{t('setup.week.needsPlace')}</li>}
         </ul>
       )}
-      <Actions onBack={onBack} next={onNext} nextLabel={t('setup.week.accept')} />
-      <p className="small center">{t('setup.week.healthNext', { count: QUESTION_COUNT })}</p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <Actions onBack={onBack} onNext={onNext} nextLabel={t('setup.week.accept')} />
+    </div>
+  );
+}
+
+/** One session of the first week: why it is there, and where or what it could be instead. */
+function SessionPanel({
+  input,
+  sessions,
+  index,
+  onChange,
+}: {
+  input: PlanInput;
+  sessions: PlannedSession[];
+  index: number;
+  onChange: (index: number, next: PlannedSession, text: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const short = weekdayNames(lang, 'short');
+  const long = weekdayNames(lang);
+  const s = sessions[index]!;
+  const name = sessionName(s, lang);
+  const options = useMemo(() => moveOptions(input, sessions, index), [input, sessions, index]);
+  const [message, setMessage] = useState('');
+  const swap = () => {
+    const next = otherSport(input, sessions, index);
+    if (!next) setMessage(t('setup.week.noSwap'));
+    else onChange(index, next, t('setup.week.swapped', { from: name, to: sessionName(next, lang) }));
+  };
+  return (
+    <div className="session-panel">
+      <p className="why">{s.why[lang]}</p>
+      <div role="group" aria-labelledby="setup-move">
+        <strong id="setup-move">{t('setup.week.moveTo')}</strong>
+        {options.length === 0 ? (
+          <p className="why">{t('setup.week.moveNone')}</p>
+        ) : (
+          <div className="freq-options">
+            {options.map(({ slot, session }) => {
+              const d = Number(slot[0]);
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  className="ghost"
+                  onClick={() => onChange(index, session, t('setup.week.moved', { name, day: long[d - 1] }))}
+                >
+                  <span aria-hidden="true">{short[d - 1]}</span>
+                  <span className="sr-only">{long[d - 1]}</span> {t(`setup.times.parts.${partOfSlot(slot)}`)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {s.programmeId ? (
+        <p className="why">{t('setup.week.coachSet')}</p>
+      ) : (
+        <button type="button" className="ghost" onClick={swap}>
+          {t('setup.week.swap')}
+        </button>
+      )}
+      <p className="why" role="status">
+        {message}
+      </p>
     </div>
   );
 }
