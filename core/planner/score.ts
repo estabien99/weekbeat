@@ -1,6 +1,6 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
-import type { ActivityType, KnowledgeRule, Weekday, WeeklyGoal } from '../model/types.ts';
+import type { ActivityType, KnowledgeRule, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
 import { addsFocusDay, focusDays } from './path.ts';
 import { DAY_MIN, dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
@@ -67,6 +67,35 @@ export function balance(week: ProfileWeek, activity: ActivityType, rivals: reado
   return 1 / (1 + own - least);
 }
 
+/**
+ * What the person chose themselves: a hobby, their own programme, or an activity they want more of. An activity they
+ * want less of does not go first, even when it is a hobby.
+ */
+function chosen(profile: Profile, activityId: string | undefined, programmeId: string | undefined): boolean {
+  if (programmeId) return true;
+  const amount = profile.activityMix?.find((m) => m.activityTypeId === activityId)?.amount;
+  if (amount) return amount === 'more';
+  return activityId !== undefined && profile.hobbies.includes(activityId);
+}
+
+/**
+ * Whether it is this option's turn next to what the person chose: their own activities always, the ones Weekbeat adds
+ * (complements, workouts) only while the week has fewer of them than of the person's own. So a ride comes before the
+ * run that balances it, and three sessions are two rides and one other, not one ride and two others.
+ */
+function ownTurn(c: Candidate, week: ProfileWeek): boolean {
+  if (chosen(week.profile, c.activity.id, c.programme?.id)) return true;
+  const own = week.done.filter((d) => chosen(week.profile, d.activity?.id, d.programmeId)).length;
+  return week.done.length - own < own;
+}
+
+/** Days between two sessions when the week's sessions are spread evenly; at least one free day in between. */
+function evenGap(goals: readonly WeeklyGoal[]): number {
+  const sessions = goals.filter((g) => g.kind === 'sessions');
+  const all = sessions.find((g) => !g.categories)?.target ?? sessions.reduce((sum, g) => sum + g.target, 0);
+  return all > 0 ? Math.max(2, Math.floor(7 / all)) : 2;
+}
+
 const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   /** Share of the still unmet goals this session counts toward. */
   goalFit: (c, ctx) => {
@@ -97,8 +126,15 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   balance: (c, ctx) => (c.origin === 'programme' ? 1 : balance(ctx.week, c.activity, ctx.rivals ?? [])),
   /** The place is covered by one of the person's memberships. */
   membership: (c, ctx) => (c.place?.membershipIds.some((id) => ctx.week.membershipIds.has(id)) ? 1 : 0),
-  /** A day without another session. */
-  spread: (c, ctx) => (ctx.week.done.some((d) => dayIndexOf(d.start) === dayIndexOf(c.start)) ? 0 : 1),
+  /** The person's own activities first; what Weekbeat adds never outnumbers them. A step of their path is their choice. */
+  own: (c, ctx) => (ownTurn(c, ctx.week) || TERM_FNS.path(c, ctx) > 0 ? 1 : 0),
+  /** Days to the nearest other session of the week, up to an even spread; a soft preference, not a recovery rule. */
+  spread: (c, ctx) => {
+    const day = dayIndexOf(c.start);
+    const nearest = Math.min(...ctx.week.done.map((d) => Math.abs(dayIndexOf(d.start) - day)));
+    const gap = evenGap(ctx.week.profile.goals);
+    return Math.min(nearest, gap) / gap;
+  },
   /** Share of the time spent training rather than travelling. */
   distance: (c) => c.durationMin / (c.durationMin + 2 * travelTo(c.place, c.workBreak)),
   /** What the person said about their patterns (#138): times that suit them, times that don't, company. */

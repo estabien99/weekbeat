@@ -14,12 +14,12 @@ describe('planWeek', () => {
   it('fills the week up to the goal, Coach days first, and explains each session', () => {
     const plan = planWeek(input());
     // The gym wins over home: covered by the membership, which outweighs 15 min travel each way.
-    expect(starts(plan)).toEqual(['bodyweight-vigorous@2026-11-23T18:15', 'bodyweight-vigorous@2026-11-24T18:15']);
+    expect(starts(plan)).toEqual(['bodyweight-vigorous@2026-11-23T18:15', 'bodyweight-vigorous@2026-11-25T18:15']);
     const [first] = plan.proposals;
     expect(first!.session).toMatchObject({ status: 'proposed', placeId: 'gym', programmeId: 'prog-fl' });
     expect(first!.session.why).toEqual({
-      de: 'Körpergewichtstraining, intensiv am Montag: zählt für dein Wochenziel (2 von 3), Tag 1 von 2 in „Freeletics Coach“.',
-      en: 'Bodyweight training, vigorous on Monday: counts toward your weekly goal (2 of 3), day 1 of 2 in "Freeletics Coach".',
+      de: 'Körpergewichtstraining, intensiv am Montag: zählt für dein Wochenziel (1 von 3), Tag 1 von 2 in „Freeletics Coach“.',
+      en: 'Bodyweight training, vigorous on Monday: counts toward your weekly goal (1 of 3), day 1 of 2 in "Freeletics Coach".',
     });
     expect(plan.notes).toEqual([]);
   });

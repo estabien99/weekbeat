@@ -33,14 +33,14 @@ describe('weather in the planner', () => {
   });
 
   it('plans no new outdoor session on a thunderstorm day; rain changes nothing', () => {
-    expect(jogs(jogger())).toEqual(['2026-11-25']);
-    expect(jogs(jogger({ weather: [rain('2026-11-25')] }))).toEqual(['2026-11-25']);
-    const stormy = jogs(jogger({ weather: [storm('2026-11-25')] }));
-    expect(stormy).not.toContain('2026-11-25');
+    expect(jogs(jogger())).toEqual(['2026-11-24']);
+    expect(jogs(jogger({ weather: [rain('2026-11-24')] }))).toEqual(['2026-11-24']);
+    const stormy = jogs(jogger({ weather: [storm('2026-11-24')] }));
+    expect(stormy).not.toContain('2026-11-24');
     expect(stormy).toHaveLength(1);
     // Without the rule the forecast is ignored.
     const rules: KnowledgeRule[] = jogger().rules.filter((r) => r.part !== 'weather');
-    expect(jogs(jogger({ rules, weather: [storm('2026-11-25')] }))).toEqual(['2026-11-25']);
+    expect(jogs(jogger({ rules, weather: [storm('2026-11-24')] }))).toEqual(['2026-11-24']);
   });
 
   it('keeps indoor and home sessions on a thunderstorm day', () => {

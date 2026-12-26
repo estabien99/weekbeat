@@ -24,6 +24,8 @@ export interface Done {
   placeId?: Id;
   /** Muscle groups it works: a built-in workout's exercises, else the activity's own (sourced) groups. */
   worked?: MuscleGroup[];
+  /** Picked in this run, and not part of a programme: its length must not change the length of the next pick. */
+  picked?: true;
 }
 
 /** Free time; `workBreak` when it is a break at work. */
@@ -137,6 +139,7 @@ export function addPick(week: ProfileWeek, c: Candidate): void {
     travelMin: travelTo(c.place, c.workBreak),
     programmeId: c.programme?.id,
     placeId: c.place?.id,
+    ...(c.programme ? {} : { picked: true as const }),
   });
   week.done.sort((a, b) => a.start - b.start);
 }
