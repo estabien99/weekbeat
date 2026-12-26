@@ -2107,7 +2107,10 @@ for (const lang of ['de', 'en'] as const) {
       const beat = lang === 'de' ? 'Wer hat den Takt geklaut?' : 'Who stole the beat?';
       await page.getByText(t.story.other, { exact: true }).click();
       await page.getByRole('button', { name: t.story.start.replace('{{name}}', beat) }).click();
-      await expect(page.getByText(t.story.waits)).toBeVisible();
+      // Both sessions came after its start, so its next scene is open too.
+      const first = lang === 'de' ? 'Montag, kurz nach ungefähr' : 'Monday, a little past roughly';
+      await expect(page.getByRole('heading', { name: first })).toBeVisible();
+      await expect(page.getByRole('button', { name: t.story.next })).toBeVisible();
       await check('28e-adventure-beat');
       await page.getByText(t.story.other, { exact: true }).click();
       await page.getByRole('button', { name: t.story.resume.replace('{{name}}', tour) }).click();
