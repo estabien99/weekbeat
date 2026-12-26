@@ -7,8 +7,14 @@ import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 
-/** Bars belong to a journey: its steps find the right level first. */
-const JOURNEY_FOR: Partial<Record<Equipment, string>> = { pullUpBar: 'pull-up', dipBars: 'dip' };
+/** The journey each piece opens: its steps find the right level first. */
+const JOURNEY_FOR: Partial<Record<Equipment, string>> = {
+  band: 'band',
+  dumbbell: 'dumbbells',
+  kettlebell: 'kettlebell',
+  pullUpBar: 'pull-up',
+  dipBars: 'dip',
+};
 
 /** "Geräte zu Hause" under Ich: tapped once, saved at once; says right away what each piece opens up. */
 export function GearCard() {

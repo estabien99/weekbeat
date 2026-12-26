@@ -1,0 +1,65 @@
+{
+  "id": "push-up-mix",
+  "name": {
+    "de": "Liegestütz-Mixtape",
+    "en": "Push-up mixtape"
+  },
+  "summary": {
+    "de": "Eine Übung, vier Remixe.",
+    "en": "One exercise, four remixes."
+  },
+  "area": "strength",
+  "instrument": "synth",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "wide-push-up",
+      "exerciseId": "wide-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Breitwand",
+        "en": "Widescreen"
+      }
+    },
+    {
+      "id": "close-grip-push-up",
+      "exerciseId": "close-grip-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Enger Akkord",
+        "en": "Close chord"
+      }
+    },
+    {
+      "id": "decline-push-up",
+      "exerciseId": "decline-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Tonleiter abwärts",
+        "en": "Descending scale"
+      }
+    },
+    {
+      "id": "three-point-push-up",
+      "exerciseId": "three-point-push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Dreiklang",
+        "en": "Triad"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "floor-dip",
+    "journeyId": "handstand"
+  }
+}

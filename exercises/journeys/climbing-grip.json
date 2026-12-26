@@ -1,0 +1,65 @@
+{
+  "id": "climbing-grip",
+  "name": {
+    "de": "Kletterkraft",
+    "en": "Climbing strength"
+  },
+  "summary": {
+    "de": "Für alle, die lieber hoch als außen herum gehen.",
+    "en": "For everyone who would rather go up than around."
+  },
+  "area": "strength",
+  "instrument": "synth",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "scapula-pull",
+      "exerciseId": "scapula-pull",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Karabiner",
+        "en": "Carabiner"
+      }
+    },
+    {
+      "id": "active-hang",
+      "exerciseId": "active-hang",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Seilschwingen",
+        "en": "Rope swing"
+      }
+    },
+    {
+      "id": "inverted-row",
+      "exerciseId": "inverted-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Felsecho",
+        "en": "Rock echo"
+      }
+    },
+    {
+      "id": "negative-pull-up",
+      "exerciseId": "negative-pull-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Gipfelfanfare",
+        "en": "Summit fanfare"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "superman",
+    "journeyId": "hang"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "dumbbells",
+  "name": {
+    "de": "Kurzhantel-Duo",
+    "en": "Dumbbell duo"
+  },
+  "summary": {
+    "de": "Zwei Hanteln, fünf Stücke, keine Vorband.",
+    "en": "Two dumbbells, five tracks, no support act."
+  },
+  "area": "strength",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "goblet-squat",
+      "exerciseId": "goblet-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Standtom",
+        "en": "Floor tom"
+      }
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "exerciseId": "dumbbell-floor-press",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Doppelschlag",
+        "en": "Double stroke"
+      }
+    },
+    {
+      "id": "dumbbell-bent-over-row",
+      "exerciseId": "dumbbell-bent-over-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Ruderschlag",
+        "en": "Oar stroke"
+      }
+    },
+    {
+      "id": "dumbbell-shoulder-press",
+      "exerciseId": "dumbbell-shoulder-press",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Crash-Becken",
+        "en": "Crash cymbal"
+      }
+    },
+    {
+      "id": "renegade-row",
+      "exerciseId": "renegade-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Schlagzeug-Battle",
+        "en": "Drum battle"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "superman",
+    "journeyId": "kettlebell"
+  }
+}

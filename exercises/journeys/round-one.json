@@ -1,0 +1,65 @@
+{
+  "id": "round-one",
+  "name": {
+    "de": "Runde eins",
+    "en": "Round one"
+  },
+  "summary": {
+    "de": "Fitness wie im Boxkeller, nur ohne Gegner.",
+    "en": "Boxing-gym fitness, minus the opponent."
+  },
+  "area": "endurance",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "jumping-jack",
+      "exerciseId": "jumping-jack",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Ringgong",
+        "en": "Ring gong"
+      }
+    },
+    {
+      "id": "pogo-jump",
+      "exerciseId": "pogo-jump",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Beinarbeit",
+        "en": "Footwork"
+      }
+    },
+    {
+      "id": "plank-shoulder-taps",
+      "exerciseId": "plank-shoulder-taps",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Doppeldeckung",
+        "en": "High guard"
+      }
+    },
+    {
+      "id": "push-up",
+      "exerciseId": "push-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Einlaufmusik",
+        "en": "Walk-on music"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "prisoner-squat",
+    "journeyId": "rope"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "trunk",
+  "name": {
+    "de": "Rumpf-Reggae",
+    "en": "Trunk reggae"
+  },
+  "summary": {
+    "de": "Die Mitte hält den Takt, der Rest darf tanzen.",
+    "en": "The middle keeps time, the rest may dance."
+  },
+  "area": "strength",
+  "instrument": "bass",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "reverse-crunch",
+      "exerciseId": "reverse-crunch",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Offbeat",
+        "en": "Offbeat"
+      }
+    },
+    {
+      "id": "superman",
+      "exerciseId": "superman",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Heldenbass",
+        "en": "Hero bass"
+      }
+    },
+    {
+      "id": "bicycle-crunch",
+      "exerciseId": "bicycle-crunch",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Dub-Echo",
+        "en": "Dub echo"
+      }
+    },
+    {
+      "id": "plank-shoulder-taps",
+      "exerciseId": "plank-shoulder-taps",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Steel Drum",
+        "en": "Steel drum"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "bird-dog",
+    "journeyId": "plank"
+  }
+}

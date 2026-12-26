@@ -1,0 +1,65 @@
+{
+  "id": "band",
+  "name": {
+    "de": "Gummiband",
+    "en": "Resistance band"
+  },
+  "summary": {
+    "de": "Passt in jede Tasche und gibt trotzdem nicht nach.",
+    "en": "Fits in any bag and still never gives in."
+  },
+  "area": "strength",
+  "instrument": "percussion",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "band-pull-apart",
+      "exerciseId": "band-pull-apart",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Gummi-Zupfer",
+        "en": "Rubber pluck"
+      }
+    },
+    {
+      "id": "seated-band-row",
+      "exerciseId": "seated-band-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Maultrommel",
+        "en": "Jaw harp"
+      }
+    },
+    {
+      "id": "banded-clamshell",
+      "exerciseId": "banded-clamshell",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Kastagnetten",
+        "en": "Castanets"
+      }
+    },
+    {
+      "id": "monster-walk",
+      "exerciseId": "monster-walk",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Monsterschritt",
+        "en": "Monster step"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "bird-dog",
+    "journeyId": "shoulders-back"
+  }
+}

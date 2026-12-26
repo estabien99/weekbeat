@@ -14,11 +14,16 @@ export function pathGoalText(t: TFunction, lang: Lang, { goal: g }: PathStep): s
     return t('path.goal.skill', { exercise: exerciseName(g.exerciseId) });
   }
   const weeks = t('practice.weeksOption', { count: g.weeks });
-  if (g.kind === 'minutes') return t('path.goal.minutes', { minutes: g.minutes, weeks });
-  const days = t('path.nDays', { count: g.days });
-  if (g.kind === 'micro') return t('path.goal.micro', { days, weeks });
   // Mid-sentence: English names in lower case, German nouns keep their capital.
   const word = (s: string) => (lang === 'en' ? s.toLowerCase() : s);
+  if (g.kind === 'minutes') {
+    const kinds = (g.categories ?? []).map((c) => word(t(`activityCategories.${c}`)));
+    return kinds.length > 0
+      ? t('path.goal.minutesOf', { minutes: g.minutes, weeks, what: kinds.join(t('path.goal.or')) })
+      : t('path.goal.minutes', { minutes: g.minutes, weeks });
+  }
+  const days = t('path.nDays', { count: g.days });
+  if (g.kind === 'micro') return t('path.goal.micro', { days, weeks });
   const what = [
     ...(g.categories ?? []).map((c) => word(t(`activityCategories.${c}`))),
     ...(g.activityIds ?? []).map((id) => word(activityCatalogue.find((a) => a.id === id)?.name[lang] ?? id)),

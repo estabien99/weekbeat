@@ -1,0 +1,65 @@
+{
+  "id": "mountain-legs",
+  "name": {
+    "de": "Gipfelbeine",
+    "en": "Summit legs"
+  },
+  "summary": {
+    "de": "Für Berge, Treppen und den Kasten Wasser in den vierten Stock.",
+    "en": "For mountains, stairs and a crate of water to the fourth floor."
+  },
+  "area": "strength",
+  "instrument": "bass",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "wall-sit",
+      "exerciseId": "wall-sit",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Basecamp",
+        "en": "Base camp"
+      }
+    },
+    {
+      "id": "reverse-lunge",
+      "exerciseId": "reverse-lunge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Wanderbass",
+        "en": "Hiking bass"
+      }
+    },
+    {
+      "id": "lunge",
+      "exerciseId": "lunge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Alphorn",
+        "en": "Alphorn"
+      }
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "exerciseId": "bulgarian-split-squat",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Gipfelglocke",
+        "en": "Summit bell"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "glute-bridge",
+    "journeyId": "sure-footed"
+  }
+}

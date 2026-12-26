@@ -1,0 +1,69 @@
+{
+  "id": "evening",
+  "name": {
+    "de": "Feierabend",
+    "en": "End of the day"
+  },
+  "summary": {
+    "de": "Schuhe aus, Licht runter, der Tag hat genug geredet.",
+    "en": "Shoes off, lights down, the day has talked enough."
+  },
+  "area": "mobility",
+  "instrument": "melody",
+  "ruleIds": ["who-start-small", "stretch-flexibility-dose"],
+  "steps": [
+    {
+      "id": "childs-pose",
+      "exerciseId": "childs-pose",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Abendlied",
+        "en": "Evening song"
+      }
+    },
+    {
+      "id": "knee-to-chest",
+      "exerciseId": "knee-to-chest",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Schaukelstuhl",
+        "en": "Rocking chair"
+      }
+    },
+    {
+      "id": "torso-rotation",
+      "exerciseId": "torso-rotation",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Kaminknistern",
+        "en": "Crackling fire"
+      }
+    },
+    {
+      "id": "figure-four",
+      "exerciseId": "figure-four",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Mondschein",
+        "en": "Moonlight"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "cat-cow",
+    "journeyId": "shoulders-back"
+  }
+}

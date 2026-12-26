@@ -2457,6 +2457,14 @@ for (const lang of ['de', 'en'] as const) {
         has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
       });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
+    await shot(page, '13r-journey-choose', project, lang);
+    // "Pick one for me" shows another journey that needs nothing the household lacks.
+    const shown = card.locator('h4').first();
+    const before = (await shown.textContent())!;
+    await button(t.journey.surprise).click();
+    await expect(shown).not.toHaveText(before);
+    await expect(shown).toBeFocused();
+    await expect(card).toContainText(t.journey.notStarted);
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
     await button(plank).click();
 

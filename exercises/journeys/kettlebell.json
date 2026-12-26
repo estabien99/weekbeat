@@ -1,0 +1,54 @@
+{
+  "id": "kettlebell",
+  "name": {
+    "de": "Kettlebell",
+    "en": "Kettlebell"
+  },
+  "summary": {
+    "de": "Eine Kugel, ein Henkel, ziemlich viel vor.",
+    "en": "One ball, one handle, big plans."
+  },
+  "area": "strength",
+  "instrument": "drums",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "kettlebell-deadlift",
+      "exerciseId": "kettlebell-deadlift",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Amboss",
+        "en": "Anvil"
+      }
+    },
+    {
+      "id": "kettlebell-lunge",
+      "exerciseId": "kettlebell-lunge",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Schritt-Beat",
+        "en": "Step beat"
+      }
+    },
+    {
+      "id": "kettlebell-swing",
+      "exerciseId": "kettlebell-swing",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Kirchenglocke",
+        "en": "Church bell"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "glute-bridge",
+    "journeyId": "dumbbells"
+  }
+}
