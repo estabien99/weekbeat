@@ -6,7 +6,7 @@ import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
-import { type ScoreContext, counts, progress, scoreTerms, total, unmetGoals } from './score.ts';
+import { type ScoreContext, progress, scoreTerms, total, unmetGoals } from './score.ts';
 import { SHORT_VARIANT_MIN, type SkipPattern, skipPatterns, skipText } from './skips.ts';
 import { WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
 import {
@@ -23,7 +23,9 @@ import {
 } from './types.ts';
 import { avoidOutdoorDates } from './weather.ts';
 import { COUNTING, type ProfileWeek, addPick, buildWeek, pausedThroughDay } from './week.ts';
-import { CATEGORIES, explain, formatDate } from './why.ts';
+import { CATEGORIES, amountText, explain, formatDate } from './why.ts';
+import { goalName, serves, usualRound } from './mix.ts';
+import { goalCovers, isMix, isNamed, kmAt } from '../model/goals.ts';
 
 const byId = <T extends { id: string }>(xs: readonly T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
 const ORIGIN_ORDER: Record<Candidate['origin'], number> = {
@@ -78,6 +80,7 @@ export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18
     programmeId: c.programme?.id,
     start: isoAt(weekStart, c.start),
     durationMin: c.durationMin,
+    ...(c.distanceKm !== undefined ? { distanceKm: c.distanceKm } : {}),
     why,
     status: 'proposed',
     ...(c.withProfileIds ? { withProfileIds: c.withProfileIds } : {}),
@@ -127,7 +130,10 @@ export function normalize(input: PlanInput): PlanInput {
     // A hobby that rests right now is none for this week: it asks for no complement either.
     profiles: byId(input.profiles).map((own) => {
       // The direction the person chose for these weeks (#138).
-      const p = remixed(own, input.weekStart);
+      const r = remixed(own, input.weekStart);
+      // An activity with a goal of its own (#210) is one the person likes, ticked or not.
+      const asked = r.goals.flatMap((g) => g.activityTypeIds ?? []);
+      const p = asked.length > 0 ? { ...r, hobbies: [...new Set([...r.hobbies, ...asked])] } : r;
       const resting = restingIds(p);
       return resting.size > 0 ? { ...p, hobbies: p.hobbies.filter((h) => !resting.has(h)) } : p;
     }),
@@ -159,6 +165,35 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
       en: `${reached} of ${goal.target} ${unit.en} fit into your free time this week. Weekbeat plans one session a day at most.`,
     },
   };
+}
+
+/** With several goals (#210): which one the week has no room for, or what Weekbeat needs to know first. */
+function mixNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
+  const { profile } = week;
+  return unmetGoals(week).map((g): PlanNote => {
+    const name = goalName(g, input.catalogue, CATEGORIES) ?? { de: 'Deine Woche', en: 'Your week' };
+    const liked = input.catalogue.filter((a) => profile.hobbies.includes(a.id) && goalCovers(g, a));
+    if (g.kind === 'distance' && !liked.some((a) => usualRound(profile.id, a.id, g, input.logs))) {
+      return {
+        kind: 'no-distance',
+        profileId: profile.id,
+        text: {
+          de: `${name.de}: Weekbeat kennt deine übliche Runde noch nicht. Trag sie unter „Deine Band“ ein, dann plant es deine Kilometer.`,
+          en: `${name.en}: Weekbeat does not know your usual round yet. Add it under “Your band” and it plans your kilometres.`,
+        },
+      };
+    }
+    const reached = amountText(progress(g, week.done));
+    const unit = UNITS[g.kind];
+    return {
+      kind: 'goal-short',
+      profileId: profile.id,
+      text: {
+        de: `${name.de}: ${reached.de} von ${g.target} ${unit.de} passen in diese Woche. Weekbeat plant höchstens eine Einheit am Tag. Der Rest darf warten; mehr Zeiten oder ein kleineres Ziel gehen auch.`,
+        en: `${name.en}: ${reached.en} of ${g.target} ${unit.en} fit into this week. Weekbeat plans one session a day at most. The rest can wait; more free times or a smaller goal work too.`,
+      },
+    };
+  });
 }
 
 /** Fewer sessions than the goal because a first week often starts late; nothing to catch up on. */
@@ -389,17 +424,22 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       input.places,
       sharedFor(profile, input, plan.proposals),
       input,
-    ).filter((c) => unmet.some((g) => counts(g, c.activity)));
+    ).filter((c) => unmet.some((g) => serves(g, c)));
     if (firstRound) noteDark(candidates);
     firstRound = false;
     const ranked = rank(candidates, cctx, sctx, weights);
-    let best = ranked.find((r) => !fallsThrough(r.c));
-    const top = ranked[0];
+    // The goal the week is built around (#210) gets its days first, then the others about certain activities; those
+    // sessions count toward a goal for the whole week as well.
+    const servingAny = (goals: readonly WeeklyGoal[]) => ranked.filter((r) => goals.some((g) => serves(g, r.c)));
+    const inOrder = [...servingAny(unmet.filter((g) => g.lead)), ...servingAny(unmet.filter(isNamed)), ...ranked];
+    let best = inOrder.find((r) => !fallsThrough(r.c));
+    const top = inOrder[0];
     const pattern = top && fallsThrough(top.c);
     if (top && pattern) {
       if (best) noteSkip(pattern, 'other-day');
       else {
-        best = { ...top, c: { ...top.c, durationMin: Math.min(top.c.durationMin, SHORT_VARIANT_MIN) } };
+        const durationMin = Math.min(top.c.durationMin, SHORT_VARIANT_MIN);
+        best = { ...top, c: { ...top.c, ...kmAt(top.c, durationMin), durationMin } };
         noteSkip(pattern, 'shorter');
       }
     }
@@ -429,7 +469,8 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
 
   plan.notes.push(...limitNotes(week, input.weekStart));
 
-  if (stop === 'goal-short') {
+  if (stop && isMix(profile.goals)) plan.notes.push(...mixNotes(week, input));
+  else if (stop === 'goal-short') {
     for (const g of unmetGoals(week))
       plan.notes.push(input.starting ? calmNote(profile, g, input) : shortNote(profile, g, progress(g, week.done)));
     if (missing) plan.notes.push({ kind: 'no-duration', profileId: profile.id, text: NOTE_TEXT['no-duration'] });

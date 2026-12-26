@@ -186,7 +186,7 @@
       "held": "{{name}}: plan rests after the check",
       "paused": "{{name}}: paused until {{date}}",
       "people": "People and times",
-      "mixText": "What comes up more, less or not at all",
+      "mixText": "Weekly goals, mix and rhythm",
       "placesText": "Gyms, travel and memberships",
       "exercisesText": "Instructions to look things up",
       "connect": "Garmin, calendar and weather",
@@ -314,7 +314,8 @@
     "goalKind": "Unit",
     "goalKinds": {
       "sessions": "sessions",
-      "minutes": "minutes"
+      "minutes": "minutes",
+      "distance": "kilometres"
     },
     "perWeek": "per week",
     "goalSummary": "{{count}} {{kind}} per week",
@@ -383,7 +384,8 @@
     "genre": "This genre does not exist.",
     "picture": "The app cannot read this picture. A JPEG or PNG works best.",
     "cancelBy": "The deadline must be before the class starts.",
-    "distanceKm": "Kilometres must be a number above 0 and at most 1000."
+    "distanceKm": "Kilometres must be a number above 0 and at most 1000.",
+    "usual": "The usual round needs kilometres and whole minutes."
   },
   "data": {
     "title": "Your data",
@@ -1953,5 +1955,62 @@
   "distance": {
     "label": "Kilometres (optional)",
     "km": "{{km}} km"
+  },
+  "band": {
+    "title": "Your band",
+    "members": "Who is playing?",
+    "wholeWeek": "Whole week",
+    "hint": "Each activity has its own weekly goal. The one that sets the tone gets its place in the week first.",
+    "draft": "A suggestion from what you like doing. Change what does not fit. It only counts once you start the band.",
+    "target": "{{name}}: weekly goal",
+    "unit": "{{name}}: counted in",
+    "usual": "Your usual round",
+    "usualKm": "{{name}}: usual round in kilometres",
+    "usualMin": "{{name}}: usual round in minutes",
+    "kmIn": "km in",
+    "usualHint": "Weekbeat uses it to share out your kilometres. Once you have logged rounds with kilometres, it takes your own values.",
+    "known": "Your usual round from your entries: {{km}} km in {{min}} minutes.",
+    "lead": "Sets the tone",
+    "leads": "sets the tone",
+    "remove": "Take out: {{name}}",
+    "removeShort": "Take out",
+    "removed": "{{name}} is out. Remember to save.",
+    "add": "Anyone else?",
+    "pick": "Choose an activity",
+    "kinds": "Whole areas",
+    "addButton": "Bring in",
+    "added": "{{name}} is in. Remember to save.",
+    "start": "Start the band",
+    "saved": "Saved. Counts from this week.",
+    "none": "Your band needs at least one activity.",
+    "change": "Change band and goals",
+    "summary_one": "{{count}} weekly goal",
+    "summary_other": "{{count}} weekly goals",
+    "planned": "{{amount}} planned",
+    "progress": {
+      "minutes": "{{done}} of {{target}} minutes",
+      "distance": "{{done}} of {{target}} km",
+      "sessions_one": "{{done}} of {{target}} session",
+      "sessions_other": "{{done}} of {{target}} sessions"
+    }
+  },
+  "style": {
+    "title": "How would you like to start?",
+    "later": "You can change this any time under “Me”.",
+    "keeps": "Change it any time. Your goals and entries stay.",
+    "toJourneys": "Choose a journey",
+    "simple": {
+      "name": "Simple",
+      "text": "One goal for the week, Weekbeat does the rest."
+    },
+    "adventure": {
+      "name": "Adventure",
+      "text": "Plus a journey: step by step to something new, with a song of its own."
+    },
+    "personal": {
+      "name": "Personal",
+      "text": "Your band: several activities, each with its own weekly goal."
+    },
+    "use": "How would you like to use Weekbeat?"
   }
 }

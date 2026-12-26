@@ -43,8 +43,18 @@ async function expectTextFitsAt200(page: Page) {
 }
 
 async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Not `innerWidth`: on phones it grows with a page that is too wide, so the comparison never failed.
+  const { width } = page.viewportSize()!;
+  const tooWide = await page.evaluate(
+    (w) =>
+      document.documentElement.scrollWidth <= w
+        ? []
+        : [...document.querySelectorAll('main *')]
+            .filter((e) => e.getBoundingClientRect().right > w)
+            .map((e) => `${e.tagName.toLowerCase()}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`),
+    width,
+  );
+  expect(tooWide).toEqual([]);
 }
 
 async function shot(page: Page, name: string, project: string, lang: Lang) {
@@ -71,7 +81,7 @@ const tab = (page: Page, name: string) =>
 async function openMe(
   page: Page,
   lang: Lang,
-  part: 'gesundheit' | 'personen' | 'mischung' | 'geraete' | 'verbindungen' | 'spiel' | 'daten',
+  part: 'gesundheit' | 'personen' | 'band' | 'geraete' | 'verbindungen' | 'spiel' | 'daten',
 ) {
   await tab(page, T[lang].nav.me).click();
   await page.locator(`a[href="#/ich/${part}"]`).click();
@@ -924,7 +934,7 @@ for (const lang of ['de', 'en'] as const) {
       await answerHealth(page, lang, 'no');
 
       // Under "Ich" the mix keeps what the setup chose and saves at once.
-      await openMe(page, lang, 'mischung');
+      await openMe(page, lang, 'band');
       const mix = page.getByRole('region', { name: t.mix.title });
       await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('less');
       await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.off });
@@ -958,9 +968,77 @@ for (const lang of ['de', 'en'] as const) {
       await uses.getByRole('button', { name: t.membership.use.pool }).click();
       await page.getByRole('button', { name: t.common.save }).click();
       await expect(page.locator('.places li')).toHaveCount(2);
-      await openMe(page, lang, 'mischung');
+      await openMe(page, lang, 'band');
       const swim = lang === 'de' ? 'Bahnenschwimmen, locker' : 'Lap swimming, easy';
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
+    });
+
+    test(`band: personal start, kilometres and strength side by side, back to simple (${lang})`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(60_000);
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByLabel(t.setup.name).fill('Alex');
+      await expect(page.getByRole('radio', { name: t.style.simple.name })).toBeChecked();
+      await page.getByRole('radio', { name: t.style.personal.name }).check();
+      await page.getByRole('button', { name: t.common.next }).click();
+      await tile(page, t.setup.tiles.mtb.label).click();
+      await tile(page, t.setup.tiles.yoga.label).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      for (const day of ['monday', 'wednesday', 'friday', 'saturday'] as const)
+        await slot(page, lang, day, day === 'saturday' ? 'morning' : 'evening').click();
+      await page.getByRole('button', { name: t.setup.times.next }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      await answerHealth(page, lang, 'no');
+
+      // The setup leads straight to the band: a suggestion from what Alex likes, nothing saved yet.
+      const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+      const member = (name: string) => page.getByRole('group', { name, exact: true });
+      await expect(page.getByRole('heading', { name: t.band.members })).toBeVisible();
+      await expect(member(mtb).getByRole('radio', { name: t.band.lead })).toBeChecked();
+      await check('29a-band-draft');
+
+      // 40 km a week needs the usual round; strength comes in as a whole area.
+      const field = (key: string, name: string) => page.getByLabel(key.replace('{{name}}', name), { exact: true });
+      await field(t.band.unit, mtb).selectOption('distance');
+      await field(t.band.target, mtb).fill('40');
+      await field(t.band.usualKm, mtb).fill('20');
+      await page.getByRole('button', { name: t.band.start }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.usual);
+      await field(t.band.usualMin, mtb).fill('75');
+      await page.getByLabel(t.band.add).selectOption('category:strength');
+      await page.getByRole('button', { name: t.band.addButton }).click();
+      await page.getByRole('button', { name: t.band.start }).click();
+      await expect(page.getByText(t.band.saved)).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await check('29b-band');
+
+      // Next week is planned for all three, and says what each one gets.
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await page.getByRole('button', { name: t.plan.acceptAll }).click();
+      const week = page.getByRole('region', { name: t.band.title });
+      const amount = t.band.planned.replace('{{amount}}', '40');
+      await expect(week.getByRole('listitem').filter({ hasText: mtb })).toContainText(amount);
+      await check('29c-band-week');
+
+      // Simple again: one goal; personal brings the band back.
+      await openMe(page, lang, 'band');
+      await page.getByRole('radio', { name: t.style.simple.name }).check();
+      await expect(page.getByLabel(t.profile.goalTarget)).toBeVisible();
+      await expect(page.getByRole('heading', { name: t.band.members })).toHaveCount(0);
+      await check('29d-simple');
+      await page.getByRole('radio', { name: t.style.personal.name }).check();
+      await expect(field(t.band.target, mtb)).toHaveValue('40');
     });
 
     test(`privacy page before setup (${lang})`, async ({ page }, info) => {

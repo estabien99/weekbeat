@@ -6,6 +6,7 @@ import {
   addProfile,
   getAvailability,
   getHousehold,
+  isMix,
   setGameEnabled,
   setGameMode,
   setWindows,
@@ -24,9 +25,9 @@ import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
 import { GearCard } from '../components/GearCard.tsx';
-import { MixCard } from '../components/MixCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
+import { Band } from './Band.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
 import { ME_HASH, type MePart } from '../mePages.ts';
 import { emptyProfile } from '../profileDefaults.ts';
@@ -42,29 +43,28 @@ type Editing =
   | null;
 
 /** One page behind "Ich" (#190). Cards with a title of their own need no second one on the page. */
-export function Settings({ part, profiles }: { part: MePart; profiles: Profile[] }) {
+export function Settings({ part, profiles, active }: { part: MePart; profiles: Profile[]; active: Profile }) {
   const { t } = useTranslation();
   const household = useLiveQuery(() => getHousehold(db), []);
   // Opened from further down another page: start at the top (braces: see PathDetail).
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [part]);
-  const own =
-    part === 'health' ? 'health.title' : part === 'mix' ? 'mix.title' : part === 'gear' ? 'gear.title' : undefined;
+  const own = part === 'health' ? 'health.title' : part === 'gear' ? 'gear.title' : undefined;
   return (
     <section aria-labelledby="settings-title" className="stack">
       <p>
         <a href={ME_HASH}>‹ {t('nav.me')}</a>
       </p>
       <h2 id="settings-title" className={own ? 'sr-only' : undefined}>
-        {t(own ?? `me.links.${part}`)}
+        {t(own ?? (part === 'mix' ? 'band.title' : `me.links.${part}`))}
       </h2>
       {part === 'health' ? (
         <HealthPauseCard profiles={profiles} />
       ) : part === 'people' ? (
         <PeopleCard household={household?.name ?? ''} profiles={profiles} />
       ) : part === 'mix' ? (
-        <MixCard profiles={profiles} />
+        <Band key={active.id} profile={active} />
       ) : part === 'gear' ? (
         <GearCard />
       ) : part === 'connect' ? (
@@ -123,8 +123,10 @@ function PeopleCard({ household, profiles }: { household: string; profiles: Prof
               <span className="muted">
                 {' · '}
                 {t(`profile.levels.${p.level}`)}
-                {p.goals[0] &&
-                  ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
+                {isMix(p.goals)
+                  ? ` · ${t('band.summary', { count: p.goals.length })}`
+                  : p.goals[0] &&
+                    ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
                 {` · ${
                   p.preferredSessionMin !== undefined
                     ? t('profile.sessionMinSummary', { count: p.preferredSessionMin })
@@ -265,6 +267,7 @@ function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; on
     <PersonForm
       title={t('settings.editPerson', { name: p.name })}
       initial={initial}
+      withGoal={!isMix(p.goals)}
       onCancel={onClose}
       onSubmit={async (v) => {
         await updateProfile(db, id, v, toIsoDate(new Date()));
@@ -326,11 +329,14 @@ function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
 function PersonForm({
   title,
   initial,
+  withGoal = true,
   onSubmit,
   onCancel,
 }: {
   title: string;
   initial: NewProfile;
+  /** Not with several goals (#210): those have a page of their own. */
+  withGoal?: boolean;
   onSubmit: (v: NewProfile) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -348,7 +354,7 @@ function PersonForm({
   return (
     <form className="subcard" onSubmit={(e) => void submit(e)} noValidate>
       <h4>{title}</h4>
-      <ProfileFields value={value} onChange={setValue} />
+      <ProfileFields value={value} onChange={setValue} withGoal={withGoal} />
       {error && (
         <p className="error" role="alert">
           {error}

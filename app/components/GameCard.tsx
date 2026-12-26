@@ -24,6 +24,8 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
+import { goalTitle } from '../band.ts';
+import { kmText } from '../distance.ts';
 import { localeOf } from '../format.ts';
 import { TourCard } from './TourCard.tsx';
 
@@ -103,8 +105,8 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
 
   const goalLabel = (g: WeeklyGoal) => {
     const base = t(`game.goal.${g.kind}`);
-    const cats = g.categories?.map((c) => t(`activityCategories.${c}`, { defaultValue: c })).join(', ');
-    return cats ? `${base} (${cats})` : base;
+    const title = goalTitle(t, lang, g);
+    return title ? `${title}: ${base}` : base;
   };
   const badgeLabel = (b: Badge) => {
     const [base = '', arg, target, branchId] = b.key.split(':');
@@ -163,7 +165,9 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
           week.goals.map((g, i) => (
             <div key={i}>
               <dt>{goalLabel(g.goal)}</dt>
-              <dd>{t('game.ofTarget', { done: Math.min(g.done, g.goal.target), target: g.goal.target })}</dd>
+              <dd>
+                {t('game.ofTarget', { done: kmText(Math.min(g.done, g.goal.target), lang), target: g.goal.target })}
+              </dd>
             </div>
           ))}
         <div>

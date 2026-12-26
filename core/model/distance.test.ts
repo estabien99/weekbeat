@@ -5,8 +5,8 @@ import { goalAmount, goalCovers, isMix, roundAmount } from './goals.ts';
 import { addRecordedLogs, correctLog } from './logs.ts';
 import { distanceOf, mergedSessions } from './merge.ts';
 import { createHousehold, setGoals, setStyle } from './repo.ts';
-import { logActivity } from './sessions.ts';
-import type { LoggedActivity, WeeklyGoal } from './types.ts';
+import { completeSession, editSession, logActivity, setSessionLength } from './sessions.ts';
+import type { LoggedActivity, PlannedSession, WeeklyGoal } from './types.ts';
 
 const ride = { id: 'cycling', category: 'cycling' as const };
 const MIX: WeeklyGoal[] = [
@@ -98,7 +98,7 @@ describe('kilometres in stored data', () => {
 
   it('stores several goals with a style, keeps the old goal for past weeks, and exports all of it', async () => {
     await setGoals(db, id, MIX, '2026-11-25');
-    await setStyle(db, id, 'personal');
+    await setStyle(db, id, 'personal', '2026-11-25');
     await logActivity(db, entry(18.5));
     const saved = (await db.profiles.get(id))!;
     expect(saved).toMatchObject({ goals: MIX, style: 'personal' });
@@ -109,12 +109,108 @@ describe('kilometres in stored data', () => {
     expect((await db.loggedActivities.toArray())[0]?.distanceKm).toBe(18.5);
   });
 
+  it('swaps the band and the one goal when the style changes, and loses neither', async () => {
+    const day = '2026-11-25';
+    const goals = async () => (await db.profiles.get(id))!.goals;
+    const one: WeeklyGoal[] = [{ kind: 'sessions', target: 3 }];
+    // No band yet: the goal stays.
+    await setStyle(db, id, 'personal', day);
+    expect(await goals()).toEqual(one);
+    await setGoals(db, id, MIX, day);
+    await setStyle(db, id, 'adventure', day);
+    expect(await goals()).toEqual(one);
+    await setStyle(db, id, 'simple', day);
+    expect(await goals()).toEqual(one);
+    await setStyle(db, id, 'personal', day);
+    expect(await goals()).toEqual(MIX);
+  });
+
   it('refuses no goal, broken goals and two leads', async () => {
     const set = (goals: WeeklyGoal[]) => setGoals(db, id, goals, '2026-11-25');
     await expect(set([])).rejects.toMatchObject({ field: 'goal' });
     await expect(set([{ kind: 'distance', target: 0 }])).rejects.toMatchObject({ field: 'goal' });
     await expect(set(MIX.map((g) => ({ ...g, lead: true as const })))).rejects.toMatchObject({ field: 'goal' });
-    await expect(setStyle(db, 'nobody', 'simple')).rejects.toMatchObject({ field: 'profile' });
+    await expect(setStyle(db, 'nobody', 'simple', '2026-11-25')).rejects.toMatchObject({ field: 'profile' });
     await expect(setGoals(db, 'nobody', MIX, '2026-11-25')).rejects.toMatchObject({ field: 'profile' });
+  });
+});
+
+describe('the usual round and what was really ridden (#210)', () => {
+  let db: WeekbeatDB;
+  beforeEach(() => {
+    db = new WeekbeatDB('round-test');
+  });
+  afterEach(() => db.delete());
+
+  it('keeps a usual round and refuses one without kilometres or minutes', async () => {
+    const { profile } = await createHousehold(db, 'Zuhause', {
+      name: 'Alex',
+      lang: 'de',
+      level: 'beginner',
+      goal: { kind: 'sessions', target: 3 },
+    });
+    const ride = (distanceKm: number, durationMin: number): WeeklyGoal[] => [
+      { kind: 'distance', target: 50, activityTypeIds: ['cycling'], usual: { distanceKm, durationMin } },
+    ];
+    await setGoals(db, profile.id, ride(20, 60), '2026-11-25');
+    expect((await db.profiles.get(profile.id))!.goals).toEqual(ride(20, 60));
+    for (const [km, min] of [
+      [0, 60],
+      [20, 0],
+      [20, 1.5],
+    ] as const)
+      await expect(setGoals(db, profile.id, ride(km, min), '2026-11-25')).rejects.toMatchObject({ field: 'usual' });
+  });
+
+  it('logs the planned kilometres when it went as planned, none after another length', async () => {
+    const { profile } = await createHousehold(db, 'Zuhause', {
+      name: 'Alex',
+      lang: 'de',
+      level: 'beginner',
+      goal: { kind: 'sessions', target: 3 },
+    });
+    const ride = (id: string, day: number): PlannedSession => ({
+      id,
+      profileId: profile.id,
+      activityTypeId: 'cycling',
+      start: `2026-11-${day}T18:00`,
+      durationMin: 60,
+      distanceKm: 20,
+      why: { de: '', en: '' },
+      status: 'accepted',
+    });
+    await db.plannedSessions.bulkAdd([ride('s1', 24), ride('s2', 25)]);
+    await completeSession(db, 's1');
+    await completeSession(db, 's2', { durationMin: 30 });
+    const kms = (await db.loggedActivities.orderBy('start').toArray()).map((l) => l.distanceKm);
+    expect(kms).toEqual([20, undefined]);
+  });
+
+  it('keeps the planned kilometres in step with the length, and drops them with the activity', async () => {
+    const { profile } = await createHousehold(db, 'Zuhause', {
+      name: 'Alex',
+      lang: 'de',
+      level: 'beginner',
+      goal: { kind: 'sessions', target: 3 },
+    });
+    const start = '2026-11-24T18:00';
+    const s: PlannedSession = {
+      id: 's1',
+      profileId: profile.id,
+      activityTypeId: 'cycling',
+      start,
+      durationMin: 60,
+      distanceKm: 20,
+      why: { de: '', en: '' },
+      status: 'accepted',
+    };
+    await db.plannedSessions.add(s);
+    const km = async () => (await db.plannedSessions.get('s1'))!.distanceKm;
+    await setSessionLength(db, 's1', 30);
+    expect(await km()).toBe(10);
+    await editSession(db, 's1', { activityTypeId: 'cycling', start, durationMin: 90 });
+    expect(await km()).toBe(30);
+    await editSession(db, 's1', { activityTypeId: 'yoga', start, durationMin: 90 });
+    expect(await km()).toBeUndefined();
   });
 });

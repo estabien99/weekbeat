@@ -6,7 +6,7 @@ export type MePart = (typeof ME_PARTS)[number];
 const SLUG: Record<MePart, string> = {
   health: 'gesundheit',
   people: 'personen',
-  mix: 'mischung',
+  mix: 'band',
   gear: 'geraete',
   connect: 'verbindungen',
   game: 'spiel',
@@ -14,4 +14,6 @@ const SLUG: Record<MePart, string> = {
 };
 
 export const meHash = (part: MePart) => `${ME_HASH}/${SLUG[part]}`;
-export const mePartFromHash = (hash: string): MePart | undefined => ME_PARTS.find((p) => meHash(p) === hash);
+export const mePartFromHash = (hash: string): MePart | undefined =>
+  // The mix had a page of its own before the band (#210); old links still lead there.
+  hash === `${ME_HASH}/mischung` ? 'mix' : ME_PARTS.find((p) => meHash(p) === hash);

@@ -98,6 +98,7 @@ const goal = obj({
   categories: opt(arr(str)),
   activityTypeIds: opt(arr(nonEmpty)),
   lead: opt(isTrue),
+  usual: opt(obj({ distanceKm: num, durationMin: num })),
 });
 const weekday = oneOf(1, 2, 3, 4, 5, 6, 7);
 const whole: Check = (v, p) => (Number.isInteger(v) && (v as number) >= 0 ? ok : fail(p, 'expected a whole number'));
@@ -189,6 +190,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     level: oneOf('beginner', 'intermediate', 'advanced'),
     goals: arr(goal),
     goalHistory: opt(arr(obj({ week: isoDate, before: arr(goal) }))),
+    parkedGoals: opt(arr(goal)),
     hobbies: arr(nonEmpty),
     activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
     ridesInDark: opt(bool),

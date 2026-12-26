@@ -1,10 +1,12 @@
 import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
 import { WORKOUT_TEMPLATES, buildWorkout, gearOf, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
+import { goalCovers, isMix, kmAt } from '../model/goals.ts';
 import { placeFits } from './constraints.ts';
+import { mixLength, nextRound, usualRound } from './mix.ts';
 import { matchesFocus, openFocus } from './path.ts';
 import { journeyFocusOf } from './journey.ts';
-import { progress } from './score.ts';
+import { progress, unmetGoals } from './score.ts';
 import { DAY_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, Daylight, PlanInput, SharedSession } from './types.ts';
 import { lightHours, needsDaylight } from './daylight.ts';
@@ -17,6 +19,8 @@ import { fitsWorkBreak, travelTo } from './workBreak.ts';
 export interface Option {
   activity: ActivityType;
   durationMin: number;
+  /** Toward a kilometre goal (#210). */
+  distanceKm?: number;
   equipment: string[];
   /** Only at these places (programme sessions the person tied to places). */
   placeIds?: string[];
@@ -33,8 +37,9 @@ export interface Option {
  */
 export function sessionLength(profile: Profile): number | undefined {
   if (profile.preferredSessionMin !== undefined) return validLength(profile.preferredSessionMin);
-  const minutes = profile.goals.find((g) => g.kind === 'minutes');
-  const sessions = profile.goals.find((g) => g.kind === 'sessions');
+  const whole = isMix(profile.goals) ? [] : profile.goals;
+  const minutes = whole.find((g) => g.kind === 'minutes');
+  const sessions = whole.find((g) => g.kind === 'sessions');
   if (minutes && sessions && sessions.target > 0) return validLength(Math.round(minutes.target / sessions.target));
   return undefined;
 }
@@ -46,7 +51,7 @@ function validLength(n: number): number | undefined {
 
 /** The weekly minutes auto length aims for: the person's own minutes goal (all activities), else the WHO minimum. */
 function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): number | undefined {
-  const own = profile.goals.find((g) => g.kind === 'minutes' && !g.categories);
+  const own = profile.goals.find((g) => g.kind === 'minutes' && !g.categories && !g.activityTypeIds);
   return own ? own.target : adultWeeklyTarget(rules)?.moderateMinutes?.min;
 }
 
@@ -57,8 +62,10 @@ function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): numbe
  * picks never changes a length; a programme's sessions do, their length is set. Undefined without a sessions goal or when it is reached.
  */
 export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
-  const sessions = week.profile.goals.find((g) => g.kind === 'sessions' && !g.categories);
+  const { goals } = week.profile;
   const target = minutesTarget(week.profile, rules);
+  if (isMix(goals)) return target === undefined ? undefined : mixLength(goals, target);
+  const sessions = goals.find((g) => g.kind === 'sessions' && !g.categories);
   if (!sessions || target === undefined || sessions.target <= 0) return undefined;
   if (progress(sessions, week.done) >= sessions.target) return undefined;
   const known = week.done.filter((d) => !d.picked);
@@ -125,6 +132,20 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       : (ownLength(profile.id, a.id, input.logs) ??
         (auto !== undefined ? validLength(Math.min(auto, longest)) : undefined) ??
         fixed);
+  // With several goals (#210) a ride follows the open kilometres, and minutes end where their goal does.
+  const mix = isMix(profile.goals);
+  const open = mix ? unmetGoals(week) : [];
+  const sized = (a: ActivityType): { durationMin: number; distanceKm?: number } | undefined => {
+    const mine = open.filter((g) => goalCovers(g, a));
+    const far = mine.find((g) => g.kind === 'distance');
+    const usual = far && usualRound(profile.id, a.id, far, input.logs);
+    if (far && usual) return nextRound(far.target - progress(far, week.done), usual, longest);
+    const durationMin = lengthOf(a);
+    if (durationMin === undefined) return undefined;
+    if (mine.length === 0 || mine.some((g) => g.kind !== 'minutes')) return { durationMin };
+    const left = Math.max(...mine.map((g) => g.target - progress(g, week.done)));
+    return { durationMin: Math.min(durationMin, Math.max(SHORT_VARIANT_MIN, left)) };
+  };
   const hobbies = [...profile.hobbies].sort().flatMap((id) => byId.get(id) ?? []);
   const weekIds = [...profile.hobbies, ...week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
   const complements = openComplements(weekIds, input.catalogue, input.rules)
@@ -135,29 +156,37 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   const pathActivities = focus
     ? input.catalogue.filter((a) => matchesFocus(focus, a)).sort((a, b) => a.id.localeCompare(b.id))
     : [];
+  // A goal for a kind of sport without a hobby in it takes what Weekbeat suggests by itself anyway.
+  const asked = open
+    .filter((g) => !hobbies.some((h) => goalCovers(g, h)))
+    .flatMap((g) => input.catalogue.filter((a) => a.suggest === undefined && goalCovers(g, a)))
+    .sort((a, b) => a.id.localeCompare(b.id));
   const extra: [ActivityType, Option['origin']][] = [
     ...hobbies.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
+    ...asked.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
     ...complements.map((a) => [a, 'complement'] as [ActivityType, Option['origin']]),
     ...pathActivities.map((a) => [a, 'path'] as [ActivityType, Option['origin']]),
   ];
   let missingLength = false;
   for (const [activity, origin] of extra) {
     if (options.some((o) => o.activity.id === activity.id && o.origin !== 'programme')) continue;
-    const durationMin = lengthOf(activity);
-    if (durationMin === undefined) {
+    const size = sized(activity);
+    if (size === undefined) {
       missingLength = true;
       continue;
     }
-    options.push({ activity, durationMin, equipment: [], origin });
+    options.push({ activity, ...size, equipment: [], origin });
   }
   const strengthNeed =
     openComplements(weekIds, input.catalogue, input.rules).some((o) =>
       o.candidates.some((a) => a.category === 'strength'),
-    ) || pathActivities.some((a) => a.category === 'strength');
+    ) ||
+    pathActivities.some((a) => a.category === 'strength') ||
+    open.some((g) => g.categories?.includes('strength'));
   const workout = workoutOption(week, input, strengthNeed);
   if (workout) {
-    const durationMin = lengthOf(workout.activity);
-    if (durationMin === undefined) missingLength = true;
+    const size = sized(workout.activity);
+    if (size === undefined) missingLength = true;
     else {
       // The workout is a concrete session of that activity: it replaces the generic hobby or complement option. One
       // with gear at home does not: lifting at the gym stays on offer.
@@ -165,7 +194,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
         ? -1
         : options.findIndex((o) => o.activity.id === workout.activity.id && o.origin !== 'programme');
       if (generic >= 0) options.splice(generic, 1);
-      options.push({ ...workout, durationMin });
+      options.push({ ...workout, durationMin: size.durationMin });
     }
   }
   // Some activities are only proposed to people who like them, and some never: the person enters those.
@@ -208,7 +237,11 @@ export function workoutOption(
   const min = adultWeeklyTarget(input.rules)?.strengthDaysMin;
   if (!strengthNeed && !(min !== undefined && strengthDays(week) < min)) return undefined;
   // Days each group was worked this week; a group wants `min` days (WHO), or one when only a complement asks.
-  const want = min ?? 1;
+  // A strength goal of its own (#210) may ask for more days than that.
+  const asked = isMix(week.profile.goals)
+    ? week.profile.goals.filter((g) => g.kind === 'sessions' && g.categories?.includes('strength')).map((g) => g.target)
+    : [];
+  const want = Math.max(min ?? 1, ...asked);
   const days = new Map<string, number>();
   for (const d of week.done) for (const g of new Set(d.worked ?? [])) days.set(g, (days.get(g) ?? 0) + 1);
   const byId = new Map(exercises.map((e) => [e.id, e]));
@@ -323,6 +356,7 @@ export function candidatesFor(
             ...(option.atHome ? { atHome: true as const } : {}),
             start,
             durationMin,
+            ...kmAt(option, durationMin),
             ...(f.workBreak ? { workBreak: f.workBreak } : {}),
             ...(together.length > 0 ? { withProfileIds: [...new Set(together)].sort() } : {}),
           });

@@ -148,6 +148,7 @@ export function addPick(week: ProfileWeek, c: Candidate): void {
     worked: c.workout ? c.workout.worked : ((c.activity.muscleGroups ?? []) as MuscleGroup[]),
     start: c.start,
     durationMin: c.durationMin,
+    distanceKm: c.distanceKm,
     travelMin: travelTo(c.place, c.workBreak),
     programmeId: c.programme?.id,
     placeId: c.place?.id,

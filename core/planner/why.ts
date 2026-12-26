@@ -1,5 +1,6 @@
 import type { ActivityCategory, ActivityType, BodyArea, I18nText, IsoDate, WeeklyGoal } from '../model/types.ts';
-import { goalAmount } from '../model/goals.ts';
+import { goalAmount, roundAmount } from '../model/goals.ts';
+import { goalName } from './mix.ts';
 import { adultWeeklyTarget } from '../knowledge.ts';
 import { strengthDays } from './candidates.ts';
 import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
@@ -48,7 +49,11 @@ export const CATEGORIES: Record<ActivityCategory, I18nText> = {
 const join = (parts: string[], and: string) =>
   parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`;
 
-function goalPhrase(goal: WeeklyGoal, after: number): I18nText {
+/** Kilometres may have decimals, written the way the language does. */
+export const amountText = (n: number): I18nText => ({ de: String(n).replace('.', ','), en: String(n) });
+
+function goalPhrase(goal: WeeklyGoal, amount: number, name: I18nText | undefined): I18nText {
+  const after = amountText(amount);
   const unit =
     goal.kind === 'minutes'
       ? { de: ' Min.', en: ' min' }
@@ -56,8 +61,8 @@ function goalPhrase(goal: WeeklyGoal, after: number): I18nText {
         ? { de: ' km', en: ' km' }
         : { de: '', en: '' };
   return {
-    de: `zählt für dein Wochenziel (${after} von ${goal.target}${unit.de})`,
-    en: `counts toward your weekly goal (${after} of ${goal.target}${unit.en})`,
+    de: `zählt für dein Wochenziel (${name ? `${name.de}: ` : ''}${after.de} von ${goal.target}${unit.de})`,
+    en: `counts toward your weekly goal (${name ? `${name.en}: ` : ''}${after.en} of ${goal.target}${unit.en})`,
   };
 }
 
@@ -110,8 +115,8 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
     case 'goalFit': {
       const goal = unmetGoals(ctx.week).find((g) => counts(g, c.activity));
       if (!goal) return undefined;
-      const add = goalAmount(goal, c);
-      return goalPhrase(goal, progress(goal, before.done) + add);
+      const after = roundAmount(progress(goal, before.done) + goalAmount(goal, c));
+      return goalPhrase(goal, after, goalName(goal, ctx.catalogue, CATEGORIES));
     }
     case 'variety':
       return { de: 'bringt Abwechslung in die Woche', en: 'adds variety to your week' };

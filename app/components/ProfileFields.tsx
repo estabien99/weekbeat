@@ -1,11 +1,21 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { meHash } from '../mePages.ts';
 import type { Lang, Level, NewProfile } from '../../core/index.ts';
 
 const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 
 /** Controlled fields for a person; the parent owns the form and submit. */
-export function ProfileFields({ value, onChange }: { value: NewProfile; onChange: (v: NewProfile) => void }) {
+export function ProfileFields({
+  value,
+  onChange,
+  withGoal = true,
+}: {
+  value: NewProfile;
+  onChange: (v: NewProfile) => void;
+  /** Not with several goals (#210): those have a page of their own. */
+  withGoal?: boolean;
+}) {
   const { t } = useTranslation();
   const id = useId();
   return (
@@ -34,33 +44,39 @@ export function ProfileFields({ value, onChange }: { value: NewProfile; onChange
           ))}
         </select>
       </div>
-      <fieldset className="field">
-        <legend>{t('profile.goal')}</legend>
-        <div className="row">
-          <input
-            id={`${id}-target`}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            required
-            aria-label={t('profile.goalTarget')}
-            value={value.goal.target}
-            onChange={(e) => onChange({ ...value, goal: { ...value.goal, target: Number(e.target.value) } })}
-          />
-          <select
-            aria-label={t('profile.goalKind')}
-            value={value.goal.kind}
-            onChange={(e) =>
-              onChange({ ...value, goal: { ...value.goal, kind: e.target.value as 'sessions' | 'minutes' } })
-            }
-          >
-            <option value="sessions">{t('profile.goalKinds.sessions')}</option>
-            <option value="minutes">{t('profile.goalKinds.minutes')}</option>
-          </select>
-          <span className="muted">{t('profile.perWeek')}</span>
-        </div>
-      </fieldset>
+      {withGoal ? (
+        <fieldset className="field">
+          <legend>{t('profile.goal')}</legend>
+          <div className="row">
+            <input
+              id={`${id}-target`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              required
+              aria-label={t('profile.goalTarget')}
+              value={value.goal.target}
+              onChange={(e) => onChange({ ...value, goal: { ...value.goal, target: Number(e.target.value) } })}
+            />
+            <select
+              aria-label={t('profile.goalKind')}
+              value={value.goal.kind}
+              onChange={(e) =>
+                onChange({ ...value, goal: { ...value.goal, kind: e.target.value as 'sessions' | 'minutes' } })
+              }
+            >
+              <option value="sessions">{t('profile.goalKinds.sessions')}</option>
+              <option value="minutes">{t('profile.goalKinds.minutes')}</option>
+            </select>
+            <span className="muted">{t('profile.perWeek')}</span>
+          </div>
+        </fieldset>
+      ) : (
+        <p>
+          <a href={meHash('mix')}>{t('band.change')}</a>
+        </p>
+      )}
       <div className="field">
         <label htmlFor={`${id}-session`}>{t('profile.sessionMin')}</label>
         <input
