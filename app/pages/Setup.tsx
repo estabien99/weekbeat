@@ -7,10 +7,12 @@ import {
   type Id,
   type Lang,
   type PlanNote,
+  type PlanStyle,
   type PlannedSession,
   type Weekday,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { StyleFields } from '../components/StyleFields.tsx';
 import { MixFields, type Mix } from '../components/MixFields.tsx';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
@@ -70,11 +72,12 @@ const planBase = (weekStart: string, notBefore: string) => ({
  * swap and accept — then the health self-check. Nothing is stored until the self-check is answered; then
  * everything is written at once (the app shell can't jump past a step while the person is still choosing).
  */
-export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id) => void }) {
+export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id, style: PlanStyle) => void }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [stage, setStage] = useState<Stage>('name');
   const [name, setName] = useState('');
+  const [style, setStyle] = useState<PlanStyle>('simple');
   const [nameError, setNameError] = useState(false);
   const [tiles, setTiles] = useState<TileId[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -98,8 +101,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ name, lang, tiles, slots, frequency, workBreak, ...mix }),
-    [name, lang, tiles, slots, frequency, workBreak, mix],
+    () => ({ name, lang, tiles, slots, frequency, workBreak, style, ...mix }),
+    [name, lang, tiles, slots, frequency, workBreak, style, mix],
   );
   const input = useMemo(() => week && draftInput(choices, planBase(week.weekStart, week.notBefore)), [week, choices]);
 
@@ -143,6 +146,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           heading={heading}
           name={name}
           error={nameError}
+          style={style}
+          onStyle={setStyle}
           onChange={(v) => {
             setName(v);
             setNameError(false);
@@ -218,7 +223,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
                   flagged,
                 });
               }}
-              onDone={() => onDone(savedId.current!)}
+              onDone={() => onDone(savedId.current!, style)}
               onCancel={() => go('week')}
             />
           </div>
@@ -250,12 +255,16 @@ function NameStep({
   heading,
   name,
   error,
+  style,
+  onStyle,
   onChange,
   onNext,
 }: {
   heading: Heading;
   name: string;
   error: boolean;
+  style: PlanStyle;
+  onStyle: (s: PlanStyle) => void;
   onChange: (v: string) => void;
   onNext: () => void;
 }) {
@@ -287,6 +296,8 @@ function NameStep({
           </p>
         )}
       </div>
+      <StyleFields legend={t('style.title')} value={style} onChange={onStyle} />
+      <p className="small">{t('style.later')}</p>
       <Actions nextLabel={t('common.next')} />
       <p className="small">{t('health.disclaimer')}</p>
     </form>

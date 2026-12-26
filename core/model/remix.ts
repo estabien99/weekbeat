@@ -57,11 +57,11 @@ export function gameGoals(
 export function remixed(profile: Profile, weekStart: IsoDate): Profile {
   const r = remixOf(profile, weekStart);
   if (r?.direction === 'quieter') return { ...profile, goals: quieter(profile.goals) };
-  if (r?.direction === 'louder')
-    return {
-      ...profile,
-      goals: profile.goals.map((g) => (g.kind === 'sessions' ? { ...g, target: g.target + 1 } : g)),
-    };
+  if (r?.direction === 'louder') {
+    // One session more in the week, also with several goals.
+    const more = profile.goals.find((g) => g.kind === 'sessions');
+    return { ...profile, goals: profile.goals.map((g) => (g === more ? { ...g, target: g.target + 1 } : g)) };
+  }
   const id = r?.direction === 'new' ? r.activityTypeId : undefined;
   if (!id || profile.activityMix?.some((m) => m.activityTypeId === id && m.amount === 'off')) return profile;
   // Its turn comes first; the goal stays, so it takes the place of something else.

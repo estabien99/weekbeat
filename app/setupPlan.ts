@@ -10,6 +10,8 @@ import {
   saveActivityMix,
   saveHealthCheck,
   savePreferences,
+  setStyle,
+  type PlanStyle,
   setWindows,
   type ActivityMix,
   type ActivityType,
@@ -89,6 +91,8 @@ export interface SetupChoices {
   /** More or less of something, set next to the proposal. */
   activityMix?: ActivityMix[];
   ridesInDark?: boolean;
+  /** Simple, adventure or personal (#210); it changes nothing about the first week. */
+  style?: PlanStyle;
 }
 
 /**
@@ -333,6 +337,7 @@ export async function saveSetup(
           })),
         );
       }
+      await setStyle(db, profile.id, c.style ?? 'simple', health.today);
       return profile.id;
     },
   );

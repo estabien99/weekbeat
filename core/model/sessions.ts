@@ -1,5 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
-import { validDistance } from './goals.ts';
+import { kmAt, validDistance } from './goals.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
@@ -31,8 +31,9 @@ export async function setSessionLength(db: WeekbeatDB, id: Id, durationMin: numb
   if (!Number.isInteger(durationMin) || durationMin < 1) {
     throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
   }
-  const n = await db.plannedSessions.update(id, { durationMin });
-  if (n === 0 && !(await db.plannedSessions.get(id))) throw new ValidationError('session', 'Unknown session');
+  const s = await db.plannedSessions.get(id);
+  if (!s) throw new ValidationError('session', 'Unknown session');
+  await db.plannedSessions.update(id, { durationMin, ...kmAt(s, durationMin) });
 }
 
 /** What a planned session is done with: a built-in workout, or a coach app by its connector id. */
@@ -148,6 +149,8 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       workout: c.workout ? (s.workout?.templateId === c.workout.templateId ? s.workout : c.workout) : undefined,
       start: c.start,
       durationMin: c.durationMin,
+      // The kilometres follow the length, and go with the activity they were for.
+      distanceKm: s.activityTypeId === c.activityTypeId ? kmAt(s, c.durationMin).distanceKm : undefined,
       coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
       booking,
       // A booked class is where it was booked; other sessions keep their place.
@@ -192,6 +195,8 @@ export async function completeSession(
   if (!s) throw new ValidationError('session', 'Unknown session');
   const start = actual.start ?? s.start.slice(0, 16);
   const durationMin = actual.durationMin ?? s.durationMin;
+  // Done as planned: the planned kilometres too. After another length they are not known.
+  const distanceKm = durationMin === s.durationMin ? s.distanceKm : undefined;
   const logged = await db.loggedActivities.where('plannedSessionId').equals(id).count();
   if (logged > 0) {
     await setSessionStatus(db, id, 'done');
@@ -206,6 +211,7 @@ export async function completeSession(
         activityTypeId: s.activityTypeId,
         start,
         durationMin,
+        ...(distanceKm !== undefined ? { distanceKm } : {}),
         source: 'manual',
         plannedSessionId: s.id,
       });
@@ -220,6 +226,9 @@ export async function completeSession(
     durationMin,
     plannedSessionId: s.id,
   });
+  if (distanceKm !== undefined) {
+    await db.loggedActivities.where('plannedSessionId').equals(id).modify({ distanceKm });
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
-import { goalAmount, goalCovers, roundAmount } from '../model/goals.ts';
+import { goalAmount, goalCovers, isMix, isNamed, roundAmount, sessionsAsked } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
 import type { ActivityType, KnowledgeRule, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
 import { addsFocusDay, focusDays } from './path.ts';
@@ -82,6 +82,8 @@ function chosen(profile: Profile, activityId: string | undefined, programmeId: s
  */
 function ownTurn(c: Candidate, week: ProfileWeek): boolean {
   if (chosen(week.profile, c.activity.id, c.programme?.id)) return true;
+  // A goal of its own (#210) is the person's choice too.
+  if (week.profile.goals.some((g) => isNamed(g) && counts(g, c.activity))) return true;
   const own = week.done.filter((d) => chosen(week.profile, d.activity?.id, d.programmeId)).length;
   return week.done.length - own < own;
 }
@@ -89,7 +91,9 @@ function ownTurn(c: Candidate, week: ProfileWeek): boolean {
 /** Days between two sessions when the week's sessions are spread evenly; at least one free day in between. */
 function evenGap(goals: readonly WeeklyGoal[]): number {
   const sessions = goals.filter((g) => g.kind === 'sessions');
-  const all = sessions.find((g) => !g.categories)?.target ?? sessions.reduce((sum, g) => sum + g.target, 0);
+  const all = isMix(goals)
+    ? sessionsAsked(goals)
+    : (sessions.find((g) => !g.categories)?.target ?? sessions.reduce((sum, g) => sum + g.target, 0));
   return all > 0 ? Math.max(2, Math.floor(7 / all)) : 2;
 }
 

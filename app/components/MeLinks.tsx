@@ -28,9 +28,7 @@ export function MeLinks({ profiles }: { profiles: Profile[] }) {
       title: t('me.links.people'),
       text: new Intl.ListFormat(locale, { type: 'conjunction' }).format(profiles.map((p) => p.name)),
     },
-    ...(profiles.some((p) => p.hobbies.length > 0)
-      ? [{ href: meHash('mix'), title: t('mix.title'), text: t('me.links.mixText') }]
-      : []),
+    { href: meHash('mix'), title: t('band.title'), text: t('me.links.mixText') },
     { href: '#/orte', title: t('nav.places'), text: t('me.links.placesText') },
     { href: EXERCISES_HASH, title: t('exercises.title'), text: t('me.links.exercisesText') },
     { href: meHash('gear'), title: t('gear.title'), text: t('gear.rowText') },

@@ -90,6 +90,17 @@ body {
   padding: max(16px, env(safe-area-inset-top)) 16px 16px;
 }
 
+/* Long German compounds ("Körpergewichtstraining") break rather than run past the card, at any text size. */
+h1,
+h2,
+h3,
+h4,
+label,
+legend {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
+}
 h1,
 h2 {
   margin: 0;
@@ -389,6 +400,7 @@ h4 {
 }
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .suggestions {
@@ -426,6 +438,8 @@ h4 {
 }
 .field {
   display: grid;
+  /* As wide as the card, never as wide as the longest option of a list in it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   border: 0;
   padding: 0;
@@ -442,6 +456,11 @@ h4 {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+/* A list is as wide as its longest option: long activity names must not push the page wider than the phone. */
+.row > select {
+  min-width: 0;
+  max-width: 100%;
 }
 input {
   font: inherit;
@@ -602,6 +621,7 @@ button.danger {
 /* Segmented choice: one visible group, the chosen part raised and outlined (not only coloured). */
 .segmented {
   display: inline-flex;
+  max-width: 100%;
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
@@ -609,6 +629,8 @@ button.danger {
   background: var(--surface-2);
 }
 .segmented button {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: transparent;
   color: var(--text);
   border-color: transparent;
@@ -2726,4 +2748,52 @@ button.fork-choice[aria-pressed='true'] {
 }
 .t-crowd {
   fill: var(--hero-muted);
+}
+
+/* Deine Band (#210): one block per member; the week's progress as a bar with its text. */
+.style-text {
+  display: block;
+  font-weight: 400;
+}
+.band,
+.band-week {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.band > li > div {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.band-head,
+.band-foot,
+.band-week li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+.band-usual {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.band-week progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+.band-foot .ghost {
+  padding: 0 12px;
+}
+.band-usual input {
+  width: 6rem;
 }

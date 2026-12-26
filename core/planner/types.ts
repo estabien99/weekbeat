@@ -158,6 +158,8 @@ export interface Candidate {
   atHome?: true;
   start: number;
   durationMin: number;
+  /** Planned kilometres, toward a kilometre goal (#210). */
+  distanceKm?: number;
   /** In a break at work: travel counts from work, not from home. */
   workBreak?: true;
   /** Household members who have the same activity at the same place and start. */
@@ -218,7 +220,15 @@ export interface DeloadOffer {
 }
 
 export type NoteKind =
-  'paused' | 'health' | 'goal-short' | 'no-duration' | 'no-activity' | 'check-in-limit' | 'skipped-often' | 'dark';
+  | 'paused'
+  | 'health'
+  | 'goal-short'
+  | 'no-duration'
+  | 'no-activity'
+  | 'check-in-limit'
+  | 'skipped-often'
+  | 'dark'
+  | 'no-distance';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */
 export interface PlanNote {

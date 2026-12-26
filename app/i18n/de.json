@@ -186,7 +186,7 @@
       "held": "{{name}}: Plan ruht nach dem Check",
       "paused": "{{name}}: Pause bis {{date}}",
       "people": "Personen und Zeiten",
-      "mixText": "Was öfter, seltener oder gar nicht vorkommt",
+      "mixText": "Wochenziele, Mischung und Rhythmus",
       "placesText": "Studios, Anfahrt und Mitgliedschaften",
       "exercisesText": "Anleitungen zum Nachschlagen",
       "connect": "Garmin, Kalender und Wetter",
@@ -314,7 +314,8 @@
     "goalKind": "Einheit",
     "goalKinds": {
       "sessions": "Einheiten",
-      "minutes": "Minuten"
+      "minutes": "Minuten",
+      "distance": "Kilometer"
     },
     "perWeek": "pro Woche",
     "goalSummary": "{{count}} {{kind}} pro Woche",
@@ -383,7 +384,8 @@
     "genre": "Dieses Genre gibt es nicht.",
     "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG.",
     "cancelBy": "Die Absagefrist muss vor dem Kurs enden.",
-    "distanceKm": "Kilometer müssen eine Zahl über 0 und höchstens 1000 sein."
+    "distanceKm": "Kilometer müssen eine Zahl über 0 und höchstens 1000 sein.",
+    "usual": "Die übliche Runde braucht Kilometer und ganze Minuten."
   },
   "data": {
     "title": "Deine Daten",
@@ -1959,5 +1961,62 @@
   "distance": {
     "label": "Kilometer (optional)",
     "km": "{{km}} km"
+  },
+  "band": {
+    "title": "Deine Band",
+    "members": "Wer spielt mit?",
+    "wholeWeek": "Ganze Woche",
+    "hint": "Jede Aktivität hat ihr eigenes Wochenziel. Wer den Ton angibt, bekommt zuerst einen Platz in der Woche.",
+    "draft": "Ein Vorschlag aus dem, was du gern machst. Ändere, was nicht passt. Er zählt erst, wenn du die Band startest.",
+    "target": "{{name}}: Wochenziel",
+    "unit": "{{name}}: gezählt in",
+    "usual": "Deine übliche Runde",
+    "usualKm": "{{name}}: übliche Runde in Kilometern",
+    "usualMin": "{{name}}: übliche Runde in Minuten",
+    "kmIn": "km in",
+    "usualHint": "Damit teilt Weekbeat deine Kilometer auf. Sobald du Runden mit Kilometern eingetragen hast, nimmt es deine eigenen Werte.",
+    "known": "Deine übliche Runde laut deinen Einträgen: {{km}} km in {{min}} Minuten.",
+    "lead": "Gibt den Ton an",
+    "leads": "gibt den Ton an",
+    "remove": "Rausnehmen: {{name}}",
+    "removeShort": "Rausnehmen",
+    "removed": "{{name}} ist raus. Speichern nicht vergessen.",
+    "add": "Noch jemand dazu?",
+    "pick": "Aktivität wählen",
+    "kinds": "Ganze Bereiche",
+    "addButton": "Dazuholen",
+    "added": "{{name}} ist dabei. Speichern nicht vergessen.",
+    "start": "Band starten",
+    "saved": "Gespeichert. Gilt ab dieser Woche.",
+    "none": "Deine Band braucht mindestens eine Aktivität.",
+    "change": "Band und Ziele ändern",
+    "summary_one": "{{count}} Wochenziel",
+    "summary_other": "{{count}} Wochenziele",
+    "planned": "{{amount}} geplant",
+    "progress": {
+      "minutes": "{{done}} von {{target}} Minuten",
+      "distance": "{{done}} von {{target}} km",
+      "sessions_one": "{{done}} von {{target}} Einheit",
+      "sessions_other": "{{done}} von {{target}} Einheiten"
+    }
+  },
+  "style": {
+    "title": "Wie möchtest du starten?",
+    "later": "Du kannst das jederzeit unter „Ich“ ändern.",
+    "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
+    "toJourneys": "Reise aussuchen",
+    "simple": {
+      "name": "Einfach",
+      "text": "Ein Ziel für die Woche, den Rest macht Weekbeat."
+    },
+    "adventure": {
+      "name": "Abenteuer",
+      "text": "Dazu eine Reise: Schritt für Schritt zu etwas Neuem, mit eigenem Song."
+    },
+    "personal": {
+      "name": "Persönlich",
+      "text": "Deine Band: mehrere Aktivitäten, jede mit eigenem Wochenziel."
+    },
+    "use": "Wie möchtest du Weekbeat nutzen?"
   }
 }

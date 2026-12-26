@@ -40,6 +40,8 @@ export interface WeeklyGoal {
   activityTypeIds?: Id[];
   /** The goal the week is built around when a person has several (#210); at most one. */
   lead?: true;
+  /** Kilometre goals: the person's usual round, asked for until their own logs show it. */
+  usual?: { distanceKm: number; durationMin: number };
 }
 
 export const PLAN_STYLES = ['simple', 'adventure', 'personal'] as const;
@@ -62,6 +64,11 @@ export interface Profile {
   goals: WeeklyGoal[];
   /** Earlier goals, oldest first (#190): past weeks keep the goal they had. See `core/model/goals.ts`. */
   goalHistory?: GoalChange[];
+  /**
+   * The other goals (#210), kept while they do not count: the band while one goal counts for the whole week, and the
+   * other way round. Changing the style swaps the two, so nothing is lost.
+   */
+  parkedGoals?: WeeklyGoal[];
   /** ActivityType ids the person already does (MTB, Freeletics, …). */
   hobbies: Id[];
   /**

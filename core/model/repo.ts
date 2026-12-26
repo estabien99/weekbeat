@@ -16,7 +16,7 @@ import type {
   PlanStyle,
   WeeklyGoal,
 } from './types.ts';
-import { goalsChanged } from './goals.ts';
+import { goalsChanged, isMix, sessionsAsked, validDistance } from './goals.ts';
 import { GENRES, HOME_GEAR, HUMOURS } from './types.ts';
 
 /**
@@ -176,7 +176,10 @@ export async function updateProfile(db: WeekbeatDB, id: Id, p: NewProfile, today
   validateProfile(p);
   const existing = await db.profiles.get(id);
   if (!existing) throw new ValidationError('profile', 'Unknown profile');
-  const goals = [p.goal, ...existing.goals.slice(1)];
+  // This form only knows a goal for the whole week; one about certain activities (`setGoals`) stays as it is.
+  const [first, ...others] = existing.goals;
+  const goals =
+    first && isMix([first]) ? existing.goals : [{ ...p.goal, ...(first?.lead ? { lead: first.lead } : {}) }, ...others];
   // An empty length field clears the setting (Dexie removes properties updated to undefined).
   await db.profiles.update(id, {
     name: p.name.trim(),
@@ -194,17 +197,39 @@ export async function setGoals(db: WeekbeatDB, id: Id, goals: readonly WeeklyGoa
   for (const g of goals)
     if (!Number.isInteger(g.target) || g.target < 1)
       throw new ValidationError('goal', 'Goal must be a positive number');
+  for (const { usual } of goals)
+    if (usual && !(validDistance(usual.distanceKm) && Number.isInteger(usual.durationMin) && usual.durationMin >= 1))
+      throw new ValidationError('usual', 'The usual round needs kilometres and minutes');
   if (goals.filter((g) => g.lead).length > 1) throw new ValidationError('goal', 'Only one goal can lead');
   await db.transaction('rw', db.profiles, async () => {
     const existing = await db.profiles.get(id);
     if (!existing) throw new ValidationError('profile', 'Unknown profile');
-    await db.profiles.update(id, { goals: [...goals], goalHistory: goalsChanged(existing, goals, today) });
+    await db.profiles.update(id, {
+      goals: [...goals],
+      goalHistory: goalsChanged(existing, goals, today),
+      ...(isMix(existing.goals) !== isMix(goals) ? { parkedGoals: existing.goals } : {}),
+    });
   });
 }
 
-/** How much of Weekbeat the person wants to see (#210). */
-export async function setStyle(db: WeekbeatDB, id: Id, style: PlanStyle): Promise<void> {
-  if ((await db.profiles.update(id, { style })) === 0) throw new ValidationError('profile', 'Unknown profile');
+/**
+ * How much of Weekbeat the person wants to see (#210). "Personal" brings back the goals of the band, the other two the
+ * one goal for the whole week; what does not count right now stays parked. Without a band yet the goal stays as it is.
+ */
+export async function setStyle(db: WeekbeatDB, id: Id, style: PlanStyle, today: IsoDate): Promise<void> {
+  await db.transaction('rw', db.profiles, async () => {
+    const existing = await db.profiles.get(id);
+    if (!existing) throw new ValidationError('profile', 'Unknown profile');
+    const band = style === 'personal';
+    const parked =
+      existing.parkedGoals?.length && isMix(existing.parkedGoals) === band ? existing.parkedGoals : undefined;
+    const whole: WeeklyGoal[] = [{ kind: 'sessions', target: Math.min(7, sessionsAsked(existing.goals)) }];
+    const goals = isMix(existing.goals) === band ? undefined : (parked ?? (band ? undefined : whole));
+    await db.profiles.update(id, {
+      style,
+      ...(goals ? { goals, parkedGoals: existing.goals, goalHistory: goalsChanged(existing, goals, today) } : {}),
+    });
+  });
 }
 
 /** Household game mode: off, solo or cooperative (competitive comes later). */

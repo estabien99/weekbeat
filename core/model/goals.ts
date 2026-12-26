@@ -59,5 +59,19 @@ export const validDistance = (km: number | undefined): boolean =>
   km === undefined || (Number.isFinite(km) && km > 0 && km <= MAX_DISTANCE_KM);
 
 /** Several goals side by side (#210), as opposed to the one goal for the whole week. */
-export const isMix = (goals: readonly WeeklyGoal[]): boolean =>
-  goals.some((g) => g.kind === 'distance' || !!g.categories?.length || !!g.activityTypeIds?.length);
+export const isMix = (goals: readonly WeeklyGoal[]): boolean => goals.some((g) => g.kind === 'distance' || isNamed(g));
+
+/** A goal about certain activities or kinds of sport, not the whole week. */
+export const isNamed = (g: WeeklyGoal): boolean => !!g.categories?.length || !!g.activityTypeIds?.length;
+
+/** Sessions several goals ask for, as far as they say: a goal for the whole week includes the others. */
+export function sessionsAsked(goals: readonly WeeklyGoal[]): number {
+  const count = (gs: readonly WeeklyGoal[]) => gs.reduce((n, g) => n + (g.kind === 'sessions' ? g.target : 1), 0);
+  return Math.max(count(goals.filter(isNamed)), count(goals.filter((g) => !isNamed(g))));
+}
+
+export const roundKm = (km: number): number => Math.round(km * 10) / 10;
+
+/** Kilometres of a session cut to another length, at the same pace. */
+export const kmAt = (s: { distanceKm?: number; durationMin: number }, durationMin: number): { distanceKm?: number } =>
+  s.distanceKm === undefined ? {} : { distanceKm: roundKm((s.distanceKm * durationMin) / s.durationMin) };

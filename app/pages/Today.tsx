@@ -19,6 +19,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { kmText } from '../distance.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
@@ -171,7 +172,13 @@ export function Today({ profile }: { profile: Profile }) {
         id={`today-${s.id}`}
         eyebrow={eyebrow}
         title={name}
-        meta={[t('today.minutes', { count: s.durationMin }), placeName(s.placeId)].filter(Boolean).join(' · ')}
+        meta={[
+          t('today.minutes', { count: s.durationMin }),
+          s.distanceKm !== undefined && t('distance.km', { km: kmText(s.distanceKm, lang) }),
+          placeName(s.placeId),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         chips={(s.workout ? [] : (activity(s.activityTypeId)?.muscleGroups ?? [])).map((m) => t(`muscleGroups.${m}`))}
         why={s.why[lang]}
       >

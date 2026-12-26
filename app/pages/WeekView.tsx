@@ -17,6 +17,7 @@ import {
   planSnacks,
   planWeek,
   replan,
+  isMix,
   toIsoDate,
   toggleRestDay,
   weekOf,
@@ -32,6 +33,7 @@ import {
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
+import { BandWeek } from '../components/BandWeek.tsx';
 import { BookingLine, BookingLink } from '../components/BookingDeadlines.tsx';
 import { WeekJourney } from '../components/WeekJourney.tsx';
 import { CoverageCard } from '../components/CoverageCard.tsx';
@@ -337,7 +339,16 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
         </div>
       )}
 
-      {!past && profile.hobbies.length > 0 && (
+      {sessions && logs && view === 'me' && (
+        <BandWeek
+          profile={profile}
+          week={{ start: weekStart, end: toIsoDate(days[6]!) }}
+          logs={logs}
+          sessions={sessions}
+        />
+      )}
+
+      {!past && !isMix(profile.goals) && profile.hobbies.length > 0 && (
         <p className="small">
           <a href={meHash('mix')}>{t('mix.change')}</a>
         </p>
@@ -830,6 +841,7 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
         <strong>{name}</strong>{' '}
         <span className="muted">
           {t('plan.time', { from: s.start.slice(11, 16), to: endTime(s.start, s.durationMin) })}
+          {s.distanceKm !== undefined && ` · ${t('distance.km', { km: kmText(s.distanceKm, lang) })}`}
           {place ? ` · ${place}` : ''}
         </span>
       </p>
