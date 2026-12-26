@@ -5,6 +5,7 @@ import {
   INSTRUMENTS,
   isoWeek,
   isoWeekday,
+  sharedDays,
   toIsoDate,
   weekTrack,
   type Lang,
@@ -272,6 +273,12 @@ export function Track({ profile }: { profile: Profile }) {
               </li>
             ))}
           </ul>
+        )}
+        {sharedDays(track.notes).includes(day) && (
+          <>
+            <p className="shared-days">{t('track.secondVoice')}</p>
+            <Joke text={joke(t, profile, 'together', day)} />
+          </>
         )}
       </div>
       <p role="status" className="ok">

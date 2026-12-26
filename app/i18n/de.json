@@ -1367,7 +1367,22 @@
         "Kaffee läuft",
         "Kleine Pause"
       ]
-    }
+    },
+    "secondVoice": "Ihr wart am selben Tag aktiv. Das Duett bekommt hier eine zweite Stimme."
+  },
+  "season": {
+    "title": "Saison-Mix",
+    "back": "Zum Track",
+    "open": "Saison-Mix anhören",
+    "notYet": "Den Mix gibt es, sobald eine Saison vorbei ist und Songs hat.",
+    "songs_one": "{{count}} Song am Stück",
+    "songs_other": "{{count}} Songs am Stück",
+    "week": "KW {{week}} · Song {{n}} von {{of}}",
+    "story": "Deine Saison",
+    "storyShared": "Eure Saison",
+    "you": "Du",
+    "small": "Kleines zwischendurch",
+    "together": "Am selben Tag aktiv: {{days}}."
   },
   "journey": {
     "title": "Deine Reisen",

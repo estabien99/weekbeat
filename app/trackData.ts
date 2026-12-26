@@ -26,18 +26,20 @@ export interface TrackData {
   snacks: PlannedSnack[];
 }
 
+/** The people whose notes a person may hear: the rest of the household when it plays together, else nobody. */
+export async function partnersOf(profile: Profile): Promise<Profile[]> {
+  const household = await db.households.get(profile.householdId);
+  if (household?.gameMode !== 'cooperative') return [];
+  const people = await db.profiles.where('householdId').equals(profile.householdId).toArray();
+  return people.filter((p) => p.id !== profile.id);
+}
+
 /** What a week's track is made of, for the person and (playing together) the household; undefined while loading. */
 export function useTrackData(profile: Profile, weekStart: string): TrackData | undefined {
   return useLiveQuery(async () => {
     const monday = new Date(`${weekStart}T12:00`);
     const end = toIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7));
-    const household = await db.households.get(profile.householdId);
-    const partners =
-      household?.gameMode === 'cooperative'
-        ? (await db.profiles.where('householdId').equals(profile.householdId).toArray()).filter(
-            (p) => p.id !== profile.id,
-          )
-        : [];
+    const partners = await partnersOf(profile);
     const people = new Set([profile.id, ...partners.map((p) => p.id)]);
     const mine = <T extends { profileId: string }>(rows: T[]) => rows.filter((r) => people.has(r.profileId));
     const [logs, planned, sets, snacks] = await Promise.all([

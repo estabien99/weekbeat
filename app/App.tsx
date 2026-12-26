@@ -21,6 +21,7 @@ import { Privacy } from './pages/Privacy.tsx';
 import { Setup } from './pages/Setup.tsx';
 import { Sunday } from './pages/Sunday.tsx';
 import { Today } from './pages/Today.tsx';
+import { SeasonMix } from './pages/SeasonMix.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
@@ -32,6 +33,7 @@ import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
+import { seasonFromHash } from './seasonMix.ts';
 import { SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -53,7 +55,8 @@ type Page =
   | 'patterns'
   | 'remix'
   | 'song'
-  | 'mix';
+  | 'mix'
+  | 'season';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -79,12 +82,23 @@ const PAGES: Record<string, Page> = {
 function pageFromHash(hash: string): Page {
   if (isBlockHash(hash)) return 'block';
   if (runIdFromMixHash(hash)) return 'mix';
+  if (seasonFromHash(hash)) return 'season';
   if (mePartFromHash(hash)) return 'settings';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
 const TABS: readonly Page[] = ['today', 'week', 'path', 'me'];
-const PATH_PAGES: readonly Page[] = ['track', 'patterns', 'remix', 'song', 'mix', 'journey', 'rhythm', 'block'];
+const PATH_PAGES: readonly Page[] = [
+  'track',
+  'patterns',
+  'remix',
+  'song',
+  'mix',
+  'season',
+  'journey',
+  'rhythm',
+  'block',
+];
 /** Which tab is current; a workout and the week change belong to "Heute", the pages behind the Pfad to "Pfad", other sub-pages to "Ich". */
 const tabOf = (page: Page): Tab =>
   TABS.includes(page)
@@ -150,7 +164,8 @@ export function App() {
       patterns: t('patterns.title'),
       remix: t('remix.title'),
       song: t('song.title'),
-      mix: t('mix.title'),
+      mix: t('finale.title'),
+      season: t('season.title'),
       journey: t('journey.title'),
       rhythm: t('path.rhythm.title'),
       block: t('practice.title'),
@@ -232,6 +247,8 @@ export function App() {
             <Song key={active.id} profile={active} />
           ) : page === 'mix' ? (
             <Mix key={`${active.id}${hash}`} profile={active} runId={runIdFromMixHash(hash)} />
+          ) : page === 'season' ? (
+            <SeasonMix key={`${active.id}${hash}`} profile={active} season={seasonFromHash(hash)} />
           ) : page === 'journey' || page === 'rhythm' || page === 'block' ? (
             <PathDetail
               key={`${active.id}${page}`}

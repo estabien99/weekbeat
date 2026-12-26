@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { trackAlbums, type Album, type Profile, type Song } from '../../core/index.ts';
+import { seasonOf, trackAlbums, type Album, type Profile, type Song } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { seasonHash, seasonYears } from '../seasonMix.ts';
 import { songName } from '../songName.ts';
 import { TrackCover } from './ui/TrackRings.tsx';
 
@@ -36,15 +37,16 @@ export function TrackAlbums({
   }, [profile.id, weekStart]);
   if (!albums) return null;
 
-  // A winter runs over New Year: "2026/27".
-  const years = (a: Album) => (a.season === 'winter' ? `${a.year}/${String(a.year + 1).slice(2)}` : String(a.year));
+  const now = seasonOf(weekStart);
+  // One song is already the whole mix, and a running season is not finished yet.
+  const hasMix = (a: Album) => a.songs.length > 1 && !(a.season === now.season && a.year === now.year);
   return (
     <section className="card" aria-labelledby="track-albums">
       <h3 id="track-albums">{t('track.albumTitle')}</h3>
       <p className="muted">{albums.length === 0 ? t('track.albumEmpty') : t('track.albumText')}</p>
       {(all ? albums : albums.slice(0, SHOWN)).map((a) => (
         <div key={`${a.season}-${a.year}`} className="album">
-          <h4>{t(`track.season.${a.season}`, { years: years(a) })}</h4>
+          <h4>{t(`track.season.${a.season}`, { years: seasonYears(a) })}</h4>
           <ul className="covers">
             {a.songs.map((s) => {
               const name = songName(t, s);
@@ -64,6 +66,14 @@ export function TrackAlbums({
               );
             })}
           </ul>
+          {hasMix(a) && (
+            <div className="actions">
+              <a className="btn" href={seasonHash(a)}>
+                {t('season.open')}
+                <span className="sr-only">: {t(`track.season.${a.season}`, { years: seasonYears(a) })}</span>
+              </a>
+            </div>
+          )}
         </div>
       ))}
       {!all && albums.length > SHOWN && (

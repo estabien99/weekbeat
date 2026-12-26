@@ -55,6 +55,18 @@ describe('voicesAt', () => {
     expect(all([note(1, 'drums'), note(1, 'drums', { id: 'b' })])).toEqual(all([note(1, 'drums')]));
   });
 
+  it('adds a second melody on days both are active, soft until both have played', () => {
+    const [mine, theirs] = [note(1, 'drums'), note(1, 'drums', { id: 'q', profileId: 'q' })];
+    const melody = (notes: TrackNote[]) =>
+      all(notes)
+        .flat()
+        .flatMap((v) => (v.kind === 'tone' && v.wave === 'triangle' ? [v.gain] : []));
+    expect(melody([mine])).toEqual([]);
+    expect(melody([mine, { ...theirs, day: 2 }])).toEqual([]);
+    expect(melody([mine, theirs])).toHaveLength(4);
+    expect(melody([mine, { ...theirs, done: false }])[0]).toBeLessThan(melody([mine, theirs])[0]!);
+  });
+
   it('lets another person answer higher and softer', () => {
     const freq = (steps: Voice[][]) => steps.flat().flatMap((v) => (v.kind === 'tone' ? [v] : []));
     const [mine] = freq(all([note(1, 'melody')]));

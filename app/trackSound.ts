@@ -86,9 +86,23 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
           cutoff: 2200,
         }))
       : [];
+  // Two people on the same day: a second melody joins in, soft until both have played (#207).
+  const both = new Set(heard.filter((n) => n.done).map((n) => n.profileId)).size > 1;
+  const second: Voice[] =
+    people.length > 1 && inDay % 2 === 1
+      ? [24, 24 + FIFTH].map((up) => ({
+          kind: 'tone',
+          wave: 'triangle',
+          freq: hz(degree(day + inDay) + up),
+          length: 0.45,
+          gain: 0.12 * (both ? 1 : SOFT),
+          cutoff: 2600,
+        }))
+      : [];
   return [
     ...pulse,
     ...fanfare,
+    ...second,
     ...people.flatMap((person) =>
       INSTRUMENTS.flatMap((instrument) => {
         const same = heard.filter((n) => n.profileId === person && n.instrument === instrument);
