@@ -381,7 +381,8 @@
     "seconds": "Bitte ganze Sekunden ab 1 eingeben.",
     "genre": "Dieses Genre gibt es nicht.",
     "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG.",
-    "cancelBy": "Die Absagefrist muss vor dem Kurs enden."
+    "cancelBy": "Die Absagefrist muss vor dem Kurs enden.",
+    "distanceKm": "Kilometer müssen eine Zahl über 0 und höchstens 1000 sein."
   },
   "data": {
     "title": "Deine Daten",
@@ -628,8 +629,6 @@
   },
   "game": {
     "title": "Fortschritt ({{name}})",
-    "goalSessions": "Einheiten diese Woche",
-    "goalMinutes": "Minuten diese Woche",
     "ofTarget": "{{done}} von {{target}}",
     "streak": "Wochen in Folge",
     "met": "Wochenziel erreicht. Weitere Einheiten bringen keine Extrapunkte, Erholung gehört dazu.",
@@ -672,7 +671,12 @@
       "refresher": "Auffrischen in „{{path}}“: {{step}}"
     },
     "badgesEarlier_one": "{{count}} früheres Abzeichen",
-    "badgesEarlier_other": "{{count}} frühere Abzeichen"
+    "badgesEarlier_other": "{{count}} frühere Abzeichen",
+    "goal": {
+      "sessions": "Einheiten diese Woche",
+      "minutes": "Minuten diese Woche",
+      "distance": "Kilometer diese Woche"
+    }
   },
   "tour": {
     "level": "Level {{level}} deiner Tour",
@@ -815,7 +819,7 @@
     },
     "garmin": {
       "title": "Garmin-Aktivitäten (intervals.icu)",
-      "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Strecken, Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
+      "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Kilometer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Karten oder Orte, keine Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
       "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
     }
   },
@@ -1271,7 +1275,7 @@
     "intro": "Verbinde dein intervals.icu-Konto, dann übernimmt Weekbeat deine Aktivitäten von dort, zum Beispiel von einer Garmin-Uhr. Sie zählen wie eingetragene Einheiten und werden mit einem Check-in zur selben Zeit zu einer Einheit zusammengeführt. Aus, bis du verbindest.",
     "person": "Konto von",
     "howTitle": "Was brauche ich dafür?",
-    "how": "Ein kostenloses Konto bei intervals.icu, in dem Garmin Connect verbunden ist (dort unter Einstellungen). Beim Verbinden meldest du dich bei intervals.icu an und erlaubst Weekbeat, deine Aktivitäten zu lesen. Weekbeat liest nur Art, Beginn, Dauer und Gerät, keine Strecken, Puls- oder Schlafdaten.",
+    "how": "Ein kostenloses Konto bei intervals.icu, in dem Garmin Connect verbunden ist (dort unter Einstellungen). Beim Verbinden meldest du dich bei intervals.icu an und erlaubst Weekbeat, deine Aktivitäten zu lesen. Weekbeat liest nur Art, Beginn, Dauer, Kilometer und Gerät, keine Karten oder Orte, keine Puls- oder Schlafdaten.",
     "sendsTitle": "Was dabei übertragen wird:",
     "consent": "Ich willige ein, dass Weekbeat die Aktivitäten von {{name}} bei intervals.icu abruft und auf diesem Gerät speichert. Das sind Gesundheitsdaten (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
     "connect": "Mit intervals.icu verbinden",
@@ -1305,7 +1309,9 @@
       "rate-limit": "intervals.icu nimmt gerade keine weiteren Abrufe an. Bitte versuche es später noch einmal.",
       "network": "intervals.icu ist gerade nicht erreichbar. Bitte prüfe die Verbindung und versuche es noch einmal.",
       "bad-response": "Die Antwort von intervals.icu ließ sich nicht lesen."
-    }
+    },
+    "distanceConsent": "Neu: Weekbeat kann zu den Aktivitäten von {{name}} auch die Kilometer abrufen, für Ziele wie „50 km pro Woche“. Mit dem Tippen willigst du auch dafür ein (Art. 9 DSGVO). Karten oder Orte werden nicht abgerufen.",
+    "addDistance": "Auch Kilometer abrufen"
   },
   "mix": {
     "title": "Deine Mischung",
@@ -1947,5 +1953,9 @@
         "Der Jetlag möchte ein Autogramm."
       ]
     }
+  },
+  "distance": {
+    "label": "Kilometer (optional)",
+    "km": "{{km}} km"
   }
 }

@@ -1,4 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
+import { validDistance } from './goals.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
@@ -255,6 +256,7 @@ export interface NewManualLog {
   activityTypeId: Id;
   start: string;
   durationMin: number;
+  distanceKm?: number;
 }
 
 /**
@@ -266,6 +268,7 @@ export async function logActivity(db: WeekbeatDB, l: NewManualLog): Promise<Logg
   if (!Number.isInteger(l.durationMin) || l.durationMin < 1) {
     throw new ValidationError('sessionMin', 'Duration must be a positive whole number of minutes');
   }
+  if (!validDistance(l.distanceKm)) throw new ValidationError('distanceKm', 'Distance must be above 0 km');
   if (!l.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
   return db.transaction('rw', db.profiles, db.loggedActivities, async () => {
     if (!(await db.profiles.get(l.profileId))) throw new ValidationError('profile', 'Unknown profile');

@@ -6,7 +6,15 @@ import { db } from './db.ts';
 // The public client id comes from the build; set it before the module reads it.
 vi.stubEnv('VITE_INTERVALS_CLIENT_ID', 'weekbeat-test');
 const garmin = await import('./garmin.ts');
-const { finishConnect, startConnect, syncGarmin, disconnectGarmin, deleteGarminActivities, garminStatus } = garmin;
+const {
+  allowDistance,
+  finishConnect,
+  startConnect,
+  syncGarmin,
+  disconnectGarmin,
+  deleteGarminActivities,
+  garminStatus,
+} = garmin;
 
 const now = new Date(2026, 11, 9, 12, 0); // Wednesday 9 Dec 2026, local time
 
@@ -174,6 +182,33 @@ describe('syncing', () => {
       },
       { id: 'i3', source: 'STRAVA' },
     ]);
+
+  it('reads kilometres only once the person agreed to them, and adds them to what is there', async () => {
+    const far = () =>
+      json([
+        {
+          id: 'i1',
+          start_date_local: '2026-12-08T17:05:00',
+          type: 'MountainBikeRide',
+          moving_time: 5400,
+          distance: 18240.6,
+          source: 'GARMIN_CONNECT',
+        },
+      ]);
+    const fields = (f: ReturnType<typeof fetchStub>) => new URL(f.calls[0]!.url).searchParams.get('fields')!.split(',');
+    await connect();
+    // A connection from before kilometres were part of the consent.
+    await db.connectors.update('intervals-icu:p1', { distance: undefined });
+    const before = fetchStub({ [LIST]: list });
+    await syncGarmin('p1', now, before.fn);
+    expect(fields(before)).not.toContain('distance');
+
+    await allowDistance('p1', now);
+    const after = fetchStub({ [LIST]: far });
+    expect((await syncGarmin('p1', now, after.fn)).added).toBe(0);
+    expect(fields(after)).toContain('distance');
+    expect((await db.loggedActivities.toArray()).map((l) => l.distanceKm)).toEqual([18.24]);
+  });
 
   it('fetches the last weeks once and logs new activities as Garmin with the device', async () => {
     await connect();

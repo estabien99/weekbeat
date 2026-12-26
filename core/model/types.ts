@@ -31,11 +31,20 @@ export interface Household {
 }
 
 export interface WeeklyGoal {
-  kind: 'sessions' | 'minutes';
+  /** `distance` counts kilometres (#210). */
+  kind: 'sessions' | 'minutes' | 'distance';
   target: number;
   /** Optional filter, e.g. only strength sessions count. */
   categories?: string[];
+  /** Optional filter to certain activities (e.g. hiking only); with `categories` too, either one is enough. */
+  activityTypeIds?: Id[];
+  /** The goal the week is built around when a person has several (#210); at most one. */
+  lead?: true;
 }
+
+export const PLAN_STYLES = ['simple', 'adventure', 'personal'] as const;
+/** One thing only, a story around the week, or several activities with a goal each. */
+export type PlanStyle = (typeof PLAN_STYLES)[number];
 
 export interface GoalChange {
   /** Monday of the week in which the goals changed. */
@@ -62,6 +71,8 @@ export interface Profile {
   activityMix?: ActivityMix[];
   /** Rides with lights: the planner may suggest outdoor rides after dark (otherwise only in daylight). */
   ridesInDark?: boolean;
+  /** How much of Weekbeat the person wants to see (#210); not set until they choose. It sets defaults, nothing more. */
+  style?: PlanStyle;
   /** Free text the person enters; the planner only reads structured limitations. */
   limitations: { tag: string; note?: string }[];
   /** weeklyMaxSessions comes from the knowledge base (load rules), never a hard-coded number. */
@@ -425,6 +436,8 @@ export interface PlannedSession {
   programmeId?: Id;
   start: IsoDateTime;
   durationMin: number;
+  /** Kilometres the session is meant to have, for a distance goal (#210). */
+  distanceKm?: number;
   /** One-line reason, shown to the user. */
   why: I18nText;
   status: SessionStatus;
@@ -485,6 +498,8 @@ export interface LoggedActivity {
   activityTypeId: Id;
   start: IsoDateTime;
   durationMin: number;
+  /** Kilometres, as recorded or typed in (#210). */
+  distanceKm?: number;
   /** "manual", "garmin", "checkin:wellpass", … */
   source: string;
   sourceRef?: string;
@@ -942,5 +957,7 @@ export interface ConnectorState {
   accessToken?: string;
   athleteName?: string;
   consentAt?: IsoDateTime;
+  /** The person also agreed to the kilometres (#210); connections made before then only read them once they do. */
+  distance?: true;
   syncedAt?: IsoDateTime;
 }

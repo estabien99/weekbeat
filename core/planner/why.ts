@@ -1,4 +1,5 @@
 import type { ActivityCategory, ActivityType, BodyArea, I18nText, IsoDate, WeeklyGoal } from '../model/types.ts';
+import { goalAmount } from '../model/goals.ts';
 import { adultWeeklyTarget } from '../knowledge.ts';
 import { strengthDays } from './candidates.ts';
 import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
@@ -48,7 +49,12 @@ const join = (parts: string[], and: string) =>
   parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`;
 
 function goalPhrase(goal: WeeklyGoal, after: number): I18nText {
-  const unit = goal.kind === 'minutes' ? { de: ' Min.', en: ' min' } : { de: '', en: '' };
+  const unit =
+    goal.kind === 'minutes'
+      ? { de: ' Min.', en: ' min' }
+      : goal.kind === 'distance'
+        ? { de: ' km', en: ' km' }
+        : { de: '', en: '' };
   return {
     de: `zählt für dein Wochenziel (${after} von ${goal.target}${unit.de})`,
     en: `counts toward your weekly goal (${after} of ${goal.target}${unit.en})`,
@@ -104,7 +110,7 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
     case 'goalFit': {
       const goal = unmetGoals(ctx.week).find((g) => counts(g, c.activity));
       if (!goal) return undefined;
-      const add = goal.kind === 'sessions' ? 1 : c.durationMin;
+      const add = goalAmount(goal, c);
       return goalPhrase(goal, progress(goal, before.done) + add);
     }
     case 'variety':

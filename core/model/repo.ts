@@ -13,6 +13,7 @@ import type {
   Level,
   Profile,
   TimeWindow,
+  PlanStyle,
   WeeklyGoal,
 } from './types.ts';
 import { goalsChanged } from './goals.ts';
@@ -185,6 +186,25 @@ export async function updateProfile(db: WeekbeatDB, id: Id, p: NewProfile, today
     goalHistory: goalsChanged(existing, goals, today),
     preferredSessionMin: p.sessionMin,
   });
+}
+
+/** Several goals side by side (#210), replacing all earlier ones; past weeks keep theirs. At most one leads. */
+export async function setGoals(db: WeekbeatDB, id: Id, goals: readonly WeeklyGoal[], today: IsoDate): Promise<void> {
+  if (goals.length === 0) throw new ValidationError('goal', 'At least one goal is needed');
+  for (const g of goals)
+    if (!Number.isInteger(g.target) || g.target < 1)
+      throw new ValidationError('goal', 'Goal must be a positive number');
+  if (goals.filter((g) => g.lead).length > 1) throw new ValidationError('goal', 'Only one goal can lead');
+  await db.transaction('rw', db.profiles, async () => {
+    const existing = await db.profiles.get(id);
+    if (!existing) throw new ValidationError('profile', 'Unknown profile');
+    await db.profiles.update(id, { goals: [...goals], goalHistory: goalsChanged(existing, goals, today) });
+  });
+}
+
+/** How much of Weekbeat the person wants to see (#210). */
+export async function setStyle(db: WeekbeatDB, id: Id, style: PlanStyle): Promise<void> {
+  if ((await db.profiles.update(id, { style })) === 0) throw new ValidationError('profile', 'Unknown profile');
 }
 
 /** Household game mode: off, solo or cooperative (competitive comes later). */

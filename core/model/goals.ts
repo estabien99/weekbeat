@@ -1,5 +1,5 @@
 import { toIsoDate, weekOf } from '../week.ts';
-import type { GoalChange, IsoDate, Profile, WeeklyGoal } from './types.ts';
+import type { ActivityType, GoalChange, IsoDate, Profile, WeeklyGoal } from './types.ts';
 
 /**
  * Goal history (#190): a week keeps the goal it had, so changing the goal never rewrites streaks or points. In the
@@ -29,3 +29,35 @@ export function goalsOfWeek(profile: Pick<Profile, 'goals' | 'goalHistory'>, wee
   const change = history.find((h) => h.week === weekStart);
   return change ? [after, change.before] : [after];
 }
+
+/** Whether a session of the activity counts toward the goal. */
+export function goalCovers(
+  goal: Pick<WeeklyGoal, 'categories' | 'activityTypeIds'>,
+  activity: Pick<ActivityType, 'id' | 'category'> | undefined,
+): boolean {
+  if (!goal.categories?.length && !goal.activityTypeIds?.length) return true;
+  if (!activity) return false;
+  return !!goal.categories?.includes(activity.category) || !!goal.activityTypeIds?.includes(activity.id);
+}
+
+export interface GoalAmounts {
+  durationMin: number;
+  distanceKm?: number;
+}
+
+/** What one session adds to a goal it counts toward: 1, its minutes or its kilometres (none known: nothing). */
+export function goalAmount(goal: Pick<WeeklyGoal, 'kind'>, s: GoalAmounts): number {
+  return goal.kind === 'sessions' ? 1 : goal.kind === 'minutes' ? s.durationMin : (s.distanceKm ?? 0);
+}
+
+/** The sum of kilometres and minutes without the tails of adding decimals (8.1 + 8.2). */
+export const roundAmount = (n: number): number => Math.round(n * 100) / 100;
+
+/** Kilometres a person may enter: more than zero, with room for the longest tours. */
+export const MAX_DISTANCE_KM = 1000;
+export const validDistance = (km: number | undefined): boolean =>
+  km === undefined || (Number.isFinite(km) && km > 0 && km <= MAX_DISTANCE_KM);
+
+/** Several goals side by side (#210), as opposed to the one goal for the whole week. */
+export const isMix = (goals: readonly WeeklyGoal[]): boolean =>
+  goals.some((g) => g.kind === 'distance' || !!g.categories?.length || !!g.activityTypeIds?.length);

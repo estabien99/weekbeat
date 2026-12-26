@@ -6,6 +6,7 @@
 
 import {
   ACTIVITY_CATEGORIES,
+  PLAN_STYLES,
   EQUIPMENT,
   EXERCISE_CATEGORIES,
   EXERCISE_LICENCES,
@@ -91,7 +92,13 @@ const obj =
   };
 
 const text = obj({ de: str, en: str });
-const goal = obj({ kind: oneOf('sessions', 'minutes'), target: num, categories: opt(arr(str)) });
+const goal = obj({
+  kind: oneOf('sessions', 'minutes', 'distance'),
+  target: num,
+  categories: opt(arr(str)),
+  activityTypeIds: opt(arr(nonEmpty)),
+  lead: opt(isTrue),
+});
 const weekday = oneOf(1, 2, 3, 4, 5, 6, 7);
 const whole: Check = (v, p) => (Number.isInteger(v) && (v as number) >= 0 ? ok : fail(p, 'expected a whole number'));
 const wholeFrom1: Check = (v, p) =>
@@ -185,6 +192,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     hobbies: arr(nonEmpty),
     activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
     ridesInDark: opt(bool),
+    style: opt(oneOf(...PLAN_STYLES)),
     limitations: arr(obj({ tag: str, note: opt(str) })),
     game: obj({ enabled: bool, weeklyMaxSessions: opt(num) }),
     preferredSessionMin: opt(positive),
@@ -272,6 +280,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     programmeId: opt(nonEmpty),
     start: isoDateTime,
     durationMin: num,
+    distanceKm: opt(positive),
     why: text,
     status: oneOf('proposed', 'accepted', 'done', 'missed', 'moved', 'skipped'),
     withProfileIds: opt(arr(nonEmpty)),
@@ -285,6 +294,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     activityTypeId: nonEmpty,
     start: isoDateTime,
     durationMin: num,
+    distanceKm: opt(positive),
     source: str,
     sourceRef: opt(str),
     device: opt(str),

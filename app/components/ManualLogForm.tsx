@@ -6,6 +6,8 @@ import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import { optionalNumber } from '../memberships.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { DistanceField } from './DistanceField.tsx';
+import { hasDistance } from '../distance.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -50,6 +52,8 @@ export function ManualLogForm({
   const [day, setDay] = useState(() => initialDay ?? (days.includes(today) ? today : (days.at(-1) ?? today)));
   const [time, setTime] = useState(`${pad(now.getHours())}:${pad(now.getMinutes())}`);
   const [duration, setDuration] = useState(String(profile.preferredSessionMin ?? ''));
+  const [km, setKm] = useState('');
+  const withKm = hasDistance(activity);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => heading.current?.focus(), []);
@@ -67,6 +71,7 @@ export function ManualLogForm({
         activityTypeId: activity,
         start,
         durationMin: optionalNumber(duration) ?? Number.NaN,
+        ...(withKm && km.trim() ? { distanceKm: optionalNumber(km) } : {}),
       });
       onDone(t('manualLog.done'));
     } catch (err) {
@@ -110,6 +115,7 @@ export function ManualLogForm({
             onChange={(e) => setDuration(e.target.value)}
           />
         </label>
+        {withKm && <DistanceField value={km} onChange={setKm} />}
       </div>
       <p className="muted small">{t('manualLog.hint')}</p>
       {error && (

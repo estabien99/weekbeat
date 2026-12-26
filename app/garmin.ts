@@ -60,6 +60,7 @@ export async function startConnect(profileId: Id, now: Date): Promise<void> {
     profileId,
     enabledAt: prev?.enabledAt ?? now.toISOString(),
     consentAt: now.toISOString(),
+    distance: true,
   });
   location.assign(
     authorizeUrl({
@@ -146,7 +147,7 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
   let page;
   try {
     page = await fetchActivities(
-      { accessToken: state.accessToken, from: localDate(from), to: localDate(now) },
+      { accessToken: state.accessToken, from: localDate(from), to: localDate(now), distance: state.distance === true },
       fetchFn,
     );
   } catch (e) {
@@ -163,6 +164,11 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
   const added = await addRecordedLogs(db, logs, COACH_RECORDING);
   await db.connectors.update(state.id, { syncedAt: now.toISOString() });
   return { added, unknownTypes, unavailable: page.unavailable };
+}
+
+/** The person agrees that kilometres are read too, on a connection made before they were (#210). */
+export async function allowDistance(profileId: Id, now: Date): Promise<void> {
+  await db.connectors.update(garminStateId(profileId), { distance: true, consentAt: now.toISOString() });
 }
 
 /** Withdraws access at intervals.icu and forgets the token; synced activities stay unless `deleteActivities`. */
