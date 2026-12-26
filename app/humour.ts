@@ -14,7 +14,8 @@ export type JokePlace =
   | 'louder'
   | 'pause'
   | 'rest'
-  | 'sunday';
+  | 'sunday'
+  | 'tour';
 
 /** Off, light (without a choice) or cheeky (#138). Jokes never carry a fact: everything reads the same without them. */
 export const humourOf = (profile: Pick<Profile, 'humour'>) => profile.humour ?? 'light';

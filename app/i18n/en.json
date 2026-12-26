@@ -608,10 +608,9 @@
     "goalMinutes": "Minutes this week",
     "ofTarget": "{{done}} of {{target}}",
     "streak": "Weeks in a row",
-    "level": "Level",
     "met": "Weekly goal reached. More sessions earn no extra points; rest is part of it.",
     "paused": "Paused: goals and streak are resting.",
-    "xp": "{{xp}} XP, {{left}} to level {{next}}",
+    "xp": "{{xp}} XP collected",
     "best_one": "best streak: {{count}} week",
     "best_other": "best streak: {{count}} weeks",
     "hint": "Points come from consistency, variety and training together. Nothing is ever lost.",
@@ -650,6 +649,26 @@
     },
     "badgesEarlier_one": "{{count}} earlier badge",
     "badgesEarlier_other": "{{count}} earlier badges"
+  },
+  "tour": {
+    "level": "Level {{level}} of your tour",
+    "next": "Up next: {{next}}, {{left}} XP to go",
+    "progress": "On the way to: {{next}}",
+    "plan": "Played so far",
+    "concert": "{{name}}, concert {{n}}",
+    "stops": {
+      "rehearsal": "Rehearsal room",
+      "garage": "Garage gig",
+      "cellar": "Cellar club",
+      "town": "Town festival",
+      "radio": "Live on the radio",
+      "lake": "Lake stage",
+      "forest": "Forest festival",
+      "theatre": "City theatre",
+      "hall": "Big hall",
+      "stadium": "Stadium",
+      "world": "World tour"
+    }
   },
   "health": {
     "title": "Health and pause",
@@ -1836,6 +1855,34 @@
       "cheeky": [
         "That is all the paperwork there is. Off you go, or off to the sofa.",
         "Done faster than any Monday meeting."
+      ]
+    },
+    "tour": {
+      "light": [
+        "Every band starts with a cable that doesn’t fit.",
+        "The door only opens halfway. The beat fits through.",
+        "The bouncer knows you by now.",
+        "You play right next to the waffle stand. Best spot.",
+        "Grandma turned the radio up for this.",
+        "The ducks in the front row know all the words.",
+        "Even the cuckoo is calling for an encore.",
+        "Even the prompter is nodding along.",
+        "Your dressing room now has a sign with your name on it.",
+        "The Mexican wave is on its second lap.",
+        "Your suitcase finds its own way to the airport."
+      ],
+      "cheeky": [
+        "The audience: one house plant. It stays until the end.",
+        "The lawnmower refused to be the support act.",
+        "The dressing room is also the broom cupboard. Very exclusive.",
+        "The mayor is giving a speech. You are still the main act.",
+        "Right after the traffic news: finally something that moves.",
+        "A seagull ate the set list. The show goes on.",
+        "The woodpecker thinks it is the drummer.",
+        "Someone in row three is rustling sweets. In time.",
+        "On your wish list: blue wine gums only. Divas may do that.",
+        "The pitch is closed for you. The groundskeeper weeps quietly.",
+        "The jet lag would like an autograph."
       ]
     }
   }

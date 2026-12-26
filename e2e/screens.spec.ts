@@ -1936,6 +1936,45 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.track .hero')).toContainText(played(4));
     });
 
+    test(`tour: the level as a stop, from the rehearsal room to the world tour (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      await tab(page, t.nav.me).click();
+      const tour = page.locator('.tour');
+      await expect(tour.getByRole('heading')).toHaveText(t.tour.stops.rehearsal);
+      await expect(tour).toContainText(t.tour.next.replace('{{next}}', t.tour.stops.garage).replace('{{left}}', '500'));
+      await expect(tour.locator('details')).toHaveCount(0);
+      await expect(tour.locator('.joke')).toHaveText(t.jokes.tour.light[0]!);
+
+      // Three sessions in each of the last weeks (today is Wednesday, 18 November 2026).
+      const logs = (weeks: number) =>
+        Array.from({ length: weeks * 3 }, (_, i) => ({
+          id: `log-${i}`,
+          profileId: alex.id,
+          activityTypeId: 'jogging',
+          start: `${new Date(Date.UTC(2026, 10, 16 - (Math.floor(i / 3) + 1) * 7 + (i % 3) * 2)).toISOString().slice(0, 10)}T18:00`,
+          durationMin: 60,
+          source: 'manual',
+        }));
+      await seed(page, { loggedActivities: logs(5) });
+      await expect(tour.getByRole('heading')).toHaveText(t.tour.stops.cellar);
+      await expect(tour.locator('details')).toHaveCount(1);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '10t-tour', project, lang);
+
+      await seed(page, { loggedActivities: logs(110) });
+      await expect(tour.getByRole('heading')).toContainText(t.tour.stops.world);
+      await tour.getByText(t.tour.plan).click();
+      await expect(tour.locator('.tour-plan li')).toHaveCount(10);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '10u-tour-world', project, lang);
+    });
+
     test(`patterns, remix and the humour setting (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       await quickSetup(page, lang);
