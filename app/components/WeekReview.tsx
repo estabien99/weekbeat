@@ -11,6 +11,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { restingCheck } from '../resting.ts';
 import { sessionName } from '../sessionName.ts';
 
 /**
@@ -42,8 +43,9 @@ export function WeekReview({ profile, now, paused }: { profile: Profile; now: Da
     };
   }, [profile.id, from, to, before]);
   if (!data) return null;
+  const rests = restingCheck(profile, toIsoDate(now));
   const missed = data.sessions.filter((s) => s.status === 'missed');
-  const open = data.sessions.filter((s) => s.status === 'accepted');
+  const open = data.sessions.filter((s) => s.status === 'accepted' && !rests(s));
   const unplanned = data.done.filter((m) => !m.logs.some((l) => l.plannedSessionId)).length;
   return (
     <section className="card review" aria-labelledby="review-title">

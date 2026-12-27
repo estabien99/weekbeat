@@ -782,7 +782,9 @@
     "pauseEnded": "Pause ended. From today everything counts again.",
     "banner": {
       "held": "Your plan rests until you confirm that your doctor allows training.",
-      "paused": "Pause up to and including {{date}}: goals and streak rest."
+      "paused": "Pause up to and including {{date}}: goals and streak rest.",
+      "resting_one": "{{count}} planned session rests too. If you carry on sooner, it is back.",
+      "resting_other": "{{count}} planned sessions rest too. If you carry on sooner, the ones still to come are back."
     }
   },
   "rest": {
