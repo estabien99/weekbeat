@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Lang, ReplanOffer } from '../../core/index.ts';
+import { LAST_RESORT_MIN, type Lang, type ReplanOffer } from '../../core/index.ts';
 import { endTime, localeOf } from '../format.ts';
 
 /**
@@ -25,11 +25,19 @@ export function ReplanPanel({
     if (o.kind === 'skip') return { title: o.text[lang] };
     const when = {
       day: dayFmt.format(new Date(`${o.session.start.slice(0, 10)}T12:00`)),
+      count: o.session.durationMin,
       from: o.session.start.slice(11, 16),
       to: endTime(o.session.start, o.session.durationMin),
     };
     return {
-      title: t(o.kind === 'new-slot' ? 'plan.newSlot' : 'plan.fallbackTitle', when),
+      title: t(
+        o.kind === 'new-slot'
+          ? 'plan.newSlot'
+          : o.session.durationMin === LAST_RESORT_MIN
+            ? 'plan.tenMinutes'
+            : 'plan.fallbackTitle',
+        when,
+      ),
       // The fallback's why line says the same as its title.
       detail: o.kind === 'new-slot' ? o.session.why[lang] : undefined,
     };

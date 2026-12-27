@@ -2,16 +2,18 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  activeEnrollment,
   isoWeekday,
   applyReplan,
   completeSession,
   dropBooked,
+  correctable,
+  distanceOf,
   gameEnabled,
+  getAvailability,
   healthHold,
   mergedSessions,
-  pathById,
   replan,
+  sessionOfPlanned,
   setSessionStatus,
   toIsoDate,
   weekOf,
@@ -20,11 +22,14 @@ import {
   type Profile,
   type ReplanOffer,
 } from '../../core/index.ts';
-import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
-import { journeyFocusFrom, loadJourneyData } from '../journeyData.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { StoryCard } from '../components/StoryCard.tsx';
-import { kmText } from '../distance.ts';
+import { hasDistance, kmText } from '../distance.ts';
+import { AskKm } from '../components/AskKm.tsx';
+import { RecordedCard } from '../components/RecordedCard.tsx';
+import { WeekCard } from '../components/WeekCard.tsx';
+import { hasSetTime, timeText } from '../plannedTime.ts';
+import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
@@ -32,7 +37,6 @@ import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
-import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TrackCard } from '../components/TrackCard.tsx';
@@ -43,8 +47,8 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
+import { loadJourneyFocus } from '../journeyData.ts';
 import { loadPlanInput } from '../planInput.ts';
-import { weekSummary } from '../setupPlan.ts';
 import { useDateText } from '../useDateText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -61,8 +65,8 @@ interface Replanning {
 }
 
 /**
- * Heute (#62): today's sessions as big cards (or, on a day without one, a rest-day note and the next session), and
- * the week against the WHO target, counted from everything logged this week.
+ * Heute (#62, #220): the next step and one number. Today's sessions as big cards (or, on a day without one, a
+ * rest-day note and the next session), then how much of the week is done; everything else waits behind one line.
  */
 export function Today({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();
@@ -79,6 +83,9 @@ export function Today({ profile }: { profile: Profile }) {
   useFreshWeather(weekStart, lastDay, today);
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [message, setMessage] = useState('');
+  /** The session just ticked off that is asked for its kilometres. */
+  const [askKm, setAskKm] = useState<string | null>(null);
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set(readAnswers()));
 
   const sessions = useLiveQuery(
     () =>
@@ -114,18 +121,19 @@ export function Today({ profile }: { profile: Profile }) {
         .toArray(),
     [profile.id, today],
   );
-  const microChosen = useLiveQuery(async () => {
-    const [all, journey, snacks] = await Promise.all([
-      db.pathEnrollments.where('profileId').equals(profile.id).toArray(),
-      loadJourneyData(profile.id),
-      db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
-    ]);
-    return (
-      !!activeEnrollment(all, profile.id, (id) => pathById(id)?.kind, 'micro') ||
-      !!journeyFocusFrom({ ...journey, snacks }, profile.id, today)
-    );
-  }, [profile.id, today]);
-  if (sessions === undefined || logs === undefined || coach === undefined || microChosen === undefined) return null;
+  const availability = useLiveQuery(async () => (await getAvailability(db, profile.id)) ?? null, [profile.id]);
+  const snacksToday = useLiveQuery(
+    () =>
+      db.plannedSnacks
+        .where('on')
+        .equals(today)
+        .filter((s) => s.profileId === profile.id)
+        .count(),
+    [profile.id, today],
+  );
+  // The open step of the person's journey (#177): the short break below offers it when no snack is planned.
+  const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
+  if (sessions === undefined || logs === undefined || coach === undefined || availability === undefined) return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
   const todays = planned.filter((s) => s.start.startsWith(today));
@@ -133,27 +141,11 @@ export function Today({ profile }: { profile: Profile }) {
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const question = held || pausedUntil ? undefined : coachQuestion(coach.planned, coach.logged, now);
-  const activity = (id: string) => activityCatalogue.find((a) => a.id === id);
+  const recorded =
+    held || pausedUntil || question ? undefined : recordedQuestion(coach.planned, coach.logged, now, answered);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
-
-  // The ring counts what happened (merged logs: done sessions and unplanned activity), not what is planned. Micro
-  // sessions count too (WHO: every bout counts, #107); they are never part of a merged session.
-  const sum = weekSummary(
-    [...mergedSessions(logs, sessions).map((m) => m.primary), ...logs.filter((l) => l.micro && !l.mergedIntoId)],
-    activityCatalogue,
-    knowledgeRules,
-  );
-  const daysLeft = 6 - days.findIndex((d) => toIsoDate(d) === today);
-  const detail = [
-    sum.strengthDaysMin !== undefined
-      ? t('today.strength', { count: sum.strengthDaysMin, done: sum.strengthDays })
-      : undefined,
-    daysLeft > 0 ? t('today.daysLeft', { count: daysLeft }) : undefined,
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   const openReplan = async (session: PlannedSession) => {
     setMessage('');
@@ -183,6 +175,18 @@ export function Today({ profile }: { profile: Profile }) {
     setMessage(t('booking.dropped'));
   };
 
+  // Logged at once; a ride or run is then asked for its kilometres, filled in with the planned ones (#230).
+  const done = async (s: PlannedSession) => {
+    await completeSession(db, s.id);
+    if (hasDistance(s.activityTypeId)) setAskKm(s.id);
+  };
+  const kmLog = (id: string) => logs.find((l) => l.plannedSessionId === id && correctable(l));
+
+  const loggedKm = (id: string) => {
+    const km = distanceOf(sessionOfPlanned(mergedSessions(logs, sessions), id)?.logs ?? []);
+    return km === undefined ? '' : ` · ${t('distance.km', { km: kmText(km, lang) })}`;
+  };
+
   const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
     const name = sessionName(s, lang);
     const link = pageLinkKey(s);
@@ -194,17 +198,22 @@ export function Today({ profile }: { profile: Profile }) {
         title={name}
         meta={[
           t('today.minutes', { count: s.durationMin }),
-          s.distanceKm !== undefined && t('distance.km', { km: kmText(s.distanceKm, lang) }),
+          s.status !== 'done' && s.distanceKm !== undefined && t('distance.km', { km: kmText(s.distanceKm, lang) }),
           placeName(s.placeId),
         ]
           .filter(Boolean)
           .join(' · ')}
-        chips={(s.workout ? [] : (activity(s.activityTypeId)?.muscleGroups ?? [])).map((m) => t(`muscleGroups.${m}`))}
-        why={s.why[lang]}
+        why={hasSetTime(s) ? s.why[lang] : undefined}
       >
         {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}
         {s.status === 'done' ? (
-          <p className="ok">{t('plan.statusDone')}</p>
+          <>
+            <p className="ok">
+              {t('plan.statusDone')}
+              {askKm !== s.id && loggedKm(s.id)}
+            </p>
+            {askKm === s.id && kmLog(s.id) && <AskKm log={kmLog(s.id)!} onDone={() => setAskKm(null)} />}
+          </>
         ) : actions ? (
           <>
             {link && (
@@ -216,7 +225,7 @@ export function Today({ profile }: { profile: Profile }) {
               type="button"
               className="cta"
               aria-label={t('today.doneLabel', { activity: name })}
-              onClick={() => void completeSession(db, s.id)}
+              onClick={() => void done(s)}
             >
               {t('plan.done')}
             </button>
@@ -246,16 +255,27 @@ export function Today({ profile }: { profile: Profile }) {
             {t('today.inWeek')}
           </a>
         )}
+        {!hasSetTime(s) && s.status !== 'done' && s.why[lang] && (
+          <details className="card-why">
+            <summary>{t('today.why')}</summary>
+            <p>{s.why[lang]}</p>
+          </details>
+        )}
       </SessionCard>
     );
   };
 
-  // "Simple" (#210) keeps the extras behind one line; a micro rhythm or journey the person chose stays in sight.
-  const simple = profile.style === 'simple';
   const active = !held && !pausedUntil;
-  const micro = active && <MicroCard profile={profile} today={today} logs={logs} />;
-  const counter = active && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />;
   const track = household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />;
+  // One next step: an exercise to learn comes into sight once no session is left today.
+  const practice = (
+    <>
+      {active && <SnackCard profile={profile} today={today} />}
+      <TodayPractice profile={profile} today={today} />
+    </>
+  );
+  const sessionOpen = todays.some((s) => s.status === 'accepted');
+  const exerciseInside = active && (snacksToday ? sessionOpen : !!journey);
 
   return (
     <section aria-labelledby="today-title" className="stack">
@@ -292,11 +312,23 @@ export function Today({ profile }: { profile: Profile }) {
         </CoachDoneCard>
       )}
 
+      {recorded && (
+        <RecordedCard
+          key={answerKey(recorded)}
+          question={recorded}
+          onYes={() => setMessage(t('coachDone.saved'))}
+          onNo={() => {
+            rememberNo(answerKey(recorded));
+            setAnswered(new Set([...answered, answerKey(recorded)]));
+          }}
+        />
+      )}
+
       {todays
         .filter((s) => s.id !== question?.session.id)
         .map((s) => (
           <div key={s.id} className="stack">
-            {card(s, t('today.at', { time: s.start.slice(11, 16) }), true)}
+            {card(s, t('today.at', { time: timeText(s, t) }), true)}
             {replanning?.session.id === s.id && replanPanel}
           </div>
         ))}
@@ -327,14 +359,12 @@ export function Today({ profile }: { profile: Profile }) {
           </div>
         ))}
 
-      <StoryCard profile={profile} />
-
       {next &&
         card(
           next,
           t('today.next', {
             day: weekdayFmt.format(new Date(`${next.start.slice(0, 10)}T12:00`)),
-            time: next.start.slice(11, 16),
+            time: timeText(next, t),
           }),
           false,
         )}
@@ -345,32 +375,28 @@ export function Today({ profile }: { profile: Profile }) {
 
       {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 
-      <div className="card progress-card">
-        <ProgressRing
-          value={sum.minutes}
-          max={sum.target}
-          label={t('today.minutesOf', { done: sum.minutes, target: sum.target })}
+      {(planned.length > 0 || logs.length > 0) && (
+        <WeekCard
+          days={days}
+          today={today}
+          planned={planned}
+          done={mergedSessions(logs, sessions)}
+          availability={availability ?? undefined}
+          restDays={profile.restDays ?? []}
         />
-        <div>
-          <strong>{t('today.minutesOf', { done: sum.minutes, target: sum.target })}</strong>
-          {detail && <span className="muted">{detail}</span>}
-        </div>
-      </div>
+      )}
 
-      {!held && !pausedUntil && <SnackCard profile={profile} today={today} />}
-      {(!simple || microChosen) && micro}
-      {!simple && counter}
+      {!sessionOpen && practice}
 
-      <TodayPractice profile={profile} today={today} />
+      <StoryCard profile={profile} />
 
-      {!simple && track}
-
-      {simple && (counter || track || !microChosen) && (
+      {(active || track) && (
         <details className="today-more">
-          <summary>{t('today.more')}</summary>
+          <summary>{t(exerciseInside ? 'today.moreExercise' : 'today.more')}</summary>
           <div className="stack">
-            {!microChosen && micro}
-            {counter}
+            {sessionOpen && practice}
+            {active && <MicroCard profile={profile} today={today} logs={logs} />}
+            {active && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
             {track}
           </div>
         </details>

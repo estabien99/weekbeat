@@ -7,7 +7,7 @@ import { COACH_RECORDING, meansOf } from '../connectors/freeletics-coach/coach.t
  */
 
 /** Yesterday and the day before are still asked about; older ones are left to the week view. */
-const DAYS_BACK = 2;
+export const DAYS_BACK = 2;
 /** So many of the latest Freeletics sessions make the usual length. */
 const RECENT = 5;
 /** How far back the app looks for them. */
@@ -21,7 +21,7 @@ export interface CoachQuestion {
   recording?: LoggedActivity;
 }
 
-const isRecording = (l: LoggedActivity) => l.source !== 'manual' && !l.source.startsWith('checkin');
+export const isRecording = (l: LoggedActivity) => l.source !== 'manual' && !l.source.startsWith('checkin');
 
 export function localDaysBack(now: Date, days: number): string {
   return toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));

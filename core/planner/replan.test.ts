@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
 import { input, profile, saturdayMtb } from './fixtures.ts';
-import { FALLBACK_MIN, replan } from './replan.ts';
+import { FALLBACK_MIN, LAST_RESORT_MIN, replan } from './replan.ts';
 
 const monday: PlannedSession = {
   id: 's-mon',
@@ -56,7 +56,13 @@ describe('replan', () => {
     expect(one.filter((o) => o.kind === 'new-slot')).toHaveLength(1);
     // Friday 19:00: the gym is closed on Saturday, and the MTB ride takes that day at home too.
     const late = replan(week(), { sessionId: 's-mon', notBefore: '2026-11-27T19:00' });
-    expect(late.map((o) => o.kind)).toEqual(['skip']);
+    // Ten minutes are always left, here the same evening (#230).
+    expect(late.map((o) => o.kind)).toEqual(['fallback', 'skip']);
+    expect(late[0]!.kind === 'fallback' && late[0]!.session).toMatchObject({
+      start: '2026-11-27T19:00',
+      durationMin: LAST_RESORT_MIN,
+      status: 'proposed',
+    });
     // Without the ride the short session at home fits.
     const free = replan(week({ anchors: [monday] }), { sessionId: 's-mon', notBefore: '2026-11-27T19:00' });
     expect(free.map((o) => o.kind)).toEqual(['fallback', 'skip']);
@@ -69,6 +75,29 @@ describe('replan', () => {
     expect(fallback?.kind === 'fallback' && fallback.session.activityTypeId).toBe('bodyweight-vigorous');
     // Saturday's window is the only one left, and its own slot is not a new time.
     expect(offers.some((o) => o.kind === 'new-slot')).toBe(false);
+  });
+
+  it('finds the ten minutes around appointments, the next morning when it is late, and not on a rest day', () => {
+    const at = (over: object, notBefore: string) => {
+      const [first] = replan(week(over), { sessionId: 's-mon', notBefore });
+      return first!.kind === 'fallback' ? first!.session.start : first!.kind;
+    };
+    const busy = [{ start: '2026-11-27T19:00', end: '2026-11-27T20:05' }];
+    const { availability } = input();
+    expect(at({ availability: availability.map((a) => ({ ...a, busy })) }, '2026-11-27T19:05')).toBe(
+      '2026-11-27T20:15',
+    );
+    expect(at({}, '2026-11-27T21:40')).toBe('2026-11-28T08:00');
+    expect(at({ profiles: [profile({ restDays: ['2026-11-27'] })] }, '2026-11-27T19:00')).toBe('2026-11-28T08:00');
+    // Someone who only does things outdoors gets them at home.
+    const rider = { profiles: [profile({ hobbies: ['mtb'] })], programmes: [], anchors: [saturdayMtb] };
+    const [ride] = replan(input(rider), { sessionId: 's-mtb', notBefore: '2026-11-29T21:00' });
+    expect(ride?.kind === 'fallback' && ride.session.activityTypeId).not.toBe('mtb');
+    const bare = { ...input(rider), rules: [], exercises: [] };
+    const [home] = replan(bare, { sessionId: 's-mtb', notBefore: '2026-11-29T21:00' });
+    expect(home).toMatchObject({ kind: 'fallback', session: { activityTypeId: 'bodyweight-moderate' } });
+    // The week is over: nothing left to offer in it.
+    expect(at({}, '2026-11-29T21:40')).toBe('skip');
   });
 
   it('only offers to let it go while paused or when nothing fits', () => {
