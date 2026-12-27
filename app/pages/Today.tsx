@@ -22,6 +22,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { journeyFocusFrom, loadJourneyData } from '../journeyData.ts';
+import { useFreshWeather, useStorms } from '../storms.ts';
 import { StoryCard } from '../components/StoryCard.tsx';
 import { kmText } from '../distance.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
@@ -74,6 +75,8 @@ export function Today({ profile }: { profile: Profile }) {
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
   const dateText = useDateText();
+  const lastDay = toIsoDate(days[6]!);
+  useFreshWeather(weekStart, lastDay, today);
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [message, setMessage] = useState('');
 
@@ -87,6 +90,7 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const storms = useStorms(sessions ?? [], weekStart, lastDay);
   const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
   const exercises = useExercises(lang);
@@ -198,6 +202,7 @@ export function Today({ profile }: { profile: Profile }) {
         chips={(s.workout ? [] : (activity(s.activityTypeId)?.muscleGroups ?? [])).map((m) => t(`muscleGroups.${m}`))}
         why={s.why[lang]}
       >
+        {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}
         {s.status === 'done' ? (
           <p className="ok">{t('plan.statusDone')}</p>
         ) : actions ? (

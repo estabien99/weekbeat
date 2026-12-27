@@ -348,8 +348,15 @@ function LikesStep({
           {t('setup.likes.more')}
         </button>
       )}
-      <p className="small" role="status">
-        {tiles.length === 0 && t('setup.likes.none')}
+      <p className={tiles.length > 0 ? 'setup-tell' : 'small'} role="status">
+        {tiles.length > 0
+          ? t('setup.likes.tell', {
+              count: tiles.length,
+              sports: new Intl.ListFormat(localeOf(i18n.resolvedLanguage === 'en' ? 'en' : 'de')).format(
+                TILES.filter((x) => tiles.includes(x.id)).map((x) => t(`setup.tiles.${x.id}.label`)),
+              ),
+            })
+          : t('setup.likes.none')}
       </p>
       {tiles.includes('freeletics') && (
         <fieldset className="freq">
@@ -645,6 +652,7 @@ function WeekStep({
           {error}
         </p>
       )}
+      {sessions.length > 0 && <p className="small">{t('setup.week.saved')}</p>}
       <Actions onBack={onBack} onNext={onNext} nextLabel={t('setup.week.accept')} />
     </div>
   );

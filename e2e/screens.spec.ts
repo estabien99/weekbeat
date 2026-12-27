@@ -182,7 +182,13 @@ for (const lang of ['de', 'en'] as const) {
       await tile(page, t.setup.tiles.mtb.label).click();
       await tile(page, t.setup.tiles.yoga.label).click();
       await expect(tile(page, t.setup.tiles.mtb.label)).toHaveAttribute('aria-pressed', 'true');
-      await expect(setupStatus(page)).toHaveText('');
+      // What the taps bring, said at once.
+      await expect(setupStatus(page)).toHaveText(
+        t.setup.likes.tell_other.replace(
+          '{{sports}}',
+          `${t.setup.tiles.mtb.label} ${lang === 'de' ? 'und' : 'and'} ${t.setup.tiles.yoga.label}`,
+        ),
+      );
       await check('1b-likes');
       await page.getByRole('button', { name: t.setup.likes.more }).click();
       await expect(tile(page, t.setup.tiles.swim.label)).toBeFocused();
@@ -321,7 +327,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.day')).toContainText('17:30–21:00');
       await page.locator('.strip-day').nth(5).click();
       await expect(page.locator('.strip-day').nth(5)).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('.day')).toContainText('06:00–09:00');
+      await expect(page.locator('.day')).toContainText('09:00–12:00');
       await expect(page.locator('.day .session.accepted')).toHaveCount(1);
       await expect(page.locator('.session.proposed')).toHaveCount(0);
       // Planned rest on Sunday (no time window there, so the plan stays the same)
@@ -941,6 +947,13 @@ for (const lang of ['de', 'en'] as const) {
       const offer = page.getByRole('region', { name: t.story.offer.title });
       await expect(offer.getByRole('link', { name: t.story.offer.yes })).toHaveAttribute('href', '#/abenteuer');
       await check('15c-story-offer');
+      // Left alone it is gone after three days (#230); back in time, it is still there.
+      await page.clock.setFixedTime(new Date(2026, 10, 23, 10, 0));
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+      await expect(offer).toHaveCount(0);
+      await page.clock.setFixedTime(new Date(2026, 10, 20, 10, 0));
+      await page.reload();
       await offer.getByRole('button', { name: t.story.offer.no }).click();
       await expect(page.getByText(t.story.offer.declined)).toBeFocused();
       await page.reload();
@@ -1819,6 +1832,20 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '30b-weather-week', project, lang);
 
+      // On the day itself "Heute" says it too, with moving next to it (#230).
+      await page.clock.setFixedTime(new Date(2026, 10, 19, 10, 0));
+      await page.goto('/#/');
+      await page.reload();
+      const storm = page.locator('.weather-note');
+      await expect(storm).toHaveText(t.today.storm);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '30c-weather-today', project, lang);
+      await page.clock.setFixedTime(new Date(2026, 10, 18, 10, 0));
+      await tab(page, t.nav.week).click();
+      await page.reload();
+      await thursday.click();
+
       // "Move" opens the offers (the planner tests check they avoid thunderstorm days); turning weather off
       // removes the forecast.
       await day.locator('.session').getByRole('button').filter({ hasText: t.plan.move }).click();
@@ -2421,6 +2448,61 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/#/muster');
       await expect(page.getByRole('article', { name: good })).toBeVisible();
       await expect(page.locator('.joke')).toHaveCount(0);
+    });
+
+    test(`Sunday says why a session is short and what keeps the week small (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      await runSetup(page, lang, [['monday', 'evening']], ['yoga']);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      // Yoga on Monday fell through twice, and Monday is the only time there is.
+      const fell = (start: string) => ({
+        id: `x-${start}`,
+        profileId: alex.id,
+        start,
+        activityTypeId: 'yoga',
+        durationMin: 45,
+        status: 'missed',
+        why: { de: 'Passt.', en: 'Fits.' },
+      });
+      await seed(page, { plannedSessions: [fell('2026-11-09T18:00'), fell('2026-11-16T18:00')] });
+      await page.clock.setFixedTime(new Date(2026, 10, 22, 18, 0));
+      await page.goto('/#/sonntag');
+      await page.reload();
+      const main = page.locator('main');
+      const h2 = page.getByRole('heading', { level: 2 });
+      for (let i = 0; i < 4 && (await h2.textContent()) !== t.sunday.next.title; i++) {
+        await main
+          .getByRole('button', { name: new RegExp(`^(${t.common.next}|${t.sunday.skip})$`) })
+          .first()
+          .click();
+      }
+      await expect(h2).toHaveText(t.sunday.next.title);
+      const row = main.getByRole('listitem').first();
+      await expect(row).toContainText(
+        lang === 'de' ? 'Darum diesmal nur 15 Minuten.' : 'So only 15 minutes this time.',
+      );
+      const usual = row.getByRole('button');
+      await usual.click();
+      await expect(usual).toContainText(t.sunday.next.short.replace('{{count}}', '15'));
+      await expect(row).not.toContainText(lang === 'de' ? 'nur 15 Minuten' : 'only 15 minutes');
+      await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/personen');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '19g-week-change-short', project, lang);
+      await page.getByRole('button', { name: t.sunday.next.take }).click();
+      await expect(h2).toHaveText(t.sunday.end.title);
+      const saved = await page.evaluate(
+        () =>
+          new Promise<{ start: string; durationMin: number }[]>((res) => {
+            const r = indexedDB.open('weekbeat');
+            r.onsuccess = () => {
+              const all = r.result.transaction('plannedSessions').objectStore('plannedSessions').getAll();
+              all.onsuccess = () => res(all.result as { start: string; durationMin: number }[]);
+            };
+          }),
+      );
+      expect(saved.find((s) => s.start.startsWith('2026-11-23'))!.durationMin).toBeGreaterThan(15);
     });
 
     test(`the week change on Sunday (${lang})`, async ({ page }, info) => {

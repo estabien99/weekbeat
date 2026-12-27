@@ -113,7 +113,8 @@
     "stepOf": "Schritt {{n}} von {{of}}",
     "stepCard": "Dein Rhythmus: {{name}}",
     "toPath": "Zum Pfad",
-    "more": "Mehr für heute"
+    "more": "Mehr für heute",
+    "storm": "Gewitter vorhergesagt. Geh lieber an einem anderen Tag raus oder trainiere drinnen."
   },
   "path": {
     "title": "Pfad",
@@ -214,9 +215,11 @@
     "title": "Deine Woche mit Bewegung, ohne Grübeln",
     "likes": {
       "title": "Was machst du gern?",
-      "intro": "Weekbeat plant nur, was du hier antippst.",
+      "intro": "Daraus macht Weekbeat gleich deine erste Woche. Es plant nur, was du antippst.",
       "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor.",
-      "more": "Mehr Sportarten zeigen"
+      "more": "Mehr Sportarten zeigen",
+      "tell_one": "Das kommt in deine Woche: {{sports}}.",
+      "tell_other": "Das wechselt sich in deinen Wochen ab: {{sports}}."
     },
     "tiles": {
       "mtb": {
@@ -308,7 +311,8 @@
       "moveTo": "Verschieben auf",
       "moveNone": "Gerade passt keine andere Zeit.",
       "moved": "{{name}} ist jetzt am {{day}}.",
-      "coachSet": "Diesen Tag hast du für Freeletics angegeben."
+      "coachSet": "Diesen Tag hast du für Freeletics angegeben.",
+      "saved": "Mit „Passt so“ stehen diese Termine unter „Heute“ und „Woche“. Dort hakst du sie ab."
     },
     "healthTitle": "Kurz zur Gesundheit",
     "coach": {
@@ -323,7 +327,7 @@
       "done": "Du hakst ab. Passt es doch nicht, verschiebst du."
     },
     "start": "Los geht’s",
-    "startHint": "Vier kurze Schritte. Alles bleibt auf diesem Gerät."
+    "startHint": "Ein paar kurze Fragen, dann steht deine erste Woche: welcher Tag, welcher Sport, wie lange. Alles bleibt auf diesem Gerät, und alles lässt sich später ändern."
   },
   "profile": {
     "name": "Vorname",
@@ -1911,11 +1915,20 @@
       "take": "Passt, übernehmen",
       "adjust": "Selbst anpassen",
       "standing": "Steht schon in deiner Woche.",
-      "empty": "Dafür gibt es gerade keinen Vorschlag."
+      "empty": "Dafür gibt es gerade keinen Vorschlag.",
+      "usual": "Lieber wieder {{count}} Min.",
+      "short": "Doch nur {{count}} Min."
     },
     "end": {
       "title": "Fertig. Schönen Tag noch!",
       "today": "Zu Heute"
+    },
+    "note": {
+      "times": "Zeiten ändern",
+      "likes": "Vorlieben öffnen",
+      "length": "Länge festlegen",
+      "round": "Runde eintragen",
+      "lights": "Ich fahre mit Licht"
     }
   },
   "jokes": {

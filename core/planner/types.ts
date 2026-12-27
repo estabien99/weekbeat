@@ -205,6 +205,8 @@ export interface Proposal {
   session: PlannedSession;
   score: number;
   terms: ScoreTerm[];
+  /** The usual length, when the session is shorter because it fell through before (#230); the person can take it. */
+  usual?: { durationMin: number; distanceKm?: number; why: I18nText };
 }
 
 /** Offers are never applied by the planner; the person decides. */
