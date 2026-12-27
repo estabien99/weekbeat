@@ -1,4 +1,10 @@
-import { addRecordedLogs, removeRecordedLogs, type ConnectorState, type Id } from '../core/index.ts';
+import {
+  addRecordedLogs,
+  removeRecordedLogs,
+  type ConnectorState,
+  type Id,
+  type UnsortedRecording,
+} from '../core/index.ts';
 import {
   INTERVALS_ID,
   IntervalsError,
@@ -132,8 +138,8 @@ const localDate = (d: Date) =>
 
 export interface SyncSummary {
   added: number;
-  /** Activities whose type matched no activity of the household, by intervals.icu type. */
-  unknownTypes: Record<string, number>;
+  /** Recordings of an unknown type that wait for the person to say what they were. */
+  unsorted: number;
   /** Placeholders, e.g. activities that reached intervals.icu only through Strava. */
   unavailable: number;
 }
@@ -160,10 +166,50 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
   // The catalogue first (the app's activities), then any the household added, so the match is the same every time.
   const own = (await db.activityTypes.toArray()).filter((a) => !activityCatalogue.some((c) => c.id === a.id));
   const types = [...activityCatalogue, ...own];
-  const { logs, unknownTypes } = toLogs(page.activities, profileId, types, () => crypto.randomUUID());
-  const added = await addRecordedLogs(db, logs, COACH_RECORDING);
-  await db.connectors.update(state.id, { syncedAt: now.toISOString() });
-  return { added, unknownTypes, unavailable: page.unavailable };
+  const likes = (await db.profiles.get(profileId))?.hobbies ?? [];
+  const found = toLogs(page.activities, profileId, types, () => crypto.randomUUID(), likes);
+  // What the person already sorted has a log; what they left out stays out.
+  const sorted = new Set(
+    (await db.loggedActivities.where('profileId').equals(profileId).toArray()).map((l) => l.sourceRef),
+  );
+  const leftOut = (state.leftOut ?? []).filter((ref) => found.unsorted.some((u) => u.sourceRef === ref));
+  const unsorted = found.unsorted.filter((u) => !sorted.has(u.sourceRef) && !leftOut.includes(u.sourceRef));
+  const added = await addRecordedLogs(db, found.logs, COACH_RECORDING);
+  await db.connectors.update(state.id, { syncedAt: now.toISOString(), unsorted, leftOut });
+  return { added, unsorted: unsorted.length, unavailable: page.unavailable };
+}
+
+/** What goes into the log; the service's own word for it does not. */
+const recordingOf = ({ start, durationMin, distanceKm, source, sourceRef, device }: UnsortedRecording) => ({
+  start,
+  durationMin,
+  ...(distanceKm === undefined ? {} : { distanceKm }),
+  source,
+  sourceRef,
+  ...(device ? { device } : {}),
+});
+
+/** The person says what a recording was, or leaves it out (`activityTypeId` undefined). */
+export async function sortRecording(
+  profileId: Id,
+  r: UnsortedRecording,
+  activityTypeId: Id | undefined,
+): Promise<void> {
+  await db.transaction('rw', db.connectors, db.loggedActivities, db.plannedSessions, async () => {
+    const state = await db.connectors.get(garminStateId(profileId));
+    if (!state?.unsorted?.some((u) => u.sourceRef === r.sourceRef)) return;
+    if (activityTypeId) {
+      await addRecordedLogs(
+        db,
+        [{ id: crypto.randomUUID(), profileId, activityTypeId, ...recordingOf(r) }],
+        COACH_RECORDING,
+      );
+    }
+    await db.connectors.update(state.id, {
+      unsorted: state.unsorted.filter((u) => u.sourceRef !== r.sourceRef),
+      ...(activityTypeId ? {} : { leftOut: [...(state.leftOut ?? []), r.sourceRef] }),
+    });
+  });
 }
 
 /** The person agrees that kilometres are read too, on a connection made before they were (#210). */

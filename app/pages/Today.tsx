@@ -27,6 +27,7 @@ import { StoryCard } from '../components/StoryCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { AskKm } from '../components/AskKm.tsx';
 import { RecordedCard } from '../components/RecordedCard.tsx';
+import { UnsortedCard } from '../components/UnsortedCard.tsx';
 import { WeekCard } from '../components/WeekCard.tsx';
 import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
@@ -109,7 +110,7 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, usualFrom], [profile.id, weekEnd]).toArray(),
       db.connectors.get(garminStateId(profile.id)),
     ]);
-    return { planned, logged, garmin: !!garmin?.accessToken };
+    return { planned, logged, garmin: !!garmin?.accessToken, unsorted: garmin?.unsorted ?? [] };
   }, [profile.id, usualFrom, weekEnd]);
   // A deadline can end days before its class, also across the week change.
   const booked = useLiveQuery(
@@ -143,6 +144,8 @@ export function Today({ profile }: { profile: Profile }) {
   const question = held || pausedUntil ? undefined : coachQuestion(coach.planned, coach.logged, now);
   const recorded =
     held || pausedUntil || question ? undefined : recordedQuestion(coach.planned, coach.logged, now, answered);
+  // Older ones wait on the Garmin card; here only what is fresh in memory.
+  const unsorted = question || recorded ? undefined : coach.unsorted.find((r) => r.start >= weekStart);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
@@ -321,6 +324,16 @@ export function Today({ profile }: { profile: Profile }) {
             rememberNo(answerKey(recorded));
             setAnswered(new Set([...answered, answerKey(recorded)]));
           }}
+        />
+      )}
+
+      {unsorted && (
+        <UnsortedCard
+          key={unsorted.sourceRef}
+          profile={profile}
+          recording={unsorted}
+          sessions={coach.planned}
+          onDone={setMessage}
         />
       )}
 

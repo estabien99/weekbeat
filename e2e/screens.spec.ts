@@ -2006,6 +2006,14 @@ async function fakeIntervals(page: Page) {
           source: 'GARMIN_CONNECT',
         },
         { id: 'i2', source: 'STRAVA' },
+        {
+          id: 'i3',
+          start_date_local: '2026-11-16T19:00:00',
+          type: 'Workout',
+          moving_time: 3600,
+          device_name: 'Edge 530',
+          source: 'GARMIN_CONNECT',
+        },
       ],
       headers: cors,
     });
@@ -2056,6 +2064,19 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '32b-garmin-connected', project, lang);
 
+      // A recording of an unknown type: Heute asks what it was, and it counts from then on.
+      await tab(page, t.nav.today).click();
+      const ask = page.locator('section.card').filter({ hasText: t.unsorted.title });
+      await expect(ask.getByRole('button', { name: t.manualLog.save })).toBeDisabled();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await ask.scrollIntoViewIfNeeded();
+      await shot(page, '32d-garmin-unsorted', project, lang);
+      await ask.getByLabel(t.manualLog.activity).selectOption('handball');
+      await ask.getByRole('button', { name: t.manualLog.save }).click();
+      await expect(ask).toHaveCount(0);
+      await expect(page.getByText(t.unsorted.saved)).toBeVisible();
+
       // The ride shows in this week on Tuesday, with the Garmin attribution.
       await tab(page, t.nav.week).click();
       await page.getByRole('button', { name: new RegExp(`^${lang === 'de' ? 'Dienstag' : 'Tuesday'}`) }).click();
@@ -2070,9 +2091,9 @@ for (const lang of ['de', 'en'] as const) {
       await card.getByRole('button', { name: g.disconnect }).click();
       await expect(card.getByRole('status')).toHaveText(g.disconnected_self);
       expect(asked.some((a) => a.url.includes('/disconnect-app') && a.method === 'DELETE')).toBe(true);
-      await card.getByRole('button', { name: g.delete_one.replace('{{count}}', '1') }).click();
+      await card.getByRole('button', { name: g.delete_other.replace('{{count}}', '2') }).click();
       await card.getByRole('button', { name: t.common.removeConfirm }).click();
-      await expect(card.getByRole('status')).toHaveText(g.deleted_self_one.replace('{{count}}', '1'));
+      await expect(card.getByRole('status')).toHaveText(g.deleted_self_other.replace('{{count}}', '2'));
       await expect(card.getByRole('button', { name: g.connect })).toBeVisible();
     });
   });

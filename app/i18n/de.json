@@ -835,7 +835,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person und deine Wahl für die Kalender-Erinnerung liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -864,7 +864,7 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 26. Dezember 2026",
+    "updated": "Stand: 28. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
@@ -1346,8 +1346,8 @@
     "disconnect": "Trennen",
     "synced_one": "{{count}} neue Aktivität übernommen.",
     "synced_other": "{{count}} neue Aktivitäten übernommen.",
-    "unknownTypes_one": "{{count}} Aktivität hat eine Art, die Weekbeat noch nicht zuordnen kann ({{types}}); sie wurde nicht übernommen.",
-    "unknownTypes_other": "{{count}} Aktivitäten haben eine Art, die Weekbeat noch nicht zuordnen kann ({{types}}); sie wurden nicht übernommen.",
+    "unsorted_one": "{{count}} Aktivität kann Weekbeat nicht zuordnen. Sag kurz, was es war.",
+    "unsorted_other": "{{count}} Aktivitäten kann Weekbeat nicht zuordnen. Sag kurz, was es war.",
     "unavailable_one": "{{count}} Aktivität gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kam.",
     "unavailable_other": "{{count}} Aktivitäten gibt intervals.icu nicht weiter, zum Beispiel weil sie nur über Strava kamen.",
     "disconnected": "Die Verbindung von {{name}} ist getrennt und der Zugang bei intervals.icu zurückgezogen. Übernommene Aktivitäten bleiben, bis du sie löschst.",
@@ -2124,6 +2124,15 @@
       "no": "Nein danke",
       "declined": "Alles klar, keine Geschichte. Unter „Entdecken“ findest du sie, falls du doch mal magst."
     }
+  },
+  "unsorted": {
+    "title": "Was war das?",
+    "text_one": "{{device}}, {{when}}, {{count}} Minute. Die Uhr nennt es nur „{{type}}“.",
+    "text_other": "{{device}}, {{when}}, {{count}} Minuten. Die Uhr nennt es nur „{{type}}“.",
+    "choose": "Bitte wählen",
+    "leave": "Nicht übernehmen",
+    "saved": "Eingetragen, zählt für deine Woche.",
+    "left": "Bleibt draußen."
   },
   "recorded": {
     "title": "War das deine Einheit?",

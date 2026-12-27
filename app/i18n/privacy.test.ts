@@ -7,8 +7,8 @@ import en from './en.json';
  * languages to the day of the change, then copy the new date and hash from the failing test into this table.
  */
 const STATE = {
-  de: { updated: 'Stand: 26. Dezember 2026', hash: '6c558209061fd85d' },
-  en: { updated: 'Last updated: 26 December 2026', hash: 'c7e7f544a93c2d59' },
+  de: { updated: 'Stand: 28. Dezember 2026', hash: 'dc7ea76d0eacb46b' },
+  en: { updated: 'Last updated: 28 December 2026', hash: '5be41fd16617899d' },
 };
 
 const stateOf = async ({ updated, ...text }: { updated: string }) => {

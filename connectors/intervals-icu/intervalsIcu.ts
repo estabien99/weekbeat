@@ -1,4 +1,4 @@
-import type { ActivityType, Id, LoggedActivity } from '../../core/index.ts';
+import type { ActivityType, Id, LoggedActivity, UnsortedRecording } from '../../core/index.ts';
 import type { Connector, SyncContext, SyncResult } from '../types.ts';
 
 /**
@@ -243,7 +243,7 @@ type Fit = { sport: string; subSport: string };
  * intervals.icu activity types (enum in the OpenAPI spec, https://intervals.icu/api/v1/docs, read 09.12.2026) in FIT
  * SDK profile terms (Garmin FIT SDK 21.223, `Sport`/`SubSport` in its profile, https://developer.garmin.com/fit/;
  * every name checked against the SDK's profile on 09.12.2026). The core
- * only knows FIT (ActivityType.mapping.fit); types not listed here are reported, never guessed.
+ * only knows FIT (ActivityType.mapping.fit); types not listed here are asked about, never guessed.
  */
 export const INTERVALS_TO_FIT: Readonly<Record<string, Fit>> = {
   Ride: { sport: 'cycling', subSport: 'generic' },
@@ -288,23 +288,32 @@ export const INTERVALS_TO_FIT: Readonly<Record<string, Fit>> = {
   Surfing: { sport: 'surfing', subSport: 'generic' },
 };
 
+/** Several activities share these FIT names. Without a liked one among them, the recording is what its type says. */
+const USUAL_TYPE: Readonly<Record<string, Id>> = { WeightTraining: 'weight-training' };
+
 /**
  * The household's activity type for a FIT sport: the same sport and sub-sport first, else the same sport's generic
- * type. Among equals, the first in `types` order wins, so the result is the same every time.
+ * type. Among equals, what the person likes comes first (weights and bodyweight are both "strength" on a watch), then
+ * `usual`, then the first in `types` order, so the result is the same every time.
  */
-export function matchActivityType(fit: Fit | undefined, types: readonly ActivityType[]): ActivityType | undefined {
+export function matchActivityType(
+  fit: Fit | undefined,
+  types: readonly ActivityType[],
+  likes: readonly Id[] = [],
+  usual?: Id,
+): ActivityType | undefined {
   if (!fit) return undefined;
-  const same = types.filter((t) => t.mapping.fit?.sport === fit.sport);
-  return (
-    same.find((t) => t.mapping.fit?.subSport === fit.subSport) ??
-    same.find((t) => t.mapping.fit?.subSport === 'generic')
-  );
+  const named = (subSport: string) => {
+    const same = types.filter((t) => t.mapping.fit?.sport === fit.sport && t.mapping.fit.subSport === subSport);
+    return same.find((t) => likes.includes(t.id)) ?? same.find((t) => t.id === usual) ?? same[0];
+  };
+  return named(fit.subSport) ?? named('generic');
 }
 
 export interface Conversion {
   logs: LoggedActivity[];
-  /** intervals.icu types that matched no activity type of the household (each counted once per activity). */
-  unknownTypes: Record<string, number>;
+  /** Activities whose type matched no activity of the household; never guessed, the person says what they were. */
+  unsorted: UnsortedRecording[];
 }
 
 /** Turns activities into logs for one person; ids come from `newId` so tests stay deterministic. */
@@ -313,29 +322,24 @@ export function toLogs(
   profileId: Id,
   types: readonly ActivityType[],
   newId: () => Id,
+  likes: readonly Id[] = [],
 ): Conversion {
   const logs: LoggedActivity[] = [];
-  const unknownTypes: Record<string, number> = {};
+  const unsorted: UnsortedRecording[] = [];
   for (const a of activities) {
-    const type = matchActivityType(INTERVALS_TO_FIT[a.type], types);
-    if (!type) {
-      unknownTypes[a.type] = (unknownTypes[a.type] ?? 0) + 1;
-      continue;
-    }
-    const garmin = a.source === 'GARMIN_CONNECT';
-    logs.push({
-      id: newId(),
-      profileId,
-      activityTypeId: type.id,
+    const recording = {
       start: a.startLocal,
       durationMin: a.durationMin,
       ...(a.distanceKm !== undefined ? { distanceKm: a.distanceKm } : {}),
-      source: garmin ? GARMIN_SOURCE : INTERVALS_SOURCE,
+      source: a.source === 'GARMIN_CONNECT' ? GARMIN_SOURCE : INTERVALS_SOURCE,
       sourceRef: `${REF_PREFIX}${a.id}`,
       ...(a.device ? { device: a.device } : {}),
-    });
+    };
+    const type = matchActivityType(INTERVALS_TO_FIT[a.type], types, likes, USUAL_TYPE[a.type]);
+    if (type) logs.push({ id: newId(), profileId, activityTypeId: type.id, ...recording });
+    else unsorted.push({ ...recording, type: a.type });
   }
-  return { logs, unknownTypes };
+  return { logs, unsorted };
 }
 
 /**

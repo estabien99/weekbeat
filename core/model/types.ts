@@ -960,6 +960,18 @@ export interface WeatherLocation {
  * A connector the household turned on, with its settings. Kept on this device and never exported (connector
  * settings may hold keys later); a connector that has no row is off.
  */
+/** A recording whose type matches no activity of the household; the person says what it was. */
+export interface UnsortedRecording {
+  sourceRef: string;
+  source: string;
+  /** The service's own word for the activity, e.g. "Workout". */
+  type: string;
+  start: IsoDateTime;
+  durationMin: number;
+  distanceKm?: number;
+  device?: string;
+}
+
 export interface ConnectorState {
   /** Connector id, e.g. "open-meteo". */
   id: string;
@@ -982,4 +994,7 @@ export interface ConnectorState {
   /** The person also agreed to the kilometres (#210); connections made before then only read them once they do. */
   distance?: true;
   syncedAt?: IsoDateTime;
+  /** Recordings waiting for the person to say what they were, and those they left out (`sourceRef`), not asked again. */
+  unsorted?: UnsortedRecording[];
+  leftOut?: string[];
 }

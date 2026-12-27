@@ -231,8 +231,6 @@ describe('activity types', () => {
     expect(matchActivityType(INTERVALS_TO_FIT.MountainBikeRide, types)?.id).toBe('mtb');
     expect(matchActivityType(INTERVALS_TO_FIT.Ride, types)?.id).toBe('cycling');
     expect(matchActivityType(INTERVALS_TO_FIT.GravelRide, types)?.id).toBe('cycling');
-    // FIT can't tell weights from bodyweight (both training/strengthTraining): the first strength type wins.
-    expect(matchActivityType(INTERVALS_TO_FIT.WeightTraining, types)?.id).toBe('bodyweight-moderate');
     expect(matchActivityType(INTERVALS_TO_FIT.Yoga, types)?.id).toBe('yoga');
     expect(matchActivityType(INTERVALS_TO_FIT.Run, types)?.id).toBe('jogging');
     expect(matchActivityType(INTERVALS_TO_FIT.OpenWaterSwim, types)?.id).toBe('swimming-open-water');
@@ -253,7 +251,17 @@ describe('activity types', () => {
     expect(matchActivityType(undefined, types)).toBeUndefined();
   });
 
-  it('makes Garmin logs with the device and other sources as intervals.icu logs, and reports unknown types', () => {
+  it('calls weight training that, unless the person likes another activity a watch records the same way', () => {
+    const strength = (likes: string[]) =>
+      toLogs(parseActivities([activity({ type: 'WeightTraining' })]).activities, 'p1', types, () => 'l', likes).logs[0]!
+        .activityTypeId;
+    expect(strength([])).toBe('weight-training');
+    expect(strength(['mtb', 'bodyweight-circuit'])).toBe('bodyweight-circuit');
+    const ride = toLogs(parseActivities([activity({ type: 'Ride' })]).activities, 'p1', types, () => 'l', ['mtb']);
+    expect(ride.logs[0]!.activityTypeId).toBe('cycling');
+  });
+
+  it('makes Garmin logs with the device and other sources as intervals.icu logs, and keeps unknown types to ask about', () => {
     let n = 0;
     const page = parseActivities([
       activity(),
@@ -262,7 +270,7 @@ describe('activity types', () => {
       activity({ id: 'i104', type: 'Kitesurf' }),
       activity({ id: 'i105', type: 'Kitesurf' }),
     ]);
-    const { logs, unknownTypes } = toLogs(page.activities, 'p1', types, () => `log${++n}`);
+    const { logs, unsorted } = toLogs(page.activities, 'p1', types, () => `log${++n}`);
     expect(logs).toEqual([
       {
         id: 'log1',
@@ -284,7 +292,12 @@ describe('activity types', () => {
         sourceRef: 'intervals:i102',
       },
     ]);
-    expect(unknownTypes).toEqual({ Golf: 1, Kitesurf: 2 });
+    expect(unsorted.map((u) => [u.sourceRef, u.type])).toEqual([
+      ['intervals:i103', 'Golf'],
+      ['intervals:i104', 'Kitesurf'],
+      ['intervals:i105', 'Kitesurf'],
+    ]);
+    expect(unsorted[0]).toMatchObject({ start: '2026-12-08T17:05', durationMin: 129, source: 'garmin' });
   });
 
   it('attributes Garmin data as "Garmin [device model]"', () => {

@@ -835,7 +835,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person and your calendar reminder choice are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -864,7 +864,7 @@
       "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 26 December 2026",
+    "updated": "Last updated: 28 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
@@ -1346,8 +1346,8 @@
     "disconnect": "Disconnect",
     "synced_one": "{{count}} new activity taken over.",
     "synced_other": "{{count}} new activities taken over.",
-    "unknownTypes_one": "{{count}} activity has a type Weekbeat can't match yet ({{types}}); it was not taken over.",
-    "unknownTypes_other": "{{count}} activities have a type Weekbeat can't match yet ({{types}}); they were not taken over.",
+    "unsorted_one": "Weekbeat can't match {{count}} activity. Say what it was.",
+    "unsorted_other": "Weekbeat can't match {{count}} activities. Say what they were.",
     "unavailable_one": "intervals.icu does not pass on {{count}} activity, for example because it came only through Strava.",
     "unavailable_other": "intervals.icu does not pass on {{count}} activities, for example because they came only through Strava.",
     "disconnected": "{{name}}'s connection is removed and Weekbeat's access at intervals.icu withdrawn. Activities taken over stay until you delete them.",
@@ -2118,6 +2118,15 @@
       "no": "No thanks",
       "declined": "All right, no story. You find them under “Discover” if you change your mind."
     }
+  },
+  "unsorted": {
+    "title": "What was this?",
+    "text_one": "{{device}}, {{when}}, {{count}} minute. The watch only calls it “{{type}}”.",
+    "text_other": "{{device}}, {{when}}, {{count}} minutes. The watch only calls it “{{type}}”.",
+    "choose": "Please choose",
+    "leave": "Leave it out",
+    "saved": "Added, it counts for your week.",
+    "left": "Left out."
   },
   "recorded": {
     "title": "Was that your session?",

@@ -10,6 +10,7 @@ const {
   allowDistance,
   finishConnect,
   startConnect,
+  sortRecording,
   syncGarmin,
   disconnectGarmin,
   deleteGarminActivities,
@@ -213,7 +214,7 @@ describe('syncing', () => {
   it('fetches the last weeks once and logs new activities as Garmin with the device', async () => {
     await connect();
     const f = fetchStub({ [LIST]: list });
-    expect(await syncGarmin('p1', now, f.fn)).toEqual({ added: 1, unknownTypes: { Kitesurf: 1 }, unavailable: 1 });
+    expect(await syncGarmin('p1', now, f.fn)).toEqual({ added: 1, unsorted: 1, unavailable: 1 });
     const url = new URL(f.calls[0]!.url);
     // Monday 9 Nov (four weeks before this week's Monday) up to today.
     expect(url.searchParams.get('oldest')).toBe('2026-11-09');
@@ -233,6 +234,31 @@ describe('syncing', () => {
     // A second sync adds nothing.
     expect((await syncGarmin('p1', now, fetchStub({ [LIST]: list }).fn)).added).toBe(0);
     expect(await garminStatus('p1')).toMatchObject({ activities: 1 });
+  });
+
+  it('asks what an unknown recording was, once', async () => {
+    await connect();
+    const sync = () => syncGarmin('p1', now, fetchStub({ [LIST]: list }).fn);
+    const waiting = async () => (await garminStatus('p1'))!.state.unsorted!;
+    await sync();
+    const [kite] = await waiting();
+    expect(kite).toMatchObject({ type: 'Kitesurf', start: '2026-12-07T07:00', durationMin: 60 });
+    await sortRecording('p1', kite!, 'surfing');
+    // A second tap changes nothing.
+    await sortRecording('p1', kite!, 'surfing');
+    const logs = (await db.loggedActivities.toArray()).filter((l) => l.activityTypeId === 'surfing');
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ sourceRef: 'intervals:i2', source: 'garmin', durationMin: 60 });
+    expect(logs[0]).not.toHaveProperty('type');
+    expect(await waiting()).toEqual([]);
+    expect((await sync()).unsorted).toBe(0);
+
+    // Left out: no log, and not asked again.
+    await db.loggedActivities.clear();
+    expect((await sync()).unsorted).toBe(1);
+    await sortRecording('p1', kite!, undefined);
+    expect((await sync()).unsorted).toBe(0);
+    expect(await db.loggedActivities.count()).toBe(1);
   });
 
   it('needs a connection, and forgets a token intervals.icu no longer accepts', async () => {
