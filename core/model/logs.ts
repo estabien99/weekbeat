@@ -100,19 +100,36 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
   });
 }
 
+/** Ways a watch may name the same outing: a planned mountain bike ride is often recorded as just "Ride" (#230). */
+const OUTINGS: readonly (readonly Id[])[] = [
+  ['mtb', 'cycling', 'cycling-easy'],
+  ['jogging', 'trail-running'],
+  ['brisk-walking', 'nordic-walking', 'hiking', 'day-hike', 'trekking'],
+];
+
+/** Both are rides, both runs or both walks. Other sports are no outing. */
+export const sameOuting = (a: Id, b: Id): boolean => OUTINGS.some((o) => o.includes(a) && o.includes(b));
+
 /**
- * The accepted coach session without a place that the recording clearly is: it covers most of the planned time, and no
- * other session or log of the person shares as much time with it. A recording can't be corrected in the app, so an
- * unclear one completes nothing; the person is asked instead.
+ * The accepted session without a place that the recording clearly is: a coach session (for a recording of one of the
+ * `coachTypes`) or a ride, run or walk recorded as one. It covers most of the planned time, and no other session or
+ * log of the person shares as much time with it. A recording can't be corrected in the app, so an unclear one
+ * completes nothing; the person is asked instead.
  */
-async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<PlannedSession | undefined> {
+async function plannedSessionOf(
+  db: WeekbeatDB,
+  l: LoggedActivity,
+  coachTypes: ReadonlySet<Id>,
+): Promise<PlannedSession | undefined> {
   if (l.micro || l.plannedSessionId) return undefined;
   const planned = (await db.plannedSessions.where('profileId').equals(l.profileId).toArray()).filter(
     (s) => s.status === 'accepted' || s.status === 'done',
   );
   const logs = (await db.loggedActivities.where('profileId').equals(l.profileId).toArray()).filter((o) => !o.micro);
   return planned.find((s) => {
-    if (s.status !== 'accepted' || !(s.programmeId || s.coachId) || s.workout || s.placeId) return false;
+    if (s.status !== 'accepted' || s.workout || s.placeId) return false;
+    const coached = (s.programmeId || s.coachId) && coachTypes.has(l.activityTypeId);
+    if (!coached && !sameOuting(s.activityTypeId, l.activityTypeId)) return false;
     const shared = overlapMin(s, l);
     return shared * 2 > s.durationMin && [...planned, ...logs].every((o) => o.id === s.id || overlapMin(o, l) < shared);
   });
@@ -123,8 +140,10 @@ async function coachSessionOf(db: WeekbeatDB, l: LoggedActivity): Promise<Planne
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
  * once; it only gets its kilometres when it had none yet (#210). Returns how many were added.
  *
- * A recording of one of the `coachTypes` that clearly is an accepted coach session (`coachSessionOf`) completes it (#198): it is done, without
- * asking, and counts as the planned activity, as when tapped (a watch only says "strength"). A session at a place stays open, because only the person knows whether it was a visit there.
+ * A recording that clearly is an accepted coach session (#198) or a planned ride, run or walk (#230) completes it
+ * (`plannedSessionOf`): it is done, without asking, and counts as the planned activity, as when tapped (a watch often
+ * only says "strength" or "ride"). A session at a place stays open, because only the person knows whether it was a
+ * visit there.
  */
 export async function addRecordedLogs(
   db: WeekbeatDB,
@@ -150,7 +169,7 @@ export async function addRecordedLogs(
         continue;
       }
       if (key) known.set(key, l);
-      const session = coachTypes.has(l.activityTypeId) ? await coachSessionOf(db, l) : undefined;
+      const session = await plannedSessionOf(db, l, coachTypes);
       await addLog(db, {
         ...l,
         mergedIntoId: undefined,
