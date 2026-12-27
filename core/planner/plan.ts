@@ -190,8 +190,8 @@ function mixNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
         kind: 'no-distance',
         profileId: profile.id,
         text: {
-          de: `${name.de}: Weekbeat kennt deine übliche Runde noch nicht. Trag sie unter „Deine Band“ ein, dann plant es deine Kilometer.`,
-          en: `${name.en}: Weekbeat does not know your usual round yet. Add it under “Your band” and it plans your kilometres.`,
+          de: `${name.de}: Weekbeat kennt deine übliche Runde noch nicht. Trag sie unter „Ich“ bei „Meine Ziele“ ein, dann plant es deine Kilometer.`,
+          en: `${name.en}: Weekbeat does not know your usual round yet. Add it under “Me”, in “My goals”, and it plans your kilometres.`,
         },
       };
     }

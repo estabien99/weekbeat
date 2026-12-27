@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { journeys } from '../exercises/journeys/index.ts';
-import { FIRST_JOURNEY, gearFits, surpriseJourney } from './surpriseJourney.ts';
+import { FIRST_JOURNEY, gearFits, suggestJourneys, surpriseJourney } from './surpriseJourney.ts';
 
 const by = (id: string) => journeys.find((j) => j.id === id)!;
 
@@ -27,5 +27,30 @@ describe('pick one for me', () => {
   it('has nothing left when everything is started', () => {
     const runs = journeys.map((j) => ({ journeyId: j.id }));
     expect(surpriseJourney(journeys, runs, [], 'x')).toBeUndefined();
+  });
+});
+
+describe('the few journeys shown first', () => {
+  const ids = (hobbies: string[], runs: string[] = []) =>
+    suggestJourneys(
+      journeys,
+      runs.map((journeyId) => ({ journeyId })),
+      [],
+      hobbies,
+    ).map((j) => j.id);
+
+  it('starts with what goes with the sports, each once', () => {
+    expect(ids(['mtb', 'cycling', 'day-hike'])).toEqual(['out-of-the-saddle', 'sure-footed', 'push-up']);
+    expect(ids(['day-hike', 'boxing'])).toEqual(['sure-footed', 'round-one', 'push-up']);
+  });
+
+  it('never runs dry before three for a new person without equipment', () => {
+    for (const h of ['mtb', 'day-hike', 'trekking', 'sport-climbing', 'boxing', 'yoga'])
+      expect(ids([h])).toHaveLength(3);
+  });
+
+  it('leaves out what is started or needs equipment that is missing', () => {
+    expect(ids(['bouldering', 'yoga'])).toEqual(['push-up', 'evening', 'sure-footed']);
+    expect(ids(['mtb'], ['out-of-the-saddle', 'push-up'])).toEqual(['evening', 'sure-footed', 'bridge']);
   });
 });

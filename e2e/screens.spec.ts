@@ -677,9 +677,12 @@ for (const lang of ['de', 'en'] as const) {
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
-      // The Pfad is a short overview: no journey and no rhythm yet, each with its way in.
+      // Entdecken is a short overview: nothing is running, so the routines wait behind "Mehr".
       const rhythmLink = page.getByRole('link', { name: new RegExp(`^${t.path.links.rhythm}`) });
       await expect(page.getByRole('region', { name: t.journey.now.none })).toBeVisible();
+      await expect(rhythmLink).toHaveCount(0);
+      await shot(page, '10-path-first', project, lang);
+      await openDiscover(page, lang);
       await expect(rhythmLink).toContainText(t.path.links.rhythmText);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -698,6 +701,7 @@ for (const lang of ['de', 'en'] as const) {
 
       // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
       await tab(page, t.nav.path).click();
+      await openDiscover(page, lang);
       await rhythmLink.click();
       await expect(page).toHaveTitle(title(t.path.rhythm.title));
       await expect(tab(page, t.nav.path)).toHaveAttribute('aria-current', 'page');
@@ -741,11 +745,12 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
-      await page.getByRole('link', { name: t.track.back }).click();
+      await page.getByRole('link', { name: `‹ ${t.track.back}` }).click();
       await expect(rhythmLink).toContainText(microName);
       await expect(page.locator('.journey-rhythm')).toContainText(
         lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics',
       );
+      await openDiscover(page, lang);
       await page.getByRole('link', { name: new RegExp(`^${t.practice.title}`) }).click();
       await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
@@ -1292,6 +1297,11 @@ async function openWeekMore(page: Page, lang: Lang) {
 async function openMore(page: Page, lang: Lang) {
   await expect(page.locator('section > .today-more > summary')).toContainText(T[lang].today.more);
   await page.locator('section > .today-more > summary').click();
+}
+
+/** Opens the rest behind "Mehr entdecken". */
+async function openDiscover(page: Page, lang: Lang) {
+  await page.getByText(T[lang].path.links.more, { exact: true }).click();
 }
 
 async function quickSetup(page: Page, lang: Lang) {
@@ -2881,9 +2891,22 @@ for (const lang of ['de', 'en'] as const) {
         has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
       });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
+    const all = t.journey.all.replace('{{count}}', '28');
     await shot(page, '13r-journey-choose', project, lang);
     // "Pick one for me" shows another journey that needs nothing the household lacks.
     const shown = card.locator('h4').first();
+    // Nothing is picked for the person: a few that fit, the rest behind one tap.
+    await expect(shown).toHaveCount(0);
+    await expect(card.locator('.journey-few button')).toHaveCount(3);
+    await expect(card).toContainText(t.journey.inWeek);
+    await card.getByText(all).click();
+    await expect(card.locator('.journey-picks button')).toHaveCount(28);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13s-journey-all', project, lang);
+    await card.locator('.journey-few button').first().click();
+    await expect(shown).toBeFocused();
     const before = (await shown.textContent())!;
     await button(t.journey.surprise).click();
     await expect(shown).not.toHaveText(before);
@@ -3320,6 +3343,7 @@ for (const lang of ['de', 'en'] as const) {
     const squat = library.find((e) => e.id === squatFile.steps[0]!.exerciseId)!;
     const name = squatFile.name[lang];
     const card = page.getByRole('region', { name: t.journey.title });
+    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
     await card.getByRole('button', { name, exact: true }).click();
     // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
     const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
@@ -3380,6 +3404,7 @@ for (const lang of ['de', 'en'] as const) {
     const button = (name: string) => card.getByRole('button', { name, exact: true });
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
     const catPlank = library.find((e) => e.id === 'cat-plank')!.name[lang];
+    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
     await button(plank).click();
     await button(t.journey.start.replace('{{name}}', plank)).click();
 

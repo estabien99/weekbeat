@@ -32,7 +32,7 @@ import { JourneyRhythm } from './JourneyRhythm.tsx';
 import { TakeRhythm } from './TakeRhythm.tsx';
 import { JourneyRecord } from './ui/JourneyRecord.tsx';
 
-/** "You are here" on the Pfad (#139): the journey in focus, its current step and the one thing to do about it. */
+/** "You are here" under "Entdecken" (#139): the journey in focus, its current step and the one thing to do about it. */
 export function JourneyNow({ profile, today }: { profile: Profile; today: string }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -110,7 +110,8 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     return (
       <section className="hero journey-now" aria-labelledby="journey-now">
         <div className="journey-now-head">
-          <JourneyRecord journey={focus?.journey} progress={focus?.progress} />
+          {/* Without a choice the record is empty and only takes room from the words. */}
+          {focus && <JourneyRecord journey={focus.journey} progress={focus.progress} />}
           <div>
             {focus && <p className="eyebrow">{focus.journey.name[lang]}</p>}
             <h3 className="hero-title" id="journey-now">

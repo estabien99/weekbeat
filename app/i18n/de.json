@@ -21,7 +21,7 @@
     "journeyDays_other": "Diese Woche an {{count}} Tagen dabei.",
     "journeyNone": "Diese Woche noch nicht dabei.",
     "journeyHint": "Tippe auf „{{button}}“, dann schlägt Weekbeat dir Tage vor.",
-    "journey": "Deine Reise: {{name}}",
+    "journey": "Du lernst: {{name}}",
     "journeySuggested_one": "{{count}} Tag vorgeschlagen.",
     "journeySuggested_other": "{{count}} Tage vorgeschlagen.",
     "more": "Mehr zur Woche",
@@ -88,7 +88,7 @@
     "person": "Person",
     "places": "Orte",
     "today": "Heute",
-    "path": "Pfad",
+    "path": "Entdecken",
     "me": "Ich"
   },
   "today": {
@@ -107,8 +107,8 @@
     "notTodayLabel": "{{activity}}: Klappt heute nicht, Alternativen zeigen",
     "blockMore": "Zum Block",
     "stepOf": "Schritt {{n}} von {{of}}",
-    "stepCard": "Dein Rhythmus: {{name}}",
-    "toPath": "Zum Pfad",
+    "stepCard": "Deine Routine: {{name}}",
+    "toPath": "Zu „Entdecken“",
     "more": "Mehr für heute",
     "storm": "Gewitter vorhergesagt. Geh lieber an einem anderen Tag raus oder trainiere drinnen.",
     "weekDone": "{{done}} von {{count}} geschafft",
@@ -127,21 +127,21 @@
     "moreExercise": "Mehr für heute, auch deine Übung"
   },
   "path": {
-    "title": "Pfad",
-    "intro": "Deine Reise und der Rhythmus, der sie trägt.",
-    "pathsTitle": "Rhythmen",
+    "title": "Entdecken",
+    "intro": "Alles hier ist freiwillig. Dein Plan funktioniert auch ohne.",
+    "pathsTitle": "Routinen",
     "choose": {
-      "long": "Wochenrhythmus wählen",
-      "micro": "Mikro-Rhythmus wählen"
+      "long": "Routine für die Woche wählen",
+      "micro": "Routine für kurze Pausen wählen"
     },
-    "walk": "Rhythmus „{{name}}“ mitnehmen",
+    "walk": "Routine „{{name}}“ starten",
     "switchTo": "Zu „{{name}}“ wechseln",
-    "leave": "Rhythmus beenden",
+    "leave": "Routine beenden",
     "goal": {
       "block": "Mache einen Übungsblock fertig: starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
       "days": "Trainiere {{what}} an {{days}} pro Woche, in {{weeks}}.",
       "minutes": "Komme auf {{minutes}} Minuten Bewegung pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}.",
-      "micro": "Mache an {{days}} pro Woche eine Mikro-Einheit, in {{weeks}}.",
+      "micro": "Mache an {{days}} pro Woche eine kurze Bewegungspause, in {{weeks}}.",
       "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) mindestens eine saubere Wiederholung mehr als beim Starttest.",
       "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
       "or": " oder ",
@@ -155,14 +155,14 @@
     },
     "thisWeek": "Diese Woche: {{done}} von {{target}} Tagen",
     "weeksMet": "Wochen geschafft: {{done}} von {{target}}",
-    "finished": "Du hast alle Schritte dieses Rhythmus geschafft.",
+    "finished": "Du hast alle Schritte dieser Routine geschafft.",
     "nDays_one": "{{count}} Tag",
     "nDays_other": "{{count}} Tagen",
     "thisWeekMinutes": "Diese Woche: {{done}} von {{target}} Minuten",
     "suggest": {
       "title": "Passt zu dir",
-      "intro": "Vorschläge aus dem, was du tust, und aus den WHO-Zielen. Du entscheidest, ob du einen Rhythmus mitnimmst.",
-      "complement": "Dazu, was du zuletzt gemacht hast ({{activities}}), passt dieser Rhythmus.",
+      "intro": "Vorschläge aus dem, was du tust, und aus den WHO-Zielen. Du entscheidest, ob du eine Routine startest.",
+      "complement": "Dazu, was du zuletzt gemacht hast ({{activities}}), passt diese Routine.",
       "gap": {
         "strength": "Im Schnitt {{average}} Krafttage pro Woche in den letzten Wochen, die WHO nennt {{target}}.",
         "aerobic": "Im Schnitt {{average}} Minuten Bewegung pro Woche in den letzten Wochen, die WHO nennt mindestens {{target}}."
@@ -172,33 +172,33 @@
     "coop": {
       "walk": "Gemeinsam gehen: „{{name}}“",
       "hint": "Gemeinsam: Ein Schritt zählt, wenn ihn alle im Haushalt geschafft haben. Niemand wird verglichen.",
-      "with": "Ihr haltet diesen Rhythmus gemeinsam mit {{names}}. Ein Schritt zählt, wenn ihn alle geschafft haben.",
+      "with": "Ihr haltet diese Routine gemeinsam mit {{names}}. Ein Schritt zählt, wenn ihn alle geschafft haben.",
       "alone": "Die anderen im Haushalt sind nicht mehr dabei. Du gehst allein weiter.",
-      "leave": "Gemeinsamen Rhythmus beenden",
+      "leave": "Gemeinsame Routine beenden",
       "leaveNote": "Wenn du aussteigst, gehen die anderen weiter."
     },
     "refresher": {
       "title": "Auffrischen",
-      "offer": "Du hast den Rhythmus geschafft. Zum Auffrischen kommt ein Schritt noch einmal: {{step}}",
+      "offer": "Du hast die Routine geschafft. Zum Auffrischen kommt ein Schritt noch einmal: {{step}}",
       "start": "Auffrischen starten",
       "running": "Auffrischen läuft: {{step}}",
       "done": "Aufgefrischt: „{{step}}“ ist wieder geschafft."
     },
     "links": {
-      "label": "Mehr auf dem Pfad",
-      "journey": "Alle Reisen und Schritte",
-      "journeyText": "{{count}} Reisen, Schritt für Schritt",
-      "blockText": "2–4 Wochen gezielt an einer Übung",
+      "label": "Alles zum Entdecken",
+      "blockText": "2–4 Wochen gezielt an einer Übung, mit Test am Anfang und am Ende",
       "blockRunning": "Läuft: {{name}}",
-      "rhythm": "Rhythmen und ihre Schritte",
-      "rhythmText": "Für die Woche und für kurze Pausen"
+      "rhythm": "Routinen",
+      "rhythmText": "Feste Gewohnheiten für die Woche und für kurze Pausen",
+      "more": "Mehr entdecken",
+      "trackText": "Deine Woche als Musik. Jede Einheit spielt ein Instrument."
     },
     "rhythm": {
-      "title": "Dein Wochenrhythmus",
-      "intro": "Er gibt deiner Woche den Takt und trägt deine Reise. Jede Reise bringt einen passenden mit, du kannst jederzeit wechseln.",
-      "none": "Noch keiner. Er gibt deiner Woche den Takt.",
-      "open": "Rhythmus ansehen",
-      "take": "„{{name}}“ mitnehmen"
+      "title": "Deine Routine",
+      "intro": "Eine feste Gewohnheit für die Woche, zum Beispiel zwei Krafttage. Weekbeat schlägt dann öfter vor, was dazu passt. Du kannst jederzeit wechseln.",
+      "none": "Noch keine. Mit ihr schlägt Weekbeat öfter vor, was zu deiner Übung passt.",
+      "open": "Routine ansehen",
+      "take": "„{{name}}“ starten"
     }
   },
   "me": {
@@ -209,7 +209,7 @@
       "paused": "{{name}}: Pause bis {{date}}",
       "paused_self": "Pause bis {{date}}",
       "people": "Personen und Zeiten",
-      "mixText": "Wochenziele, Mischung und Rhythmus",
+      "mixText": "Wochenziele und wovon du mehr oder weniger möchtest",
       "placesText": "Studios, Anfahrt und Mitgliedschaften",
       "exercisesText": "Anleitungen zum Nachschlagen",
       "connect": "Garmin, Kalender und Wetter",
@@ -410,11 +410,11 @@
     "durationMin": "Die Dauer muss eine ganze Zahl ab 1 sein.",
     "workout": "Für dieses Workout gibt es keine passenden Übungen.",
     "log": "Diesen Eintrag gibt es nicht mehr.",
-    "coop": "Gemeinsam einen Rhythmus halten geht nur im Spielmodus „Gemeinsam im Haushalt“ mit mindestens zwei Personen.",
-    "refresher": "Dieser Rhythmus wurde schon aufgefrischt.",
+    "coop": "Gemeinsam eine Routine halten geht nur im Spielmodus „Gemeinsam im Haushalt“ mit mindestens zwei Personen.",
+    "refresher": "Diese Routine wurde schon aufgefrischt.",
     "paused": "Dein Plan ruht gerade (Pause oder Gesundheits-Check). Solange wird nichts eingetragen.",
     "routine": "Diese Bewegungspause gibt es nicht.",
-    "minutes": "Eine Mikro-Einheit dauert 2–10 Minuten.",
+    "minutes": "Eine kurze Bewegungspause dauert 2–10 Minuten.",
     "reps": "Bitte eine ganze Zahl ab 1 eingeben.",
     "exercise": "Bitte eine Übung wählen.",
     "fromWorkMin": "Die Zeit von der Arbeit muss eine ganze Zahl ab 0 sein.",
@@ -427,7 +427,7 @@
   },
   "data": {
     "title": "Deine Daten",
-    "explain": "Alles liegt nur auf diesem Gerät. Sichere es als Datei, um es auf ein anderes Gerät zu bringen oder aufzubewahren. Bilder aus deinen Reisen sind nicht in der Datei.",
+    "explain": "Alles liegt nur auf diesem Gerät. Sichere es als Datei, um es auf ein anderes Gerät zu bringen oder aufzubewahren. Bilder zu deinen Übungen sind nicht in der Datei.",
     "export": "Daten exportieren",
     "import": "Daten importieren",
     "exported": "Export gespeichert.",
@@ -695,7 +695,7 @@
       "sessions": "{{count}} Einheiten",
       "streak": "{{count}} Wochen in Folge",
       "variety-week": "{{count}} Bereiche in einer Woche",
-      "path-finished": "Rhythmus geschafft: {{name}}",
+      "path-finished": "Routine geschafft: {{name}}",
       "variants-tried": "Alle Varianten probiert: {{name}}",
       "challenge": "{{name}}: {{what}}"
     },
@@ -1037,8 +1037,8 @@
     "none": "Nichts dabei? Kein Problem, die Workouts ohne Geräte bleiben.",
     "workouts": "Damit gehen diese Workouts",
     "planned": "Weekbeat schlägt sie ab jetzt auch von selbst vor, für zu Hause.",
-    "journey": "Dazu passt die Reise",
-    "journeyNote": "Ist sie deine aktive Reise, können Workouts zu Hause mit ihrem nächsten Schritt beginnen.",
+    "journey": "Damit kannst du lernen:",
+    "journeyNote": "Lernst du gerade eine davon, können Workouts zu Hause mit dem nächsten Schritt beginnen.",
     "link": "Geräte zu Hause eintragen"
   },
   "workout": {
@@ -1213,7 +1213,7 @@
     "toRunning": "Zum laufenden Übungsblock"
   },
   "micro": {
-    "eyebrow": "Mikro",
+    "eyebrow": "Kurze Pause",
     "title": "Kurze Bewegungspause",
     "intro": "2–10 Minuten, im Stehen, ohne Matte und ohne Springen. Jede Bewegung zählt für deine Wochenminuten.",
     "minutes": "Dauer",
@@ -1221,8 +1221,8 @@
     "undone": "Bewegungspause wieder entfernt.",
     "today_one": "Heute: {{count}} Bewegungspause",
     "today_other": "Heute: {{count}} Bewegungspausen",
-    "noPath": "Du hast gerade keinen Mikro-Rhythmus.",
-    "choosePath": "Mikro-Rhythmus wählen",
+    "noPath": "Du hast gerade keine Routine für kurze Pausen.",
+    "choosePath": "Routine für Pausen wählen",
     "needs": "Dafür brauchst du: {{list}}.",
     "how": "So geht’s",
     "or": "Oder einfach kurz bewegen"
@@ -1379,19 +1379,19 @@
     "addDistance": "Auch Kilometer abrufen"
   },
   "mix": {
-    "title": "Deine Mischung",
+    "title": "Mehr oder weniger wovon?",
     "hint": "Wovon möchtest du gerade mehr oder weniger? Weekbeat verteilt die nächsten Vorschläge danach. Schon übernommene Einheiten bleiben.",
     "more": "Mehr",
     "normal": "Normal",
     "less": "Weniger",
     "off": "Gerade nicht",
     "dark": "Ich fahre auch im Dunkeln (mit Licht)",
-    "change": "Mehr oder weniger von etwas? Mischung anpassen"
+    "change": "Mehr oder weniger von etwas? Hier anpassen"
   },
   "track": {
     "title": "Dein Track",
     "open": "Track öffnen",
-    "back": "Zum Pfad",
+    "back": "Entdecken",
     "week": "KW {{week}}",
     "bpm": "{{bpm}} BPM",
     "cardEmpty": "Noch Stille. Sobald deine Woche steht, klingt sie.",
@@ -1429,7 +1429,7 @@
       },
       "percussion": {
         "name": "Percussion",
-        "what": "Mikro-Einheiten und Übungssätze"
+        "what": "Kurze Pausen und Übungssätze"
       }
     },
     "legend": "Durchgezogen heißt gespielt, gepunktet heißt geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge.",
@@ -1516,9 +1516,9 @@
     "together": "Am selben Tag aktiv: {{days}}."
   },
   "journey": {
-    "title": "Deine Reisen",
-    "intro": "Skills, die sich Schritt für Schritt öffnen. Was offen ist, bleibt offen.",
-    "choose": "Reise wählen",
+    "title": "Übung lernen",
+    "intro": "Such dir aus, was du können möchtest, zum Beispiel einen Klimmzug. Du übst einen kleinen Schritt, bis er sitzt. Dann kommt der nächste.",
+    "choose": "Übung wählen",
     "area": {
       "strength": "Kraft",
       "balance": "Balance",
@@ -1531,7 +1531,7 @@
       "next": "Noch zu",
       "first": "Hier geht es los"
     },
-    "notStarted": "Starte die Reise, dann kannst du Sätze und Tests eintragen.",
+    "notStarted": "Noch nicht gestartet. Danach kannst du hier Sätze und Tests eintragen.",
     "start": "{{name}} starten",
     "free": "Freigeschaltet. Üb es frei, so oft du magst.",
     "known": "Kannst du schon. Üb es frei, so oft du magst.",
@@ -1561,39 +1561,39 @@
     "markKnown": "Kann ich schon",
     "unmarkKnown": "Doch noch üben",
     "listen": "„{{sound}}“ anhören",
-    "paused": "Dein Plan ruht gerade. Die Reise wartet auf dich.",
+    "paused": "Dein Plan ruht gerade. Deine Übung wartet auf dich.",
     "finished": "Alle Schritte sind frei. Spiel damit, wie du magst.",
     "now": {
-      "none": "Wohin geht deine Reise?",
-      "noneText": "Such dir einen Skill aus. Er öffnet sich Schritt für Schritt.",
-      "finished": "Reise geschafft",
-      "chooseNext": "Nächste Reise wählen",
+      "none": "Möchtest du etwas Neues können?",
+      "noneText": "Such dir eine Übung aus und lern sie in kleinen Schritten. Weekbeat schlägt dafür kurze Übungstage vor, dein Wochenziel bleibt gleich.",
+      "finished": "Alle Schritte geschafft",
+      "chooseNext": "Nächste Übung wählen",
       "open": "Schritt öffnen"
     },
-    "chooseOther": "Andere Reise wählen",
+    "chooseOther": "Andere Übung wählen",
     "fork": {
       "hidden": "Hier teilt sich dein Weg",
-      "hiddenText": "Skill und Rhythmus zusammen öffnen eine neue Richtung. Welche, siehst du dann.",
+      "hiddenText": "Die Übung und eine Routine zusammen öffnen eine neue Richtung. Welche, siehst du dann.",
       "skill": "Schaffe: {{name}}",
-      "rhythm": "Halte den Rhythmus: {{name}}",
+      "rhythm": "Halte die Routine: {{name}}",
       "met": "Geschafft:",
       "open": "Noch offen:",
       "discovered": "Neue Richtung entdeckt",
-      "discoveredText": "Du kannst „{{skill}}“ und hältst deinen Rhythmus „{{rhythm}}“. Beides zusammen öffnet diese Weiche.",
+      "discoveredText": "Du kannst „{{skill}}“ und hältst deine Routine „{{rhythm}}“. Beides zusammen öffnet eine neue Richtung.",
       "otherStays": "Die andere Richtung bleibt offen. Du kannst jederzeit wechseln, nichts geht verloren.",
       "sounds": "Neue Sounds: {{sounds}}",
       "take": "Diese Richtung nehmen",
       "takeLabel": "Diese Richtung nehmen: {{name}}",
       "taken": "{{name}}: Der nächste Schritt ist offen.",
       "here": "Hier bist du unterwegs.",
-      "title": "Deine Weiche",
+      "title": "Deine Richtung",
       "following": "Du bist unterwegs: {{name}}. Die andere Richtung bleibt offen.",
-      "see": "Weiche ansehen",
+      "see": "Richtungen ansehen",
       "choose": "Such dir aus, wohin es weitergeht. Die andere Richtung bleibt offen.",
-      "waiting": "Den Skill hast du. Jetzt fehlt noch der Rhythmus „{{name}}“.",
-      "countsFrom": "Der Rhythmus zählt ab dem Tag, an dem du ihn mitnimmst."
+      "waiting": "Die Übung kannst du. Jetzt fehlt noch die Routine „{{name}}“.",
+      "countsFrom": "Die Routine zählt ab dem Tag, an dem du sie startest."
     },
-    "withRhythm": "Dazu bekommst du den passenden Wochenrhythmus: {{name}}.",
+    "withRhythm": "Dazu startet die Routine „{{name}}“: Weekbeat schlägt dann öfter vor, was dazu passt.",
     "short": {
       "reps": "{{value}} Wdh.",
       "seconds": "{{value}} Sek."
@@ -1608,7 +1608,7 @@
       "exercise": "Neue Übung am Wegrand: {{name}}",
       "journey": "Neue Richtung: Von hier geht es gut weiter zu „{{name}}“",
       "hear": "Deinen Song hören",
-      "look": "Reise ansehen",
+      "look": "Übung ansehen",
       "on": "{{amount}}, am {{date}}",
       "reps_one": "{{count}} Wiederholung",
       "reps_other": "{{count}} Wiederholungen",
@@ -1629,7 +1629,7 @@
       "seconds_one": "{{count}} Sekunde halten an einem Tag",
       "seconds_other": "{{count}} Sekunden halten an einem Tag",
       "days_one": "Deinen Schritt an einem Tag",
-      "days_other": "Alle {{count}} Schritte deiner Reise an einem Tag",
+      "days_other": "Alle {{count}} Schritte deiner Übung an einem Tag",
       "ready": "Du warst zuletzt schon nah dran. Wenn du Lust hast, ist das etwas für dich.",
       "today": "Heute {{done}} von {{target}}",
       "how": {
@@ -1637,7 +1637,7 @@
         "seconds": "Verteil kurze Haltezeiten über den Tag und lass jedes Mal etwas übrig. Leichtere Varianten zählen genauso. Wenn etwas wehtut oder die Haltung nachlässt, hör auf.",
         "days": "Ein sauberer Satz von jedem Schritt, verteilt über den Tag, wie es passt. Wenn etwas wehtut, hör auf."
       },
-      "optional": "Ein Extra, kein Muss. Es läuft nicht ab, und deine Reise geht auch ohne weiter.",
+      "optional": "Ein Extra, kein Muss. Es läuft nicht ab, und du lernst auch ohne weiter.",
       "on": "Geschafft am {{date}}",
       "new": "Große Herausforderung geschafft! Dein Track hat jetzt eine Fanfare.",
       "sound": "Dein Track hat dafür eine Fanfare. Mit jeder weiteren wird sie länger.",
@@ -1645,39 +1645,42 @@
       "why": "Woher die Tipps kommen",
       "source": "Quelle"
     },
-    "surprise": "Such eine für mich aus"
+    "surprise": "Such eine für mich aus",
+    "inWeek": "In deiner Woche: Weekbeat schlägt dir dafür bis zu zwei Übungstage vor, ein Satz reicht. Dein Wochenziel ändert sich nicht.",
+    "fits": "Zum Beispiel für dich",
+    "all": "Alle {{count}} Übungen"
   },
   "snack": {
     "weekTitle": "So übst du diesen Schritt",
-    "plan": "Snacks einplanen",
+    "plan": "Übungstage einplanen",
     "workout": "Workout einplanen",
     "which": "An welchen Tagen?",
     "what": "Ein sauberer Satz, wann es in den Tag passt.",
     "pickDay": "Bitte mindestens einen Tag wählen.",
     "confirm": "In die Woche legen",
-    "planned_one": "{{count}} Snack liegt in deiner Woche.",
-    "planned_other": "{{count}} Snacks liegen in deiner Woche.",
-    "on": "Snack am {{day}}",
+    "planned_one": "{{count}} Übungstag liegt in deiner Woche.",
+    "planned_other": "{{count}} Übungstage liegen in deiner Woche.",
+    "on": "Üben am {{day}}",
     "remove": "Entfernen",
-    "removeLabel": "Entfernen: Snack am {{day}}",
-    "eyebrow": "Übungs-Snack",
-    "why": "Von dir eingeplant, aus deiner Reise „{{journey}}“.",
+    "removeLabel": "Entfernen: Üben am {{day}}",
+    "eyebrow": "Kurz üben",
+    "why": "Von dir eingeplant. Du lernst gerade „{{journey}}“.",
     "whyOwn": "Von dir eingeplant.",
     "done": "Satz drin. Dein Track hat einen Beat mehr.",
     "set": "Satz gemacht",
     "setLabel": "Satz gemacht: {{name}}",
     "notTodayLabel": "Heute nicht: {{name}}",
-    "inWeek": "Übungs-Snack: {{name}}",
+    "inWeek": "Kurz üben: {{name}}",
     "notToday": "Heute nicht",
-    "list": "Übungs-Snacks",
+    "list": "Kurz üben",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
-    "suggested": "Für deine Reise „{{journey}}“."
+    "suggested": "Weil du gerade „{{journey}}“ lernst."
   },
   "song": {
     "title": "Dein Song",
     "play": "Song abspielen",
     "playFrom": "Ab hier hören:",
-    "none": "Dein Song beginnt mit deiner ersten Reise.",
+    "none": "Dein Song beginnt, wenn du deine erste Übung lernst.",
     "empty": "Noch still. Dein erster Übungstag bringt den Puls, der erste geschaffte Schritt das erste Instrument.",
     "parts": "Die Teile",
     "journeys": "Deine Songs",
@@ -1731,10 +1734,10 @@
   "finale": {
     "title": "Dein Mix",
     "back": "Zum Song",
-    "done": "Reise geschafft",
-    "teaser": "Dein ganzer Song am Stück, mit der Geschichte deiner Reise und deinen Bildern.",
+    "done": "Alle Schritte geschafft",
+    "teaser": "Dein ganzer Song am Stück, mit deiner Geschichte und deinen Bildern.",
     "open": "Mix und Geschichte abspielen",
-    "notYet": "Den Mix gibt es, sobald alle Schritte deiner Reise geschafft sind.",
+    "notYet": "Den Mix gibt es, sobald du alle Schritte der Übung geschafft hast.",
     "play": "Mix abspielen",
     "previous": "Zurück",
     "next": "Weiter",
@@ -1767,7 +1770,7 @@
       ]
     },
     "pictureTitle": "Bild für deinen Mix",
-    "pictureHint": "Eigene Bilder laufen am Ende der Reise im Mix mit. Sie bleiben auf diesem Gerät und sind nicht im Export.",
+    "pictureHint": "Eigene Bilder laufen am Ende im Mix mit. Sie bleiben auf diesem Gerät und sind nicht im Export.",
     "pictureAdd": "Bild hinzufügen",
     "pictureChange": "Bild ändern",
     "pictureRemove": "Bild entfernen",
@@ -1831,7 +1834,7 @@
       "title": "{{activity}} ziehst du durch",
       "text": "{{hit}} von {{of}} abgehakt. Alles andere: {{otherHit}} von {{otherOf}}.",
       "action": "Öfter vorschlagen",
-      "used": "Gespeichert. {{activity}} kommt öfter vor. Ändern kannst du das unter „Ich“ bei „Deine Mischung“."
+      "used": "Gespeichert. {{activity}} kommt öfter vor. Ändern kannst du das unter „Ich“ bei „Meine Ziele“."
     },
     "together": {
       "title": "Gemeinsam klappt es öfter",
@@ -2034,11 +2037,11 @@
     "km": "{{km}} km"
   },
   "band": {
-    "title": "Deine Band",
-    "members": "Wer spielt mit?",
+    "title": "Meine Ziele",
+    "members": "Deine Wochenziele",
     "wholeWeek": "Ganze Woche",
-    "hint": "Jede Aktivität hat ihr eigenes Wochenziel. Wer den Ton angibt, bekommt zuerst einen Platz in der Woche.",
-    "draft": "Ein Vorschlag aus dem, was du gern machst. Ändere, was nicht passt. Er zählt erst, wenn du die Band startest.",
+    "hint": "Jede Aktivität hat ihr eigenes Wochenziel. Die wichtigste bekommt zuerst einen Platz in der Woche.",
+    "draft": "Ein Vorschlag aus dem, was du gern machst. Ändere, was nicht passt. Er zählt erst, wenn du speicherst.",
     "target": "{{name}}: Wochenziel",
     "unit": "{{name}}: gezählt in",
     "usual": "Deine übliche Runde",
@@ -2048,20 +2051,20 @@
     "own": "Das planst du selbst: in der Woche als eigene Einheit oder danach als Aktivität. Es zählt genauso.",
     "usualHint": "Damit teilt Weekbeat deine Kilometer auf. Sobald du Runden mit Kilometern eingetragen hast, nimmt es deine eigenen Werte.",
     "known": "Deine übliche Runde laut deinen Einträgen: {{km}} km in {{min}} Minuten.",
-    "lead": "Gibt den Ton an",
-    "leads": "gibt den Ton an",
+    "lead": "Am wichtigsten",
+    "leads": "am wichtigsten",
     "remove": "Rausnehmen: {{name}}",
     "removeShort": "Rausnehmen",
     "removed": "{{name}} ist raus. Speichern nicht vergessen.",
-    "add": "Noch jemand dazu?",
+    "add": "Noch eine Aktivität?",
     "pick": "Aktivität wählen",
     "kinds": "Ganze Bereiche",
-    "addButton": "Dazuholen",
+    "addButton": "Hinzufügen",
     "added": "{{name}} ist dabei. Speichern nicht vergessen.",
-    "start": "Band starten",
+    "start": "Ziele speichern",
     "saved": "Gespeichert. Gilt ab dieser Woche.",
-    "none": "Deine Band braucht mindestens eine Aktivität.",
-    "change": "Band und Ziele ändern",
+    "none": "Du brauchst mindestens eine Aktivität.",
+    "change": "Ziele ändern",
     "summary_one": "{{count}} Wochenziel",
     "summary_other": "{{count}} Wochenziele",
     "planned": "{{amount}} geplant",
@@ -2079,19 +2082,19 @@
       "text": "Ein Wochenziel und nur das, was du dir aussuchst."
     },
     "adventure": {
-      "name": "Abenteuer",
+      "name": "Mit Geschichte",
       "text": "Ein Ziel für die Woche, und deine Einheiten erzählen eine Geschichte."
     },
     "personal": {
-      "name": "Persönlich",
-      "text": "Deine Band: mehrere Aktivitäten, jede mit eigenem Wochenziel."
+      "name": "Mehrere Ziele",
+      "text": "Mehrere Aktivitäten, jede mit eigenem Wochenziel."
     },
     "use": "Wie möchtest du Weekbeat nutzen?",
     "toStory": "Zur Geschichte"
   },
   "story": {
-    "title": "Abenteuer",
-    "intro": "Ein Abenteuer ist eine kurze Geschichte zum Lesen. Jede erledigte Einheit öffnet die nächste Szene, egal welcher Sport. Ab und zu entscheidest du, wie es weitergeht. An deinem Plan ändert sich nichts.",
+    "title": "Geschichte",
+    "intro": "Eine kurze Geschichte zum Lesen. Jede erledigte Einheit öffnet die nächste Szene, egal welcher Sport. Ab und zu entscheidest du, wie es weitergeht. An deinem Plan ändert sich nichts.",
     "length_one": "{{count}} Folge, je drei kurze Szenen",
     "length_other": "{{count}} Folgen, je drei kurze Szenen",
     "start": "„{{name}}“ starten",
@@ -2119,7 +2122,7 @@
       "text": "Mit deinen Einheiten geht sie Szene für Szene weiter. An deinem Plan ändert sich nichts.",
       "yes": "Ja, gern",
       "no": "Nein danke",
-      "declined": "Alles klar, keine Geschichte. Unter „Pfad“ findest du sie, falls du doch mal magst."
+      "declined": "Alles klar, keine Geschichte. Unter „Entdecken“ findest du sie, falls du doch mal magst."
     }
   },
   "recorded": {

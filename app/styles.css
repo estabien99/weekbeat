@@ -993,7 +993,7 @@ label.inline input {
   justify-content: center;
   gap: 2px;
   min-height: 56px;
-  padding: 4px;
+  padding: 4px 0;
   border-radius: var(--r-md);
   color: var(--muted);
   font-size: 0.8125rem;
@@ -2128,9 +2128,12 @@ button.cover {
 /* Pfad overview: the journey in focus and one line for everything else. */
 .journey-now-head {
   display: grid;
-  grid-template-columns: minmax(88px, 128px) minmax(0, 1fr);
+  grid-template-columns: clamp(72px, 26vw, 128px) minmax(0, 1fr);
   gap: 16px;
   align-items: center;
+}
+.journey-now-head > div:only-child {
+  grid-column: 1 / -1;
 }
 .journey-now-head > div {
   display: grid;
@@ -2356,6 +2359,24 @@ button.cover {
   flex-wrap: wrap;
   gap: 8px;
 }
+.journey-few {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.journey-few button {
+  display: block;
+  padding: 10px 14px;
+  text-align: left;
+}
+.journey-few strong,
+.journey-few .small {
+  display: block;
+}
+.journey-few .small {
+  font-weight: 400;
+}
+.journey-few button[aria-pressed='true'],
 .journey-picks button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
