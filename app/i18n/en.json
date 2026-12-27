@@ -14,9 +14,6 @@
     "freeTime": "Free time windows",
     "prev": "Previous week",
     "days": "Days of the week",
-    "count_one": "{{count}} session",
-    "count_other": "{{count}} sessions",
-    "hasProposal": "proposal",
     "past": "This week is over. Here you can see what you did.",
     "nothing": "Nothing logged",
     "logged": "Logged",
@@ -26,7 +23,11 @@
     "journeyHint": "Tap \"{{button}}\" and Weekbeat suggests days.",
     "journey": "Your journey: {{name}}",
     "journeySuggested_one": "{{count}} day suggested.",
-    "journeySuggested_other": "{{count}} days suggested."
+    "journeySuggested_other": "{{count}} days suggested.",
+    "more": "More about the week",
+    "fellOut": "fell through",
+    "exercise_one": "Exercise in between",
+    "exercise_other": "{{count}} exercises in between"
   },
   "settings": {
     "language": "Language",

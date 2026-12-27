@@ -29,6 +29,7 @@ import {
   type Profile,
   type ReplanOffer,
   type SnackProposal,
+  type TimeWindow,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
@@ -59,6 +60,9 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 import { meHash } from '../mePages.ts';
+import { hasSetTime, timeText } from '../plannedTime.ts';
+import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
+import { DayMark, type DayLook } from '../components/ui/DayMark.tsx';
 
 const HIDDEN = new Set(['moved', 'skipped']);
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -203,6 +207,44 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     ? coachChecklist(coach, [...(sessions ?? []), ...proposals.map((p) => p.session)])
     : undefined;
 
+  /** What a day row says: sessions, else what is possible. The mark at its end shows the same as Heute (#220). */
+  const dayLines = (x: {
+    sessions: PlannedSession[];
+    logs: ReturnType<typeof unplannedOn>;
+    proposals: PlannedSession[];
+    snacks: number;
+    rest: boolean;
+    windows: TimeWindow[];
+    past: boolean;
+  }): { text: string; look: DayLook }[] => {
+    const line = (s: PlannedSession) =>
+      `${sessionName(s, lang)}, ${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
+    const lines: { text: string; look: DayLook }[] = [
+      ...x.sessions.map((s) =>
+        s.status === 'done'
+          ? { text: `${sessionName(s, lang)}: ${t('today.dayState.done')}`, look: 'done' as const }
+          : s.status === 'missed'
+            ? { text: `${sessionName(s, lang)}: ${t('week.fellOut')}`, look: 'none' as const }
+            : { text: line(s), look: 'planned' as const },
+      ),
+      ...x.logs.map((m) => ({
+        text: `${sessionName(m.primary, lang)}: ${t('today.dayState.done')}`,
+        look: 'done' as const,
+      })),
+      ...x.proposals.map((s) => ({ text: `${t('plan.proposed')}: ${line(s)}`, look: 'possible' as const })),
+      ...(x.snacks > 0 ? [{ text: t('week.exercise', { count: x.snacks }), look: 'none' as const }] : []),
+    ];
+    if (lines.length > 0) return lines;
+    if (x.rest) return [{ text: t('rest.is'), look: 'none' }];
+    if (x.past) return [{ text: t('week.nothing'), look: 'none' }];
+    const parts = PART_IDS.filter((p) => x.windows.some((w) => partsOfWindow(w).includes(p))).map((p) =>
+      t(`setup.times.parts.${p}`),
+    );
+    if (parts.length === 0) return [{ text: t('setup.week.noTime'), look: 'none' }];
+    const names = new Intl.ListFormat(locale, { type: 'disjunction' }).format(parts);
+    return [{ text: t('setup.week.free', { parts: names }), look: 'possible' }];
+  };
+
   const planLabel = t(shown ? 'plan.remake' : planned.length > 0 ? 'plan.more' : 'plan.make');
   const showPlan = () => {
     setShownFor(key);
@@ -292,6 +334,11 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     setMessage(t('plan.saved'));
   };
 
+  // Something to change in the Coach stays in sight; "as before" waits below.
+  const coachCard = coach && checklist && (
+    <CoachCard checklist={checklist} now={coach.weekdays ?? []} placeName={placeName} />
+  );
+
   return (
     <section aria-labelledby="week-title" className="stack">
       <div className="week-head">
@@ -340,23 +387,8 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
         </div>
       )}
 
-      {sessions && logs && view === 'me' && (
-        <BandWeek
-          profile={profile}
-          week={{ start: weekStart, end: toIsoDate(days[6]!) }}
-          logs={logs}
-          sessions={sessions}
-        />
-      )}
-
-      {!past && !isMix(profile.goals) && profile.hobbies.length > 0 && (
-        <p className="small">
-          <a href={meHash('mix')}>{t('mix.change')}</a>
-        </p>
-      )}
-
-      <div className="plan-bar">
-        {(people?.filter((p) => p.householdId === profile.householdId).length ?? 0) > 1 && (
+      {(people?.filter((p) => p.householdId === profile.householdId).length ?? 0) > 1 && (
+        <div className="plan-bar">
           <Segmented
             label={t('household.toggle')}
             options={[
@@ -366,26 +398,8 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
             value={view}
             onChange={setView}
           />
-        )}
-        {!logging && (
-          <button type="button" className="ghost" onClick={openLog}>
-            {t('manualLog.open')}
-          </button>
-        )}
-      </div>
-      {logging && (
-        <ManualLogForm
-          profile={profile}
-          days={logDays.length > 0 ? logDays : [today]}
-          day={logDays.includes(selected) ? selected : logDays.at(-1)}
-          onCancel={() => setLogging(false)}
-          onDone={(text) => {
-            setLogging(false);
-            setMessage(text);
-          }}
-        />
+        </div>
       )}
-
       {isoWeekday(now) === 7 && <WeekReview profile={profile} now={now} paused={Boolean(held || pausedUntil)} />}
 
       {(held || pausedUntil) && (
@@ -416,6 +430,344 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
         </div>
       )}
 
+      {view === 'household' ? (
+        <HouseholdWeek profile={profile} days={days} today={today} />
+      ) : (
+        <>
+          <ol className="week-rows" aria-label={t('week.days')}>
+            {days.map((d) => {
+              const iso = toIsoDate(d);
+              const isToday = iso === today;
+              const windows = availability?.windows.filter((w) => w.day === isoWeekday(d)) ?? [];
+              const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
+              const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
+              const daySnackProposals = snackProposals.filter((s) => s.on === iso);
+              const dayLogs = unplannedOn(iso);
+              const open = iso === selected;
+              return (
+                <li key={iso}>
+                  <button
+                    type="button"
+                    className={isToday ? 'strip-day today' : 'strip-day'}
+                    aria-pressed={open}
+                    aria-current={isToday ? 'date' : undefined}
+                    onClick={() => pickDay(iso)}
+                  >
+                    <span aria-hidden="true" className="strip-name">
+                      {shortDayFmt.format(d)}
+                    </span>
+                    <span className="sr-only">
+                      {dayFmt.format(d)}, {dateFmt.format(d)}:{' '}
+                    </span>
+                    <span className="strip-lines">
+                      {dayLines({
+                        sessions: daySessions,
+                        logs: dayLogs,
+                        proposals: dayProposals.map((p) => p.session),
+                        snacks: snacksOn(iso).length + daySnackProposals.length,
+                        rest: restDays.has(iso),
+                        windows,
+                        past: iso < today,
+                      }).map((x, n) => (
+                        <span key={n} className={`strip-line ${x.look}`}>
+                          <span className="strip-text">{x.text}</span>
+                          <DayMark look={x.look} />
+                        </span>
+                      ))}
+                    </span>
+                  </button>
+                  {open && (
+                    <section className="day" aria-labelledby="day-title">
+                      <div className="day-head">
+                        <h3 id="day-title" className="day-name">
+                          {dayFmt.format(d)}, {dateFmt.format(d)}
+                        </h3>
+                        {isToday && <span className="badge">{t('week.today')}</span>}
+                      </div>
+                      {weatherOn && <DayWeather day={forecast?.find((w) => w.date === iso)} lang={lang} />}
+                      {windows.length > 0 && (
+                        <ul className="free" aria-label={t('week.freeTime')}>
+                          {windows.map((w) => (
+                            <li key={w.from}>{t('week.free', { from: w.from, to: w.to })}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {restDays.has(iso) && (
+                        <p className="rest-day">
+                          <strong>{t('rest.is')}</strong> <span className="muted">{t('rest.hint')}</span>
+                        </p>
+                      )}
+                      {/* No rest day on a day with a big challenge done: the challenge would no longer count. */}
+                      {iso >= today &&
+                        daySessions.length === 0 &&
+                        (restDays.has(iso) || !challengeDays.includes(iso)) && (
+                          <button
+                            type="button"
+                            className="ghost"
+                            aria-label={t(restDays.has(iso) ? 'rest.removeLabel' : 'rest.planLabel', {
+                              day: dayFmt.format(d),
+                            })}
+                            onClick={() => void toggleRestDay(db, profile.id, iso)}
+                          >
+                            {t(restDays.has(iso) ? 'rest.remove' : 'rest.plan')}
+                          </button>
+                        )}
+                      {snacksOn(iso).length > 0 && (
+                        <ul className="snack-days" aria-label={t('snack.list')}>
+                          {snacksOn(iso).map((s) => (
+                            <li key={s.id}>
+                              {t('snack.inWeek', {
+                                name: exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang],
+                              })}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {daySessions.length + dayProposals.length + daySnackProposals.length + dayLogs.length === 0 ? (
+                        !restDays.has(iso) &&
+                        snacksOn(iso).length === 0 && (
+                          <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
+                        )
+                      ) : (
+                        <ul className="sessions" aria-label={t('plan.sessions')}>
+                          {daySessions.map((s) => {
+                            const label = { activity: sessionName(s, lang), day: dayName(s.start) };
+                            const link = pageLinkKey(s);
+                            const due = s.start <= nowIso;
+                            return (
+                              <li key={s.id} className={`session ${s.status}`}>
+                                <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
+                                <BookingLine s={s} nowIso={nowIso} />
+                                {conflicts.has(s.id) && (
+                                  <p className="weather-note">
+                                    {t(s.booking ? 'weather.stormBooked' : 'weather.stormNote')}
+                                  </p>
+                                )}
+                                {s.status === 'done' && (
+                                  <p className="ok">
+                                    {t('plan.statusDone')}
+                                    <Km logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />
+                                    {sessionOfPlanned(logged, s.id)?.combo && ` · ${t('plan.combo')}`}
+                                  </p>
+                                )}
+                                {s.status === 'done' && (
+                                  <RecordedWith logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />
+                                )}
+                                {s.status === 'done' && (
+                                  <CorrectLog
+                                    log={sessionOfPlanned(logged, s.id)?.logs.find(correctable)}
+                                    label={label}
+                                    correcting={correcting}
+                                    onOpen={openCorrect}
+                                    editor={(log) => (
+                                      <LogEditor
+                                        profile={profile}
+                                        log={log}
+                                        days={logDays}
+                                        onCancel={() => setCorrecting(null)}
+                                        onDone={closeCorrect}
+                                      />
+                                    )}
+                                  />
+                                )}
+                                {s.status === 'missed' && <p className="muted">{t('plan.statusMissed')}</p>}
+                                {s.status === 'accepted' && (
+                                  <div className="actions">
+                                    {link && (
+                                      <a className="btn" href={workoutHash(s.id)}>
+                                        {t(link)}
+                                        <span className="sr-only">
+                                          : {label.activity}, {label.day}
+                                        </span>
+                                      </a>
+                                    )}
+                                    {s.booking && !due && (
+                                      <BookingLink place={places?.find((p) => p.id === s.placeId)} />
+                                    )}
+                                    {s.booking && !due ? (
+                                      <button
+                                        type="button"
+                                        className="ghost"
+                                        aria-label={t('booking.cancelledLabel', { name: label.activity })}
+                                        onClick={() => void drop(s)}
+                                      >
+                                        {t('booking.cancelled')}
+                                      </button>
+                                    ) : due ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          aria-label={t('plan.doneLabel', label)}
+                                          onClick={() => void completeSession(db, s.id)}
+                                        >
+                                          {t('plan.done')}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="ghost"
+                                          aria-label={t('plan.missedLabel', label)}
+                                          onClick={() => void (s.booking ? drop(s) : openReplan(s, 'missed'))}
+                                        >
+                                          {t('plan.missed')}
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="ghost"
+                                        aria-label={t('plan.moveLabel', label)}
+                                        onClick={() => void openReplan(s, 'moved')}
+                                      >
+                                        {t('plan.move')}
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      className="ghost"
+                                      aria-label={t('editor.editLabel', label)}
+                                      onClick={() => openEditor(s)}
+                                    >
+                                      {t('editor.edit')}
+                                    </button>
+                                  </div>
+                                )}
+                                {editing !== null && editing !== 'new' && editing.id === s.id && (
+                                  <SessionEditor
+                                    profile={profile}
+                                    days={editDays}
+                                    day={iso}
+                                    defaultTime={s.start.slice(11, 16)}
+                                    session={s}
+                                    onCancel={() => setEditing(null)}
+                                    onDone={closeEditor}
+                                  />
+                                )}
+                                {replanning?.session.id === s.id && (
+                                  <ReplanPanel
+                                    offers={replanning.offers}
+                                    onChoose={(o) => void choose(o)}
+                                    onCancel={() => setReplanning(null)}
+                                  />
+                                )}
+                              </li>
+                            );
+                          })}
+                          {dayProposals.map(({ session: s }) => {
+                            const label = { activity: sessionName(s, lang), day: dayName(s.start) };
+                            return (
+                              <li key={s.id} className="session proposed">
+                                <p className="step">{t('plan.proposed')}</p>
+                                <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
+                                <div className="actions">
+                                  <button
+                                    type="button"
+                                    aria-label={t('plan.acceptLabel', label)}
+                                    onClick={() => void accept([s])}
+                                  >
+                                    {t('plan.accept')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ghost"
+                                    aria-label={t('plan.dismissLabel', label)}
+                                    onClick={() => dismiss(s.id)}
+                                  >
+                                    {t('plan.dismiss')}
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                          {daySnackProposals.map((s) => {
+                            const name = exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] ?? '';
+                            const label = { activity: name, day: dayName(s.on) };
+                            return (
+                              <li key={s.id} className="session proposed">
+                                <p className="step">{t('plan.proposed')}</p>
+                                <p className="session-title">
+                                  <strong>{t('snack.inWeek', { name })}</strong>
+                                </p>
+                                <p className="why">
+                                  {journey && t('snack.suggested', { journey: journey.journeyName[lang] })}{' '}
+                                  {t('snack.what')}
+                                </p>
+                                <div className="actions">
+                                  <button
+                                    type="button"
+                                    aria-label={t('plan.acceptLabel', label)}
+                                    onClick={() => void acceptSnacks([s])}
+                                  >
+                                    {t('plan.accept')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ghost"
+                                    aria-label={t('plan.dismissLabel', label)}
+                                    onClick={() => dismiss(s.id)}
+                                  >
+                                    {t('plan.dismiss')}
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                          {dayLogs.map((m) => (
+                            <li key={m.primary.id} className="session logged">
+                              <p className="session-title">
+                                <strong>{sessionName(m.primary, lang)}</strong>{' '}
+                                <span className="muted">
+                                  {t('plan.time', {
+                                    from: m.primary.start.slice(11, 16),
+                                    to: endTime(m.primary.start, m.primary.durationMin),
+                                  })}
+                                  <Km logs={m.logs} />
+                                </span>
+                              </p>
+                              <p className="ok">{t('week.logged')}</p>
+                              <RecordedWith logs={m.logs} />
+                              <CorrectLog
+                                log={m.logs.find(correctable)}
+                                label={{ activity: sessionName(m.primary, lang), day: dayName(m.primary.start) }}
+                                correcting={correcting}
+                                onOpen={openCorrect}
+                                editor={(log) => (
+                                  <LogEditor
+                                    profile={profile}
+                                    log={log}
+                                    days={logDays}
+                                    onCancel={() => setCorrecting(null)}
+                                    onDone={closeCorrect}
+                                  />
+                                )}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {iso >= today &&
+                        (editing === 'new' ? (
+                          <SessionEditor
+                            profile={profile}
+                            days={editDays}
+                            day={iso}
+                            defaultTime={windows[0]?.from ?? ''}
+                            onCancel={() => setEditing(null)}
+                            onDone={closeEditor}
+                          />
+                        ) : (
+                          <button type="button" className="add-session" onClick={() => openEditor('new')}>
+                            {t('editor.add')}
+                          </button>
+                        ))}
+                    </section>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
+
       {journey && !past && !held && !pausedUntil && (
         <WeekJourney
           focus={journey}
@@ -431,348 +783,67 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
         />
       )}
 
-      {coach && checklist && <CoachCard checklist={checklist} now={coach.weekdays ?? []} placeName={placeName} />}
-
-      {view === 'household' ? (
-        <HouseholdWeek profile={profile} days={days} today={today} />
-      ) : (
-        <>
-          <ol className="week-strip" aria-label={t('week.days')}>
-            {days.map((d) => {
-              const iso = toIsoDate(d);
-              const count =
-                (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status)).length +
-                unplannedOn(iso).length +
-                snacksOn(iso).length;
-              const hasProposal =
-                proposals.some((p) => p.session.start.startsWith(iso)) || snackProposals.some((s) => s.on === iso);
-              return (
-                <li key={iso}>
-                  <button
-                    type="button"
-                    className={iso === today ? 'strip-day today' : 'strip-day'}
-                    aria-pressed={iso === selected}
-                    aria-current={iso === today ? 'date' : undefined}
-                    onClick={() => pickDay(iso)}
-                  >
-                    <span aria-hidden="true">{shortDayFmt.format(d)}</span>
-                    <span className="strip-date" aria-hidden="true">
-                      {d.getDate()}
-                    </span>
-                    <span
-                      className={count > 0 ? 'dot' : hasProposal ? 'dot proposed' : 'dot none'}
-                      aria-hidden="true"
-                    />
-                    <span className="sr-only">
-                      {dayFmt.format(d)}, {dateFmt.format(d)}
-                      {count > 0 && `, ${t('week.count', { count })}`}
-                      {hasProposal && `, ${t('week.hasProposal')}`}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          {[days[dayIsos.indexOf(selected)]!].map((d) => {
-            const iso = toIsoDate(d);
-            const isToday = iso === today;
-            const windows = availability?.windows.filter((w) => w.day === isoWeekday(d)) ?? [];
-            const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
-            const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
-            const daySnackProposals = snackProposals.filter((s) => s.on === iso);
-            const dayLogs = unplannedOn(iso);
-            return (
-              <section key={iso} className="day" aria-labelledby="day-title">
-                <div className="day-head">
-                  <h3 id="day-title" className="day-name">
-                    {dayFmt.format(d)}, {dateFmt.format(d)}
-                  </h3>
-                  {isToday && <span className="badge">{t('week.today')}</span>}
-                </div>
-                {weatherOn && <DayWeather day={forecast?.find((w) => w.date === iso)} lang={lang} />}
-                {windows.length > 0 && (
-                  <ul className="free" aria-label={t('week.freeTime')}>
-                    {windows.map((w) => (
-                      <li key={w.from}>{t('week.free', { from: w.from, to: w.to })}</li>
-                    ))}
-                  </ul>
-                )}
-                {restDays.has(iso) && (
-                  <p className="rest-day">
-                    <strong>{t('rest.is')}</strong> <span className="muted">{t('rest.hint')}</span>
-                  </p>
-                )}
-                {/* No rest day on a day with a big challenge done: the challenge would no longer count. */}
-                {iso >= today && daySessions.length === 0 && (restDays.has(iso) || !challengeDays.includes(iso)) && (
-                  <button
-                    type="button"
-                    className="ghost"
-                    aria-label={t(restDays.has(iso) ? 'rest.removeLabel' : 'rest.planLabel', { day: dayFmt.format(d) })}
-                    onClick={() => void toggleRestDay(db, profile.id, iso)}
-                  >
-                    {t(restDays.has(iso) ? 'rest.remove' : 'rest.plan')}
-                  </button>
-                )}
-                {snacksOn(iso).length > 0 && (
-                  <ul className="snack-days" aria-label={t('snack.list')}>
-                    {snacksOn(iso).map((s) => (
-                      <li key={s.id}>
-                        {t('snack.inWeek', { name: exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] })}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {daySessions.length + dayProposals.length + daySnackProposals.length + dayLogs.length === 0 ? (
-                  !restDays.has(iso) &&
-                  snacksOn(iso).length === 0 && (
-                    <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>
-                  )
-                ) : (
-                  <ul className="sessions" aria-label={t('plan.sessions')}>
-                    {daySessions.map((s) => {
-                      const label = { activity: sessionName(s, lang), day: dayName(s.start) };
-                      const link = pageLinkKey(s);
-                      const due = s.start <= nowIso;
-                      return (
-                        <li key={s.id} className={`session ${s.status}`}>
-                          <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
-                          <BookingLine s={s} nowIso={nowIso} />
-                          {conflicts.has(s.id) && (
-                            <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'weather.stormNote')}</p>
-                          )}
-                          {s.status === 'done' && (
-                            <p className="ok">
-                              {t('plan.statusDone')}
-                              <Km logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />
-                              {sessionOfPlanned(logged, s.id)?.combo && ` · ${t('plan.combo')}`}
-                            </p>
-                          )}
-                          {s.status === 'done' && <RecordedWith logs={sessionOfPlanned(logged, s.id)?.logs ?? []} />}
-                          {s.status === 'done' && (
-                            <CorrectLog
-                              log={sessionOfPlanned(logged, s.id)?.logs.find(correctable)}
-                              label={label}
-                              correcting={correcting}
-                              onOpen={openCorrect}
-                              editor={(log) => (
-                                <LogEditor
-                                  profile={profile}
-                                  log={log}
-                                  days={logDays}
-                                  onCancel={() => setCorrecting(null)}
-                                  onDone={closeCorrect}
-                                />
-                              )}
-                            />
-                          )}
-                          {s.status === 'missed' && <p className="muted">{t('plan.statusMissed')}</p>}
-                          {s.status === 'accepted' && (
-                            <div className="actions">
-                              {link && (
-                                <a className="btn" href={workoutHash(s.id)}>
-                                  {t(link)}
-                                  <span className="sr-only">
-                                    : {label.activity}, {label.day}
-                                  </span>
-                                </a>
-                              )}
-                              {s.booking && !due && <BookingLink place={places?.find((p) => p.id === s.placeId)} />}
-                              {s.booking && !due ? (
-                                <button
-                                  type="button"
-                                  className="ghost"
-                                  aria-label={t('booking.cancelledLabel', { name: label.activity })}
-                                  onClick={() => void drop(s)}
-                                >
-                                  {t('booking.cancelled')}
-                                </button>
-                              ) : due ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    aria-label={t('plan.doneLabel', label)}
-                                    onClick={() => void completeSession(db, s.id)}
-                                  >
-                                    {t('plan.done')}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="ghost"
-                                    aria-label={t('plan.missedLabel', label)}
-                                    onClick={() => void (s.booking ? drop(s) : openReplan(s, 'missed'))}
-                                  >
-                                    {t('plan.missed')}
-                                  </button>
-                                </>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="ghost"
-                                  aria-label={t('plan.moveLabel', label)}
-                                  onClick={() => void openReplan(s, 'moved')}
-                                >
-                                  {t('plan.move')}
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                className="ghost"
-                                aria-label={t('editor.editLabel', label)}
-                                onClick={() => openEditor(s)}
-                              >
-                                {t('editor.edit')}
-                              </button>
-                            </div>
-                          )}
-                          {editing !== null && editing !== 'new' && editing.id === s.id && (
-                            <SessionEditor
-                              profile={profile}
-                              days={editDays}
-                              day={iso}
-                              defaultTime={s.start.slice(11, 16)}
-                              session={s}
-                              onCancel={() => setEditing(null)}
-                              onDone={closeEditor}
-                            />
-                          )}
-                          {replanning?.session.id === s.id && (
-                            <ReplanPanel
-                              offers={replanning.offers}
-                              onChoose={(o) => void choose(o)}
-                              onCancel={() => setReplanning(null)}
-                            />
-                          )}
-                        </li>
-                      );
-                    })}
-                    {dayProposals.map(({ session: s }) => {
-                      const label = { activity: sessionName(s, lang), day: dayName(s.start) };
-                      return (
-                        <li key={s.id} className="session proposed">
-                          <p className="step">{t('plan.proposed')}</p>
-                          <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
-                          <div className="actions">
-                            <button
-                              type="button"
-                              aria-label={t('plan.acceptLabel', label)}
-                              onClick={() => void accept([s])}
-                            >
-                              {t('plan.accept')}
-                            </button>
-                            <button
-                              type="button"
-                              className="ghost"
-                              aria-label={t('plan.dismissLabel', label)}
-                              onClick={() => dismiss(s.id)}
-                            >
-                              {t('plan.dismiss')}
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                    {daySnackProposals.map((s) => {
-                      const name = exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] ?? '';
-                      const label = { activity: name, day: dayName(s.on) };
-                      return (
-                        <li key={s.id} className="session proposed">
-                          <p className="step">{t('plan.proposed')}</p>
-                          <p className="session-title">
-                            <strong>{t('snack.inWeek', { name })}</strong>
-                          </p>
-                          <p className="why">
-                            {journey && t('snack.suggested', { journey: journey.journeyName[lang] })} {t('snack.what')}
-                          </p>
-                          <div className="actions">
-                            <button
-                              type="button"
-                              aria-label={t('plan.acceptLabel', label)}
-                              onClick={() => void acceptSnacks([s])}
-                            >
-                              {t('plan.accept')}
-                            </button>
-                            <button
-                              type="button"
-                              className="ghost"
-                              aria-label={t('plan.dismissLabel', label)}
-                              onClick={() => dismiss(s.id)}
-                            >
-                              {t('plan.dismiss')}
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                    {dayLogs.map((m) => (
-                      <li key={m.primary.id} className="session logged">
-                        <p className="session-title">
-                          <strong>{sessionName(m.primary, lang)}</strong>{' '}
-                          <span className="muted">
-                            {t('plan.time', {
-                              from: m.primary.start.slice(11, 16),
-                              to: endTime(m.primary.start, m.primary.durationMin),
-                            })}
-                            <Km logs={m.logs} />
-                          </span>
-                        </p>
-                        <p className="ok">{t('week.logged')}</p>
-                        <RecordedWith logs={m.logs} />
-                        <CorrectLog
-                          log={m.logs.find(correctable)}
-                          label={{ activity: sessionName(m.primary, lang), day: dayName(m.primary.start) }}
-                          correcting={correcting}
-                          onOpen={openCorrect}
-                          editor={(log) => (
-                            <LogEditor
-                              profile={profile}
-                              log={log}
-                              days={logDays}
-                              onCancel={() => setCorrecting(null)}
-                              onDone={closeCorrect}
-                            />
-                          )}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {iso >= today &&
-                  (editing === 'new' ? (
-                    <SessionEditor
-                      profile={profile}
-                      days={editDays}
-                      day={iso}
-                      defaultTime={windows[0]?.from ?? ''}
-                      onCancel={() => setEditing(null)}
-                      onDone={closeEditor}
-                    />
-                  ) : (
-                    <button type="button" className="add-session" onClick={() => openEditor('new')}>
-                      {t('editor.add')}
-                    </button>
-                  ))}
-              </section>
-            );
-          })}
-          <CoverageCard
-            profile={profile}
-            weekStart={weekStart}
-            logs={logs ?? []}
-            sessions={sessions ?? []}
-            past={past}
-          />
-        </>
-      )}
-
-      {view === 'me' && !held && !pausedUntil && (
-        <AddToCalendar
-          key={key}
-          sessions={planned.filter((s) => s.status === 'accepted' && s.start > nowIso)}
-          placeName={placeName}
+      {sessions && logs && view === 'me' && (
+        <BandWeek
+          profile={profile}
+          week={{ start: weekStart, end: toIsoDate(days[6]!) }}
+          logs={logs}
+          sessions={sessions}
         />
       )}
 
-      <p className="hint">{t('week.hint')}</p>
+      {!logging && (
+        <div className="plan-bar">
+          <button type="button" className="ghost" onClick={openLog}>
+            {t('manualLog.open')}
+          </button>
+        </div>
+      )}
+      {logging && (
+        <ManualLogForm
+          profile={profile}
+          days={logDays.length > 0 ? logDays : [today]}
+          day={logDays.includes(selected) ? selected : logDays.at(-1)}
+          onCancel={() => setLogging(false)}
+          onDone={(text) => {
+            setLogging(false);
+            setMessage(text);
+          }}
+        />
+      )}
+
+      {checklist?.change && coachCard}
+
+      <details className="today-more">
+        <summary>{t('week.more')}</summary>
+        <div className="stack">
+          {!checklist?.change && coachCard}
+          {view === 'me' && (
+            <CoverageCard
+              profile={profile}
+              weekStart={weekStart}
+              logs={logs ?? []}
+              sessions={sessions ?? []}
+              past={past}
+            />
+          )}
+          {view === 'me' && !held && !pausedUntil && (
+            <AddToCalendar
+              key={key}
+              sessions={planned.filter((s) => s.status === 'accepted' && s.start > nowIso)}
+              placeName={placeName}
+            />
+          )}
+
+          {!past && !isMix(profile.goals) && profile.hobbies.length > 0 && (
+            <p className="small">
+              <a href={meHash('mix')}>{t('mix.change')}</a>
+            </p>
+          )}
+
+          <p className="hint">{t('week.hint')}</p>
+        </div>
+      </details>
     </section>
   );
 }
@@ -842,7 +913,9 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
       <p className="session-title">
         <strong>{name}</strong>{' '}
         <span className="muted">
-          {t('plan.time', { from: s.start.slice(11, 16), to: endTime(s.start, s.durationMin) })}
+          {hasSetTime(s)
+            ? t('plan.time', { from: s.start.slice(11, 16), to: endTime(s.start, s.durationMin) })
+            : `${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`}
           {s.distanceKm !== undefined && ` · ${t('distance.km', { km: kmText(s.distanceKm, lang) })}`}
           {place ? ` · ${place}` : ''}
         </span>

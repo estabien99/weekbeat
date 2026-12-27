@@ -211,57 +211,67 @@ a.btn.cta {
 }
 
 /* Week strip (#65): seven day buttons; the picked day's sessions show below. */
-.week-strip {
+/* The week as seven rows (#220): what is planned, possible or done; the picked day opens below its row. */
+.week-rows {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  /* em of the strip font: seven in a row normally, wrapping into rows when text is enlarged (200 % at 320 px) */
-  font-size: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
-  gap: 4px;
+  gap: 6px;
   max-width: 640px;
+}
+.week-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 .strip-day {
   width: 100%;
-  min-height: 64px;
-  padding: 6px 0;
-  display: flex;
-  flex-direction: column;
+  min-height: 48px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(2em, auto) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  gap: 12px;
+  text-align: left;
+  font-weight: 400;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.75rem;
-  font-weight: 500;
 }
-.strip-day.today {
-  border-color: var(--accent);
-}
-.strip-day[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.strip-date {
-  font-size: 1rem;
+.strip-name {
+  min-width: 2.5em;
   font-weight: 700;
 }
-.strip-day .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--warm-strong);
+.strip-day.today .strip-name {
+  color: var(--accent-text);
 }
-.strip-day .dot.proposed {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--warm-strong);
+.strip-day[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
-.strip-day .dot.none {
-  background: transparent;
+.strip-lines {
+  display: grid;
+  gap: 6px;
+}
+.strip-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.strip-line.none .day-mark {
+  display: none;
+}
+.strip-line.none,
+.strip-line.possible {
+  color: var(--muted);
+}
+.strip-text {
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* Household view: everyone's week as seven cards. */
