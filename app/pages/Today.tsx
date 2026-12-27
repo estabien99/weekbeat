@@ -31,6 +31,7 @@ import { UnsortedCard } from '../components/UnsortedCard.tsx';
 import { WeekCard } from '../components/WeekCard.tsx';
 import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
+import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
@@ -88,7 +89,7 @@ export function Today({ profile }: { profile: Profile }) {
   const [askKm, setAskKm] = useState<string | null>(null);
   const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set(readAnswers()));
 
-  const sessions = useLiveQuery(
+  const saved = useLiveQuery(
     () =>
       db.plannedSessions.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
@@ -98,6 +99,8 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const rests = restingCheck(profile, today);
+  const sessions = saved?.filter((s) => !rests(s));
   const storms = useStorms(sessions ?? [], weekStart, lastDay);
   const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
@@ -134,16 +137,38 @@ export function Today({ profile }: { profile: Profile }) {
   );
   // The open step of the person's journey (#177): the short break below offers it when no snack is planned.
   const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
-  if (sessions === undefined || logs === undefined || coach === undefined || availability === undefined) return null;
+  if (
+    saved === undefined ||
+    sessions === undefined ||
+    logs === undefined ||
+    coach === undefined ||
+    availability === undefined
+  )
+    return null;
 
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
   const todays = planned.filter((s) => s.start.startsWith(today));
   const next = todays.length === 0 ? planned.find((s) => s.status === 'accepted' && s.start > nowIso) : undefined;
   const held = healthHold(profile);
+  const resting = saved.filter((s) => rests(s) && s.start >= today).length;
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
-  const question = held || pausedUntil ? undefined : coachQuestion(coach.planned, coach.logged, now);
+  const question =
+    held || pausedUntil
+      ? undefined
+      : coachQuestion(
+          coach.planned.filter((s) => !rests(s)),
+          coach.logged,
+          now,
+        );
   const recorded =
-    held || pausedUntil || question ? undefined : recordedQuestion(coach.planned, coach.logged, now, answered);
+    held || pausedUntil || question
+      ? undefined
+      : recordedQuestion(
+          coach.planned.filter((s) => !rests(s)),
+          coach.logged,
+          now,
+          answered,
+        );
   // Older ones wait on the Garmin card; here only what is fresh in memory.
   const unsorted = question || recorded ? undefined : coach.unsorted.find((r) => r.start >= weekStart);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
@@ -290,6 +315,7 @@ export function Today({ profile }: { profile: Profile }) {
       {(held || pausedUntil) && (
         <p className="card pause-banner">
           {held ? t('health.banner.held') : t('health.banner.paused', { date: dateText(pausedUntil!) })}
+          {resting > 0 && ` ${t('health.banner.resting', { count: resting })}`}
         </p>
       )}
 

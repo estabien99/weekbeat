@@ -100,6 +100,13 @@ describe('replan', () => {
     expect(at({}, '2026-11-29T21:40')).toBe('skip');
   });
 
+  it('offers no ten minutes today for a session of a coming week (#236)', () => {
+    // Friday before the planned week: what is planned for that Friday is not part of this week's input.
+    const rider = { profiles: [profile({ hobbies: ['mtb'] })], programmes: [], anchors: [saturdayMtb] };
+    const offers = replan({ ...input(rider), availability: [] }, { sessionId: 's-mtb', notBefore: '2026-11-20T17:00' });
+    expect(offers.map((o) => o.kind)).toEqual(['skip']);
+  });
+
   it('only offers to let it go while paused or when nothing fits', () => {
     const paused = replan(week({ profiles: [profile({ pausedUntil: '2026-11-30' })] }), {
       sessionId: 's-mon',

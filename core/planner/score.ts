@@ -41,6 +41,9 @@ export function openNeeds(ctx: ScoreContext): OpenComplement[] {
 /** How much one session of an activity weighs against the others, from the person's own "more" and "less". */
 const MIX_SHARE = { more: 2, less: 0.5, off: 1 } as const;
 
+/** How much a session of the last weeks weighs against one of this week. */
+const EARLIER_TURN = 0.5;
+
 /** This week's sessions the balance counts for an option: the same activity for a hobby, else the same category. */
 function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
   const hobby = week.profile.hobbies.includes(activity.id);
@@ -51,17 +54,23 @@ function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
 /**
  * How far an activity is ahead of the others (#134): 1 for the one whose turn it is, less the more sessions it already
  * has beyond its share, so the person's activities share the week instead of one filling it. "More" gives an activity
- * twice the share, "less" half of it.
+ * twice the share, "less" half of it. What had its turn in the last weeks waits a little for what had none, so with more
+ * activities than sessions every one of them comes up (owner decision 28.12.2026).
  */
 export function balance(week: ProfileWeek, activity: ActivityType, rivals: readonly ActivityType[]): number {
   const mix = new Map((week.profile.activityMix ?? []).map((m) => [m.activityTypeId, m.amount]));
-  const turn = (a: ActivityType) => {
+  const liked = (a: ActivityType) => week.profile.hobbies.includes(a.id);
+  const turn = (a: ActivityType, earlier: number) => {
     const amount = mix.get(a.id);
-    return (alreadyThere(week, a) + 1) / (amount ? MIX_SHARE[amount] : 1);
+    return (alreadyThere(week, a) + 1 + earlier) / (amount ? MIX_SHARE[amount] : 1);
   };
-  const own = turn(activity);
-  const least = Math.min(own, ...rivals.map(turn));
-  return 1 / (1 + own - least);
+  // Earlier weeks only count among the person's own activities; what Weekbeat adds is weighed by this week alone.
+  const lead = (other: ActivityType) => {
+    const earlier = (a: ActivityType) =>
+      liked(activity) && liked(other) ? EARLIER_TURN * (week.turns.get(a.id) ?? 0) : 0;
+    return turn(activity, earlier(activity)) - turn(other, earlier(other));
+  };
+  return 1 / (1 + Math.max(0, ...rivals.map(lead)));
 }
 
 /**

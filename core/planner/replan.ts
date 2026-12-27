@@ -116,6 +116,8 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
 
   // The first free ten minutes from now on, today or tomorrow; the person's usual times don't matter for so little.
   const lastResortStart = (): number | undefined => {
+    // Moving something in a coming week says nothing about today, which this week's plan does not know (#236).
+    if (notBefore < 0) return undefined;
     const today = dayIndexOf(notBefore);
     for (const day of [today, today + 1]) {
       const date = dateOfDay(input.weekStart, day);

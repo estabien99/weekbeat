@@ -231,6 +231,7 @@ export type NoteKind =
   | 'skipped-often'
   | 'dark'
   | 'no-distance'
+  | 'no-place'
   | 'goal-own';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */

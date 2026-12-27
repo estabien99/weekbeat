@@ -45,6 +45,8 @@ export interface ProfileWeek {
   done: Done[];
   /** Logs before this week (recovery gaps, deload). */
   past: Done[];
+  /** How often each activity had its turn in the last `TURN_WEEKS` weeks: done, or planned and not done. */
+  turns: Map<Id, number>;
   membershipIds: Set<Id>;
   /** The person's own memberships (check-in limits). */
   memberships: Membership[];
@@ -52,6 +54,9 @@ export interface ProfileWeek {
   /** Sessions the person let go, missed or moved this week: never proposed again at the same time. */
   declined: { activityId: Id; start: number }[];
 }
+
+/** Weeks the person's activities take turns over (a product choice, not a training rule). */
+export const TURN_WEEKS = 4;
 
 /** Session statuses that block time and count toward goals. */
 export const COUNTING: ReadonlySet<string> = new Set(['proposed', 'accepted', 'done']);
@@ -133,13 +138,25 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const done = [...fromAnchors, ...logs.filter(inWeek)].sort((a, b) => a.start - b.start);
   const past = logs.filter((d) => d.start < 0).sort((a, b) => a.start - b.start);
 
+  const recently = (start: number) => start < 0 && start >= -TURN_WEEKS * 7 * DAY_MIN;
+  const turns = new Map<Id, number>();
+  const hadTurn = (id: Id | undefined) => id && turns.set(id, (turns.get(id) ?? 0) + 1);
+  for (const d of past) if (recently(d.start)) hadTurn(d.activity?.id);
+  for (const s of input.anchors)
+    if (
+      s.profileId === profile.id &&
+      (s.status === 'accepted' || s.status === 'missed' || s.status === 'skipped') &&
+      recently(minuteOfWeek(s.start, weekStart))
+    )
+      hadTurn(s.activityTypeId);
+
   // Coverage is explicit: a linked membership (e.g. Plus 1) covers only the places that list it.
   const memberships = input.memberships.filter((m) => m.ownerProfileId === profile.id);
   const membershipIds = new Set(memberships.map((m) => m.id));
   const declined = input.anchors
     .filter((s) => s.profileId === profile.id && !COUNTING.has(s.status))
     .map((s) => ({ activityId: s.activityTypeId, start: minuteOfWeek(s.start, weekStart) }));
-  return { profile, windows, busy, done, past, membershipIds, memberships, places, declined };
+  return { profile, windows, busy, done, past, turns, membershipIds, memberships, places, declined };
 }
 
 export function addPick(week: ProfileWeek, c: Candidate): void {

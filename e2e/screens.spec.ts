@@ -1079,6 +1079,45 @@ for (const lang of ['de', 'en'] as const) {
       expect(await firstRow(page, 'plannedSessions')).toBeUndefined();
     });
 
+    test(`pause: planned days rest with it and come back when it ends early (${lang})`, async ({ page }, info) => {
+      await runSetup(page, lang, [['wednesday', 'evening']], ['yoga']);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      const planned = (start: string) => ({
+        id: `x-${start}`,
+        profileId: me.id,
+        start,
+        activityTypeId: 'yoga',
+        durationMin: 45,
+        status: 'accepted',
+        why: { de: 'Passt.', en: 'Fits.' },
+      });
+      await seed(page, { plannedSessions: [planned('2026-11-18T07:00'), planned('2026-11-20T07:00')] });
+      await page.clock.setFixedTime(new Date(2026, 10, 18, 6, 0));
+      await page.goto('/#/heute');
+      await page.reload();
+      const today = page.locator('main button.cta').first();
+      await expect(today).toBeVisible();
+      await openMe(page, lang, 'gesundheit');
+      await page.getByLabel(t.health.pauseUntil).fill('2026-11-22');
+      await page.getByRole('button', { name: t.health.pauseStart }).click();
+      await expect(page.getByText(t.health.pauseStarted)).toBeVisible();
+      await tab(page, t.nav.today).click();
+      const banner = page.locator('.pause-banner');
+      await expect(banner).toContainText(/\d+ (geplante Einheiten ruhen|planned sessions rest)/);
+      await expect(today).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '14b-today-paused', info.project.name, lang);
+      await tab(page, t.nav.week).click();
+      await expect(banner).toBeVisible();
+      await expect(page.locator('.strip-day .day-mark.planned')).toHaveCount(0);
+      await openMe(page, lang, 'gesundheit');
+      await page.getByRole('button', { name: t.health.pauseEnd }).click();
+      await tab(page, t.nav.today).click();
+      await expect(banner).toHaveCount(0);
+      await expect(today).toBeVisible();
+    });
+
     test(`setup with Freeletics: the Coach days are asked, planned and kept (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       const check = async (name: string) => {
@@ -2606,12 +2645,12 @@ for (const lang of ['de', 'en'] as const) {
       await expect(h2).toHaveText(t.sunday.next.title);
       const row = main.getByRole('listitem').first();
       await expect(row).toContainText(
-        lang === 'de' ? 'Darum diesmal nur 15 Minuten.' : 'So only 15 minutes this time.',
+        lang === 'de' ? /Darum diesmal nur \d+ Minuten\./ : /So only \d+ minutes this time\./,
       );
       const usual = row.getByRole('button');
       await usual.click();
-      await expect(usual).toContainText(t.sunday.next.short.replace('{{count}}', '15'));
-      await expect(row).not.toContainText(lang === 'de' ? 'nur 15 Minuten' : 'only 15 minutes');
+      await expect(usual).toContainText(new RegExp(t.sunday.next.short.replace('{{count}}', '\\d+')));
+      await expect(row).not.toContainText(lang === 'de' ? 'Darum diesmal' : 'this time');
       await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/personen');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);

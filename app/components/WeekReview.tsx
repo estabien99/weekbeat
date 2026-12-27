@@ -11,6 +11,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { restingCheck } from '../resting.ts';
 import { sessionName } from '../sessionName.ts';
 
 /**
@@ -26,24 +27,26 @@ export function WeekReview({ profile, now, paused }: { profile: Profile; now: Da
   const to = toIsoDate(new Date(days[6]!.getFullYear(), days[6]!.getMonth(), days[6]!.getDate() + 1));
   const before = toIsoDate(new Date(days[0]!.getFullYear(), days[0]!.getMonth(), days[0]!.getDate() - 7));
   const data = useLiveQuery(async () => {
-    const [logs, sessions, earlierLogs, earlierSessions, all] = await Promise.all([
+    const [logs, sessions, earlierLogs, earlierSessions, all, allLogs] = await Promise.all([
       db.loggedActivities.where('[profileId+start]').between([profile.id, from], [profile.id, to]).toArray(),
       db.plannedSessions.where('[profileId+start]').between([profile.id, from], [profile.id, to]).toArray(),
       db.loggedActivities.where('[profileId+start]').between([profile.id, before], [profile.id, from]).toArray(),
       db.plannedSessions.where('[profileId+start]').between([profile.id, before], [profile.id, from]).toArray(),
       db.plannedSessions.where('profileId').equals(profile.id).toArray(),
+      db.loggedActivities.where('profileId').equals(profile.id).toArray(),
     ]);
     return {
       done: mergedSessions(logs, sessions),
       sessions,
       weekBefore: mergedSessions(earlierLogs, earlierSessions).length,
       // Patterns the next week's proposal reacts to: the four weeks up to and including this one.
-      skips: skipPatterns(all, profile.id, to),
+      skips: skipPatterns(all, profile, to, allLogs, activityCatalogue),
     };
-  }, [profile.id, from, to, before]);
+  }, [profile, from, to, before]);
   if (!data) return null;
+  const rests = restingCheck(profile, toIsoDate(now));
   const missed = data.sessions.filter((s) => s.status === 'missed');
-  const open = data.sessions.filter((s) => s.status === 'accepted');
+  const open = data.sessions.filter((s) => s.status === 'accepted' && !rests(s));
   const unplanned = data.done.filter((m) => !m.logs.some((l) => l.plannedSessionId)).length;
   return (
     <section className="card review" aria-labelledby="review-title">
