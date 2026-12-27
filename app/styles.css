@@ -1433,6 +1433,26 @@ a.btn {
   flex: 1 1 10rem;
 }
 
+/* Fixed dates: what on its own line, day, start and length side by side where there is room. */
+.fixed-dates ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.fixed-when {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  gap: 10px;
+}
+.fixed-when select,
+.fixed-when input {
+  width: 100%;
+  min-width: 0;
+}
+
 /* Mix (#134): one activity per row; the select drops below a long name on narrow screens. */
 .mix {
   display: grid;

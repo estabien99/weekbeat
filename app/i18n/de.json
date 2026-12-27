@@ -233,7 +233,7 @@
       "other": "Noch etwas anderes? Zum Beispiel Radfahren, Spinning, Handball oder Wandern",
       "choose": "Sportart wählen",
       "add": "Hinzufügen",
-      "own": "{{sports}}: Das hat meist eigene Termine, deshalb schlägt Weekbeat es nicht vor. Trag es unter „Woche“ als eigene Einheit ein, der Rest wird darum herum geplant."
+      "own": "{{sports}}: Das hat meist eigene Termine, deshalb schlägt Weekbeat es nicht von selbst vor. Trag im nächsten Schritt ein, wann es ist, dann plant es den Rest darum herum."
     },
     "tiles": {
       "mtb": {
@@ -362,6 +362,22 @@
       "watch": "Garmin-Uhr",
       "calendar": "Kalender"
     }
+  },
+  "fixed": {
+    "title": "Feste Termine, z. B. Training oder Kurs",
+    "hint": "Was jede Woche am selben Tag zur selben Zeit ist. Weekbeat schlägt es jede Woche genau so vor und plant den Rest darum herum.",
+    "row": "{{name}}, {{day}}",
+    "what": "Was?",
+    "day": "Tag",
+    "time": "Beginn",
+    "length": "Dauer",
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min.",
+    "add": "Festen Termin hinzufügen",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} am {{day}} entfernen",
+    "stays": "Er bleibt, wo er ist. Ändern kannst du ihn einen Schritt früher bei den Zeiten.",
+    "savedAtOnce": "Feste Termine sind sofort gespeichert. Schon übernommene Einheiten bleiben."
   },
   "profile": {
     "name": "Vorname",

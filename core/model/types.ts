@@ -82,6 +82,8 @@ export interface Profile {
   style?: PlanStyle;
   /** Stories the person follows (#218), oldest first; the last one is current. */
   adventures?: AdventureRun[];
+  /** What the person does at the same day and time every week, e.g. team training or a booked course (#230). */
+  fixedDates?: FixedDate[];
   /** Free text the person enters; the planner only reads structured limitations. */
   limitations: { tag: string; note?: string }[];
   /** weeklyMaxSessions comes from the knowledge base (load rules), never a hard-coded number. */
@@ -115,6 +117,16 @@ export interface Profile {
   remixes?: Remix[];
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
+}
+
+/** One date a week the plan starts from; the planner proposes it as it is and plans the rest around it. */
+export interface FixedDate {
+  id: Id;
+  activityTypeId: Id;
+  day: Weekday;
+  /** Local start, HH:mm. */
+  time: string;
+  durationMin: number;
 }
 
 export const GENRES = ['hiphop', 'lofi', 'house', 'funk', 'synthwave', 'acoustic', 'ambient'] as const;

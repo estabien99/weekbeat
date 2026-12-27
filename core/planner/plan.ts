@@ -6,11 +6,13 @@ import type {
   ActivityType,
   I18nText,
   IsoDate,
+  MuscleGroup,
   PlannedSession,
   Profile,
   WeeklyGoal,
 } from '../model/types.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
+import { fixedSessions } from './fixed.ts';
 import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, placeFits, recoveryContext, rejectionOf, usage } from './constraints.ts';
@@ -412,6 +414,19 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   } else {
     plan.offers.push(...deloadOffers(week, input));
   }
+
+  // What has its day and time every week comes first; the rest is planned around it.
+  for (const { session, activity, start } of fixedSessions(week, input)) {
+    plan.proposals.push({ session, score: 0, terms: [] });
+    week.done.push({
+      activity,
+      worked: (activity.muscleGroups ?? []) as MuscleGroup[],
+      start,
+      durationMin: session.durationMin,
+      travelMin: 0,
+    });
+  }
+  week.done.sort((a, b) => a.start - b.start);
 
   const { cctx, sctx } = contexts(week, input);
   const max = profile.game.weeklyMaxSessions;

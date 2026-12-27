@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { validateRows } from './validate.ts';
-import { WeekbeatDB } from './db.ts';
+import { WeekbeatDB, exportAll, importAll, parseExportFile } from './db.ts';
 import {
   ValidationError,
   addHobby,
@@ -12,6 +12,7 @@ import {
   normalizeWindows,
   saveActivityMix,
   savePreferences,
+  setFixedDates,
   setGameEnabled,
   setGameMode,
   setGear,
@@ -91,6 +92,33 @@ describe('household and profiles', () => {
     const cleared = await db.profiles.get(profile.id);
     expect(cleared && 'preferredSessionMin' in cleared).toBe(false);
     expect((await addProfile(db, ben)).preferredSessionMin).toBeUndefined();
+  });
+});
+
+describe('fixed dates (#230)', () => {
+  const training = { id: 'f1', activityTypeId: 'handball', day: 2 as const, time: '19:00', durationMin: 90 };
+
+  it('are replaced as a whole, survive export and import, and an empty list clears them', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    await setFixedDates(db, profile.id, [{ ...training, id: 'old' }]);
+    await setFixedDates(db, profile.id, [training]);
+    const file = parseExportFile(JSON.stringify(await exportAll(db)));
+    await importAll(db, file);
+    expect((await db.profiles.get(profile.id))?.fixedDates).toEqual([training]);
+    await setFixedDates(db, profile.id, []);
+    const p = await db.profiles.get(profile.id);
+    expect(p && 'fixedDates' in p).toBe(false);
+  });
+
+  it('are checked when saved and when imported', async () => {
+    const { profile } = await createHousehold(db, 'Wir', anna);
+    const save = (over: object) => setFixedDates(db, profile.id, [{ ...training, ...over }]);
+    await expect(save({ activityTypeId: '' })).rejects.toThrow(/activity/);
+    await expect(save({ time: '7 Uhr' })).rejects.toThrow(/HH:mm/);
+    await expect(save({ durationMin: 0 })).rejects.toThrow(/length/);
+    await expect(setFixedDates(db, 'nope', [training])).rejects.toThrow(/Unknown/);
+    expect(validateRows('profiles', [{ ...profile, fixedDates: [training] }])).toBeNull();
+    expect(validateRows('profiles', [{ ...profile, fixedDates: [{ ...training, day: 8 }] }])).toMatch(/day/);
   });
 });
 

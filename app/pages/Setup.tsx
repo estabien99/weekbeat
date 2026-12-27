@@ -4,6 +4,7 @@ import {
   isoWeekday,
   toIsoDate,
   weekOf,
+  type FixedDate,
   type Id,
   type Lang,
   type PlanInput,
@@ -15,6 +16,7 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
+import { FixedDates } from '../components/FixedDates.tsx';
 import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
 import { localeOf, weekdayNames } from '../format.ts';
@@ -34,7 +36,9 @@ import {
   endsAfter,
   firstWeek,
   hasWorkdayNoon,
+  hobbiesOf,
   hoursInUse,
+  isFixed,
   moveOptions,
   needsOf,
   openSlots,
@@ -83,6 +87,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   const [stage, setStage] = useState<Stage>('welcome');
   const [tiles, setTiles] = useState<TileId[]>([]);
   const [sports, setSports] = useState<Id[]>([]);
+  const [fixedDates, setFixedDates] = useState<FixedDate[]>([]);
   const [hours, setHours] = useState<Hours>({});
   const [length, setLength] = useState<Length>('auto');
   const [coachDays, setCoachDays] = useState<Weekday[]>([]);
@@ -110,8 +115,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ lang, tiles, sports, coachDays, slots, hours, frequency, length, workBreak }),
-    [lang, tiles, sports, coachDays, slots, hours, frequency, length, workBreak],
+    () => ({ lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak }),
+    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak],
   );
 
   const showWeek = () => {
@@ -186,6 +191,9 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           heading={heading}
           coached={coachDaysOf(choices).length > 0}
           slots={slots}
+          likes={hobbiesOf(tiles, coachDaysOf(choices), sports)}
+          fixedDates={fixedDates}
+          onFixedDates={setFixedDates}
           hours={hours}
           onHours={setHours}
           frequency={frequency}
@@ -468,6 +476,9 @@ function Check() {
 function TimesStep({
   heading,
   coached,
+  likes,
+  fixedDates,
+  onFixedDates,
   slots,
   hours,
   frequency,
@@ -486,6 +497,9 @@ function TimesStep({
   heading: Heading;
   /** The Coach days already have a time in the grid. */
   coached: boolean;
+  likes: Id[];
+  fixedDates: FixedDate[];
+  onFixedDates: (f: FixedDate[]) => void;
   slots: Slot[];
   hours: Hours;
   frequency: Frequency;
@@ -505,7 +519,11 @@ function TimesStep({
   const { t, i18n } = useTranslation();
   const long = weekdayNames(i18n.resolvedLanguage);
   const short = weekdayNames(i18n.resolvedLanguage, 'short');
-  const days = daysOf(slots);
+  const days = daysOf(slots, fixedDates);
+  // Open from the start for a sport that only has dates of its own, and when coming back.
+  const [ownDates] = useState(
+    () => fixedDates.length > 0 || activityCatalogue.some((a) => a.suggest === 'never' && likes.includes(a.id)),
+  );
   const toggle = (s: Slot) => onSlots(slots.includes(s) ? slots.filter((x) => x !== s) : [...slots, s]);
   return (
     <div className="setup-body">
@@ -532,6 +550,11 @@ function TimesStep({
           <span>{t('setup.times.workBreak')}</span>
         </label>
       )}
+      <details className="setup-hours" open={ownDates || undefined}>
+        <summary>{t('fixed.title')}</summary>
+        <p className="small">{t('fixed.hint')}</p>
+        <FixedDates value={fixedDates} likes={likes} onChange={onFixedDates} />
+      </details>
       <HoursFields slots={slots} hours={hours} onChange={onHours} />
       <fieldset className="freq">
         <legend>{t('setup.times.howOften')}</legend>
@@ -757,7 +780,7 @@ function WeekStep({
                     <span className="sr-only">{long[d - 1]}, </span>
                     <strong>{sessionName(s, lang)}</strong>
                     <span className="meta">
-                      {t(`setup.times.parts.${partOf(s.start.slice(11))}`)} ·{' '}
+                      {isFixed(s) ? s.start.slice(11, 16) : t(`setup.times.parts.${partOf(s.start.slice(11))}`)} ·{' '}
                       {t('setup.week.minutes', { count: s.durationMin })}
                     </span>
                   </button>
@@ -838,6 +861,13 @@ function SessionPanel({
     if (!next) setMessage(t('setup.week.noSwap'));
     else onChange(index, next, t('setup.week.swapped', { from: name, to: sessionName(next, lang) }));
   };
+  if (isFixed(s))
+    return (
+      <div className="session-panel">
+        <p className="why">{s.why[lang]}</p>
+        <p className="why">{t('fixed.stays')}</p>
+      </div>
+    );
   return (
     <div className="session-panel">
       <p className="why">{s.why[lang]}</p>

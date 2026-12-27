@@ -12,10 +12,12 @@ import {
   saveHealthCheck,
   savePreferences,
   saveProgramme,
+  setFixedDates,
   setStyle,
   setWindows,
   type ActivityType,
   type Daylight,
+  type FixedDate,
   type Id,
   type IsoDate,
   type IsoDateTime,
@@ -113,6 +115,8 @@ export interface SetupChoices {
   tiles: TileId[];
   /** Activities picked from the catalogue besides the tiles. */
   sports?: Id[];
+  /** What has the same day and time every week (#230). */
+  fixedDates?: FixedDate[];
   slots: Slot[];
   /** Other hours than the usual ones of a column. */
   hours?: Hours;
@@ -236,26 +240,32 @@ export function weeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTargetData 
 
 /**
  * Sessions per week and their length: the WHO weekly minimum split over the sessions (user decision 29.11.2026).
- * "Weekbeat wählt" takes one session per free day, 2 or 3 in all.
+ * "Weekbeat wählt" takes one session per free day, 2 or 3 in all, and
+ * at least the person's fixed dates.
  */
 export function goalOf(
   frequency: Frequency,
   slots: readonly Slot[],
   rules: readonly KnowledgeRule[],
+  fixed: readonly FixedDate[] = [],
 ): { sessions: number; sessionMin: number } {
   const least = Math.min(...FREQUENCIES.filter((f) => f !== 'auto'));
-  const sessions = frequency === 'auto' ? Math.min(Math.max(daysOf(slots), least), AUTO_MOST) : frequency;
+  const sessions =
+    frequency === 'auto'
+      ? Math.min(Math.max(daysOf(slots, fixed), least), Math.max(AUTO_MOST, fixed.length))
+      : frequency;
   const minutes = weeklyTarget(rules).moderateMinutes!.min;
   return { sessions, sessionMin: Math.round(minutes / sessions) };
 }
 
-/** On how many days the person could; with one session a day, the most a week can hold. */
-export const daysOf = (slots: readonly Slot[]): number => new Set(slots.map((s) => s[0])).size;
+/** On how many days the person could, fixed dates included; with one session a day, the most a week can hold. */
+export const daysOf = (slots: readonly Slot[], fixed: readonly FixedDate[] = []): number =>
+  new Set([...slots.map((s) => s[0]), ...fixed.map((f) => String(f.day))]).size;
 
 /** The goal of the setup: "Weekbeat wählt" makes room for every Coach day, and takes only those if that is all. */
 export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { sessions: number; sessionMin: number } {
   const days = coachDaysOf(c);
-  const goal = goalOf(c.frequency, c.slots, rules);
+  const goal = goalOf(c.frequency, c.slots, rules, c.fixedDates);
   const length = (sessions: number) => lengthOf(c) ?? Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions);
   if (c.frequency !== 'auto' || days.length === 0) return { ...goal, sessionMin: length(goal.sessions) };
   const onlyCoach = hobbiesOf(c.tiles, days, c.sports).length === 0;
@@ -312,6 +322,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     goals: [{ kind: 'sessions', target: sessions }],
     hobbies: hobbiesOf(c.tiles, coachDaysOf(c), c.sports),
     ...(length === undefined ? {} : { preferredSessionMin: length }),
+    ...(c.fixedDates?.length ? { fixedDates: c.fixedDates } : {}),
     // Everyone starts simple (owner decision 26.12.2026, #220); the rest is under "Ich" when they want it.
     style: 'simple',
     limitations: [],
@@ -373,6 +384,8 @@ export function firstWeek(input: PlanInput): { sessions: PlannedSession[]; notes
 
 /** Where a part of the day begins when somebody sets their own hours; from three it is no longer midday. */
 const EVENING_FROM = '15:00';
+/** One of the person's fixed dates: it stays where it is. */
+export const isFixed = (s: Pick<PlannedSession, 'id'>): boolean => s.id.startsWith('fixed:');
 /** The part of the day a session or window starts in. */
 export const partOf = (time: string): Part =>
   time >= EVENING_FROM ? 'evening' : time >= PARTS.noon.from ? 'noon' : 'morning';
@@ -438,6 +451,8 @@ function planAt(
     ...input,
     profiles: input.profiles.map((p) => ({
       ...p,
+      // Already among the others.
+      fixedDates: undefined,
       hobbies: own ? [] : [what.activityTypeId],
       // Room for this one, whatever the goal.
       goals: [{ kind: 'sessions', target: Math.max(others.length + 1, p.goals[0]!.target) }],
@@ -464,7 +479,7 @@ export function moveOptions(
   index: number,
 ): { slot: Slot; session: PlannedSession }[] {
   const target = sessions[index];
-  if (!target) return [];
+  if (!target || isFixed(target)) return [];
   const others = sessions.filter((_, i) => i !== index);
   const taken = new Set(others.map(dayOf));
   const here = slotOf(dayOf(target), partOf(target.start.slice(11)));
@@ -492,7 +507,7 @@ export function otherSport(
   index: number,
 ): PlannedSession | undefined {
   const target = sessions[index];
-  if (!target || target.programmeId) return undefined;
+  if (!target || target.programmeId || isFixed(target)) return undefined;
   const others = sessions.filter((_, i) => i !== index);
   const slot = slotOf(dayOf(target), partOf(target.start.slice(11)));
   const sports = [...new Set([...input.profiles[0]!.hobbies, ...TILES.find((t) => t.id === HOME_TILE)!.activities])];
@@ -564,6 +579,7 @@ export async function saveSetup(
         sessionMin: draft.preferredSessionMin,
         autoPlan: false,
       });
+      if (c.fixedDates?.length) await setFixedDates(db, profile.id, c.fixedDates);
       const placeIds = new Map<Id, Id>();
       for (const { id, ...place } of starterPlaces(c.tiles, c.lang, c.sports))
         placeIds.set(id, (await addPlace(db, place)).id);

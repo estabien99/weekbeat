@@ -198,6 +198,17 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     adventures: opt(
       arr(obj({ storyId: nonEmpty, startedAt: nonEmpty, at: whole, picks: arr(nonEmpty), resting: opt(isTrue) })),
     ),
+    fixedDates: opt(
+      arr(
+        obj({
+          id: nonEmpty,
+          activityTypeId: nonEmpty,
+          day: oneOf(1, 2, 3, 4, 5, 6, 7),
+          time: hhmm,
+          durationMin: positive,
+        }),
+      ),
+    ),
     limitations: arr(obj({ tag: str, note: opt(str) })),
     game: obj({ enabled: bool, weeklyMaxSessions: opt(num) }),
     preferredSessionMin: opt(positive),
