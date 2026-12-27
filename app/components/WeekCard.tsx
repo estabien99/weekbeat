@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { isoWeekday, toIsoDate, type Availability, type MergedSession, type PlannedSession } from '../../core/index.ts';
+import { DayMark, type DayLook } from './ui/DayMark.tsx';
 import { weekdayNames } from '../format.ts';
-
-type DayState = 'done' | 'planned' | 'possible' | 'none';
 
 /**
  * The one number on Heute (#220): how many of this week's planned sessions are done, over seven days that are done,
@@ -31,7 +30,7 @@ export function WeekCard({
   const ids = new Set(planned.map((s) => s.id));
   const extra = done.filter((m) => !m.logs.some((l) => l.plannedSessionId && ids.has(l.plannedSessionId)));
   const ticked = planned.filter((s) => s.status === 'done').length;
-  const stateOf = (d: Date): DayState => {
+  const stateOf = (d: Date): DayLook => {
     const iso = toIsoDate(d);
     const here = planned.filter((s) => s.start.startsWith(iso));
     if (here.some((s) => s.status !== 'done' && iso >= today)) return 'planned';
@@ -55,19 +54,7 @@ export function WeekCard({
           return (
             <li key={i} className={toIsoDate(d) === today ? 'now' : undefined}>
               <span aria-hidden="true">{short[i]}</span>
-              <span className={`day-mark ${state}`} aria-hidden="true">
-                {state === 'done' && (
-                  <svg width="16" height="16" viewBox="0 0 18 18">
-                    <path
-                      d="M3.5 9.5l3.5 3.5 7.5-8"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                )}
-              </span>
+              <DayMark look={state} />
               <span className="sr-only">
                 {long[i]}: {t(`today.dayState.${state}`)}
               </span>

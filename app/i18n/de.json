@@ -14,9 +14,6 @@
     "freeTime": "Freie Zeitfenster",
     "prev": "Vorige Woche",
     "days": "Tage der Woche",
-    "count_one": "{{count}} Einheit",
-    "count_other": "{{count}} Einheiten",
-    "hasProposal": "Vorschlag",
     "past": "Diese Woche ist vorbei. Hier siehst du, was du gemacht hast.",
     "nothing": "Nichts eingetragen",
     "logged": "Eingetragen",
@@ -26,7 +23,11 @@
     "journeyHint": "Tippe auf „{{button}}“, dann schlägt Weekbeat dir Tage vor.",
     "journey": "Deine Reise: {{name}}",
     "journeySuggested_one": "{{count}} Tag vorgeschlagen.",
-    "journeySuggested_other": "{{count}} Tage vorgeschlagen."
+    "journeySuggested_other": "{{count}} Tage vorgeschlagen.",
+    "more": "Mehr zur Woche",
+    "fellOut": "ausgefallen",
+    "exercise_one": "Übung für zwischendurch",
+    "exercise_other": "{{count}} Übungen für zwischendurch"
   },
   "settings": {
     "language": "Sprache",

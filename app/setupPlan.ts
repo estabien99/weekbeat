@@ -317,17 +317,22 @@ export const partOf = (time: string): Part => PART_IDS.findLast((p) => time >= P
 const isoDay = (input: PlanInput, day: Weekday): IsoDate => addDays(input.weekStart, day - 1);
 const dayOf = (s: PlannedSession): Weekday => isoWeekday(new Date(`${s.start}:00`));
 
+/** Which parts of the day a window covers. A weekend morning and midday are one window with two parts. */
+export function partsOfWindow(w: Pick<TimeWindow, 'day' | 'from' | 'to'>): Part[] {
+  const whole = PART_IDS.filter((p) => w.from <= partHours(w.day, p).from && partHours(w.day, p).to <= w.to);
+  return whole.length > 0 ? whole : [partOf(w.from)];
+}
+
 /** The person's times of this week that are not over yet. A weekend morning and midday are one window with two parts. */
 export function openSlots(input: PlanInput): Slot[] {
-  return (input.availability[0]?.windows ?? []).flatMap((w) => {
-    const whole = PART_IDS.filter((p) => w.from <= partHours(w.day, p).from && partHours(w.day, p).to <= w.to);
-    return (whole.length > 0 ? whole : [partOf(w.from)])
+  return (input.availability[0]?.windows ?? []).flatMap((w) =>
+    partsOfWindow(w)
       .filter((p) => {
-        const to = whole.length > 0 ? partHours(w.day, p).to : w.to;
-        return !input.notBefore || `${isoDay(input, w.day)}T${to}` > input.notBefore;
+        const end = partHours(w.day, p).to;
+        return !input.notBefore || `${isoDay(input, w.day)}T${end < w.to ? end : w.to}` > input.notBefore;
       })
-      .map((p) => slotOf(w.day, p));
-  });
+      .map((p) => slotOf(w.day, p)),
+  );
 }
 
 /** What the planner would do with `activityTypeId` (or the Coach day) at `slot`, next to the `others`. */

@@ -378,6 +378,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.day .session.logged')).toContainText(t.week.logged);
       await expect(page.locator('.day .session.logged')).toContainText(lang === 'de' ? '12,5 km' : '12.5 km');
       // "Trained this week": six body areas, the ones not trained yet dashed; open areas go first in planning.
+      await openWeekMore(page, lang);
       const coverage = page.getByRole('region', { name: t.coverage.title });
       await expect(coverage.locator('.chip')).toHaveCount(6);
       await expect(coverage).toContainText(t.coverage.hint);
@@ -1069,7 +1070,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.pause-banner')).toHaveText(t.health.banner.held);
       await tab(page, t.nav.week).click();
       await expect(page.locator('.strip-day')).toHaveCount(7);
-      await expect(page.locator('.strip-day .dot:not(.none)')).toHaveCount(0);
+      await expect(page.locator('.strip-day .day-mark.planned')).toHaveCount(0);
       expect(await firstRow(page, 'plannedSessions')).toBeUndefined();
     });
 
@@ -1283,6 +1284,11 @@ for (const lang of ['de', 'en'] as const) {
 
 /** Quick setup: nothing picked, Monday evenings only; ends on "Heute". */
 /** Opens the extras that the simple style keeps behind one line on Heute. */
+/** What the week page keeps below its days. */
+async function openWeekMore(page: Page, lang: Lang) {
+  await page.getByText(T[lang].week.more, { exact: true }).click();
+}
+
 async function openMore(page: Page, lang: Lang) {
   await expect(page.locator('section > .today-more > summary')).toContainText(T[lang].today.more);
   await page.locator('section > .today-more > summary').click();
@@ -2700,7 +2706,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '19e-week-change-next', project, lang);
       await page.getByRole('link', { name: t.sunday.next.adjust }).click();
       await expect(h2).toHaveText(t.week.title.replace('{{week}}', '48'));
-      await expect(page.locator('.dot.proposed').first()).toBeVisible();
+      await expect(page.locator('.strip-day', { hasText: t.plan.proposed }).first()).toBeVisible();
       // Back in: nothing is open any more, so it starts with the song; the next pattern is asked, passed over here.
       await page.goto('/#/sonntag');
       await expect(h2).toHaveText(t.track.songs.drums[47 % t.track.songs.drums.length]!);
