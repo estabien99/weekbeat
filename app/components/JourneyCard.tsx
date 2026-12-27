@@ -38,7 +38,7 @@ import { StepPicture } from './StepPicture.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
 import { mixHash } from '../journeySongs.ts';
 import { useStepPictures } from '../stepPictures.ts';
-import { FIRST_JOURNEY, surpriseJourney } from '../surpriseJourney.ts';
+import { FIRST_JOURNEY, suggestJourneys, surpriseJourney } from '../surpriseJourney.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { loadJourneyData } from '../journeyData.ts';
@@ -73,6 +73,10 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     taken.current = undefined;
     map.current?.querySelector<HTMLElement>('.now .journey-node, li:last-child .journey-node')?.focus();
   });
+  // The choice stands above the map: go there, so a tap far up in the list shows what it did.
+  useEffect(() => {
+    if (chosen) title.current?.focus();
+  }, [chosen]);
   const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
   const journey =
     journeys.find((j) => j.id === (chosen ?? focus?.journey.id)) ?? journeys.find((j) => j.id === FIRST_JOURNEY)!;
@@ -222,282 +226,311 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
     />
   );
 
+  const choose = (id: Id) => {
+    setChosen(id);
+    pick(undefined);
+  };
+  const few = (
+    <>
+      <p className="journey-area" id={`${resultId}-few`}>
+        {t('journey.fits')}
+      </p>
+      <div className="journey-few" role="group" aria-labelledby={`${resultId}-choose ${resultId}-few`}>
+        {suggestJourneys(journeys, data.runs, gear ?? [], profile.hobbies).map((j) => (
+          <button
+            key={j.id}
+            type="button"
+            className="ghost"
+            aria-pressed={j.id === chosen}
+            onClick={() => choose(j.id)}
+          >
+            <strong>{j.name[lang]}</strong> <span className="small">{j.summary[lang]}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="ghost"
+        onClick={() => {
+          const j = surpriseJourney(journeys, data.runs, gear ?? [], chosen ?? focus?.journey.id ?? '');
+          if (j) choose(j.id);
+        }}
+      >
+        {t('journey.surprise')}
+      </button>
+    </>
+  );
+  const all = areas.map((area) => (
+    <div key={area}>
+      <p className="journey-area" id={`${resultId}-${area}`}>
+        {t(`journey.area.${area}`)}
+      </p>
+      <div className="journey-picks" role="group" aria-labelledby={`${resultId}-choose ${resultId}-${area}`}>
+        {journeys
+          .filter((j) => j.area === area)
+          .map((j) => (
+            <button
+              key={j.id}
+              type="button"
+              className="ghost"
+              aria-pressed={j.id === (chosen ?? focus?.journey.id)}
+              onClick={() => choose(j.id)}
+            >
+              {j.name[lang]}
+            </button>
+          ))}
+      </div>
+    </div>
+  ));
+
   return (
     <section className="card journey" aria-labelledby="journey-title">
       <h3 id="journey-title">{t('journey.title')}</h3>
       <p className="muted">{t('journey.intro')}</p>
+      {!focus && <p className="muted">{t('journey.inWeek')}</p>}
       <span id={`${resultId}-choose`} hidden>
         {t('journey.choose')}
       </span>
-      {/* Open until the first journey starts; after that the person's own step comes first. */}
-      <details className="journey-choose" open={!focus}>
-        <summary>{t(focus ? 'journey.chooseOther' : 'journey.choose')}</summary>
-        <button
-          type="button"
-          onClick={() => {
-            const j = surpriseJourney(journeys, data.runs, gear ?? [], journey.id);
-            if (!j) return;
-            setChosen(j.id);
-            pick(undefined);
-            title.current?.focus();
-          }}
-        >
-          {t('journey.surprise')}
-        </button>
-        {areas.map((area) => (
-          <div key={area}>
-            <p className="journey-area" id={`${resultId}-${area}`}>
-              {t(`journey.area.${area}`)}
+      {focus ? (
+        <details className="journey-choose">
+          <summary>{t('journey.chooseOther')}</summary>
+          {few}
+          {all}
+        </details>
+      ) : (
+        <>
+          {few}
+          <details className="journey-choose">
+            <summary>{t('journey.all', { count: journeys.length })}</summary>
+            {all}
+          </details>
+        </>
+      )}
+      {/* Nothing is picked for the person: the map comes with their choice. */}
+      {(focus || chosen) && (
+        <>
+          <h4 ref={title} tabIndex={-1}>
+            {journey.name[lang]}
+          </h4>
+          <p>{journey.summary[lang]}</p>
+
+          <ol className="journey-map" ref={map}>
+            {progress.steps.map((s, i) => (
+              <li key={s.step.id} className={s.state}>
+                {i > 0 && (
+                  <svg className="journey-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path d={i % 2 ? 'M11 0C11 24 89 16 89 40' : 'M89 0C89 24 11 16 11 40'} />
+                  </svg>
+                )}
+                <button
+                  type="button"
+                  className="journey-node"
+                  aria-pressed={i === index}
+                  aria-current={s.state === 'now' && run ? 'step' : undefined}
+                  onClick={() => pick(s.step.id)}
+                >
+                  <span className="journey-dot" aria-hidden="true">
+                    {s.state === 'done' ? '♪' : i + 1}
+                  </span>
+                  <span className="journey-label">
+                    <strong>{exerciseOf(s).name[lang]}</strong>
+                    <span className="muted small">
+                      {run || s.state === 'next' ? t(`journey.state.${s.state}`) : t('journey.state.first')}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {journey.fork && !progress.branch && (
+              <li className={progress.atFork ? 'fork now' : 'fork'}>
+                <svg className="journey-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d={
+                      progress.steps.length % 2
+                        ? 'M11 0C11 24 15 16 15 40M11 0C11 24 85 16 85 40'
+                        : 'M89 0C89 24 15 16 15 40M89 0C89 24 85 16 85 40'
+                    }
+                  />
+                </svg>
+                <p className="fork-dots">
+                  <span className="journey-dot" aria-hidden="true">
+                    ?
+                  </span>
+                  <span>{t('journey.fork.hidden')}</span>
+                  <span className="journey-dot" aria-hidden="true">
+                    ?
+                  </span>
+                </p>
+              </li>
+            )}
+          </ol>
+          {progress.atFork && fork}
+
+          <div className="subcard">
+            <div aria-live="polite">
+              <h4>{exercise.name[lang]}</h4>
+              <p>{run ? stepGoal(t, dateText, sp, exercise) : t('journey.notStarted')}</p>
+            </div>
+            {sp.best && <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>}
+            <ol className="steps">
+              {exercise.steps[lang].map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+            <p>
+              <a href={exerciseHash(exercise.id)}>{t('journey.details')}</a>
             </p>
-            <div className="journey-picks" role="group" aria-labelledby={`${resultId}-choose ${resultId}-${area}`}>
-              {journeys
-                .filter((j) => j.area === area)
-                .map((j) => (
-                  <button
-                    key={j.id}
-                    type="button"
-                    className="ghost"
-                    aria-pressed={j.id === journey.id}
-                    onClick={() => {
-                      setChosen(j.id);
-                      pick(undefined);
+            {run && sp.state !== 'next' && !paused && (
+              <>
+                {testing ? (
+                  <form
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void saveTest();
                     }}
                   >
-                    {j.name[lang]}
-                  </button>
-                ))}
-            </div>
-          </div>
-        ))}
-      </details>
-      <h4 ref={title} tabIndex={-1}>
-        {journey.name[lang]}
-      </h4>
-      <p>{journey.summary[lang]}</p>
-
-      <ol className="journey-map" ref={map}>
-        {progress.steps.map((s, i) => (
-          <li key={s.step.id} className={s.state}>
-            {i > 0 && (
-              <svg className="journey-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-                <path d={i % 2 ? 'M11 0C11 24 89 16 89 40' : 'M89 0C89 24 11 16 11 40'} />
-              </svg>
-            )}
-            <button
-              type="button"
-              className="journey-node"
-              aria-pressed={i === index}
-              aria-current={s.state === 'now' && run ? 'step' : undefined}
-              onClick={() => pick(s.step.id)}
-            >
-              <span className="journey-dot" aria-hidden="true">
-                {s.state === 'done' ? '♪' : i + 1}
-              </span>
-              <span className="journey-label">
-                <strong>{exerciseOf(s).name[lang]}</strong>
-                <span className="muted small">
-                  {run || s.state === 'next' ? t(`journey.state.${s.state}`) : t('journey.state.first')}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {journey.fork && !progress.branch && (
-          <li className={progress.atFork ? 'fork now' : 'fork'}>
-            <svg className="journey-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                d={
-                  progress.steps.length % 2
-                    ? 'M11 0C11 24 15 16 15 40M11 0C11 24 85 16 85 40'
-                    : 'M89 0C89 24 15 16 15 40M89 0C89 24 85 16 85 40'
-                }
-              />
-            </svg>
-            <p className="fork-dots">
-              <span className="journey-dot" aria-hidden="true">
-                ?
-              </span>
-              <span>{t('journey.fork.hidden')}</span>
-              <span className="journey-dot" aria-hidden="true">
-                ?
-              </span>
-            </p>
-          </li>
-        )}
-      </ol>
-      {progress.atFork && fork}
-
-      <div className="subcard">
-        <div aria-live="polite">
-          <h4>{exercise.name[lang]}</h4>
-          <p>{run ? stepGoal(t, dateText, sp, exercise) : t('journey.notStarted')}</p>
-        </div>
-        {sp.best && <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>}
-        <ol className="steps">
-          {exercise.steps[lang].map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <p>
-          <a href={exerciseHash(exercise.id)}>{t('journey.details')}</a>
-        </p>
-        {run && sp.state !== 'next' && !paused && (
-          <>
-            {testing ? (
-              <form
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void saveTest();
-                }}
-              >
-                <label htmlFor={resultId}>{t(exercise.hold ? 'journey.heldSeconds' : 'journey.cleanReps')}</label>
-                <input
-                  id={resultId}
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  value={result}
-                  onChange={(e) => setResult(e.target.value)}
-                />
-                <p className="muted small">
-                  {t('journey.testHint')}
-                  {exercise.sides === 'each' && ` ${t('journey.weakerSide')}`}
-                </p>
-                <div className="actions">
-                  <button type="submit">{t('journey.saveTest')}</button>
-                  <button type="button" className="ghost" onClick={clear}>
-                    {t('common.cancel')}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="actions add-set">
-                {collects && (
-                  <label>
-                    {t(exercise.hold ? 'journey.setSeconds' : 'journey.setReps')}
+                    <label htmlFor={resultId}>{t(exercise.hold ? 'journey.heldSeconds' : 'journey.cleanReps')}</label>
                     <input
+                      id={resultId}
                       type="number"
                       inputMode="numeric"
                       min={1}
-                      value={entered}
-                      onChange={(e) => setAmount(e.target.value)}
+                      value={result}
+                      onChange={(e) => setResult(e.target.value)}
                     />
-                  </label>
+                    <p className="muted small">
+                      {t('journey.testHint')}
+                      {exercise.sides === 'each' && ` ${t('journey.weakerSide')}`}
+                    </p>
+                    <div className="actions">
+                      <button type="submit">{t('journey.saveTest')}</button>
+                      <button type="button" className="ghost" onClick={clear}>
+                        {t('common.cancel')}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="actions add-set">
+                    {collects && (
+                      <label>
+                        {t(exercise.hold ? 'journey.setSeconds' : 'journey.setReps')}
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          value={entered}
+                          onChange={(e) => setAmount(e.target.value)}
+                        />
+                      </label>
+                    )}
+                    <button type="button" onClick={() => void addSet()}>
+                      {t('journey.addSet')}
+                    </button>
+                    {sp.step.goal.kind === 'beat' && (
+                      <button type="button" className="ghost" onClick={() => setTesting(true)}>
+                        {t('journey.test')}
+                      </button>
+                    )}
+                  </div>
                 )}
-                <button type="button" onClick={() => void addSet()}>
-                  {t('journey.addSet')}
-                </button>
-                {sp.step.goal.kind === 'beat' && (
-                  <button type="button" className="ghost" onClick={() => setTesting(true)}>
-                    {t('journey.test')}
-                  </button>
+                {setsToday.length > 0 && (
+                  <p className="muted">
+                    {t('journey.setsToday', { count: setsToday.length })}{' '}
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => void save(() => removePracticeSet(db, setsToday.at(-1)!.id))}
+                    >
+                      {t('practice.undo')}
+                    </button>
+                  </p>
                 )}
-              </div>
+              </>
             )}
-            {setsToday.length > 0 && (
-              <p className="muted">
-                {t('journey.setsToday', { count: setsToday.length })}{' '}
+            <p role="status" className="ok">
+              {message}
+            </p>
+            <p role="alert" className="error">
+              {error}
+            </p>
+            {run && sp.state !== 'next' && pictures && (
+              <details className="journey-choose">
+                <summary>{t('finale.pictureTitle')}</summary>
+                <p className="muted">{t('finale.pictureHint')}</p>
+                <StepPicture
+                  key={sp.step.id}
+                  profileId={profile.id}
+                  journeyId={journey.id}
+                  stepId={sp.step.id}
+                  name={exercise.name[lang]}
+                  picture={pictures.get(sp.step.id)}
+                />
+              </details>
+            )}
+            {run && sp.state !== 'next' && !paused && (
+              <JourneyWeek
+                key={exercise.id}
+                profile={profile}
+                today={today}
+                exercise={exercise}
+                journeyId={journey.id}
+                blocks={data.blocks}
+              />
+            )}
+            {!run && !paused && !walking && (
+              <p className="muted">{t('journey.withRhythm', { name: pathById(rhythmPathOf(journey))?.name[lang] })}</p>
+            )}
+            {run && paused && <p className="muted">{t('journey.paused')}</p>}
+            <div className="actions">
+              {!run && !paused && (
                 <button
                   type="button"
-                  className="link"
-                  onClick={() => void save(() => removePracticeSet(db, setsToday.at(-1)!.id))}
+                  onClick={() =>
+                    void save(() => startJourney(db, profile.id, journey.id, today, rhythmPathOf(journey)))
+                  }
                 >
-                  {t('practice.undo')}
+                  {t('journey.start', { name: journey.name[lang] })}
                 </button>
-              </p>
-            )}
-          </>
-        )}
-        <p role="status" className="ok">
-          {message}
-        </p>
-        <p role="alert" className="error">
-          {error}
-        </p>
-        {run && sp.state !== 'next' && pictures && (
-          <details className="journey-choose">
-            <summary>{t('finale.pictureTitle')}</summary>
-            <p className="muted">{t('finale.pictureHint')}</p>
-            <StepPicture
-              key={sp.step.id}
-              profileId={profile.id}
-              journeyId={journey.id}
-              stepId={sp.step.id}
-              name={exercise.name[lang]}
-              picture={pictures.get(sp.step.id)}
-            />
-          </details>
-        )}
-        {run && sp.state !== 'next' && !paused && (
-          <JourneyWeek
-            key={exercise.id}
-            profile={profile}
-            today={today}
-            exercise={exercise}
-            journeyId={journey.id}
-            blocks={data.blocks}
-          />
-        )}
-        {!run && !paused && !walking && (
-          <p className="muted">{t('journey.withRhythm', { name: pathById(rhythmPathOf(journey))?.name[lang] })}</p>
-        )}
-        {run && paused && <p className="muted">{t('journey.paused')}</p>}
-        <div className="actions">
-          {!run && !paused && (
-            <button
-              type="button"
-              onClick={() => void save(() => startJourney(db, profile.id, journey.id, today, rhythmPathOf(journey)))}
-            >
-              {t('journey.start', { name: journey.name[lang] })}
-            </button>
-          )}
-          {run && sp.state === 'now' && !testing && (
-            <button
-              type="button"
-              className="ghost"
-              onClick={async () => {
-                if (await save(() => setStepKnown(db, run.id, sp.step.id, true))) setPicked(undefined);
-              }}
-            >
-              {t('journey.markKnown')}
-            </button>
-          )}
-          {run && sp.known && (
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => void save(() => setStepKnown(db, run.id, sp.step.id, false))}
-            >
-              {t('journey.unmarkKnown')}
-            </button>
-          )}
-          <button type="button" className="ghost" onClick={() => playStepSound(voice, index)}>
-            {t('journey.listen', { sound: sp.step.sound[lang] })}
-          </button>
-        </div>
-      </div>
-      {!progress.atFork && fork}
-      {challenge && <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />}
-      {finds && (
-        <JourneyFinds
-          journey={journey}
-          milestones={finds}
-          onChoose={(id) => {
-            setChosen(id);
-            pick(undefined);
-            title.current?.focus();
-          }}
-        />
-      )}
-      {run && progress.finished && (
-        <>
-          <p className="ok">{t('journey.finished')}</p>
-          <div className="actions">
-            <a className="btn" href={mixHash(run.id)}>
-              {t('finale.open')}
-            </a>
+              )}
+              {run && sp.state === 'now' && !testing && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={async () => {
+                    if (await save(() => setStepKnown(db, run.id, sp.step.id, true))) setPicked(undefined);
+                  }}
+                >
+                  {t('journey.markKnown')}
+                </button>
+              )}
+              {run && sp.known && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => void save(() => setStepKnown(db, run.id, sp.step.id, false))}
+                >
+                  {t('journey.unmarkKnown')}
+                </button>
+              )}
+              <button type="button" className="ghost" onClick={() => playStepSound(voice, index)}>
+                {t('journey.listen', { sound: sp.step.sound[lang] })}
+              </button>
+            </div>
           </div>
+          {!progress.atFork && fork}
+          {challenge && <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />}
+          {finds && <JourneyFinds journey={journey} milestones={finds} onChoose={choose} />}
+          {run && progress.finished && (
+            <>
+              <p className="ok">{t('journey.finished')}</p>
+              <div className="actions">
+                <a className="btn" href={mixHash(run.id)}>
+                  {t('finale.open')}
+                </a>
+              </div>
+            </>
+          )}
         </>
       )}
     </section>

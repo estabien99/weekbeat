@@ -5,8 +5,8 @@ import { PathLinks } from '../components/PathLinks.tsx';
 import { usePracticeData } from '../practiceData.ts';
 
 /**
- * Pfad: a short overview (owner decision 23.12.2026). The journey in focus comes first, then the weekly rhythm that
- * carries it; the map, the Übungsblock and the track have pages of their own, progress lives under "Ich".
+ * "Entdecken" (#220): everything here is optional and says so. The exercise to learn comes first, then the other ways
+ * in; progress lives under "Ich".
  */
 export function Path({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
