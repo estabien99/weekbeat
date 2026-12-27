@@ -61,6 +61,7 @@ import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
+import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
 import { DayMark, type DayLook } from '../components/ui/DayMark.tsx';
 
@@ -102,11 +103,14 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
   const selected = picked && dayIsos.includes(picked) ? picked : dayIsos.includes(today) ? today : weekStart;
 
   const availability = useLiveQuery(() => getAvailability(db, profile.id), [profile.id]);
-  const sessions = useLiveQuery(
+  const saved = useLiveQuery(
     () =>
       db.plannedSessions.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const rests = restingCheck(profile, today);
+  const sessions = saved?.filter((s) => !rests(s));
+  const resting = saved?.filter((s) => rests(s) && s.start >= today).length ?? 0;
   const places = useLiveQuery(() => db.places.toArray(), []);
   const logs = useLiveQuery(
     () =>
@@ -143,7 +147,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
   }, [weatherOn, past, weekStart, lastDay, today]);
   const conflicts = new Set(
     weatherConflicts({
-      anchors: sessions ?? [],
+      anchors: saved ?? [],
       places: places ?? [],
       catalogue: activityCatalogue,
       rules: knowledgeRules,
@@ -194,7 +198,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     return m && people ? `${membershipLabel(m, people, t, lang)}: ` : '';
   };
 
-  const savedIds = new Set(sessions?.map((s) => s.id));
+  const savedIds = new Set(saved?.map((s) => s.id));
   const proposals = (plan?.proposals ?? []).filter(
     (p) => p.session.profileId === profile.id && !savedIds.has(p.session.id) && !dismissed.has(p.session.id),
   );
@@ -405,6 +409,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
       {(held || pausedUntil) && (
         <p className="card pause-banner">
           {held ? t('health.banner.held') : t('health.banner.paused', { date: dateText(pausedUntil!) })}
+          {resting > 0 && ` ${t('health.banner.resting', { count: resting })}`}
         </p>
       )}
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toIsoDate, type IsoDate, type Lang, type PlannedSession, type Profile } from '../../core/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
+import { restingCheck } from '../resting.ts';
 import { sessionName } from '../sessionName.ts';
 
 const HIDDEN = new Set(['proposed', 'moved', 'skipped']);
@@ -18,11 +19,12 @@ export function HouseholdWeek({ profile, days, today }: { profile: Profile; days
   const to = toIsoDate(new Date(days[6]!.getFullYear(), days[6]!.getMonth(), days[6]!.getDate() + 1));
   const data = useLiveQuery(async () => {
     const people = await db.profiles.where('householdId').equals(profile.householdId).toArray();
+    const rests = people.map((p) => restingCheck(p, today));
     const sessions = (await db.plannedSessions.where('start').between(from, to).toArray()).filter(
-      (s) => !HIDDEN.has(s.status) && people.some((p) => p.id === s.profileId),
+      (s) => !HIDDEN.has(s.status) && people.some((p) => p.id === s.profileId) && !rests.some((f) => f(s)),
     );
     return { people, sessions };
-  }, [profile.householdId, from, to]);
+  }, [profile.householdId, from, to, today]);
   if (!data) return null;
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const dateFmt = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short' });

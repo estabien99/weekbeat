@@ -782,7 +782,9 @@
     "pauseEnded": "Pause beendet. Ab heute zählt wieder alles.",
     "banner": {
       "held": "Dein Plan ruht, bis du bestätigst, dass deine Ärztin oder dein Arzt das Training erlaubt.",
-      "paused": "Pause bis einschließlich {{date}}: Ziele und Serie ruhen."
+      "paused": "Pause bis einschließlich {{date}}: Ziele und Serie ruhen.",
+      "resting_one": "{{count}} geplante Einheit ruht solange. Geht es früher weiter, steht sie wieder da.",
+      "resting_other": "{{count}} geplante Einheiten ruhen solange. Geht es früher weiter, stehen die kommenden wieder da."
     }
   },
   "rest": {
