@@ -113,7 +113,8 @@
     "stepOf": "Step {{n}} of {{of}}",
     "stepCard": "Your rhythm: {{name}}",
     "toPath": "Go to path",
-    "more": "More for today"
+    "more": "More for today",
+    "storm": "Thunderstorms forecast. Better go outside on another day, or train indoors."
   },
   "path": {
     "title": "Path",
@@ -214,9 +215,11 @@
     "title": "Your week of movement, no overthinking",
     "likes": {
       "title": "What do you like doing?",
-      "intro": "Weekbeat only plans what you tap here.",
+      "intro": "Weekbeat turns this into your first week. It only plans what you tap.",
       "none": "Nothing for you? That's fine: Weekbeat suggests sessions at home.",
-      "more": "Show more sports"
+      "more": "Show more sports",
+      "tell_one": "This goes into your week: {{sports}}.",
+      "tell_other": "Your weeks take turns with these: {{sports}}."
     },
     "tiles": {
       "mtb": {
@@ -308,7 +311,8 @@
       "moveTo": "Move to",
       "moveNone": "No other time fits right now.",
       "moved": "{{name}} is on {{day}} now.",
-      "coachSet": "You gave this day for Freeletics."
+      "coachSet": "You gave this day for Freeletics.",
+      "saved": "Tap “Looks good” and these sessions are under “Today” and “Week”. That’s where you tick them off."
     },
     "healthTitle": "A quick health check",
     "coach": {
@@ -323,7 +327,7 @@
       "done": "You tick them off. If one doesn’t work out, you move it."
     },
     "start": "Let’s go",
-    "startHint": "Four short steps. Everything stays on this device."
+    "startHint": "A few short questions and your first week is ready: which day, which sport, how long. Everything stays on this device, and you can change all of it later."
   },
   "profile": {
     "name": "First name",
@@ -1911,11 +1915,20 @@
       "take": "Looks good, take it",
       "adjust": "Adjust it myself",
       "standing": "Already in your week.",
-      "empty": "There is no suggestion for it right now."
+      "empty": "There is no suggestion for it right now.",
+      "usual": "Back to {{count}} min",
+      "short": "Only {{count}} min after all"
     },
     "end": {
       "title": "Done. Enjoy the rest of your day!",
       "today": "To Today"
+    },
+    "note": {
+      "times": "Change times",
+      "likes": "Open preferences",
+      "length": "Set a length",
+      "round": "Add your round",
+      "lights": "I ride with lights"
     }
   },
   "jokes": {

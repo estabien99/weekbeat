@@ -16,8 +16,10 @@ import {
   toIsoDate,
   trackAlbums,
   type Lang,
+  type NoteKind,
   type Pattern,
   type PlannedSession,
+  type PlanNote,
   type Profile,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
@@ -36,6 +38,8 @@ import { useRemix } from '../remixData.ts';
 import { sessionName } from '../sessionName.ts';
 import { songName } from '../songName.ts';
 import { SUGGEST_HASH, songStory, weekChange, type WeekChange } from '../sunday.ts';
+import { meHash } from '../mePages.ts';
+import { useFreshWeather } from '../storms.ts';
 import { mondayIso } from '../trackData.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
 
@@ -90,6 +94,8 @@ function Steps({ profile, now, weeks }: { profile: Profile; now: Date; weeks: We
   const [walk, setWalk] = useState<Walk | null>(null);
   const [index, setIndex] = useState(0);
   const remix = useRemix(profile, now);
+  // Asked now, so the proposal two steps later knows the forecast.
+  useFreshWeather(weeks.coming, nextDay(weeks.coming, 6), toIsoDate(now));
   const data = useLiveQuery(async () => {
     const [household, logs, planned, sets, places] = await Promise.all([
       db.households.get(profile.householdId),
@@ -387,6 +393,28 @@ function PatternQuestion({
   );
 }
 
+/** Most useful first: what keeps sessions out of the week, then what is only good to know. */
+const NOTE_ORDER: NoteKind[] = [
+  'no-activity',
+  'no-duration',
+  'no-distance',
+  'dark',
+  'check-in-limit',
+  'goal-own',
+  'goal-short',
+  'skipped-often',
+];
+const rankOf = (n: PlanNote) => (NOTE_ORDER.indexOf(n.kind) + NOTE_ORDER.length + 1) % (NOTE_ORDER.length + 1);
+/** Where the person can change it. */
+const NOTE_LINKS: Partial<Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights')[]>> = {
+  'no-activity': ['likes'],
+  'no-duration': ['length'],
+  'no-distance': ['round'],
+  dark: ['times', 'lights'],
+  'goal-short': ['times'],
+};
+const LINK_PART = { times: 'people', likes: 'people', length: 'people', round: 'mix', lights: 'mix' } as const;
+
 /** What stands in the coming week and what the planner proposes: take it, change it by hand, or leave it. */
 function NextWeek({
   profile,
@@ -403,6 +431,8 @@ function NextWeek({
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
+  /** Shortened sessions the person wants at their usual length after all. */
+  const [atUsual, setAtUsual] = useState<ReadonlySet<string>>(new Set());
   const data = useLiveQuery(async () => {
     const [input, plannedSnacks] = await Promise.all([loadPlanInput(coming, nowIso), db.plannedSnacks.toArray()]);
     const plan = planWeek(input);
@@ -417,7 +447,7 @@ function NextWeek({
     const known = new Set(input.anchors.map((s) => s.id));
     return {
       standing,
-      proposed: plan.proposals.map((p) => p.session).filter((s) => s.profileId === profile.id && !known.has(s.id)),
+      proposals: plan.proposals.filter((p) => p.session.profileId === profile.id && !known.has(p.session.id)),
       snacks: plan.snacks.filter(
         (s) =>
           s.profileId === profile.id &&
@@ -428,7 +458,15 @@ function NextWeek({
     };
   }, [profile, coming, nowIso]);
   if (!data) return null;
-  const { standing, proposed, snacks, notes, places } = data;
+  const { standing, proposals, snacks, places } = data;
+  const usualOf = new Map(proposals.flatMap((p) => (p.usual ? [[p.session.id, p.usual] as const] : [])));
+  const proposed = proposals.map((p) =>
+    p.usual && atUsual.has(p.session.id) ? { ...p.session, ...p.usual } : p.session,
+  );
+  // One is enough. That a session is shorter stands in its own reason.
+  const [note] = data.notes
+    .filter((n) => n.kind !== 'skipped-often' || usualOf.size === 0)
+    .sort((a, b) => rankOf(a) - rankOf(b));
   const fresh = proposed.length + snacks.length > 0;
   const days = weekdayNames(lang, 'short');
   const dayOf = (iso: string) => days[(new Date(`${iso.slice(0, 10)}T12:00`).getDay() + 6) % 7];
@@ -444,6 +482,8 @@ function NextWeek({
         .filter(Boolean)
         .join(' · '),
       why: standing.includes(s) ? t('sunday.next.standing') : s.why[lang],
+      usual: usualOf.get(s.id)?.durationMin,
+      short: proposals.find((p) => p.session.id === s.id)?.session.durationMin,
     })),
     ...snacks.map((s) => ({
       id: s.id,
@@ -451,6 +491,8 @@ function NextWeek({
       name: t('snack.inWeek', { name: exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang] ?? '' }),
       meta: '',
       why: '',
+      usual: undefined,
+      short: undefined,
     })),
   ].sort((a, b) => a.at.localeCompare(b.at));
 
@@ -472,21 +514,42 @@ function NextWeek({
                   <strong>{r.name}</strong>
                   {r.meta && <span>{r.meta}</span>}
                   {r.why && <span className="muted small">{r.why}</span>}
+                  {r.usual !== undefined && (
+                    <button
+                      type="button"
+                      className="ghost"
+                      onClick={() =>
+                        setAtUsual((on) => new Set(on.has(r.id) ? [...on].filter((id) => id !== r.id) : [...on, r.id]))
+                      }
+                    >
+                      {t(atUsual.has(r.id) ? 'sunday.next.short' : 'sunday.next.usual', {
+                        count: atUsual.has(r.id) ? r.short : r.usual,
+                      })}
+                      <span className="sr-only">: {r.name}</span>
+                    </button>
+                  )}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <>
-            <p>{t('sunday.next.empty')}</p>
-            {notes.map((n) => (
-              <p key={n.kind + n.text.en} className="muted">
-                {n.text[lang]}
-              </p>
-            ))}
-          </>
+          <p>{t('sunday.next.empty')}</p>
         )}
       </div>
+      {note && (
+        <div className="card">
+          <p>{note.text[lang]}</p>
+          {NOTE_LINKS[note.kind] && (
+            <div className="actions">
+              {NOTE_LINKS[note.kind]!.map((k) => (
+                <a key={k} className="btn" href={meHash(LINK_PART[k])}>
+                  {t(`sunday.note.${k}`)}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <div className="actions">
         {fresh && (
           <button type="button" disabled={busy} onClick={() => void take()}>

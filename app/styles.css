@@ -2913,3 +2913,13 @@ button.fork-choice[aria-pressed='true'] {
 .story-past :is(h4, p) {
   margin: 8px 0 0;
 }
+
+/* The page text colour has too little contrast on the coloured card. */
+.hero .weather-note {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--hero-chip);
+  color: inherit;
+}

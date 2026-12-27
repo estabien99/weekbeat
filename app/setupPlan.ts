@@ -74,6 +74,10 @@ export const PARTS = {
 /** A midday slot that is a break at work: one hour, not the whole midday (editable under "Ich"). */
 export const WORK_BREAK = { from: '12:00', to: '13:00' } as const;
 export type Part = keyof typeof PARTS;
+/** Nobody means six o'clock by a weekend morning, and in winter it is still dark then (#230). */
+const WEEKEND_MORNING = { from: '09:00', to: '12:00' } as const;
+export const partHours = (day: Weekday, part: Part): { from: string; to: string } =>
+  part === 'morning' && day >= 6 ? WEEKEND_MORNING : PARTS[part];
 export const PART_IDS = Object.keys(PARTS) as Part[];
 export const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
@@ -162,7 +166,8 @@ export function windowsOf(slots: readonly Slot[], workBreak = false): TimeWindow
     slots.map((s) => {
       const [day, part] = s.split('-') as [string, Part];
       const atWork = workBreak && part === 'noon' && Number(day) <= 5;
-      return { day: Number(day) as Weekday, ...(atWork ? { ...WORK_BREAK, workBreak: true as const } : PARTS[part]) };
+      const weekday = Number(day) as Weekday;
+      return { day: weekday, ...(atWork ? { ...WORK_BREAK, workBreak: true as const } : partHours(weekday, part)) };
     }),
   );
 }
@@ -312,11 +317,17 @@ export const partOf = (time: string): Part => PART_IDS.findLast((p) => time >= P
 const isoDay = (input: PlanInput, day: Weekday): IsoDate => addDays(input.weekStart, day - 1);
 const dayOf = (s: PlannedSession): Weekday => isoWeekday(new Date(`${s.start}:00`));
 
-/** The person's times of this week that are not over yet. */
+/** The person's times of this week that are not over yet. A weekend morning and midday are one window with two parts. */
 export function openSlots(input: PlanInput): Slot[] {
-  return (input.availability[0]?.windows ?? [])
-    .filter((w) => !input.notBefore || `${isoDay(input, w.day)}T${w.to}` > input.notBefore)
-    .map((w) => slotOf(w.day, partOf(w.from)));
+  return (input.availability[0]?.windows ?? []).flatMap((w) => {
+    const whole = PART_IDS.filter((p) => w.from <= partHours(w.day, p).from && partHours(w.day, p).to <= w.to);
+    return (whole.length > 0 ? whole : [partOf(w.from)])
+      .filter((p) => {
+        const to = whole.length > 0 ? partHours(w.day, p).to : w.to;
+        return !input.notBefore || `${isoDay(input, w.day)}T${to}` > input.notBefore;
+      })
+      .map((p) => slotOf(w.day, p));
+  });
 }
 
 /** What the planner would do with `activityTypeId` (or the Coach day) at `slot`, next to the `others`. */
@@ -340,7 +351,10 @@ function planAt(
     })),
     availability: input.availability.map((a) => ({
       ...a,
-      windows: a.windows.filter((w) => slotOf(w.day, partOf(w.from)) === slot),
+      windows: windowsOf(
+        [slot],
+        a.windows.some((w) => w.day === day && w.workBreak),
+      ),
     })),
     programmes: own ? input.programmes.map((p) => ({ ...p, daysPerWeek: coached + 1, weekdays: [day] })) : [],
     anchors: [...others],

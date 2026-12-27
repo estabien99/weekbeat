@@ -447,10 +447,12 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     let best = inOrder.find((r) => !fallsThrough(r.c));
     const top = inOrder[0];
     const pattern = top && fallsThrough(top.c);
+    let shortened: { pattern: SkipPattern; from: Candidate } | undefined;
     if (top && pattern) {
       if (best) noteSkip(pattern, 'other-day');
       else {
         const durationMin = Math.min(top.c.durationMin, SHORT_VARIANT_MIN);
+        if (durationMin < top.c.durationMin) shortened = { pattern, from: top.c };
         best = { ...top, c: { ...top.c, ...kmAt(top.c, durationMin), durationMin } };
         noteSkip(pattern, 'shorter');
       }
@@ -466,7 +468,24 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     });
     const { c, terms } = best;
     const then = { ...sctx, week: { ...week, done: [...week.done] } };
-    explainLater.push(() => (session.why = explain(c, terms, then, week)));
+    const usual: Proposal['usual'] = shortened && {
+      durationMin: shortened.from.durationMin,
+      ...(shortened.from.distanceKm !== undefined ? { distanceKm: shortened.from.distanceKm } : {}),
+      why: { de: '', en: '' },
+    };
+    explainLater.push(() => {
+      const why = explain(c, terms, then, week);
+      if (!shortened || !usual) session.why = why;
+      else {
+        usual.why = why;
+        const { de, en } = skipText(shortened.pattern, input.catalogue);
+        // Said with the session itself: a note elsewhere leaves 15 minutes looking like a mistake (#230).
+        session.why = {
+          de: `${de} Darum diesmal nur ${c.durationMin} Minuten.`,
+          en: `${en} So only ${c.durationMin} minutes this time.`,
+        };
+      }
+    });
     // The member being joined sees it too (their why line stays as it was planned).
     for (const other of plan.proposals) {
       const s = other.session;
@@ -474,7 +493,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       if (s.activityTypeId !== session.activityTypeId || s.placeId !== session.placeId || s.start !== start) continue;
       s.withProfileIds = [...new Set([...(s.withProfileIds ?? []), profile.id])].sort();
     }
-    plan.proposals.push({ session, score: best.score, terms: best.terms });
+    plan.proposals.push({ session, score: best.score, terms: best.terms, ...(usual ? { usual } : {}) });
     addPick(week, best.c);
   }
   for (const write of explainLater) write();

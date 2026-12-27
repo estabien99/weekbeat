@@ -67,6 +67,10 @@ describe('planning around sessions that fell through', () => {
     const after = plan.proposals[0]!.session;
     expect(after.start).toBe(before.start);
     expect(after.durationMin).toBe(Math.min(before.durationMin, SHORT_VARIANT_MIN));
+    // The session itself says why, and knows the way back (#230).
+    expect(after.why.de).toMatch(/fiel in 2 der letzten 4 Wochen aus\. Darum diesmal nur 15 Minuten\.$/);
+    expect(after.why.en).toMatch(/So only 15 minutes this time\.$/);
+    expect(plan.proposals[0]!.usual).toMatchObject({ durationMin: before.durationMin, why: before.why });
     expect(plan.notes.filter((n) => n.kind === 'skipped-often').map((n) => n.text.de)).toEqual([
       expect.stringMatching(/kürzere Variante vor \(15 Min\.\)\.$/),
     ]);

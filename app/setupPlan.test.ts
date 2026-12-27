@@ -54,8 +54,12 @@ describe('setup choices', () => {
   it('turns grid cells into time windows', () => {
     expect(windowsOf(['6-noon', '1-evening', '6-morning'])).toEqual([
       { day: 1, from: '17:30', to: '21:00' },
-      { day: 6, from: '06:00', to: '09:00' },
-      { day: 6, from: '11:30', to: '14:00' },
+      // From nine at the weekend, which runs into midday (#230).
+      { day: 6, from: '09:00', to: '14:00' },
+    ]);
+    expect(windowsOf(['5-morning', '7-morning'])).toEqual([
+      { day: 5, from: '06:00', to: '09:00' },
+      { day: 7, from: '09:00', to: '12:00' },
     ]);
   });
 
@@ -291,7 +295,8 @@ describe('saveSetup', () => {
       health: { checkedOn: MON, flagged: false },
     });
     const avail = await db.availability.where('profileId').equals(id).first();
-    expect(avail!.windows).toHaveLength(5);
+    // Saturday morning and midday run into each other.
+    expect(avail!.windows).toHaveLength(4);
     const stored = await db.plannedSessions.toArray();
     expect(stored).toHaveLength(3);
     expect(stored.every((s) => s.profileId === id && s.status === 'accepted' && !s.id.includes(DRAFT_ID))).toBe(true);
