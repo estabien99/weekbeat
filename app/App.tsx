@@ -216,11 +216,11 @@ export function App() {
           ) : !ready ? null : household === null || setupActive ? (
             <Setup
               onStart={() => setSetupActive(true)}
-              onDone={(id) => {
+              onDone={(id, target = '#/') => {
                 select(id);
                 setSetupActive(false);
-                // The first week is planned and accepted in the setup: everyone starts on "Heute" (#220).
-                location.hash = '#/';
+                // The first week is planned and accepted in the setup: everyone starts on "Heute" (#220), or adds what they have first.
+                location.hash = target;
               }}
             />
           ) : page === 'me' ? (

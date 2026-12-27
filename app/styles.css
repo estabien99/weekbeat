@@ -911,6 +911,13 @@ label.inline input {
   border-left: 4px solid var(--accent);
   margin: 0;
 }
+.pause-banner p {
+  margin: 0;
+}
+.pause-banner button {
+  justify-self: start;
+  margin-top: 10px;
+}
 .rest-day {
   font-size: 0.875rem;
   margin: 4px 0;
@@ -1407,6 +1414,23 @@ a.btn {
   color: var(--hero-bg);
   border-color: var(--hero-text);
   font-weight: 700;
+}
+
+/* Own hours in the setup: a name, then from and to; the name takes its own line on narrow screens. */
+.setup-hours summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+}
+.hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hours-row > span:first-child {
+  flex: 1 1 10rem;
 }
 
 /* Mix (#134): one activity per row; the select drops below a long name on narrow screens. */
