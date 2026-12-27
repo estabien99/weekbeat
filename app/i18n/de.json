@@ -864,7 +864,7 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 25. Dezember 2026",
+    "updated": "Stand: 26. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
