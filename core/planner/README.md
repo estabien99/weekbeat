@@ -31,6 +31,11 @@ Rules:
   of go before what Weekbeat adds (complements, workouts), which never outnumbers them: three sessions for a cyclist
   are two rides and one other. An open path step is the person's choice too.
 - **Spread** (same decision, not a training rule): sessions keep at least a free day in between where the times allow.
+- **Taking turns** (owner decision 28.12.2026, not a training rule): among the person's own activities, `balance` also
+  counts the last four weeks (done, or planned and not done), so with more activities than sessions each one comes up.
+- **Falling through** (`skips.ts`, #65): what was left over after the week's goal was reached, or lay in a pause, does
+  not count. When only the same day is left, one session a week gets half its usual length (at least 15 minutes).
+- **A missing place** gets its own note (`no-place`) instead of the one about free times.
 - **Session length** comes from the programme, else `profile.preferredSessionMin`. Without that the planner is in
   **auto mode** (issue #64): an activity the person has logged keeps the median of their own logs (a long MTB ride
   stays long); everything else gets the minutes still open this week (own minutes goal, else the WHO adult minimum)

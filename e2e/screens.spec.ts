@@ -2585,12 +2585,12 @@ for (const lang of ['de', 'en'] as const) {
       await expect(h2).toHaveText(t.sunday.next.title);
       const row = main.getByRole('listitem').first();
       await expect(row).toContainText(
-        lang === 'de' ? 'Darum diesmal nur 15 Minuten.' : 'So only 15 minutes this time.',
+        lang === 'de' ? /Darum diesmal nur \d+ Minuten\./ : /So only \d+ minutes this time\./,
       );
       const usual = row.getByRole('button');
       await usual.click();
-      await expect(usual).toContainText(t.sunday.next.short.replace('{{count}}', '15'));
-      await expect(row).not.toContainText(lang === 'de' ? 'nur 15 Minuten' : 'only 15 minutes');
+      await expect(usual).toContainText(new RegExp(t.sunday.next.short.replace('{{count}}', '\\d+')));
+      await expect(row).not.toContainText(lang === 'de' ? 'Darum diesmal' : 'this time');
       await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/personen');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);

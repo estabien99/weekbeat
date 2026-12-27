@@ -398,6 +398,7 @@ const NOTE_ORDER: NoteKind[] = [
   'no-activity',
   'no-duration',
   'no-distance',
+  'no-place',
   'dark',
   'check-in-limit',
   'goal-own',
@@ -406,14 +407,22 @@ const NOTE_ORDER: NoteKind[] = [
 ];
 const rankOf = (n: PlanNote) => (NOTE_ORDER.indexOf(n.kind) + NOTE_ORDER.length + 1) % (NOTE_ORDER.length + 1);
 /** Where the person can change it. */
-const NOTE_LINKS: Partial<Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights')[]>> = {
+const NOTE_LINKS: Partial<Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights' | 'place')[]>> = {
   'no-activity': ['likes'],
   'no-duration': ['length'],
   'no-distance': ['round'],
+  'no-place': ['place'],
   dark: ['times', 'lights'],
   'goal-short': ['times'],
 };
-const LINK_PART = { times: 'people', likes: 'people', length: 'people', round: 'mix', lights: 'mix' } as const;
+const NOTE_HREF = {
+  times: meHash('people'),
+  likes: meHash('people'),
+  length: meHash('people'),
+  round: meHash('mix'),
+  lights: meHash('mix'),
+  place: '#/orte',
+} as const;
 
 /** What stands in the coming week and what the planner proposes: take it, change it by hand, or leave it. */
 function NextWeek({
@@ -542,7 +551,7 @@ function NextWeek({
           {NOTE_LINKS[note.kind] && (
             <div className="actions">
               {NOTE_LINKS[note.kind]!.map((k) => (
-                <a key={k} className="btn" href={meHash(LINK_PART[k])}>
+                <a key={k} className="btn" href={NOTE_HREF[k]}>
                   {t(`sunday.note.${k}`)}
                 </a>
               ))}
