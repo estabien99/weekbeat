@@ -172,6 +172,58 @@ describe('recorded logs (device or app)', () => {
     expect(await status('hit')).toBe('missed');
   });
 
+  it('completes a planned ride or run recorded as one, and leaves the unclear ones open', async () => {
+    const plan = (id: string, day: string, activityTypeId: string, over = {}) => ({
+      id,
+      profileId: 'p',
+      activityTypeId,
+      start: `2026-11-${day}T09:00`,
+      durationMin: 90,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+      ...over,
+    });
+    await acceptSessions(db, [
+      plan('ride', '16', 'mtb'),
+      plan('run', '17', 'jogging'),
+      plan('late', '18', 'mtb'),
+      plan('other', '19', 'mtb'),
+      plan('class', '20', 'jogging', { placeId: 'track' }),
+      plan('yoga', '21', 'yoga'),
+    ]);
+    const rec = (n: number, day: string, activityTypeId: string, time = '09:20') =>
+      garmin({
+        id: `g${n}`,
+        sourceRef: `intervals:${n}`,
+        start: `2026-11-${day}T${time}`,
+        durationMin: 100,
+        activityTypeId,
+        distanceKm: 21.5,
+      });
+    await addRecordedLogs(db, [
+      rec(1, '16', 'cycling'),
+      rec(2, '17', 'trail-running'),
+      rec(3, '18', 'mtb', '15:00'),
+      rec(4, '19', 'jogging'),
+      rec(5, '20', 'jogging'),
+      rec(6, '21', 'yoga'),
+    ]);
+    const status = async (id: string) => (await db.plannedSessions.get(id))!.status;
+    for (const id of ['ride', 'run']) expect(await status(id)).toBe('done');
+    // A generic ride counts as the planned one, with what the watch measured.
+    expect(await db.loggedActivities.get('g1')).toMatchObject({
+      plannedSessionId: 'ride',
+      activityTypeId: 'mtb',
+      durationMin: 100,
+      distanceKm: 21.5,
+    });
+    // Another time, another sport, a place or no outing: the person says.
+    for (const id of ['late', 'other', 'class', 'yoga']) expect(await status(id)).toBe('accepted');
+    // Without the recording the ride did not happen.
+    await removeRecordedLogs(db, 'p', 'intervals:');
+    expect(await status('ride')).toBe('missed');
+  });
+
   it('leaves a coach session open when the recording may be another session', async () => {
     const plan = (id: string, start: string, durationMin: number, over = {}) => ({
       id,
