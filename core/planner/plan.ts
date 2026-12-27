@@ -1,13 +1,21 @@
 import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import { remixed } from '../model/remix.ts';
-import type { ActivityCategory, I18nText, IsoDate, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
+import type {
+  ActivityCategory,
+  ActivityType,
+  I18nText,
+  IsoDate,
+  PlannedSession,
+  Profile,
+  WeeklyGoal,
+} from '../model/types.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
-import { type ConstraintContext, monthlyLimit, recoveryContext, rejectionOf, usage } from './constraints.ts';
+import { type ConstraintContext, monthlyLimit, placeFits, recoveryContext, rejectionOf, usage } from './constraints.ts';
 import { type ScoreContext, progress, scoreTerms, total, unmetGoals } from './score.ts';
-import { SHORT_VARIANT_MIN, type SkipPattern, skipPatterns, skipText } from './skips.ts';
+import { type SkipPattern, shortVariant, skipPatterns, skipText } from './skips.ts';
 import { WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
 import {
   type Candidate,
@@ -167,10 +175,36 @@ function shortNote(profile: Profile, goal: WeeklyGoal, reached: number): PlanNot
   };
 }
 
+/** Activities the person likes that need a place, and none of theirs fits: more free time would not help. */
+function withoutPlace({ profile }: ProfileWeek, input: PlanInput): ActivityType[] {
+  return input.catalogue.filter(
+    (a) =>
+      profile.hobbies.includes(a.id) &&
+      a.suggest !== 'never' &&
+      !placeFits(a, undefined) &&
+      !input.places.some((p) => placeFits(a, p)),
+  );
+}
+
+function placeNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
+  const resting = restingIds(week.profile);
+  return withoutPlace(week, input)
+    .filter((a) => !resting.has(a.id))
+    .map((a) => ({
+      kind: 'no-place',
+      profileId: week.profile.id,
+      text: {
+        de: `${a.name.de}: Dafür fehlt noch ein Ort. Leg ihn unter „Ich“ → „Orte“ an, dann plant Weekbeat es mit ein.`,
+        en: `${a.name.en}: this needs a place first. Add one under “Me” → “Places” and Weekbeat plans it too.`,
+      },
+    }));
+}
+
 /** With several goals (#210): which one the week has no room for, or what Weekbeat needs to know first. */
 function mixNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
   const { profile } = week;
-  return unmetGoals(week).map((g): PlanNote => {
+  const homeless = new Set(withoutPlace(week, input).map((a) => a.id));
+  return unmetGoals(week).flatMap((g): PlanNote[] | PlanNote => {
     const name = goalName(g, input.catalogue, CATEGORIES) ?? { de: 'Deine Woche', en: 'Your week' };
     const covered = input.catalogue.filter((a) => goalCovers(g, a));
     // Day hikes, football, tennis …: Weekbeat never proposes them, so more free time would not help (#224).
@@ -185,6 +219,8 @@ function mixNotes(week: ProfileWeek, input: PlanInput): PlanNote[] {
       };
     }
     const liked = input.catalogue.filter((a) => profile.hobbies.includes(a.id) && goalCovers(g, a));
+    // Said by the note about the place.
+    if (liked.length > 0 && liked.every((a) => homeless.has(a.id))) return [];
     if (g.kind === 'distance' && !liked.some((a) => usualRound(profile.id, a.id, g, input.logs))) {
       return {
         kind: 'no-distance',
@@ -233,8 +269,8 @@ const SKIP_REACTION: Record<'other-day' | 'shorter', I18nText> = {
     en: 'This time Weekbeat suggests another day for it.',
   },
   shorter: {
-    de: `Diesmal schlägt Weekbeat eine kürzere Variante vor (${SHORT_VARIANT_MIN} Min.).`,
-    en: `This time Weekbeat suggests a shorter version (${SHORT_VARIANT_MIN} min).`,
+    de: 'Diesmal schlägt Weekbeat eine kürzere Variante vor.',
+    en: 'This time Weekbeat suggests a shorter version.',
   },
 };
 
@@ -382,7 +418,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   let stop: 'goal-short' | 'no-duration' | 'no-activity' | undefined;
   let missing = false;
   // Sessions that fell through on the same weekday in earlier weeks get another slot, else a shorter variant.
-  const skips = skipPatterns(input.anchors, profile.id, input.weekStart);
+  const skips = skipPatterns(input.anchors, profile, input.weekStart, input.logs, input.catalogue);
   const fallsThrough = (c: Candidate) =>
     skips.find((p) => p.activityTypeId === c.activity.id && p.day === dayIndexOf(c.start));
   const skipNoted = new Set<string>();
@@ -420,6 +456,8 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       });
     }
   };
+  // One shorter session makes the week easier to start; all of them short would only shrink it.
+  let shortenedOne = false;
   let firstRound = true;
   // The why lines count through the finished week, so they are written once every session is picked.
   const explainLater: (() => void)[] = [];
@@ -450,8 +488,10 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     let shortened: { pattern: SkipPattern; from: Candidate } | undefined;
     if (top && pattern) {
       if (best) noteSkip(pattern, 'other-day');
+      else if (shortenedOne) best = top;
       else {
-        const durationMin = Math.min(top.c.durationMin, SHORT_VARIANT_MIN);
+        shortenedOne = true;
+        const durationMin = shortVariant(top.c.durationMin);
         if (durationMin < top.c.durationMin) shortened = { pattern, from: top.c };
         best = { ...top, c: { ...top.c, ...kmAt(top.c, durationMin), durationMin } };
         noteSkip(pattern, 'shorter');
@@ -500,6 +540,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
 
   plan.notes.push(...limitNotes(week, input.weekStart));
 
+  if (stop) plan.notes.push(...placeNotes(week, input));
   if (stop && isMix(profile.goals)) plan.notes.push(...mixNotes(week, input));
   else if (stop === 'goal-short') {
     for (const g of unmetGoals(week))
