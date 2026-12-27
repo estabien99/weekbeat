@@ -2923,3 +2923,74 @@ button.fork-choice[aria-pressed='true'] {
   background: var(--hero-chip);
   color: inherit;
 }
+
+/* Heute (#220): the week in seven marks, the same three looks as in the setup. */
+.week-card h3 {
+  font-size: 1.25rem;
+}
+.week-dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2em, 1fr));
+  gap: 4px;
+}
+.week-dots li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+.week-dots .now {
+  font-weight: 700;
+}
+.day-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+}
+.day-mark.done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.day-mark.planned {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+}
+.day-mark.possible {
+  border: 2px dashed var(--muted);
+}
+.hero .actions > .card-why,
+.hero .actions > .ask-km {
+  flex: 1 1 100%;
+}
+.card-why summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--hero-muted);
+}
+.card-why p {
+  margin: 0;
+}
+.ask-km {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 8px;
+}
+.ask-km label:focus {
+  outline: none;
+}
+.ask-km-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ask-km-row input {
+  flex: 1 1 6em;
+  min-width: 0;
+}

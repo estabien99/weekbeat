@@ -1,9 +1,11 @@
 import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
+import { isPaused } from '../model/health.ts';
+import { occupied } from './week.ts';
 import type { I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
 import { type Option, candidatesFor, optionsFor } from './candidates.ts';
 import type { Candidate } from './types.ts';
 import { type Ranked, contexts, normalize, rank, sharedFor, toSession } from './plan.ts';
-import { dayIndexOf, minuteOfWeek } from './time.ts';
+import { DAY_MIN, WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek, overlaps } from './time.ts';
 import { DEFAULT_WEIGHTS, type PlanInput } from './types.ts';
 import { buildWeek } from './week.ts';
 import { WEEKDAYS, explain } from './why.ts';
@@ -16,6 +18,12 @@ import { WEEKDAYS, explain } from './why.ts';
 
 /** Length of the short home fallback (concept doc → "Replan": "20-minute home session"). */
 export const FALLBACK_MIN = 20;
+
+/** When nothing else fits, ten minutes today or tomorrow are still offered (owner decision 26.12.2026, #230). */
+export const LAST_RESORT_MIN = 10;
+/** It starts on the quarter hour and not after nine in the evening or before eight in the morning. */
+const AT_HOME: Id = 'bodyweight-moderate';
+const LAST_RESORT = { from: 8 * 60, to: 21 * 60, step: 15 };
 
 export interface ReplanRequest {
   /** The affected session; must be in `input.anchors`. */
@@ -106,6 +114,24 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     // Stable sort: the same activity first, otherwise rank order.
     .sort((a, b) => Number(b.c.activity.id === activity.id) - Number(a.c.activity.id === activity.id))[0];
 
+  // The first free ten minutes from now on, today or tomorrow; the person's usual times don't matter for so little.
+  const lastResortStart = (): number | undefined => {
+    const today = dayIndexOf(notBefore);
+    for (const day of [today, today + 1]) {
+      const date = dateOfDay(input.weekStart, day);
+      if (isPaused(profile, date) || profile.restDays?.includes(date)) continue;
+      const first = Math.max(
+        Math.ceil(notBefore / LAST_RESORT.step) * LAST_RESORT.step,
+        day * DAY_MIN + LAST_RESORT.from,
+      );
+      for (let start = first; start <= day * DAY_MIN + LAST_RESORT.to && start < WEEK_MIN; start += LAST_RESORT.step) {
+        const slot = { start, end: start + LAST_RESORT_MIN };
+        if (![...week.busy, ...week.done.map(occupied)].some((b) => overlaps(slot, b))) return start;
+      }
+    }
+    return undefined;
+  };
+
   const offers: ReplanOffer[] = slots.map((r) => ({
     kind: 'new-slot',
     replaces: affected.id,
@@ -126,6 +152,35 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
         en: `Short alternative: ${name.en}, ${FALLBACK_MIN} min at home on ${day.en}.`,
       }),
     });
+  }
+  if (offers.length === 0) {
+    const option = homeOptions.find((o) => o.activity.setting === 'both');
+    // Someone who only runs has nothing of their own for the living room.
+    const what = option?.activity ?? input.catalogue.find((a) => a.id === AT_HOME);
+    const start = lastResortStart();
+    if (what && start !== undefined) {
+      const name = option?.workout?.template.name ?? what.name;
+      const at = isoAt(input.weekStart, start);
+      offers.push({
+        kind: 'fallback',
+        replaces: affected.id,
+        session: {
+          id: `fallback:${affected.id}:${at}`,
+          profileId: profile.id,
+          activityTypeId: what.id,
+          start: at,
+          durationMin: LAST_RESORT_MIN,
+          why: {
+            de: `Nur ${LAST_RESORT_MIN} Minuten: ${name.de}, zu Hause. Auch das zählt.`,
+            en: `Just ${LAST_RESORT_MIN} minutes: ${name.en}, at home. That counts too.`,
+          },
+          status: 'proposed',
+          ...(option?.workout
+            ? { workout: { templateId: option.workout.templateId, exerciseIds: option.workout.exerciseIds } }
+            : {}),
+        },
+      });
+    }
   }
   offers.push(skip);
   return offers;

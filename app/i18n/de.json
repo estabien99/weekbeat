@@ -99,11 +99,6 @@
     "inWeek": "In der Woche ansehen",
     "doneLabel": "{{activity}} als erledigt markieren",
     "weekNone": "Diese Woche ist noch nichts geplant.",
-    "minutesOf": "{{done}} von {{target}} Minuten",
-    "strength_one": "Kraft: {{done}} von {{count}} Tag",
-    "strength_other": "Kraft: {{done}} von {{count}} Tagen",
-    "daysLeft_one": "noch {{count}} Tag",
-    "daysLeft_other": "noch {{count}} Tage",
     "restTitle": "Heute ist Ruhetag",
     "restText": "Erholung gehört zum Training. Genieß den Tag.",
     "next": "Als Nächstes: {{day}}, {{time}}",
@@ -114,7 +109,21 @@
     "stepCard": "Dein Rhythmus: {{name}}",
     "toPath": "Zum Pfad",
     "more": "Mehr für heute",
-    "storm": "Gewitter vorhergesagt. Geh lieber an einem anderen Tag raus oder trainiere drinnen."
+    "storm": "Gewitter vorhergesagt. Geh lieber an einem anderen Tag raus oder trainiere drinnen.",
+    "weekDone": "{{done}} von {{count}} geschafft",
+    "weekFree_one": "{{count}} Einheit gemacht",
+    "weekFree_other": "{{count}} Einheiten gemacht",
+    "weekExtra_one": "Und eine dazu, die nicht geplant war.",
+    "weekExtra_other": "Und {{count}} dazu, die nicht geplant waren.",
+    "dayState": {
+      "done": "geschafft",
+      "planned": "geplant",
+      "possible": "möglich",
+      "none": "nichts geplant"
+    },
+    "why": "Warum das?",
+    "km": "Wie viele Kilometer waren es?",
+    "moreExercise": "Mehr für heute, auch deine Übung"
   },
   "path": {
     "title": "Pfad",
@@ -525,7 +534,8 @@
     "sessions": "Einheiten",
     "fallbackTitle": "Kurze Alternative: {{day}}, {{from}}–{{to}}",
     "combo": "Kombi: Besuch und Workout in einer Einheit",
-    "more": "Mehr vorschlagen"
+    "more": "Mehr vorschlagen",
+    "tenMinutes": "Nur {{count}} Minuten: {{day}}, ab {{from}}"
   },
   "membership": {
     "title": "Mitgliedschaften",
@@ -2110,5 +2120,23 @@
       "no": "Nein danke",
       "declined": "Alles klar, keine Geschichte. Unter „Pfad“ findest du sie, falls du doch mal magst."
     }
+  },
+  "recorded": {
+    "title": "War das deine Einheit?",
+    "text_one": "{{device}} hat um {{time}} {{count}} Minute aufgezeichnet: {{activity}}.",
+    "text_other": "{{device}} hat um {{time}} {{count}} Minuten aufgezeichnet: {{activity}}.",
+    "planned": "Geplant war am {{day}}: {{activity}}.",
+    "yes": "Ja, das war sie",
+    "no": "Nein, etwas anderes"
+  },
+  "movement": {
+    "title": "Bewegung diese Woche",
+    "minutes": "{{done}} von {{target}} Minuten",
+    "reached": "{{done}} Minuten, Ziel {{target}} erreicht",
+    "strength_one": "Kraft: {{done}} von {{count}} Tag",
+    "strength_other": "Kraft: {{done}} von {{count}} Tagen",
+    "strengthReached_one": "Kraft: an {{count}} Tag, Ziel erreicht",
+    "strengthReached_other": "Kraft: an {{count}} Tagen, Ziel erreicht",
+    "hint": "Es zählt, was dich ins Schnaufen bringt, ab zügigem Gehen. Kräftige Einheiten zählen doppelt, ruhiges Yoga und Dehnen hier nicht."
   }
 }

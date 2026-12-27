@@ -99,11 +99,6 @@
     "inWeek": "See it in the week",
     "doneLabel": "Mark {{activity}} as done",
     "weekNone": "Nothing is planned this week yet.",
-    "minutesOf": "{{done}} of {{target}} minutes",
-    "strength_one": "Strength: {{done}} of {{count}} day",
-    "strength_other": "Strength: {{done}} of {{count}} days",
-    "daysLeft_one": "{{count}} day left",
-    "daysLeft_other": "{{count}} days left",
     "restTitle": "Rest day today",
     "restText": "Recovery is part of training. Enjoy your day.",
     "next": "Next: {{day}}, {{time}}",
@@ -114,7 +109,21 @@
     "stepCard": "Your rhythm: {{name}}",
     "toPath": "Go to path",
     "more": "More for today",
-    "storm": "Thunderstorms forecast. Better go outside on another day, or train indoors."
+    "storm": "Thunderstorms forecast. Better go outside on another day, or train indoors.",
+    "weekDone": "{{done}} of {{count}} done",
+    "weekFree_one": "{{count}} session done",
+    "weekFree_other": "{{count}} sessions done",
+    "weekExtra_one": "Plus one that wasn’t planned.",
+    "weekExtra_other": "Plus {{count}} that weren’t planned.",
+    "dayState": {
+      "done": "done",
+      "planned": "planned",
+      "possible": "possible",
+      "none": "nothing planned"
+    },
+    "why": "Why this?",
+    "km": "How many kilometres was it?",
+    "moreExercise": "More for today, your exercise too"
   },
   "path": {
     "title": "Path",
@@ -525,7 +534,8 @@
     "sessions": "Sessions",
     "fallbackTitle": "Short alternative: {{day}}, {{from}}–{{to}}",
     "combo": "Combo: visit and workout in one session",
-    "more": "Suggest more"
+    "more": "Suggest more",
+    "tenMinutes": "Just {{count}} minutes: {{day}}, from {{from}}"
   },
   "membership": {
     "title": "Memberships",
@@ -2104,5 +2114,23 @@
       "no": "No thanks",
       "declined": "All right, no story. You find them under “Path” if you change your mind."
     }
+  },
+  "recorded": {
+    "title": "Was that your session?",
+    "text_one": "{{device}} recorded {{count}} minute at {{time}}: {{activity}}.",
+    "text_other": "{{device}} recorded {{count}} minutes at {{time}}: {{activity}}.",
+    "planned": "Planned on {{day}}: {{activity}}.",
+    "yes": "Yes, that was it",
+    "no": "No, something else"
+  },
+  "movement": {
+    "title": "Movement this week",
+    "minutes": "{{done}} of {{target}} minutes",
+    "reached": "{{done}} minutes, goal of {{target}} reached",
+    "strength_one": "Strength: {{done}} of {{count}} day",
+    "strength_other": "Strength: {{done}} of {{count}} days",
+    "strengthReached_one": "Strength: {{count}} day, goal reached",
+    "strengthReached_other": "Strength: {{count}} days, goal reached",
+    "hint": "What makes you breathe harder counts, from brisk walking up. Vigorous sessions count double, calm yoga and stretching don’t count here."
   }
 }

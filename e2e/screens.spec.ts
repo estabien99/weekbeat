@@ -451,15 +451,16 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.plan.thisWeek }).click();
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(t.week.title.replace('{{week}}', '47'));
 
-      // Heute on Wednesday: no session today, so a rest day and the next session; the ring counts what was logged.
+      // Heute on Wednesday: no session today, so a rest day, the next session and the week.
       await tab(page, t.nav.today).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.getByRole('heading', { name: t.today.hello_self })).toBeVisible();
       await expect(page.getByText(t.today.restTitle)).toBeVisible();
       await expect(page.locator('.hero')).toHaveCount(1);
       await expect(page.locator('.hero .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
-      const minutesOf = new RegExp(`^${t.today.minutesOf.replace('{{done}}', '\\d+').replace('{{target}}', '150')}$`);
-      await expect(page.getByRole('img', { name: minutesOf })).toBeVisible();
+      // One number (#220); the WHO minutes are under "Ich" now.
+      await expect(page.locator('.week-dots > li')).toHaveCount(7);
+      await expect(page.locator('.ring')).toHaveCount(0);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -926,7 +927,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await tab(page, t.nav.today).click();
       const hero = page.locator('.hero').first();
-      await expect(hero).toContainText(t.today.at.replace('{{time}}', '17:'));
+      await expect(hero).toContainText(t.today.at.replace('{{time}}', t.setup.times.parts.evening));
       await expect(hero.getByRole('button', { name: t.plan.done })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -1283,7 +1284,8 @@ for (const lang of ['de', 'en'] as const) {
 /** Quick setup: nothing picked, Monday evenings only; ends on "Heute". */
 /** Opens the extras that the simple style keeps behind one line on Heute. */
 async function openMore(page: Page, lang: Lang) {
-  await page.getByText(T[lang].today.more, { exact: true }).click();
+  await expect(page.locator('section > .today-more > summary')).toContainText(T[lang].today.more);
+  await page.locator('section > .today-more > summary').click();
 }
 
 async function quickSetup(page: Page, lang: Lang) {
@@ -1721,7 +1723,13 @@ for (const lang of ['de', 'en'] as const) {
       // Once each: (15 + 20 + 38) minutes, doubled as vigorous.
       await ask.getByRole('button', { name: t.coachDone.yes }).click();
       await expect(ask).toHaveCount(0);
-      await expect(page.locator('.progress-card').first()).toContainText('146');
+      await tab(page, t.nav.me).click();
+      const movement = page.getByRole('region', { name: t.movement.title });
+      await expect(movement).toContainText('146');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12h-me-movement', project, lang);
     });
   });
 }
@@ -2448,6 +2456,88 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/#/muster');
       await expect(page.getByRole('article', { name: good })).toBeVisible();
       await expect(page.locator('.joke')).toHaveCount(0);
+    });
+
+    test(`Heute: the week in one number, kilometres, ten minutes, a recorded ride (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      const session = (id: string, start: string, activityTypeId: string, over = {}) => ({
+        id,
+        profileId: alex.id,
+        start,
+        activityTypeId,
+        durationMin: 60,
+        status: 'accepted',
+        why: { de: 'Passt.', en: 'Fits.' },
+        ...over,
+      });
+      const today = await firstRow<{ id: string; start: string }>(page, 'plannedSessions');
+      await seed(page, {
+        plannedSessions: [{ ...today, distanceKm: 5 }, session('tue', '2026-11-17T09:00', 'mtb', { distanceKm: 20 })],
+        loggedActivities: [
+          {
+            id: 'ride',
+            profileId: alex.id,
+            activityTypeId: 'cycling',
+            start: '2026-11-17T14:00',
+            durationMin: 80,
+            distanceKm: 23.4,
+            source: 'garmin',
+            sourceRef: 'intervals:1',
+          },
+        ],
+      });
+
+      // Yesterday's ride was recorded at another time: one question, and yes ticks it off.
+      const ask = page.getByRole('region', { name: t.recorded.title });
+      await expect(ask).toContainText('14:00');
+      await check('16a-today-recorded');
+      await ask.getByRole('button', { name: t.recorded.yes }).click();
+      await expect(ask).toHaveCount(0);
+      const week = page.locator('.week-card');
+      const count = (done: string) => t.today.weekDone.replace('{{done}}', done).replace('{{count}}', '2');
+      await expect(week.getByRole('heading')).toHaveText(count('1'));
+
+      // Nobody set a time for the run: "abends", and the reason only on request.
+      const hero = page.locator('.hero');
+      await expect(hero.locator('.eyebrow')).toHaveText(t.today.at.replace('{{time}}', t.setup.times.parts.evening), {
+        ignoreCase: true,
+      });
+      await hero.getByText(t.today.why).click();
+      await check('16b-today-calm');
+
+      // It is the only time there is: ten minutes are offered besides letting it go.
+      await hero.getByRole('button', { name: t.today.notToday }).click();
+      await expect(page.locator('.offers li')).toHaveCount(2);
+      await expect(page.locator('.offers li').first()).toContainText(
+        t.plan.tenMinutes.split('{{day}}')[0]!.replace('{{count}}', '10'),
+      );
+      await check('16c-today-ten-minutes');
+      await page.getByRole('button', { name: t.common.cancel }).click();
+
+      // Done at once; then its kilometres, filled in with the planned ones.
+      await hero.getByRole('button', { name: t.plan.done }).click();
+      await expect(week.getByRole('heading')).toHaveText(count('2'));
+      const km = hero.getByLabel(t.today.km);
+      await expect(km).toHaveValue('5');
+      await expect(hero.getByText(t.today.km)).toBeFocused();
+      await km.fill('viel');
+      await hero.getByRole('button', { name: t.common.save }).click();
+      await expect(hero.getByRole('alert')).toHaveText(t.errors.distanceKm);
+      await check('16d-today-km');
+      await km.fill('6,2');
+      await hero.getByRole('button', { name: t.common.save }).click();
+      await expect(km).toHaveCount(0);
+      await expect(hero).toContainText(lang === 'de' ? '6,2 km' : '6.2 km');
     });
 
     test(`Sunday says why a session is short and what keeps the week small (${lang})`, async ({ page }, info) => {
@@ -3240,6 +3330,8 @@ for (const lang of ['de', 'en'] as const) {
 
     // The micro break on Heute offers one set of the step first; it counts for the journey and can be taken back.
     await tab(page, t.nav.today).click();
+    await expect(page.locator('section > .today-more > summary')).toHaveText(t.today.moreExercise);
+    await openMore(page, lang);
     const micro = page.locator('.micro-journey');
     await expect(micro).toContainText(squat.name[lang]);
     await micro.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', squat.name[lang]) }).click();
@@ -3332,6 +3424,7 @@ for (const lang of ['de', 'en'] as const) {
     const snack = page.getByRole('region', { name: catPlank });
     await expect(snack).toContainText(plank);
     // The snack is the step already, so the micro break does not repeat it.
+    await openMore(page, lang);
     await expect(page.locator('.micro-card')).toBeVisible();
     await expect(page.locator('.micro-journey')).toHaveCount(0);
     await snack.scrollIntoViewIfNeeded();
@@ -3341,7 +3434,6 @@ for (const lang of ['de', 'en'] as const) {
     await shot(page, '13c-today-snack', project, lang);
     await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', catPlank) }).click();
     await expect(snack).toContainText(t.snack.done);
-    await openMore(page, lang);
     await expect(page.getByRole('region', { name: t.track.title })).toContainText(
       t.track.played.replace('{{done}}', '1').replace('{{count}}', '3'),
     );
