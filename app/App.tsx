@@ -36,7 +36,7 @@ import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
-import { SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
+import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
@@ -64,6 +64,7 @@ type Page =
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
   [SUGGEST_HASH]: 'week',
+  [OTHER_HASH]: 'week',
   [SUNDAY_HASH]: 'sunday',
   [PATH_HASH]: 'path',
   [JOURNEY_HASH]: 'journey',
@@ -238,7 +239,7 @@ export function App() {
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (
-            <WeekView profile={active} suggest={hash === SUGGEST_HASH} />
+            <WeekView profile={active} suggest={hash === SUGGEST_HASH} different={hash === OTHER_HASH} />
           ) : page === 'sunday' ? (
             <Sunday key={active.id} profile={active} />
           ) : page === 'path' ? (

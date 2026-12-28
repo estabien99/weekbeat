@@ -63,7 +63,10 @@ function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): numbe
  */
 export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
   const { goals } = week.profile;
-  const target = minutesTarget(week.profile, rules);
+  const whole = minutesTarget(week.profile, rules);
+  // An own minutes goal is halved already in a quiet week; the general minimum follows, or fewer sessions get longer.
+  const own = goals.some((g) => g.kind === 'minutes' && !g.categories && !g.activityTypeIds);
+  const target = whole !== undefined && week.quiet && !own ? whole / 2 : whole;
   if (isMix(goals)) return target === undefined ? undefined : mixLength(goals, target);
   const sessions = goals.find((g) => g.kind === 'sessions' && !g.categories);
   if (!sessions || target === undefined || sessions.target <= 0) return undefined;
@@ -122,7 +125,8 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   }
 
   // The person's own length wins; in auto mode (none set) activities they have logged keep their own length, the
-  // rest share the open minutes, never longer than the longest free stretch of the week.
+  // rest share the open minutes, never longer than the longest free stretch of the week
+  // (without any the length stays known: what is missing then is time).
   const fixed = sessionLength(profile);
   const longest = Math.max(0, ...freeStretches(week).map((f) => f.end - f.start));
   const auto = profile.preferredSessionMin === undefined ? autoLength(week, input.rules) : undefined;
@@ -130,7 +134,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
     profile.preferredSessionMin !== undefined
       ? fixed
       : (ownLength(profile.id, a.id, input.logs) ??
-        (auto !== undefined ? validLength(Math.min(auto, longest)) : undefined) ??
+        (auto !== undefined ? validLength(Math.min(auto, longest || auto)) : undefined) ??
         fixed);
   // With several goals (#210) a ride follows the open kilometres, and minutes end where their goal does.
   const mix = isMix(profile.goals);
@@ -296,6 +300,16 @@ export function workoutOption(
   return best && best.total > 0 ? best.option : undefined;
 }
 
+/** Sports that need a bike, water, a wall, snow or gear of their own, so nobody has them along (a product choice). */
+const STAYS_BEHIND = {
+  categories: new Set<string>(['cycling', 'swimming', 'climbing', 'snow', 'ball']),
+  ids: new Set(['kettlebell', 'inline-skating', 'nordic-walking']),
+};
+
+/** Whether an activity works on a day away, with nothing but the person's clothes and shoes. */
+export const comesAlong = (a: ActivityType): boolean =>
+  placeFits(a, undefined) && !STAYS_BEHIND.categories.has(a.category) && !STAYS_BEHIND.ids.has(a.id);
+
 function startsIn(free: Stretch, place: Place | undefined): number[] {
   const travel = travelTo(place, free.workBreak);
   const earliest = free.start + travel;
@@ -343,6 +357,8 @@ export function candidatesFor(
     for (const place of at) {
       const joinable = others.filter((s) => s.activityId === option.activity.id && s.placeId === place?.id);
       for (const f of free) {
+        const away = week.away.has(dayIndexOf(f.start));
+        if (away && (place || option.atHome || !comesAlong(option.activity))) continue;
         // The gear stays at home.
         if (option.atHome && f.workBreak) continue;
         const durationMin = f.workBreak ? breakLength(option, place, f) : option.durationMin;
@@ -354,9 +370,9 @@ export function candidatesFor(
             : undefined;
         const bright = sunrise !== undefined ? [sunrise].filter((s) => s > f.start && s < f.end) : [];
         // Also try the start of a household member's same session, so the two can train together.
-        const joins = joinable.map((s) => s.start).filter((s) => s >= f.start && s < f.end);
+        const joins = (away ? [] : joinable).map((s) => s.start).filter((s) => s >= f.start && s < f.end);
         for (const start of [...new Set([...startsIn(f, place), ...joins, ...bright])].sort((a, b) => a - b)) {
-          const together = joinable.filter((s) => s.start === start).map((s) => s.profileId);
+          const together = (away ? [] : joinable).filter((s) => s.start === start).map((s) => s.profileId);
           out.push({
             profileId: week.profile.id,
             activity: option.activity,

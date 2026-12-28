@@ -84,6 +84,8 @@ export interface Profile {
   adventures?: AdventureRun[];
   /** What the person does at the same day and time every week, e.g. team training or a booked course (#230). */
   fixedDates?: FixedDate[];
+  /** Weeks that are different from the usual ones (#230), oldest first; past ones stay, the game reads them. */
+  otherWeeks?: OtherWeek[];
   /** Free text the person enters; the planner only reads structured limitations. */
   limitations: { tag: string; note?: string }[];
   /** weeklyMaxSessions comes from the knowledge base (load rules), never a hard-coded number. */
@@ -127,6 +129,23 @@ export interface FixedDate {
   /** Local start, HH:mm. */
   time: string;
   durationMin: number;
+}
+
+/** One week with other times, days away or less to do; everything not named here is as usual. */
+export interface OtherWeek {
+  /** Its Monday. */
+  week: IsoDate;
+  /** Half the goals, as in a quieter week. */
+  lighter?: true;
+  days: OtherDay[];
+}
+
+export interface OtherDay {
+  day: Weekday;
+  /** Away from home and the usual places: only what needs neither. */
+  away?: true;
+  /** The times on this day instead of the usual ones; none means no time. */
+  windows: TimeWindow[];
 }
 
 export const GENRES = ['hiphop', 'lofi', 'house', 'funk', 'synthwave', 'acoustic', 'ambient'] as const;

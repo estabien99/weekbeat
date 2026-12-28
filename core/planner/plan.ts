@@ -1,3 +1,4 @@
+import { awayDays } from '../model/otherWeek.ts';
 import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
 import { remixed } from '../model/remix.ts';
@@ -9,6 +10,7 @@ import type {
   MuscleGroup,
   PlannedSession,
   Profile,
+  Weekday,
   WeeklyGoal,
 } from '../model/types.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
@@ -123,14 +125,22 @@ export function sharedFor(profile: Profile, input: PlanInput, proposals: readonl
   const household = new Set(
     input.profiles.filter((p) => p.householdId === profile.householdId && p.id !== profile.id).map((p) => p.id),
   );
-  return [...input.anchors.filter((s) => COUNTING.has(s.status)), ...proposals.map((p) => p.session)]
-    .filter((s) => household.has(s.profileId))
-    .map((s) => ({
-      profileId: s.profileId,
-      activityId: s.activityTypeId,
-      placeId: s.placeId,
-      start: minuteOfWeek(s.start, input.weekStart),
-    }));
+  return (
+    [...input.anchors.filter((s) => COUNTING.has(s.status)), ...proposals.map((p) => p.session)]
+      .filter((s) => household.has(s.profileId))
+      // Who is away trains somewhere else.
+      .filter((s) => {
+        const p = input.profiles.find((x) => x.id === s.profileId)!;
+        const day = dayIndexOf(minuteOfWeek(s.start, input.weekStart)) + 1;
+        return !awayDays(p, input.weekStart).has(day as Weekday);
+      })
+      .map((s) => ({
+        profileId: s.profileId,
+        activityId: s.activityTypeId,
+        placeId: s.placeId,
+        start: minuteOfWeek(s.start, input.weekStart),
+      }))
+  );
 }
 
 /** Sorts every list by id, so the order the caller passes things in never changes the plan. */

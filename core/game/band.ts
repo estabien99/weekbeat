@@ -1,4 +1,5 @@
-import { goalAmount, goalCovers, goalsOfWeek, isMix, roundAmount } from '../model/goals.ts';
+import { gameGoals } from '../model/remix.ts';
+import { goalAmount, goalCovers, isMix, roundAmount } from '../model/goals.ts';
 import { distanceOf, mergedSessions } from '../model/merge.ts';
 import type { ActivityType, IsoDate, LoggedActivity, PlannedSession, Profile, WeeklyGoal } from '../model/types.ts';
 
@@ -11,13 +12,13 @@ export interface BandPart {
 
 /** A week's goals side by side (#210): what is done and what is planned for each. Empty with one goal for the week. */
 export function bandWeek(
-  profile: Pick<Profile, 'id' | 'goals' | 'goalHistory'>,
+  profile: Pick<Profile, 'id' | 'goals' | 'goalHistory' | 'remixes' | 'otherWeeks'>,
   week: { start: IsoDate; end: IsoDate },
   logs: readonly LoggedActivity[],
   sessions: readonly PlannedSession[],
   catalogue: readonly ActivityType[],
 ): BandPart[] {
-  const goals = goalsOfWeek(profile, week.start)[0]!;
+  const goals = gameGoals(profile, week.start)[0]!;
   if (!isMix(goals)) return [];
   const within = (iso: string) => iso.slice(0, 10) >= week.start && iso.slice(0, 10) <= week.end;
   const activity = (id: string) => catalogue.find((a) => a.id === id);

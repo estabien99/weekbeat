@@ -1433,6 +1433,48 @@ a.btn {
   flex: 1 1 10rem;
 }
 
+/* A week that is different (#230): the setup's grid on a light card. */
+.other-week h4 {
+  margin: 0;
+}
+.other-week .slot-head {
+  color: var(--muted);
+}
+.other-week .slot {
+  border-color: var(--muted);
+}
+.other-week .slot[aria-pressed='true'],
+.other-days button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.other-days {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.other-days legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.other-days div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.other-days button {
+  min-width: 44px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--muted);
+}
+.other-open {
+  justify-self: start;
+}
+
 /* Fixed dates: what on its own line, day, start and length side by side where there is room. */
 .fixed-dates ul {
   display: grid;

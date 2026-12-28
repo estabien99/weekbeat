@@ -24,6 +24,7 @@ import {
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { PatternCard } from '../components/PatternCard.tsx';
 import { RemixChoices } from '../components/RemixChoices.tsx';
@@ -440,6 +441,7 @@ function NextWeek({
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState('');
   /** Shortened sessions the person wants at their usual length after all. */
   const [atUsual, setAtUsual] = useState<ReadonlySet<string>>(new Set());
   const data = useLiveQuery(async () => {
@@ -559,6 +561,10 @@ function NextWeek({
           )}
         </div>
       )}
+      <OtherWeekCard profile={profile} weekStart={coming} now={new Date()} onSaved={setSaved} />
+      <p role="status" className="ok">
+        {saved}
+      </p>
       <div className="actions">
         {fresh && (
           <button type="button" disabled={busy} onClick={() => void take()}>

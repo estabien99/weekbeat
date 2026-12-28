@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { isoWeekday, toIsoDate, type Availability, type MergedSession, type PlannedSession } from '../../core/index.ts';
+import { isoWeekday, toIsoDate, type MergedSession, type PlannedSession, type TimeWindow } from '../../core/index.ts';
 import { DayMark, type DayLook } from './ui/DayMark.tsx';
 import { weekdayNames } from '../format.ts';
+import { OTHER_HASH } from '../sunday.ts';
 
 /**
  * The one number on Heute (#220): how many of this week's planned sessions are done, over seven days that are done,
@@ -12,8 +13,9 @@ export function WeekCard({
   today,
   planned,
   done,
-  availability,
+  windows,
   restDays,
+  different,
 }: {
   days: Date[];
   today: string;
@@ -21,8 +23,11 @@ export function WeekCard({
   planned: readonly PlannedSession[];
   /** What happened, merged. */
   done: readonly MergedSession[];
-  availability?: Availability;
+  /** The person's times this week. */
+  windows: readonly TimeWindow[];
   restDays: readonly string[];
+  /** Offers "This week is different" (#230); not while the plan rests. */
+  different: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
@@ -35,7 +40,7 @@ export function WeekCard({
     const here = planned.filter((s) => s.start.startsWith(iso));
     if (here.some((s) => s.status !== 'done' && iso >= today)) return 'planned';
     if (here.some((s) => s.status === 'done') || extra.some((m) => m.primary.start.startsWith(iso))) return 'done';
-    const free = availability?.windows.some((w) => w.day === isoWeekday(d));
+    const free = windows.some((w) => w.day === isoWeekday(d));
     return iso >= today && free && !restDays.includes(iso) ? 'possible' : 'none';
   };
   return (
@@ -62,6 +67,11 @@ export function WeekCard({
           );
         })}
       </ol>
+      {different && (
+        <a className="small" href={OTHER_HASH}>
+          {t('other.title')}
+        </a>
+      )}
     </section>
   );
 }

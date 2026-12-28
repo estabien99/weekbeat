@@ -1,6 +1,7 @@
 import { toIsoDate, weekOf } from '../week.ts';
 import type { WeekbeatDB } from './db.ts';
 import { goalsOfWeek } from './goals.ts';
+import { otherWeekOf } from './otherWeek.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, IsoDate, Profile, Remix, RemixDirection, WeeklyGoal } from './types.ts';
 
@@ -41,23 +42,28 @@ export const quieterTarget = (target: number) => Math.ceil(target / 2);
 const quieter = (goals: readonly WeeklyGoal[]): WeeklyGoal[] =>
   goals.map((g) => ({ ...g, target: quieterTarget(g.target) }));
 
+/** Half of everything this week: a direction (#138), or the person said this week is different (#230). Never both. */
+export const isQuietWeek = (profile: Pick<Profile, 'remixes' | 'otherWeeks'>, weekStart: IsoDate): boolean =>
+  remixOf(profile, weekStart)?.direction === 'quieter' || !!otherWeekOf(profile, weekStart)?.lighter;
+
 /**
  * What the game may ask of a week, the newest goals first (two sets in the week of a change): less in a quieter one,
  * never more in a louder one.
  */
 export function gameGoals(
-  profile: Pick<Profile, 'goals' | 'goalHistory' | 'remixes'>,
+  profile: Pick<Profile, 'goals' | 'goalHistory' | 'remixes' | 'otherWeeks'>,
   weekStart: IsoDate,
 ): WeeklyGoal[][] {
   const sets = goalsOfWeek(profile, weekStart);
-  return remixOf(profile, weekStart)?.direction === 'quieter' ? sets.map(quieter) : sets;
+  return isQuietWeek(profile, weekStart) ? sets.map(quieter) : sets;
 }
 
 /** The profile as the planner sees it in that week. */
-export function remixed(profile: Profile, weekStart: IsoDate): Profile {
-  const r = remixOf(profile, weekStart);
-  if (r?.direction === 'quieter') return { ...profile, goals: quieter(profile.goals) };
-  if (r?.direction === 'louder') {
+export function remixed(own: Profile, weekStart: IsoDate): Profile {
+  const r = remixOf(own, weekStart);
+  const quiet = isQuietWeek(own, weekStart);
+  const profile = quiet ? { ...own, goals: quieter(own.goals) } : own;
+  if (r?.direction === 'louder' && !quiet) {
     // One session more in the week, also with several goals.
     const more = profile.goals.find((g) => g.kind === 'sessions');
     return { ...profile, goals: profile.goals.map((g) => (g === more ? { ...g, target: g.target + 1 } : g)) };
