@@ -161,10 +161,11 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 18: profiles may carry `fixedDates` (#230).
  * 19: profiles may carry `otherWeeks` (#230).
  * 20: profiles may carry a `look`.
- * 21: weeks in `otherWeeks` may be `some` lighter (#230).
+ * 22: profiles may carry `bigGoal`, planned sessions `effort` (#230).
+ * 23: weeks in `otherWeeks` may be `some` lighter (#230).
  * Older files still import.
  */
-export const EXPORT_VERSION = 21;
+export const EXPORT_VERSION = 23;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

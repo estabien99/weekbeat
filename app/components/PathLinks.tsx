@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { weekTrack, type Lang, type Profile } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { BIG_GOAL_HASH, goalName } from '../bigGoal.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { SONG_HASH, genreOf, useJourneySongs } from '../journeySongs.ts';
 import { BLOCK_HASH, RHYTHM_HASH } from '../pathPages.ts';
@@ -68,7 +69,13 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
         ? [t(`song.genres.${genreOf(profile)}.name`), t('song.instruments', { count: song.unlocked })].join(' · ')
         : t(songs.length > 0 ? 'song.cardEmpty' : 'song.none'),
   };
-  const first = [storyLink, trackLink, ...(active ? [block] : []), ...(rhythms.length > 0 ? [routines] : [])];
+  const goal = profile.bigGoal;
+  const goalLink = {
+    href: BIG_GOAL_HASH,
+    title: t('bigGoal.title'),
+    text: goal ? goalName(goal, lang) : t('bigGoal.linkText'),
+  };
+  const first = [goalLink, storyLink, trackLink, ...(active ? [block] : []), ...(rhythms.length > 0 ? [routines] : [])];
   const more = [...(active ? [] : [block]), ...(rhythms.length > 0 ? [] : [routines]), songLink];
   const list = (links: (typeof trackLink)[]) => (
     <ul className="link-list path-links">

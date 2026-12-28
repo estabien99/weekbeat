@@ -84,6 +84,8 @@ export interface Profile {
   adventures?: AdventureRun[];
   /** What the person does at the same day and time every week, e.g. team training or a booked course (#230). */
   fixedDates?: FixedDate[];
+  /** A distance on a day of the person's choice that the weeks lead up to (#230). */
+  bigGoal?: BigGoal;
   /** Weeks that are different from the usual ones (#230), oldest first; past ones stay, the game reads them. */
   otherWeeks?: OtherWeek[];
   /** Free text the person enters; the planner only reads structured limitations. */
@@ -122,6 +124,23 @@ export interface Profile {
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
 }
+
+/** A big goal (#230): `distanceKm` in one go on `date`. See `core/model/bigGoal.ts`. */
+export interface BigGoal {
+  /** What the person calls it; without it the app says activity and kilometres. */
+  name?: string;
+  activityTypeId: Id;
+  distanceKm: number;
+  date: IsoDate;
+  /** The person's longest outing when they set the goal: where the way starts, and their pace until logs show it. */
+  from: { distanceKm: number; durationMin: number };
+  /** The day it was set. */
+  since: IsoDate;
+}
+
+/** What a session on the way to a big goal is for (#230): `long` grows, `easy` and `brisk` are the others. */
+export const EFFORTS = ['long', 'easy', 'brisk'] as const;
+export type Effort = (typeof EFFORTS)[number];
 
 /**
  * How the app looks for a person: three themes, each in its own colours. Every theme has a `dark` and a `contrast`
@@ -512,6 +531,8 @@ export interface PlannedSession {
   durationMin: number;
   /** Kilometres the session is meant to have, for a distance goal (#210). */
   distanceKm?: number;
+  /** Which kind of session it is on the way to the person's big goal (#230). */
+  effort?: Effort;
   /** One-line reason, shown to the user. */
   why: I18nText;
   status: SessionStatus;
@@ -955,6 +976,20 @@ export interface WeatherRuleData {
   avoidOutdoorOn: WeatherCondition[];
 }
 
+/** How much the longest session may grow (#230): over the longest one of the last `windowDays` days. */
+export interface LongSessionData {
+  maxIncreasePercent: number;
+  windowDays: number;
+  /** What was studied; for other activities the step is a careful guess, and the summary says so. */
+  studiedActivityIds: Id[];
+}
+
+/** Less volume before a big day (#230), as often and as hard as before. */
+export interface TaperData {
+  maxDays: number;
+  volumeCutPercent: { min: number; max: number };
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -977,6 +1012,8 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'stretch'; data: StretchData })
   | (RuleBase & { part: 'screening'; data: ScreeningData })
   | (RuleBase & { part: 'weather'; data: WeatherRuleData })
+  | (RuleBase & { part: 'long-session'; data: LongSessionData })
+  | (RuleBase & { part: 'taper'; data: TaperData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

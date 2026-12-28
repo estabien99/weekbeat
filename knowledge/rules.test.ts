@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TAPER_WEEKS } from '../core/model/bigGoal.ts';
 import { matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
 import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from '../core/model/types.ts';
 import { validateRows } from '../core/model/validate.ts';
@@ -16,6 +17,8 @@ const PARTS = [
   'dose',
   'stretch',
   'weather',
+  'long-session',
+  'taper',
 ];
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -170,6 +173,21 @@ describe('knowledge rules', () => {
       expect(q.question.en).toMatch(/\?$/);
     }
     expect(knowledgeRules.some((r) => r.id === 'screening-medical-clearance')).toBe(true);
+  });
+});
+
+describe('rules for a big goal', () => {
+  it('exist once each, with steps that make sense', () => {
+    const long = knowledgeRules.flatMap((r) => (r.part === 'long-session' ? [r.data] : []));
+    const taper = knowledgeRules.flatMap((r) => (r.part === 'taper' ? [r.data] : []));
+    expect(long).toHaveLength(1);
+    expect(taper).toHaveLength(1);
+    expect(long[0]!.maxIncreasePercent).toBeGreaterThan(0);
+    for (const id of long[0]!.studiedActivityIds) expect(activityCatalogue.some((a) => a.id === id)).toBe(true);
+    const { min, max } = taper[0]!.volumeCutPercent;
+    expect(min).toBeLessThanOrEqual(max);
+    expect(max).toBeLessThan(100);
+    expect(TAPER_WEEKS * 7).toBeLessThanOrEqual(taper[0]!.maxDays);
   });
 });
 
