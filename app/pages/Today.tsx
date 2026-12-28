@@ -236,6 +236,8 @@ export function Today({ profile }: { profile: Profile }) {
         kind={activityCatalogue.find((a) => a.id === s.activityTypeId)?.category}
         why={hasSetTime(s) ? s.why[lang] : undefined}
       >
+        {/* With exercises the note stands on the session's own page. */}
+        {s.planDay?.note && !s.workout && <p className="plan-note">{s.planDay.note}</p>}
         {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}
         {s.status === 'done' ? (
           <>

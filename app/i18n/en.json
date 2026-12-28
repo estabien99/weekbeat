@@ -471,6 +471,7 @@
     "isWorkBreak": "Work break: only what is nearby and short enough"
   },
   "errors": {
+    "planDayName": "Every day needs a name of its own.",
     "bigGoalDate": "The day must lie ahead, within two years.",
     "bigGoalFrom": "Your longest distance needs kilometres and whole minutes.",
     "name": "Please enter a name.",
@@ -2291,5 +2292,41 @@
       "easy": "easy",
       "brisk": "brisk"
     }
+  },
+  "ownPlan": {
+    "title": "My training plan",
+    "linkText": "Enter a plan of your own",
+    "intro": "Already have a plan? Enter its days and Weekbeat spreads them over your week.",
+    "name": "Name of the plan (optional)",
+    "defaultName": "My plan",
+    "days": "The days of your plan",
+    "order": "They take turns in this order. The next week goes on where you were.",
+    "dayName": "Day {{letter}}",
+    "dayNumber": "Day {{n}}",
+    "day": "Name of the day",
+    "what": "Sport",
+    "minutes": "Length in minutes",
+    "exercises": "Exercises",
+    "addExercise": "Add an exercise (optional)",
+    "pickExercise": "Choose an exercise",
+    "removeExercise": "Take out: {{name}}",
+    "note": "Note (optional)",
+    "noteExample": "e.g. 4 × 6, two minutes rest",
+    "addDay": "Another day",
+    "removeDay": "Remove day",
+    "removeDayLabel": "Remove day: {{name}}",
+    "perWeek": "How many days a week?",
+    "goal_one": "Your weekly goal is one session. Weekbeat plans no more than that.",
+    "goal_other": "Your weekly goal is {{count}} sessions. Weekbeat plans no more than that.",
+    "goalLink": "Change weekly goal",
+    "weekdays": "Which days do you like best? (optional)",
+    "weekdaysHint": "Weekbeat takes them first if you have time then.",
+    "noPlace": "This still needs a place that fits:",
+    "saved": "Saved. Your plan is part of the next week suggestion.",
+    "toWeek": "Plan the week",
+    "remove": "Remove plan",
+    "removeQuestion": "Really remove the plan? What is already in your week stays.",
+    "removed": "Plan removed.",
+    "edit": "Change plan"
   }
 }

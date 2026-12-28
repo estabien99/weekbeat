@@ -3,6 +3,7 @@ import { healthHold, toIsoDate, type Lang, type Profile } from '../../core/index
 import { EXERCISES_HASH } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { meHash } from '../mePages.ts';
+import { OWN_PLAN_HASH } from '../ownPlan.ts';
 import { useDateText } from '../useDateText.ts';
 import { who } from '../person.ts';
 
@@ -30,6 +31,7 @@ export function MeLinks({ profiles }: { profiles: Profile[] }) {
       text: new Intl.ListFormat(locale, { type: 'conjunction' }).format(profiles.map((p) => p.name)),
     },
     { href: meHash('mix'), title: t('band.title'), text: t('me.links.mixText') },
+    { href: OWN_PLAN_HASH, title: t('ownPlan.title'), text: t('ownPlan.linkText') },
     { href: '#/orte', title: t('nav.places'), text: t('me.links.placesText') },
     { href: EXERCISES_HASH, title: t('exercises.title'), text: t('me.links.exercisesText') },
     { href: meHash('gear'), title: t('gear.title'), text: t('gear.rowText') },

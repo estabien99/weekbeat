@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WeekbeatDB } from './db.ts';
+import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import { addPlace, deletePlace } from './memberships.ts';
-import { deleteProgramme, programmeOf, saveProgramme } from './programmes.ts';
+import { OWN_PLAN, deleteProgramme, programmeOf, saveProgramme } from './programmes.ts';
 import { createHousehold } from './repo.ts';
 import type { Programme } from './types.ts';
 
@@ -54,6 +54,17 @@ describe('programmes', () => {
     await expect(saveProgramme(db, at([]))).rejects.toMatchObject({ field: 'programmePlaces' });
     await expect(saveProgramme(db, at(['nope']))).rejects.toMatchObject({ field: 'programmePlaces' });
     await expect(saveProgramme(db, programme({ profileId: 'nobody' }))).rejects.toMatchObject({ field: 'profile' });
+  });
+
+  it('wants a name of its own for every day of an own plan', async () => {
+    const day = { activityTypeId: 'weight-training', durationMin: 45, equipment: [] };
+    const own = (names: string[]) =>
+      programme({ connectorId: OWN_PLAN, typicalSessions: names.map((name) => ({ ...day, name })) });
+    await expect(saveProgramme(db, own(['A', ' ']))).rejects.toMatchObject({ field: 'planDayName' });
+    await expect(saveProgramme(db, own(['A', 'a']))).rejects.toMatchObject({ field: 'planDayName' });
+    const id = await saveProgramme(db, own(['A', 'B']));
+    await importAll(db, await exportAll(db));
+    expect((await db.programmes.get(id))?.typicalSessions.map((s) => s.name)).toEqual(['A', 'B']);
   });
 
   it('drops a deleted place from programme sessions', async () => {

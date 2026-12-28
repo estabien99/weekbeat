@@ -15,6 +15,7 @@ import type {
   LoggedActivity,
   Membership,
   MuscleGroup,
+  PlanDay,
   PlannedSession,
   Place,
   Profile,
@@ -167,8 +168,16 @@ export interface Candidate {
   workBreak?: true;
   /** Household members who have the same activity at the same place and start. */
   withProfileIds?: Id[];
+  /** A day of the person's own plan (#230). */
+  planDay?: PlannedDay;
   /** Built-in workouts: the template and the exercises picked for this week. */
   workout?: SessionWorkout & { template: WorkoutTemplate; worked: MuscleGroup[]; step?: JourneyFocus };
+}
+
+/** A day of an own plan as it goes into the week; `worked` are the muscle groups of its exercises. */
+export interface PlannedDay extends PlanDay {
+  exerciseIds: Id[];
+  worked: MuscleGroup[];
 }
 
 /** A household member's session another person could join (same activity, place and start). */

@@ -970,6 +970,7 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
           {place ? ` · ${place}` : ''}
         </span>
       </p>
+      {s.planDay?.note && <p className="plan-note">{s.planDay.note}</p>}
       <p className="why">{s.why[lang]}</p>
     </>
   );

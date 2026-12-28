@@ -173,7 +173,7 @@ export function explain(
   // In a work break, that it fits there says more than the second reason.
   if (c.workBreak) phrases.splice(1, 1, { de: 'passt in deine Arbeitspause', en: 'fits your work break' });
   const day = WEEKDAYS[dayIndexOf(c.start)]!;
-  const name = c.workout?.template.name ?? c.activity.name;
+  const name = c.planDay ? { de: c.planDay.name, en: c.planDay.name } : (c.workout?.template.name ?? c.activity.name);
   const de = phrases.map((p) => p.de).join(', ');
   const en = phrases.map((p) => p.en).join(', ');
   const step = c.workout?.step?.journeyName;

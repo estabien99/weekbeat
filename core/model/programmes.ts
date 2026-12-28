@@ -2,6 +2,13 @@ import type { WeekbeatDB } from './db.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, Programme } from './types.ts';
 
+/** `connectorId` of the plan a person writes themselves (#230): one per person, steered by nobody else. */
+export const OWN_PLAN = 'own';
+/** `templateId` of a workout with the exercises of an own plan's day. */
+export const OWN_DAY = 'own-plan';
+
+export const isOwnPlan = (p: Pick<Programme, 'connectorId'>): boolean => p.connectorId === OWN_PLAN;
+
 /**
  * Programme operations (an external plan such as the Freeletics Coach). Connectors build the record; these check
  * it and keep one programme per person and connector.
@@ -17,6 +24,14 @@ export function validateProgramme(p: Omit<Programme, 'id'>): void {
       throw new ValidationError('sessionMin', 'Duration must be a positive whole number of minutes');
     }
     if (t.placeIds && t.placeIds.length === 0) throw new ValidationError('programmePlaces', 'Choose a place');
+  }
+  if (isOwnPlan(p)) {
+    const names = p.typicalSessions.map((s) => s.name?.trim() ?? '');
+    if (names.some((n) => !n)) throw new ValidationError('planDayName', 'Every day needs a name');
+    // The name tells the days apart, so the plan knows which one comes next.
+    if (new Set(names.map((n) => n.toLowerCase())).size < names.length)
+      throw new ValidationError('planDayName', 'Every day needs a name of its own');
+    if (p.typicalSessions.some((s) => !s.activityTypeId)) throw new ValidationError('activity', 'Choose an activity');
   }
   if (p.weekdays?.some((d) => !Number.isInteger(d) || d < 1 || d > 7)) {
     throw new ValidationError('day', 'Day must be 1–7');
