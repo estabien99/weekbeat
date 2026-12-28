@@ -13,6 +13,7 @@ import {
   HOME_GEAR,
   GENRES,
   HUMOURS,
+  LOOKS,
   REMIX_DIRECTIONS,
   MIX_AMOUNTS,
   MUSCLE_GROUPS,
@@ -162,6 +163,14 @@ export const exerciseRow = obj({
   lastReviewed: opt(isoDate),
 });
 
+/** A theme with one of its own colours. */
+const look: Check = (v, p) => {
+  const e = obj({ theme: oneOf(...Object.keys(LOOKS)), colour: str, fixed: opt(isTrue) })(v, p);
+  if (e) return e;
+  const { theme, colour } = v as { theme: keyof typeof LOOKS; colour: string };
+  return oneOf(...LOOKS[theme])(colour, `${p}.colour`);
+};
+
 const windows = arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) }));
 
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
@@ -229,6 +238,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     health: opt(obj({ checkedOn: isoDate, flagged: bool, clearedOn: opt(isoDate) })),
     genre: opt(oneOf(...GENRES)),
     humour: opt(oneOf(...HUMOURS)),
+    look: opt(look),
     patternAnswers: opt(arr(obj({ id: nonEmpty, answer: oneOf('use', 'no') }))),
     remixes: opt(
       arr(obj({ on: isoDate, direction: oneOf(...REMIX_DIRECTIONS, 'later'), activityTypeId: opt(nonEmpty) })),

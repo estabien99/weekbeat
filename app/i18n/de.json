@@ -27,7 +27,9 @@
     "more": "Mehr zur Woche",
     "fellOut": "ausgefallen",
     "exercise_one": "Übung für zwischendurch",
-    "exercise_other": "{{count}} Übungen für zwischendurch"
+    "exercise_other": "{{count}} Übungen für zwischendurch",
+    "padsMore": "Weitere",
+    "padsNone": "Noch leer"
   },
   "other": {
     "title": "Diese Woche ist anders",
@@ -245,7 +247,26 @@
       "game": "Spiel und Humor",
       "gameText": "Zusammen spielen, Punkte und Witze",
       "data": "Sprache und Daten",
-      "dataText": "Deutsch oder Englisch, sichern und übertragen"
+      "dataText": "Deutsch oder Englisch, sichern und übertragen",
+      "look": "Aussehen",
+      "lookText": "Farben, dunkel oder mit viel Kontrast"
+    }
+  },
+  "look": {
+    "colours": "Farbe",
+    "follow": "Dunkel oder mit viel Kontrast, wenn dein Gerät so eingestellt ist",
+    "colour": {
+      "blue": "Blau",
+      "red": "Rot",
+      "silver": "Silber",
+      "yellow": "Gelb",
+      "orange": "Orange",
+      "mint": "Mint",
+      "pink": "Rosa",
+      "sky": "Himmelblau",
+      "apricot": "Aprikose",
+      "dark": "Dunkel",
+      "contrast": "Viel Kontrast"
     }
   },
   "setup": {

@@ -24,6 +24,7 @@ import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
+import { LookCard } from '../components/LookCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
 import { FixedDates } from '../components/FixedDates.tsx';
 import { GearCard } from '../components/GearCard.tsx';
@@ -77,6 +78,8 @@ export function Settings({ part, profiles, active }: { part: MePart; profiles: P
           <CalendarCard profiles={profiles} />
           <WeatherCard />
         </>
+      ) : part === 'look' ? (
+        <LookCard key={active.id} profile={active} />
       ) : part === 'game' ? (
         <>
           {household && <GameSettings mode={household.gameMode} profiles={profiles} />}

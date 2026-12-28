@@ -231,6 +231,7 @@ export function Today({ profile }: { profile: Profile }) {
         ]
           .filter(Boolean)
           .join(' · ')}
+        minutes={s.durationMin}
         why={hasSetTime(s) ? s.why[lang] : undefined}
       >
         {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}

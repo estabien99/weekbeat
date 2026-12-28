@@ -1,6 +1,6 @@
 /** The pages behind "Ich": progress stays on top, everything to set has a page of its own (#190). */
 export const ME_HASH = '#/ich';
-export const ME_PARTS = ['health', 'people', 'mix', 'gear', 'connect', 'game', 'data'] as const;
+export const ME_PARTS = ['health', 'people', 'mix', 'gear', 'connect', 'look', 'game', 'data'] as const;
 export type MePart = (typeof ME_PARTS)[number];
 
 const SLUG: Record<MePart, string> = {
@@ -9,6 +9,7 @@ const SLUG: Record<MePart, string> = {
   mix: 'band',
   gear: 'geraete',
   connect: 'verbindungen',
+  look: 'aussehen',
   game: 'spiel',
   data: 'daten',
 };

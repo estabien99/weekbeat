@@ -55,8 +55,8 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#0b5f58',
-        background_color: '#f3f6f5',
+        theme_color: '#2347d9',
+        background_color: '#2347d9',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -69,6 +69,8 @@ export default defineConfig({
   test: {
     include: ['{core,connectors,knowledge,exercises,app}/**/*.test.ts'],
     environment: 'node',
+    // Read by looks.test.ts; other styles stay empty in tests.
+    css: { include: /looks\.css/ },
     coverage: {
       provider: 'v8',
       include: ['core/**/*.ts', 'connectors/**/*.ts', 'knowledge/**/*.ts', 'exercises/**/*.ts'],
