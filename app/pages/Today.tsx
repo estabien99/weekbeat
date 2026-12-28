@@ -37,6 +37,7 @@ import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
+import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
@@ -117,7 +118,7 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, usualFrom], [profile.id, weekEnd]).toArray(),
       db.connectors.get(garminStateId(profile.id)),
     ]);
-    return { planned, logged, garmin: !!garmin?.accessToken, unsorted: garmin?.unsorted ?? [] };
+    return { planned, logged, state: garmin, garmin: !!garmin?.accessToken, unsorted: garmin?.unsorted ?? [] };
   }, [profile.id, usualFrom, weekEnd]);
   // A deadline can end days before its class, also across the week change.
   const booked = useLiveQuery(
@@ -365,6 +366,8 @@ export function Today({ profile }: { profile: Profile }) {
           onDone={setMessage}
         />
       )}
+
+      {!question && !recorded && !unsorted && <GarminNews profile={profile} state={coach.state} />}
 
       <RestartCard profile={profile} now={now} onSaved={setMessage} />
 

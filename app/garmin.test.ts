@@ -15,6 +15,9 @@ const {
   disconnectGarmin,
   deleteGarminActivities,
   garminStatus,
+  garminNews,
+  autoSyncGarmin,
+  setAutoSync,
 } = garmin;
 
 const now = new Date(2026, 11, 9, 12, 0); // Wednesday 9 Dec 2026, local time
@@ -346,5 +349,78 @@ describe('after an import with other people', () => {
   it('forgets the token even when intervals.icu is unreachable, and says so', async () => {
     expect(await garmin.dropReplacedConnections(fetchStub({}).fn)).toEqual({ unrevoked: 1 });
     expect(await db.connectors.get('intervals-icu:gone')).toBeUndefined();
+  });
+});
+
+describe('fetching by itself', () => {
+  const ride = (id: string) => () =>
+    json([
+      {
+        id,
+        start_date_local: '2026-12-08T17:05:00',
+        type: 'MountainBikeRide',
+        moving_time: 5400,
+        source: 'GARMIN_CONNECT',
+      },
+    ]);
+  const later = (min: number) => new Date(now.getTime() + min * 60_000);
+  const state = () => db.connectors.get('intervals-icu:p1');
+
+  it('asks when the app opens, but not again within a quarter of an hour, also after an error', async () => {
+    await connect();
+    const f = fetchStub({ [LIST]: ride('i1') });
+    await autoSyncGarmin(later(100), f.fn);
+    await autoSyncGarmin(later(110), f.fn);
+    expect(f.calls).toHaveLength(1);
+    expect(await db.loggedActivities.count()).toBe(1);
+    const broken = fetchStub({ [LIST]: () => json({}, 500) });
+    await autoSyncGarmin(later(120), broken.fn);
+    await autoSyncGarmin(later(125), broken.fn);
+    expect(broken.calls).toHaveLength(1);
+    await autoSyncGarmin(later(140), f.fn);
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it('needs a yes on connections from before, and stays off after a no', async () => {
+    await connect();
+    await syncGarmin('p1', now, fetchStub({ [LIST]: ride('i1') }).fn);
+    await db.connectors.update('intervals-icu:p1', { auto: undefined });
+    const f = fetchStub({ [LIST]: ride('i1') });
+    await autoSyncGarmin(later(200), f.fn);
+    expect(f.calls).toHaveLength(0);
+    expect(garminNews(await state())).toBe('offer');
+    await setAutoSync('p1', false, now);
+    await autoSyncGarmin(later(200), f.fn);
+    expect(f.calls).toHaveLength(0);
+    expect(garminNews(await state())).toBeUndefined();
+    await setAutoSync('p1', true, later(200));
+    expect((await state())!.consentAt).toBe(later(200).toISOString());
+    await autoSyncGarmin(later(200), f.fn);
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it('says so when the access is gone, and asks no more', async () => {
+    await connect();
+    await syncGarmin('p1', now, fetchStub({ [LIST]: ride('i1') }).fn);
+    const gone = fetchStub({ [LIST]: () => json({}, 401) });
+    await autoSyncGarmin(later(300), gone.fn);
+    expect(garminNews(await state())).toBe('lapsed');
+    await autoSyncGarmin(later(400), gone.fn);
+    expect(gone.calls).toHaveLength(1);
+  });
+
+  it('brings nothing back that was deleted, and nothing in after disconnecting meanwhile', async () => {
+    await connect();
+    await syncGarmin('p1', now, fetchStub({ [LIST]: ride('i1') }).fn);
+    await deleteGarminActivities('p1');
+    const f = fetchStub({ [LIST]: ride('i1') });
+    await autoSyncGarmin(later(500), f.fn);
+    expect(f.calls).toHaveLength(0);
+    const slow: typeof fetch = async () => {
+      await db.connectors.delete('intervals-icu:p1');
+      return ride('i1')();
+    };
+    expect((await syncGarmin('p1', now, slow)).added).toBe(0);
+    expect(await db.loggedActivities.count()).toBe(0);
   });
 });

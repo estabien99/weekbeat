@@ -42,7 +42,7 @@ import { seasonFromHash } from './seasonMix.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
-import { finishConnect } from './garmin.ts';
+import { autoSyncGarmin, finishConnect } from './garmin.ts';
 import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
@@ -152,7 +152,14 @@ export function App() {
   useEffect(() => {
     void finishConnect().then((r) => {
       if (r.kind !== 'none') setHash(location.hash);
+      // After a sign-in the settings card fetches and says what came.
+      else void autoSyncGarmin(new Date());
     });
+    const onShow = () => {
+      if (document.visibilityState === 'visible') void autoSyncGarmin(new Date());
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
 
   const look = active?.look;

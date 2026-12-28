@@ -996,7 +996,7 @@
     },
     "garmin": {
       "title": "Garmin activities (intervals.icu)",
-      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, distance, source and device of your activities of this week and the four weeks before; no maps or places, no heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
+      "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. It fetches when you tap “Fetch now”, and by itself when you open the app or come back to it, every 15 minutes at most; you can switch that off there. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, distance, source and device of your activities of this week and the four weeks before; no maps or places, no heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
       "policy": "intervals.icu: privacy policy"
     }
   },
@@ -1457,8 +1457,8 @@
     "howTitle": "What do I need?",
     "how": "A free intervals.icu account with Garmin Connect connected (in its settings). When you connect, you sign in at intervals.icu and allow Weekbeat to read your activities. Weekbeat reads only the type, start, length, distance and device, no maps or places, no heart rate or sleep data.",
     "sendsTitle": "What is transferred:",
-    "consent": "I agree that Weekbeat fetches {{name}}'s activities from intervals.icu and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
-    "consent_self": "I agree that Weekbeat fetches my activities from intervals.icu and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
+    "consent": "I agree that Weekbeat fetches {{name}}'s activities from intervals.icu, also by itself when the app opens, and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
+    "consent_self": "I agree that Weekbeat fetches my activities from intervals.icu, also by itself when the app opens, and stores them on this device. This is health data (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
     "connect": "Connect with intervals.icu",
     "notAvailable": "The connection to intervals.icu is not enabled in this version yet.",
     "connectedAs": "Connected with intervals.icu as {{athlete}}.",
@@ -1466,6 +1466,16 @@
     "lastSync_other": "Last fetched: {{when}} · {{count}} activities taken over.",
     "syncNow": "Fetch now",
     "syncing": "Fetching …",
+    "auto": "Fetch by itself when I open the app",
+    "news": {
+      "offerTitle": "Garmin without tapping?",
+      "offer": "From now on Weekbeat can fetch your activities from intervals.icu by itself when you open the app. With “Yes” you consent to that (health data, Art. 9 GDPR). You can switch it off any time under “Me”.",
+      "yes": "Yes, by itself",
+      "no": "No, I’ll tap",
+      "lapsedTitle": "Garmin is no longer connected",
+      "lapsed": "intervals.icu no longer lets Weekbeat read. Connect again and your activities arrive by themselves.",
+      "again": "Connect again"
+    },
     "disconnect": "Disconnect",
     "synced_one": "{{count}} new activity taken over.",
     "synced_other": "{{count}} new activities taken over.",
@@ -1487,7 +1497,7 @@
     "deleted_self_one": "{{count}} activity of yours taken over is deleted.",
     "deleted_other": "{{count}} activities of {{name}} taken over are deleted.",
     "deleted_self_other": "{{count}} activities of yours taken over are deleted.",
-    "kept": "Weekbeat fetches the activities of this week and the four weeks before when you ask it to. The access stays on this device only and is not in the export; the activities taken over are part of your export.",
+    "kept": "Weekbeat fetches the activities of this week and the four weeks before. The access stays on this device only and is not in the export; the activities taken over are part of your export.",
     "recordedWith": "Recorded: {{device}}",
     "errors": {
       "denied": "The connection was declined or cancelled at intervals.icu.",

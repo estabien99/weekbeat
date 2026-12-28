@@ -1110,6 +1110,8 @@ export interface ConnectorState {
   consentAt?: IsoDateTime;
   /** The person also agreed to the kilometres (#210); connections made before then only read them once they do. */
   distance?: true;
+  /** Fetches by itself when the app opens (#230). Not set: a connection from before that, not asked yet. */
+  auto?: boolean;
   syncedAt?: IsoDateTime;
   /** Recordings waiting for the person to say what they were, and those they left out (`sourceRef`), not asked again. */
   unsorted?: UnsortedRecording[];

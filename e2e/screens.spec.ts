@@ -2270,6 +2270,28 @@ for (const lang of ['de', 'en'] as const) {
 }
 
 /** Answers for intervals.icu: the sign-in sends the person straight back, then a token and two activities. */
+/** A connection from before Weekbeat fetched by itself, last asked an hour ago. */
+async function seedAuto(page: Page, auto: boolean | undefined) {
+  await page.evaluate(async (auto) => {
+    const open = indexedDB.open('weekbeat');
+    const db = await new Promise<IDBDatabase>((ok, no) => {
+      open.onsuccess = () => ok(open.result);
+      open.onerror = () => no(open.error);
+    });
+    const store = db.transaction('connectors', 'readwrite').objectStore('connectors');
+    const all = store.getAll();
+    await new Promise<void>((ok, no) => {
+      all.onsuccess = () => {
+        for (const c of all.result as { id: string; auto?: boolean; syncedAt?: string }[])
+          if (c.id.startsWith('intervals-icu:')) store.put({ ...c, auto, syncedAt: '2026-11-18T08:00:00.000Z' });
+      };
+      store.transaction.oncomplete = () => ok();
+      store.transaction.onerror = () => no(store.transaction.error);
+    });
+    db.close();
+  }, auto);
+}
+
 async function fakeIntervals(page: Page) {
   const asked: { url: string; method: string; auth?: string; body?: string }[] = [];
   const cors = { 'access-control-allow-origin': '*' };
@@ -2387,6 +2409,23 @@ for (const lang of ['de', 'en'] as const) {
       await expect(ride).toContainText(lang === 'de' ? '18,24 km' : '18.24 km');
       await expectAccessible(page);
       await shot(page, '32c-garmin-week', project, lang);
+
+      // New connections fetch by themselves when the app opens; older ones are asked once on Heute.
+      const fetched = () => asked.filter((a) => a.url.includes('/activities') && a.method === 'GET').length;
+      const before = fetched();
+      await seedAuto(page, undefined);
+      await page.goto('/#/');
+      await page.reload();
+      const news = page.locator('section.card').filter({ hasText: g.news.offerTitle });
+      await expect(news).toBeVisible();
+      expect(fetched()).toBe(before);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await news.scrollIntoViewIfNeeded();
+      await shot(page, '32e-garmin-offer', project, lang);
+      await news.getByRole('button', { name: g.news.yes }).click();
+      await expect(news).toHaveCount(0);
+      await expect.poll(fetched).toBe(before + 1);
 
       // Disconnect withdraws access; the activity stays until deleted.
       await openMe(page, lang, 'verbindungen');
