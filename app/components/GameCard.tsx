@@ -17,16 +17,16 @@ import {
   type Lang,
   type Profile,
   type QuestProgress,
-  type WeeklyGoal,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { challengeText } from '../challengeText.ts';
 import { db } from '../db.ts';
-import { goalTitle } from '../band.ts';
-import { kmText } from '../distance.ts';
 import { localeOf } from '../format.ts';
+import { meHash } from '../mePages.ts';
+import { GoalFigures } from './GoalFigures.tsx';
+import { PastWeeks } from './PastWeeks.tsx';
 import { TourCard } from './TourCard.tsx';
 import { who } from '../person.ts';
 
@@ -104,11 +104,6 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     data.gameMode,
   );
 
-  const goalLabel = (g: WeeklyGoal) => {
-    const base = t(`game.goal.${g.kind}`);
-    const title = goalTitle(t, lang, g);
-    return title ? `${title}: ${base}` : base;
-  };
   const badgeLabel = (b: Badge) => {
     const [base = '', arg, target, branchId] = b.key.split(':');
     const journey = base === 'challenge' && journeys.find((j) => j.id === arg);
@@ -161,26 +156,14 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
       ) : (
         week.status === 'met' && <p className="ok">{t('game.met')}</p>
       )}
-      <dl className="figures">
-        {week.status !== 'paused' &&
-          week.goals.map((g, i) => (
-            <div key={i}>
-              <dt>{goalLabel(g.goal)}</dt>
-              <dd>
-                {t('game.ofTarget', { done: kmText(Math.min(g.done, g.goal.target), lang), target: g.goal.target })}
-              </dd>
-            </div>
-          ))}
-        <div>
-          <dt>{t('game.streak')}</dt>
-          <dd>{state.streak}</dd>
-        </div>
-      </dl>
+      <GoalFigures week={week} streak={state.streak} lang={lang} />
       <p className="muted small">
         {t('game.xp', { xp: state.xp })}
         {state.bestStreak > state.streak && ` · ${t('game.best', { count: state.bestStreak })}`}
       </p>
       <TourCard profile={profile} state={state} />
+
+      <PastWeeks weeks={state.weeks} />
 
       {household && household.members > 1 && (
         <p>
@@ -248,6 +231,9 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
         </>
       )}
       <p className="muted small">{t('game.hint')}</p>
+      <a className="small" href={meHash('game')}>
+        {t('game.toPlain')}
+      </a>
     </section>
   );
 }

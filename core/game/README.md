@@ -2,7 +2,8 @@
 
 Optional; reacts to logged sessions, never decides (concept doc → "Gamification", issue #7). Pure TypeScript,
 derived from logs on every call, nothing stored or edited. Entry point: `gameState(input)`, `null` when the game is
-off (`profile.game.enabled` false or household `gameMode` `'off'`).
+off (`profile.game.enabled` false or household `gameMode` `'off'`). `weekHistory(input)` gives the weeks, their goals and
+the weeks in a row to everyone, for the plain mode without points.
 
 | Part         | Rule                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -10,7 +11,7 @@ off (`profile.game.enabled` false or household `gameMode` `'off'`).
 | Weekly goal  | The person's own goals per ISO week (sessions or minutes, optional categories)                                                                    |
 | Changed goal | Each week keeps the goal it had (`goalHistory`); in the week of the change the old or the new one may count                                       |
 | Maximum      | `game.weeklyMaxSessions` if set, else the sessions goal, else the minutes goal; beyond it: no credit                                              |
-| Week streak  | Weeks in a row with every goal met; the running week and paused weeks are skipped                                                                 |
+| Week streak  | Weeks in a row with every goal met, or at least half of it done (`partlyFrom`); the running week and paused weeks are skipped                     |
 | Missed week  | Restarts the streak quietly; `bestStreak` is kept for good; no message about it                                                                   |
 | Pause        | `profile.pauses` + the current `pausedUntil` + an open health hold: paused days count nothing and earn nothing                                    |
 | Planned rest | `profile.restDays`: a passed rest day without training (and not paused) earns `restDayXp` once a week; never counts toward the goal or the streak |

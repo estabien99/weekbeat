@@ -11,7 +11,7 @@ import type {
   Profile,
   XPEvent,
 } from '../model/types.ts';
-import type { GameWeek } from './state.ts';
+import { type GameWeek, keepsStreak } from './state.ts';
 import { GAME_TUNING, SEASONAL_QUESTS } from './tuning.ts';
 
 /** A quest's state this month. Derived, never stored; the app words it from `key`. */
@@ -74,7 +74,7 @@ export function badgesOf({ profile, weeks, events, activities }: Ctx): Badge[] {
       if (c) seen.add(c);
       if (seen.size === GAME_TUNING.badgeVarietyWeek) earn('variety-week', s);
     }
-    if (w.status === 'met') {
+    if (keepsStreak(w.status)) {
       streak++;
       const last = w.counted.at(-1);
       for (const n of GAME_TUNING.badgeStreaks) if (streak === n && last) earn(`streak:${n}`, last);

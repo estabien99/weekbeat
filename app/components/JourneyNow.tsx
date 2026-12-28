@@ -25,6 +25,7 @@ import { mixHash } from '../journeySongs.ts';
 import { stepGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
+import { isPlain } from '../plain.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { quickSet } from '../quickSet.ts';
 import { useDateText } from '../useDateText.ts';
@@ -55,7 +56,9 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
     }
   };
 
+  const plain = isPlain(profile);
   const challenge =
+    !plain &&
     focus &&
     challengeOpen(
       profile,
@@ -122,12 +125,12 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
         </div>
         {wink}
         <div className="actions">
-          {focus && (
+          {focus && !plain && (
             <a className="btn cta" href={mixHash(focus.run.id)}>
               {t('finale.open')}
             </a>
           )}
-          <a className={focus ? 'btn' : 'btn cta'} href={JOURNEY_HASH}>
+          <a className={focus && !plain ? 'btn' : 'btn cta'} href={JOURNEY_HASH}>
             {t(focus ? 'journey.now.chooseNext' : 'journey.choose')}
           </a>
         </div>
@@ -184,7 +187,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
       </div>
       <div role="status">
         {setsToday.length > 0 && <p className="meta">{t('journey.setsToday', { count: setsToday.length })}</p>}
-        {finds.found.some((f) => f.on === today) && <p>✦ {t('journey.finds.new')}</p>}
+        {!plain && finds.found.some((f) => f.on === today) && <p>✦ {t('journey.finds.new')}</p>}
       </div>
       {setsToday.length > 0 && !paused && (
         <button

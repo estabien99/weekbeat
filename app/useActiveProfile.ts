@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useState } from 'react';
 import type { Id, Profile } from '../core/index.ts';
 import { db } from './db.ts';
+import { withHousehold } from './plain.ts';
 
 const KEY = 'weekbeat.activeProfile';
 
@@ -24,7 +25,8 @@ export function useActiveProfile(): {
   const profiles = useLiveQuery(async () => {
     const [all, household] = await Promise.all([db.profiles.toArray(), db.households.toCollection().first()]);
     const order = household?.memberIds ?? [];
-    return all.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    all.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    return withHousehold(all, household?.gameMode);
   }, []);
   const active = profiles?.find((p) => p.id === saved) ?? profiles?.[0];
   const select = useCallback((id: Id) => {

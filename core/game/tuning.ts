@@ -12,6 +12,8 @@ export const GAME_TUNING = {
   bonus: { combo: 20, together: 20, variety: 20, complement: 20 },
   /** Recovery bonus for a planned rest day kept free, at most once a week (user decision 23.11.2026, #4). */
   restDayXp: 20,
+  /** Share of the week's goal from which an ended week counts for the weeks in a row (#230): 5 of 7 is a good week. */
+  partlyFrom: 0.5,
   /** Level n + 1 is reached at levelStep × n(n+1)/2 total XP: 500, 1500, 3000, … */
   levelStep: 500,
   /** Scenes of a story the sessions of one week can open (#218): nobody has to train more to see the end. */

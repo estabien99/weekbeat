@@ -89,15 +89,22 @@
     "editPrefs": "Vorlieben von {{name}}",
     "editPrefs_self": "Deine Vorlieben",
     "game": {
-      "title": "Spiel",
+      "title": "Mit Spiel oder schlicht?",
+      "how": "Wie viel Spiel magst du?",
+      "play": {
+        "name": "Mit Spiel",
+        "text": "Punkte, Abzeichen, Aufgaben, Geschichten und Musik zu deiner Woche."
+      },
+      "plain": {
+        "name": "Schlicht",
+        "text": "Nur dein Plan, dein Wochenziel und wie die letzten Wochen liefen."
+      },
       "mode": "Wie wird gespielt?",
       "modes": {
         "solo": "Jede Person für sich",
-        "cooperative": "Gemeinsam im Haushalt",
-        "off": "Aus"
+        "cooperative": "Gemeinsam im Haushalt"
       },
-      "people": "Spiel anzeigen für",
-      "hint": "Berechnet aus euren Einheiten. Ausschalten löscht nichts."
+      "hint": "Umschalten löscht nichts: Punkte, Abzeichen und Geschichten sind wieder da, wenn du zurückwechselst."
     },
     "ownName": {
       "title": "Zu zweit braucht ihr Namen",
@@ -263,7 +270,7 @@
       "connect": "Garmin, Kalender und Wetter",
       "connectText": "Freiwillig, für passendere Vorschläge",
       "game": "Spiel und Humor",
-      "gameText": "Zusammen spielen, Punkte und Witze",
+      "gameText": "Mit Spiel oder schlicht, zusammen spielen, Witze",
       "data": "Sprache und Daten",
       "dataText": "Deutsch oder Englisch, sichern und übertragen",
       "look": "Aussehen",
@@ -792,7 +799,20 @@
       "note": "Weekbeat sendet nichts an Freeletics. Stelle Tage und Ort (Space) im Coach selbst ein."
     }
   },
+  "weeks": {
+    "title": "Deine letzten Wochen",
+    "sessions": "{{done}} von {{target}} Einheiten",
+    "minutes": "{{done}} von {{target}} Minuten",
+    "distance": "{{done}} von {{target}} km",
+    "goals": "{{done}} von {{target}} Zielen erreicht",
+    "met": "Ziel erreicht",
+    "paused": "Pause",
+    "quiet": "Ruhige Woche",
+    "reached": "Wochenziel erreicht. Erholung gehört dazu.",
+    "hint": "Ab der Hälfte deines Ziels zählt eine Woche für „Wochen in Folge“."
+  },
   "game": {
+    "toPlain": "Lieber schlicht, ohne Punkte?",
     "title": "Fortschritt ({{name}})",
     "title_self": "Dein Fortschritt",
     "ofTarget": "{{done}} von {{target}}",

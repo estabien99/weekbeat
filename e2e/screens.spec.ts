@@ -796,7 +796,6 @@ for (const lang of ['de', 'en'] as const) {
       // Settings: the household plays together; the week view then shows the shared line.
       await openMe(page, lang, 'spiel');
       await page.getByRole('radio', { name: t.settings.game.modes.cooperative }).check();
-      await expect(page.getByRole('checkbox', { name: 'Sam' })).toBeChecked();
       await page.getByRole('heading', { name: t.settings.game.title, exact: true }).scrollIntoViewIfNeeded();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
@@ -1209,6 +1208,82 @@ for (const lang of ['de', 'en'] as const) {
         { week: '2026-11-16', days: [], lighter: true },
         { week: '2026-11-23', days: [], lighter: 'some' },
       ]);
+    });
+    test(`plain mode: numbers without the game, a partly done week (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(
+        page,
+        lang,
+        [
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['yoga'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      const on = (days: string[]) =>
+        days.map((d) => ({
+          id: `old-${d}`,
+          profileId: me.id,
+          activityTypeId: 'yoga',
+          start: `${d}T18:00`,
+          durationMin: 60,
+          source: 'manual',
+        }));
+      await seed(page, {
+        profiles: [{ ...me, goals: [{ kind: 'sessions', target: 4 }] }],
+        // Three of four, all four, none, and one so far this week.
+        loggedActivities: on([
+          ...['2026-10-20', '2026-10-21', '2026-10-22', '2026-10-24'],
+          ...['2026-11-03', '2026-11-04', '2026-11-05', '2026-11-07'],
+          ...['2026-11-09', '2026-11-11', '2026-11-13'],
+          '2026-11-17',
+        ]),
+      });
+      await page.reload();
+      await expect(page.locator('.track-card')).toHaveCount(1);
+
+      await tab(page, t.nav.me).click();
+      const card = page.locator('.card.game');
+      const threeOfFour = t.weeks.sessions.replace('{{done}}', '3').replace('{{target}}', '4');
+      await expect(card.locator('.past-weeks li')).toHaveCount(4);
+      await expect(card.locator('.past-weeks')).toContainText(threeOfFour);
+      await expect(card.locator('.past-weeks')).toContainText(t.weeks.quiet);
+      await check('5z-weeks-game');
+      await card.getByRole('link', { name: t.game.toPlain }).click();
+      const plain = page.getByRole('radio', { name: t.settings.game.plain.name });
+      await expect(plain).not.toBeChecked();
+      await plain.check();
+      await check('5z-plain-choice');
+
+      await tab(page, t.nav.me).click();
+      await expect(card.locator('.past-weeks')).toContainText(threeOfFour);
+      await expect(card.locator('.figures dd').last()).toHaveText('2');
+      await expect(card.getByText('XP')).toHaveCount(0);
+      await expect(card.locator('.badges')).toHaveCount(0);
+      await check('5z-plain-me');
+      await tab(page, t.nav.today).click();
+      await expect(page.locator('#today-title')).toBeVisible();
+      await expect(page.locator('.week-card')).toBeVisible();
+      await expect(page.locator('.track-card')).toHaveCount(0);
+      await check('5z-plain-today');
+      await tab(page, t.nav.path).click();
+      await expect(page.getByRole('link', { name: t.bigGoal.title })).toBeVisible();
+      await expect(page.getByRole('link', { name: t.story.title })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: t.track.title })).toHaveCount(0);
+      await check('5z-plain-discover');
+
+      // Switching back brings everything back.
+      await openMe(page, lang, 'spiel');
+      await page.getByRole('radio', { name: t.settings.game.play.name }).check();
+      await tab(page, t.nav.me).click();
+      await expect(card.getByText('XP').first()).toBeVisible();
     });
     test(`a week that is different: other times, a day away, less to do (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {

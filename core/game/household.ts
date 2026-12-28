@@ -1,5 +1,5 @@
 import type { GameMode, Id, IsoDate } from '../model/types.ts';
-import type { GameState, WeekStatus } from './state.ts';
+import { type GameState, type WeekStatus, keepsStreak } from './state.ts';
 
 export interface HouseholdGame {
   /** People with the game on. */
@@ -7,7 +7,7 @@ export interface HouseholdGame {
   /** This week: people who reached their own goal, and people not paused. */
   metThisWeek: number;
   activeThisWeek: number;
-  /** Weeks in a row in which everyone not paused reached their own goal. */
+  /** Weeks in a row in which everyone not paused reached their own goal, or a good part of it. */
   streak: number;
   bestStreak: number;
 }
@@ -42,7 +42,7 @@ export function householdGame(
       activeThisWeek = active.length;
     }
     if (active.length === 0) continue;
-    if (active.every((st) => st === 'met')) bestStreak = Math.max(bestStreak, ++streak);
+    if (active.every(keepsStreak)) bestStreak = Math.max(bestStreak, ++streak);
     else if (w !== thisWeek) streak = 0;
   }
   return { members: playing.length, metThisWeek, activeThisWeek, streak, bestStreak };

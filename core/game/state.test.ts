@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import type { LoggedActivity, PlannedSession, Profile } from '../model/types.ts';
 import { levelOf, xpForLevel } from './level.ts';
-import { type GameInput, gameState } from './state.ts';
+import { type GameInput, gameState, weekHistory } from './state.ts';
 
 // Weeks start on Mondays: 2026-11-09, 2026-11-16, 2026-11-23 (date -d … +%A).
 const TODAY = '2026-11-25';
@@ -110,19 +110,55 @@ describe('gameState', () => {
 
   it('counts week streaks: running weeks never break them, a missed week restarts quietly, the best stays', () => {
     const logs = [
+      log('2026-10-26T18:00'),
+      log('2026-10-27T18:00'), // met
       log('2026-11-02T18:00'),
       log('2026-11-03T18:00'), // met
-      log('2026-11-10T18:00'), // missed (1 of 2)
+      // 9 November: missed, nothing done
       log('2026-11-16T18:00'),
       log('2026-11-17T18:00'), // met
       log('2026-11-23T18:00'), // running
     ];
     const s = gameState(input({ logs }))!;
-    expect(s.weeks.map((w) => w.status)).toEqual(['met', 'missed', 'met', 'open']);
-    expect(s).toMatchObject({ streak: 1, bestStreak: 1 });
+    expect(s.weeks.map((w) => w.status)).toEqual(['met', 'met', 'missed', 'met', 'open']);
+    expect(s).toMatchObject({ streak: 1, bestStreak: 2 });
 
     const twoInARow = gameState(input({ logs: [...logs, log('2026-11-11T18:00')] }))!;
-    expect(twoInARow).toMatchObject({ streak: 3, bestStreak: 3 });
+    expect(twoInARow).toMatchObject({ streak: 4, bestStreak: 4 }); // 1 of 2 is a partly done week
+  });
+
+  it('counts a partly done week from half of the goal on, over all goals together', () => {
+    const five = ['09', '10', '11', '12', '13'].map((d) => log(`2026-11-${d}T18:00`));
+    const three = ['16', '17', '18'].map((d) => log(`2026-11-${d}T18:00`));
+    const seven = profile({ goals: [{ kind: 'sessions', target: 7 }] });
+    const s = gameState(input({ profile: seven, logs: [...five, ...three] }))!;
+    expect(s.weeks.map((w) => [w.status, w.goals[0]!.done])).toEqual([
+      ['partly', 5],
+      ['missed', 3],
+      ['open', 0],
+    ]);
+    expect(s).toMatchObject({ streak: 0, bestStreak: 1 });
+
+    // The class took place, the rides did not: half of the week's two goals.
+    const two = profile({
+      goals: [
+        { kind: 'distance', target: 50, activityTypeIds: ['cycling'] },
+        { kind: 'sessions', target: 1, activityTypeIds: ['indoor-cycling-class'] },
+      ],
+    });
+    const w = week(
+      gameState(input({ profile: two, logs: [log('2026-11-17T18:00', { activityTypeId: 'indoor-cycling-class' })] }))!,
+      '2026-11-16',
+    );
+    expect(w).toMatchObject({ status: 'partly', share: 0.5 });
+  });
+
+  it('gives the weeks without points when the game is off', () => {
+    const off = input({ profile: profile({ game: { enabled: false } }), logs: [log('2026-11-16T18:00')] });
+    expect(gameState(off)).toBeNull();
+    const history = weekHistory(off);
+    expect(history).toMatchObject({ streak: 1, bestStreak: 1 });
+    expect(history).not.toHaveProperty('xp');
   });
 
   it('pause freezes the streak and paused days earn nothing', () => {
@@ -241,7 +277,7 @@ describe('levels', () => {
     expect(recovery.map((e) => e.id)).toEqual(['rest:2026-11-18', 'rest:2026-11-24']);
     expect(recovery.every((e) => e.xp === 20)).toBe(true);
     expect(week(s, '2026-11-16').goals[0]).toMatchObject({ done: 1, reached: false });
-    expect(week(s, '2026-11-16').status).toBe('missed');
+    expect(week(s, '2026-11-16').status).toBe('partly'); // the one session, not the rest day
   });
 
   it('gives no recovery bonus on paused days', () => {
