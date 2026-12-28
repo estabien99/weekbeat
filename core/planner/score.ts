@@ -87,12 +87,16 @@ function chosen(profile: Profile, activityId: string | undefined, programmeId: s
 /**
  * Whether it is this option's turn next to what the person chose: their own activities always, the ones Weekbeat adds
  * (complements, workouts) only while the week has fewer of them than of the person's own. So a ride comes before the
- * run that balances it, and three sessions are two rides and one other, not one ride and two others.
+ * run that balances it, and three sessions are two rides and one other, not one ride and two others. While something
+ * they chose has not come up this week and still fits, that goes first (#230): six sports of their own need no seventh.
  */
-function ownTurn(c: Candidate, week: ProfileWeek): boolean {
+function ownTurn(c: Candidate, week: ProfileWeek, rivals: readonly ActivityType[]): boolean {
   if (chosen(week.profile, c.activity.id, c.programme?.id)) return true;
   // A goal of its own (#210) is the person's choice too.
   if (week.profile.goals.some((g) => isNamed(g) && counts(g, c.activity))) return true;
+  const waits = (a: ActivityType) =>
+    chosen(week.profile, a.id, undefined) && !week.done.some((d) => d.activity?.id === a.id);
+  if (rivals.some(waits)) return false;
   const own = week.done.filter((d) => chosen(week.profile, d.activity?.id, d.programmeId)).length;
   return week.done.length - own < own;
 }
@@ -137,7 +141,7 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   /** The place is covered by one of the person's memberships. */
   membership: (c, ctx) => (c.place?.membershipIds.some((id) => ctx.week.membershipIds.has(id)) ? 1 : 0),
   /** The person's own activities first; what Weekbeat adds never outnumbers them. A step of their path is their choice. */
-  own: (c, ctx) => (ownTurn(c, ctx.week) || TERM_FNS.path(c, ctx) > 0 ? 1 : 0),
+  own: (c, ctx) => (ownTurn(c, ctx.week, ctx.rivals ?? []) || TERM_FNS.path(c, ctx) > 0 ? 1 : 0),
   /** Days to the nearest other session of the week, up to an even spread; a soft preference, not a recovery rule. */
   spread: (c, ctx) => {
     const day = dayIndexOf(c.start);

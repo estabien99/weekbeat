@@ -96,6 +96,37 @@ export function rank(
     .sort(better);
 }
 
+/** What the change of day may cost for the sake of a work break; less than leaving a programme's day (1). Our tuning. */
+const ROOM_COST = 0.9;
+
+/**
+ * The person said when they have a break and what is near work, so a sport that fits there goes there. And as a day
+ * has one session, a workout before breakfast would use up that break. When
+ * a session of the person's own fits that break and `pick` does about as well on another day, `pick` goes there. It
+ * never moves off a day its programme is set to, and nothing is left out for it.
+ */
+export function roomForBreak(pick: Ranked, ranked: readonly Ranked[], week: ProfileWeek): Ranked {
+  if (pick.c.workBreak) return pick;
+  const inBreak = ({ c, score }: Ranked) =>
+    c.workBreak && c.place && c.activity.id === pick.c.activity.id && score >= pick.score - ROOM_COST;
+  const atNoon = pick.c.origin === 'hobby' ? ranked.find(inBreak) : undefined;
+  if (atNoon) return atNoon;
+  const kept = new Set(
+    ranked
+      .filter(({ c }) => c.workBreak && c.place && c.origin === 'hobby' && c.activity.id !== pick.c.activity.id)
+      .filter(({ c }) => !week.done.some((d) => d.activity?.id === c.activity.id))
+      .map(({ c }) => dayIndexOf(c.start)),
+  );
+  if (!kept.has(dayIndexOf(pick.c.start))) return pick;
+  const same = (c: Candidate) =>
+    c.activity.id === pick.c.activity.id &&
+    c.programme?.id === pick.c.programme?.id &&
+    c.planDay?.name === pick.c.planDay?.name &&
+    c.effort === pick.c.effort &&
+    c.durationMin === pick.c.durationMin;
+  return ranked.find((r) => same(r.c) && !kept.has(dayIndexOf(r.c.start)) && r.score >= pick.score - ROOM_COST) ?? pick;
+}
+
 export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18nText): PlannedSession {
   return {
     id,
@@ -554,7 +585,8 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       ...(way && wantsMore(way, week, input) ? ranked.filter((r) => r.c.effort) : []),
       ...ranked,
     ];
-    let best = inOrder.find((r) => !fallsThrough(r.c));
+    const steady = inOrder.filter((r) => !fallsThrough(r.c));
+    let best = steady[0] && roomForBreak(steady[0], steady, week);
     const top = inOrder[0];
     const pattern = top && fallsThrough(top.c);
     let shortened: { pattern: SkipPattern; from: Candidate } | undefined;
