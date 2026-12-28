@@ -1,0 +1,345 @@
+/* The drum machine: a coloured housing with a display, pads and lamps. Sections lie on the housing, only grooves
+   between them; what can be pressed is a pad with an edge. */
+:root[data-theme='drum'] {
+  --font-body: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  --font-head: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  --font-lcd: 'VT323', ui-monospace, monospace;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --shadow: none;
+  /* The narrow letters need to be larger to read as well. */
+  font-size: 118.75%;
+  font-weight: 500;
+  line-height: 1.35;
+}
+:root[data-theme='drum'] h1 {
+  color: var(--text);
+}
+/* The loudspeaker, where there is room for it. */
+:root[data-theme='drum'] .top:not(:has(.switcher))::after {
+  content: '';
+  flex: none;
+  width: 126px;
+  height: 36px;
+  background: radial-gradient(circle, var(--pad-free) 3.5px, transparent 4px) 0 0 / 14px 12px;
+}
+:root[data-theme='drum'][data-colour='contrast'] .top::after {
+  display: none;
+}
+
+:root[data-theme='drum'] .stack > .card,
+:root[data-theme='drum'] .stack > * > .card {
+  padding: 18px 0 4px;
+  border: 0;
+  border-top: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Pads */
+:root[data-theme='drum'] :is(button.ghost, a.btn:not(.cta), label.button) {
+  background: var(--pad-plan);
+  border-color: var(--pad-plan);
+  color: var(--on-plan);
+  box-shadow: 0 4px 0 var(--pad-plan-shade);
+}
+:root[data-theme='drum'] :is(button:not([class], [aria-pressed], .setup-session > button), button.cta, a.cta) {
+  box-shadow: 0 4px 0 var(--accent-shade);
+}
+:root[data-theme='drum'] :is(button, a.btn):not(.strip-day, [aria-pressed]):active {
+  transform: translateY(3px);
+}
+:root[data-theme='drum'] .actions,
+:root[data-theme='drum'] .setup-actions,
+:root[data-theme='drum'] .plan-bar {
+  gap: 12px 10px;
+  padding-bottom: 4px;
+}
+:root[data-theme='drum'] .week-nav {
+  gap: 8px;
+}
+
+/* Small print on a pad has the pad's own dark ink. */
+:root[data-theme='drum'] button.ghost :is(.small, .muted, .meta) {
+  color: inherit;
+}
+/* In the setup these are outlines on the dark ground, not pads. */
+:root[data-theme='drum'] .setup button:not([class]) {
+  box-shadow: none;
+}
+
+/* The next session: its name on the display, the two answers as the big pads. */
+:root[data-theme='drum'] .session-hero {
+  --hero-text: var(--text);
+  --hero-muted: var(--text);
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  background: transparent;
+}
+:root[data-theme='drum'] .session-hero .hero-head {
+  --hero-text: var(--lcd-ink);
+  --hero-muted: var(--lcd-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 14px 14px 12px;
+  border: 8px solid var(--lcd-frame);
+  border-radius: var(--r-lg);
+  background: var(--lcd);
+  box-shadow: inset 0 5px 0 var(--lcd-line);
+  font-family: var(--font-lcd);
+  font-weight: 400;
+}
+:root[data-theme='drum'] .session-hero .hero-head > div {
+  gap: 0;
+}
+:root[data-theme='drum'] .session-hero .hero-title {
+  font-family: var(--font-lcd);
+  font-size: clamp(2.4rem, 1.2rem + 7vw, 4rem);
+  font-weight: 400;
+  line-height: 0.9;
+  margin: 4px 0;
+}
+:root[data-theme='drum'] .session-hero :is(.eyebrow, .meta) {
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* One block for every five minutes. */
+.hero-beats {
+  display: none;
+}
+:root[data-theme='drum'] .hero-beats {
+  display: block;
+  width: calc(var(--beats) * 16px - 3px);
+  max-width: 100%;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--lcd-ink) 0 13px, transparent 13px 16px);
+}
+:root[data-theme='drum'] .session-hero .actions {
+  gap: 14px 12px;
+  padding-bottom: 6px;
+}
+:root[data-theme='drum'] .session-hero .actions > :is(button, a.btn) {
+  flex: 2 1 118px;
+  min-height: 84px;
+  padding: 8px 12px;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  font-weight: 700;
+  box-shadow: 0 7px 0 var(--pad-plan-shade);
+}
+:root[data-theme='drum'] .session-hero .actions > .cta {
+  flex: 3 1 150px;
+  font-size: 1.7rem;
+  box-shadow: 0 7px 0 var(--accent-shade);
+}
+:root[data-theme='drum'] .session-hero .actions > a.btn {
+  flex: 1 1 100%;
+  min-height: 56px;
+}
+
+/* The week as seven pads. */
+:root[data-theme='drum'] .day-mark {
+  border-radius: 7px;
+}
+:root[data-theme='drum'] .day-mark.done {
+  box-shadow: 0 4px 0 var(--accent-shade);
+}
+:root[data-theme='drum'] .day-mark.planned {
+  border: 0;
+  background: var(--pad-plan);
+  box-shadow: 0 4px 0 var(--pad-plan-shade);
+}
+:root[data-theme='drum'] .day-mark.possible {
+  border-color: var(--field-line);
+}
+:root[data-theme='drum'] .day-mark.free,
+:root[data-theme='drum'] .week-dots .day-mark:is(.possible, .none) {
+  border: 0;
+  background: var(--pad-free);
+  box-shadow:
+    inset 0 0 0 2px var(--pad-edge),
+    0 4px 0 var(--pad-shade);
+}
+:root[data-theme='drum'] .week-dots .day-mark.none,
+:root[data-theme='drum'] .day-mark.off {
+  border: 0;
+  background: var(--pad-off);
+  box-shadow: inset 0 0 0 2px var(--pad-off);
+}
+:root[data-theme='drum'] .now .day-mark.planned {
+  background: radial-gradient(circle, var(--on-today) 5px, var(--pad-today) 6px);
+  box-shadow: 0 4px 0 var(--pad-today-shade);
+}
+:root[data-theme='drum'] .week-dots {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+:root[data-theme='drum'] .week-dots li {
+  font-size: min(1rem, 6vw);
+}
+:root[data-theme='drum'] .week-dots .day-mark {
+  width: 100%;
+  height: 46px;
+}
+
+/* Woche: a row of pads for every activity, a column for every day. */
+.week-pads {
+  --cols: repeat(7, minmax(0, 1fr));
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 0 6px;
+  max-width: 640px;
+}
+.week-pads > li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / -1;
+}
+.week-pads .strip-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: 1 / -1;
+  gap: 0;
+  align-content: start;
+  padding: 0 0 6px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.week-pads .strip-name {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-bottom: 2px;
+  /* Large text grows as far as a seventh of the screen allows; the open day names itself in full below. */
+  font-size: min(1rem, 6vw);
+}
+.week-pads .strip-name::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pad-free);
+  box-shadow: inset 0 0 0 1px var(--pad-edge);
+}
+.week-pads .today .strip-name::before {
+  background: var(--pad-today);
+}
+/* The day shown below: its name is marked, not only coloured. */
+.week-pads .strip-day[aria-pressed='true'] {
+  box-shadow: none;
+}
+.week-pads .strip-day[aria-pressed='true'] .strip-name span {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--lcd);
+  outline: 2px solid var(--mark);
+  color: var(--lcd-ink);
+}
+.week-pads .day-mark {
+  align-self: start;
+  width: 100%;
+  height: 46px;
+  margin: 0 0 8px;
+}
+.week-pads .day-mark.possible {
+  border-style: dashed;
+}
+/* Its name stands over the row, across all days; every day says the same in words for screen readers. */
+.week-pads > .pad-name {
+  display: block;
+  grid-column: 1 / -1;
+  align-self: start;
+  z-index: 1;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-weight: 600;
+}
+:root[data-theme='drum'] section.day .day-head {
+  padding: 8px 12px;
+  border: 6px solid var(--lcd-frame);
+  border-radius: var(--r-md);
+  background: var(--lcd);
+  color: var(--lcd-ink);
+}
+:root[data-theme='drum'] section.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+:root[data-theme='drum'] section.day .day-name {
+  font-family: var(--font-lcd);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+:root[data-theme='drum'] section.day .badge {
+  background: var(--lcd-ink);
+  color: var(--lcd);
+}
+:root[data-theme='drum'] .session {
+  padding: 12px 14px 14px;
+  border: 0;
+}
+
+/* The navigation: a dark strip, the lamp over the open one is lit. */
+:root[data-theme='drum'] .tabbar a {
+  color: var(--nav-text);
+  font-size: 0.9rem;
+}
+:root[data-theme='drum'] .tabbar a[aria-current='page'] {
+  box-shadow: inset 0 4px 0 var(--nav-on);
+  border-radius: 0;
+}
+:root[data-theme='drum'] .tabbar a[aria-current='page'] .tab-icon {
+  background: transparent;
+  color: var(--nav-on);
+}
+@media (max-width: 899.98px) {
+  :root[data-theme='drum'] .tabbar {
+    padding-top: 0;
+    background: var(--nav-bg);
+    border-top-color: var(--nav-bg);
+  }
+}
+@media (min-width: 900px) {
+  :root[data-theme='drum'] .tabbar {
+    border-radius: var(--r-lg);
+    background: var(--nav-bg);
+    overflow: hidden;
+  }
+}
+/* A suggestion is not on the pads yet: outlined, as in the grid above. */
+:root[data-theme='drum'] .session.proposed {
+  border: 2px dashed var(--field-line);
+}
+:root[data-theme='drum'][data-colour='contrast'] .session:not(.proposed) {
+  border: 2px solid var(--line);
+}
+:root[data-theme='drum'] .setup .setup-session,
+:root[data-theme='drum'] .week-key .planned {
+  background: var(--hero-chip);
+  color: var(--hero-text);
+}
+:root[data-theme='drum'] .setup .setup-session :is(.meta, .why) {
+  color: var(--hero-text);
+}

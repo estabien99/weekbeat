@@ -113,12 +113,33 @@ export interface Profile {
   genre?: Genre;
   /** How much the app jokes with the person (#138); without one it is `light`. */
   humour?: Humour;
+  /** How the app looks for the person; without one it is `DEFAULT_LOOK`. */
+  look?: Look;
   /** What the person said to patterns in their weeks (#138). The patterns themselves are derived, never stored. */
   patternAnswers?: PatternAnswer[];
   /** Directions the person chose for the next weeks (#138), oldest first; past ones stay, the game reads them. */
   remixes?: Remix[];
   /** Planned rest days (YYYY-MM-DD): the planner keeps them free; the game gives a recovery bonus. */
   restDays?: IsoDate[];
+}
+
+/**
+ * How the app looks for a person: three themes, each in its own colours. Every theme has a `dark` and a `contrast`
+ * colour, so the app can follow what the device asks for.
+ */
+export const LOOKS = {
+  drum: ['blue', 'red', 'silver', 'dark', 'contrast'],
+  poster: ['yellow', 'orange', 'mint', 'dark', 'contrast'],
+  mixtape: ['pink', 'sky', 'apricot', 'dark', 'contrast'],
+} as const;
+export type Theme = keyof typeof LOOKS;
+
+/** A theme in one of its colours. */
+export interface Look {
+  theme: Theme;
+  colour: string;
+  /** Keeps the colour when the device asks for dark mode or more contrast. */
+  fixed?: true;
 }
 
 /** One date a week the plan starts from; the planner proposes it as it is and plans the rest around it. */

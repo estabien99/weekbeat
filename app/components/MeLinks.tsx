@@ -34,6 +34,7 @@ export function MeLinks({ profiles }: { profiles: Profile[] }) {
     { href: EXERCISES_HASH, title: t('exercises.title'), text: t('me.links.exercisesText') },
     { href: meHash('gear'), title: t('gear.title'), text: t('gear.rowText') },
     { href: meHash('connect'), title: t('me.links.connect'), text: t('me.links.connectText') },
+    { href: meHash('look'), title: t('me.links.look'), text: t('me.links.lookText') },
     { href: meHash('game'), title: t('me.links.game'), text: t('me.links.gameText') },
     { href: meHash('data'), title: t('me.links.data'), text: t('me.links.dataText') },
   ];

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Chips } from './Chips.tsx';
 
 /**
@@ -12,6 +12,7 @@ export function SessionCard({
   meta,
   chips = [],
   why,
+  minutes,
   children,
 }: {
   id: string;
@@ -20,10 +21,13 @@ export function SessionCard({
   meta?: string;
   chips?: string[];
   why?: string;
+  /** How long it takes, drawn as beats. */
+  minutes?: number;
   children?: ReactNode;
 }) {
+  const beats = Math.min(18, Math.max(1, Math.round((minutes ?? 0) / 5)));
   return (
-    <article className="hero" aria-labelledby={`${id}-title`}>
+    <article className="hero session-hero" aria-labelledby={`${id}-title`}>
       <div className="hero-head">
         <div>
           <span className="eyebrow">{eyebrow}</span>
@@ -32,17 +36,9 @@ export function SessionCard({
           </h3>
           {meta && <span className="meta">{meta}</span>}
         </div>
-        <svg className="hero-mark" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-          <circle cx="28" cy="28" r="26" fill="var(--hero-chip)" />
-          <path
-            d="M14 34h28M18 34l6-10 6 6 8-12"
-            stroke="var(--warm)"
-            strokeWidth="3"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {minutes !== undefined && (
+          <span className="hero-beats" aria-hidden="true" style={{ '--beats': beats } as CSSProperties} />
+        )}
       </div>
       <Chips items={chips.map((text) => ({ text }))} />
       {why && <p className="why">{why}</p>}

@@ -2719,6 +2719,72 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.joke')).toHaveCount(0);
     });
 
+    test(`look: five colours, follows the device, each person has their own (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      const root = page.locator('html');
+      const shows = (colour: string) => expect(root).toHaveAttribute('data-colour', colour);
+      const dark = project === 'narrow-dark';
+      await runSetup(page, lang, [
+        ['wednesday', 'evening'],
+        ['saturday', 'morning'],
+      ]);
+      const alex = await firstRow<{ id: string; name: string }>(page, 'profiles');
+      await seed(page, {
+        profiles: [alex, { ...alex, id: 'sam', name: 'Sam' }],
+        ...trackWeek(alex.id, 'sam'),
+      });
+      await shows(dark ? 'dark' : 'blue');
+
+      await page.goto('/#/ich/aussehen');
+      const colours = page.getByRole('group', { name: t.look.colours });
+      const pick = (c: 'blue' | 'red' | 'silver' | 'dark' | 'contrast') =>
+        colours.getByRole('button', { name: t.look.colour[c], exact: true });
+      const follow = page.getByRole('checkbox', { name: t.look.follow });
+      await expect(pick('blue')).toHaveAttribute('aria-pressed', 'true');
+      await expect(follow).toBeChecked();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '34a-look', project, lang);
+
+      // A device in dark or with more contrast shows that version, until the person wants their own colours always.
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await shows('dark');
+      await page.emulateMedia({ colorScheme: 'dark', contrast: 'more' });
+      await shows('contrast');
+      await follow.uncheck();
+      await shows('blue');
+      await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light', contrast: 'no-preference' });
+
+      for (const c of ['red', 'silver', 'dark', 'contrast', 'blue'] as const) {
+        await page.goto('/#/ich/aussehen');
+        await pick(c).click();
+        await shows(c);
+        for (const [n, where] of [
+          ['today', '/#/heute'],
+          ['week', '/#/woche'],
+          ['discover', '/#/pfad'],
+          ['me', '/#/ich'],
+        ] as const) {
+          await page.goto(where);
+          await expect(page.locator('main h2, main h3').first()).toBeVisible();
+          await expectAccessible(page);
+          await shot(page, `34-${c}-${n}`, project, lang);
+        }
+      }
+
+      // Kept after opening the app again; Sam still has the first look, and it follows the device.
+      await page.goto('/#/ich/aussehen');
+      await pick('red').click();
+      const saved = () => firstRow<{ look?: { colour: string } }>(page, 'profiles').then((p) => p.look?.colour);
+      await expect.poll(saved).toBe('red');
+      await page.reload();
+      await shows('red');
+      await page.getByLabel(t.nav.person).selectOption({ label: 'Sam' });
+      await shows(dark ? 'dark' : 'blue');
+      await expect(pick('blue')).toHaveAttribute('aria-pressed', 'true');
+    });
+
     test(`Heute: the week in one number, kilometres, ten minutes, a recorded ride (${lang})`, async ({
       page,
     }, info) => {

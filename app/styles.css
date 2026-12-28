@@ -1,35 +1,5 @@
-/* Design tokens (#60). Teal ground with a warm accent; every text pair meets WCAG 2.2 AA (4.5:1, large text and
-   UI parts 3:1) in both themes. Components use these names only, never raw colours. */
+/* Shapes and spacing. The colours are in looks.css; components use names only, never raw colours. */
 :root {
-  --bg: #f3f6f5;
-  --surface: #ffffff;
-  --surface-2: #e9f0ee;
-  --text: #10201d;
-  --muted: #4a5c58;
-  --line: #d5e1de;
-  /* Borders of inputs and other controls must reach 3:1 (WCAG 1.4.11). */
-  --field-line: #6b7f7b;
-  --accent: #0b5f58;
-  --accent-soft: #e3f2ef;
-  --on-accent: #ffffff;
-  --accent-text: #0b5f58;
-  /* Warm accent: fills only (call to action, progress); text on it is --on-warm. */
-  --warm: #ffb26b;
-  --warm-strong: #ff8a3d;
-  --warm-soft: #ffe7d3;
-  --warm-text: #9a3412;
-  --on-warm: #10201d;
-  /* The big session card stays teal in both themes. */
-  --hero-bg: #0b5f58;
-  --hero-chip: #0e7a71;
-  --hero-text: #ffffff;
-  --hero-muted: #d8f1ed;
-  /* Error text on teal (6.3:1); stays the same in dark mode, like the other hero colours. */
-  --hero-error: #ffe7d3;
-  --error: #b42318;
-
-  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-head: 'Space Grotesk Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 20px;
@@ -42,30 +12,8 @@
   --s-6: 24px;
   --shadow: 0 1px 2px rgb(16 32 29 / 0.06), 0 4px 12px rgb(16 32 29 / 0.06);
 
-  color-scheme: light;
   font-family: var(--font-body);
   line-height: 1.45;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1514;
-    --surface: #13211f;
-    --surface-2: #1a2c29;
-    --text: #e6f0ee;
-    --muted: #a3b8b4;
-    --line: #2b3f3b;
-    --field-line: #7e9591;
-    --accent: #5ed3c3;
-    --accent-soft: #123e39;
-    --on-accent: #04201c;
-    --accent-text: #7fe0d3;
-    --warm-soft: #3a2717;
-    --warm-text: #ffc48f;
-    --error: #fda29b;
-    --shadow: none;
-    color-scheme: dark;
-  }
 }
 
 * {
@@ -184,7 +132,7 @@ a.btn.cta {
   font-weight: 700;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -248,8 +196,8 @@ a.btn.cta {
   color: var(--accent-text);
 }
 .strip-day[aria-pressed='true'] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--mark);
 }
 .strip-lines {
   display: grid;
@@ -296,8 +244,8 @@ a.btn.cta {
   padding: 12px;
 }
 .day.today {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--mark);
 }
 section.day,
 .coverage {
@@ -443,7 +391,7 @@ h4 {
 .step {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 0;
 }
 .field {
@@ -541,20 +489,20 @@ label.button {
   min-height: 44px;
   padding: 0 16px;
   border-radius: var(--r-md);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--mark);
   background: var(--surface);
   color: var(--accent-text);
   cursor: pointer;
   font-weight: 600;
 }
 label.button:focus-within {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 button.danger {
   background: var(--error);
   border-color: var(--error);
-  color: var(--on-accent);
+  color: var(--on-error);
 }
 .ok {
   color: var(--accent-text);
@@ -570,7 +518,7 @@ button.danger {
   outline: none;
 }
 .interview h3:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .choices {
@@ -606,11 +554,11 @@ button.danger {
   hyphens: auto;
 }
 .choice:has(input:checked) {
-  border-color: var(--accent);
+  border-color: var(--mark);
   background: var(--accent-soft);
 }
 .choice:focus-within {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .choice input {
@@ -650,7 +598,7 @@ button.danger {
 .segmented button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--accent-text);
-  border-color: var(--accent);
+  border-color: var(--mark);
   font-weight: 700;
 }
 p[role='status']:empty {
@@ -676,7 +624,7 @@ p[role='status']:empty {
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--mark);
   border-radius: var(--r-md);
   background: var(--surface);
   min-width: 0;
@@ -715,7 +663,7 @@ p[role='status']:empty {
   outline: none;
 }
 .replan h4:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -776,7 +724,7 @@ a.button:hover {
 }
 .confirm p:focus-visible,
 .subcard h4:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .subcard h4:focus {
@@ -872,7 +820,7 @@ label.inline input {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--mark);
   background: var(--accent-soft);
   flex: none;
   align-self: center;
@@ -889,7 +837,7 @@ label.inline input {
   outline: none;
 }
 .health-result h3:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .health-people {
@@ -1191,7 +1139,7 @@ a.btn {
   min-height: 44px;
   padding: 0 16px;
   border-radius: var(--r-md);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--mark);
   color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
@@ -1824,7 +1772,7 @@ textarea {
 }
 .node-button[aria-pressed='true'] {
   background: var(--surface-2);
-  border-color: var(--accent);
+  border-color: var(--mark);
 }
 .node-rail {
   flex: none;
@@ -1978,7 +1926,6 @@ button.micro-routine {
 
 /* Your track (#138): the week as a round loop. The disc keeps its colours in both themes, like the hero card. */
 :root {
-  --track-disc: #073f3b;
   --track-bass: #ffb26b;
   --track-drums: #ffffff;
   --track-melody: #7fe0d3;
@@ -2198,7 +2145,7 @@ button.cover {
   height: auto;
 }
 .cover[aria-pressed='true'] .track-cover {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .track h2:focus {
@@ -2385,7 +2332,7 @@ button.cover {
   cursor: pointer;
 }
 .genres label:has(:checked) {
-  border-color: var(--accent);
+  border-color: var(--mark);
   background: var(--accent-soft);
 }
 .genres input {
@@ -2818,7 +2765,7 @@ button.fork-choice[aria-pressed='true'] {
 }
 .sunday-day {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The one question after a Freeletics day (#198). */
@@ -3075,7 +3022,7 @@ button.fork-choice[aria-pressed='true'] {
 }
 .day-mark.planned {
   background: var(--accent-soft);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--mark);
 }
 .day-mark.possible {
   border: 2px dashed var(--muted);
@@ -3110,4 +3057,57 @@ button.fork-choice[aria-pressed='true'] {
 .ask-km-row input {
   flex: 1 1 6em;
   min-width: 0;
+}
+
+/* Choosing the look: every tile is a small picture in its own colours. */
+.look-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5em), 1fr));
+  gap: 10px;
+}
+.look-tile {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--field-line);
+}
+.look-tile[aria-pressed='true'] {
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 2px var(--mark);
+}
+.look-pic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 9px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.look-pic i {
+  height: 18px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.look-pic i:first-child {
+  grid-column: 1 / -1;
+  height: 22px;
+  background: var(--lcd);
+}
+.look-pic i:nth-child(3) {
+  background: var(--pad-today);
+}
+.look-pic i:nth-child(4) {
+  background: var(--pad-free);
+  box-shadow: inset 0 0 0 1px var(--pad-edge);
+}
+.look-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }

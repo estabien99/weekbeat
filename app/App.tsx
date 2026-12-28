@@ -40,6 +40,7 @@ import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
+import { applyLook } from './look.ts';
 
 type Page =
   | Tab
@@ -138,6 +139,12 @@ export function App() {
       if (r.kind !== 'none') setHash(location.hash);
     });
   }, []);
+
+  const look = active?.look;
+  useEffect(() => {
+    if (active) applyLook(look);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the look of the person shown, not every change to them
+  }, [active?.id, look?.theme, look?.colour, look?.fixed]);
 
   // Once there is something to lose, ask the browser to keep it.
   const hasData = Boolean(household);

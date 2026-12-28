@@ -27,7 +27,9 @@
     "more": "More about the week",
     "fellOut": "fell through",
     "exercise_one": "Exercise in between",
-    "exercise_other": "{{count}} exercises in between"
+    "exercise_other": "{{count}} exercises in between",
+    "padsMore": "Others",
+    "padsNone": "Still empty"
   },
   "other": {
     "title": "This week is different",
@@ -245,7 +247,26 @@
       "game": "Game and humour",
       "gameText": "Playing together, points and jokes",
       "data": "Language and data",
-      "dataText": "German or English, back up and move"
+      "dataText": "German or English, back up and move",
+      "look": "Look",
+      "lookText": "Colours, dark or high contrast"
+    }
+  },
+  "look": {
+    "colours": "Colour",
+    "follow": "Dark or high contrast when your device is set to it",
+    "colour": {
+      "blue": "Blue",
+      "red": "Red",
+      "silver": "Silver",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "mint": "Mint",
+      "pink": "Pink",
+      "sky": "Sky blue",
+      "apricot": "Apricot",
+      "dark": "Dark",
+      "contrast": "High contrast"
     }
   },
   "setup": {
