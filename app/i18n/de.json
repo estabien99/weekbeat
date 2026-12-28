@@ -9,7 +9,7 @@
     "range": "{{from}} – {{to}}",
     "today": "Heute",
     "empty": "Noch nichts geplant",
-    "hint": "Weekbeat schlägt deine Woche vor, mit einem Satz, warum. Du entscheidest, was du übernimmst.",
+    "hint": "Ein Vorschlag, mehr nicht: Du entscheidest, was bleibt.",
     "free": "Zeit: {{from}}–{{to}}",
     "freeTime": "Freie Zeitfenster",
     "prev": "Vorige Woche",
@@ -33,10 +33,10 @@
   },
   "other": {
     "title": "Diese Woche ist anders",
-    "hint": "Gilt nur für diese eine Woche. Deine üblichen Zeiten bleiben, wie sie sind.",
+    "hint": "Gilt nur für diese eine Woche.",
     "times": "Wann geht es?",
     "awayTitle": "An welchen Tagen bist du unterwegs?",
-    "awayHint": "Für diese Tage schlägt Weekbeat nur vor, was ohne Studio, Rad und Geräte geht.",
+    "awayHint": "Dann kommt nur, was ohne Studio, Rad und Geräte geht.",
     "away": "unterwegs",
     "noTime": "keine Zeit",
     "lighter": "Nur halb so viel",
@@ -50,12 +50,12 @@
     "pauseHint": "Gar nichts in dieser Woche?",
     "pause": "Pause machen",
     "outTitle": "Was fällt aus?",
-    "outHint": "Angehakt ist, was nicht mehr passt. Du entscheidest, und nachholen musst du nichts.",
+    "outHint": "Angehakt ist, was nicht mehr passt. Nachholen musst du nichts.",
     "takeOut_one": "{{count}} Einheit herausnehmen",
     "takeOut_other": "{{count}} Einheiten herausnehmen",
     "keepAll": "Alles so lassen",
-    "takenOut_one": "{{count}} Einheit ist raus. Für die freie Zeit siehst du neue Vorschläge, wenn etwas passt.",
-    "takenOut_other": "{{count}} Einheiten sind raus. Für die freie Zeit siehst du neue Vorschläge, wenn etwas passt.",
+    "takenOut_one": "{{count}} Einheit ist raus. Neue Vorschläge kommen, wenn etwas passt.",
+    "takenOut_other": "{{count}} Einheiten sind raus. Neue Vorschläge kommen, wenn etwas passt.",
     "booked": "Gebucht und bleibt stehen: {{list}}. Denk ans Absagen, wenn du nicht hingehst.",
     "titleNext": "Nächste Woche ist anders"
   },
@@ -79,7 +79,7 @@
         "off": "Aus"
       },
       "people": "Spiel anzeigen für",
-      "hint": "Punkte, Abzeichen und Aufgaben werden aus euren Einheiten berechnet. Ausschalten löscht nichts."
+      "hint": "Berechnet aus euren Einheiten. Ausschalten löscht nichts."
     },
     "ownName": {
       "title": "Zu zweit braucht ihr Namen",
@@ -140,7 +140,7 @@
     "stepCard": "Deine Routine: {{name}}",
     "toPath": "Zu „Entdecken“",
     "more": "Mehr für heute",
-    "storm": "Gewitter vorhergesagt. Geh lieber an einem anderen Tag raus oder trainiere drinnen.",
+    "storm": "Gewitter vorhergesagt. Lieber drinnen oder an einem anderen Tag.",
     "weekDone": "{{done}} von {{count}} geschafft",
     "weekFree_one": "{{count}} Einheit gemacht",
     "weekFree_other": "{{count}} Einheiten gemacht",
@@ -168,12 +168,12 @@
     "switchTo": "Zu „{{name}}“ wechseln",
     "leave": "Routine beenden",
     "goal": {
-      "block": "Mache einen Übungsblock fertig: starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
+      "block": "Mache einen Übungsblock fertig: Test am Anfang, Wiedertest nach 2–4 Wochen.",
       "days": "Trainiere {{what}} an {{days}} pro Woche, in {{weeks}}.",
       "minutes": "Komme auf {{minutes}} Minuten Bewegung pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}.",
       "micro": "Mache an {{days}} pro Woche eine kurze Bewegungspause, in {{weeks}}.",
-      "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) mindestens eine saubere Wiederholung mehr als beim Starttest.",
-      "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Starte mit einem Test und schließe nach 2–4 Wochen mit dem Wiedertest ab.",
+      "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) eine saubere Wiederholung mehr als beim Starttest.",
+      "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Test am Anfang, Wiedertest nach 2–4 Wochen.",
       "or": " oder ",
       "impact": "eine Aktivität mit Stoßbelastung",
       "minutesOf": "Komme auf {{minutes}} Minuten {{what}} pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}."
@@ -191,25 +191,25 @@
     "thisWeekMinutes": "Diese Woche: {{done}} von {{target}} Minuten",
     "suggest": {
       "title": "Passt zu dir",
-      "intro": "Vorschläge aus dem, was du tust, und aus den WHO-Zielen. Du entscheidest, ob du eine Routine startest.",
-      "complement": "Dazu, was du zuletzt gemacht hast ({{activities}}), passt diese Routine.",
+      "intro": "Aus dem, was du tust, und den WHO-Zielen.",
+      "complement": "Passt zu dem, was du zuletzt gemacht hast ({{activities}}).",
       "gap": {
-        "strength": "Im Schnitt {{average}} Krafttage pro Woche in den letzten Wochen, die WHO nennt {{target}}.",
-        "aerobic": "Im Schnitt {{average}} Minuten Bewegung pro Woche in den letzten Wochen, die WHO nennt mindestens {{target}}."
+        "strength": "Zuletzt im Schnitt {{average}} Krafttage pro Woche, die WHO nennt {{target}}.",
+        "aerobic": "Zuletzt im Schnitt {{average}} Minuten Bewegung pro Woche, die WHO nennt mindestens {{target}}."
       }
     },
     "running": "läuft",
     "coop": {
       "walk": "Gemeinsam gehen: „{{name}}“",
-      "hint": "Gemeinsam: Ein Schritt zählt, wenn ihn alle im Haushalt geschafft haben. Niemand wird verglichen.",
-      "with": "Ihr haltet diese Routine gemeinsam mit {{names}}. Ein Schritt zählt, wenn ihn alle geschafft haben.",
-      "alone": "Die anderen im Haushalt sind nicht mehr dabei. Du gehst allein weiter.",
+      "hint": "Ein Schritt zählt, wenn ihn alle im Haushalt geschafft haben. Niemand wird verglichen.",
+      "with": "Gemeinsam mit {{names}}. Ein Schritt zählt, wenn ihn alle geschafft haben.",
+      "alone": "Die anderen sind nicht mehr dabei. Du gehst allein weiter.",
       "leave": "Gemeinsame Routine beenden",
       "leaveNote": "Wenn du aussteigst, gehen die anderen weiter."
     },
     "refresher": {
       "title": "Auffrischen",
-      "offer": "Du hast die Routine geschafft. Zum Auffrischen kommt ein Schritt noch einmal: {{step}}",
+      "offer": "Routine geschafft! Zum Auffrischen noch einmal: {{step}}",
       "start": "Auffrischen starten",
       "running": "Auffrischen läuft: {{step}}",
       "done": "Aufgefrischt: „{{step}}“ ist wieder geschafft."
@@ -225,8 +225,8 @@
     },
     "rhythm": {
       "title": "Deine Routine",
-      "intro": "Eine feste Gewohnheit für die Woche, zum Beispiel zwei Krafttage. Weekbeat schlägt dann öfter vor, was dazu passt. Du kannst jederzeit wechseln.",
-      "none": "Noch keine. Mit ihr schlägt Weekbeat öfter vor, was zu deiner Übung passt.",
+      "intro": "Eine feste Gewohnheit, zum Beispiel zwei Krafttage pro Woche. Weekbeat schlägt dann öfter vor, was dazu passt.",
+      "none": "Noch keine. Mit einer kommt öfter, was zu deiner Übung passt.",
       "open": "Routine ansehen",
       "take": "„{{name}}“ starten"
     }
@@ -280,15 +280,15 @@
     "title": "Deine Woche mit Bewegung, ohne Grübeln",
     "likes": {
       "title": "Was machst du gern?",
-      "intro": "Daraus macht Weekbeat gleich deine erste Woche. Es plant nur, was du antippst.",
-      "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor.",
+      "intro": "Daraus wird deine erste Woche. Geplant wird nur, was du antippst.",
+      "none": "Nichts dabei? Dann bekommst du Einheiten für zu Hause.",
       "more": "Mehr Sportarten zeigen",
       "tell_one": "Das kommt in deine Woche: {{sports}}.",
       "tell_other": "Das wechselt sich in deinen Wochen ab: {{sports}}.",
       "other": "Noch etwas anderes? Zum Beispiel Radfahren, Spinning, Handball oder Wandern",
       "choose": "Sportart wählen",
       "add": "Hinzufügen",
-      "own": "{{sports}}: Das hat meist eigene Termine, deshalb schlägt Weekbeat es nicht von selbst vor. Trag im nächsten Schritt ein, wann es ist, dann plant es den Rest darum herum."
+      "own": "{{sports}}: meist mit eigenen Terminen. Trag sie im nächsten Schritt ein, der Rest wird darum herum geplant."
     },
     "tiles": {
       "mtb": {
@@ -342,7 +342,7 @@
     },
     "times": {
       "title": "Wann hättest du Zeit?",
-      "intro": "Das sind Möglichkeiten, noch keine Termine. Tipp lieber eine zu viel an.",
+      "intro": "Möglichkeiten, noch keine Termine. Lieber eine zu viel.",
       "parts": {
         "morning": "morgens",
         "noon": "mittags",
@@ -352,29 +352,29 @@
       "howOften": "Wie oft möchtest du?",
       "auto": "Weekbeat wählt",
       "perWeek": "{{count}}×",
-      "workBreak": "Mittags von Montag bis Freitag ist meine Arbeitspause (12–13 Uhr, nur was in der Nähe geht)",
+      "workBreak": "Mittags (Mo–Fr) ist meine Arbeitspause: 12–13 Uhr, nur was in der Nähe geht",
       "tellNone": "Wähl mindestens eine Zeit.",
-      "tellRoom": "An {{days}} Tagen ginge es, Weekbeat nimmt davon {{count}}. Die anderen bleiben frei zum Verschieben.",
-      "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr lässt sich besser verschieben.",
-      "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr lässt sich besser verschieben.",
-      "changing": "Jede Woche anders? Wähl alles, was öfter geht. Du siehst jeden Vorschlag, bevor er gilt.",
+      "tellRoom": "{{days}} Tage gehen, {{count}} werden geplant. Der Rest bleibt frei zum Verschieben.",
+      "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr verschiebst du leichter.",
+      "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr verschiebst du leichter.",
+      "changing": "Jede Woche anders? Wähl alles, was öfter geht.",
       "howLong": "Wie lange meistens?",
       "autoLength": "Weekbeat wählt (rund {{count}} Min.)"
     },
     "week": {
       "title": "Deine erste Woche",
-      "empty": "Diese Woche passt nichts mehr in deine Zeiten. Unter „Woche“ planst du die nächste.",
+      "empty": "Diese Woche passt nichts mehr. Die nächste planst du unter „Woche“.",
       "listLabel": "Deine erste Woche, Tag für Tag",
       "minutes_one": "{{count}} Min.",
       "minutes_other": "{{count}} Min.",
       "swap": "Anderer Sport",
       "swapped": "Jetzt {{to}} statt {{from}}.",
       "noSwap": "Für diese Zeit passt gerade nichts anderes.",
-      "needsCoach": "Freeletics ist noch nicht dabei: Trag deine Coach-Tage unter „Ich“ → „Personen und Zeiten“ ein, dann plant Weekbeat sie mit.",
-      "needsPlace": "Studio, Schwimmbad oder Boulderhalle: Weekbeat plant erst einmal ohne Anfahrt. Anfahrt, Zeiten und Mitgliedschaft ergänzt du unter „Ich“ → „Orte“.",
+      "needsCoach": "Freeletics fehlt noch: Trag deine Coach-Tage unter „Ich“ → „Personen und Zeiten“ ein.",
+      "needsPlace": "Studio, Schwimmbad oder Halle: noch ohne Anfahrt geplant. Ergänze sie unter „Ich“ → „Orte“.",
       "accept": "Passt so",
-      "intro_one": "Ein Termin aus deinen Zeiten. Tipp ihn an, um ihn zu verschieben oder den Sport zu tauschen.",
-      "intro_other": "{{count}} Termine aus deinen Zeiten. Tipp einen an, um ihn zu verschieben oder den Sport zu tauschen.",
+      "intro_one": "Tipp den Termin an, um ihn zu verschieben oder den Sport zu tauschen.",
+      "intro_other": "{{count}} Termine. Tipp einen an, um ihn zu verschieben oder den Sport zu tauschen.",
       "planned": "geplant",
       "possible": "möglich",
       "free": "Frei, {{parts}} wäre möglich",
@@ -384,14 +384,14 @@
       "moveNone": "Gerade passt keine andere Zeit.",
       "moved": "{{name}} ist jetzt am {{day}}.",
       "coachSet": "Diesen Tag hast du für Freeletics angegeben.",
-      "saved": "Mit „Passt so“ stehen diese Termine unter „Heute“ und „Woche“. Dort hakst du sie ab."
+      "saved": "Danach findest du sie unter „Heute“ und hakst sie dort ab."
     },
     "healthTitle": "Kurz zur Gesundheit",
     "coach": {
       "days": "An welchen Tagen trainierst du mit Freeletics?",
-      "hint": "Diese Tage plant Weekbeat genau so ein. Weißt du sie noch nicht, geh einfach weiter.",
+      "hint": "Genau diese Tage werden geplant. Weißt du sie noch nicht, geh einfach weiter.",
       "error": "Der Coach trainiert 2- bis 5-mal pro Woche. Wähl 2 bis 5 Tage oder keinen.",
-      "times": "Deine Freeletics-Tage sind schon angekreuzt. Trainierst du dann zu einer anderen Zeit, ändere sie hier."
+      "times": "Deine Freeletics-Tage sind schon angekreuzt. Andere Uhrzeit? Ändere sie hier."
     },
     "how": {
       "could": "Du sagst, wann du Zeit hättest.",
@@ -399,10 +399,10 @@
       "done": "Du hakst ab. Passt es doch nicht, verschiebst du."
     },
     "start": "Los geht’s",
-    "startHint": "Ein paar kurze Fragen, dann steht deine erste Woche: welcher Tag, welcher Sport, wie lange. Alles bleibt auf diesem Gerät, und alles lässt sich später ändern.",
+    "startHint": "Ein paar kurze Fragen, dann steht deine erste Woche. Alles bleibt auf diesem Gerät und lässt sich später ändern.",
     "hours": {
       "title": "Früher oder später? Uhrzeiten anpassen",
-      "hint": "Gilt für alle angetippten Zeiten dieser Art. Einzelne Tage änderst du später unter „Ich“.",
+      "hint": "Gilt für alle Zeiten dieser Art. Einzelne Tage änderst du später unter „Ich“.",
       "morning": "morgens, Mo–Fr",
       "weekend": "morgens am Wochenende",
       "noon": "mittags",
@@ -412,7 +412,7 @@
     },
     "also": {
       "title": "Hast du schon …?",
-      "hint": "Muss nicht sein. Ein Tipp speichert deine Woche und öffnet gleich die passende Seite.",
+      "hint": "Muss nicht sein. Ein Tipp speichert deine Woche und öffnet die Seite dazu.",
       "membership": "Wellpass oder Studio",
       "watch": "Garmin-Uhr",
       "calendar": "Kalender"
@@ -420,7 +420,7 @@
   },
   "fixed": {
     "title": "Feste Termine, z. B. Training oder Kurs",
-    "hint": "Was jede Woche am selben Tag zur selben Zeit ist. Weekbeat schlägt es jede Woche genau so vor und plant den Rest darum herum.",
+    "hint": "Jede Woche am selben Tag zur selben Zeit. Der Rest wird darum herum geplant.",
     "row": "{{name}}, {{day}}",
     "what": "Was?",
     "day": "Tag",
@@ -431,8 +431,8 @@
     "add": "Festen Termin hinzufügen",
     "remove": "Entfernen",
     "removeLabel": "{{name}} am {{day}} entfernen",
-    "stays": "Er bleibt, wo er ist. Ändern kannst du ihn einen Schritt früher bei den Zeiten.",
-    "savedAtOnce": "Feste Termine sind sofort gespeichert. Schon übernommene Einheiten bleiben."
+    "stays": "Er bleibt, wo er ist. Ändern geht einen Schritt früher bei den Zeiten.",
+    "savedAtOnce": "Sofort gespeichert. Schon übernommene Einheiten bleiben."
   },
   "profile": {
     "name": "Vorname",
@@ -453,7 +453,7 @@
     "perWeek": "pro Woche",
     "goalSummary": "{{count}} {{kind}} pro Woche",
     "sessionMin": "Übliche Dauer pro Einheit (Minuten)",
-    "sessionMinHint": "Optional. Leer lassen: Weekbeat wählt die Länge jeder Einheit nach deinem Wochenziel.",
+    "sessionMinHint": "Leer lassen: Die Länge richtet sich nach deinem Wochenziel.",
     "sessionMinSummary": "{{count}} Min. pro Einheit",
     "sessionMinAuto": "Länge automatisch",
     "lang": "Sprache für Erinnerungen",
@@ -466,9 +466,9 @@
     "from": "Von",
     "to": "Bis",
     "remove": "Entfernen: {{day}} {{from}}–{{to}}",
-    "invalid": "Bitte eine gültige Zeit wählen; das Ende muss nach dem Beginn liegen.",
+    "invalid": "Bitte eine gültige Zeit wählen, das Ende nach dem Beginn.",
     "workBreak": "Arbeitspause",
-    "isWorkBreak": "Das ist eine Arbeitspause: nur was in der Nähe geht und kurz genug ist"
+    "isWorkBreak": "Arbeitspause: nur was in der Nähe geht und kurz genug ist"
   },
   "errors": {
     "name": "Bitte einen Namen eingeben.",
@@ -548,7 +548,7 @@
       "places_one": "{{count}} Ort",
       "places_other": "{{count}} Orte"
     },
-    "exportFailed": "Der Export hat nicht geklappt, es wurde nichts gespeichert. Prüf den freien Speicher und versuch es noch einmal.",
+    "exportFailed": "Das hat nicht geklappt, es wurde nichts gespeichert. Prüf den freien Speicher und versuch es noch einmal.",
     "importedUnrevoked": "Der Zugang zu intervals.icu von vorher ist auf diesem Gerät gelöscht. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps."
   },
   "interview": {
@@ -557,29 +557,29 @@
     "hobbies": {
       "title": "Was machst du gern, {{name}}?",
       "title_self": "Was machst du gern?",
-      "hint": "Wähle alles, was passt – auch, was du ausprobieren möchtest. Weekbeat plant daraus und ergänzt, was dazu passt.",
-      "own": "Tageswanderungen, Trekking, Skifahren, Tennis oder Fußball planst du selbst: in der Woche als eigene Einheit oder danach als Eintrag. Sie zählen genauso."
+      "hint": "Wähle alles, was passt, auch was du ausprobieren möchtest.",
+      "own": "Tageswanderungen, Trekking, Skifahren, Tennis oder Fußball planst du selbst oder trägst sie danach ein. Sie zählen genauso."
     },
     "length": {
       "title": "Wie lange dauert eine Einheit meistens?",
-      "hint": "In Minuten. Leer lassen: Weekbeat wählt die Länge jeder Einheit nach deinem Wochenziel und dem, was du schon gemacht hast."
+      "hint": "In Minuten. Leer lassen: Weekbeat richtet sich nach deinem Wochenziel."
     },
     "auto": {
       "title": "Soll Weekbeat deine Woche automatisch vorschlagen?",
-      "hint": "Am Sonntag oder sobald eine neue Woche noch keinen Plan hat. Du bestätigst jeden Vorschlag selbst und kannst das jederzeit unter „Ich“ ändern.",
+      "hint": "Am Sonntag, oder sobald eine Woche noch leer ist. Du bestätigst jeden Vorschlag selbst.",
       "yes": "Ja, jede Woche automatisch vorschlagen",
       "no": "Nein, ich starte die Planung selbst"
     },
     "membership": {
       "title": "Hast du eine Mitgliedschaft, {{name}}?",
       "title_self": "Hast du eine Mitgliedschaft?",
-      "hint": "Zum Beispiel Wellpass, Urban Sports Club, Wellhub oder ein eigenes Studio. Die Orte dazu legst du danach unter „Orte“ an.",
+      "hint": "Zum Beispiel Wellpass, Urban Sports Club, Wellhub oder ein eigenes Studio. Die Orte dazu kommen danach.",
       "none": "Keine Mitgliedschaft"
     },
     "coach": {
       "title": "Trainierst du mit dem Freeletics Coach, {{name}}?",
       "title_self": "Trainierst du mit dem Freeletics Coach?",
-      "hint": "Dann plant Weekbeat deine Coach-Tage in die Woche und sagt dir, was du im Coach einstellen kannst. An Freeletics wird nichts gesendet."
+      "hint": "Weekbeat plant deine Coach-Tage und sagt dir, was du im Coach einstellst. An Freeletics wird nichts gesendet."
     }
   },
   "activityCategories": {
@@ -651,14 +651,14 @@
     "linkedSummary": "gehört zu {{main}}",
     "tier": "Tarif (optional)",
     "share": "Dein Anteil pro Monat in € (optional)",
-    "shareHint": "Was du selbst zahlst, zum Beispiel nach dem Zuschuss deines Arbeitgebers. 0 ist auch möglich.",
+    "shareHint": "Was du selbst zahlst, zum Beispiel nach dem Zuschuss vom Arbeitgeber. Auch 0.",
     "shareSummary": "{{amount}} pro Monat",
-    "confirmRemove": "{{label}} wirklich entfernen? Die Orte bleiben, nur die Zuordnung zu dieser Mitgliedschaft fällt weg.",
+    "confirmRemove": "{{label}} wirklich entfernen? Die Orte bleiben.",
     "factsTitle": "Gut zu wissen, laut Anbieter",
     "source": "Quelle",
     "factsReviewed": "Zuletzt geprüft: {{date}}. Maßgeblich ist, was der Anbieter in seiner App angibt.",
     "limits": "Check-in-Limits deines Tarifs (optional)",
-    "limitsHint": "Wie dein Tarif sie angibt. Leer lassen, wenn es keine gibt. Weekbeat plant dann nicht mehr Besuche ein.",
+    "limitsHint": "Wie in deinem Tarif. Leer lassen, wenn es keine gibt.",
     "limitsStated_one": "Leer lassen, um die Angabe des Anbieters zu übernehmen: ab {{date}} höchstens {{count}} Check-in pro Monat.",
     "limitsStated_other": "Leer lassen, um die Angabe des Anbieters zu übernehmen: ab {{date}} höchstens {{count}} Check-ins pro Monat.",
     "perDay": "pro Tag",
@@ -680,9 +680,9 @@
   },
   "places": {
     "title": "Orte",
-    "intro": "Eure eigene Liste: Studios, Vereine, Strecken und zu Hause. Weekbeat plant nur mit Orten, die hier stehen.",
+    "intro": "Studios, Vereine, Strecken und zu Hause. Geplant wird nur mit Orten, die hier stehen.",
     "listTitle": "Eure Orte",
-    "none": "Noch keine Orte. Ohne Orte plant Weekbeat Einheiten, die überall gehen.",
+    "none": "Noch keine Orte. Bis dahin kommt, was überall geht.",
     "add": "Ort hinzufügen",
     "name": "Name",
     "kind": "Art",
@@ -693,17 +693,17 @@
       "home": "Zu Hause"
     },
     "coveredBy": "Gilt für diese Mitgliedschaften",
-    "coveredHint": "Mit der Hauptmitgliedschaft ist ihre Zusatzmitgliedschaft (zum Beispiel Plus 1) mit angehakt. Entferne den Haken, wo sie nicht gilt.",
-    "noMemberships": "Noch keine Mitgliedschaft angelegt. Du kannst sie oben hinzufügen und hier zuordnen.",
+    "coveredHint": "Die Zusatzmitgliedschaft (zum Beispiel Plus 1) ist mit angehakt. Entferne den Haken, wo sie nicht gilt.",
+    "noMemberships": "Noch keine Mitgliedschaft. Füg oben eine hinzu.",
     "coveredSummary": "Gilt für: {{list}}",
     "categories": "Was man dort machen kann",
     "equipment": "Ausstattung (optional, mit Komma getrennt)",
     "equipmentHint": "Zum Beispiel: Kettlebells, Langhantel, Klimmzugstange.",
     "hours": "Öffnungszeiten (optional)",
-    "hoursNone": "Keine Öffnungszeiten eingetragen: Weekbeat nimmt an, dass der Ort immer offen ist.",
+    "hoursNone": "Keine Öffnungszeiten: Der Ort gilt als immer offen.",
     "hoursAdd": "Öffnungszeit hinzufügen",
     "price": "Einzelpreis pro Besuch in € (optional)",
-    "priceHint": "Was ein Besuch ohne Mitgliedschaft kosten würde. Nur deine eigene Angabe; sie zeigt später, was eure Besuche wert waren.",
+    "priceHint": "Was ein Besuch ohne Mitgliedschaft kosten würde. So siehst du später, was eure Besuche wert waren.",
     "priceSummary": "Einzelpreis {{amount}}",
     "travel": "Anfahrt in Minuten (optional)",
     "travelSummary_one": "{{count}} Minute Anfahrt",
@@ -711,9 +711,9 @@
     "address": "Adresse (optional)",
     "bookingUrl": "Buchungslink (optional)",
     "book": "Bei {{name}} buchen",
-    "confirmRemove": "{{name}} wirklich entfernen? Bereits übernommene Einheiten bleiben im Plan.",
+    "confirmRemove": "{{name}} wirklich entfernen? Übernommene Einheiten bleiben.",
     "visitLimit": "Besuche pro Monat an diesem Ort (optional)",
-    "visitLimitHint": "Nur wenn der Anbieter für diesen Ort ein eigenes Limit nennt (zum Beispiel bei Urban Sports Club im Ortsprofil).",
+    "visitLimitHint": "Nur wenn der Anbieter für diesen Ort ein eigenes Limit nennt.",
     "visitLimitSummary": "höchstens {{count}} Besuche pro Monat",
     "fromWork": "Wie viele Minuten von der Arbeit? (optional)",
     "fromWorkHint": "Nur ausfüllen, wenn du in einer Arbeitspause dorthin kannst.",
@@ -740,7 +740,7 @@
     "worth_one": "Wert zu Einzelpreisen ({{count}} Besuch mit Preis)",
     "worth_other": "Wert zu Einzelpreisen ({{count}} Besuche mit Preis)",
     "share": "Dein Anteil diesen Monat",
-    "hint": "Einzelpreise sind eure eigenen Angaben unter „Orte“. Nur zur Information."
+    "hint": "Mit euren eigenen Einzelpreisen aus „Orte“."
   },
   "coach": {
     "use": "Freeletics Coach",
@@ -757,7 +757,7 @@
     },
     "where": "Wo hast du die Gewichte?",
     "whereHint": "Einheiten mit Gewichten plant Weekbeat nur an diesen Orten.",
-    "noPlaces": "Noch keine Orte. Lege sie unter „Orte“ an und wähle sie danach hier („Ich“ → „Personen und Zeiten“).",
+    "noPlaces": "Noch keine Orte. Lege sie unter „Orte“ an und wähle sie danach hier.",
     "weekdays": "Welche Tage sind im Coach gerade eingestellt?",
     "weekdaysHint": "Optional. Weekbeat behält sie möglichst bei.",
     "checklist": {
@@ -775,12 +775,12 @@
     "title_self": "Dein Fortschritt",
     "ofTarget": "{{done}} von {{target}}",
     "streak": "Wochen in Folge",
-    "met": "Wochenziel erreicht. Weitere Einheiten bringen keine Extrapunkte, Erholung gehört dazu.",
+    "met": "Wochenziel erreicht. Mehr bringt keine Extrapunkte, Erholung gehört dazu.",
     "paused": "Pause: Ziele und Serie ruhen.",
     "xp": "{{xp}} XP gesammelt",
     "best_one": "beste Serie: {{count}} Woche",
     "best_other": "beste Serie: {{count}} Wochen",
-    "hint": "Punkte gibt es für Regelmäßigkeit, Abwechslung und gemeinsames Training. Verloren geht nichts.",
+    "hint": "Für Regelmäßigkeit, Abwechslung und gemeinsames Training. Verloren geht nichts.",
     "badgesTitle": "Abzeichen",
     "badges": {
       "first-session": "Erste Einheit",
@@ -918,10 +918,10 @@
     "unplanned_one": "{{count}} davon war ungeplant.",
     "unplanned_other": "{{count}} davon waren ungeplant.",
     "notDone": "Geplant, aber nicht gemacht: {{list}}.",
-    "hint": "Nur zum Rückblick. Morgen geht es einfach mit der nächsten Woche weiter.",
+    "hint": "Nur zum Rückblick. Morgen geht es einfach weiter.",
     "weekBefore_one": "In der Woche davor: {{count}} Einheit.",
     "weekBefore_other": "In der Woche davor: {{count}} Einheiten.",
-    "skipsNext": "Der nächste Vorschlag plant das anders: an einem anderen Tag oder kürzer. Du entscheidest."
+    "skipsNext": "Der nächste Vorschlag nimmt einen anderen Tag oder wird kürzer."
   },
   "privacy": {
     "title": "Datenschutz",
@@ -992,7 +992,7 @@
   },
   "exercises": {
     "title": "Übungen",
-    "intro": "Was eine Übung ist und wie sie geht. Wie lange oder wie oft, steht im Workout, nicht hier.",
+    "intro": "Was eine Übung ist und wie sie geht. Wie oft, steht im Workout.",
     "filters": "Filter",
     "category": "Art",
     "muscle": "Muskelgruppe",
@@ -1032,7 +1032,7 @@
       "verbatim": "Unverändert übernommen."
     },
     "sharedAs": "Unsere Fassung steht unter CC BY-SA 4.0.",
-    "ownSource": "Deine eigene Übung. Sie bleibt auf diesem Gerät und ist Teil des Datenexports.",
+    "ownSource": "Deine eigene Übung. Sie bleibt auf diesem Gerät und ist im Export dabei.",
     "removeConfirm": "„{{name}}“ entfernen? Das lässt sich nicht rückgängig machen.",
     "sources": {
       "title": "Übungen: Quellen",
@@ -1053,7 +1053,7 @@
       "steps": "Schritte (freiwillig)",
       "stepsHint": "Ein Schritt pro Zeile, in deinen eigenen Worten.",
       "note": "Notiz (freiwillig)",
-      "ownWords": "Schreib die Übung in deinen eigenen Worten. Kopier keine Texte aus anderen Apps.",
+      "ownWords": "In deinen eigenen Worten, bitte nichts aus anderen Apps kopieren.",
       "nameMissing": "Gib der Übung einen Namen.",
       "saveFailed": "Die Übung konnte nicht gespeichert werden."
     },
@@ -1133,9 +1133,9 @@
     },
     "none": "Nichts dabei? Kein Problem, die Workouts ohne Geräte bleiben.",
     "workouts": "Damit gehen diese Workouts",
-    "planned": "Weekbeat schlägt sie ab jetzt auch von selbst vor, für zu Hause.",
+    "planned": "Weekbeat schlägt sie jetzt auch für zu Hause vor.",
     "journey": "Damit kannst du lernen:",
-    "journeyNote": "Lernst du gerade eine davon, können Workouts zu Hause mit dem nächsten Schritt beginnen.",
+    "journeyNote": "Lernst du gerade eine davon, beginnen Workouts zu Hause gern mit dem nächsten Schritt.",
     "link": "Geräte zu Hause eintragen"
   },
   "workout": {
@@ -1178,13 +1178,13 @@
     "howTo": "So geht’s",
     "nameBodyweight": "Freeletics (Körpergewicht)",
     "nameWeighted": "Freeletics (Gewichte)",
-    "openIntro": "Mit Freeletics oder mit einem Workout von Weekbeat. Bis zum Training kannst du es jederzeit ändern.",
+    "openIntro": "Mit Freeletics oder einem Workout von Weekbeat. Ändern geht bis zum Training.",
     "stepsTitle": "So geht’s mit Freeletics",
     "steps": {
-      "open": "Öffne Freeletics und starte dein Coach-Training oder ein Workout, auf das du Lust hast.",
-      "time_one": "Eingeplant ist {{count}} Minute. Die Übungen kommen von Freeletics, die Zeit von Weekbeat.",
-      "time_other": "Eingeplant sind {{count}} Minuten. Die Übungen kommen von Freeletics, die Zeit von Weekbeat.",
-      "done": "Tipp danach hier auf „Erledigt“. Dann zählt die Einheit für deine Woche."
+      "open": "Öffne Freeletics und starte dein Coach-Training oder ein Workout.",
+      "time_one": "Eingeplant ist {{count}} Minute.",
+      "time_other": "Eingeplant sind {{count}} Minuten.",
+      "done": "Tipp danach hier auf „Erledigt“."
     },
     "note": "Weekbeat sendet nichts an Freeletics und liest dort nichts.",
     "best": "Passt am besten",
@@ -1199,7 +1199,7 @@
     "swapLabel": "{{name}} tauschen",
     "swapped": "{{to}} statt {{from}}.",
     "shortSource": "Quelle: Übersichtsarbeit zu Krafttraining mit wenig Zeit (2021)",
-    "shortNote": "Ohne Stange oder Band wird aus dem Ziehen hier eine Rückenübung am Boden."
+    "shortNote": "Ohne Stange oder Band wird aus dem Ziehen eine Rückenübung am Boden."
   },
   "coachDone": {
     "title": "Freeletics: geschafft?",
@@ -1252,11 +1252,11 @@
     "place": "Wo",
     "noPlace": "Kein Ort ausgewählt",
     "cancelBy": "Absagen möglich bis (freiwillig)",
-    "cancelByHint": "Steht in deiner Buchung. Weekbeat zeigt dir die Frist an dem Tag, an dem sie endet.",
+    "cancelByHint": "Steht in deiner Buchung. Du siehst die Frist an dem Tag, an dem sie endet.",
     "until": "Absagen möglich bis {{when}}",
     "page": "Buchung bei {{name}}",
     "today": "Absagen geht heute noch bis {{time}}",
-    "todayHint": "Du gehst hin? Dann ist nichts zu tun. Zu spät absagen kann je nach Anbieter etwas kosten. Weekbeat sagt nichts für dich ab.",
+    "todayHint": "Du gehst hin? Dann ist nichts zu tun. Zu spät absagen kann etwas kosten. Weekbeat sagt nichts für dich ab.",
     "cancelled": "Habe abgesagt",
     "cancelledLabel": "{{name}}: habe abgesagt",
     "missed": "War nicht da",
@@ -1269,12 +1269,12 @@
     "title": "Eintrag korrigieren",
     "changed": "Eintrag korrigiert.",
     "remove": "Eintrag löschen",
-    "removeQuestion": "Diesen Eintrag löschen? Er zählt dann nicht mehr für die Woche.",
+    "removeQuestion": "Eintrag löschen? Er zählt dann nicht mehr.",
     "removed": "Eintrag gelöscht."
   },
   "practice": {
     "title": "Übungsblock",
-    "intro": "2–4 Wochen an einer Bewegung bleiben: erst testen, dann an deinen Tagen üben, am Ende noch einmal testen.",
+    "intro": "2–4 Wochen an einer Bewegung: testen, an deinen Tagen üben, wieder testen.",
     "start": "Übungsblock starten",
     "startConfirm": "Block starten",
     "exercise": "Übung",
@@ -1284,7 +1284,7 @@
     "repsEach": "{{count}} Wiederholungen pro Satz",
     "repsRange": "{{min}}–{{max}} Wiederholungen pro Satz",
     "neverToFailure": "Immer mit Reserve, nie bis zum Anschlag.",
-    "tooHard": "Mit dieser Übung ist ein Block gerade zu viel. Eine leichtere Variante passt besser.",
+    "tooHard": "Mit dieser Übung ist ein Block gerade zu viel. Nimm eine leichtere Variante.",
     "useEasier": "Leichtere Variante: {{name}}",
     "setsPerDay": "Sätze pro Übungstag",
     "weeks": "Dauer",
@@ -1305,14 +1305,14 @@
     "end": "Block beenden",
     "endHint": "Bei Schmerzen: sofort aufhören. Du kannst den Block jederzeit beenden, ohne Begründung.",
     "endConfirm": "Ja, Block beenden",
-    "result": "Letzter Block „{{name}}“: Test {{from}} → Wiedertest {{to}} Wiederholungen.",
+    "result": "Letzter Block „{{name}}“: von {{from}} auf {{to}} Wiederholungen.",
     "unknownExercise": "Übung",
     "toRunning": "Zum laufenden Übungsblock"
   },
   "micro": {
     "eyebrow": "Kurze Pause",
     "title": "Kurze Bewegungspause",
-    "intro": "2–10 Minuten, im Stehen, ohne Matte und ohne Springen. Jede Bewegung zählt für deine Wochenminuten.",
+    "intro": "2–10 Minuten im Stehen, ohne Matte, ohne Springen. Zählt für deine Wochenminuten.",
     "minutes": "Dauer",
     "logged": "Eingetragen: {{name}}, {{count}} Min.",
     "undone": "Bewegungspause wieder entfernt.",
@@ -1327,15 +1327,15 @@
   "counter": {
     "eyebrow": "Variante des Tages",
     "startTitle": "Wöchentlicher Liegestütz-Zähler",
-    "startIntro": "Kurze Sätze über die Woche verteilt, jeden Tag eine andere Variante auf deinem Niveau. Teste zuerst, wie viele saubere Wiederholungen du schaffst.",
+    "startIntro": "Kurze Sätze über die Woche verteilt, jeden Tag eine andere Variante. Teste zuerst, wie viele saubere Wiederholungen du schaffst.",
     "testReps": "Saubere Wiederholungen im Test: {{name}}",
     "saveTest": "Test speichern",
     "newVariant": "Neu für dich: Teste diese Variante zuerst.",
-    "instead": "Heute ist {{name}} dran, ist aber gerade noch zu schwer. Mach stattdessen diese Variante.",
+    "instead": "Heute wäre {{name}} dran, das ist gerade noch zu schwer. Mach stattdessen diese Variante.",
     "addSet": "+1 Satz",
     "retest": "Neu testen",
     "reached": "Wochenziel erreicht. Mehr Sätze zählen nicht extra.",
-    "noLoss": "Verteil die Sätze, wie es passt. Ein Tag ohne Satz kostet nichts.",
+    "noLoss": "Verteil sie, wie es passt. Ein Tag ohne kostet nichts.",
     "week_one": "Diese Woche: {{count}} Satz (Ziel {{min}}–{{max}})",
     "week_other": "Diese Woche: {{count}} Sätze (Ziel {{min}}–{{max}})",
     "household_one": "Euer Haushalt: {{count}} Satz (gemeinsames Ziel {{min}}–{{max}})",
@@ -1364,7 +1364,7 @@
     "licence": "Lizenz CC BY 4.0",
     "temps": "{{max}}° / {{min}}°",
     "rainChance": "Regen {{percent}} %",
-    "stormNote": "Gewitter vorhergesagt. Draußen lieber an einem anderen Tag oder drinnen – „Verschieben“ zeigt dir Möglichkeiten.",
+    "stormNote": "Gewitter vorhergesagt. Lieber drinnen oder an einem anderen Tag: „Verschieben“ zeigt, was geht.",
     "stormBooked": "Gewitter vorhergesagt. Findet der Kurs draußen statt, frag beim Anbieter nach.",
     "condition": {
       "clear": "Sonnig",
@@ -1409,8 +1409,8 @@
   },
   "toCalendar": {
     "title": "In deinen Kalender",
-    "text_one": "Eine Einheit liegt noch vor dir. Als Kalendertermin erinnert dich dein Handy daran.",
-    "text_other": "{{count}} Einheiten liegen noch vor dir. Als Kalendertermine erinnert dich dein Handy daran.",
+    "text_one": "Eine Einheit liegt noch vor dir. Als Termin erinnert dich dein Handy daran.",
+    "text_other": "{{count}} Einheiten liegen noch vor dir. Als Termine erinnert dich dein Handy daran.",
     "remind": "Erinnerung",
     "before": {
       "15": "15 Minuten vorher",
@@ -1422,7 +1422,7 @@
     "save": "Kalenderdatei erstellen",
     "saved": "Datei erstellt. Öffne sie und wähle deinen Kalender.",
     "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
-    "hint": "In der Datei stehen Name, Zeit und Ort der Einheiten. Manche Kalender nehmen statt dieser Erinnerung ihre eigene. Änderst du später etwas in Weekbeat, ändere es auch im Kalender."
+    "hint": "Mit Name, Zeit und Ort. Manche Kalender nehmen ihre eigene Erinnerung. Spätere Änderungen hier musst du auch im Kalender machen."
   },
   "garmin": {
     "title": "Garmin-Aktivitäten (über intervals.icu)",
@@ -1477,7 +1477,7 @@
   },
   "mix": {
     "title": "Mehr oder weniger wovon?",
-    "hint": "Wovon möchtest du gerade mehr oder weniger? Weekbeat verteilt die nächsten Vorschläge danach. Schon übernommene Einheiten bleiben.",
+    "hint": "Gilt für die nächsten Vorschläge. Übernommene Einheiten bleiben.",
     "more": "Mehr",
     "normal": "Normal",
     "less": "Weniger",
@@ -1529,7 +1529,7 @@
         "what": "Kurze Pausen und Übungssätze"
       }
     },
-    "legend": "Durchgezogen heißt gespielt, gepunktet heißt geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge.",
+    "legend": "Durchgezogen heißt gespielt, gepunktet geplant. Das Tempo kommt von der Art der Aktivität, nicht von der Menge.",
     "albumTitle": "Deine Alben",
     "albumText": "Jede Woche wird ein Song. Tippe einen an und hör rein.",
     "albumEmpty": "Dein erster Song entsteht gerade. Nach dieser Woche liegt er hier.",
@@ -1596,7 +1596,7 @@
         "Kleine Pause"
       ]
     },
-    "secondVoice": "Ihr wart am selben Tag aktiv. Das Duett bekommt hier eine zweite Stimme."
+    "secondVoice": "Ihr wart am selben Tag aktiv: Das Duett bekommt eine zweite Stimme."
   },
   "season": {
     "title": "Saison-Mix",
@@ -1614,7 +1614,7 @@
   },
   "journey": {
     "title": "Übung lernen",
-    "intro": "Such dir aus, was du können möchtest, zum Beispiel einen Klimmzug. Du übst einen kleinen Schritt, bis er sitzt. Dann kommt der nächste.",
+    "intro": "Was möchtest du können, zum Beispiel einen Klimmzug? Du übst einen kleinen Schritt, bis er sitzt. Dann kommt der nächste.",
     "choose": "Übung wählen",
     "area": {
       "strength": "Kraft",
@@ -1628,7 +1628,7 @@
       "next": "Noch zu",
       "first": "Hier geht es los"
     },
-    "notStarted": "Noch nicht gestartet. Danach kannst du hier Sätze und Tests eintragen.",
+    "notStarted": "Noch nicht gestartet. Danach trägst du hier Sätze und Tests ein.",
     "start": "{{name}} starten",
     "free": "Freigeschaltet. Üb es frei, so oft du magst.",
     "known": "Kannst du schon. Üb es frei, so oft du magst.",
@@ -1636,7 +1636,7 @@
     "practise_one": "An {{done}} von {{count}} Tag geübt. Ein Satz am Tag reicht.",
     "practise_other": "An {{done}} von {{count}} Tagen geübt. Ein Satz am Tag reicht.",
     "beat": "Schlag deinen Test vom {{date}}: {{result}}. Dann öffnet sich der nächste Schritt.",
-    "firstTest": "Mach einmal deinen eigenen Test. An einem anderen Tag schlägst du ihn, dann öffnet sich der nächste Schritt.",
+    "firstTest": "Mach einmal deinen eigenen Test. Schlag ihn an einem anderen Tag, dann öffnet sich der nächste Schritt.",
     "best": "Dein bester Test: {{result}}",
     "seconds_one": "{{count}} Sekunde",
     "seconds_other": "{{count}} Sekunden",
@@ -1662,7 +1662,7 @@
     "finished": "Alle Schritte sind frei. Spiel damit, wie du magst.",
     "now": {
       "none": "Möchtest du etwas Neues können?",
-      "noneText": "Such dir eine Übung aus und lern sie in kleinen Schritten. Weekbeat schlägt dafür kurze Übungstage vor, dein Wochenziel bleibt gleich.",
+      "noneText": "Lern eine Übung in kleinen Schritten, mit kurzen Übungstagen. Dein Wochenziel bleibt gleich.",
       "finished": "Alle Schritte geschafft",
       "chooseNext": "Nächste Übung wählen",
       "open": "Schritt öffnen"
@@ -1670,14 +1670,14 @@
     "chooseOther": "Andere Übung wählen",
     "fork": {
       "hidden": "Hier teilt sich dein Weg",
-      "hiddenText": "Die Übung und eine Routine zusammen öffnen eine neue Richtung. Welche, siehst du dann.",
+      "hiddenText": "Die Übung und eine Routine zusammen öffnen eine neue Richtung.",
       "skill": "Schaffe: {{name}}",
       "rhythm": "Halte die Routine: {{name}}",
       "met": "Geschafft:",
       "open": "Noch offen:",
       "discovered": "Neue Richtung entdeckt",
-      "discoveredText": "Du kannst „{{skill}}“ und hältst deine Routine „{{rhythm}}“. Beides zusammen öffnet eine neue Richtung.",
-      "otherStays": "Die andere Richtung bleibt offen. Du kannst jederzeit wechseln, nichts geht verloren.",
+      "discoveredText": "Du kannst „{{skill}}“ und hältst „{{rhythm}}“. Zusammen öffnet das eine neue Richtung.",
+      "otherStays": "Die andere Richtung bleibt offen. Wechseln geht jederzeit.",
       "sounds": "Neue Sounds: {{sounds}}",
       "take": "Diese Richtung nehmen",
       "takeLabel": "Diese Richtung nehmen: {{name}}",
@@ -1686,11 +1686,11 @@
       "title": "Deine Richtung",
       "following": "Du bist unterwegs: {{name}}. Die andere Richtung bleibt offen.",
       "see": "Richtungen ansehen",
-      "choose": "Such dir aus, wohin es weitergeht. Die andere Richtung bleibt offen.",
+      "choose": "Wohin geht es weiter? Die andere Richtung bleibt offen.",
       "waiting": "Die Übung kannst du. Jetzt fehlt noch die Routine „{{name}}“.",
       "countsFrom": "Die Routine zählt ab dem Tag, an dem du sie startest."
     },
-    "withRhythm": "Dazu startet die Routine „{{name}}“: Weekbeat schlägt dann öfter vor, was dazu passt.",
+    "withRhythm": "Dazu startet die Routine „{{name}}“: Was dazu passt, kommt dann öfter.",
     "short": {
       "reps": "{{value}} Wdh.",
       "seconds": "{{value}} Sek."
@@ -1699,7 +1699,7 @@
     "setSeconds": "Sekunden (optional)",
     "finds": {
       "title": "Versteckt am Weg",
-      "hidden": "Hier ist noch etwas versteckt. Was, siehst du, wenn du da bist.",
+      "hidden": "Hier ist noch etwas versteckt.",
       "new": "Du hast etwas entdeckt!",
       "sound": "Neuer Sound: Glockenspiel für deinen Song",
       "exercise": "Neue Übung am Wegrand: {{name}}",
@@ -1714,8 +1714,8 @@
       "days_one": "{{count}} Übungstag",
       "days_other": "{{count}} Übungstage",
       "how": {
-        "reps": "Es zählen saubere Wiederholungen, die du einträgst, auch von leichteren Varianten. Pro Tag bis zu {{max}}. Pausen kosten nichts.",
-        "seconds": "Es zählen saubere Sekunden, die du einträgst, auch von leichteren Varianten. Pro Tag bis zu {{max}}. Pausen kosten nichts.",
+        "reps": "Es zählen saubere Wiederholungen, auch von leichteren Varianten, bis zu {{max}} am Tag. Pausen kosten nichts.",
+        "seconds": "Es zählen saubere Sekunden, auch von leichteren Varianten, bis zu {{max}} am Tag. Pausen kosten nichts.",
         "days": "Es zählt jeder Übungstag, egal wie viele Sätze. Pausen kosten nichts."
       }
     },
@@ -1727,23 +1727,23 @@
       "seconds_other": "{{count}} Sekunden halten an einem Tag",
       "days_one": "Deinen Schritt an einem Tag",
       "days_other": "Alle {{count}} Schritte deiner Übung an einem Tag",
-      "ready": "Du warst zuletzt schon nah dran. Wenn du Lust hast, ist das etwas für dich.",
+      "ready": "Du warst zuletzt schon nah dran. Lust darauf?",
       "today": "Heute {{done}} von {{target}}",
       "how": {
         "reps": "Verteil kleine Sätze über den Tag und lass in jedem etwas übrig. Leichtere Varianten zählen genauso. Wenn etwas wehtut oder die Haltung nachlässt, hör auf.",
         "seconds": "Verteil kurze Haltezeiten über den Tag und lass jedes Mal etwas übrig. Leichtere Varianten zählen genauso. Wenn etwas wehtut oder die Haltung nachlässt, hör auf.",
         "days": "Ein sauberer Satz von jedem Schritt, verteilt über den Tag, wie es passt. Wenn etwas wehtut, hör auf."
       },
-      "optional": "Ein Extra, kein Muss. Es läuft nicht ab, und du lernst auch ohne weiter.",
+      "optional": "Ein Extra, kein Muss. Es läuft nicht ab.",
       "on": "Geschafft am {{date}}",
       "new": "Große Herausforderung geschafft! Dein Track hat jetzt eine Fanfare.",
-      "sound": "Dein Track hat dafür eine Fanfare. Mit jeder weiteren wird sie länger.",
+      "sound": "Dein Track hat dafür eine Fanfare. Jede weitere macht sie länger.",
       "hear": "Track anhören",
       "why": "Woher die Tipps kommen",
       "source": "Quelle"
     },
     "surprise": "Such eine für mich aus",
-    "inWeek": "In deiner Woche: Weekbeat schlägt dir dafür bis zu zwei Übungstage vor, ein Satz reicht. Dein Wochenziel ändert sich nicht.",
+    "inWeek": "Bis zu zwei Übungstage pro Woche, ein Satz reicht. Dein Wochenziel ändert sich nicht.",
     "fits": "Zum Beispiel für dich",
     "all": "Alle {{count}} Übungen"
   },
@@ -1778,7 +1778,7 @@
     "play": "Song abspielen",
     "playFrom": "Ab hier hören:",
     "none": "Dein Song beginnt, wenn du deine erste Übung lernst.",
-    "empty": "Noch still. Dein erster Übungstag bringt den Puls, der erste geschaffte Schritt das erste Instrument.",
+    "empty": "Noch still. Dein erster Übungstag bringt den Puls, der erste Schritt das erste Instrument.",
     "parts": "Die Teile",
     "journeys": "Deine Songs",
     "solo": "Solo",
@@ -1788,8 +1788,8 @@
     "quiet": "mit ruhigem Teil",
     "genre": "Dein Genre",
     "howTitle": "So wächst er",
-    "howStep": "Jeder geschaffte Schritt bringt ein neues Instrument und einen neuen Teil.",
-    "howDay": "Jeder Übungstag macht den Teil zwei Takte länger. Mehr Sätze am selben Tag ändern nichts.",
+    "howStep": "Jeder geschaffte Schritt bringt ein neues Instrument.",
+    "howDay": "Jeder Übungstag macht den Teil zwei Takte länger, egal wie viele Sätze.",
     "howBreak": "Eine längere Pause wird zum ruhigen Teil. Verloren geht nie etwas.",
     "cardEmpty": "Der erste Übungstag bringt den Puls.",
     "instruments_one": "{{count}} Instrument",
@@ -1843,7 +1843,7 @@
     "start": "Der Anfang",
     "startText": "Am {{date}} ging es los.",
     "finale": "Das Finale",
-    "finaleText": "Alle Schritte geschafft, alles spielt zusammen. Das ist dein Song, von vorn bis hinten.",
+    "finaleText": "Alle Schritte geschafft. Das ist dein Song, von vorn bis hinten.",
     "known": "Das konntest du schon. Der Song nimmt es gern mit.",
     "beat": "Am {{date}} hast du deinen eigenen Test geschlagen. Vorher: {{from}}. Jetzt: {{to}}.",
     "practised_one": "{{count}} Übungstag, geschafft am {{date}}.",
@@ -1873,9 +1873,9 @@
     "pictureRemove": "Bild entfernen",
     "pictureRemoveLabel": "Bild entfernen: {{name}}",
     "pictureAlt": "Dein Bild zu: {{name}}",
-    "pictureFailed": "Das Bild konnte nicht gespeichert werden. Prüf den freien Speicher und versuch es noch einmal.",
+    "pictureFailed": "Das Bild wurde nicht gespeichert. Prüf den freien Speicher und versuch es noch einmal.",
     "after": "Und jetzt?",
-    "afterText": "Alles, was du gelernt hast, bleibt frei zum Üben. Den Mix findest du bei deinen Songs.",
+    "afterText": "Üben kannst du alles weiter. Den Mix findest du bei deinen Songs.",
     "break": "Zwischendurch war Pause. Der Song hat einfach gewartet."
   },
   "humour": {
@@ -1891,8 +1891,8 @@
     "back": "Zum Track",
     "cardText": "Wann, wie lang und mit wem deine Einheiten klappen.",
     "intro": "Aus deinen letzten {{weeks}} Wochen: was du geplant und was du abgehakt hast.",
-    "early": "Noch zu wenig zum Vergleichen. Plane und hake ab, dann taucht hier auf, was bei dir klappt.",
-    "none": "Gerade sticht nichts heraus. Neue Muster kommen von selbst dazu.",
+    "early": "Noch zu wenig zum Vergleichen. Plane und hake ab, dann zeigt sich, was bei dir klappt.",
+    "none": "Gerade sticht nichts heraus.",
     "when": "Ein Muster zeigt sich erst ab {{count}} Einheiten auf beiden Seiten und nur bei klarem Abstand.",
     "slot": "{{day}}{{part}}",
     "parts": {
@@ -1909,14 +1909,14 @@
     },
     "slot-good": {
       "title": "{{slot}} ist dein Refrain",
-      "text": "{{hit}} von {{of}} geplanten Einheiten abgehakt. Zu allen anderen Zeiten: {{otherHit}} von {{otherOf}}.",
+      "text": "{{hit}} von {{of}} abgehakt. Zu anderen Zeiten: {{otherHit}} von {{otherOf}}.",
       "action": "Diese Zeit bevorzugen",
       "used": "Gespeichert. Neue Vorschläge liegen eher am {{slot}}, wenn es passt.",
       "follow": "{{slot}}: lieber einplanen"
     },
     "slot-bad": {
       "title": "{{slot}} passt selten",
-      "text": "{{hit}} von {{of}} geplanten Einheiten abgehakt. Zu allen anderen Zeiten: {{otherHit}} von {{otherOf}}.",
+      "text": "{{hit}} von {{of}} abgehakt. Zu anderen Zeiten: {{otherHit}} von {{otherOf}}.",
       "action": "Lieber andere Zeiten",
       "used": "Gespeichert. Neue Vorschläge weichen dem {{slot}} aus, wenn es geht.",
       "follow": "{{slot}}: lieber frei lassen"
@@ -1925,13 +1925,13 @@
       "title": "Bis {{min}} Minuten klappt öfter",
       "text": "Bis {{min}} Min.: {{hit}} von {{of}} abgehakt. Länger: {{otherHit}} von {{otherOf}}.",
       "action": "Übliche Länge: {{min}} Min.",
-      "used": "Gespeichert. Deine übliche Länge ist jetzt {{min}} Minuten. Ändern kannst du sie unter „Ich“."
+      "used": "Gespeichert. Deine übliche Länge ist jetzt {{min}} Minuten, zu ändern unter „Ich“."
     },
     "activity": {
       "title": "{{activity}} ziehst du durch",
       "text": "{{hit}} von {{of}} abgehakt. Alles andere: {{otherHit}} von {{otherOf}}.",
       "action": "Öfter vorschlagen",
-      "used": "Gespeichert. {{activity}} kommt öfter vor. Ändern kannst du das unter „Ich“ bei „Meine Ziele“."
+      "used": "Gespeichert. {{activity}} kommt öfter vor, zu ändern unter „Ich“ bei „Meine Ziele“."
     },
     "together": {
       "title": "Gemeinsam klappt es öfter",
@@ -1956,28 +1956,28 @@
     "title": "Wohin soll dein Sound?",
     "open": "Reinhören",
     "cardText": "Vier Richtungen für die nächsten Wochen. Erst hören, dann entscheiden.",
-    "intro": "Tippe eine Richtung an und hör, wie deine Woche damit klingen könnte. Es geht auch ohne Ton.",
-    "notNow": "Gerade gibt es nichts zu entscheiden. Weekbeat fragt alle paar Wochen, wenn genug Songs da sind.",
+    "intro": "Tipp eine Richtung an und hör, wie deine Woche damit klingt. Es geht auch ohne Ton.",
+    "notNow": "Gerade gibt es nichts zu entscheiden. Weekbeat fragt alle paar Wochen.",
     "keep": {
       "name": "Im Groove bleiben",
       "text": "Weiter wie zuletzt. Läuft, also lassen."
     },
     "new": {
       "name": "Neues Instrument",
-      "text": "{{activity}} ausprobieren, vier Wochen lang, statt einer anderen Einheit.",
-      "textPlace": "{{activity}} ausprobieren, vier Wochen lang, statt einer anderen Einheit. Geht bei: {{place}}."
+      "text": "Vier Wochen {{activity}} ausprobieren, statt einer anderen Einheit.",
+      "textPlace": "Vier Wochen {{activity}} ausprobieren, statt einer anderen Einheit. Geht bei: {{place}}."
     },
     "quieter": {
       "name": "Leiser drehen",
-      "text": "Eine Woche mit halbem Ziel. Danach geht es normal weiter, deine Serie bleibt."
+      "text": "Eine Woche mit halbem Ziel. Deine Serie bleibt."
     },
     "louder": {
       "name": "Lauter drehen",
-      "text": "Vier Wochen lang eine Einheit mehr im Vorschlag. Das entscheidest nur du, Extrapunkte gibt es dafür nicht."
+      "text": "Vier Wochen lang eine Einheit mehr. Extrapunkte gibt es dafür nicht."
     },
     "take": "Diese Richtung nehmen",
     "later": "Jetzt nicht",
-    "hint": "Gilt ab nächster Woche für neue Vorschläge. Was schon in deiner Woche steht, bleibt. Du kannst es jederzeit zurücknehmen.",
+    "hint": "Gilt ab nächster Woche. Was schon geplant ist, bleibt, und du kannst es jederzeit zurücknehmen.",
     "from": "Ab {{from}}, bis {{to}}.",
     "until": "Läuft bis {{to}}.",
     "undo": "Zurücknehmen",
@@ -2016,7 +2016,7 @@
       "fullest": "Der vollste Takt: {{day}}.",
       "quiet_one": "{{count}} Tag Pause. Die gehört in jeden Song.",
       "quiet_other": "{{count}} Tage Pause. Die gehören in jeden Song.",
-      "silent": "Diese Woche blieb still. Auch das kommt vor, nächste Woche spielt die Musik weiter."
+      "silent": "Diese Woche blieb still. Nächste Woche spielt die Musik weiter."
     },
     "question": {
       "title": "Eine Frage"
@@ -2138,16 +2138,16 @@
     "title": "Meine Ziele",
     "members": "Deine Wochenziele",
     "wholeWeek": "Ganze Woche",
-    "hint": "Jede Aktivität hat ihr eigenes Wochenziel. Die wichtigste bekommt zuerst einen Platz in der Woche.",
-    "draft": "Ein Vorschlag aus dem, was du gern machst. Ändere, was nicht passt. Er zählt erst, wenn du speicherst.",
+    "hint": "Jede Aktivität hat ihr eigenes Wochenziel. Die wichtigste wird zuerst geplant.",
+    "draft": "Ein Vorschlag aus dem, was du gern machst. Er zählt erst, wenn du speicherst.",
     "target": "{{name}}: Wochenziel",
     "unit": "{{name}}: gezählt in",
     "usual": "Deine übliche Runde",
     "usualKm": "{{name}}: übliche Runde in Kilometern",
     "usualMin": "{{name}}: übliche Runde in Minuten",
     "kmIn": "km in",
-    "own": "Das planst du selbst: in der Woche als eigene Einheit oder danach als Aktivität. Es zählt genauso.",
-    "usualHint": "Damit teilt Weekbeat deine Kilometer auf. Sobald du Runden mit Kilometern eingetragen hast, nimmt es deine eigenen Werte.",
+    "own": "Das planst du selbst oder trägst es danach ein. Es zählt genauso.",
+    "usualHint": "Damit teilt Weekbeat deine Kilometer auf, bis du eigene Runden eingetragen hast.",
     "known": "Deine übliche Runde laut deinen Einträgen: {{km}} km in {{min}} Minuten.",
     "lead": "Am wichtigsten",
     "leads": "am wichtigsten",
@@ -2192,7 +2192,7 @@
   },
   "story": {
     "title": "Geschichte",
-    "intro": "Eine kurze Geschichte zum Lesen. Jede erledigte Einheit öffnet die nächste Szene, egal welcher Sport. Ab und zu entscheidest du, wie es weitergeht. An deinem Plan ändert sich nichts.",
+    "intro": "Eine kurze Geschichte zum Lesen. Jede erledigte Einheit öffnet die nächste Szene, und ab und zu entscheidest du, wie es weitergeht.",
     "length_one": "{{count}} Folge, je drei kurze Szenen",
     "length_other": "{{count}} Folgen, je drei kurze Szenen",
     "start": "„{{name}}“ starten",
@@ -2204,7 +2204,7 @@
     "end": "Ende. Danke fürs Mitlesen!",
     "again": "Noch einmal, mit anderen Entscheidungen",
     "earlier": "Bisher geschehen",
-    "how": "Bis zu drei Szenen pro Woche. Mehr Training erzählt nicht schneller, und die Geschichte wartet, so lange du willst.",
+    "how": "Bis zu drei Szenen pro Woche. Die Geschichte wartet, so lange du willst.",
     "rest": "Geschichte weglegen",
     "resting": "Weggelegt. Sie wartet hier, und unter „Heute“ meldet sie sich nicht.",
     "read": "Lesen",
@@ -2217,10 +2217,10 @@
     "resume": "„{{name}}“ weiterlesen",
     "offer": {
       "title": "Lust auf eine Geschichte dazu?",
-      "text": "Mit deinen Einheiten geht sie Szene für Szene weiter. An deinem Plan ändert sich nichts.",
+      "text": "Jede Einheit bringt die nächste Szene. An deinem Plan ändert sich nichts.",
       "yes": "Ja, gern",
       "no": "Nein danke",
-      "declined": "Alles klar, keine Geschichte. Unter „Entdecken“ findest du sie, falls du doch mal magst."
+      "declined": "Alles klar. Unter „Entdecken“ findest du sie, falls du doch mal magst."
     }
   },
   "unsorted": {
