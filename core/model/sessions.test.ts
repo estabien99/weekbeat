@@ -20,6 +20,7 @@ import {
   setSessionStatus,
   setMeet,
   isAppointment,
+  takeNow,
 } from './sessions.ts';
 import type { PlannedSession } from './types.ts';
 
@@ -190,6 +191,19 @@ describe('week editor', () => {
     expect(await now()).not.toHaveProperty('meet');
     await setSessionStatus(db, 's1', 'done');
     await expect(setMeet(db, 's1', {})).rejects.toMatchObject({ field: 'session' });
+  });
+
+  it('brings a session forward, or adds what was picked for right now', async () => {
+    await acceptSessions(db, [session()]);
+    const why = { de: 'x', en: 'x' };
+    const now = { ...session(), id: 'now:1', start: '2026-11-23T10:05', why };
+    expect(await takeNow(db, { session: now, moves: { id: 's1' } })).toBe('s1');
+    expect(await db.plannedSessions.get('s1')).toMatchObject({ start: '2026-11-23T10:05', status: 'accepted', why });
+    expect(await db.plannedSessions.count()).toBe(1);
+    expect(await takeNow(db, { session: now })).toBe('now:1');
+    expect(await db.plannedSessions.get('now:1')).toMatchObject({ status: 'accepted' });
+    await setMeet(db, 's1', { with: 'Alex' });
+    await expect(takeNow(db, { session: now, moves: { id: 's1' } })).rejects.toMatchObject({ field: 'session' });
   });
 
   it('keeps a day of the own plan when it moves; another sport takes it out of the plan', async () => {

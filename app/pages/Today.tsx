@@ -47,6 +47,7 @@ import { Joke } from '../components/ui/Joke.tsx';
 import { RestartCard } from '../components/RestartCard.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
+import { TimeNowCard } from '../components/TimeNowCard.tsx';
 import { TrackCard } from '../components/TrackCard.tsx';
 import { WeekChangeCard } from '../components/WeekChangeCard.tsx';
 import { coachQuestion, localDaysBack, USUAL_DAYS } from '../coachDone.ts';
@@ -209,6 +210,7 @@ export function Today({ profile }: { profile: Profile }) {
 
   // Logged at once; a ride or run is then asked for its kilometres, filled in with the planned ones (#230).
   const done = async (s: PlannedSession) => {
+    setMessage('');
     await completeSession(db, s.id);
     if (hasDistance(s.activityTypeId)) setAskKm(s.id);
   };
@@ -416,6 +418,16 @@ export function Today({ profile }: { profile: Profile }) {
       <p role="status" className="ok">
         {message}
       </p>
+
+      {active && !question && (
+        <TimeNowCard
+          profile={profile}
+          weekStart={weekStart}
+          nowIso={nowIso}
+          placeName={placeName}
+          onTaken={setMessage}
+        />
+      )}
 
       {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 

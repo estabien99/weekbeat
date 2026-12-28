@@ -233,8 +233,8 @@ const CHECKS: [Rejection, (c: Candidate, ctx: ConstraintContext) => boolean][] =
   ['dark', lightEnough],
 ];
 
-/** The first hard constraint a candidate breaks, or null if it passes all. */
-export function rejectionOf(c: Candidate, ctx: ConstraintContext): Rejection | null {
-  for (const [reason, check] of CHECKS) if (!check(c, ctx)) return reason;
+/** The first hard constraint a candidate breaks, or null if it passes all; `waived` ones the person decided on. */
+export function rejectionOf(c: Candidate, ctx: ConstraintContext, waived?: ReadonlySet<Rejection>): Rejection | null {
+  for (const [reason, check] of CHECKS) if (!waived?.has(reason) && !check(c, ctx)) return reason;
   return null;
 }
