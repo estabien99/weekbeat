@@ -3,6 +3,8 @@ import { isoWeekday, toIsoDate, weekOf, type Instrument, type TrackNote } from '
 export const SUNDAY_HASH = '#/sonntag';
 /** The week tab opened on the coming week with its proposal, to adjust by hand. */
 export const SUGGEST_HASH = '#/woche/vorschlag';
+/** The week with "This week is different" open (#230). */
+export const OTHER_HASH = '#/woche/anders';
 
 export interface WeekChange {
   /** Monday of the week to look back at. */

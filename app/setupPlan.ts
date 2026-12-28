@@ -418,7 +418,7 @@ export function partsOfWindow(w: Pick<TimeWindow, 'day' | 'from' | 'to'>): Part[
 }
 
 /** The piece of the person's window that a slot stands for; a weekend morning and midday are one window with two. */
-function pieceOf(w: TimeWindow, part: Part): TimeWindow {
+export function pieceOf(w: TimeWindow, part: Part): TimeWindow {
   const parts = partsOfWindow(w);
   const usual = partHours(w.day, part);
   return {

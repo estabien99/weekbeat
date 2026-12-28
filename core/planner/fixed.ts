@@ -1,3 +1,4 @@
+import { otherWeekOf, startsInTime } from '../model/otherWeek.ts';
 import { isPaused } from '../model/health.ts';
 import type { ActivityType, FixedDate, PlannedSession, Profile } from '../model/types.ts';
 import { DAY_MIN, dateOfDay, dayIndexOf, hhmmToMin, isoAt, minuteOfWeek } from './time.ts';
@@ -11,7 +12,7 @@ const idOf = (f: FixedDate, date: string) => `fixed:${f.id}:${date}`;
 
 /**
  * The person's fixed dates of the week (team training, a booked course; owner decision 28.12.2026), as they are:
- * no scoring, no goal, whatever free times say. Not the ones that are over, on a paused or rest day, during a trip in
+ * no scoring, no goal, whatever free times say. Not the ones that are over, on a paused or rest day, when the person has no time or is away that week, during a trip in
  * the calendar, overlapping something planned, or already answered this week (accepted, moved or let go).
  */
 export function fixedSessions(
@@ -27,6 +28,9 @@ export function fixedSessions(
       const end = start + f.durationMin;
       const date = dateOfDay(input.weekStart, dayIndexOf(start));
       const id = idOf(f, date);
+      // On a day that is different it only stays if there is still time for it at home.
+      const other = otherWeekOf(profile, input.weekStart)?.days.find((d) => d.day === f.day);
+      if (other?.away || !startsInTime(other, f.time)) return [];
       if (!activity || !open(profile, date) || input.anchors.some((s) => s.id === id)) return [];
       if (input.notBefore !== undefined && start < minuteOfWeek(input.notBefore, input.weekStart)) return [];
       const covers = (b: { start: number; end: number }) => b.start < end && start < b.end;

@@ -16,6 +16,8 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
+import { Check } from '../components/ui/Check.tsx';
+import { SlotRow } from '../components/SlotRow.tsx';
 import { FixedDates } from '../components/FixedDates.tsx';
 import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
@@ -46,7 +48,6 @@ import {
   partOf,
   saveSetup,
   setupGoal,
-  slotOf,
   startsOf,
   usualHours,
   withCoachDays,
@@ -465,14 +466,6 @@ function LikesStep({
   );
 }
 
-function Check() {
-  return (
-    <svg className="check" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M3.5 9.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function TimesStep({
   heading,
   coached,
@@ -637,45 +630,6 @@ function HoursFields({ slots, hours, onChange }: { slots: Slot[]; hours: Hours; 
         );
       })}
     </details>
-  );
-}
-
-function SlotRow({
-  day,
-  short,
-  long,
-  slots,
-  onToggle,
-}: {
-  day: Weekday;
-  short: string;
-  long: string;
-  slots: Slot[];
-  onToggle: (s: Slot) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <span className="slot-day" aria-hidden="true">
-        {short}
-      </span>
-      {PART_IDS.map((p) => {
-        const s = slotOf(day, p);
-        const on = slots.includes(s);
-        return (
-          <button
-            key={s}
-            type="button"
-            className="slot"
-            aria-pressed={on}
-            aria-label={t('setup.times.slot', { day: long, part: t(`setup.times.parts.${p}`) })}
-            onClick={() => onToggle(s)}
-          >
-            {on && <Check />}
-          </button>
-        );
-      })}
-    </>
   );
 }
 

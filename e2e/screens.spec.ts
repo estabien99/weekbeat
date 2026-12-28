@@ -1132,6 +1132,76 @@ for (const lang of ['de', 'en'] as const) {
       await expect(today).toBeVisible();
     });
 
+    test(`a week that is different: other times, a day away, less to do (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['yoga'],
+      );
+      // From Heute the form opens at once.
+      await page.getByRole('link', { name: t.other.title }).click();
+      const card = page.locator('.other-week');
+      await expect(card.getByRole('heading', { name: t.other.title })).toBeFocused();
+      // Wednesday is today, so Monday and Tuesday are not asked any more.
+      await expect(card.locator('.slot')).toHaveCount(15);
+      await expect(card.locator('.slot[aria-pressed="true"]')).toHaveCount(3);
+      const slotIn = (day: 'friday' | 'saturday', part: 'morning' | 'evening') =>
+        card.getByRole('button', {
+          name: t.setup.times.slot
+            .replace('{{day}}', DAY_NAMES[lang][day])
+            .replace('{{part}}', t.setup.times.parts[part]),
+        });
+      await slotIn('friday', 'evening').click();
+      await card.getByRole('button', { name: DAY_NAMES[lang].saturday, exact: true }).click();
+      await card.getByRole('checkbox').check();
+      await check('6d-week-different');
+      await card.getByRole('button', { name: t.other.save }).click();
+
+      // What is planned stays until the person says so; Friday no longer fits, so it is ticked.
+      await expect(card.getByRole('heading', { name: t.other.outTitle })).toBeFocused();
+      await expect(card.getByRole('checkbox', { checked: true })).toHaveCount(1);
+      await check('6e-week-different-out');
+      await card.getByRole('button', { name: t.other.takeOut_one.replace('{{count}}', '1') }).click();
+      await expect(page.getByText(t.other.takenOut_one.replace('{{count}}', '1'))).toBeVisible();
+      await expect(card).toContainText(t.other.away);
+      await expect(card).toContainText(t.other.lighterShort);
+      await check('6f-week-different-saved');
+      const saved = await firstRow<{ otherWeeks: { week: string; lighter: boolean; days: object[] }[] }>(
+        page,
+        'profiles',
+      );
+      expect(saved.otherWeeks).toMatchObject([
+        {
+          week: '2026-11-16',
+          lighter: true,
+          days: [
+            { day: 5, windows: [] },
+            { day: 6, away: true },
+          ],
+        },
+      ]);
+
+      // Next week is as usual, and this one can be again.
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await expect(card).toHaveCount(0);
+      await expect(page.getByRole('button', { name: t.other.titleNext })).toBeVisible();
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await card.getByRole('button', { name: t.other.reset }).click();
+      await expect(page.getByText(t.other.back)).toBeVisible();
+      await expect(page.getByRole('button', { name: t.other.title })).toBeVisible();
+    });
+
     test(`setup: any sport, own hours and length, then straight to the places (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       const check = async (name: string) => {
@@ -2889,6 +2959,19 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '19e-week-change-next', project, lang);
+      // A trip next week is said right here, and the proposal follows; then everything back to usual.
+      await page.getByRole('button', { name: t.other.titleNext }).click();
+      const other = page.locator('.other-week');
+      await expect(other.locator('.slot')).toHaveCount(21);
+      for (let on = other.locator('.slot[aria-pressed="true"]'); (await on.count()) > 0;) await on.first().click();
+      await other.getByRole('button', { name: t.other.save }).click();
+      await expect(main).toContainText(t.other.saved);
+      await expect(main).toContainText(t.sunday.next.empty);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '19h-week-change-different', project, lang);
+      await other.getByRole('button', { name: t.other.reset }).click();
+      await expect(main.locator('.sunday-week li').first()).toBeVisible();
       await page.getByRole('link', { name: t.sunday.next.adjust }).click();
       await expect(h2).toHaveText(t.week.title.replace('{{week}}', '48'));
       await expect(page.locator('.strip-day', { hasText: t.plan.proposed }).first()).toBeVisible();

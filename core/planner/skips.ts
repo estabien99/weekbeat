@@ -1,4 +1,6 @@
-import { goalAmount, goalCovers, goalsOfWeek, roundAmount } from '../model/goals.ts';
+import { otherWeekOf } from '../model/otherWeek.ts';
+import { gameGoals } from '../model/remix.ts';
+import { goalAmount, goalCovers, roundAmount } from '../model/goals.ts';
 import { distanceOf } from '../model/merge.ts';
 import type { ActivityType, I18nText, Id, IsoDate, LoggedActivity, PlannedSession, Profile } from '../model/types.ts';
 import { DAY_MIN, dateOfDay, minuteOfWeek } from './time.ts';
@@ -49,7 +51,7 @@ function goalReached(
       durationMin: l.durationMin,
       distanceKm: distanceOf(own.filter((m) => m.id === l.id || m.mergedIntoId === l.id)),
     }));
-  return goalsOfWeek(profile, week).some((goals) => {
+  return gameGoals(profile, week).some((goals) => {
     const mine = goals.filter((g) => goalCovers(g, byId.get(activityId)));
     return (
       mine.length > 0 &&
@@ -83,6 +85,8 @@ export function skipPatterns(
     const date = s.start.slice(0, 10);
     if (profile.pauses?.some((p) => p.from <= date && date <= p.to)) continue;
     const week = Math.floor(m / (7 * DAY_MIN));
+    // A week that was different says nothing about the usual ones.
+    if (otherWeekOf(profile, dateOfDay(weekStart, week * 7))) continue;
     if (goalReached(profile, s.activityTypeId, dateOfDay(weekStart, week * 7), logs, byId)) continue;
     const day = Math.floor((m - week * 7 * DAY_MIN) / DAY_MIN);
     const key = `${day}|${s.activityTypeId}`;

@@ -162,6 +162,8 @@ export const exerciseRow = obj({
   lastReviewed: opt(isoDate),
 });
 
+const windows = arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) }));
+
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
 /** A set belongs to a block or (micro set, #107) to an exercise, never both; a test is a micro set with reps. */
 const practiceSetShape = (r: Record<string, unknown>, p: string): string | null => {
@@ -206,6 +208,15 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
           day: oneOf(1, 2, 3, 4, 5, 6, 7),
           time: hhmm,
           durationMin: positive,
+        }),
+      ),
+    ),
+    otherWeeks: opt(
+      arr(
+        obj({
+          week: isoDate,
+          lighter: opt(isTrue),
+          days: arr(obj({ day: weekday, away: opt(isTrue), windows })),
         }),
       ),
     ),
@@ -285,7 +296,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
   availability: obj({
     id: nonEmpty,
     profileId: nonEmpty,
-    windows: arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) })),
+    windows,
     busy: arr(obj({ start: isoDateTime, end: isoDateTime, source: str })),
   }),
   plannedSessions: obj({

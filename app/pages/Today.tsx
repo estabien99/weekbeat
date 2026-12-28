@@ -10,6 +10,7 @@ import {
   distanceOf,
   gameEnabled,
   getAvailability,
+  windowsOfWeek,
   healthHold,
   mergedSessions,
   replan,
@@ -414,8 +415,9 @@ export function Today({ profile }: { profile: Profile }) {
           today={today}
           planned={planned}
           done={mergedSessions(logs, sessions)}
-          availability={availability ?? undefined}
+          windows={windowsOfWeek(profile, availability?.windows ?? [], weekStart)}
           restDays={profile.restDays ?? []}
+          different={!held && !pausedUntil}
         />
       )}
 

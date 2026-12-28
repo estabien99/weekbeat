@@ -1,3 +1,5 @@
+import { awayDays, windowsOfWeek } from '../model/otherWeek.ts';
+import { isQuietWeek } from '../model/remix.ts';
 import type {
   ActivityType,
   Id,
@@ -40,6 +42,10 @@ export interface Stretch extends Interval {
 export interface ProfileWeek {
   profile: Profile;
   windows: Stretch[];
+  /** Days (0 = Monday) away from home and the usual places. */
+  away: ReadonlySet<number>;
+  /** Half the goals this week, so half the minutes too. */
+  quiet: boolean;
   busy: Interval[];
   /** This week. */
   done: Done[];
@@ -76,8 +82,8 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const places = new Map(input.places.map((p) => [p.id, p]));
   const avail = input.availability.filter((a) => a.profileId === profile.id);
 
-  const windows = avail
-    .flatMap((a) => a.windows)
+  const usual = avail.flatMap((a) => a.windows);
+  const windows = windowsOfWeek(profile, usual, weekStart)
     .map((w) => ({
       start: (w.day - 1) * DAY_MIN + hhmmToMin(w.from),
       end: (w.day - 1) * DAY_MIN + hhmmToMin(w.to),
@@ -156,7 +162,9 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const declined = input.anchors
     .filter((s) => s.profileId === profile.id && !COUNTING.has(s.status))
     .map((s) => ({ activityId: s.activityTypeId, start: minuteOfWeek(s.start, weekStart) }));
-  return { profile, windows, busy, done, past, turns, membershipIds, memberships, places, declined };
+  const away = new Set([...awayDays(profile, weekStart)].map((d) => d - 1));
+  const quiet = isQuietWeek(profile, weekStart);
+  return { profile, windows, away, quiet, busy, done, past, turns, membershipIds, memberships, places, declined };
 }
 
 export function addPick(week: ProfileWeek, c: Candidate): void {

@@ -6,6 +6,7 @@ import {
   blockActive,
   WORKOUT_TEMPLATES,
   getAvailability,
+  windowsOfWeek,
   isoWeekday,
   planSnacks,
   practiceUsable,
@@ -159,8 +160,11 @@ export function JourneyWeek({
           days={days}
           day={days[1] ?? today}
           defaultTime={
-            availability?.windows.find((w) => w.day === isoWeekday(new Date(`${days[1] ?? today}T12:00`)))?.from ??
-            '18:00'
+            windowsOfWeek(
+              profile,
+              availability?.windows ?? [],
+              toIsoDate(weekOf(new Date(`${days[1] ?? today}T12:00`))[0]!),
+            ).find((w) => w.day === isoWeekday(new Date(`${days[1] ?? today}T12:00`)))?.from ?? '18:00'
           }
           workoutId={workoutFor(exercise)}
           startWith={exercise}

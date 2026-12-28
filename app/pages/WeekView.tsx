@@ -29,10 +29,12 @@ import {
   type Profile,
   type ReplanOffer,
   type SnackProposal,
+  windowsOfWeek,
   type TimeWindow,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
+import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { BandWeek } from '../components/BandWeek.tsx';
@@ -80,7 +82,16 @@ interface Replanning {
  * The week: free windows, planned sessions and, on request or automatically (interview setting), the planner's
  * proposal. `suggest` opens it with the proposal (from the week change, #191). Nothing is saved until the person accepts it; missed or moved sessions get replan offers.
  */
-export function WeekView({ profile, suggest = false }: { profile: Profile; suggest?: boolean }) {
+export function WeekView({
+  profile,
+  suggest = false,
+  different = false,
+}: {
+  profile: Profile;
+  suggest?: boolean;
+  /** Opens with "This week is different" (#230). */
+  different?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const locale = localeOf(lang);
@@ -154,6 +165,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
       weather: forecast,
     }).map((c) => c.sessionId),
   );
+  const [askDifferent, setAskDifferent] = useState(different);
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [logging, setLogging] = useState(false);
   // The session being changed, or 'new' for an own session on the picked day.
@@ -179,6 +191,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     [shown, weekStart, nowIso],
   );
 
+  const times = windowsOfWeek(profile, availability?.windows ?? [], weekStart);
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
@@ -283,6 +296,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     setLogging(true);
   };
   const switchWeek = (o: number) => {
+    setAskDifferent(false);
     setMessage('');
     setReplanning(null);
     setEditing(null);
@@ -405,6 +419,20 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
       )}
       {isoWeekday(now) === 7 && <WeekReview profile={profile} now={now} paused={Boolean(held || pausedUntil)} />}
 
+      {!past && !held && !pausedUntil && view === 'me' && (
+        <OtherWeekCard
+          key={key}
+          profile={profile}
+          weekStart={weekStart}
+          now={now}
+          startOpen={askDifferent}
+          onSaved={(text) => {
+            showPlan();
+            setMessage(text);
+          }}
+        />
+      )}
+
       <RestBanner profile={profile} now={now} resting={resting} />
 
       <p role="status" className="ok">
@@ -437,7 +465,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
             {days.map((d) => {
               const iso = toIsoDate(d);
               const isToday = iso === today;
-              const windows = availability?.windows.filter((w) => w.day === isoWeekday(d)) ?? [];
+              const windows = times.filter((w) => w.day === isoWeekday(d));
               const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
               const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
               const daySnackProposals = snackProposals.filter((s) => s.on === iso);
