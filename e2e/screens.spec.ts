@@ -2622,6 +2622,38 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
     });
 
+    test(`time now: minutes, a short list, today's session (${lang})`, async ({ page }, info) => {
+      const n = t.now;
+      await runSetup(
+        page,
+        lang,
+        [
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['run', 'yoga'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      await page.getByRole('button', { name: n.open }).click();
+      await expect(page.getByRole('heading', { name: n.ask })).toBeFocused();
+      await page.getByRole('button', { name: n.min.replace('{{count}}', '60'), exact: true }).click();
+      const list = page.locator('section[aria-labelledby="now-title"] .offers');
+      // What is planned for later comes first and is brought forward, not added.
+      await expect(list.getByRole('button').first()).toContainText(n.moves.split('. ')[1]!);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await page.locator('#now-title').scrollIntoViewIfNeeded();
+      await shot(page, '5u-time-now', info.project.name, lang);
+      await list.getByRole('button').first().click();
+      await expect(page.getByText(n.taken.split('{{name}}')[0]!.trim())).toBeVisible();
+      await expect(page.getByRole('button', { name: n.open })).toBeVisible();
+      await page.locator('.cta').filter({ hasText: t.plan.done }).click();
+      await expect(page.getByText(t.plan.statusDone).first()).toBeVisible();
+      await expect(page.getByText(n.taken.split('{{name}}')[0]!.trim())).toHaveCount(0);
+      await shot(page, '5v-time-now-done', info.project.name, lang);
+    });
+
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const m = t.meet;

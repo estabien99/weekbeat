@@ -15,5 +15,6 @@ export {
 } from './skips.ts';
 export { avoidOutdoorDates, needsOutdoors, weatherConflicts, type WeatherConflict } from './weather.ts';
 export { replan, FALLBACK_MIN, LAST_RESORT_MIN, type ReplanOffer, type ReplanRequest } from './replan.ts';
+export { timeNow, type NowOffer } from './now.ts';
 export { usualRound, type Round } from './mix.ts';
 export { sunTimes } from './daylight.ts';

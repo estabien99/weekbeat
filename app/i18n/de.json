@@ -2419,5 +2419,18 @@
     "calendar": "In den Kalender",
     "calendarTitle": "{{activity}} mit {{name}}",
     "inviteFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  },
+  "now": {
+    "open": "Ich habe jetzt Zeit",
+    "ask": "Wie viele Minuten hast du?",
+    "min": "{{count}} Min.",
+    "pick": "Such dir etwas aus",
+    "titleOf": "{{name}}, {{count}} Min.",
+    "moves": "Geplant für {{day}}, {{count}} Min. Du ziehst es vor.",
+    "movesToday": "Geplant für {{time}} Uhr, {{count}} Min. Du ziehst es vor.",
+    "way": "{{place}}, {{count}} Min. hin",
+    "none": "Dafür passt gerade nichts. Mit mehr Minuten geht vielleicht etwas.",
+    "goalMet": "Dein Wochenziel hast du schon erreicht. Das hier ist eine Zugabe, kein Muss.",
+    "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen."
   }
 }
