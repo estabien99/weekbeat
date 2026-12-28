@@ -90,7 +90,7 @@ async function openMe(
   part: 'gesundheit' | 'personen' | 'band' | 'geraete' | 'verbindungen' | 'spiel' | 'daten',
 ) {
   await tab(page, T[lang].nav.me).click();
-  await page.locator(`a[href="#/ich/${part}"]`).click();
+  await page.locator(`.link-list a[href="#/ich/${part}"]`).click();
 }
 
 /** The guided setup's own status line (tile count, swaps). */
