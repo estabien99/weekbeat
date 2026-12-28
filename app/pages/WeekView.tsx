@@ -38,6 +38,8 @@ import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { BandWeek } from '../components/BandWeek.tsx';
+import { AskAlong, MeetLine } from '../components/AskAlong.tsx';
+import { PasteInvite } from '../components/PasteInvite.tsx';
 import { BookingLine, BookingLink } from '../components/BookingDeadlines.tsx';
 import { WeekJourney } from '../components/WeekJourney.tsx';
 import { CoverageCard } from '../components/CoverageCard.tsx';
@@ -171,6 +173,7 @@ export function WeekView({
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [logging, setLogging] = useState(false);
   // The session being changed, or 'new' for an own session on the picked day.
+  const [asking, setAsking] = useState<string | null>(null);
   const [editing, setEditing] = useState<PlannedSession | 'new' | null>(null);
   // The log being corrected (looking back).
   const [correcting, setCorrecting] = useState<string | null>(null);
@@ -340,11 +343,21 @@ export function WeekView({
     setCorrecting(null);
     setMessage(text);
   };
+  // The friend only knows what the person tells them.
+  const andTell = (text: string, s: PlannedSession | undefined) => (s?.meet ? `${text} ${t('meet.tell')}` : text);
   const closeEditor = (text: string) => {
+    setMessage(andTell(text, editing === 'new' || !editing ? undefined : editing));
     setEditing(null);
-    setMessage(text);
+  };
+  const openAsk = (id: string) => {
+    setMessage('');
+    setReplanning(null);
+    setCorrecting(null);
+    setEditing(null);
+    setAsking(asking === id ? null : id);
   };
   const openEditor = (what: PlannedSession | 'new') => {
+    setAsking(null);
     setMessage('');
     setReplanning(null);
     setCorrecting(null);
@@ -352,6 +365,7 @@ export function WeekView({
   };
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
     setMessage('');
+    setAsking(null);
     const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
     setReplanning({ session, reason, offers });
   };
@@ -362,8 +376,8 @@ export function WeekView({
   const choose = async (offer: ReplanOffer) => {
     if (!replanning) return;
     await applyReplan(db, offer.kind === 'skip' ? { replaces: offer.replaces } : offer, replanning.reason);
+    setMessage(andTell(t('plan.saved'), replanning.session));
     setReplanning(null);
-    setMessage(t('plan.saved'));
   };
 
   // Something to change in the Coach stays in sight; "as before" waits below.
@@ -446,6 +460,7 @@ export function WeekView({
               return (
                 <li key={s.id} className={`session ${s.status}`}>
                   <SessionText s={s} name={label.activity} place={placeName(s.placeId)} lang={lang} />
+                  <MeetLine s={s} />
                   <BookingLine s={s} nowIso={nowIso} />
                   {conflicts.has(s.id) && (
                     <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'weather.stormNote')}</p>
@@ -532,7 +547,30 @@ export function WeekView({
                       >
                         {t('editor.edit')}
                       </button>
+                      {!due && (
+                        <button
+                          type="button"
+                          className="ghost"
+                          aria-label={t('meet.askLabel', { ...label, what: t(meetKey(s)) })}
+                          aria-expanded={asking === s.id}
+                          onClick={() => openAsk(s.id)}
+                        >
+                          {t(meetKey(s))}
+                        </button>
+                      )}
                     </div>
+                  )}
+                  {asking === s.id && s.status === 'accepted' && (
+                    <AskAlong
+                      s={s}
+                      profile={profile}
+                      place={placeName(s.placeId)}
+                      onClose={() => setAsking(null)}
+                      onDone={(text) => {
+                        setAsking(null);
+                        setMessage(text);
+                      }}
+                    />
                   )}
                   {editing !== null && editing !== 'new' && editing.id === s.id && (
                     <SessionEditor
@@ -891,6 +929,8 @@ export function WeekView({
             </p>
           )}
 
+          {view === 'me' && <PasteInvite />}
+
           <p className="hint">{t('week.hint')}</p>
         </div>
       </details>
@@ -975,6 +1015,9 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
     </>
   );
 }
+
+/** The button to a friend: ask, note the answer, or change who comes. */
+const meetKey = (s: PlannedSession) => (!s.meet ? 'meet.ask' : s.meet.asked ? 'meet.noteAnswer' : 'meet.change');
 
 /** What to set in the Freeletics Coach for this week. Weekbeat sends nothing to Freeletics. */
 function CoachCard({

@@ -2583,6 +2583,102 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
     });
 
+    test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const m = t.meet;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      // The share menu belongs to the phone; here it only remembers what it was given.
+      await page.addInitScript(() => {
+        const shared: string[] = [];
+        Object.assign(window, { shared });
+        Object.defineProperty(navigator, 'share', {
+          configurable: true,
+          value: (d: { text: string }) => {
+            shared.push(d.text);
+            return Promise.resolve();
+          },
+        });
+      });
+      const invite = '#/einladung?a=jogging&t=2026-11-20T18%3A30&d=60&o=Tor+2+am+Park&n=Alex';
+
+      // Without a setup an invitation can be read and put into the calendar; there is no plan yet.
+      await page.goto(`/${invite}`);
+      await expect(page.getByRole('heading', { name: m.inviteTitle })).toBeFocused();
+      await expect(page.getByText(m.asks.replace('{{name}}', 'Alex'))).toBeVisible();
+      await expect(page.getByRole('button', { name: m.calendar })).toBeVisible();
+      await expect(page.getByRole('button', { name: m.add })).toHaveCount(0);
+      await check('5p-invite-new');
+      await page.goto('/#/einladung?a=nope');
+      await expect(page.getByText(m.broken)).toBeVisible();
+
+      await page.goto('/#/');
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['run'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+
+      // Asking along: the message goes to the share menu, the answer is noted by hand.
+      await page.goto('/#/woche');
+      const session = page.locator('.sessions > li').first();
+      await session.getByRole('button', { name: new RegExp(`^${m.ask}`) }).click();
+      await page.getByLabel(t.manualLog.time, { exact: true }).fill('18:45');
+      await page.getByLabel(m.where).fill('Tor 2');
+      await expect(page.getByLabel(m.text)).toHaveValue(new RegExp(m.messageWhere.replace('{{where}}', 'Tor 2')));
+      await check('5q-ask-along');
+      await page.getByRole('button', { name: m.send }).click();
+      await expect(page.getByText(m.sent)).toBeVisible();
+      await expect(session.getByText(m.open)).toBeVisible();
+      const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
+      expect(shared).toHaveLength(1);
+      expect(shared[0]).toMatch(/18:45[^]*#\/einladung\?a=jogging&t=2026-11-18T18%3A45/);
+      await page.getByLabel(m.who).fill('Kim');
+      await page.getByRole('button', { name: m.yes }).click();
+      await expect(page.getByText(m.saved)).toBeVisible();
+      await expect(session.getByText(m.with.replace('{{name}}', 'Kim'))).toBeVisible();
+      await check('5r-date-in-week');
+
+      // Changing a date says to tell the friend.
+      await session.getByText(t.editor.edit, { exact: true }).click();
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(m.tell)).toBeVisible();
+
+      // A pasted invitation opens the same page and goes into the plan with one tap, once.
+      await page.getByText(t.week.more).click();
+      await page.getByRole('button', { name: m.pasteOpen }).click();
+      await expect(page.getByRole('alert')).toHaveText(m.pasteError);
+      await page.getByLabel(m.pasteLabel).fill(`Hi! https://example.org/${invite}`);
+      await page.getByRole('button', { name: m.pasteOpen }).click();
+      await page.getByRole('button', { name: m.add }).click();
+      await expect(page.getByText(m.added)).toBeVisible();
+      await expect(page.getByRole('button', { name: m.add })).toHaveCount(0);
+      await check('5s-invite-added');
+      await page.reload();
+      await expect(page.getByText(m.already)).toBeVisible();
+
+      // A fixed weekly date says who is there.
+      await page.goto('/#/ich/personen');
+      await page.getByRole('button', { name: t.settings.editTimes_self }).click();
+      await page.getByRole('button', { name: t.fixed.add }).click();
+      await page.getByLabel(t.fixed.with).fill('Kim und Lou');
+      await check('5t-fixed-with');
+      const me = await firstRow<{ fixedDates: { with?: string }[] }>(page, 'profiles');
+      expect(me.fixedDates[0]!.with).toBe('Kim und Lou');
+      await page.goto('/#/datenschutz');
+      await expect(page.getByRole('heading', { name: t.privacy.invite.title })).toBeVisible();
+    });
+
     test(`big goal: set it, see the way, and find the long session in the week (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const check = async (name: string) => {

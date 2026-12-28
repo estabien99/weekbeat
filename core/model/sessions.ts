@@ -3,7 +3,7 @@ import { kmAt, validDistance } from './goals.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Booking, I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout } from './types.ts';
+import type { Booking, I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout, Meet } from './types.ts';
 
 const newId = (): Id => crypto.randomUUID();
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -72,9 +72,42 @@ export interface SessionChange {
   placeId?: Id;
 }
 
+/** Longest name of a friend and longest place to meet. */
+export const NAME_MAX = 40;
+export const WHERE_MAX = 80;
+
+const short = (s: string | undefined, max: number) => s?.replace(/\s+/g, ' ').trim().slice(0, max).trim() || undefined;
+
+function meetOf(m: Meet): Meet {
+  const [name, where] = [short(m.with, NAME_MAX), short(m.where, WHERE_MAX)];
+  return { ...(m.asked ? { asked: true } : {}), ...(name ? { with: name } : {}), ...(where ? { where } : {}) };
+}
+
+/** Somebody else counts on it: a booked class or a date with a friend. Nothing takes it out of the week unasked. */
+export const isAppointment = (s: Pick<PlannedSession, 'booking' | 'meet'>): boolean =>
+  !!s.booking || (!!s.meet && !s.meet.asked);
+
+/**
+ * Notes that a friend was asked or comes along; undefined takes it back. `time` (HH:mm) is when they meet: the planner
+ * often only picked a part of the day. Everything else about the session stays.
+ */
+export async function setMeet(db: WeekbeatDB, id: Id, meet: Meet | undefined, time?: string): Promise<void> {
+  if (time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+    throw new ValidationError('time', 'Start must be HH:mm');
+  await db.transaction('rw', db.plannedSessions, async () => {
+    const s = await db.plannedSessions.get(id);
+    if (s?.status !== 'accepted') throw new ValidationError('session', 'Only planned sessions can be changed');
+    await db.plannedSessions.update(id, {
+      meet: meet && meetOf(meet),
+      ...(time !== undefined ? { start: `${s.start.slice(0, 10)}T${time}` } : {}),
+    });
+  });
+}
+
 /** The "why" line of sessions the person added or changed themselves: no planner reason applies any more. */
 export const OWN_WHY: I18nText = { de: 'Deine eigene Einheit', en: 'Your own session' };
 export const CHANGED_WHY: I18nText = { de: 'Von dir geändert', en: 'Changed by you' };
+export const MEET_WHY: I18nText = { de: 'Verabredet', en: 'A date with a friend' };
 export const BOOKED_WHY: I18nText = { de: 'Gebuchter Kurs', en: 'Booked class' };
 
 function validateChange(c: SessionChange): void {
@@ -100,7 +133,11 @@ function bookingOf(c: SessionChange): Booking | undefined {
 }
 
 /** Adds a session the person planned themselves on any day; it is accepted at once and counts like any other. */
-export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionChange): Promise<PlannedSession> {
+export async function addOwnSession(
+  db: WeekbeatDB,
+  profileId: Id,
+  c: SessionChange & { meet?: Meet },
+): Promise<PlannedSession> {
   validateChange(c);
   const booking = bookingOf(c);
   return db.transaction('rw', db.profiles, db.plannedSessions, async () => {
@@ -111,9 +148,10 @@ export async function addOwnSession(db: WeekbeatDB, profileId: Id, c: SessionCha
       activityTypeId: c.activityTypeId,
       start: c.start,
       durationMin: c.durationMin,
-      why: booking ? BOOKED_WHY : OWN_WHY,
+      why: booking ? BOOKED_WHY : c.meet ? MEET_WHY : OWN_WHY,
       status: 'accepted',
       ...(c.workout ? { workout: c.workout } : {}),
+      ...(c.meet ? { meet: meetOf(c.meet) } : {}),
       ...(booking ? { booking, ...(c.placeId ? { placeId: c.placeId } : {}) } : {}),
     };
     await db.plannedSessions.add(session);

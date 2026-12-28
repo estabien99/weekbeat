@@ -1,6 +1,6 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FixedDate, Id, Lang, Weekday } from '../../core/index.ts';
+import { NAME_MAX, type FixedDate, type Id, type Lang, type Weekday } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { weekdayNames } from '../format.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
@@ -15,11 +15,14 @@ const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 export function FixedDates({
   value,
   likes,
+  names = false,
   onChange,
 }: {
   value: readonly FixedDate[];
   /** What the person likes; sports with their own dates come first in a new row. */
   likes: readonly Id[];
+  /** Also asks who is there; the setup keeps it short. */
+  names?: boolean;
   onChange: (dates: FixedDate[]) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -92,6 +95,7 @@ export function FixedDates({
                     </select>
                   </div>
                 </div>
+                {names && <WithWhom value={f.with ?? ''} onChange={(who) => set(i, { with: who })} />}
                 <button
                   type="button"
                   className="ghost"
@@ -111,6 +115,28 @@ export function FixedDates({
       <button type="button" className="ghost" ref={add} onClick={addRow}>
         {t('fixed.add')}
       </button>
+    </div>
+  );
+}
+
+/** Saved with every letter; the field keeps its own text, so the way through the database never moves the cursor. */
+function WithWhom({ value, onChange }: { value: string; onChange: (who: string) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [text, setText] = useState(value);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{t('fixed.with')}</label>
+      <input
+        id={id}
+        autoComplete="off"
+        maxLength={NAME_MAX}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(e.target.value);
+        }}
+      />
     </div>
   );
 }

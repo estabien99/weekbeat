@@ -26,6 +26,12 @@ const planned = (
 const fixed = (sessions: PlannedSession[]) => sessions.filter((s) => s.id.startsWith('fixed:'));
 
 describe('fixed dates', () => {
+  it('says who is there every time', () => {
+    const [session] = fixed(planned({}, {}, [{ ...TRAINING, with: 'Alex' }]));
+    expect(session!.meet).toEqual({ with: 'Alex' });
+    expect(fixed(planned())[0]).not.toHaveProperty('meet');
+  });
+
   it('come first, count toward the goal, and keep their day for themselves', () => {
     const sessions = planned();
     expect(fixed(sessions)).toEqual([

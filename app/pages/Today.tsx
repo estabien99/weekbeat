@@ -37,6 +37,7 @@ import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
+import { MeetLine } from '../components/AskAlong.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -237,6 +238,7 @@ export function Today({ profile }: { profile: Profile }) {
         kind={activityCatalogue.find((a) => a.id === s.activityTypeId)?.category}
         why={hasSetTime(s) ? s.why[lang] : undefined}
       >
+        <MeetLine s={s} />
         {/* With exercises the note stands on the session's own page. */}
         {s.planDay?.note && !s.workout && <p className="plan-note">{s.planDay.note}</p>}
         {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}

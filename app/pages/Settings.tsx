@@ -389,6 +389,7 @@ function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
       <h4>{t('fixed.title')}</h4>
       <p className="muted small">{t('fixed.hint')}</p>
       <FixedDates
+        names
         value={p.fixedDates ?? []}
         likes={p.hobbies}
         onChange={(dates) => void setFixedDates(db, id, dates)}

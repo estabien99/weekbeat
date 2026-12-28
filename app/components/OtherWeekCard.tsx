@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  isAppointment,
   gameGoals,
   getAvailability,
   isMix,
@@ -83,7 +84,7 @@ export function OtherWeekCard({
       .toArray();
     const coming = stillToCome(rows, nowIso);
     const wrong = coming.filter((s) => misfits(s, change.days));
-    const free = coming.filter((s) => !s.booking);
+    const free = coming.filter((s) => !isAppointment(s));
     if (wrong.length === 0 && !(change.lighter && free.length > 0)) {
       setStep('closed');
       onSaved(t('other.saved'));
@@ -91,8 +92,8 @@ export function OtherWeekCard({
     }
     setStep({
       planned: free,
-      suggested: wrong.filter((s) => !s.booking).map((s) => s.id),
-      booked: wrong.filter((s) => s.booking),
+      suggested: wrong.filter((s) => !isAppointment(s)).map((s) => s.id),
+      booked: wrong.filter(isAppointment),
     });
   };
 
