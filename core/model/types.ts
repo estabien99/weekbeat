@@ -462,6 +462,12 @@ export interface Programme {
 }
 
 export interface ProgrammeSession {
+  /** What the person calls this day of their own plan, e.g. "Pull"; it tells the days apart. */
+  name?: string;
+  /** Exercises of the day, in order; from the library, own or imported. */
+  exerciseIds?: Id[];
+  /** What the person wants to remember, e.g. "4 × 6, two minutes rest". */
+  note?: string;
   activityTypeId: Id;
   durationMin: number;
   equipment: string[];
@@ -543,10 +549,18 @@ export interface PlannedSession {
    * it is done instead of the programme's own workout; the session keeps the programme's slot (#155).
    */
   workout?: SessionWorkout;
+  /** Which day of the person's own plan it is, as it was when planned: a changed plan rewrites nothing. */
+  planDay?: PlanDay;
   /** Connector id of the coach app the person does this session with, when no programme planned it (#155). */
   coachId?: Id;
   /** A class the person booked elsewhere (#203): it stands, so nothing offers to move it. */
   booking?: Booking;
+}
+
+/** A day of an own plan on a session: its name and note; its exercises are the session's `workout`. */
+export interface PlanDay {
+  name: string;
+  note?: string;
 }
 
 /** As the person typed it from their booking; Weekbeat neither books nor cancels. */

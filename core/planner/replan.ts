@@ -1,3 +1,4 @@
+import { dayOf } from './ownPlan.ts';
 import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
 import { isPaused } from '../model/health.ts';
 import { occupied } from './week.ts';
@@ -63,7 +64,9 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const notBefore = minuteOfWeek(req.notBefore, input.weekStart);
   const shared = sharedFor(profile, input, []);
   const programme = input.programmes.find((p) => p.id === affected.programmeId);
-  const typical = programme?.typicalSessions.find((t) => t.activityTypeId === activity.id);
+  const typical = programme?.typicalSessions.find((t) =>
+    affected.planDay ? t.name === affected.planDay.name : t.activityTypeId === activity.id,
+  );
   // A built-in workout moves with its exercises.
   const template = WORKOUT_TEMPLATES.find((t) => t.id === affected.workout?.templateId);
   const primary = new Map((input.exercises ?? []).map((e) => [e.id, e.primary]));
@@ -84,6 +87,10 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
     origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
     programme,
+    // The day keeps the exercises it was planned with.
+    ...(affected.planDay
+      ? { planDay: dayOf({ ...affected.planDay, exerciseIds: affected.workout?.exerciseIds }, input) }
+      : {}),
     ...(workout ? { workout } : {}),
     // With gear and no place it was planned at home, so it moves there.
     ...(workout && !affected.placeId && gearOf(workout.exerciseIds, input.exercises ?? []).length > 0
@@ -110,7 +117,14 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const homeOptions = [same, ...optionsFor(week, input).options]
     // Sessions tied to places (e.g. weights only at the gym) do not work at home.
     .filter((o) => o.equipment.length === 0 && !o.placeIds)
-    .map((o) => ({ ...o, durationMin: FALLBACK_MIN, distanceKm: undefined, effort: undefined, equipment: [] }));
+    .map((o) => ({
+      ...o,
+      durationMin: FALLBACK_MIN,
+      distanceKm: undefined,
+      effort: undefined,
+      equipment: [],
+      ...(o.planDay ? { planDay: undefined, programme: undefined } : {}),
+    }));
   const fallback = rank(candidatesFor(week, homeOptions, input.places, [], input).filter(atHome), cctx, sctx, weights)
     .filter(later)
     // Stable sort: the same activity first, otherwise rank order.

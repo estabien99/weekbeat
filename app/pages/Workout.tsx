@@ -19,6 +19,7 @@ import { Chips } from '../components/ui/Chips.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { exerciseHash, useExercises } from '../exerciseLibrary.ts';
+import { OWN_PLAN_HASH, dayTemplate } from '../ownPlan.ts';
 import { sessionName } from '../sessionName.ts';
 import { LENGTH_CHOICES } from '../workout.ts';
 import { useWorkoutSuggestions } from '../workoutSuggestions.ts';
@@ -57,7 +58,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
 
   const suggestions = useWorkoutSuggestions(session, exercises);
   const means = session ? meansOf(session) : undefined;
-  const template = WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
+  const ownDay = session ? dayTemplate(session) : undefined;
+  const template = ownDay ?? WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
   const pageName = session && means ? sessionName(session, lang) : t('workout.title');
   useEffect(() => {
     document.title = t('app.pageTitle', { page: pageName });
@@ -85,7 +87,10 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const exerciseIds = session.workout?.exerciseIds ?? [];
   const list = exerciseIds.flatMap((id) => byId.get(id) ?? []);
   const name = pageName;
-  const dose = list[0] ? doseFor(list[0].category, knowledgeRules) : undefined;
+  // An own day may mix kinds of exercises, so each has its own dose; holds have none, and the person's note goes first.
+  const dosed = ownDay && mode === 'run' ? list[step.index] : list[0];
+  const ownNote = ownDay && session.planDay?.note;
+  const dose = dosed && !ownNote && !(ownDay && dosed.hold) ? doseFor(dosed.category, knowledgeRules) : undefined;
   const sets = dose?.sets;
   const reserve = dose?.repsInReserve;
   const sourceRule = knowledgeRules.find((r) => r.id === dose?.ruleIds[0]);
@@ -130,6 +135,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         <h2 id="workout-title" ref={heading} tabIndex={-1}>
           {t('workout.runTitle', { name, n: step.index + 1, total: list.length })}
         </h2>
+        {ownNote && <p className="plan-note">{ownNote}</p>}
         <p className="muted">{t('workout.elapsed', { elapsed, total: session.durationMin })}</p>
         <section className="card stack" aria-labelledby="workout-current">
           <h3 id="workout-current">{current.name[lang]}</h3>
@@ -146,7 +152,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
             {sets ? t('workout.setOf', { set: step.set, min: sets.min, max: sets.max }) : t('workout.setPlain')}
           </h3>
           {reserve && <p>{t('workout.effort', { min: reserve.min, max: reserve.max })}</p>}
-          <p className="muted">{t('workout.rest')}</p>
+          {!ownNote && <p className="muted">{t('workout.rest')}</p>}
           <div className="actions">
             <button
               type="button"
@@ -202,7 +208,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
 
   // Freeletics or a built-in workout: for bodyweight sessions, until they are done (#155).
   const editable = session.status === 'accepted';
-  const choosable = editable && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
+  // A day of the own plan is what it is; the plan is where to change it.
+  const choosable = editable && !ownDay && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
   const take = async (s: WorkoutSuggestion) => {
     const { template: tpl, built } = s;
     await chooseMeans(db, session.id, {
@@ -273,7 +280,12 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       {means === 'coach' && <FreeleticsSteps minutes={session.durationMin} />}
       {template && (
         <div className="stack">
-          <p>{template.summary[lang]}</p>
+          {template.summary[lang] && <p className="plan-note">{template.summary[lang]}</p>}
+          {ownDay && !done && (
+            <p className="small">
+              <a href={OWN_PLAN_HASH}>{t('ownPlan.edit')}</a>
+            </p>
+          )}
           {!done && suggestion && <FreshGroups groups={suggestion.fresh} />}
           {shortRule && (
             <p className="muted small">
@@ -337,19 +349,21 @@ export function Workout({ sessionId }: { sessionId: Id }) {
 
       {template && (
         <>
-          <section className="card stack" aria-labelledby="workout-dose">
-            <h3 id="workout-dose">{t('workout.doseTitle')}</h3>
-            {doseLine}
-            <p>{t('workout.rest')}</p>
-            {sourceRule && (
-              <p className="muted small">
-                {t('workout.source')}{' '}
-                <a href={sourceRule.source.url} target="_blank" rel="noopener noreferrer">
-                  {t('workout.sourceName')}
-                </a>
-              </p>
-            )}
-          </section>
+          {!ownDay && (
+            <section className="card stack" aria-labelledby="workout-dose">
+              <h3 id="workout-dose">{t('workout.doseTitle')}</h3>
+              {doseLine}
+              <p>{t('workout.rest')}</p>
+              {sourceRule && (
+                <p className="muted small">
+                  {t('workout.source')}{' '}
+                  <a href={sourceRule.source.url} target="_blank" rel="noopener noreferrer">
+                    {t('workout.sourceName')}
+                  </a>
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="card stack" aria-labelledby="workout-exercises">
             <h3 id="workout-exercises">{t('workout.exercises')}</h3>
@@ -360,7 +374,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
                   {e.sides && <span className="muted small">{t(`exercises.sides.${e.sides}`)}</span>}
                   <Chips items={e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) }))} />
                   {easierOf(e)}
-                  {editable && (
+                  {editable && !ownDay && (
                     <SwapExercise
                       exercise={e}
                       exerciseIds={exerciseIds}
@@ -379,7 +393,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       )}
       {done ? (
         <p className="ok">{t('plan.statusDone')}</p>
-      ) : means === 'coach' ? (
+      ) : means === 'coach' || (ownDay && list.length === 0) ? (
         <button
           type="button"
           className="cta"

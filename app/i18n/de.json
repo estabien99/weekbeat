@@ -489,6 +489,7 @@
     "isWorkBreak": "Arbeitspause: nur was in der Nähe geht und kurz genug ist"
   },
   "errors": {
+    "planDayName": "Jeder Tag braucht einen eigenen Namen.",
     "bigGoalDate": "Der Tag muss in der Zukunft liegen, höchstens zwei Jahre voraus.",
     "bigGoalFrom": "Deine längste Strecke braucht Kilometer und ganze Minuten.",
     "name": "Bitte einen Namen eingeben.",
@@ -2315,5 +2316,41 @@
       "easy": "locker",
       "brisk": "flott"
     }
+  },
+  "ownPlan": {
+    "title": "Mein Trainingsplan",
+    "linkText": "Trag deinen eigenen Plan ein",
+    "intro": "Du hast schon einen Plan? Trag seine Tage ein, dann verteilt Weekbeat sie auf deine Woche.",
+    "name": "Name des Plans (optional)",
+    "defaultName": "Mein Plan",
+    "days": "Die Tage deines Plans",
+    "order": "Sie kommen der Reihe nach dran. Die nächste Woche macht dort weiter, wo du warst.",
+    "dayName": "Tag {{letter}}",
+    "dayNumber": "Tag {{n}}",
+    "day": "Name des Tages",
+    "what": "Sportart",
+    "minutes": "Dauer in Minuten",
+    "exercises": "Übungen",
+    "addExercise": "Übung dazunehmen (optional)",
+    "pickExercise": "Übung wählen",
+    "removeExercise": "Rausnehmen: {{name}}",
+    "note": "Notiz (optional)",
+    "noteExample": "z. B. 4 × 6, zwei Minuten Pause",
+    "addDay": "Weiterer Tag",
+    "removeDay": "Tag entfernen",
+    "removeDayLabel": "Tag entfernen: {{name}}",
+    "perWeek": "Wie viele Tage pro Woche?",
+    "goal_one": "Dein Wochenziel ist eine Einheit. Mehr plant Weekbeat nicht.",
+    "goal_other": "Dein Wochenziel sind {{count}} Einheiten. Mehr plant Weekbeat nicht.",
+    "goalLink": "Wochenziel ändern",
+    "weekdays": "An welchen Tagen am liebsten? (optional)",
+    "weekdaysHint": "Weekbeat nimmt sie zuerst, wenn du dann Zeit hast.",
+    "noPlace": "Dafür fehlt noch ein passender Ort:",
+    "saved": "Gespeichert. Dein Plan ist ab dem nächsten Wochenvorschlag dabei.",
+    "toWeek": "Woche planen",
+    "remove": "Plan entfernen",
+    "removeQuestion": "Plan wirklich entfernen? Was schon in deiner Woche steht, bleibt.",
+    "removed": "Plan entfernt.",
+    "edit": "Plan ändern"
   }
 }
