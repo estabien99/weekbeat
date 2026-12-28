@@ -249,10 +249,16 @@
       "data": "Language and data",
       "dataText": "German or English, back up and move",
       "look": "Look",
-      "lookText": "Colours, dark or high contrast"
+      "lookText": "Style, colours, dark or high contrast"
     }
   },
   "look": {
+    "themes": "Style",
+    "theme": {
+      "drum": "Drum machine",
+      "poster": "Gig poster",
+      "mixtape": "Mixtape"
+    },
     "colours": "Colour",
     "follow": "Dark or high contrast when your device is set to it",
     "colour": {

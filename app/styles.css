@@ -3091,15 +3091,18 @@ button.fork-choice[aria-pressed='true'] {
   border-radius: 4px;
   background: var(--accent);
 }
-.look-pic i:first-child {
+.look-pic b {
   grid-column: 1 / -1;
-  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
   background: var(--lcd);
+  color: var(--lcd-ink);
+  font: 400 1.25rem/1.4 var(--font-name);
 }
-.look-pic i:nth-child(3) {
+.look-pic i:nth-of-type(2) {
   background: var(--pad-today);
 }
-.look-pic i:nth-child(4) {
+.look-pic i:nth-of-type(3) {
   background: var(--pad-free);
   box-shadow: inset 0 0 0 1px var(--pad-edge);
 }

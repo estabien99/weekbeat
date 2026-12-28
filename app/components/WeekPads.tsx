@@ -5,6 +5,8 @@ import { DayMark, type DayLook } from './ui/DayMark.tsx';
 export interface DayLine {
   text: string;
   name?: string;
+  /** When and how long, or that it is done; the rest of `text` next to the name. */
+  info?: string;
   look: DayLook;
 }
 
