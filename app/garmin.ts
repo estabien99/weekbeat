@@ -67,6 +67,7 @@ export async function startConnect(profileId: Id, now: Date): Promise<void> {
     enabledAt: prev?.enabledAt ?? now.toISOString(),
     consentAt: now.toISOString(),
     distance: true,
+    auto: true,
   });
   location.assign(
     authorizeUrl({
@@ -163,6 +164,9 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
     }
     throw e;
   }
+  // Disconnected while it was fetching: nothing more is taken over.
+  const fresh = await db.connectors.get(state.id);
+  if (fresh?.accessToken !== state.accessToken) return { added: 0, unsorted: 0, unavailable: 0 };
   // The catalogue first (the app's activities), then any the household added, so the match is the same every time.
   const own = (await db.activityTypes.toArray()).filter((a) => !activityCatalogue.some((c) => c.id === a.id));
   const types = [...activityCatalogue, ...own];
@@ -172,11 +176,48 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
   const sorted = new Set(
     (await db.loggedActivities.where('profileId').equals(profileId).toArray()).map((l) => l.sourceRef),
   );
-  const leftOut = (state.leftOut ?? []).filter((ref) => found.unsorted.some((u) => u.sourceRef === ref));
+  const leftOut = (fresh.leftOut ?? []).filter((ref) => found.unsorted.some((u) => u.sourceRef === ref));
   const unsorted = found.unsorted.filter((u) => !sorted.has(u.sourceRef) && !leftOut.includes(u.sourceRef));
   const added = await addRecordedLogs(db, found.logs, COACH_RECORDING);
   await db.connectors.update(state.id, { syncedAt: now.toISOString(), unsorted, leftOut });
   return { added, unsorted: unsorted.length, unavailable: page.unavailable };
+}
+
+/** How long the app leaves intervals.icu alone after asking by itself. */
+const AUTO_MIN = 15;
+/** The last try per connection, also a failed one, until the app is loaded again. */
+const tried = new Map<string, number>();
+
+/**
+ * Fetches for everyone who agreed to it, when the app opens or comes back into view (#230). Quiet on errors: the
+ * person asked for nothing right now, and the next opening tries again. A withdrawn access shows on Heute.
+ */
+export async function autoSyncGarmin(now: Date, fetchFn: typeof fetch = fetch): Promise<void> {
+  const states = await db.connectors.filter((c) => c.id.startsWith(`${INTERVALS_ID}:`)).toArray();
+  for (const { id, profileId, accessToken, auto, syncedAt } of states) {
+    if (!profileId || !accessToken || !auto) continue;
+    const last = Math.max(tried.get(id) ?? 0, syncedAt ? Date.parse(syncedAt) : 0);
+    // A clock set back must not stop it for good.
+    if (last <= now.getTime() && now.getTime() - last < AUTO_MIN * 60_000) continue;
+    tried.set(id, now.getTime());
+    try {
+      await syncGarmin(profileId, now, fetchFn);
+    } catch {
+      // Offline, busy or withdrawn; see above.
+    }
+  }
+}
+
+/** Switches fetching by itself on or off; "on" is the consent to it, so it carries the date. */
+export async function setAutoSync(profileId: Id, auto: boolean, now: Date): Promise<void> {
+  await db.connectors.update(garminStateId(profileId), { auto, ...(auto ? { consentAt: now.toISOString() } : {}) });
+}
+
+/** What Heute has to say about the connection: it can fetch by itself now, or the access is gone. */
+export function garminNews(state: ConnectorState | undefined): 'offer' | 'lapsed' | undefined {
+  if (!state?.syncedAt) return undefined;
+  if (state.accessToken) return state.auto === undefined ? 'offer' : undefined;
+  return state.auto ? 'lapsed' : undefined;
 }
 
 /** What goes into the log; the service's own word for it does not. */
@@ -230,8 +271,9 @@ export async function disconnectGarmin(
   return { revoked, removed };
 }
 
-/** Deletes the person's synced activities and keeps the connection. */
+/** Deletes the person's synced activities and keeps the connection; they must not come back by themselves. */
 export async function deleteGarminActivities(profileId: Id): Promise<number> {
+  await db.connectors.update(garminStateId(profileId), { auto: false });
   return removeRecordedLogs(db, profileId, REF_PREFIX);
 }
 

@@ -12,6 +12,7 @@ import {
   peekRedirect,
   clearRedirect,
   startConnect,
+  setAutoSync,
   syncGarmin,
   type SyncSummary,
 } from '../garmin.ts';
@@ -155,6 +156,14 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
               </button>
             </div>
           )}
+          <label className="choice">
+            <input
+              type="checkbox"
+              checked={status.state.auto === true}
+              onChange={(e) => void setAutoSync(person.id, e.target.checked, new Date())}
+            />
+            <span>{t('garmin.auto')}</span>
+          </label>
           <div className="actions">
             <button type="button" disabled={working} onClick={() => void sync(person.id)}>
               {working ? t('garmin.syncing') : t('garmin.syncNow')}
