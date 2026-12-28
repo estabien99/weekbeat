@@ -249,10 +249,16 @@
       "data": "Sprache und Daten",
       "dataText": "Deutsch oder Englisch, sichern und übertragen",
       "look": "Aussehen",
-      "lookText": "Farben, dunkel oder mit viel Kontrast"
+      "lookText": "Gestaltung, Farben, dunkel oder mit viel Kontrast"
     }
   },
   "look": {
+    "themes": "Gestaltung",
+    "theme": {
+      "drum": "Drumcomputer",
+      "poster": "Konzertplakat",
+      "mixtape": "Mixtape"
+    },
     "colours": "Farbe",
     "follow": "Dunkel oder mit viel Kontrast, wenn dein Gerät so eingestellt ist",
     "colour": {

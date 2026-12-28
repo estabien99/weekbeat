@@ -9,11 +9,16 @@ Weekbeat is not affiliated with or endorsed by any provider it works with
 (e.g. Wellpass, Freeletics, Garmin, Google, Apple). Names are used only to
 describe compatibility.
 
-The built app bundles the fonts Barlow Condensed (Copyright 2017 The Barlow Project
-Authors) and VT323 (Copyright 2011 The VT323 Project Authors), both under the SIL
-Open Font License 1.1, via the Fontsource packages @fontsource/barlow-condensed and
-@fontsource/vt323, which include the licence text.
+The built app bundles these fonts, all under the SIL Open Font License 1.1, via
+Fontsource packages that include the licence text:
 
+- Barlow Condensed, Copyright 2017 The Barlow Project Authors
+- VT323, Copyright 2011 The VT323 Project Authors
+- Archivo, Copyright 2020 The Archivo Project Authors
+- Anton, Copyright 2020 The Anton Project Authors
+- Karla, Copyright 2019 The Karla Project Authors
+- Gochi Hand, Copyright (c) 2011, Juan Pablo del Peral (juandelperal@htfonts.com),
+  with Reserved Font Names "Gochi" and "Gochi Hand"
 The built app includes ical.js (https://github.com/kewisch/ical.js), used unmodified
 to read calendar files, under the Mozilla Public License 2.0
 (https://mozilla.org/MPL/2.0/). Its source code is available at that address and in

@@ -1,0 +1,274 @@
+/* The mixtape: a cassette, its keys and the paper inlay. Handwriting only for names and headings; everything that has
+   to be read closely is printed. */
+:root[data-theme='mixtape'] {
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 6px;
+  --r-xl: 12px;
+  --shadow: 3px 4px 0 var(--key-shade);
+  font-weight: 500;
+}
+:root[data-theme='mixtape'] :is(h1, h2) {
+  font-family: var(--font-name);
+  font-weight: 400;
+  line-height: 1.05;
+}
+:root[data-theme='mixtape'] h1 {
+  font-size: 1.75rem;
+  color: var(--text);
+}
+:root[data-theme='mixtape'] main h2 {
+  font-size: 2.4rem;
+}
+:root[data-theme='mixtape'] :is(h3, h4) {
+  font-weight: 800;
+}
+:root[data-theme='mixtape'] :is(button, a.btn, label.button) {
+  font-weight: 700;
+}
+:root[data-theme='mixtape'] .hero:not(.session-hero) {
+  --accent: var(--warm);
+  --on-accent: var(--on-warm);
+}
+
+/* The next session: its name on the label, the answers as the keys of the recorder. */
+:root[data-theme='mixtape'] .session-hero {
+  --hero-text: var(--text);
+  --hero-muted: var(--text);
+  --warm: var(--focus);
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 0;
+  background: transparent;
+}
+:root[data-theme='mixtape'] .session-hero .hero-head {
+  --shell: var(--hero-bg);
+  display: block;
+  margin: 4px 2px 6px;
+  padding: 16px 18px 0;
+  border-radius: 14px;
+  background: var(--shell);
+  box-shadow: 0 7px 0 var(--tape-shadow);
+  transform: rotate(-1.2deg);
+}
+:root[data-theme='mixtape'] .session-hero .hero-head > div {
+  gap: 0;
+  padding: 10px 16px 8px;
+  border-radius: 8px 8px 0 0;
+  background: var(--surface);
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .session-hero .hero-title {
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--line);
+  font-family: var(--font-name);
+  font-size: min(3.4rem, calc(152cqi / var(--longest)));
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .session-hero .eyebrow {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme='mixtape'] .session-hero .meta {
+  padding-top: 4px;
+  font: 400 1.45rem/1.15 var(--font-name);
+  color: var(--pen);
+}
+.cassette {
+  display: block;
+  width: 100%;
+}
+.cassette .hot {
+  fill: var(--hot);
+}
+.cassette .stripe {
+  fill: var(--tape-stripe);
+}
+.cassette .shell {
+  fill: var(--hero-bg);
+}
+.cassette .paper {
+  fill: var(--surface);
+}
+.cassette .window {
+  fill: #e9d3c6;
+}
+.cassette .tape {
+  fill: #5b3a2c;
+}
+.cassette .groove {
+  fill: none;
+  stroke: #7a5341;
+  stroke-width: 1.5;
+}
+.cassette .foot {
+  fill: var(--hero-chip);
+}
+.cassette .holes {
+  fill: var(--bg);
+}
+:root[data-theme='mixtape'] .session-hero .actions {
+  --hero-text: var(--nav-text);
+  gap: 8px;
+  padding: 8px 8px 14px;
+  border-radius: 10px;
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+:root[data-theme='mixtape'] .session-hero .actions > :is(button, a.btn) {
+  flex: 1 1 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 80px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px 4px 8px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: 0 6px 0 var(--key-shade);
+}
+:root[data-theme='mixtape'] .session-hero .actions > button.cta {
+  background: var(--hot);
+  color: var(--on-hot);
+  box-shadow: 0 6px 0 var(--hot-deep);
+}
+:root[data-theme='mixtape'] .session-hero .actions > :is(button, a.btn):active {
+  transform: translateY(4px);
+}
+:root[data-theme='mixtape'] .session-hero .actions > a.btn {
+  flex: 1 1 100%;
+  min-height: 52px;
+  margin-bottom: 4px;
+}
+:root[data-theme='mixtape'] .session-hero .actions > .card-why :is(summary, p) {
+  color: var(--hero-text);
+}
+/* The signs on the keys: play, and on to the next one. */
+:root[data-theme='mixtape'] .session-hero .actions > button::before {
+  content: '';
+  width: 26px;
+  height: 18px;
+  background: currentColor;
+  clip-path: polygon(
+    0 0,
+    42% 50%,
+    42% 0,
+    84% 50%,
+    84% 0,
+    100% 0,
+    100% 100%,
+    84% 100%,
+    84% 50%,
+    42% 100%,
+    42% 50%,
+    0 100%
+  );
+}
+:root[data-theme='mixtape'] .session-hero .actions > button.cta::before {
+  width: 18px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* The week: tape marks. */
+:root[data-theme='mixtape'] .day-mark {
+  border-radius: 50%;
+}
+:root[data-theme='mixtape'] .day-mark.done {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+
+/* Woche is the inlay: side A until Thursday, side B from Friday. */
+:root[data-theme='mixtape'] .week-rows {
+  gap: 0;
+}
+:root[data-theme='mixtape'] .week-rows > li {
+  gap: 0;
+  background: var(--surface);
+  border-bottom: 2px solid var(--line);
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+:root[data-theme='mixtape'] .week-rows > li:nth-child(5) {
+  margin-top: 20px;
+}
+:root[data-theme='mixtape'] .week-rows > li:is(:first-child, :nth-child(5))::before {
+  content: 'A' / '';
+  padding: 4px 14px;
+  background: var(--hot);
+  color: var(--on-hot);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+:root[data-theme='mixtape'] .week-rows > li:nth-child(5)::before {
+  content: 'B' / '';
+}
+:root[data-theme='mixtape'] .strip-day {
+  min-height: 54px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:root[data-theme='mixtape'] .strip-day.today {
+  background: var(--accent-soft);
+}
+:root[data-theme='mixtape'] .strip-title {
+  margin-right: 10px;
+  font: 400 1.75rem/1.1 var(--font-name);
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .strip-line.done .strip-title {
+  text-decoration: line-through 3px;
+}
+:root[data-theme='mixtape'] .strip-info {
+  display: inline-block;
+  color: var(--muted);
+}
+:root[data-theme='mixtape'] .strip-line .day-mark {
+  display: none;
+}
+:root[data-theme='mixtape'] .strip-day[aria-pressed='true'] {
+  box-shadow: inset 8px 0 0 var(--mark);
+  padding-left: 18px;
+}
+:root[data-theme='mixtape'] section.day {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-theme='mixtape'] .tabbar {
+  background: var(--nav-bg);
+  border-top: 0;
+}
+:root[data-theme='mixtape'] .tabbar a {
+  color: var(--nav-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+:root[data-theme='mixtape'] .tabbar a[aria-current='page'] {
+  background: var(--nav-on);
+  color: var(--on-nav);
+}
+:root[data-theme='mixtape'] .tabbar .tab-icon {
+  background: transparent;
+}
+@media (max-width: 899.98px) {
+  :root[data-theme='mixtape'] .tabbar {
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  :root[data-theme='mixtape'] .tabbar a {
+    min-height: 64px;
+    border-radius: 0;
+  }
+}

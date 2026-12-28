@@ -25,6 +25,12 @@ async function expectAccessible(page: Page) {
   expect(r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`)).toEqual(
     [],
   );
+  // Text in exactly the colour of its ground is only "incomplete" for axe, not a violation.
+  const unseen = r.incomplete
+    .filter((v) => v.id === 'color-contrast')
+    .flatMap((v) => v.nodes)
+    .filter((n) => n.any.some((c) => (c.data as { messageKey?: string } | null)?.messageKey === 'equalRatio'));
+  expect(unseen.map((n) => n.target.join(' '))).toEqual([]);
 }
 
 /**
@@ -2784,6 +2790,59 @@ for (const lang of ['de', 'en'] as const) {
       await shows(dark ? 'dark' : 'blue');
       await expect(pick('blue')).toHaveAttribute('aria-pressed', 'true');
     });
+
+    for (const theme of ['poster', 'mixtape'] as const)
+      test(`look: ${theme} on the screens that are used most, in every colour (${lang})`, async ({ page }, info) => {
+        const project = info.project.name;
+        const dark = project === 'narrow-dark';
+        test.setTimeout(120_000);
+        await runSetup(page, lang, [
+          ['wednesday', 'evening'],
+          ['saturday', 'morning'],
+        ]);
+        const alex = await firstRow<{ id: string; name: string }>(page, 'profiles');
+        await seed(page, {
+          profiles: [alex, { ...alex, id: 'sam', name: 'Sam' }],
+          ...trackWeek(alex.id, 'sam'),
+        });
+        const check = async (name: string) => {
+          await expect(page.locator('main h2, main h3').first()).toBeVisible();
+          await expectAccessible(page);
+          await expectNoHorizontalScroll(page);
+          await expectTextFitsAt200(page);
+          await shot(page, `35-${theme}-${name}`, project, lang);
+        };
+        await page.goto('/#/ich/aussehen');
+        await page
+          .getByRole('group', { name: t.look.themes })
+          .getByRole('button', { name: t.look.theme[theme], exact: true })
+          .click();
+        const root = page.locator('html');
+        await expect(root).toHaveAttribute('data-theme', theme);
+        await page.getByRole('checkbox', { name: t.look.follow }).uncheck();
+        const colours = page.getByRole('group', { name: t.look.colours }).getByRole('button');
+        await expect(colours).toHaveCount(5);
+        await check('look');
+        for (const i of dark ? [3] : [0, 1, 2, 3, 4]) {
+          await page.goto('/#/ich/aussehen');
+          await colours.nth(i).click();
+          await expect(colours.nth(i)).toHaveAttribute('aria-pressed', 'true');
+          for (const [name, where] of [
+            ['today', '/#/heute'],
+            ['week', '/#/woche'],
+          ] as const) {
+            await page.goto(where);
+            await check(`${i}-${name}`);
+          }
+        }
+        // The first colour once more, on everything else.
+        await page.goto('/#/ich/aussehen');
+        await colours.nth(dark ? 3 : 0).click();
+        for (const where of ['pfad', 'reise', 'track', 'abenteuer', 'ich', 'ich/personen', 'ich/band', 'muster']) {
+          await page.goto(`/#/${where}`);
+          await check(where.replace('/', '-'));
+        }
+      });
 
     test(`Heute: the week in one number, kilometres, ten minutes, a recorded ride (${lang})`, async ({
       page,

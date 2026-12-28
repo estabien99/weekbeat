@@ -23,6 +23,7 @@ import {
   type Profile,
   type ReplanOffer,
 } from '../../core/index.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { StoryCard } from '../components/StoryCard.tsx';
@@ -225,13 +226,13 @@ export function Today({ profile }: { profile: Profile }) {
         eyebrow={eyebrow}
         title={name}
         meta={[
-          t('today.minutes', { count: s.durationMin }),
           s.status !== 'done' && s.distanceKm !== undefined && t('distance.km', { km: kmText(s.distanceKm, lang) }),
           placeName(s.placeId),
         ]
-          .filter(Boolean)
-          .join(' · ')}
+          .filter((x) => typeof x === 'string')
+          .filter(Boolean)}
         minutes={s.durationMin}
+        kind={activityCatalogue.find((a) => a.id === s.activityTypeId)?.category}
         why={hasSetTime(s) ? s.why[lang] : undefined}
       >
         {storms.has(s.id) && <p className="weather-note">{t(s.booking ? 'weather.stormBooked' : 'today.storm')}</p>}

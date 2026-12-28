@@ -236,27 +236,30 @@ export function WeekView({
     windows: TimeWindow[];
     past: boolean;
   }): DayLine[] => {
-    const line = (s: PlannedSession) =>
-      `${sessionName(s, lang)}, ${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
+    const info = (s: PlannedSession) => `${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
+    const line = (s: PlannedSession) => `${sessionName(s, lang)}, ${info(s)}`;
     const lines: DayLine[] = [
       ...x.sessions.map((s) =>
         s.status === 'done'
           ? {
               name: sessionName(s, lang),
+              info: t('today.dayState.done'),
               text: `${sessionName(s, lang)}: ${t('today.dayState.done')}`,
               look: 'done' as const,
             }
           : s.status === 'missed'
             ? { text: `${sessionName(s, lang)}: ${t('week.fellOut')}`, look: 'none' as const }
-            : { name: sessionName(s, lang), text: line(s), look: 'planned' as const },
+            : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const },
       ),
       ...x.logs.map((m) => ({
         name: sessionName(m.primary, lang),
+        info: t('today.dayState.done'),
         text: `${sessionName(m.primary, lang)}: ${t('today.dayState.done')}`,
         look: 'done' as const,
       })),
       ...x.proposals.map((s) => ({
         name: sessionName(s, lang),
+        info: `${t('plan.proposed')}: ${info(s)}`,
         text: `${t('plan.proposed')}: ${line(s)}`,
         look: 'possible' as const,
       })),
@@ -793,7 +796,15 @@ export function WeekView({
                     <span className="strip-lines">
                       {lines.map((x, n) => (
                         <span key={n} className={`strip-line ${x.look}`}>
-                          <span className="strip-text">{x.text}</span>
+                          {x.name ? (
+                            <span className="strip-text">
+                              <span className="strip-title">{x.name}</span>
+                              <span className="sr-only">, </span>
+                              <span className="strip-info">{x.info}</span>
+                            </span>
+                          ) : (
+                            <span className="strip-text">{x.text}</span>
+                          )}
                           <DayMark look={x.look} />
                         </span>
                       ))}

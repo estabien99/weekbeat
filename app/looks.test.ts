@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOKS } from '../core/index.ts';
+import { LOOKS, THEMES, type Theme } from '../core/index.ts';
 import css from './looks.css?raw';
 
 const tokens = (theme: string, colour: string) => {
@@ -32,11 +32,27 @@ const TEXT = [
   ['hero-muted', 'hero-chip'],
   ['hero-error', 'hero-bg'],
   ['on-error', 'error'],
-  ['lcd-ink', 'lcd'],
-  ['on-today', 'pad-today'],
-  ['on-plan', 'pad-plan'],
   ['nav-text', 'nav-bg'],
 ] as const;
+/** Pairs that only one look has. */
+const OWN: Record<Theme, readonly (readonly string[])[]> = {
+  drum: [
+    ['lcd-ink', 'lcd'],
+    ['on-today', 'pad-today'],
+    ['on-plan', 'pad-plan'],
+  ],
+  poster: [
+    ['on-hot', 'hot'],
+    ['on-nav', 'nav-on'],
+  ],
+  mixtape: [
+    ['on-hot', 'hot'],
+    ['on-nav', 'nav-on'],
+    ['pen', 'surface'],
+    ['pen', 'accent-soft'],
+    ['muted', 'accent-soft'],
+  ],
+};
 /** What shows a control or its state; 3:1. */
 const PARTS = [
   ['field-line', 'bg'],
@@ -44,18 +60,20 @@ const PARTS = [
   ['focus', 'bg'],
   ['mark', 'bg'],
   ['mark', 'surface'],
-  ['nav-on', 'nav-bg'],
 ] as const;
 
 describe('the colours of every look', () => {
-  it.each(LOOKS.drum.map((colour) => ['drum', colour]))('%s, %s: text and controls stand out', (theme, colour) => {
-    const c = tokens(theme, colour);
-    const weak = (pairs: readonly (readonly string[])[], min: number) =>
-      pairs
-        .map(([a, b]) => ({ pair: `${a} on ${b}`, ratio: contrast(c[a!]!, c[b!]!) }))
-        .filter((x) => !(x.ratio >= min))
-        .map((x) => `${x.pair}: ${x.ratio.toFixed(1)}`);
-    expect(weak(TEXT, colour === 'contrast' ? 7 : 4.5)).toEqual([]);
-    expect(weak(PARTS, 3)).toEqual([]);
-  });
+  it.each(THEMES.flatMap((theme) => LOOKS[theme].map((colour) => [theme, colour] as const)))(
+    '%s, %s: text and controls stand out',
+    (theme, colour) => {
+      const c = tokens(theme, colour);
+      const weak = (pairs: readonly (readonly string[])[], min: number) =>
+        pairs
+          .map(([a, b]) => ({ pair: `${a} on ${b}`, ratio: contrast(c[a!]!, c[b!]!) }))
+          .filter((x) => !(x.ratio >= min))
+          .map((x) => `${x.pair}: ${x.ratio.toFixed(1)}`);
+      expect(weak([...TEXT, ...OWN[theme]], colour === 'contrast' ? 7 : 4.5)).toEqual([]);
+      expect(weak(PARTS, 3)).toEqual([]);
+    },
+  );
 });

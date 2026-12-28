@@ -1,0 +1,268 @@
+/* The gig poster: flat ink on one colour, thick lines, no boxes. What is printed large is a name. */
+:root[data-theme='poster'] {
+  --r-sm: 0;
+  --r-md: 0;
+  --r-lg: 0;
+  --r-xl: 0;
+  --shadow: none;
+  font-weight: 500;
+}
+:root[data-theme='poster'] :is(h1, h2) {
+  font-family: var(--font-name);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] h1 {
+  color: var(--text);
+}
+:root[data-theme='poster'] main h2 {
+  font-size: 2.4rem;
+}
+:root[data-theme='poster'] :is(h3, h4) {
+  font-weight: 800;
+}
+:root[data-theme='poster'] .top {
+  padding-bottom: 10px;
+  border-bottom: 5px solid var(--line);
+}
+:root[data-theme='poster'] .stack > .card,
+:root[data-theme='poster'] .stack > * > .card {
+  padding: 16px 0 4px;
+  border: 0;
+  border-top: 4px solid var(--line);
+  background: transparent;
+}
+
+/* Buttons: printed blocks and thick frames. */
+:root[data-theme='poster'] :is(button, a.btn, label.button) {
+  border-width: 3px;
+  font-weight: 800;
+}
+:root[data-theme='poster'] :is(button.cta, a.cta) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+/* No rounded corners on paper. */
+:root[data-theme='poster'] :is(input:not([type='radio']), .choice, .badge) {
+  border-radius: 0;
+}
+/* On a printed block the buttons take the colour of the paper. */
+:root[data-theme='poster'] .hero:not(.session-hero) {
+  --accent: var(--warm);
+  --on-accent: var(--on-warm);
+}
+:root[data-theme='poster'] .joke {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+
+/* The next session is the poster itself. */
+:root[data-theme='poster'] .session-hero {
+  --hero-text: var(--text);
+  --hero-muted: var(--text);
+  --warm: var(--focus);
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  background: transparent;
+}
+:root[data-theme='poster'] .session-hero .hero-title {
+  margin: 2px 0 6px;
+  font-family: var(--font-name);
+  font-size: min(7rem, calc(205cqi / var(--longest)));
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .session-hero :is(.eyebrow, .meta) {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.poster-picture {
+  position: relative;
+  overflow: hidden;
+}
+.poster-art {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+}
+.poster-art .hot {
+  fill: var(--hot);
+}
+.poster-art .deep {
+  fill: var(--hot-deep);
+}
+.poster-art .page {
+  fill: var(--bg);
+}
+.poster-art .line {
+  fill: none;
+  stroke: var(--hot-deep);
+  stroke-width: 6;
+}
+.poster-star {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  transform: rotate(9deg);
+}
+.poster-star > * {
+  grid-area: 1 / 1;
+}
+.poster-star polygon {
+  fill: var(--text);
+}
+.poster-star span {
+  width: 60px;
+  font: 400 26px/1.05 var(--font-name);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--bg);
+}
+:root[data-theme='poster'] .session-hero .actions {
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 5px solid var(--line);
+}
+:root[data-theme='poster'] .session-hero .actions > :is(button, a.btn) {
+  flex: 2 1 118px;
+  min-height: 62px;
+  padding: 6px 12px;
+  line-height: 1.15;
+}
+:root[data-theme='poster'] .session-hero .actions > button.cta {
+  flex: 3 1 150px;
+  font: 400 1.7rem/1.1 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .session-hero .actions > a.btn {
+  flex: 1 1 100%;
+  min-height: 52px;
+}
+
+/* The week in numbers: how much of it is played. */
+:root[data-theme='poster'] .week-card h3 {
+  font: 400 1.9rem/1.1 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .day-mark {
+  border-radius: 0;
+}
+:root[data-theme='poster'] .day-mark.done {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+:root[data-theme='poster'] .day-mark.planned {
+  border-width: 3px;
+  background: transparent;
+}
+:root[data-theme='poster'] .week-dots .now .day-mark {
+  background: var(--text);
+}
+
+/* Woche is the line-up: one act per line. */
+:root[data-theme='poster'] .week-rows {
+  gap: 0;
+  border-top: 5px solid var(--line);
+}
+:root[data-theme='poster'] .week-rows > li {
+  gap: 0;
+  border-bottom: 3px solid var(--line);
+}
+:root[data-theme='poster'] .strip-day {
+  min-height: 60px;
+  padding: 10px 6px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme='poster'] .strip-day .strip-name {
+  font: 400 1.35rem/1.1 var(--font-name);
+  text-transform: uppercase;
+  color: inherit;
+}
+:root[data-theme='poster'] .strip-title {
+  display: block;
+  font: 400 clamp(1.7rem, 8cqi, 2.8rem) / 1.12 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .strip-info {
+  font-weight: 700;
+}
+:root[data-theme='poster'] .strip-line .day-mark {
+  display: none;
+}
+:root[data-theme='poster'] .strip-line.done .strip-info {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  background: var(--hot);
+  color: var(--on-hot);
+  font: 400 1rem/1.4 var(--font-name);
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+:root[data-theme='poster'] .strip-day.today {
+  --muted: var(--on-hot);
+  background: var(--hot);
+  color: var(--on-hot);
+}
+:root[data-theme='poster'] .strip-day.today .strip-line.done .strip-info {
+  background: var(--on-hot);
+  color: var(--hot);
+}
+:root[data-theme='poster'] .strip-day[aria-pressed='true'] {
+  box-shadow: inset 10px 0 0 var(--mark);
+  padding-left: 20px;
+}
+:root[data-theme='poster'] section.day {
+  padding: 12px 0 16px;
+  border: 0;
+  background: transparent;
+}
+:root[data-theme='poster'] .session {
+  border: 0;
+  border-left: 5px solid var(--line);
+  padding: 4px 0 6px 14px;
+  background: transparent;
+}
+:root[data-theme='poster'] .session.proposed {
+  border-left-style: dashed;
+}
+
+:root[data-theme='poster'] .tabbar {
+  background: var(--nav-bg);
+  border-top: 0;
+}
+:root[data-theme='poster'] .tabbar a {
+  color: var(--nav-text);
+  font: 400 0.95rem/1.2 var(--font-name);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .tabbar a[aria-current='page'] {
+  background: var(--nav-on);
+  color: var(--on-nav);
+  box-shadow: inset 0 5px 0 var(--nav-text);
+}
+:root[data-theme='poster'] .tabbar .tab-icon {
+  background: transparent;
+}
+@media (max-width: 899.98px) {
+  :root[data-theme='poster'] .tabbar {
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  :root[data-theme='poster'] .tabbar a {
+    min-height: 64px;
+  }
+}
