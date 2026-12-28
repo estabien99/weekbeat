@@ -57,7 +57,25 @@
     "takenOut_one": "{{count}} session is out. New suggestions follow if something fits.",
     "takenOut_other": "{{count}} sessions are out. New suggestions follow if something fits.",
     "booked": "Booked, so it stays: {{list}}. Remember to cancel if you are not going.",
-    "titleNext": "Next week is different"
+    "titleNext": "Next week is different",
+    "someShort": "a little less than usual",
+    "some": "A little less"
+  },
+  "restart": {
+    "title": "Start small again?",
+    "text": "Good to have you here! This takes you back into your rhythm, week by week:",
+    "this": "This week",
+    "next": "Next week",
+    "afterNext": "The week after",
+    "then": "After that",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "half": "half as much",
+    "some": "a little less",
+    "usual": "as usual",
+    "start": "Start small",
+    "no": "Straight back to usual",
+    "saved": "Saved. Your next weeks grow back slowly."
   },
   "settings": {
     "language": "Language",

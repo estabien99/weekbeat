@@ -175,8 +175,8 @@ export interface FixedDate {
 export interface OtherWeek {
   /** Its Monday. */
   week: IsoDate;
-  /** Half the goals, as in a quieter week. */
-  lighter?: true;
+  /** Half the goals, as in a quieter week; `some` is three quarters, on the way back from a break. */
+  lighter?: true | 'some';
   days: OtherDay[];
 }
 

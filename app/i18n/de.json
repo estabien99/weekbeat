@@ -57,7 +57,25 @@
     "takenOut_one": "{{count}} Einheit ist raus. Neue Vorschläge kommen, wenn etwas passt.",
     "takenOut_other": "{{count}} Einheiten sind raus. Neue Vorschläge kommen, wenn etwas passt.",
     "booked": "Gebucht und bleibt stehen: {{list}}. Denk ans Absagen, wenn du nicht hingehst.",
-    "titleNext": "Nächste Woche ist anders"
+    "titleNext": "Nächste Woche ist anders",
+    "someShort": "etwas weniger als sonst",
+    "some": "Etwas weniger"
+  },
+  "restart": {
+    "title": "Klein wieder anfangen?",
+    "text": "Schön, dass du da bist! So kommst du Woche für Woche zurück in deinen Rhythmus:",
+    "this": "Diese Woche",
+    "next": "Nächste Woche",
+    "afterNext": "Übernächste Woche",
+    "then": "Danach",
+    "sessions_one": "{{count}} Einheit",
+    "sessions_other": "{{count}} Einheiten",
+    "half": "halb so viel",
+    "some": "etwas weniger",
+    "usual": "wie immer",
+    "start": "Klein anfangen",
+    "no": "Gleich wie immer",
+    "saved": "Gespeichert. Die nächsten Wochen wachsen langsam wieder."
   },
   "settings": {
     "language": "Sprache",

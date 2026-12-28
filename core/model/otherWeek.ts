@@ -48,7 +48,7 @@ export async function setOtherWeek(
     const others = (p.otherWeeks ?? []).filter((w) => w.week !== week);
     const next: OtherWeek[] =
       days.length > 0 || change?.lighter
-        ? [...others, { week, days, ...(change?.lighter ? { lighter: true as const } : {}) }]
+        ? [...others, { week, days, ...(change?.lighter ? { lighter: change.lighter } : {}) }]
         : others;
     next.sort((a, b) => a.week.localeCompare(b.week));
     await db.profiles.update(id, { otherWeeks: next.length > 0 ? next : undefined });

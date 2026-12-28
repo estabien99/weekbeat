@@ -1382,6 +1382,19 @@ a.btn {
 }
 
 /* A week that is different (#230): the setup's grid on a light card. */
+.restart-weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.restart-weeks li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
 .other-week h4 {
   margin: 0;
 }

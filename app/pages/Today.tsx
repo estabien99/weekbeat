@@ -43,6 +43,7 @@ import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
+import { RestartCard } from '../components/RestartCard.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TrackCard } from '../components/TrackCard.tsx';
@@ -362,6 +363,8 @@ export function Today({ profile }: { profile: Profile }) {
           onDone={setMessage}
         />
       )}
+
+      <RestartCard profile={profile} now={now} onSaved={setMessage} />
 
       {todays
         .filter((s) => s.id !== question?.session.id)
