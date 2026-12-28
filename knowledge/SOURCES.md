@@ -159,3 +159,9 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   …) say so in `mappingNote` and are `medium`. Padel is left out: the Compendium has no row for it. Impact levels and
   muscle groups stay empty until a source is read. intervals.icu type names come from its
   [API description](https://intervals.icu/api/v1/docs); it has no type for boxing, dancing or Tabata.
+- **Big goal (#230, 28.12.2026):** `long-session-step` and `taper-endurance` were read on PubMed Central (abstract and
+  conclusions), `cdc-talk-test` on the CDC page. Ours, not sourced: the same 10 % for rides, hikes and swims (studied on runs only), the last two weeks with
+  less (the review says up to 21 days), at most one brisk session a week and none for beginners, and the lengths of the
+  sessions next to the long one. The app never says that small steps prevent injuries; it only takes them. Not read, so
+  not used: Seiler-style reviews on how much training should be easy, and Fokkema 2020 on the longest run before a
+  marathon (PubMed Central and PubMed showed a browser check, the publisher's page is not reachable from here).

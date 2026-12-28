@@ -78,6 +78,8 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const same: Option = {
     activity,
     durationMin: affected.durationMin,
+    distanceKm: affected.distanceKm,
+    effort: affected.effort,
     equipment: typical?.equipment ?? [],
     ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
     origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
@@ -108,7 +110,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const homeOptions = [same, ...optionsFor(week, input).options]
     // Sessions tied to places (e.g. weights only at the gym) do not work at home.
     .filter((o) => o.equipment.length === 0 && !o.placeIds)
-    .map((o) => ({ ...o, durationMin: FALLBACK_MIN, equipment: [] }));
+    .map((o) => ({ ...o, durationMin: FALLBACK_MIN, distanceKm: undefined, effort: undefined, equipment: [] }));
   const fallback = rank(candidatesFor(week, homeOptions, input.places, [], input).filter(atHome), cctx, sctx, weights)
     .filter(later)
     // Stable sort: the same activity first, otherwise rank order.
