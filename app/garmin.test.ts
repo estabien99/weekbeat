@@ -319,6 +319,39 @@ describe('disconnecting', () => {
   });
 });
 
+describe('deleting what was taken over (#259)', () => {
+  const unknown = () =>
+    json([
+      {
+        id: 'i9',
+        source: 'GARMIN_CONNECT',
+        start_date_local: '2026-12-08T18:00:00',
+        type: 'Workout',
+        moving_time: 3600,
+      },
+    ]);
+
+  it('forgets recordings that wait for an answer, too', async () => {
+    await connect();
+    expect((await syncGarmin('p1', now, fetchStub({ [LIST]: unknown }).fn)).unsorted).toBe(1);
+    expect(await deleteGarminActivities('p1')).toBe(1);
+    const row = await db.connectors.get('intervals-icu:p1');
+    expect(row?.unsorted).toBeUndefined();
+    expect(row?.leftOut).toBeUndefined();
+    expect(row?.accessToken).toBeTruthy();
+  });
+
+  it('lets a fetch that is under way bring nothing back', async () => {
+    await connect();
+    const slow: typeof fetch = async () => {
+      await deleteGarminActivities('p1');
+      return unknown();
+    };
+    expect(await syncGarmin('p1', now, slow)).toEqual({ added: 0, unsorted: 0, unavailable: 0 });
+    expect((await db.connectors.get('intervals-icu:p1'))?.unsorted).toBeUndefined();
+  });
+});
+
 describe('after an import with other people', () => {
   const state = (id: string, profileId: string, accessToken?: string) => ({
     id,

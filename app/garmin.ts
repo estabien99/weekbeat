@@ -145,10 +145,14 @@ export interface SyncSummary {
   unavailable: number;
 }
 
+/** How often each person's recordings were deleted: a fetch that began before must not bring them back. */
+const deletions = new Map<Id, number>();
+
 /** Fetches the person's activities of the last weeks and logs the new ones. */
 export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch = fetch): Promise<SyncSummary> {
   const state = await db.connectors.get(garminStateId(profileId));
   if (!state?.accessToken || !state.consentAt) throw new IntervalsError('unauthorized', 'Not connected');
+  const deleted = deletions.get(profileId);
   const from = weekStartOf(now);
   from.setDate(from.getDate() - WEEKS_BACK * 7);
   let page;
@@ -164,9 +168,10 @@ export async function syncGarmin(profileId: Id, now: Date, fetchFn: typeof fetch
     }
     throw e;
   }
-  // Disconnected while it was fetching: nothing more is taken over.
+  // Disconnected or deleted while it was fetching: nothing more is taken over.
   const fresh = await db.connectors.get(state.id);
-  if (fresh?.accessToken !== state.accessToken) return { added: 0, unsorted: 0, unavailable: 0 };
+  if (fresh?.accessToken !== state.accessToken || deletions.get(profileId) !== deleted)
+    return { added: 0, unsorted: 0, unavailable: 0 };
   // The catalogue first (the app's activities), then any the household added, so the match is the same every time.
   const own = (await db.activityTypes.toArray()).filter((a) => !activityCatalogue.some((c) => c.id === a.id));
   const types = [...activityCatalogue, ...own];
@@ -271,10 +276,22 @@ export async function disconnectGarmin(
   return { revoked, removed };
 }
 
-/** Deletes the person's synced activities and keeps the connection; they must not come back by themselves. */
+/**
+ * Forgets the recordings that wait for an answer and stops fetching by itself, so nothing deleted comes back on its
+ * own. Returns how many were waiting.
+ */
+export async function forgetRecordings(profileId: Id): Promise<number> {
+  deletions.set(profileId, (deletions.get(profileId) ?? 0) + 1);
+  const id = garminStateId(profileId);
+  const waiting = (await db.connectors.get(id))?.unsorted?.length ?? 0;
+  await db.connectors.update(id, { auto: false, unsorted: undefined, leftOut: undefined });
+  return waiting;
+}
+
+/** Deletes what was taken over for the person, waiting recordings included, and keeps the connection. */
 export async function deleteGarminActivities(profileId: Id): Promise<number> {
-  await db.connectors.update(garminStateId(profileId), { auto: false });
-  return removeRecordedLogs(db, profileId, REF_PREFIX);
+  const waiting = await forgetRecordings(profileId);
+  return waiting + (await removeRecordedLogs(db, profileId, REF_PREFIX));
 }
 
 /** The person's connection (null when none) and how many synced activities they have. */
@@ -296,6 +313,11 @@ export async function dropReplacedConnections(fetchFn: typeof fetch = fetch): Pr
   const gone = (await db.connectors.toArray()).filter((c) => c.profileId && !people.has(c.profileId));
   // Off the device first: closing the app while intervals.icu is slow must not leave a token behind.
   await db.connectors.bulkDelete(gone.map((c) => c.id));
-  const revoked = await Promise.all(gone.flatMap((c) => (c.accessToken ? [revoke(c.accessToken, fetchFn)] : [])));
-  return { unrevoked: revoked.filter((ok) => !ok).length };
+  return { unrevoked: await revokeAll(gone, fetchFn) };
+}
+
+/** Withdraws the access of connections that are off the device already; returns how many it could not reach. */
+export async function revokeAll(states: readonly ConnectorState[], fetchFn: typeof fetch = fetch): Promise<number> {
+  const revoked = await Promise.all(states.flatMap((c) => (c.accessToken ? [revoke(c.accessToken, fetchFn)] : [])));
+  return revoked.filter((ok) => !ok).length;
 }

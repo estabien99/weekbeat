@@ -280,7 +280,7 @@
       "game": "Game and humour",
       "gameText": "With the game or plain, playing together, jokes",
       "data": "Language and data",
-      "dataText": "German or English, back up and move",
+      "dataText": "German or English, back up, move, start over",
       "look": "Look",
       "lookText": "Style, colours, dark or high contrast"
     }
@@ -587,6 +587,27 @@
     },
     "exportFailed": "That did not work and nothing was saved. Check the free storage and try again.",
     "importedUnrevoked": "The earlier access to intervals.icu is deleted from this device. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
+  },
+  "startOver": {
+    "title": "Start over",
+    "explain": "You can also change everything one by one, without deleting anything. Here you start from scratch.",
+    "history": "Delete the history of {{name}}",
+    "history_self": "Delete my history",
+    "historyTitle": "Delete the history of {{name}}?",
+    "historyTitle_self": "Delete your history?",
+    "historyGone": "Gone: planned and done sessions, points, journeys, routines, practice blocks, stories and pictures.",
+    "historyStays": "Kept: goals, times, places, training plans, own exercises and the result of the health self-check.",
+    "historyGarmin": "Garmin activities no longer come by themselves afterwards. If you tap “Fetch now”, the last weeks are back.",
+    "historyDone": "The history is deleted.",
+    "all": "Delete everything",
+    "allTitle": "Delete everything on this device?",
+    "allText": "Everyone is deleted, with history, settings and connections. Then the setup starts.",
+    "noUndo": "This cannot be undone.",
+    "historyYes": "Yes, delete history",
+    "allYes": "Yes, delete everything",
+    "backup": "Save as a file first",
+    "failed": "That did not work. Please try again.",
+    "unrevoked": "Everything on this device is deleted. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
   },
   "interview": {
     "progress": "Question {{n}} of {{of}}",
@@ -982,7 +1003,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -996,7 +1017,7 @@
     },
     "control": {
       "title": "You are in control",
-      "text": "Under “Me” → “Language and data” you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
+      "text": "Under “Me” → “Language and data” you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. In the same place you delete your history or everything on this device. You can also clear this site's data in your browser settings or remove the installed app."
     },
     "rights": {
       "title": "Your rights",
