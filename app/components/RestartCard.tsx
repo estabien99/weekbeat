@@ -1,7 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { breakSince, startRestart, toIsoDate, weekOf, type PlannedSession, type Profile } from '../../core/index.ts';
+import {
+  isAppointment,
+  breakSince,
+  startRestart,
+  toIsoDate,
+  weekOf,
+  type PlannedSession,
+  type Profile,
+} from '../../core/index.ts';
 import { db } from '../db.ts';
 import { localIso, stillToCome } from '../otherWeek.ts';
 import { beyondRestart, declineRestart, restartDeclined, restartSteps } from '../restart.ts';
@@ -66,7 +74,7 @@ export function RestartCard({
       logs.filter((l) => l.start >= monday),
       coming,
     );
-    const planned = coming.filter((s) => !s.booking);
+    const planned = coming.filter((s) => !isAppointment(s));
     // Only a goal in sessions says how many are too many; with others the person looks through what is planned.
     const ask = suggested.length > 0 || (usual === undefined && planned.length > 0);
     if (ask) setOut({ planned, suggested });

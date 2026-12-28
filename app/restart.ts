@@ -1,4 +1,5 @@
 import {
+  isAppointment,
   gameGoals,
   goalCovers,
   isMix,
@@ -79,7 +80,7 @@ export function beyondRestart(
       activityCatalogue.find((a) => a.id === id),
     );
   const done = mergedSessions(logs.filter((l) => !l.micro)).filter((m) => covered(m.primary.activityTypeId)).length;
-  const booked = coming.filter((s) => s.booking).length;
-  const free = coming.filter((s) => !s.booking);
+  const booked = coming.filter(isAppointment).length;
+  const free = coming.filter((s) => !isAppointment(s));
   return free.slice(Math.max(0, goal.target - done - booked)).map((s) => s.id);
 }

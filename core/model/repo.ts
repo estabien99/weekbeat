@@ -331,7 +331,9 @@ export async function setFixedDates(db: WeekbeatDB, id: Id, dates: readonly Fixe
     if (!Number.isInteger(d.durationMin) || d.durationMin < 1)
       throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
   }
-  const n = await db.profiles.update(id, { fixedDates: dates.length > 0 ? [...dates] : undefined });
+  // A name is optional: without one the date is just a date.
+  const rows = dates.map(({ with: who, ...d }) => (who?.trim() ? { ...d, with: who.trimStart() } : d));
+  const n = await db.profiles.update(id, { fixedDates: rows.length > 0 ? rows : undefined });
   if (n === 0 && !(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
 }
 

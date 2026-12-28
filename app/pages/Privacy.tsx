@@ -23,6 +23,7 @@ const SECTIONS = [
   'connectors',
   'weather',
   'calendar',
+  'invite',
   'garmin',
 ] as const;
 

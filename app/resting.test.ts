@@ -40,6 +40,8 @@ describe('sessions on days the plan rests', () => {
   it('keeps booked classes, what is done, and other people’s sessions', () => {
     const rests = restingCheck(paused, '2026-11-24');
     expect(rests(session('2026-11-25', { booking: {} }))).toBe(false);
+    expect(rests(session('2026-11-25', { meet: { with: 'Alex' } }))).toBe(false);
+    expect(rests(session('2026-11-25', { meet: { asked: true } }))).toBe(true);
     expect(rests(session('2026-11-25', { status: 'done' }))).toBe(false);
     expect(rests(session('2026-11-25', { profileId: 'p-b' }))).toBe(false);
   });

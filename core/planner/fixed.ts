@@ -44,6 +44,7 @@ export function fixedSessions(
         durationMin: f.durationMin,
         why: { de: 'Dein fester Termin.', en: 'Your fixed date.' },
         status: 'proposed',
+        ...(f.with ? { meet: { with: f.with } } : {}),
       };
       return [{ session, activity, start }];
     });

@@ -3203,3 +3203,28 @@ button.fork-choice[aria-pressed='true'] {
   color: var(--muted);
   opacity: 1;
 }
+
+/* Meeting friends (#230). */
+.meet {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.meet-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.meet-answer h5 {
+  margin: 0;
+  font-size: 1rem;
+}
+.invite,
+.invite-link {
+  overflow-wrap: anywhere;
+}
+.invite p,
+.invite h3 {
+  margin: 0;
+}

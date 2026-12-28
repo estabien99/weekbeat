@@ -22,6 +22,7 @@ import { Setup } from './pages/Setup.tsx';
 import { Sunday } from './pages/Sunday.tsx';
 import { Today } from './pages/Today.tsx';
 import { SeasonMix } from './pages/SeasonMix.tsx';
+import { Invitation } from './pages/Invitation.tsx';
 import { OwnPlan } from './pages/OwnPlan.tsx';
 import { BigGoal } from './pages/BigGoal.tsx';
 import { Song } from './pages/Song.tsx';
@@ -42,6 +43,7 @@ import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
+import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { applyLook } from './look.ts';
@@ -52,6 +54,7 @@ type Page =
   | 'settings'
   | 'places'
   | 'ownPlan'
+  | 'invite'
   | 'privacy'
   | 'imprint'
   | 'exercises'
@@ -94,6 +97,7 @@ const PAGES: Record<string, Page> = {
 };
 
 function pageFromHash(hash: string): Page {
+  if (hash.startsWith(INVITE_HASH)) return 'invite';
   if (isBlockHash(hash)) return 'block';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
@@ -121,9 +125,11 @@ const tabOf = (page: Page): Tab =>
     ? (page as Tab)
     : page === 'workout' || page === 'sunday'
       ? 'today'
-      : PATH_PAGES.includes(page)
-        ? 'path'
-        : 'me';
+      : page === 'invite'
+        ? 'week'
+        : PATH_PAGES.includes(page)
+          ? 'path'
+          : 'me';
 
 export function App() {
   const { t } = useTranslation();
@@ -176,6 +182,7 @@ export function App() {
       settings: t('nav.me'),
       places: t('nav.places'),
       ownPlan: t('ownPlan.title'),
+      invite: t('meet.inviteTitle'),
       privacy: t('privacy.title'),
       imprint: t('imprint.title'),
       exercises: t('exercises.title'),
@@ -198,7 +205,9 @@ export function App() {
     // Detail pages name the tab after their own content.
     if ((page === 'exercise' || page === 'workout') && !inSetup) return;
     document.title =
-      inSetup && page !== 'privacy' && page !== 'imprint' ? t('setup.title') : t('app.pageTitle', { page: name[page] });
+      inSetup && page !== 'privacy' && page !== 'imprint' && page !== 'invite'
+        ? t('setup.title')
+        : t('app.pageTitle', { page: name[page] });
   }, [t, page, inSetup]);
 
   const showNav = Boolean(household) && !setupActive;
@@ -232,7 +241,10 @@ export function App() {
             <Privacy />
           ) : page === 'imprint' ? (
             <Imprint />
-          ) : !ready ? null : household === null || setupActive ? (
+          ) : !ready ? null : page === 'invite' && !setupActive ? (
+            // A friend's link opens before any setup.
+            <Invitation key={hash} hash={hash} profile={household ? active : undefined} />
+          ) : household === null || setupActive ? (
             <Setup
               onStart={() => setSetupActive(true)}
               onDone={(id, target = '#/') => {

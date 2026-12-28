@@ -169,6 +169,8 @@ export interface FixedDate {
   /** Local start, HH:mm. */
   time: string;
   durationMin: number;
+  /** Who is there every time, as the person typed it. */
+  with?: string;
 }
 
 /** One week with other times, days away or less to do; everything not named here is as usual. */
@@ -555,12 +557,24 @@ export interface PlannedSession {
   coachId?: Id;
   /** A class the person booked elsewhere (#203): it stands, so nothing offers to move it. */
   booking?: Booking;
+  /** Together with a friend. */
+  meet?: Meet;
 }
 
 /** A day of an own plan on a session: its name and note; its exercises are the session's `workout`. */
 export interface PlanDay {
   name: string;
   note?: string;
+}
+
+/** Somebody comes along, or was asked (#230). Names stay on the device; an invitation never carries them back. */
+export interface Meet {
+  /** Asked, no answer yet: the session is as movable as any other. */
+  asked?: true;
+  /** Who comes along, as the person typed it. */
+  with?: string;
+  /** Where they meet, in the person's words. */
+  where?: string;
 }
 
 /** As the person typed it from their booking; Weekbeat neither books nor cancels. */

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WeekbeatDB } from './db.ts';
+import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import { mergedSessions } from './merge.ts';
 import { ValidationError, createHousehold } from './repo.ts';
 import {
@@ -18,6 +18,8 @@ import {
   removeSession,
   setSessionLength,
   setSessionStatus,
+  setMeet,
+  isAppointment,
 } from './sessions.ts';
 import type { PlannedSession } from './types.ts';
 
@@ -165,6 +167,29 @@ describe('week editor', () => {
     await acceptSessions(db, [session({ id: 's2' })]);
     await editSession(db, 's2', { activityTypeId: 'yoga', start: '2026-11-23T18:00', durationMin: 45 });
     expect((await db.plannedSessions.get('s2'))?.why).toEqual({ de: 'x', en: 'x' });
+  });
+
+  it('notes who comes along; asked is not yet a date', async () => {
+    await acceptSessions(db, [session()]);
+    const now = async () => (await db.plannedSessions.get('s1'))!;
+    await setMeet(db, 's1', { asked: true, where: ' Tor  2 ' });
+    expect((await now()).meet).toEqual({ asked: true, where: 'Tor 2' });
+    expect(isAppointment(await now())).toBe(false);
+    await setMeet(db, 's1', { with: ' Alex ' });
+    expect((await now()).meet).toEqual({ with: 'Alex' });
+    expect(isAppointment(await now())).toBe(true);
+    // Another time they agreed on keeps the date.
+    await editSession(db, 's1', { activityTypeId: 'yoga', start: '2026-11-24T18:00', durationMin: 45 });
+    expect((await now()).meet).toEqual({ with: 'Alex' });
+    await importAll(db, await exportAll(db));
+    expect((await now()).meet).toEqual({ with: 'Alex' });
+    await setMeet(db, 's1', { with: 'Alex' }, '19:15');
+    expect((await now()).start).toBe('2026-11-24T19:15');
+    await expect(setMeet(db, 's1', {}, '25:00')).rejects.toMatchObject({ field: 'time' });
+    await setMeet(db, 's1', undefined);
+    expect(await now()).not.toHaveProperty('meet');
+    await setSessionStatus(db, 's1', 'done');
+    await expect(setMeet(db, 's1', {})).rejects.toMatchObject({ field: 'session' });
   });
 
   it('keeps a day of the own plan when it moves; another sport takes it out of the plan', async () => {
