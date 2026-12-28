@@ -49,6 +49,11 @@ describe('balance between activities', () => {
     );
   });
 
+  it('adds nothing of its own while something the person chose waits for its turn', () => {
+    const own = ['mtb', 'weight-training', 'yoga', 'hiit', 'table-tennis'];
+    expect(four(own, { places: [gym] }).filter((id) => !own.includes(id))).toEqual([]);
+  });
+
   it('is not held up by an activity that has nowhere to happen', () => {
     const ids = four(['mtb', 'swimming-laps', 'weight-training'], { places: [gym] });
     expect(ids).not.toContain('swimming-laps');

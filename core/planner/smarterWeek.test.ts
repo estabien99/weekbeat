@@ -145,6 +145,23 @@ describe('work breaks', () => {
     expect(buildWeek(profile(), over).done.map((d) => d.travelMin)).toEqual([5]);
   });
 
+  it('keeps the break for what is near work, but never moves a coach day for it', () => {
+    const wed: TimeWindow = { day: 3, from: '12:00', to: '13:30', workBreak: true };
+    const early = ([1, 2, 3, 4, 5] as const).map((day) => ({ day, from: '06:00', to: '07:30' }));
+    const hall: Place = { ...nearGym, categories: ['climbing'], travelMin: 15 };
+    const coach = input().programmes[0]!;
+    const starts = (programme: typeof coach) =>
+      plan(
+        { hobbies: ['bouldering'], goals: [{ kind: 'sessions', target: 3 }] },
+        { programmes: [programme], places: [hall] },
+        [...early, wed],
+      ).proposals.map((x) => `${x.session.activityTypeId} ${x.session.start.slice(8, 16)}`);
+    expect(starts(coach)).toContain('bouldering 25T12:05');
+    const set = starts({ ...coach, weekdays: [1, 3] });
+    expect(set).toContain('bodyweight-vigorous 25T06:00');
+    expect(set.some((x) => x.startsWith('bouldering'))).toBe(true);
+  });
+
   it('offers no "at home" fallback inside a work break', () => {
     const session = {
       id: 's',
