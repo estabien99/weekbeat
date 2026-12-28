@@ -61,6 +61,14 @@
     "someShort": "a little less than usual",
     "some": "A little less"
   },
+  "back": {
+    "title": "Back again?",
+    "text": "A small first step is enough. What do you feel like?",
+    "short": "Short strength workout, {{count}} min",
+    "friend": "Meet somebody",
+    "no": "I don’t need this",
+    "ready": "Your short workout is ready: three exercises and you are done."
+  },
   "restart": {
     "title": "Start small again?",
     "text": "Good to have you here! This takes you back into your rhythm, week by week:",
@@ -2433,5 +2441,18 @@
     "calendar": "Add to calendar",
     "calendarTitle": "{{activity}} with {{name}}",
     "inviteFailed": "That didn’t work. Please try again."
+  },
+  "now": {
+    "open": "I have time now",
+    "ask": "How many minutes do you have?",
+    "min": "{{count}} min",
+    "pick": "Pick something",
+    "titleOf": "{{name}}, {{count}} min",
+    "moves": "Planned for {{day}}, {{count}} min. You bring it forward.",
+    "movesToday": "Planned for {{time}}, {{count}} min. You bring it forward.",
+    "way": "{{place}}, {{count}} min there",
+    "none": "Nothing fits right now. With more minutes something might.",
+    "goalMet": "You have already reached your weekly goal. This is a bonus, not a must.",
+    "taken": "Off you go: {{name}}. Then tap “Done” here."
   }
 }

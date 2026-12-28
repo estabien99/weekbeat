@@ -1209,6 +1209,68 @@ for (const lang of ['de', 'en'] as const) {
         { week: '2026-11-23', days: [], lighter: 'some' },
       ]);
     });
+    test(`back after a trip: a short workout or a date with somebody (${lang})`, async ({ page }, info) => {
+      const b = t.back;
+      await runSetup(
+        page,
+        lang,
+        [
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['yoga'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, {
+        loggedActivities: ['2026-10-28', '2026-11-02', '2026-11-05', '2026-11-08'].map((d, i) => ({
+          id: `old-${i}`,
+          profileId: me.id,
+          activityTypeId: 'yoga',
+          start: `${d}T18:00`,
+          durationMin: 60,
+          source: 'manual',
+        })),
+      });
+      const title = page.getByRole('heading', { name: b.title });
+      await expect(title).toBeVisible();
+      await expect(page.getByText(t.today.restTitle)).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5w-back', info.project.name, lang);
+
+      // The session planned next is the one to ask somebody to; with none, the person adds one first.
+      const friend = page.getByRole('button', { name: b.friend });
+      await friend.click();
+      await expect(page.getByRole('heading', { name: t.meet.ask })).toBeFocused();
+      await page.getByRole('button', { name: t.meet.close, exact: true }).click();
+      await page.evaluate(async () => {
+        const db = await new Promise<IDBDatabase>((r) => {
+          const q = indexedDB.open('weekbeat');
+          q.onsuccess = () => r(q.result);
+        });
+        const tx = db.transaction('plannedSessions', 'readwrite');
+        tx.objectStore('plannedSessions').clear();
+        await new Promise((r) => (tx.oncomplete = r));
+        db.close();
+      });
+      await page.reload();
+      await friend.click();
+      await expect(page.getByRole('heading', { name: t.editor.addTitle })).toBeFocused();
+      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('45');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('heading', { name: t.meet.ask })).toBeFocused();
+      await shot(page, '5x-back-friend', info.project.name, lang);
+      await page.getByRole('button', { name: t.meet.close, exact: true }).click();
+
+      await page.getByRole('button', { name: b.short.replace('{{count}}', '20') }).click();
+      await expect(page.getByText(b.ready)).toBeVisible();
+      await expect(title).toHaveCount(0);
+      await shot(page, '5y-back-short', info.project.name, lang);
+    });
     test(`plain mode: numbers without the game, a partly done week (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {
         await expectAccessible(page);
@@ -2695,6 +2757,38 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByText(t.story.other, { exact: true }).click();
       await page.getByRole('button', { name: t.story.resume.replace('{{name}}', tour) }).click();
       await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
+    });
+
+    test(`time now: minutes, a short list, today's session (${lang})`, async ({ page }, info) => {
+      const n = t.now;
+      await runSetup(
+        page,
+        lang,
+        [
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['run', 'yoga'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      await page.getByRole('button', { name: n.open }).click();
+      await expect(page.getByRole('heading', { name: n.ask })).toBeFocused();
+      await page.getByRole('button', { name: n.min.replace('{{count}}', '60'), exact: true }).click();
+      const list = page.locator('section[aria-labelledby="now-title"] .offers');
+      // What is planned for later comes first and is brought forward, not added.
+      await expect(list.getByRole('button').first()).toContainText(n.moves.split('. ')[1]!);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await page.locator('#now-title').scrollIntoViewIfNeeded();
+      await shot(page, '5u-time-now', info.project.name, lang);
+      await list.getByRole('button').first().click();
+      await expect(page.getByText(n.taken.split('{{name}}')[0]!.trim())).toBeVisible();
+      await expect(page.getByRole('button', { name: n.open })).toBeVisible();
+      await page.locator('.cta').filter({ hasText: t.plan.done }).click();
+      await expect(page.getByText(t.plan.statusDone).first()).toBeVisible();
+      await expect(page.getByText(n.taken.split('{{name}}')[0]!.trim())).toHaveCount(0);
+      await shot(page, '5v-time-now-done', info.project.name, lang);
     });
 
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {

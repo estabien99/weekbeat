@@ -42,6 +42,7 @@ import {
   type PlanInput,
   type PlanNote,
   type Proposal,
+  type Rejection,
   type ScoreTerm,
   type ScoringWeights,
   type SharedSession,
@@ -85,8 +86,9 @@ export function rank(
   cctx: ConstraintContext,
   sctx: ScoreContext,
   weights: ScoringWeights,
+  waived?: ReadonlySet<Rejection>,
 ): Ranked[] {
-  const possible = candidates.filter((c) => rejectionOf(c, cctx) === null);
+  const possible = candidates.filter((c) => rejectionOf(c, cctx, waived) === null);
   const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))] };
   return possible
     .map((c) => {

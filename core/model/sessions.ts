@@ -304,6 +304,26 @@ export async function applyReplan(
   });
 }
 
+/**
+ * The person has time now and picked something (#230): a planned session is brought forward as it is, anything else is
+ * added. Returns the id of the session, which is today's from here on.
+ */
+export async function takeNow(db: WeekbeatDB, offer: { session: PlannedSession; moves?: { id: Id } }): Promise<Id> {
+  const { session, moves } = offer;
+  return db.transaction('rw', db.plannedSessions, async () => {
+    if (!moves) {
+      await db.plannedSessions.put({ ...session, status: 'accepted' });
+      return session.id;
+    }
+    const s = await db.plannedSessions.get(moves.id);
+    if (s?.status !== 'accepted' || isAppointment(s))
+      throw new ValidationError('session', 'Only planned sessions can be brought forward');
+    const { start, durationMin, distanceKm, why } = session;
+    await db.plannedSessions.update(s.id, { start, durationMin, distanceKm, why });
+    return s.id;
+  });
+}
+
 export interface NewManualLog {
   profileId: Id;
   activityTypeId: Id;

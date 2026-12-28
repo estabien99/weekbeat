@@ -61,6 +61,14 @@
     "someShort": "etwas weniger als sonst",
     "some": "Etwas weniger"
   },
+  "back": {
+    "title": "Wieder da?",
+    "text": "Ein kleiner erster Schritt reicht. Worauf hast du Lust?",
+    "short": "Kurzes Krafttraining, {{count}} Min.",
+    "friend": "Mit jemandem verabreden",
+    "no": "Brauche ich nicht",
+    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig."
+  },
   "restart": {
     "title": "Klein wieder anfangen?",
     "text": "Schön, dass du da bist! So kommst du Woche für Woche zurück in deinen Rhythmus:",
@@ -2439,5 +2447,18 @@
     "calendar": "In den Kalender",
     "calendarTitle": "{{activity}} mit {{name}}",
     "inviteFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  },
+  "now": {
+    "open": "Ich habe jetzt Zeit",
+    "ask": "Wie viele Minuten hast du?",
+    "min": "{{count}} Min.",
+    "pick": "Such dir etwas aus",
+    "titleOf": "{{name}}, {{count}} Min.",
+    "moves": "Geplant für {{day}}, {{count}} Min. Du ziehst es vor.",
+    "movesToday": "Geplant für {{time}} Uhr, {{count}} Min. Du ziehst es vor.",
+    "way": "{{place}}, {{count}} Min. hin",
+    "none": "Dafür passt gerade nichts. Mit mehr Minuten geht vielleicht etwas.",
+    "goalMet": "Dein Wochenziel hast du schon erreicht. Das hier ist eine Zugabe, kein Muss.",
+    "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen."
   }
 }

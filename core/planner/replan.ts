@@ -2,7 +2,7 @@ import { dayOf } from './ownPlan.ts';
 import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
 import { isPaused } from '../model/health.ts';
 import { occupied } from './week.ts';
-import type { I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
+import type { ActivityType, I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
 import { type Option, candidatesFor, optionsFor } from './candidates.ts';
 import type { Candidate } from './types.ts';
 import { type Ranked, contexts, normalize, rank, sharedFor, toSession } from './plan.ts';
@@ -43,6 +43,44 @@ export type ReplanOffer =
 /** At a home place, or nowhere in particular for an activity that works indoors and outdoors. */
 const atHome = (c: Candidate) => !c.workBreak && (c.place ? c.place.kind === 'home' : c.activity.setting === 'both');
 
+/** A planned session as an option again: the same activity, length, exercises and programme, for another time. */
+export function optionOf(affected: PlannedSession, activity: ActivityType, input: PlanInput): Option {
+  const programme = input.programmes.find((p) => p.id === affected.programmeId);
+  const typical = programme?.typicalSessions.find((t) =>
+    affected.planDay ? t.name === affected.planDay.name : t.activityTypeId === activity.id,
+  );
+  // A built-in workout moves with its exercises.
+  const template = WORKOUT_TEMPLATES.find((t) => t.id === affected.workout?.templateId);
+  const primary = new Map((input.exercises ?? []).map((e) => [e.id, e.primary]));
+  const workout =
+    affected.workout && template
+      ? {
+          ...affected.workout,
+          template,
+          worked: [...new Set(affected.workout.exerciseIds.flatMap((id) => primary.get(id) ?? []))],
+        }
+      : undefined;
+  return {
+    activity,
+    durationMin: affected.durationMin,
+    distanceKm: affected.distanceKm,
+    effort: affected.effort,
+    equipment: typical?.equipment ?? [],
+    ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
+    origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
+    programme,
+    // The day keeps the exercises it was planned with.
+    ...(affected.planDay
+      ? { planDay: dayOf({ ...affected.planDay, exerciseIds: affected.workout?.exerciseIds }, input) }
+      : {}),
+    ...(workout ? { workout } : {}),
+    // With gear and no place it was planned at home, so it moves there.
+    ...(workout && !affected.placeId && gearOf(workout.exerciseIds, input.exercises ?? []).length > 0
+      ? { atHome: true as const }
+      : {}),
+  };
+}
+
 export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const input0 = normalize(raw);
   const affected = input0.anchors.find((s) => s.id === req.sessionId);
@@ -63,40 +101,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const weights = input.weights ?? DEFAULT_WEIGHTS;
   const notBefore = minuteOfWeek(req.notBefore, input.weekStart);
   const shared = sharedFor(profile, input, []);
-  const programme = input.programmes.find((p) => p.id === affected.programmeId);
-  const typical = programme?.typicalSessions.find((t) =>
-    affected.planDay ? t.name === affected.planDay.name : t.activityTypeId === activity.id,
-  );
-  // A built-in workout moves with its exercises.
-  const template = WORKOUT_TEMPLATES.find((t) => t.id === affected.workout?.templateId);
-  const primary = new Map((input.exercises ?? []).map((e) => [e.id, e.primary]));
-  const workout =
-    affected.workout && template
-      ? {
-          ...affected.workout,
-          template,
-          worked: [...new Set(affected.workout.exerciseIds.flatMap((id) => primary.get(id) ?? []))],
-        }
-      : undefined;
-  const same: Option = {
-    activity,
-    durationMin: affected.durationMin,
-    distanceKm: affected.distanceKm,
-    effort: affected.effort,
-    equipment: typical?.equipment ?? [],
-    ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
-    origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
-    programme,
-    // The day keeps the exercises it was planned with.
-    ...(affected.planDay
-      ? { planDay: dayOf({ ...affected.planDay, exerciseIds: affected.workout?.exerciseIds }, input) }
-      : {}),
-    ...(workout ? { workout } : {}),
-    // With gear and no place it was planned at home, so it moves there.
-    ...(workout && !affected.placeId && gearOf(workout.exerciseIds, input.exercises ?? []).length > 0
-      ? { atHome: true as const }
-      : {}),
-  };
+  const same = optionOf(affected, activity, input);
   const later = (r: Ranked) => r.c.start >= notBefore;
 
   // New slots: the same session at the same place later this week, best first, at most one per day.
