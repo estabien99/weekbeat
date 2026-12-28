@@ -17,6 +17,7 @@ import {
 } from '../garmin.ts';
 import { localeOf } from '../format.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import { UnsortedCard } from './UnsortedCard.tsx';
 import { who } from '../person.ts';
 
 /**
@@ -44,11 +45,7 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
 
   const describe = (s: SyncSummary) => {
     const parts = [t('garmin.synced', { count: s.added })];
-    const unknown = Object.keys(s.unknownTypes);
-    if (unknown.length > 0) {
-      const n = Object.values(s.unknownTypes).reduce((a, b) => a + b, 0);
-      parts.push(t('garmin.unknownTypes', { count: n, types: unknown.sort().join(', ') }));
-    }
+    if (s.unsorted > 0) parts.push(t('garmin.unsorted', { count: s.unsorted }));
     if (s.unavailable > 0) parts.push(t('garmin.unavailable', { count: s.unavailable }));
     return parts.join(' ');
   };
@@ -190,6 +187,14 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
             </button>
           </div>
         </>
+      )}
+      {status?.state.unsorted?.[0] && (
+        <UnsortedCard
+          key={status.state.unsorted[0].sourceRef}
+          profile={person}
+          recording={status.state.unsorted[0]}
+          onDone={setMessage}
+        />
       )}
       {status && status.activities > 0 && !confirmDelete && (
         <div className="actions">

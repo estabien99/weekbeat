@@ -107,7 +107,9 @@ health-data processing (GDPR Art. 9) and connects their own intervals.icu accoun
   nothing; `device` for the attribution), merged with check-ins and manual logs (`core/model/merge.ts`).
 - **Types:** intervals.icu type → FIT sport/sub-sport (`INTERVALS_TO_FIT`, names checked against the FIT SDK) → the
   first catalogue type with the same sub-sport, else the sport's generic type. Unknown types are reported, not guessed.
-  FIT can't tell weights from bodyweight training (both `training/strengthTraining`).
+  FIT can't tell weights from bodyweight training (both `training/strengthTraining`): what the person likes wins, else
+  it is weight training. A type Weekbeat does not know ("Workout") is kept on the device and the person says what it
+  was, or leaves it out.
 - **Not available through the API:** Strava-sourced activities (stubs, counted and reported). intervals.icu wrote on
   09.10.2026 that it may have to block Garmin data in its API (Garmin's new terms); such activities would arrive as
   placeholders and are reported the same way.
