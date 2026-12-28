@@ -233,7 +233,7 @@
       "other": "Something else? For example cycling, spinning, handball or hiking",
       "choose": "Choose a sport",
       "add": "Add",
-      "own": "{{sports}}: this usually has its own dates, so Weekbeat does not suggest it. Add it under “Week” as your own session and the rest is planned around it."
+      "own": "{{sports}}: this usually has its own dates, so Weekbeat does not suggest it by itself. Say in the next step when it is, and the rest is planned around it."
     },
     "tiles": {
       "mtb": {
@@ -362,6 +362,22 @@
       "watch": "A Garmin watch",
       "calendar": "A calendar"
     }
+  },
+  "fixed": {
+    "title": "Fixed dates, e.g. training or a course",
+    "hint": "What is on the same day at the same time every week. Weekbeat suggests it exactly like that each week and plans the rest around it.",
+    "row": "{{name}}, {{day}}",
+    "what": "What?",
+    "day": "Day",
+    "time": "Start",
+    "length": "Length",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "add": "Add a fixed date",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} on {{day}}",
+    "stays": "It stays where it is. You can change it one step back, with the times.",
+    "savedAtOnce": "Fixed dates are saved at once. Sessions you already accepted stay."
   },
   "profile": {
     "name": "First name",

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
-import type { Weekday } from '../core/index.ts';
+import { planWeek, type Weekday } from '../core/index.ts';
 import {
   DRAFT_ID,
   coachDaysFit,
@@ -140,6 +140,44 @@ describe('more of the person in the setup', () => {
     });
     expect(five).toHaveLength(5);
     expect(five.every((s) => s.durationMin === 60)).toBe(true);
+  });
+});
+
+describe('fixed dates in the setup (#230)', () => {
+  const training = { id: 'f1', activityTypeId: 'handball', day: 2 as const, time: '19:00', durationMin: 90 };
+  const c = choices({ sports: ['handball'], fixedDates: [training] });
+  const input = draftInput(c, base);
+  const { sessions } = firstWeek(input);
+  const at = sessions.findIndex((s) => s.activityTypeId === 'handball');
+
+  it('stand in the first week as they are, with the rest around them', () => {
+    expect(sessions[at]).toMatchObject({ start: '2026-11-24T19:00', durationMin: 90 });
+    expect(sessions).toHaveLength(3);
+    expect(moveOptions(input, sessions, at)).toEqual([]);
+    expect(otherSport(input, sessions, at)).toBeUndefined();
+    // Moving another session never doubles the date.
+    const moves = sessions.flatMap((_, i) => moveOptions(input, sessions, i).map((m) => m.session));
+    expect(moves.some((s) => s.activityTypeId === 'handball')).toBe(false);
+  });
+
+  it('count as days of their own when Weekbeat picks how often', () => {
+    const auto = (over: object) =>
+      setupGoal(choices({ frequency: 'auto', slots: ['5-evening'], ...over }), knowledgeRules);
+    expect(auto({}).sessions).toBe(2);
+    expect(auto({ slots: ['5-evening', '6-morning'], fixedDates: [training] }).sessions).toBe(3);
+    const daily = ([1, 2, 3, 4] as const).map((day) => ({ ...training, id: `f${day}`, day }));
+    expect(auto({ fixedDates: daily }).sessions).toBe(4);
+  });
+
+  it('are saved with the person, and the next proposal knows the date is answered', async () => {
+    const own = new WeekbeatDB('fixed-dates');
+    const id = await saveSetup(own, c, knowledgeRules, sessions, { today: MON, flagged: false });
+    const saved = (await own.profiles.get(id))!;
+    expect(saved.fixedDates).toEqual([training]);
+    const anchors = await own.plannedSessions.toArray();
+    const plan = planWeek({ ...input, profiles: [saved], availability: [], places: [], anchors });
+    expect(plan.proposals.filter((p) => p.session.activityTypeId === 'handball')).toEqual([]);
+    await own.delete();
   });
 });
 

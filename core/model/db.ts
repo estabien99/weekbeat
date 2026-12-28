@@ -158,9 +158,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  *     `distanceKm` (#210).
  * 16: kilometre goals may carry `usual`, the person's usual round, profiles `parkedGoals` (#210).
  * 17: profiles may carry `adventures` (#218).
+ * 18: profiles may carry `fixedDates` (#230).
  * Older files still import.
  */
-export const EXPORT_VERSION = 17;
+export const EXPORT_VERSION = 18;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

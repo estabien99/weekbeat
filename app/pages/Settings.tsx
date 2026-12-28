@@ -9,6 +9,7 @@ import {
   isMix,
   setGameEnabled,
   setGameMode,
+  setFixedDates,
   setWindows,
   toIsoDate,
   updateProfile,
@@ -24,6 +25,7 @@ import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
+import { FixedDates } from '../components/FixedDates.tsx';
 import { GearCard } from '../components/GearCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
@@ -381,6 +383,14 @@ function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onC
       <button type="button" className="ghost" onClick={onClose}>
         {t('common.cancel')}
       </button>
+      <h4>{t('fixed.title')}</h4>
+      <p className="muted small">{t('fixed.hint')}</p>
+      <FixedDates
+        value={p.fixedDates ?? []}
+        likes={p.hobbies}
+        onChange={(dates) => void setFixedDates(db, id, dates)}
+      />
+      <p className="muted small">{t('fixed.savedAtOnce')}</p>
     </div>
   );
 }

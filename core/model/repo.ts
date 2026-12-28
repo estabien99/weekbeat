@@ -1,5 +1,6 @@
 import type { WeekbeatDB } from './db.ts';
 import type {
+  FixedDate,
   ActivityMix,
   Availability,
   Equipment,
@@ -285,6 +286,18 @@ export async function savePreferences(db: WeekbeatDB, id: Id, prefs: Preferences
     preferredSessionMin: prefs.sessionMin,
     autoPlan: prefs.autoPlan,
   });
+}
+
+/** Dates of the same day and time every week; replaces all earlier ones. Sessions already planned stay. */
+export async function setFixedDates(db: WeekbeatDB, id: Id, dates: readonly FixedDate[]): Promise<void> {
+  for (const d of dates) {
+    if (!d.activityTypeId) throw new ValidationError('activity', 'Choose an activity');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) throw new ValidationError('time', 'Start must be HH:mm');
+    if (!Number.isInteger(d.durationMin) || d.durationMin < 1)
+      throw new ValidationError('durationMin', 'Session length must be a positive whole number of minutes');
+  }
+  const n = await db.profiles.update(id, { fixedDates: dates.length > 0 ? [...dates] : undefined });
+  if (n === 0 && !(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
 }
 
 /** How much of each activity the person wants right now, and whether they ride after dark (#134). */

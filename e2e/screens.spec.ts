@@ -1178,6 +1178,61 @@ for (const lang of ['de', 'en'] as const) {
       expect(windows).toContainEqual({ day: 5, from: '20:00', to: '22:00' });
     });
 
+    test(`setup: a fixed date stands in every week, the rest goes around it (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      const next = page.getByRole('button', { name: t.common.next, exact: true });
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByRole('button', { name: t.setup.start }).click();
+      await tile(page, t.setup.tiles.yoga.label).click();
+      await page.getByRole('button', { name: t.setup.likes.more }).click();
+      await page.getByLabel(t.setup.likes.other).selectOption('handball');
+      await page.getByRole('button', { name: t.setup.likes.add, exact: true }).click();
+      await next.click();
+      await slot(page, lang, 'friday', 'evening').click();
+      await slot(page, lang, 'saturday', 'morning').click();
+      // Open already, because handball only has dates of its own; the new row starts with it.
+      await page.getByRole('button', { name: t.fixed.add }).click();
+      await expect(page.getByLabel(t.fixed.what)).toHaveValue('handball');
+      await page.getByLabel(t.fixed.day, { exact: true }).selectOption('4');
+      await page.getByLabel(t.fixed.time, { exact: true }).fill('20:15');
+      await page.getByLabel(t.fixed.length, { exact: true }).selectOption('90');
+      await check('2d-setup-fixed-date');
+      await next.click();
+      await answerHealth(page, lang, 'no');
+      const own = page.locator('.setup-session').filter({ hasText: 'Handball' });
+      await expect(own).toHaveCount(1);
+      await expect(own).toContainText('20:15');
+      await own.click();
+      await expect(page.getByText(t.fixed.stays)).toBeVisible();
+      await check('3d-setup-fixed-date');
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      // Next week has it as well, proposed as it is.
+      await page.locator('a[href="#/woche"]').first().click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await page.locator('.strip-day').filter({ hasText: 'Handball' }).click();
+      const why = { de: 'Dein fester Termin.', en: 'Your fixed date.' }[lang];
+      await expect(page.getByText(why).first()).toBeVisible();
+      await check('6c-week-fixed-date');
+
+      // Changed later under "Ich", saved at once.
+      await page.goto('/#/ich/personen');
+      await page.getByRole('button', { name: t.settings.editTimes_self }).click();
+      await page.getByLabel(t.fixed.day, { exact: true }).selectOption('2');
+      await check('33c-me-fixed-dates');
+      const saved = await firstRow<{ fixedDates: object[] }>(page, 'profiles');
+      expect(saved.fixedDates).toMatchObject([{ activityTypeId: 'handball', day: 2, time: '20:15', durationMin: 90 }]);
+      await page.locator('.fixed-dates li button').click();
+      await expect(page.locator('.fixed-dates li')).toHaveCount(0);
+    });
+
     test(`setup with Freeletics: the Coach days are asked, planned and kept (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       const check = async (name: string) => {
