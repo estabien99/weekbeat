@@ -2511,6 +2511,89 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
     });
 
+    test(`own plan: enter the days, get them in order and go through one (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const o = t.ownPlan;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['home'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      await page.goto('/#/ich');
+      await page.getByRole('link', { name: o.title }).click();
+      await expect(page.getByRole('heading', { name: o.title, level: 2 })).toBeVisible();
+      await page.getByLabel(o.addExercise).selectOption('push-up');
+      await page.getByLabel(o.addExercise).selectOption('plank');
+      await page.getByRole('textbox', { name: o.day }).fill(lang === 'de' ? 'Oberkörper' : 'Upper body');
+      await page.getByLabel(o.note).fill('4 × 6\n3 × 40 s');
+      await page.getByRole('button', { name: o.addDay }).click();
+      const second = page.locator('.plan-days > li').nth(1);
+      await second.getByLabel(o.day).fill('');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.planDayName);
+      await second.getByLabel(o.day).fill(lang === 'de' ? 'Beine' : 'Legs');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await second.getByLabel(o.addExercise).selectOption('prisoner-squat');
+      await page.getByLabel(o.perWeek).fill('5');
+      await expect(page.getByRole('link', { name: o.goalLink })).toBeVisible();
+      await check('5k-own-plan-form');
+      await page.getByLabel(o.perWeek).fill('2');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(o.saved)).toBeVisible();
+      await check('5l-own-plan-saved');
+
+      // The next week has both days, in the order of the plan.
+      await page.goto('/#/woche');
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      const upper = lang === 'de' ? 'Oberkörper' : 'Upper body';
+      await expect(page.getByText(upper, { exact: true }).first()).toBeVisible();
+      await check('5m-own-plan-week');
+
+      // A day that is planned opens as a run-through with the person's own note.
+      const programme = await firstRow<{ id: string; profileId: string }>(page, 'programmes');
+      const day = {
+        id: 'own-day',
+        profileId: programme.profileId,
+        programmeId: programme.id,
+        activityTypeId: 'bodyweight-vigorous',
+        planDay: { name: upper, note: '4 × 6\n3 × 40 s' },
+        workout: { templateId: 'own-plan', exerciseIds: ['push-up', 'plank'] },
+        start: '2026-11-18T18:00',
+        durationMin: 45,
+        why: {
+          de: `${upper} am Mittwoch: Tag 1 von 2 in „Mein Plan“.`,
+          en: `${upper} on Wednesday: day 1 of 2 in "My plan".`,
+        },
+        status: 'accepted',
+      };
+      await seed(page, { plannedSessions: [day] });
+      await page.goto('/#/workout/own-day');
+      await expect(page.getByRole('heading', { name: upper, level: 2 })).toBeVisible();
+      await check('5n-own-plan-day');
+      await page.getByRole('button', { name: t.workout.start }).click();
+      await expect(page.getByText('4 × 6')).toBeVisible();
+      await check('5o-own-plan-run');
+
+      await page.goto('/#/plan');
+      await expect(page.getByRole('textbox', { name: o.day }).first()).toHaveValue(upper);
+      await page.getByRole('button', { name: o.remove, exact: true }).click();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByText(o.removed)).toBeVisible();
+    });
+
     test(`track: the week as a loop, sound after a tap, duet, done (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       // Counts the sounds that are really started, without anything to listen to.

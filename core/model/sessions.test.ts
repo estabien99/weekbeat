@@ -167,6 +167,17 @@ describe('week editor', () => {
     expect((await db.plannedSessions.get('s2'))?.why).toEqual({ de: 'x', en: 'x' });
   });
 
+  it('keeps a day of the own plan when it moves; another sport takes it out of the plan', async () => {
+    const own = { programmeId: 'own-1', planDay: { name: 'A', note: '4 × 6' } };
+    await acceptSessions(db, [session(own)]);
+    await editSession(db, 's1', { activityTypeId: 'yoga', start: '2026-11-24T18:00', durationMin: 30 });
+    expect(await db.plannedSessions.get('s1')).toMatchObject(own);
+    await editSession(db, 's1', { activityTypeId: 'jogging', start: '2026-11-24T18:00', durationMin: 30 });
+    const s = await db.plannedSessions.get('s1');
+    expect(s).not.toHaveProperty('planDay');
+    expect(s).not.toHaveProperty('programmeId');
+  });
+
   it('keeps a moved workout and its exercises; another activity drops it', async () => {
     const workout = { templateId: 'core-round', exerciseIds: ['a', 'b'] };
     await acceptSessions(db, [session({ activityTypeId: 'bodyweight-moderate', workout })]);

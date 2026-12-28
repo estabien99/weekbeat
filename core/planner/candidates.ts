@@ -2,6 +2,8 @@ import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
 import { WORKOUT_TEMPLATES, buildWorkout, gearOf, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { goalCovers, isMix, kmAt } from '../model/goals.ts';
+import { dayOf, nextDay } from './ownPlan.ts';
+import { isOwnPlan } from '../model/programmes.ts';
 import { placeFits } from './constraints.ts';
 import { mixLength, nextRound, usualRound } from './mix.ts';
 import { matchesFocus, openFocus } from './path.ts';
@@ -29,6 +31,7 @@ export interface Option {
   origin: Candidate['origin'];
   programme?: Programme;
   workout?: Candidate['workout'];
+  planDay?: Candidate['planDay'];
 }
 
 /**
@@ -110,7 +113,10 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
 
   for (const programme of input.programmes.filter((p) => p.profileId === profile.id)) {
     const count = week.done.filter((d) => d.programmeId === programme.id).length;
-    const typical = programme.typicalSessions[count % programme.typicalSessions.length];
+    const own = isOwnPlan(programme);
+    const typical = own
+      ? nextDay(programme, week, input)
+      : programme.typicalSessions[count % programme.typicalSessions.length];
     if (count >= programme.daysPerWeek || !typical || validLength(typical.durationMin) === undefined) continue;
     const activity = byId.get(typical.activityTypeId);
     if (!activity) continue;
@@ -121,6 +127,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       ...(typical.placeIds ? { placeIds: typical.placeIds } : {}),
       origin: 'programme',
       programme,
+      ...(own ? { planDay: dayOf(typical, input) } : {}),
     });
   }
 
@@ -380,6 +387,7 @@ export function candidatesFor(
             programme: option.programme,
             origin: option.origin,
             ...(option.workout ? { workout: option.workout } : {}),
+            ...(option.planDay ? { planDay: option.planDay } : {}),
             equipment: option.equipment,
             ...(option.atHome ? { atHome: true as const } : {}),
             start,

@@ -22,6 +22,7 @@ import { Setup } from './pages/Setup.tsx';
 import { Sunday } from './pages/Sunday.tsx';
 import { Today } from './pages/Today.tsx';
 import { SeasonMix } from './pages/SeasonMix.tsx';
+import { OwnPlan } from './pages/OwnPlan.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
@@ -40,6 +41,7 @@ import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
+import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { applyLook } from './look.ts';
 
 type Page =
@@ -47,6 +49,7 @@ type Page =
   | PathPart
   | 'settings'
   | 'places'
+  | 'ownPlan'
   | 'privacy'
   | 'imprint'
   | 'exercises'
@@ -79,6 +82,7 @@ const PAGES: Record<string, Page> = {
   // Older links to the settings page.
   '#/einstellungen': 'me',
   '#/orte': 'places',
+  [OWN_PLAN_HASH]: 'ownPlan',
   '#/datenschutz': 'privacy',
   '#/impressum': 'imprint',
   [EXERCISES_HASH]: 'exercises',
@@ -166,6 +170,7 @@ export function App() {
       // The settings pages belong to "Ich" and say what they are about in their heading.
       settings: t('nav.me'),
       places: t('nav.places'),
+      ownPlan: t('ownPlan.title'),
       privacy: t('privacy.title'),
       imprint: t('imprint.title'),
       exercises: t('exercises.title'),
@@ -243,6 +248,8 @@ export function App() {
             <Workout key={hash} sessionId={workoutIdFromHash(hash) ?? ''} />
           ) : page === 'exerciseSources' ? (
             <ExerciseSources />
+          ) : page === 'ownPlan' && active ? (
+            <OwnPlan key={active.id} profile={active} />
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (

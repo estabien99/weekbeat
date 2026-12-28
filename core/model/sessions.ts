@@ -143,6 +143,8 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       s.booking?.cancelBy === booking?.cancelBy &&
       (!booking || s.placeId === c.placeId);
     if (same) return;
+    const sameDay =
+      s.activityTypeId === c.activityTypeId && s.workout?.templateId === c.workout?.templateId && !booking;
     // Dexie removes properties updated to undefined.
     await db.plannedSessions.update(id, {
       activityTypeId: c.activityTypeId,
@@ -151,6 +153,8 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       durationMin: c.durationMin,
       // The kilometres follow the length, and go with the activity they were for.
       distanceKm: s.activityTypeId === c.activityTypeId ? kmAt(s, c.durationMin).distanceKm : undefined,
+      // Another sport or workout is no longer that day of the plan, and none of its sessions.
+      ...(s.planDay && !sameDay ? { planDay: undefined, programmeId: undefined } : {}),
       coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
       booking,
       // A booked class is where it was booked; other sessions keep their place.

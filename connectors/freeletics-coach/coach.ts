@@ -85,9 +85,11 @@ export const COACH_RECORDING: ReadonlySet<Id> = new Set([
  * sessions only). Undefined for every other session: there is nothing to choose.
  */
 export function meansOf(
-  s: Pick<PlannedSession, 'activityTypeId' | 'programmeId' | 'coachId' | 'workout'>,
+  s: Pick<PlannedSession, 'activityTypeId' | 'programmeId' | 'coachId' | 'workout' | 'planDay'>,
 ): 'workout' | 'coach' | 'open' | undefined {
   if (s.workout) return 'workout';
+  // A day of the person's own plan without exercises: nothing to choose, nothing to open.
+  if (s.planDay) return undefined;
   if (s.programmeId || s.coachId) return 'coach';
   return BODYWEIGHT.has(s.activityTypeId) ? 'open' : undefined;
 }

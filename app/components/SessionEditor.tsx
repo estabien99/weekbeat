@@ -28,6 +28,8 @@ import { ActivityOptions } from './ActivityOptions.tsx';
 
 const WORKOUT = 'workout:';
 const ACTIVITY = 'activity:';
+/** The day of the person's own plan the session is (#230), as it stands. */
+const PLAN_DAY = 'plan-day';
 
 /**
  * Adds an own session to a day, or changes a planned one: what (a built-in workout or any activity), day, time and
@@ -75,9 +77,11 @@ export function SessionEditor({
   );
   const [what, setWhat] = useState(() =>
     session
-      ? session.workout
-        ? WORKOUT + session.workout.templateId
-        : ACTIVITY + session.activityTypeId
+      ? session.planDay
+        ? PLAN_DAY
+        : session.workout
+          ? WORKOUT + session.workout.templateId
+          : ACTIVITY + session.activityTypeId
       : (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
         ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
         : ACTIVITY + (activities[0]?.id ?? ''),
@@ -114,7 +118,12 @@ export function SessionEditor({
       return;
     }
     let change;
-    if (what.startsWith(WORKOUT)) {
+    if (what === PLAN_DAY && session) {
+      change = {
+        activityTypeId: session.activityTypeId,
+        ...(session.workout ? { workout: session.workout } : {}),
+      };
+    } else if (what.startsWith(WORKOUT)) {
       const w = workouts.find((x) => x.tpl.id === what.slice(WORKOUT.length));
       if (!w?.built) return; // exercises still loading
       change = {
@@ -154,7 +163,7 @@ export function SessionEditor({
             onChange={(e) => {
               setBooked(e.target.checked);
               // A class is an activity, never one of Weekbeat's workouts.
-              if (e.target.checked && what.startsWith(WORKOUT)) setWhat(ACTIVITY + (activities[0]?.id ?? ''));
+              if (e.target.checked && !what.startsWith(ACTIVITY)) setWhat(ACTIVITY + (activities[0]?.id ?? ''));
             }}
           />
           <span>{t('booking.is')}</span>
@@ -163,6 +172,7 @@ export function SessionEditor({
       <div className="field">
         <label htmlFor={`${id}-what`}>{t('editor.what')}</label>
         <select id={`${id}-what`} value={what} onChange={(e) => setWhat(e.target.value)}>
+          {!booked && session?.planDay && <option value={PLAN_DAY}>{session.planDay.name}</option>}
           {!booked && (
             <optgroup label={t('editor.workouts')}>
               {workouts.map(({ tpl }) => (

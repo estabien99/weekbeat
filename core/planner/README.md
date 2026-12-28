@@ -63,6 +63,11 @@ Rules:
 - **Programmes** (e.g. the Freeletics Coach): sessions take turns in `typicalSessions` order, one per day; a session
   with `placeIds` only goes to those places (and gets no home fallback); the programme's current `weekdays` score
   full, other days half, so the plan keeps them unless another day fits clearly better.
+- **An own plan** (`ownPlan.ts`, #230; a programme with `connectorId` `own`): its named days come in the order the person
+  wrote them, and a new week goes on after the last day planned or done, so a missed day comes up again. Inside a week
+  a later day of the plan never lands before an earlier one, and the first ones leave room for the rest. Its days get
+  their place before the other suggestions, after the goals about certain activities, and never beyond the goal. A
+  session keeps the day's name, note and exercises as they were when it was planned (`planDay`, `workout`).
 - **Replan never changes the plan.** `replan(input, { sessionId, notBefore })` returns offers; the app applies the
   one the person taps. The fallback length (20 min) is the concept doc's "20-minute home session".
 - **Household:** each person keeps their own goals; people are planned in id order, and a later person can join an

@@ -128,7 +128,9 @@ async function plannedSessionOf(
   const logs = (await db.loggedActivities.where('profileId').equals(l.profileId).toArray()).filter((o) => !o.micro);
   return planned.find((s) => {
     if (s.status !== 'accepted' || s.workout || s.placeId) return false;
-    const coached = (s.programmeId || s.coachId) && coachTypes.has(l.activityTypeId);
+    // A day of the person's own plan can be any sport; only a strength day is what the watch calls strength.
+    const strength = s.planDay ? coachTypes.has(s.activityTypeId) : !!(s.programmeId || s.coachId);
+    const coached = strength && coachTypes.has(l.activityTypeId);
     if (!coached && !sameOuting(s.activityTypeId, l.activityTypeId)) return false;
     const shared = overlapMin(s, l);
     return shared * 2 > s.durationMin && [...planned, ...logs].every((o) => o.id === s.id || overlapMin(o, l) < shared);

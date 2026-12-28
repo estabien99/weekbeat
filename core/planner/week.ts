@@ -25,6 +25,8 @@ export interface Done {
   distanceKm?: number;
   travelMin: number;
   programmeId?: Id;
+  /** The day of an own plan it is. */
+  planDay?: string;
   /** Where it happens or happened: visits count toward check-in limits. */
   placeId?: Id;
   /** Muscle groups it works: a built-in workout's exercises, else the activity's own (sourced) groups. */
@@ -125,6 +127,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     distanceKm: loggedKm(s.id) ?? (s.status === 'done' ? undefined : s.distanceKm),
     travelMin: travelTo(s.placeId ? places.get(s.placeId) : undefined, inBreak(minuteOfWeek(s.start, weekStart))),
     programmeId: s.programmeId,
+    planDay: s.planDay?.name,
     placeId: s.placeId,
   }));
   // A log of a planned anchor is the same session; merged logs count through the session they were merged into.
@@ -170,12 +173,17 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
 export function addPick(week: ProfileWeek, c: Candidate): void {
   week.done.push({
     activity: c.activity,
-    worked: c.workout ? c.workout.worked : ((c.activity.muscleGroups ?? []) as MuscleGroup[]),
+    worked: c.planDay?.worked.length
+      ? c.planDay.worked
+      : c.workout
+        ? c.workout.worked
+        : ((c.activity.muscleGroups ?? []) as MuscleGroup[]),
     start: c.start,
     durationMin: c.durationMin,
     distanceKm: c.distanceKm,
     travelMin: travelTo(c.place, c.workBreak),
     programmeId: c.programme?.id,
+    planDay: c.planDay?.name,
     placeId: c.place?.id,
     ...(c.programme ? {} : { picked: true as const }),
   });

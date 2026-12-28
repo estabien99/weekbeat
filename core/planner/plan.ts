@@ -13,6 +13,7 @@ import type {
   Weekday,
   WeeklyGoal,
 } from '../model/types.ts';
+import { inPlanOrder, sessionDay } from './ownPlan.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { fixedSessions } from './fixed.ts';
 import { suggestSnacks } from './journey.ts';
@@ -96,6 +97,7 @@ export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18
     why,
     status: 'proposed',
     ...(c.withProfileIds ? { withProfileIds: c.withProfileIds } : {}),
+    ...(c.planDay ? sessionDay(c.planDay) : {}),
     ...(c.workout ? { workout: { templateId: c.workout.templateId, exerciseIds: c.workout.exerciseIds } } : {}),
   };
 }
@@ -502,11 +504,18 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     ).filter((c) => unmet.some((g) => serves(g, c)));
     if (firstRound) noteDark(candidates);
     firstRound = false;
-    const ranked = rank(candidates, cctx, sctx, weights);
+    const ranked = inPlanOrder(rank(candidates, cctx, sctx, weights), week);
     // The goal the week is built around (#210) gets its days first, then the others about certain activities; those
     // sessions count toward a goal for the whole week as well.
     const servingAny = (goals: readonly WeeklyGoal[]) => ranked.filter((r) => goals.some((g) => serves(g, r.c)));
-    const inOrder = [...servingAny(unmet.filter((g) => g.lead)), ...servingAny(unmet.filter(isNamed)), ...ranked];
+    // Then a plan the person wrote themselves (#230): they decided on those days already.
+    const planned = ranked.filter((r) => r.c.planDay);
+    const inOrder = [
+      ...servingAny(unmet.filter((g) => g.lead)),
+      ...servingAny(unmet.filter(isNamed)),
+      ...planned,
+      ...ranked,
+    ];
     let best = inOrder.find((r) => !fallsThrough(r.c));
     const top = inOrder[0];
     const pattern = top && fallsThrough(top.c);

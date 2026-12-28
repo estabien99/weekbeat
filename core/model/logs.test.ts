@@ -261,6 +261,39 @@ describe('recorded logs (device or app)', () => {
     expect(mergedSessions(monday)).toHaveLength(1);
   });
 
+  it('completes a strength day of an own plan, not a day of another sport', async () => {
+    const day = (id: string, date: string, activityTypeId: string) => ({
+      id,
+      profileId: 'p',
+      activityTypeId,
+      start: `${date}T18:00`,
+      durationMin: 40,
+      why: { de: '', en: '' },
+      status: 'proposed' as const,
+      programmeId: 'own-1',
+      planDay: { name: id },
+    });
+    await acceptSessions(db, [
+      day('push', '2026-11-16', 'bodyweight-vigorous'),
+      day('stretch', '2026-11-17', 'stretching'),
+    ]);
+    const rec = (n: number, date: string) =>
+      garmin({
+        id: `g${n}`,
+        sourceRef: `intervals:${n}`,
+        activityTypeId: 'weight-training',
+        start: `${date}T18:05`,
+        durationMin: 38,
+      });
+    await addRecordedLogs(
+      db,
+      [rec(1, '2026-11-16'), rec(2, '2026-11-17')],
+      new Set(['weight-training', 'bodyweight-vigorous']),
+    );
+    expect((await db.plannedSessions.get('push'))?.status).toBe('done');
+    expect((await db.plannedSessions.get('stretch'))?.status).toBe('accepted');
+  });
+
   it('merges with a session answered with the time and length of the recording', async () => {
     const s = { id: 's', profileId: 'p', activityTypeId: 'bodyweight-vigorous', start: '2026-11-16T18:00' };
     await acceptSessions(db, [{ ...s, durationMin: 30, why: { de: '', en: '' }, status: 'proposed' }]);
