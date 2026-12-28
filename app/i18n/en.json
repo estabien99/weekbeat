@@ -97,15 +97,22 @@
     "editPrefs": "Preferences of {{name}}",
     "editPrefs_self": "Your preferences",
     "game": {
-      "title": "Game",
+      "title": "With the game or plain?",
+      "how": "How much game do you like?",
+      "play": {
+        "name": "With the game",
+        "text": "Points, badges, quests, stories and music for your week."
+      },
+      "plain": {
+        "name": "Plain",
+        "text": "Just your plan, your weekly goal and how the last weeks went."
+      },
       "mode": "How do you play?",
       "modes": {
         "solo": "Everyone on their own",
-        "cooperative": "Together as a household",
-        "off": "Off"
+        "cooperative": "Together as a household"
       },
-      "people": "Show the game for",
-      "hint": "Worked out from your sessions. Switching off deletes nothing."
+      "hint": "Switching deletes nothing: points, badges and stories are there again when you switch back."
     },
     "ownName": {
       "title": "With two people you need names",
@@ -271,7 +278,7 @@
       "connect": "Garmin, calendar and weather",
       "connectText": "Optional, for suggestions that fit better",
       "game": "Game and humour",
-      "gameText": "Playing together, points and jokes",
+      "gameText": "With the game or plain, playing together, jokes",
       "data": "Language and data",
       "dataText": "German or English, back up and move",
       "look": "Look",
@@ -800,7 +807,20 @@
       "note": "Weekbeat sends nothing to Freeletics. Set the days and place (Space) in the Coach yourself."
     }
   },
+  "weeks": {
+    "title": "Your last weeks",
+    "sessions": "{{done}} of {{target}} sessions",
+    "minutes": "{{done}} of {{target}} minutes",
+    "distance": "{{done}} of {{target}} km",
+    "goals": "{{done}} of {{target}} goals reached",
+    "met": "goal reached",
+    "paused": "Paused",
+    "quiet": "A quiet week",
+    "reached": "Weekly goal reached. Rest is part of it.",
+    "hint": "From half of your goal on, a week counts for “Weeks in a row”."
+  },
   "game": {
+    "toPlain": "Rather plain, without points?",
     "title": "Progress ({{name}})",
     "title_self": "Your progress",
     "ofTarget": "{{done}} of {{target}}",

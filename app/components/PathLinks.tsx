@@ -6,6 +6,7 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { SONG_HASH, genreOf, useJourneySongs } from '../journeySongs.ts';
 import { BLOCK_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { ADVENTURE_HASH, useStory } from '../storyData.ts';
+import { isPlain } from '../plain.ts';
 import { usePathWorld, type PracticeData } from '../practiceData.ts';
 import { rhythmLine } from '../rhythmLine.ts';
 import { mondayIso, TRACK_HASH, useTrackData } from '../trackData.ts';
@@ -25,6 +26,7 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
   const story = useStory(profile);
   if (!world || !trackData || !exercises || !songs || story === undefined) return null;
   const song = songs[0]?.song;
+  const plain = isPlain(profile);
 
   const { notes } = weekTrack({ weekStart, profileIds: [profile.id], ...trackData, catalogue: activityCatalogue });
   const at = { world, profile, today };
@@ -75,8 +77,13 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
     title: t('bigGoal.title'),
     text: goal ? goalName(goal, lang) : t('bigGoal.linkText'),
   };
-  const first = [goalLink, storyLink, trackLink, ...(active ? [block] : []), ...(rhythms.length > 0 ? [routines] : [])];
-  const more = [...(active ? [] : [block]), ...(rhythms.length > 0 ? [] : [routines]), songLink];
+  const first = [
+    goalLink,
+    ...(plain ? [] : [storyLink, trackLink]),
+    ...(active ? [block] : []),
+    ...(rhythms.length > 0 ? [routines] : []),
+  ];
+  const more = [...(active ? [] : [block]), ...(rhythms.length > 0 ? [] : [routines]), ...(plain ? [] : [songLink])];
   const list = (links: (typeof trackLink)[]) => (
     <ul className="link-list path-links">
       {links.map((l) => (
@@ -95,10 +102,12 @@ export function PathLinks({ profile, data, today }: { profile: Profile; data: Pr
   return (
     <nav className="card" aria-label={t('path.links.label')}>
       {list(first)}
-      <details className="journey-choose">
-        <summary>{t('path.links.more')}</summary>
-        {list(more)}
-      </details>
+      {more.length > 0 && (
+        <details className="journey-choose">
+          <summary>{t('path.links.more')}</summary>
+          {list(more)}
+        </details>
+      )}
     </nav>
   );
 }

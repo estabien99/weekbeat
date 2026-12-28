@@ -59,6 +59,7 @@ import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadJourneyFocus } from '../journeyData.ts';
+import { isPlain } from '../plain.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -452,7 +453,7 @@ export function Today({ profile }: { profile: Profile }) {
 
       {!sessionOpen && practice}
 
-      <StoryCard profile={profile} />
+      {!isPlain(profile) && <StoryCard profile={profile} />}
 
       {(active || track) && (
         <details className="today-more">

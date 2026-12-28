@@ -799,6 +799,12 @@ label.inline input {
   display: grid;
   gap: 4px;
 }
+.past-week {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
 .quest-progress {
   display: flex;
   align-items: center;

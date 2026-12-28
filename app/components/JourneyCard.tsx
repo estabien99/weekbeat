@@ -29,6 +29,7 @@ import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { stepGoal, testAmount } from '../journeyText.ts';
+import { isPlain } from '../plain.ts';
 import { amountOf } from '../quickSet.ts';
 import { challengeOpen } from '../challengeText.ts';
 import { JourneyChallenge } from './JourneyChallenge.tsx';
@@ -62,6 +63,7 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
   const [result, setResult] = useState('');
   const [amount, setAmount] = useState<string>();
   const [message, setMessage] = useState('');
+  const plain = isPlain(profile);
   const [error, setError] = useState('');
   const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   // After taking a direction, go to the step it opened, once the map shows it.
@@ -513,22 +515,28 @@ export function JourneyCard({ profile, today }: { profile: Profile; today: strin
                   {t('journey.unmarkKnown')}
                 </button>
               )}
-              <button type="button" className="ghost" onClick={() => playStepSound(voice, index)}>
-                {t('journey.listen', { sound: sp.step.sound[lang] })}
-              </button>
+              {!plain && (
+                <button type="button" className="ghost" onClick={() => playStepSound(voice, index)}>
+                  {t('journey.listen', { sound: sp.step.sound[lang] })}
+                </button>
+              )}
             </div>
           </div>
           {!progress.atFork && fork}
-          {challenge && <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />}
-          {finds && <JourneyFinds journey={journey} milestones={finds} onChoose={choose} />}
+          {!plain && challenge && (
+            <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />
+          )}
+          {!plain && finds && <JourneyFinds journey={journey} milestones={finds} onChoose={choose} />}
           {run && progress.finished && (
             <>
               <p className="ok">{t('journey.finished')}</p>
-              <div className="actions">
-                <a className="btn" href={mixHash(run.id)}>
-                  {t('finale.open')}
-                </a>
-              </div>
+              {!plain && (
+                <div className="actions">
+                  <a className="btn" href={mixHash(run.id)}>
+                    {t('finale.open')}
+                  </a>
+                </div>
+              )}
             </>
           )}
         </>

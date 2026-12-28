@@ -43,27 +43,39 @@ export interface GoalProgress {
 
 /**
  * met: every goal reached. paused: not met and the week has paused days (neither counts nor breaks the streak).
- * open: the running week. missed: an ended week without the goal (the streak restarts, nothing else happens).
+ * partly: an ended week with a good part of it (`GAME_TUNING.partlyFrom`, counts for the streak too). open: the running
+ * week. missed: an ended week with less (the streak restarts, nothing else happens).
  */
-export type WeekStatus = 'met' | 'paused' | 'open' | 'missed';
+export type WeekStatus = 'met' | 'partly' | 'paused' | 'open' | 'missed';
+
+/** Whether an ended (or already met) week counts for the weeks in a row. */
+export function keepsStreak(s: WeekStatus): boolean {
+  return s === 'met' || s === 'partly';
+}
 
 export interface GameWeek {
   /** Monday, YYYY-MM-DD. */
   weekStart: IsoDate;
   status: WeekStatus;
   goals: GoalProgress[];
+  /** How much of the week's goals is done, 0 to 1; with several goals their average. */
+  share: number;
   /** Sessions that count toward the goal and earn XP (paused days and sessions beyond the maximum don't). */
   counted: MergedSession[];
   xp: number;
 }
 
-export interface GameState {
+/** How the weeks went, without any points: for everyone, also with the game off. */
+export interface WeekHistory {
   /** Oldest first, up to the week that contains `today`. */
   weeks: GameWeek[];
-  /** Weeks in a row with the goal met; paused and running weeks are skipped. */
+  /** Weeks in a row with the goal met or partly met; paused and running weeks are skipped. */
   streak: number;
   /** Longest streak so far; kept for good. */
   bestStreak: number;
+}
+
+export interface GameState extends WeekHistory {
   xp: number;
   /** Starts at 1, never goes down. */
   level: number;
@@ -104,9 +116,33 @@ export function gameEnabled(profile: Profile, gameMode?: GameMode): boolean {
  * game is off. Same inputs, same state.
  */
 export function gameState(input: GameInput): GameState | null {
-  const { profile, today } = input;
+  const { profile, today, rules } = input;
   if (!gameEnabled(profile, input.gameMode)) return null;
+  const { weeks, streak, bestStreak, events, activities } = derive(input);
+  const xp = events.reduce((n, e) => n + e.xp, 0);
+  const level = levelOf(xp);
+  const ctx = { profile, weeks, events, activities, rules, today };
+  return {
+    weeks,
+    streak,
+    bestStreak,
+    xp,
+    level,
+    nextLevelXp: xpForLevel(level + 1),
+    events,
+    badges: badgesOf(ctx),
+    quests: questsOf(ctx),
+  };
+}
 
+/** The same weeks for the plain mode (#230): goals and weeks in a row, whether the game is on or off. */
+export function weekHistory(input: Omit<GameInput, 'gameMode'>): WeekHistory {
+  const { weeks, streak, bestStreak } = derive(input);
+  return { weeks, streak, bestStreak };
+}
+
+function derive(input: GameInput) {
+  const { profile, today } = input;
   const activities = new Map(input.catalogue.map((a) => [a.id, a]));
   const thresholds = intensityThresholds(input.rules);
   const plannedById = new Map(input.planned.map((s) => [s.id, s]));
@@ -255,6 +291,8 @@ export function gameState(input: GameInput): GameState | null {
     const sets = gameGoals(profile, w).map((set) => set.map(progressOf));
     const goals = sets.find((set) => set.length > 0 && set.every((g) => g.reached)) ?? sets[0]!;
     const hasPause = Array.from({ length: 7 }, (_, i) => addDays(w, i)).some(pausedDay);
+    const share =
+      goals.length > 0 ? goals.reduce((n, g) => n + Math.min(1, g.done / g.goal.target), 0) / goals.length : 0;
     const status: WeekStatus =
       goals.length > 0 && goals.every((g) => g.reached)
         ? 'met'
@@ -262,29 +300,18 @@ export function gameState(input: GameInput): GameState | null {
           ? 'paused'
           : w === thisWeek
             ? 'open'
-            : 'missed';
-    weeks.push({ weekStart: w, status, goals, counted, xp: weekXp });
+            : share >= GAME_TUNING.partlyFrom
+              ? 'partly'
+              : 'missed';
+    weeks.push({ weekStart: w, status, goals, share, counted, xp: weekXp });
   }
 
   let streak = 0;
   let bestStreak = 0;
   for (const week of weeks) {
-    if (week.status === 'met') bestStreak = Math.max(bestStreak, ++streak);
+    if (keepsStreak(week.status)) bestStreak = Math.max(bestStreak, ++streak);
     else if (week.status === 'missed') streak = 0;
   }
 
-  const xp = events.reduce((n, e) => n + e.xp, 0);
-  const level = levelOf(xp);
-  const ctx = { profile, weeks, events, activities, rules: input.rules, today };
-  return {
-    weeks,
-    streak,
-    bestStreak,
-    xp,
-    level,
-    nextLevelXp: xpForLevel(level + 1),
-    events,
-    badges: badgesOf(ctx),
-    quests: questsOf(ctx),
-  };
+  return { weeks, streak, bestStreak, events, activities };
 }

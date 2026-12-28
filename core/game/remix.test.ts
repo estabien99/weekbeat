@@ -106,7 +106,7 @@ describe('a quieter week in the game', () => {
         rules: knowledgeRules,
         today: '2026-12-21',
       })!.weeks.find((x) => x.weekStart === w)!;
-    expect(week({}, '2026-12-14').status).toBe('missed');
+    expect(week({}, '2026-12-14').status).toBe('partly');
     expect(week({ remixes }, '2026-12-14')).toMatchObject({ status: 'met', goals: [{ goal: { target: 2 } }] });
     expect(week({ remixes }, '2026-12-07').goals[0]!.goal.target).toBe(3);
   });
