@@ -53,9 +53,9 @@ export const httpsUrl: Check = (v, p) => {
 };
 
 const oneOf =
-  (...values: (string | number)[]): Check =>
+  (...values: (string | number | boolean)[]): Check =>
   (v, p) =>
-    values.includes(v as string | number) ? ok : fail(p, `expected one of ${values.join(', ')}`);
+    values.includes(v as string | number | boolean) ? ok : fail(p, `expected one of ${values.join(', ')}`);
 
 const arr =
   (item: Check): Check =>
@@ -224,7 +224,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
       arr(
         obj({
           week: isoDate,
-          lighter: opt(isTrue),
+          lighter: opt(oneOf(true, 'some')),
           days: arr(obj({ day: weekday, away: opt(isTrue), windows })),
         }),
       ),

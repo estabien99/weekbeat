@@ -18,6 +18,7 @@ export * from './model/goals.ts';
 export * from './model/remix.ts';
 export * from './model/look.ts';
 export * from './model/otherWeek.ts';
+export * from './model/restart.ts';
 export * from './model/adventure.ts';
 export * from './knowledge.ts';
 export * from './planner/index.ts';

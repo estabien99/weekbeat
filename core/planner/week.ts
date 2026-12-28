@@ -1,5 +1,5 @@
 import { awayDays, windowsOfWeek } from '../model/otherWeek.ts';
-import { isQuietWeek } from '../model/remix.ts';
+import { lighterWeek } from '../model/remix.ts';
 import type {
   ActivityType,
   Id,
@@ -163,7 +163,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     .filter((s) => s.profileId === profile.id && !COUNTING.has(s.status))
     .map((s) => ({ activityId: s.activityTypeId, start: minuteOfWeek(s.start, weekStart) }));
   const away = new Set([...awayDays(profile, weekStart)].map((d) => d - 1));
-  const quiet = isQuietWeek(profile, weekStart);
+  const quiet = !!lighterWeek(profile, weekStart);
   return { profile, windows, away, quiet, busy, done, past, turns, membershipIds, memberships, places, declined };
 }
 

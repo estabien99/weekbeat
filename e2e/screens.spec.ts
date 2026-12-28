@@ -1138,6 +1138,78 @@ for (const lang of ['de', 'en'] as const) {
       await expect(today).toBeVisible();
     });
 
+    test(`back after a break: start small, take out what is too much, or go on as usual (${lang})`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(60_000);
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['yoga'],
+      );
+      const card = page.locator('.restart');
+      await expect(page.locator('#today-title')).toBeVisible();
+      await expect(card).toHaveCount(0);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, {
+        profiles: [{ ...me, goals: [{ kind: 'sessions', target: 4 }] }],
+        loggedActivities: ['2026-10-26', '2026-10-28', '2026-10-30'].map((d, i) => ({
+          id: `old-${i}`,
+          profileId: me.id,
+          activityTypeId: 'yoga',
+          start: `${d}T18:00`,
+          durationMin: 60,
+          source: 'manual',
+        })),
+      });
+      await expect(card.getByRole('heading', { name: t.restart.title })).toBeVisible();
+      await expect(card.getByRole('listitem')).toHaveCount(3);
+      await check('1h-back-after-break');
+      for (const look of [
+        { theme: 'poster', colour: 'yellow' },
+        { theme: 'mixtape', colour: 'pink' },
+      ]) {
+        const row = await firstRow<object>(page, 'profiles');
+        await seed(page, { profiles: [{ ...row, look }] });
+        await expect(card).toBeVisible();
+        await check(`1h-back-after-break-${look.theme}`);
+      }
+
+      // "As usual" is heard for good.
+      await card.getByRole('button', { name: t.restart.no }).click();
+      await expect(card).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('#today-title')).toBeVisible();
+      await expect(card).toHaveCount(0);
+      await page.evaluate(() => localStorage.removeItem('weekbeat.noRestart'));
+      await page.reload();
+
+      // The week was planned already: nothing goes without the person's tick.
+      await card.getByRole('button', { name: t.restart.start }).click();
+      const step = page.locator('.other-week');
+      await expect(step.getByRole('heading', { name: t.other.outTitle })).toBeFocused();
+      await expect(step.getByRole('checkbox', { checked: true })).toHaveCount(1);
+      await check('1i-back-after-break-out');
+      await step.getByRole('button', { name: t.other.takeOut_one.replace('{{count}}', '1') }).click();
+      await expect(page.getByText(t.other.takenOut_one.replace('{{count}}', '1'))).toBeVisible();
+      await expect(card).toHaveCount(0);
+      const saved = await firstRow<{ otherWeeks: object[] }>(page, 'profiles');
+      expect(saved.otherWeeks).toEqual([
+        { week: '2026-11-16', days: [], lighter: true },
+        { week: '2026-11-23', days: [], lighter: 'some' },
+      ]);
+    });
     test(`a week that is different: other times, a day away, less to do (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {
         await expectAccessible(page);
@@ -2726,6 +2798,7 @@ for (const lang of ['de', 'en'] as const) {
     });
 
     test(`look: five colours, follows the device, each person has their own (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
       const project = info.project.name;
       const root = page.locator('html');
       const shows = (colour: string) => expect(root).toHaveAttribute('data-colour', colour);

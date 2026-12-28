@@ -4,6 +4,7 @@ import {
   otherWeekOf,
   setSessionStatus,
   startsInTime,
+  toIsoDate,
   windowsOfWeek,
   type FixedDate,
   type Id,
@@ -33,7 +34,7 @@ import {
 export interface OtherWeekDraft {
   slots: Slot[];
   away: Weekday[];
-  lighter: boolean;
+  lighter: boolean | 'some';
 }
 
 const slotsOf = (windows: readonly TimeWindow[]): Slot[] => [
@@ -52,7 +53,7 @@ export function draftOf(profile: Profile, usual: readonly TimeWindow[], week: st
   return {
     slots: usualSlots(windowsOfWeek(profile, usual, week), fixed),
     away: (other?.days ?? []).filter((d) => d.away).map((d) => d.day),
-    lighter: !!other?.lighter,
+    lighter: other?.lighter ?? false,
   };
 }
 
@@ -88,8 +89,11 @@ export function changeOf(
     if (!away && parts.join() === partsOn(usually, day).join()) return [];
     return [{ day, ...(away ? { away } : {}), windows: parts.map((p) => windowOf(day, p, usual, fixed)) }];
   });
-  return { days: [...over, ...days], ...(draft.lighter ? { lighter: true } : {}) };
+  return { days: [...over, ...days], ...(draft.lighter ? { lighter: draft.lighter } : {}) };
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const localIso = (d: Date): IsoDateTime => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** Sessions still to come in the week that the person accepted. */
 export const stillToCome = (sessions: readonly PlannedSession[], nowIso: IsoDateTime): PlannedSession[] =>

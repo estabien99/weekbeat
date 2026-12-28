@@ -3,7 +3,7 @@ import type { WeekbeatDB } from './db.ts';
 import { goalsOfWeek } from './goals.ts';
 import { otherWeekOf } from './otherWeek.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, IsoDate, Profile, Remix, RemixDirection, WeeklyGoal } from './types.ts';
+import type { Id, IsoDate, OtherWeek, Profile, Remix, RemixDirection, WeeklyGoal } from './types.ts';
 
 /**
  * Remix (#138): every few weeks the person may choose where the next weeks go. It starts the Monday after the answer.
@@ -39,12 +39,19 @@ export function remixOf(profile: Pick<Profile, 'remixes'>, weekStart: IsoDate): 
 /** Half the goal, for a quieter week. */
 export const quieterTarget = (target: number) => Math.ceil(target / 2);
 
-const quieter = (goals: readonly WeeklyGoal[]): WeeklyGoal[] =>
-  goals.map((g) => ({ ...g, target: quieterTarget(g.target) }));
+/** A goal in a smaller week: half of it, or three quarters (minutes in steps of five). Never above the goal. */
+export function lessOf(goal: WeeklyGoal, lighter: NonNullable<OtherWeek['lighter']>): WeeklyGoal {
+  if (lighter === true) return { ...goal, target: quieterTarget(goal.target) };
+  const step = goal.kind === 'minutes' ? 5 : 1;
+  return { ...goal, target: Math.min(goal.target, Math.ceil((goal.target * 0.75) / step) * step) };
+}
 
-/** Half of everything this week: a direction (#138), or the person said this week is different (#230). Never both. */
-export const isQuietWeek = (profile: Pick<Profile, 'remixes' | 'otherWeeks'>, weekStart: IsoDate): boolean =>
-  remixOf(profile, weekStart)?.direction === 'quieter' || !!otherWeekOf(profile, weekStart)?.lighter;
+/** How much smaller the week is: a direction (#138), or what the person said about it (#230). Never both. */
+export const lighterWeek = (
+  profile: Pick<Profile, 'remixes' | 'otherWeeks'>,
+  weekStart: IsoDate,
+): OtherWeek['lighter'] =>
+  remixOf(profile, weekStart)?.direction === 'quieter' ? true : otherWeekOf(profile, weekStart)?.lighter;
 
 /**
  * What the game may ask of a week, the newest goals first (two sets in the week of a change): less in a quieter one,
@@ -55,14 +62,15 @@ export function gameGoals(
   weekStart: IsoDate,
 ): WeeklyGoal[][] {
   const sets = goalsOfWeek(profile, weekStart);
-  return isQuietWeek(profile, weekStart) ? sets.map(quieter) : sets;
+  const lighter = lighterWeek(profile, weekStart);
+  return lighter ? sets.map((goals) => goals.map((g) => lessOf(g, lighter))) : sets;
 }
 
 /** The profile as the planner sees it in that week. */
 export function remixed(own: Profile, weekStart: IsoDate): Profile {
   const r = remixOf(own, weekStart);
-  const quiet = isQuietWeek(own, weekStart);
-  const profile = quiet ? { ...own, goals: quieter(own.goals) } : own;
+  const quiet = lighterWeek(own, weekStart);
+  const profile = quiet ? { ...own, goals: own.goals.map((g) => lessOf(g, quiet)) } : own;
   if (r?.direction === 'louder' && !quiet) {
     // One session more in the week, also with several goals.
     const more = profile.goals.find((g) => g.kind === 'sessions');

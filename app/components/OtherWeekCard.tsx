@@ -6,6 +6,7 @@ import {
   getAvailability,
   isMix,
   isoWeekday,
+  lessOf,
   otherWeekOf,
   quieterTarget,
   remixOf,
@@ -20,14 +21,11 @@ import {
 import { db } from '../db.ts';
 import { weekdayNames } from '../format.ts';
 import { meHash } from '../mePages.ts';
-import { changeOf, draftOf, misfits, stillToCome, takeOut, type OtherWeekDraft } from '../otherWeek.ts';
-import { timeText } from '../plannedTime.ts';
-import { sessionName } from '../sessionName.ts';
+import { changeOf, draftOf, localIso, misfits, stillToCome, type OtherWeekDraft } from '../otherWeek.ts';
 import { DAYS, PART_IDS, partsOfWindow, slotOf, type Slot } from '../setupPlan.ts';
 import { SlotRow } from './SlotRow.tsx';
+import { StepHeading, TakeOutStep } from './TakeOutStep.tsx';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 /**
@@ -54,9 +52,9 @@ export function OtherWeekCard({
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const short = weekdayNames(lang, 'short');
   const usual = useLiveQuery(async () => (await getAvailability(db, profile.id))?.windows ?? [], [profile.id]);
-  const [step, setStep] = useState<'closed' | 'form' | { planned: PlannedSession[]; out: string[]; booked: string[] }>(
-    startOpen ? 'form' : 'closed',
-  );
+  const [step, setStep] = useState<
+    'closed' | 'form' | { planned: PlannedSession[]; suggested: string[]; booked: PlannedSession[] }
+  >(startOpen ? 'form' : 'closed');
   const opener = useRef<HTMLButtonElement>(null);
   const reopened = useRef(false);
   useEffect(() => {
@@ -69,8 +67,6 @@ export function OtherWeekCard({
   const title = t(toIsoDate(weekOf(addDays(now, 7))[0]!) === weekStart ? 'other.titleNext' : 'other.title');
   const nowIso = localIso(now);
   const from: Weekday = toIsoDate(now) >= weekStart ? isoWeekday(now) : 1;
-  const label = (s: PlannedSession) =>
-    `${short[isoWeekday(new Date(`${s.start.slice(0, 10)}T12:00`)) - 1]}, ${timeText(s, t)}: ${sessionName(s, lang)}`;
 
   const save = async (draft: OtherWeekDraft | undefined) => {
     const change = draft && changeOf(draft, profile, usual, weekStart, from);
@@ -95,8 +91,8 @@ export function OtherWeekCard({
     }
     setStep({
       planned: free,
-      out: wrong.filter((s) => !s.booking).map((s) => s.id),
-      booked: wrong.filter((s) => s.booking).map(label),
+      suggested: wrong.filter((s) => !s.booking).map((s) => s.id),
+      booked: wrong.filter((s) => s.booking),
     });
   };
 
@@ -113,7 +109,7 @@ export function OtherWeekCard({
         const when = times.length > 0 ? times.map((p) => t(`setup.times.parts.${p}`)).join(', ') : t('other.noTime');
         return `${short[d.day - 1]}: ${d.away ? `${t('other.away')}, ` : ''}${when}`;
       }),
-      ...(other.lighter ? [t('other.lighterShort')] : []),
+      ...(other.lighter ? [t(other.lighter === 'some' ? 'other.someShort' : 'other.lighterShort')] : []),
     ];
     return (
       <section className="card other-week" aria-labelledby="other-title">
@@ -142,56 +138,15 @@ export function OtherWeekCard({
         onCancel={() => setStep('closed')}
       />
     );
-  const { planned, out, booked } = step;
   return (
-    <section className="card other-week" aria-labelledby="other-title">
-      <Heading text={t('other.outTitle')} />
-      {planned.length > 0 && (
-        <>
-          <p>{t('other.outHint')}</p>
-          <fieldset className="choices">
-            <legend className="sr-only">{t('other.outTitle')}</legend>
-            {planned.map((s) => (
-              <label key={s.id} className="choice">
-                <input
-                  type="checkbox"
-                  checked={out.includes(s.id)}
-                  onChange={(e) =>
-                    setStep({ ...step, out: e.target.checked ? [...out, s.id] : out.filter((id) => id !== s.id) })
-                  }
-                />
-                <span>{label(s)}</span>
-              </label>
-            ))}
-          </fieldset>
-        </>
-      )}
-      {booked.length > 0 && <p>{t('other.booked', { list: booked.join(' · ') })}</p>}
-      <div className="actions">
-        <button
-          type="button"
-          onClick={() =>
-            void takeOut(out).then(() => {
-              setStep('closed');
-              onSaved(out.length > 0 ? t('other.takenOut', { count: out.length }) : t('other.saved'));
-            })
-          }
-        >
-          {out.length > 0 ? t('other.takeOut', { count: out.length }) : t('other.keepAll')}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** Focus follows the step, so a screen reader starts at its top. */
-function Heading({ text }: { text: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
-  return (
-    <h3 id="other-title" ref={ref} tabIndex={-1}>
-      {text}
-    </h3>
+    <TakeOutStep
+      id="other-title"
+      {...step}
+      onDone={(text) => {
+        setStep('closed');
+        onSaved(text);
+      }}
+    />
   );
 }
 
@@ -234,10 +189,12 @@ function Form({
   const [goals] = gameGoals({ ...profile, otherWeeks: undefined }, weekStart);
   const canBeLess =
     remixOf(profile, weekStart)?.direction !== 'quieter' && !!goals?.some((g) => quieterTarget(g.target) < g.target);
-  const single = goals && !isMix(goals) && goals[0]?.kind === 'sessions' ? goals[0].target : undefined;
+  // On the way back from a break the smaller week is three quarters; it stays so when other things change.
+  const less = initial.lighter || true;
+  const single = goals && !isMix(goals) && goals[0]?.kind === 'sessions' ? goals[0] : undefined;
   return (
     <section className="card other-week" aria-labelledby="other-title">
-      <Heading text={title} />
+      <StepHeading id="other-title" text={title} />
       <p>{t('other.hint')}</p>
       <h4 id="other-times">{t('other.times')}</h4>
       <div className="slot-grid" role="group" aria-labelledby="other-times">
@@ -267,13 +224,13 @@ function Form({
         <label className="choice">
           <input
             type="checkbox"
-            checked={draft.lighter}
-            onChange={(e) => setDraft({ ...draft, lighter: e.target.checked })}
+            checked={!!draft.lighter}
+            onChange={(e) => setDraft({ ...draft, lighter: e.target.checked && less })}
           />
           <span>
             {single !== undefined
-              ? t('other.lighterCount', { count: quieterTarget(single), usual: single })
-              : t('other.lighter')}
+              ? t('other.lighterCount', { count: lessOf(single, less).target, usual: single.target })
+              : t(less === 'some' ? 'other.some' : 'other.lighter')}
           </span>
         </label>
       )}
