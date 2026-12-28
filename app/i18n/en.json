@@ -61,6 +61,14 @@
     "someShort": "a little less than usual",
     "some": "A little less"
   },
+  "back": {
+    "title": "Back again?",
+    "text": "A small first step is enough. What do you feel like?",
+    "short": "Short strength workout, {{count}} min",
+    "friend": "Meet somebody",
+    "no": "I don’t need this",
+    "ready": "Your short workout is ready: three exercises and you are done."
+  },
   "restart": {
     "title": "Start small again?",
     "text": "Good to have you here! This takes you back into your rhythm, week by week:",

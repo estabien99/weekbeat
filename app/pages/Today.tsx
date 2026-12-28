@@ -39,6 +39,7 @@ import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
+import { ComingBackCard } from '../components/ComingBackCard.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
@@ -382,31 +383,32 @@ export function Today({ profile }: { profile: Profile }) {
           </div>
         ))}
 
-      {todays.length === 0 &&
-        !held &&
-        !pausedUntil &&
-        (planned.length > 0 ? (
-          <div className="card progress-card rest-card">
-            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="18" fill="var(--accent-soft)" />
-              <path d="M24 12a9 9 0 1 0 5 15 8 8 0 0 1-5-15z" fill="var(--accent)" />
-            </svg>
-            <div>
-              <strong>{t('today.restTitle')}</strong>
-              <span className="muted">{t('today.restText')}</span>
-              <Joke text={joke(t, profile, 'rest', isoWeekday(now))} />
+      {todays.length === 0 && !held && !pausedUntil && (
+        <ComingBackCard key={profile.id} profile={profile} now={now} placeName={placeName} onSaved={setMessage}>
+          {planned.length > 0 ? (
+            <div className="card progress-card rest-card">
+              <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="18" fill="var(--accent-soft)" />
+                <path d="M24 12a9 9 0 1 0 5 15 8 8 0 0 1-5-15z" fill="var(--accent)" />
+              </svg>
+              <div>
+                <strong>{t('today.restTitle')}</strong>
+                <span className="muted">{t('today.restText')}</span>
+                <Joke text={joke(t, profile, 'rest', isoWeekday(now))} />
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="card">
-            <p>{t('today.weekNone')}</p>
-            <div className="actions">
-              <a className="btn" href="#/woche">
-                {t('today.toWeek')}
-              </a>
+          ) : (
+            <div className="card">
+              <p>{t('today.weekNone')}</p>
+              <div className="actions">
+                <a className="btn" href="#/woche">
+                  {t('today.toWeek')}
+                </a>
+              </div>
             </div>
-          </div>
-        ))}
+          )}
+        </ComingBackCard>
+      )}
 
       {next &&
         card(

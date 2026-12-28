@@ -44,6 +44,7 @@ export function SessionEditor({
   session,
   workoutId,
   startWith,
+  own,
   onDone,
   onCancel,
 }: {
@@ -60,6 +61,8 @@ export function SessionEditor({
   workoutId?: Id;
   /** Exercise a built-in workout starts with where it fits (a journey's step). */
   startWith?: Exercise;
+  /** Starts with the person's own activities, not with a workout (something to do with a friend). */
+  own?: boolean;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -82,7 +85,7 @@ export function SessionEditor({
         : session.workout
           ? WORKOUT + session.workout.templateId
           : ACTIVITY + session.activityTypeId
-      : (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+      : !own && (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
         ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
         : ACTIVITY + (activities[0]?.id ?? ''),
   );

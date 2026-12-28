@@ -61,6 +61,14 @@
     "someShort": "etwas weniger als sonst",
     "some": "Etwas weniger"
   },
+  "back": {
+    "title": "Wieder da?",
+    "text": "Ein kleiner erster Schritt reicht. Worauf hast du Lust?",
+    "short": "Kurzes Krafttraining, {{count}} Min.",
+    "friend": "Mit jemandem verabreden",
+    "no": "Brauche ich nicht",
+    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig."
+  },
   "restart": {
     "title": "Klein wieder anfangen?",
     "text": "Schön, dass du da bist! So kommst du Woche für Woche zurück in deinen Rhythmus:",
