@@ -26,6 +26,7 @@ import {
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
+import { BigGoalLine } from '../components/BigGoalLine.tsx';
 import { StoryCard } from '../components/StoryCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { AskKm } from '../components/AskKm.tsx';
@@ -424,6 +425,8 @@ export function Today({ profile }: { profile: Profile }) {
           different={!held && !pausedUntil}
         />
       )}
+
+      <BigGoalLine profile={profile} />
 
       {!sessionOpen && practice}
 

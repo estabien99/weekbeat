@@ -5,6 +5,7 @@
  */
 
 import {
+  EFFORTS,
   ACTIVITY_CATEGORIES,
   PLAN_STYLES,
   EQUIPMENT,
@@ -220,6 +221,16 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
         }),
       ),
     ),
+    bigGoal: opt(
+      obj({
+        name: opt(nonEmpty),
+        activityTypeId: nonEmpty,
+        distanceKm: positive,
+        date: isoDate,
+        from: obj({ distanceKm: positive, durationMin: positive }),
+        since: isoDate,
+      }),
+    ),
     otherWeeks: opt(
       arr(
         obj({
@@ -326,6 +337,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     start: isoDateTime,
     durationMin: num,
     distanceKm: opt(positive),
+    effort: opt(oneOf(...EFFORTS)),
     why: text,
     status: oneOf('proposed', 'accepted', 'done', 'missed', 'moved', 'skipped'),
     withProfileIds: opt(arr(nonEmpty)),

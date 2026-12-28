@@ -81,6 +81,8 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   const same: Option = {
     activity,
     durationMin: affected.durationMin,
+    distanceKm: affected.distanceKm,
+    effort: affected.effort,
     equipment: typical?.equipment ?? [],
     ...(typical?.placeIds ? { placeIds: typical.placeIds } : {}),
     origin: programme ? 'programme' : workout ? 'workout' : 'hobby',
@@ -118,6 +120,8 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     .map((o) => ({
       ...o,
       durationMin: FALLBACK_MIN,
+      distanceKm: undefined,
+      effort: undefined,
       equipment: [],
       ...(o.planDay ? { planDay: undefined, programme: undefined } : {}),
     }));

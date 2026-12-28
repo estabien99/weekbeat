@@ -23,6 +23,7 @@ export interface Option {
   durationMin: number;
   /** Toward a kilometre goal (#210). */
   distanceKm?: number;
+  effort?: Candidate['effort'];
   equipment: string[];
   /** Only at these places (programme sessions the person tied to places). */
   placeIds?: string[];
@@ -393,6 +394,7 @@ export function candidatesFor(
             start,
             durationMin,
             ...kmAt(option, durationMin),
+            ...(option.effort ? { effort: option.effort } : {}),
             ...(f.workBreak ? { workBreak: f.workBreak } : {}),
             ...(together.length > 0 ? { withProfileIds: [...new Set(together)].sort() } : {}),
           });

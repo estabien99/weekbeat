@@ -155,6 +155,8 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       distanceKm: s.activityTypeId === c.activityTypeId ? kmAt(s, c.durationMin).distanceKm : undefined,
       // Another sport or workout is no longer that day of the plan, and none of its sessions.
       ...(s.planDay && !sameDay ? { planDay: undefined, programmeId: undefined } : {}),
+      // A ride stays the easy or the long one when it moves; another activity is neither.
+      effort: s.activityTypeId === c.activityTypeId && !booking ? s.effort : undefined,
       coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
       booking,
       // A booked class is where it was booked; other sessions keep their place.

@@ -2511,6 +2511,70 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: lang === 'de' ? 'Im Bus dabei' : 'On the bus' })).toBeVisible();
     });
 
+    test(`big goal: set it, see the way, and find the long session in the week (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['run'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+      await page.goto('/#/pfad');
+      await page.getByRole('link', { name: t.bigGoal.title }).click();
+      await expect(page.getByRole('heading', { name: t.bigGoal.title, level: 2 })).toBeVisible();
+      await expect(page.getByLabel(t.bigGoal.activity)).toHaveValue('jogging');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.distanceKm);
+      await page.getByLabel(t.bigGoal.km).fill('21');
+      await page.getByLabel(t.bigGoal.date).fill('2027-02-20');
+      await page.getByLabel(t.bigGoal.fromKm).fill('10');
+      await page.getByLabel(t.bigGoal.fromMin).fill('65');
+      await page.getByLabel(t.bigGoal.name).fill('Seelauf');
+      await expect(page.getByText(t.bigGoal.reaches.replace('{{km}}', '21'))).toBeVisible();
+      await check('5g-big-goal-form');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(t.bigGoal.saved)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Seelauf' })).toBeVisible();
+      await page.getByText(t.bigGoal.weeks).click();
+      await expect(page.locator('.way-list li')).toHaveCount(14);
+      await check('5h-big-goal-way');
+      await page.getByText(t.bigGoal.weeks).click();
+      const me = await firstRow<object>(page, 'profiles');
+      for (const look of [
+        { theme: 'poster', colour: 'yellow' },
+        { theme: 'mixtape', colour: 'pink' },
+      ]) {
+        await seed(page, { profiles: [{ ...me, look }] });
+        await expect(page.locator(`html[data-theme="${look.theme}"]`)).toHaveCount(1);
+        await check(`5h-big-goal-way-${look.theme}`);
+      }
+      await seed(page, { profiles: [me] });
+      await page.goto('/#/');
+      await expect(page.locator('.big-goal-line')).toContainText('Seelauf');
+      await check('5i-big-goal-today');
+      // Next week has no plan yet: the long session is part of the first suggestion.
+      await page.goto('/#/woche');
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await expect(page.getByText(new RegExp(`, ${t.bigGoal.effort.long}$`)).first()).toBeVisible();
+      await check('5j-big-goal-week');
+      await page.goto('/#/ziel');
+      await page.getByRole('button', { name: t.bigGoal.end }).click();
+      await expect(page.getByText(t.bigGoal.ended)).toBeVisible();
+      await expect(page.getByLabel(t.bigGoal.km)).toBeVisible();
+    });
+
     test(`own plan: enter the days, get them in order and go through one (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const o = t.ownPlan;

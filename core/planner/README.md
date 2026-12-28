@@ -31,6 +31,13 @@ Rules:
   of go before what Weekbeat adds (complements, workouts), which never outnumbers them: three sessions for a cyclist
   are two rides and one other. An open path step is the person's choice too.
 - **Spread** (same decision, not a training rule): sessions keep at least a free day in between where the times allow.
+- **Big goal** (#230, `bigGoal.ts`, `core/model/bigGoal.ts`): one long session a week toward a distance on a day the person
+  chose. It grows evenly over the weeks left, never by more than the `long-session` rule's step over the longest one of
+  its last days, and stops at the goal; a week that fell through just moves the way. The last two weeks have less
+  (`taper` rule), the day itself becomes a session. The long one picks its day first and shrinks to the free time (note
+  `long-short`); it counts toward the weekly goal and is left out in a quieter week. The other sessions of the sport are
+  `easy`, with at most one `brisk` a week (none for beginners). That split, their length (three quarters of the long one
+  at most) and the second session of the sport from three sessions a week on are product choices, not training rules.
 - **Taking turns** (owner decision 28.12.2026, not a training rule): among the person's own activities, `balance` also
   counts the last four weeks (done, or planned and not done), so with more activities than sessions each one comes up.
 - **Falling through** (`skips.ts`, #65): what was left over after the week's goal was reached, or lay in a pause, does

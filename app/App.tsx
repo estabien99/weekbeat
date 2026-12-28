@@ -23,6 +23,7 @@ import { Sunday } from './pages/Sunday.tsx';
 import { Today } from './pages/Today.tsx';
 import { SeasonMix } from './pages/SeasonMix.tsx';
 import { OwnPlan } from './pages/OwnPlan.tsx';
+import { BigGoal } from './pages/BigGoal.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
@@ -42,6 +43,7 @@ import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
 import { finishConnect } from './garmin.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
+import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { applyLook } from './look.ts';
 
 type Page =
@@ -61,6 +63,7 @@ type Page =
   | 'patterns'
   | 'remix'
   | 'song'
+  | 'bigGoal'
   | 'adventure'
   | 'mix'
   | 'season';
@@ -77,6 +80,7 @@ const PAGES: Record<string, Page> = {
   [PATTERNS_HASH]: 'patterns',
   [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
+  [BIG_GOAL_HASH]: 'bigGoal',
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
   // Older links to the settings page.
@@ -103,6 +107,7 @@ const PATH_PAGES: readonly Page[] = [
   'patterns',
   'remix',
   'song',
+  'bigGoal',
   'adventure',
   'mix',
   'season',
@@ -183,6 +188,7 @@ export function App() {
       patterns: t('patterns.title'),
       remix: t('remix.title'),
       song: t('song.title'),
+      bigGoal: t('bigGoal.title'),
       mix: t('finale.title'),
       season: t('season.title'),
       journey: t('journey.title'),
@@ -258,6 +264,8 @@ export function App() {
             <Sunday key={active.id} profile={active} />
           ) : page === 'path' ? (
             <Path profile={active} />
+          ) : page === 'bigGoal' ? (
+            <BigGoal key={active.id} profile={active} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
           ) : page === 'patterns' ? (

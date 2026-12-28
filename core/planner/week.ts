@@ -2,6 +2,7 @@ import { awayDays, windowsOfWeek } from '../model/otherWeek.ts';
 import { isQuietWeek } from '../model/remix.ts';
 import type {
   ActivityType,
+  Effort,
   Id,
   IsoDate,
   Membership,
@@ -23,6 +24,8 @@ export interface Done {
   durationMin: number;
   /** Kilometres, when known (#210). */
   distanceKm?: number;
+  /** On the way to a big goal (#230). */
+  effort?: Effort;
   travelMin: number;
   programmeId?: Id;
   /** The day of an own plan it is. */
@@ -125,6 +128,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     start: minuteOfWeek(s.start, weekStart),
     durationMin: s.durationMin,
     distanceKm: loggedKm(s.id) ?? (s.status === 'done' ? undefined : s.distanceKm),
+    effort: s.effort,
     travelMin: travelTo(s.placeId ? places.get(s.placeId) : undefined, inBreak(minuteOfWeek(s.start, weekStart))),
     programmeId: s.programmeId,
     planDay: s.planDay?.name,
@@ -181,6 +185,7 @@ export function addPick(week: ProfileWeek, c: Candidate): void {
     start: c.start,
     durationMin: c.durationMin,
     distanceKm: c.distanceKm,
+    effort: c.effort,
     travelMin: travelTo(c.place, c.workBreak),
     programmeId: c.programme?.id,
     planDay: c.planDay?.name,
