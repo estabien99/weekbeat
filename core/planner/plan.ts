@@ -13,6 +13,18 @@ import type {
   Weekday,
   WeeklyGoal,
 } from '../model/types.ts';
+import { bigGoalOf, trainingFor } from '../model/bigGoal.ts';
+import {
+  EFFORT_TEXT,
+  goalDay,
+  longNote,
+  longOptions,
+  longWhy,
+  onTheWay,
+  wantsLong,
+  wantsMore,
+  wayOf,
+} from './bigGoal.ts';
 import { candidatesFor, optionsFor, restingIds } from './candidates.ts';
 import { fixedSessions } from './fixed.ts';
 import { suggestSnacks } from './journey.ts';
@@ -93,6 +105,7 @@ export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18
     start: isoAt(weekStart, c.start),
     durationMin: c.durationMin,
     ...(c.distanceKm !== undefined ? { distanceKm: c.distanceKm } : {}),
+    ...(c.effort ? { effort: c.effort } : {}),
     why,
     status: 'proposed',
     ...(c.withProfileIds ? { withProfileIds: c.withProfileIds } : {}),
@@ -152,7 +165,8 @@ export function normalize(input: PlanInput): PlanInput {
       // The direction the person chose for these weeks (#138).
       const r = remixed(own, input.weekStart);
       // An activity with a goal of its own (#210) is one the person likes, ticked or not.
-      const asked = r.goals.flatMap((g) => g.activityTypeIds ?? []);
+      const big = bigGoalOf(r, input.weekStart);
+      const asked = [...r.goals.flatMap((g) => g.activityTypeIds ?? []), ...(big ? [trainingFor(big)] : [])];
       const p = asked.length > 0 ? { ...r, hobbies: [...new Set([...r.hobbies, ...asked])] } : r;
       const resting = restingIds(p);
       return resting.size > 0 ? { ...p, hobbies: p.hobbies.filter((h) => !resting.has(h)) } : p;
@@ -425,15 +439,20 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     plan.offers.push(...deloadOffers(week, input));
   }
 
-  // What has its day and time every week comes first; the rest is planned around it.
-  for (const { session, activity, start } of fixedSessions(week, input)) {
+  // What has its day and time every week comes first, then the day of a big goal; the rest is planned around it.
+  const way = wayOf(week, input);
+  const bigDay = way && goalDay(way, week, input);
+  for (const { session, activity, start } of [...(bigDay ? [bigDay] : []), ...fixedSessions(week, input)]) {
+    if (bigDay && session !== bigDay.session && dayIndexOf(start) === dayIndexOf(bigDay.start)) continue;
     plan.proposals.push({ session, score: 0, terms: [] });
     week.done.push({
       activity,
       worked: (activity.muscleGroups ?? []) as MuscleGroup[],
       start,
       durationMin: session.durationMin,
+      distanceKm: session.distanceKm,
       travelMin: 0,
+      ...(session === bigDay?.session ? { picked: true as const } : {}),
     });
   }
   week.done.sort((a, b) => a.start - b.start);
@@ -487,11 +506,29 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   // The why lines count through the finished week, so they are written once every session is picked.
   const explainLater: (() => void)[] = [];
 
+  // The long session on the way to a big goal (#230) picks its day first: it needs the most room.
+  if (way && (max === undefined || week.done.length < max) && wantsLong(way, week, input, unmetGoals(week))) {
+    let long: Ranked | undefined;
+    for (const option of longOptions(way)) {
+      const fits = candidatesFor(week, [option], input.places, [], input).filter((c) => !c.workBreak);
+      long = rank(fits, cctx, sctx, weights)[0];
+      if (long) break;
+    }
+    if (long) {
+      const { c, terms, score } = long;
+      const id = `plan:${profile.id}:${isoAt(input.weekStart, c.start)}:${c.activity.id}`;
+      plan.proposals.push({ session: toSession(c, input.weekStart, id, longWhy(way, c)), score, terms });
+      addPick(week, c);
+    }
+    plan.notes.push(...longNote(way, week, input, long?.c));
+  }
+
   for (;;) {
     const unmet = unmetGoals(week);
     if (unmet.length === 0) break;
     if (max !== undefined && week.done.length >= max) break;
-    const { options, missingLength } = optionsFor(week, input);
+    const { options: all, missingLength } = optionsFor(week, input);
+    const options = way ? onTheWay(way, week, input, all) : all;
     missing = missingLength;
     const candidates = candidatesFor(
       week,
@@ -506,7 +543,12 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     // The goal the week is built around (#210) gets its days first, then the others about certain activities; those
     // sessions count toward a goal for the whole week as well.
     const servingAny = (goals: readonly WeeklyGoal[]) => ranked.filter((r) => goals.some((g) => serves(g, r.c)));
-    const inOrder = [...servingAny(unmet.filter((g) => g.lead)), ...servingAny(unmet.filter(isNamed)), ...ranked];
+    const inOrder = [
+      ...servingAny(unmet.filter((g) => g.lead)),
+      ...servingAny(unmet.filter(isNamed)),
+      ...(way && wantsMore(way, week, input) ? ranked.filter((r) => r.c.effort) : []),
+      ...ranked,
+    ];
     let best = inOrder.find((r) => !fallsThrough(r.c));
     const top = inOrder[0];
     const pattern = top && fallsThrough(top.c);
@@ -539,7 +581,9 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       why: { de: '', en: '' },
     };
     explainLater.push(() => {
-      const why = explain(c, terms, then, week);
+      const said = explain(c, terms, then, week);
+      const kind = c.effort && c.effort !== 'long' ? EFFORT_TEXT[c.effort] : { de: '', en: '' };
+      const why = { de: said.de + kind.de, en: said.en + kind.en };
       if (!shortened || !usual) session.why = why;
       else {
         usual.why = why;

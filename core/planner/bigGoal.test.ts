@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import type { BigGoal, PlannedSession, Profile } from '../model/types.ts';
+import { MON, input, profile, weekday } from './fixtures.ts';
+import { planWeek } from './plan.ts';
+import { replan } from './replan.ts';
+
+const GOAL: BigGoal = {
+  name: 'Zum See',
+  activityTypeId: 'cycling',
+  distanceKm: 100,
+  date: '2027-02-20', // date -d 2027-02-20 +%A → Saturday, 12 weeks after MON
+  from: { distanceKm: 40, durationMin: 120 },
+  since: '2026-11-20',
+};
+const WINDOWS = [
+  ...([1, 2, 3, 4, 5] as const).map((d) => weekday(d, '17:00', '19:00')),
+  weekday(6, '09:00', '15:00'),
+  weekday(7, '09:00', '15:00'),
+];
+const plan = (own: Partial<Profile> = {}, over: object = {}) =>
+  planWeek(
+    input({
+      profiles: [profile({ hobbies: ['cycling'], bigGoal: GOAL, preferredSessionMin: undefined, ...own })],
+      programmes: [],
+      anchors: [],
+      availability: [{ id: 'a', profileId: 'p-a', windows: WINDOWS, busy: [] }],
+      ...over,
+    }),
+  );
+const sessions = (own?: Partial<Profile>, over?: object): PlannedSession[] =>
+  plan(own, over).proposals.map((p) => p.session);
+const efforts = (xs: PlannedSession[]) => xs.flatMap((s) => s.effort ?? []);
+const long = (xs: PlannedSession[]) => xs.find((s) => s.effort === 'long');
+
+describe('the week on the way to a big goal', () => {
+  it('has one long session on a day with room, one more of the sport, and no more than the goal', () => {
+    const week = sessions();
+    expect(week).toHaveLength(3);
+    expect(long(week)).toMatchObject({ activityTypeId: 'cycling', distanceKm: 43, durationMin: 130 });
+    expect(['2026-11-28', '2026-11-29']).toContain(long(week)!.start.slice(0, 10));
+    expect(long(week)!.why.de).toContain('deine lange Einheit, 43 km. Zuletzt waren es 40.');
+    expect(efforts(week).sort()).toEqual(['brisk', 'long']);
+    const other = week.find((s) => s.effort === 'brisk')!;
+    expect(other.durationMin).toBeLessThan(long(week)!.durationMin);
+    expect(other.why.de).toContain('Flott:');
+  });
+
+  it('takes turns between easy and brisk, and has only easy ones for beginners', () => {
+    expect(efforts(sessions({ bigGoal: { ...GOAL, date: '2027-02-27' } })).sort()).toEqual(['easy', 'long']);
+    expect(efforts(sessions({ level: 'beginner' })).sort()).toEqual(['easy', 'long']);
+  });
+
+  it('has at most one brisk session', () => {
+    const kinds = efforts(sessions({ goals: [{ kind: 'sessions', target: 5 }] }));
+    expect(kinds.filter((k) => k === 'brisk').length).toBeLessThanOrEqual(1);
+    expect(kinds.filter((k) => k === 'long')).toHaveLength(1);
+  });
+
+  it('works for a sport that is not ticked as a hobby, but not while the person rests it', () => {
+    expect(long(sessions({ hobbies: ['yoga'] }))).toBeDefined();
+    const off = { activityMix: [{ activityTypeId: 'cycling', amount: 'off' as const }] };
+    expect(efforts(sessions({ hobbies: ['yoga', 'cycling'], ...off }))).toEqual([]);
+  });
+
+  it('goes as far as the free time does and says so', () => {
+    const windows = WINDOWS.slice(0, 5);
+    const p = plan({}, { availability: [{ id: 'a', profileId: 'p-a', windows, busy: [] }] });
+    expect(long(p.proposals.map((x) => x.session))).toMatchObject({ durationMin: 120, distanceKm: 40 });
+    expect(p.notes.find((n) => n.kind === 'long-short')!.text.de).toContain('40 von 43 km');
+    const none = plan(
+      {},
+      { availability: [{ id: 'a', profileId: 'p-a', windows: [weekday(1, '17:00', '17:45')], busy: [] }] },
+    );
+    expect(long(none.proposals.map((x) => x.session))).toBeUndefined();
+    expect(none.notes.find((n) => n.kind === 'long-short')!.text.de).toContain('fehlt diese Woche');
+  });
+
+  it('asks for one long session only, whether it is planned, done or let go', () => {
+    const first = long(sessions())!;
+    for (const status of ['accepted', 'done', 'skipped'] as const)
+      expect(long(sessions({}, { anchors: [{ ...first, status }] }))).toBeUndefined();
+    const log = { id: 'l', profileId: 'p-a', activityTypeId: 'cycling', start: `${MON}T17:00`, source: 'manual' };
+    expect(long(sessions({}, { logs: [{ ...log, durationMin: 125, distanceKm: 42 }] }))).toBeUndefined();
+  });
+
+  it('leaves it out in a quieter week, in a pause and once the weekly goal is reached', () => {
+    expect(efforts(sessions({ otherWeeks: [{ week: MON, lighter: true, days: [] }] }))).not.toContain('long');
+    expect(sessions({ pausedUntil: '2026-12-31' })).toEqual([]);
+    const done = [1, 2, 3].map((n) => ({
+      id: `l${n}`,
+      profileId: 'p-a',
+      activityTypeId: 'yoga',
+      start: `2026-11-2${2 + n}T07:00`,
+      durationMin: 30,
+      source: 'manual',
+    }));
+    expect(sessions({}, { logs: done })).toEqual([]);
+  });
+
+  it('plans it next to goals that say nothing about the sport', () => {
+    const goals = [{ kind: 'sessions' as const, target: 1, categories: ['mobility' as const] }];
+    expect(long(sessions({ hobbies: ['yoga'], goals }))).toBeDefined();
+  });
+
+  it('gets shorter before the day', () => {
+    const week = sessions({ bigGoal: { ...GOAL, date: '2026-12-05' } });
+    expect(long(week)).toMatchObject({ distanceKm: 23.5 });
+    expect(long(week)!.why.de).toContain('dein großer Tag ist nah');
+  });
+
+  it('puts the day itself into its week, with nothing long before it', () => {
+    const week = sessions({ bigGoal: { ...GOAL, date: '2026-11-28' } });
+    expect(week).toHaveLength(3);
+    expect(week.find((s) => s.start === '2026-11-28T09:00')).toMatchObject({
+      distanceKm: 100,
+      durationMin: 300,
+      why: { de: 'Dein großes Ziel: Zum See.' },
+    });
+    expect(long(week)).toBeUndefined();
+  });
+
+  it('is over the day after', () => {
+    const own = { bigGoal: { ...GOAL, date: '2026-11-25' } };
+    expect(efforts(sessions(own, { notBefore: '2026-11-26T08:00' }))).toEqual([]);
+    expect(efforts(sessions({ bigGoal: { ...GOAL, date: '2026-11-20' } }))).toEqual([]);
+  });
+
+  it('stays the long session when it moves, and the short alternative is none', () => {
+    const session = { ...long(sessions())!, status: 'accepted' as const };
+    const offers = replan(
+      input({
+        profiles: [profile({ hobbies: ['cycling', 'yoga'], bigGoal: GOAL })],
+        programmes: [],
+        anchors: [session],
+        availability: [{ id: 'a', profileId: 'p-a', windows: WINDOWS, busy: [] }],
+      }),
+      { sessionId: session.id, notBefore: `${MON}T08:00` },
+    );
+    expect(offers[0]).toMatchObject({ kind: 'new-slot', session: { effort: 'long', distanceKm: 43 } });
+    expect(offers.find((o) => o.kind === 'fallback')).not.toHaveProperty('session.effort');
+  });
+});

@@ -812,5 +812,63 @@
     "quote": "Check the weather forecast before participating in outdoor activities. If the forecast calls for thunderstorms, postpone your trip or activity, or make sure suitable safe shelter is readily available. […] Although no place outside is safe during a thunderstorm, you can minimize your risk by assessing the lightning threat early and taking appropriate actions. The best defense is to avoid lightning.",
     "confidence": "high",
     "lastReviewed": "2026-12-04"
+  },
+  {
+    "id": "long-session-step",
+    "part": "long-session",
+    "summary": {
+      "de": "Die längste Einheit in kleinen Schritten verlängern: höchstens etwa 10 % mehr als die längste der letzten 30 Tage. Untersucht an Läufen (eine Beobachtungsstudie); für andere Sportarten ist es eine vorsichtige Annahme.",
+      "en": "Let the longest session grow in small steps: about 10% over the longest of the last 30 days at most. Studied on runs (one observational study); for other sports it is a careful assumption."
+    },
+    "data": {
+      "maxIncreasePercent": 10,
+      "windowDays": 30,
+      "studiedActivityIds": ["jogging"]
+    },
+    "source": {
+      "title": "Schuster Brandt Frandsen J, Hulme A, Parner ET, et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59(17). doi:10.1136/bjsports-2024-109380",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110/"
+    },
+    "quote": "A significant increase in the rate of running-related overuse injury was found when the distance of a single running session exceeded 10% of the longest run undertaken in the last 30 days. […] No relationship was identified for the week-to-week ratio.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-28"
+  },
+  {
+    "id": "taper-endurance",
+    "part": "taper",
+    "summary": {
+      "de": "Vor einem großen Ausdauertag höchstens drei Wochen lang Schritt für Schritt weniger Umfang (41–60 %), gleich oft und gleich intensiv. Untersucht an trainierten Läuferinnen, Läufern und Radfahrenden.",
+      "en": "Before a big endurance day, cut volume step by step (by 41–60%) for three weeks at most, as often and as hard as before. Studied on trained runners and cyclists."
+    },
+    "data": {
+      "maxDays": 21,
+      "volumeCutPercent": {
+        "min": 41,
+        "max": 60
+      }
+    },
+    "source": {
+      "title": "Wang Z, Wang YT, Gao W, Zhong Y. Effects of tapering on performance in endurance athletes: A systematic review and meta-analysis. PLoS One 2023;18(5):e0282838. doi:10.1371/journal.pone.0282838",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/"
+    },
+    "quote": "Current evidence suggests that a ≤21-day taper, in which training volume is progressively reduced by 41–60% […] without changing training intensity or frequency, is an effective tapering strategy.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-28"
+  },
+  {
+    "id": "cdc-talk-test",
+    "part": "principle",
+    "summary": {
+      "de": "Sprechtest: Wer sich bei Ausdauersport noch unterhalten kann, ist moderat unterwegs; wer nur ein paar Worte schafft, intensiv.",
+      "en": "Talk test: if you can still talk during cardio, it is moderate; if you only manage a few words, it is vigorous."
+    },
+    "data": {},
+    "source": {
+      "title": "Centers for Disease Control and Prevention (CDC). How to Measure Physical Activity Intensity",
+      "url": "https://www.cdc.gov/physical-activity-basics/measuring/index.html"
+    },
+    "quote": "As a rule of thumb, a person doing moderate-intensity aerobic activity can talk, but not sing, during the activity. […] A person doing vigorous-intensity activity cannot say more than a few words without pausing for a breath.",
+    "confidence": "high",
+    "lastReviewed": "2026-12-28"
   }
 ]

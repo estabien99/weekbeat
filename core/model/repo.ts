@@ -3,6 +3,7 @@ import type {
   FixedDate,
   ActivityMix,
   Availability,
+  BigGoal,
   Equipment,
   GameMode,
   Genre,
@@ -18,6 +19,7 @@ import type {
   WeeklyGoal,
 } from './types.ts';
 import { goalsChanged, isMix, sessionsAsked, validDistance } from './goals.ts';
+import { MAX_WEEKS, weeksTo } from './bigGoal.ts';
 import { GENRES, HOME_GEAR, HUMOURS } from './types.ts';
 
 /**
@@ -209,6 +211,39 @@ export async function setGoals(db: WeekbeatDB, id: Id, goals: readonly WeeklyGoa
       goals: [...goals],
       goalHistory: goalsChanged(existing, goals, today),
       ...(isMix(existing.goals) !== isMix(goals) ? { parkedGoals: existing.goals } : {}),
+    });
+  });
+}
+
+/** Sets the person's big goal (#230), or ends it; what was planned and done stays as it is. */
+export async function setBigGoal(
+  db: WeekbeatDB,
+  id: Id,
+  goal: Omit<BigGoal, 'since'> | undefined,
+  today: IsoDate,
+): Promise<void> {
+  if (goal) {
+    if (!goal.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
+    const km = (n: number) => Number.isFinite(n) && validDistance(n);
+    if (!km(goal.distanceKm)) throw new ValidationError('distanceKm', 'Distance must be above 0 km');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(goal.date) || goal.date <= today || weeksTo(goal, today) > MAX_WEEKS)
+      throw new ValidationError('bigGoalDate', 'The day must lie ahead, within two years');
+    if (!km(goal.from.distanceKm) || !Number.isInteger(goal.from.durationMin) || goal.from.durationMin < 1)
+      throw new ValidationError('bigGoalFrom', 'The longest outing needs kilometres and whole minutes');
+  }
+  const name = goal?.name?.trim();
+  await db.transaction('rw', db.profiles, async () => {
+    if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+    // Dexie removes properties updated to undefined.
+    await db.profiles.update(id, {
+      bigGoal: goal && {
+        ...(name ? { name } : {}),
+        activityTypeId: goal.activityTypeId,
+        distanceKm: goal.distanceKm,
+        date: goal.date,
+        from: goal.from,
+        since: today,
+      },
     });
   });
 }

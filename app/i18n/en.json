@@ -471,6 +471,8 @@
     "isWorkBreak": "Work break: only what is nearby and short enough"
   },
   "errors": {
+    "bigGoalDate": "The day must lie ahead, within two years.",
+    "bigGoalFrom": "Your longest distance needs kilometres and whole minutes.",
     "name": "Please enter a name.",
     "household": "Please enter a name for the household.",
     "goal": "The weekly goal must be a whole number from 1.",
@@ -2243,5 +2245,51 @@
     "strengthReached_one": "Strength: {{count}} day, goal reached",
     "strengthReached_other": "Strength: {{count}} days, goal reached",
     "hint": "What makes you breathe harder counts, from brisk walking up. Vigorous sessions count double, calm yoga and stretching don’t count here."
+  },
+  "bigGoal": {
+    "title": "Big goal",
+    "linkText": "A long ride or run on a day you work towards",
+    "intro": "A long ride, a run, a hike: you name the distance and the day. Weekbeat then plans one long session a week that grows step by step.",
+    "set": "Set a goal",
+    "activity": "What are you up to?",
+    "km": "How many kilometres in one go?",
+    "date": "When?",
+    "from": "Your longest distance lately",
+    "fromKm": "Longest distance in kilometres",
+    "fromMin": "Time for it in minutes",
+    "fromHint": "This is where your way starts. After that, what you really do counts.",
+    "name": "Name (optional)",
+    "saved": "Saved. The long session is part of your next week suggestion.",
+    "ended": "Goal ended. What is planned stays.",
+    "what": "{{activity}}, {{km}} km on {{date}}",
+    "nextLong": "Your next long session: {{km}} km.",
+    "less": "Your next long session: {{km}} km. Shorter, because your big day is close.",
+    "dayWeek": "This is the week. Until then everything stays short.",
+    "reaches": "If every week works out, you will have done {{km}} km in one go before the big day.",
+    "partly": "If every week works out, you get to {{far}} of {{km}} km in one go before the big day. A later day or a shorter distance gives you more room.",
+    "how": "If a week falls through, it goes on from where you are. There is nothing to catch up on. Your weekly goal stays as it is.",
+    "toWeek": "To the week",
+    "change": "Change goal",
+    "end": "End goal",
+    "next": "Set a new goal",
+    "finish": "Finish",
+    "weeks": "Show all weeks",
+    "weekFrom": "Week of {{date}}",
+    "weekKm": "{{km}} km",
+    "weekDay": "{{km}} km, your big day",
+    "did": "On {{date}} it was {{km}} km. Great!",
+    "over": "Your big day was on {{date}}. If it is not logged yet, you can add it in the week.",
+    "line": {
+      "weeks_one": "{{count}} week to go",
+      "weeks_other": "{{count}} weeks to go",
+      "thisWeek": "this week",
+      "today": "today",
+      "over": "How was your big day?"
+    },
+    "effort": {
+      "long": "long",
+      "easy": "easy",
+      "brisk": "brisk"
+    }
   }
 }

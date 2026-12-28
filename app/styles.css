@@ -3114,3 +3114,49 @@ button.fork-choice[aria-pressed='true'] {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* The weeks to a big goal (#230): one bar each, the day itself in the strong colour. */
+.way {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 96px;
+  margin: 8px 0;
+}
+.way > span {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 40px;
+  height: calc(var(--share) * 100%);
+  background: var(--accent);
+  opacity: 0.55;
+}
+.way > .way-less {
+  opacity: 0.3;
+}
+.way > .way-day {
+  opacity: 1;
+}
+.way-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.way-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 6px 0;
+}
+.big-goal-line strong {
+  text-decoration: underline;
+}
+.big-goal-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: inherit;
+  text-decoration: none;
+}

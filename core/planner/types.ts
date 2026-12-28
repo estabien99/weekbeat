@@ -3,6 +3,7 @@ import type {
   ActivityType,
   Availability,
   DailyWeather,
+  Effort,
   Equipment,
   Exercise,
   I18nText,
@@ -160,6 +161,8 @@ export interface Candidate {
   durationMin: number;
   /** Planned kilometres, toward a kilometre goal (#210). */
   distanceKm?: number;
+  /** On the way to a big goal (#230). */
+  effort?: Effort;
   /** In a break at work: travel counts from work, not from home. */
   workBreak?: true;
   /** Household members who have the same activity at the same place and start. */
@@ -232,7 +235,8 @@ export type NoteKind =
   | 'dark'
   | 'no-distance'
   | 'no-place'
-  | 'goal-own';
+  | 'goal-own'
+  | 'long-short';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */
 export interface PlanNote {
