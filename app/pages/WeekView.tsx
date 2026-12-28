@@ -33,6 +33,7 @@ import {
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
+import { RestBanner } from '../components/RestBanner.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { BandWeek } from '../components/BandWeek.tsx';
 import { BookingLine, BookingLink } from '../components/BookingDeadlines.tsx';
@@ -45,7 +46,6 @@ import { SessionEditor } from '../components/SessionEditor.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { WeekReview } from '../components/WeekReview.tsx';
-import { useDateText } from '../useDateText.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { endTime, localeOf, weekdayNames } from '../format.ts';
@@ -179,7 +179,6 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
     [shown, weekStart, nowIso],
   );
 
-  const dateText = useDateText();
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
@@ -406,12 +405,7 @@ export function WeekView({ profile, suggest = false }: { profile: Profile; sugge
       )}
       {isoWeekday(now) === 7 && <WeekReview profile={profile} now={now} paused={Boolean(held || pausedUntil)} />}
 
-      {(held || pausedUntil) && (
-        <p className="card pause-banner">
-          {held ? t('health.banner.held') : t('health.banner.paused', { date: dateText(pausedUntil!) })}
-          {resting > 0 && ` ${t('health.banner.resting', { count: resting })}`}
-        </p>
-      )}
+      <RestBanner profile={profile} now={now} resting={resting} />
 
       <p role="status" className="ok">
         {message}

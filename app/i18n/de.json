@@ -229,7 +229,11 @@
       "none": "Nichts dabei? Auch gut: Weekbeat schlägt dir Einheiten für zu Hause vor.",
       "more": "Mehr Sportarten zeigen",
       "tell_one": "Das kommt in deine Woche: {{sports}}.",
-      "tell_other": "Das wechselt sich in deinen Wochen ab: {{sports}}."
+      "tell_other": "Das wechselt sich in deinen Wochen ab: {{sports}}.",
+      "other": "Noch etwas anderes? Zum Beispiel Radfahren, Spinning, Handball oder Wandern",
+      "choose": "Sportart wählen",
+      "add": "Hinzufügen",
+      "own": "{{sports}}: Das hat meist eigene Termine, deshalb schlägt Weekbeat es nicht vor. Trag es unter „Woche“ als eigene Einheit ein, der Rest wird darum herum geplant."
     },
     "tiles": {
       "mtb": {
@@ -297,7 +301,10 @@
       "tellNone": "Wähl mindestens eine Zeit.",
       "tellRoom": "An {{days}} Tagen ginge es, Weekbeat nimmt davon {{count}}. Die anderen bleiben frei zum Verschieben.",
       "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr lässt sich besser verschieben.",
-      "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr lässt sich besser verschieben."
+      "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr lässt sich besser verschieben.",
+      "changing": "Jede Woche anders? Wähl alles, was öfter geht. Du siehst jeden Vorschlag, bevor er gilt.",
+      "howLong": "Wie lange meistens?",
+      "autoLength": "Weekbeat wählt (rund {{count}} Min.)"
     },
     "week": {
       "title": "Deine erste Woche",
@@ -337,7 +344,24 @@
       "done": "Du hakst ab. Passt es doch nicht, verschiebst du."
     },
     "start": "Los geht’s",
-    "startHint": "Ein paar kurze Fragen, dann steht deine erste Woche: welcher Tag, welcher Sport, wie lange. Alles bleibt auf diesem Gerät, und alles lässt sich später ändern."
+    "startHint": "Ein paar kurze Fragen, dann steht deine erste Woche: welcher Tag, welcher Sport, wie lange. Alles bleibt auf diesem Gerät, und alles lässt sich später ändern.",
+    "hours": {
+      "title": "Früher oder später? Uhrzeiten anpassen",
+      "hint": "Gilt für alle angetippten Zeiten dieser Art. Einzelne Tage änderst du später unter „Ich“.",
+      "morning": "morgens, Mo–Fr",
+      "weekend": "morgens am Wochenende",
+      "noon": "mittags",
+      "evening": "abends",
+      "from": "{{name}}, ab",
+      "to": "{{name}}, bis"
+    },
+    "also": {
+      "title": "Hast du schon …?",
+      "hint": "Muss nicht sein. Ein Tipp speichert deine Woche und öffnet gleich die passende Seite.",
+      "membership": "Wellpass oder Studio",
+      "watch": "Garmin-Uhr",
+      "calendar": "Kalender"
+    }
   },
   "profile": {
     "name": "Vorname",
@@ -759,7 +783,7 @@
     "flaggedTitle": "Bitte erst ärztlich abklären",
     "flagged": "Mindestens eine Antwort war Ja. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du trainierst, {{name}}. Das ist keine Diagnose: Diese Fragen zeigen nur, wann eine Rücksprache vor dem Start empfohlen wird.",
     "flagged_self": "Mindestens eine Antwort war Ja. Bitte sprich mit einer Ärztin oder einem Arzt, bevor du trainierst. Das ist keine Diagnose: Diese Fragen zeigen nur, wann eine Rücksprache vor dem Start empfohlen wird.",
-    "flaggedNext": "Bis dahin ruht dein Plan, Ziele und Serie sind eingefroren. Wenn deine Ärztin oder dein Arzt sagt, dass du trainieren darfst, bestätige das unter „Ich“ → „Gesundheit und Pause“.",
+    "flaggedNext": "Bis dahin ruht dein Plan, Ziele und Serie sind eingefroren. Wenn deine Ärztin oder dein Arzt sagt, dass du trainieren darfst, bestätige das direkt unter „Heute“ oder unter „Ich“ → „Gesundheit und Pause“.",
     "none": "Noch kein Gesundheits-Check.",
     "held": "Gesundheits-Check vom {{date}}: mindestens ein Ja. Der Plan ruht.",
     "clear": "Gesundheits-Check vom {{date}}: alles Nein.",

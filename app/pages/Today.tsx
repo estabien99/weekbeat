@@ -23,6 +23,7 @@ import {
   type ReplanOffer,
 } from '../../core/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
+import { RestBanner } from '../components/RestBanner.tsx';
 import { StoryCard } from '../components/StoryCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { AskKm } from '../components/AskKm.tsx';
@@ -50,7 +51,6 @@ import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadJourneyFocus } from '../journeyData.ts';
 import { loadPlanInput } from '../planInput.ts';
-import { useDateText } from '../useDateText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { who } from '../person.ts';
@@ -79,7 +79,6 @@ export function Today({ profile }: { profile: Profile }) {
   const days = weekOf(now);
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
-  const dateText = useDateText();
   const lastDay = toIsoDate(days[6]!);
   useFreshWeather(weekStart, lastDay, today);
   const [replanning, setReplanning] = useState<Replanning | null>(null);
@@ -309,12 +308,7 @@ export function Today({ profile }: { profile: Profile }) {
         <h2 id="today-title">{t('today.hello', who(profile))}</h2>
       </div>
 
-      {(held || pausedUntil) && (
-        <p className="card pause-banner">
-          {held ? t('health.banner.held') : t('health.banner.paused', { date: dateText(pausedUntil!) })}
-          {resting > 0 && ` ${t('health.banner.resting', { count: resting })}`}
-        </p>
-      )}
+      <RestBanner profile={profile} now={now} resting={resting} />
 
       <BookingDeadlines
         sessions={booked ?? []}

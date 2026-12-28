@@ -1054,7 +1054,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
     });
 
-    test(`setup with a yes in the health check: the plan rests, no week is planned (${lang})`, async ({ page }) => {
+    test(`setup with a yes in the health check: the plan rests, no week is planned (${lang})`, async ({
+      page,
+    }, info) => {
       const next = page.getByRole('button', { name: t.common.next, exact: true });
       await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
       await page.goto('/');
@@ -1072,11 +1074,23 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await next.click();
       await expect(page).toHaveTitle(title(t.nav.today));
-      await expect(page.locator('.pause-banner')).toHaveText(t.health.banner.held);
+      const banner = page.locator('.pause-banner');
+      await expect(banner).toContainText(t.health.banner.held);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '14c-today-held', info.project.name, lang);
       await tab(page, t.nav.week).click();
       await expect(page.locator('.strip-day')).toHaveCount(7);
       await expect(page.locator('.strip-day .day-mark.planned')).toHaveCount(0);
       expect(await firstRow(page, 'plannedSessions')).toBeUndefined();
+
+      // The doctor's OK is one tap away, and the first week follows at once.
+      await tab(page, t.nav.today).click();
+      await banner.getByRole('button', { name: t.health.doctorOk }).click();
+      await expect(page).toHaveTitle(title(t.nav.week));
+      await expect(banner).toHaveCount(0);
+      const strength = { de: 'Ganzkörper-Kraft', en: 'Full-body strength' }[lang];
+      await expect(page.locator('.strip-day').filter({ hasText: strength })).toHaveCount(1);
     });
 
     test(`pause: planned days rest with it and come back when it ends early (${lang})`, async ({ page }, info) => {
@@ -1116,6 +1130,52 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.today).click();
       await expect(banner).toHaveCount(0);
       await expect(today).toBeVisible();
+    });
+
+    test(`setup: any sport, own hours and length, then straight to the places (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      const next = page.getByRole('button', { name: t.common.next, exact: true });
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByRole('button', { name: t.setup.start }).click();
+      await page.getByRole('button', { name: t.setup.likes.more }).click();
+      const names = { de: ['Radfahren', 'Handball'], en: ['Cycling', 'Handball'] }[lang];
+      const other = page.getByLabel(t.setup.likes.other);
+      for (const id of ['cycling', 'handball']) {
+        await other.selectOption(id);
+        await page.getByRole('button', { name: t.setup.likes.add, exact: true }).click();
+      }
+      for (const name of names)
+        await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.setup-tell')).toContainText(names[0]!);
+      await expect(page.getByText(t.setup.likes.own.replace('{{sports}}', names[1]!))).toBeVisible();
+      await check('1c-setup-any-sport');
+      await next.click();
+      await slot(page, lang, 'friday', 'evening').click();
+      await slot(page, lang, 'saturday', 'morning').click();
+      await page.getByText(t.setup.hours.title).click();
+      const evening = t.setup.hours.from.replace('{{name}}', t.setup.hours.evening);
+      await page.getByLabel(evening).selectOption('20:00');
+      await page.getByRole('button', { name: t.setup.week.minutes_other.replace('{{count}}', '60') }).click();
+      await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '6') }).click();
+      await check('2c-setup-hours');
+      await next.click();
+      await answerHealth(page, lang, 'no');
+      await expect(page.locator('.setup-session')).not.toHaveCount(0);
+      await expect(page.locator('.setup-session').first()).toContainText('60');
+      await check('3c-setup-also');
+      await page.getByRole('button', { name: t.setup.also.membership }).click();
+      await expect(page).toHaveTitle(title(t.nav.places));
+      const saved = await firstRow<{ hobbies: string[]; preferredSessionMin: number }>(page, 'profiles');
+      expect(saved).toMatchObject({ hobbies: ['cycling', 'handball'], preferredSessionMin: 60 });
+      const { windows } = await firstRow<{ windows: object[] }>(page, 'availability');
+      expect(windows).toContainEqual({ day: 5, from: '20:00', to: '22:00' });
     });
 
     test(`setup with Freeletics: the Coach days are asked, planned and kept (${lang})`, async ({ page }, info) => {

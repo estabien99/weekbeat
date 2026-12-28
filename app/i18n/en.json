@@ -229,7 +229,11 @@
       "none": "Nothing for you? That's fine: Weekbeat suggests sessions at home.",
       "more": "Show more sports",
       "tell_one": "This goes into your week: {{sports}}.",
-      "tell_other": "Your weeks take turns with these: {{sports}}."
+      "tell_other": "Your weeks take turns with these: {{sports}}.",
+      "other": "Something else? For example cycling, spinning, handball or hiking",
+      "choose": "Choose a sport",
+      "add": "Add",
+      "own": "{{sports}}: this usually has its own dates, so Weekbeat does not suggest it. Add it under “Week” as your own session and the rest is planned around it."
     },
     "tiles": {
       "mtb": {
@@ -297,7 +301,10 @@
       "tellNone": "Pick at least one time.",
       "tellRoom": "{{days}} days would work, Weekbeat takes {{count}} of them. The others stay free for moving things.",
       "tellFull_one": "One day, one session: with one more day it is easier to move things.",
-      "tellFull_other": "{{count}} days, {{count}} sessions: with one more day it is easier to move things."
+      "tellFull_other": "{{count}} days, {{count}} sessions: with one more day it is easier to move things.",
+      "changing": "Different every week? Pick everything that often works. You see each suggestion before it counts.",
+      "howLong": "How long, mostly?",
+      "autoLength": "Weekbeat picks (about {{count}} min)"
     },
     "week": {
       "title": "Your first week",
@@ -337,7 +344,24 @@
       "done": "You tick them off. If one doesn’t work out, you move it."
     },
     "start": "Let’s go",
-    "startHint": "A few short questions and your first week is ready: which day, which sport, how long. Everything stays on this device, and you can change all of it later."
+    "startHint": "A few short questions and your first week is ready: which day, which sport, how long. Everything stays on this device, and you can change all of it later.",
+    "hours": {
+      "title": "Earlier or later? Change the hours",
+      "hint": "Applies to all picked times of this kind. You can change single days later under “Me”.",
+      "morning": "morning, Mon–Fri",
+      "weekend": "weekend morning",
+      "noon": "midday",
+      "evening": "evening",
+      "from": "{{name}}, from",
+      "to": "{{name}}, to"
+    },
+    "also": {
+      "title": "Do you already have …?",
+      "hint": "Not needed. One tap saves your week and opens the right page.",
+      "membership": "Wellpass or a gym",
+      "watch": "A Garmin watch",
+      "calendar": "A calendar"
+    }
   },
   "profile": {
     "name": "First name",
@@ -759,7 +783,7 @@
     "flaggedTitle": "Please check with a doctor first",
     "flagged": "At least one answer was yes. Please talk to a doctor before you train, {{name}}. This is not a diagnosis: these questions only show when talking to a doctor before you start is recommended.",
     "flagged_self": "At least one answer was yes. Please talk to a doctor before you train. This is not a diagnosis: these questions only show when talking to a doctor before you start is recommended.",
-    "flaggedNext": "Until then your plan rests, and goals and streak are frozen. When your doctor says you may train, confirm it under “Me” → “Health and pause”.",
+    "flaggedNext": "Until then your plan rests, and goals and streak are frozen. When your doctor says you may train, confirm it right under “Today” or under “Me” → “Health and pause”.",
     "none": "No health check yet.",
     "held": "Health check of {{date}}: at least one yes. The plan rests.",
     "clear": "Health check of {{date}}: all no.",

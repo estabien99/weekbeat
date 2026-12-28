@@ -9,7 +9,9 @@ import {
   draftInput,
   firstWeek,
   goalOf,
+  endsAfter,
   hobbiesOf,
+  hoursInUse,
   moveOptions,
   needsOf,
   openSlots,
@@ -17,6 +19,8 @@ import {
   partOf,
   saveSetup,
   setupGoal,
+  starterPlaces,
+  startsOf,
   weekSummary,
   windowsOf,
   withCoachDays,
@@ -74,6 +78,68 @@ describe('setup choices', () => {
     expect(goalOf('auto', ['1-evening', '3-evening', '5-evening'], knowledgeRules).sessions).toBe(3);
     const all = ([1, 2, 3, 4, 5, 6, 7] as const).map((d) => `${d}-evening` as const);
     expect(goalOf('auto', all, knowledgeRules)).toEqual({ sessions: 3, sessionMin: 50 });
+  });
+});
+
+describe('more of the person in the setup', () => {
+  const week = (over: Partial<SetupChoices>) => firstWeek(draftInput(choices(over), base)).sessions;
+
+  it('plans any sport of the catalogue, with a place to start from when it needs one', () => {
+    const c = { tiles: [], sports: ['cycling', 'indoor-cycling-class'], slots: choices().slots };
+    expect(new Set(week(c).map((s) => s.activityTypeId))).toEqual(new Set(c.sports));
+    expect(starterPlaces([], 'de', c.sports).map((p) => [p.name, p.categories])).toEqual([
+      ['Studio oder Halle', ['cycling']],
+    ]);
+    // The gym tile's place already covers what else happens there.
+    expect(starterPlaces(['gym'], 'de', ['weight-training-vigorous'])).toHaveLength(1);
+    expect(starterPlaces([], 'de', ['handball', 'cycling'])).toEqual([]);
+  });
+
+  it('does not leave the week empty for a sport with its own dates', () => {
+    expect(hobbiesOf([], [], ['handball'])).toEqual(['bodyweight-moderate', 'handball']);
+    expect(hobbiesOf(['mtb'], [], ['handball'])).toEqual(['handball', 'mtb']);
+    expect(week({ tiles: [], sports: ['handball'] }).length).toBeGreaterThan(0);
+  });
+
+  it('keeps to the person’s own hours, also when a session moves', () => {
+    const hours = { morning: { from: '05:00', to: '07:00' }, evening: { from: '20:00', to: '22:30' } };
+    const c = choices({ tiles: ['home'], slots: ['1-morning', '3-evening', '5-evening'], hours, frequency: 2 });
+    const input = draftInput(c, base);
+    expect(input.availability[0]!.windows).toEqual([
+      { day: 1, from: '05:00', to: '07:00' },
+      { day: 3, from: '20:00', to: '22:30' },
+      { day: 5, from: '20:00', to: '22:30' },
+    ]);
+    const { sessions } = firstWeek(input);
+    const within = (start: string) =>
+      input.availability[0]!.windows.some((w) => start.slice(11) >= w.from && start.slice(11) < w.to);
+    expect(sessions.length).toBe(2);
+    const moves = sessions.flatMap((_, i) => moveOptions(input, sessions, i).map((m) => m.session));
+    expect(moves.length).toBeGreaterThan(0);
+    expect([...sessions, ...moves].every((s) => within(s.start))).toBe(true);
+    // Late that evening, after the usual end of an evening, there is still time.
+    expect(openSlots({ ...input, notBefore: '2026-11-27T21:30' })).toEqual(['5-evening']);
+  });
+
+  it('only offers hours that stay in their part of the day', () => {
+    for (const x of startsOf('morning')) expect(partOf(x)).toBe('morning');
+    for (const x of startsOf('noon')) expect(partOf(x)).toBe('noon');
+    for (const x of startsOf('evening')) expect(partOf(x)).toBe('evening');
+    expect(endsAfter('22:00')).toEqual(['22:30', '23:00', '23:30']);
+    expect(hoursInUse(['6-morning', '2-evening'])).toEqual(['weekend', 'evening']);
+  });
+
+  it('takes the usual length, and up to six sessions', () => {
+    expect(setupGoal(choices({ frequency: 6 }), knowledgeRules)).toEqual({ sessions: 6, sessionMin: 25 });
+    expect(setupGoal(choices({ frequency: 5, length: 60 }), knowledgeRules)).toEqual({ sessions: 5, sessionMin: 60 });
+    const five = week({
+      tiles: ['home', 'run'],
+      frequency: 5,
+      length: 60,
+      slots: ([1, 2, 3, 4, 5, 6] as const).map((d) => `${d}-evening` as const),
+    });
+    expect(five).toHaveLength(5);
+    expect(five.every((s) => s.durationMin === 60)).toBe(true);
   });
 });
 

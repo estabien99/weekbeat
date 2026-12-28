@@ -35,6 +35,7 @@ import {
 import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
 import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
+import { activityCatalogue } from '../knowledge/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
 /**
@@ -59,6 +60,12 @@ export const TILES = [
   { id: 'walk', activities: ['brisk-walking'] },
 ] as const satisfies readonly { id: string; activities: readonly string[]; needs?: 'coach' | 'place' }[];
 export type TileId = (typeof TILES)[number]['id'];
+/** Whether Weekbeat proposes the activity at all; handball or a day hike have their own dates. */
+const proposed = (a: Pick<ActivityType, 'suggest'> | undefined): boolean => !!a && a.suggest !== 'never';
+/** What else there is to pick from the catalogue: everything no tile stands for (owner decision 28.12.2026). */
+export const MORE_SPORTS: readonly ActivityType[] = activityCatalogue.filter(
+  (a) => !TILES.some((t) => (t.activities as readonly string[]).includes(a.id)),
+);
 /** The rest waits behind "Mehr Sportarten zeigen" (#220). */
 export const FIRST_TILES = 6;
 
@@ -71,13 +78,20 @@ export const PARTS = {
   noon: { from: '11:30', to: '14:00' },
   evening: { from: '17:30', to: '21:00' },
 } as const;
+/** The times a person can set themselves: the columns, with weekend mornings apart. */
+export const HOURS = ['morning', 'weekend', 'noon', 'evening'] as const;
+export type HourKey = (typeof HOURS)[number];
+export type Hours = Partial<Record<HourKey, { from: string; to: string }>>;
 /** A midday slot that is a break at work: one hour, not the whole midday (editable under "Ich"). */
 export const WORK_BREAK = { from: '12:00', to: '13:00' } as const;
 export type Part = keyof typeof PARTS;
 /** Nobody means six o'clock by a weekend morning, and in winter it is still dark then (#230). */
 const WEEKEND_MORNING = { from: '09:00', to: '12:00' } as const;
-export const partHours = (day: Weekday, part: Part): { from: string; to: string } =>
-  part === 'morning' && day >= 6 ? WEEKEND_MORNING : PARTS[part];
+const hourKey = (day: Weekday, part: Part): HourKey => (part === 'morning' && day >= 6 ? 'weekend' : part);
+export const usualHours = (key: HourKey): { from: string; to: string } =>
+  key === 'weekend' ? WEEKEND_MORNING : PARTS[key];
+export const partHours = (day: Weekday, part: Part, hours: Hours = {}): { from: string; to: string } =>
+  hours[hourKey(day, part)] ?? usualHours(hourKey(day, part));
 export const PART_IDS = Object.keys(PARTS) as Part[];
 export const DAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
@@ -86,15 +100,23 @@ export type Slot = `${Weekday}-${Part}`;
 export const slotOf = (day: Weekday, part: Part): Slot => `${day}-${part}`;
 
 /** "Weekbeat wählt" or a fixed number of sessions per week (the choices of the mockup). */
-export const FREQUENCIES = ['auto', 2, 3, 4] as const;
+export const FREQUENCIES = ['auto', 2, 3, 4, 5, 6] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
+/** Usual length of a session in minutes; without one Weekbeat shares the weekly minimum over the sessions. */
+export const LENGTHS = ['auto', 30, 45, 60, 90] as const;
+export type Length = (typeof LENGTHS)[number];
 /** "Weekbeat wählt" stops here, so other free days stay for moving things (owner decision 26.12.2026, #220). */
 const AUTO_MOST = 3;
 
 export interface SetupChoices {
   lang: Lang;
   tiles: TileId[];
+  /** Activities picked from the catalogue besides the tiles. */
+  sports?: Id[];
   slots: Slot[];
+  /** Other hours than the usual ones of a column. */
+  hours?: Hours;
+  length?: Length;
   /** Days the Freeletics Coach is set to. */
   coachDays?: Weekday[];
   frequency: Frequency;
@@ -112,17 +134,36 @@ const STARTER_PLACES = {
   boulder: { name: { de: 'Boulderhalle', en: 'Bouldering hall' }, category: 'climbing' },
 } as const satisfies Partial<Record<TileId, { name: Record<Lang, string>; category: string }>>;
 
-export function starterPlaces(tiles: readonly TileId[], lang: Lang): (NewPlace & Place)[] {
-  return (Object.keys(STARTER_PLACES) as (keyof typeof STARTER_PLACES)[])
+/** One place for every other sport that needs one. */
+const OTHER_PLACE = { de: 'Studio oder Halle', en: 'Studio or hall' } as const;
+
+export function starterPlaces(tiles: readonly TileId[], lang: Lang, sports: readonly Id[] = []): (NewPlace & Place)[] {
+  const known: (NewPlace & Place)[] = (Object.keys(STARTER_PLACES) as (keyof typeof STARTER_PLACES)[])
     .filter((id) => tiles.includes(id))
     .map((id) => ({
       id: `${DRAFT_ID}-${id}`,
       name: STARTER_PLACES[id].name[lang],
       kind: 'own',
       membershipIds: [],
-      categories: [STARTER_PLACES[id].category],
+      categories: [STARTER_PLACES[id].category as string],
       equipment: [],
     }));
+  const covered = known.flatMap((p) => p.categories);
+  const others = activityCatalogue
+    .filter((a) => sports.includes(a.id) && proposed(a) && a.setting === 'indoor' && !covered.includes(a.category))
+    .map((a) => a.category);
+  if (others.length === 0) return known;
+  return [
+    ...known,
+    {
+      id: `${DRAFT_ID}-other`,
+      name: OTHER_PLACE[lang],
+      kind: 'own',
+      membershipIds: [],
+      categories: [...new Set<string>(others)].sort(),
+      equipment: [],
+    },
+  ];
 }
 
 /** Id of the person while the setup runs; replaced by the stored profile's id on save. */
@@ -143,11 +184,20 @@ export const withCoachDays = (slots: readonly Slot[], days: readonly Weekday[]):
   ...days.filter((d) => !slots.some((s) => s.startsWith(`${d}-`))).map((d) => slotOf(d, 'evening')),
 ];
 
-/** Activity ids for the picked tiles; none picked → the home tile's, unless the Coach plan already fills the week. */
-export function hobbiesOf(tiles: readonly TileId[], coachDays: readonly Weekday[] = []): Id[] {
-  const ids = TILES.filter((t) => tiles.includes(t.id)).flatMap((t) => [...t.activities]);
+/**
+ * Activity ids for the picked tiles and other sports. With nothing Weekbeat could propose the home tile's come along,
+ * unless the Coach plan already fills the week.
+ */
+export function hobbiesOf(
+  tiles: readonly TileId[],
+  coachDays: readonly Weekday[] = [],
+  sports: readonly Id[] = [],
+): Id[] {
+  const ids: Id[] = [...TILES.filter((t) => tiles.includes(t.id)).flatMap((t) => [...t.activities]), ...sports];
+  const own = new Set(activityCatalogue.filter((a) => !proposed(a)).map((a) => a.id));
   const fallback = TILES.find((t) => t.id === HOME_TILE)!.activities;
-  return [...new Set(ids.length > 0 || coachDays.length > 0 ? ids : fallback)].sort();
+  const enough = ids.some((id) => !own.has(id)) || coachDays.length > 0;
+  return [...new Set(enough ? ids : [...ids, ...fallback])].sort();
 }
 
 /** Picked tiles with something left to add later: the Coach plan, and details of the starter places. */
@@ -161,13 +211,16 @@ export function needsOf(tiles: readonly TileId[]): { coach: boolean; place: bool
 export const hasWorkdayNoon = (slots: readonly Slot[]): boolean =>
   slots.some((s) => s.endsWith('-noon') && Number(s[0]) <= 5);
 
-export function windowsOf(slots: readonly Slot[], workBreak = false): TimeWindow[] {
+export function windowsOf(slots: readonly Slot[], workBreak = false, hours: Hours = {}): TimeWindow[] {
   return normalizeWindows(
     slots.map((s) => {
       const [day, part] = s.split('-') as [string, Part];
       const atWork = workBreak && part === 'noon' && Number(day) <= 5;
       const weekday = Number(day) as Weekday;
-      return { day: weekday, ...(atWork ? { ...WORK_BREAK, workBreak: true as const } : partHours(weekday, part)) };
+      return {
+        day: weekday,
+        ...(atWork ? { ...(hours.noon ?? WORK_BREAK), workBreak: true as const } : partHours(weekday, part, hours)),
+      };
     }),
   );
 }
@@ -203,10 +256,14 @@ export const daysOf = (slots: readonly Slot[]): number => new Set(slots.map((s) 
 export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { sessions: number; sessionMin: number } {
   const days = coachDaysOf(c);
   const goal = goalOf(c.frequency, c.slots, rules);
-  if (c.frequency !== 'auto' || days.length === 0) return goal;
-  const sessions = hobbiesOf(c.tiles, days).length === 0 ? days.length : Math.max(goal.sessions, days.length);
-  return { sessions, sessionMin: Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions) };
+  const length = (sessions: number) => lengthOf(c) ?? Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions);
+  if (c.frequency !== 'auto' || days.length === 0) return { ...goal, sessionMin: length(goal.sessions) };
+  const onlyCoach = hobbiesOf(c.tiles, days, c.sports).length === 0;
+  const sessions = onlyCoach ? days.length : Math.max(goal.sessions, days.length);
+  return { sessions, sessionMin: length(sessions) };
 }
+
+const lengthOf = (c: SetupChoices): number | undefined => (typeof c.length === 'number' ? c.length : undefined);
 
 /** The Coach plan as far as the setup knows it; kind, length and places can be changed under "Ich". */
 function setupCoach(
@@ -235,15 +292,17 @@ function draftCoach(c: SetupChoices, notBefore: IsoDateTime, rules: readonly Kno
   const ahead = p.weekdays!.filter(
     (d) =>
       d > today ||
-      (d === today && c.slots.some((s) => s.startsWith(`${d}-`) && PARTS[s.slice(2) as Part].from >= time)),
+      (d === today &&
+        c.slots.some((s) => s.startsWith(`${d}-`) && partHours(d, s.slice(2) as Part, c.hours).from >= time)),
   );
   return ahead.length > 0 ? [{ ...p, id: DRAFT_COACH_ID, daysPerWeek: ahead.length, weekdays: ahead }] : [];
 }
 
 /** The person as the planner sees them during setup (nothing stored yet). */
 export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): Profile {
-  // No length of its own: the planner's auto length shares the WHO minimum over the sessions (issue #64).
+  // Without a length the planner's auto length shares the WHO minimum over the sessions (issue #64).
   const { sessions } = setupGoal(c, rules);
+  const length = lengthOf(c);
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
@@ -251,7 +310,8 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     lang: c.lang,
     level: 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
-    hobbies: hobbiesOf(c.tiles, coachDaysOf(c)),
+    hobbies: hobbiesOf(c.tiles, coachDaysOf(c), c.sports),
+    ...(length === undefined ? {} : { preferredSessionMin: length }),
     // Everyone starts simple (owner decision 26.12.2026, #220); the rest is under "Ich" when they want it.
     style: 'simple',
     limitations: [],
@@ -275,8 +335,8 @@ export function draftInput(
     ...base,
     starting: true,
     profiles: [draftProfile(c, base.rules)],
-    availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots, c.workBreak), busy: [] }],
-    places: starterPlaces(c.tiles, c.lang),
+    availability: [{ id: DRAFT_ID, profileId: DRAFT_ID, windows: windowsOf(c.slots, c.workBreak, c.hours), busy: [] }],
+    places: starterPlaces(c.tiles, c.lang, c.sports),
     memberships: [],
     programmes: draftCoach(c, base.notBefore, base.rules),
     anchors: [],
@@ -311,8 +371,29 @@ export function firstWeek(input: PlanInput): { sessions: PlannedSession[]; notes
   return { sessions, notes: plan.notes };
 }
 
+/** Where a part of the day begins when somebody sets their own hours; from three it is no longer midday. */
+const EVENING_FROM = '15:00';
 /** The part of the day a session or window starts in. */
-export const partOf = (time: string): Part => PART_IDS.findLast((p) => time >= PARTS[p].from) ?? 'morning';
+export const partOf = (time: string): Part =>
+  time >= EVENING_FROM ? 'evening' : time >= PARTS.noon.from ? 'noon' : 'morning';
+
+const HOUR_STARTS: Record<HourKey, [string, string]> = {
+  morning: ['04:00', '10:30'],
+  weekend: ['04:00', '11:00'],
+  noon: [PARTS.noon.from, '14:30'],
+  evening: [EVENING_FROM, '22:00'],
+};
+const LAST_END = '23:30';
+const halfHours = (from: string, to: string): string[] =>
+  Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).filter(
+    (x) => from <= x && x <= to,
+  );
+/** Times to pick a start from, so a morning stays a morning; and for an end, at least half an hour later. */
+export const startsOf = (key: HourKey): string[] => halfHours(...HOUR_STARTS[key]);
+export const endsAfter = (from: string): string[] => halfHours(from, LAST_END).slice(1);
+/** Which hours the picked slots use. */
+export const hoursInUse = (slots: readonly Slot[]): HourKey[] =>
+  HOURS.filter((k) => slots.some((s) => hourKey(Number(s[0]) as Weekday, s.slice(2) as Part) === k));
 
 const isoDay = (input: PlanInput, day: Weekday): IsoDate => addDays(input.weekStart, day - 1);
 const dayOf = (s: PlannedSession): Weekday => isoWeekday(new Date(`${s.start}:00`));
@@ -323,14 +404,22 @@ export function partsOfWindow(w: Pick<TimeWindow, 'day' | 'from' | 'to'>): Part[
   return whole.length > 0 ? whole : [partOf(w.from)];
 }
 
-/** The person's times of this week that are not over yet. A weekend morning and midday are one window with two parts. */
+/** The piece of the person's window that a slot stands for; a weekend morning and midday are one window with two. */
+function pieceOf(w: TimeWindow, part: Part): TimeWindow {
+  const parts = partsOfWindow(w);
+  const usual = partHours(w.day, part);
+  return {
+    ...w,
+    from: part === parts[0] ? w.from : usual.from,
+    to: part === parts.at(-1) ? w.to : usual.to,
+  };
+}
+
+/** The person's times of this week that are not over yet. */
 export function openSlots(input: PlanInput): Slot[] {
   return (input.availability[0]?.windows ?? []).flatMap((w) =>
     partsOfWindow(w)
-      .filter((p) => {
-        const end = partHours(w.day, p).to;
-        return !input.notBefore || `${isoDay(input, w.day)}T${end < w.to ? end : w.to}` > input.notBefore;
-      })
+      .filter((p) => !input.notBefore || `${isoDay(input, w.day)}T${pieceOf(w, p).to}` > input.notBefore)
       .map((p) => slotOf(w.day, p)),
   );
 }
@@ -356,10 +445,9 @@ function planAt(
     })),
     availability: input.availability.map((a) => ({
       ...a,
-      windows: windowsOf(
-        [slot],
-        a.windows.some((w) => w.day === day && w.workBreak),
-      ),
+      windows: a.windows
+        .filter((w) => w.day === day && partsOfWindow(w).includes(slot.slice(2) as Part))
+        .map((w) => pieceOf(w, slot.slice(2) as Part)),
     })),
     programmes: own ? input.programmes.map((p) => ({ ...p, daysPerWeek: coached + 1, weekdays: [day] })) : [],
     anchors: [...others],
@@ -470,10 +558,15 @@ export async function saveSetup(
         level: draft.level,
         goal: draft.goals[0]!,
       });
-      await setWindows(db, profile.id, windowsOf(c.slots, c.workBreak));
-      await savePreferences(db, profile.id, { hobbies: draft.hobbies, autoPlan: false });
+      await setWindows(db, profile.id, windowsOf(c.slots, c.workBreak, c.hours));
+      await savePreferences(db, profile.id, {
+        hobbies: draft.hobbies,
+        sessionMin: draft.preferredSessionMin,
+        autoPlan: false,
+      });
       const placeIds = new Map<Id, Id>();
-      for (const { id, ...place } of starterPlaces(c.tiles, c.lang)) placeIds.set(id, (await addPlace(db, place)).id);
+      for (const { id, ...place } of starterPlaces(c.tiles, c.lang, c.sports))
+        placeIds.set(id, (await addPlace(db, place)).id);
       const coach = setupCoach(c, profile.id, rules);
       const programmeId = coach && (await saveProgramme(db, coach));
       await saveHealthCheck(db, profile.id, health.today, health.flagged);
