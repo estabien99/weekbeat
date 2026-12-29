@@ -3018,7 +3018,35 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.plan.make }).click();
       await expect(page.getByText(new RegExp(`, ${t.bigGoal.effort.long}$`)).first()).toBeVisible();
       await check('5j-big-goal-week');
+
+      // Six weeks later with nothing done (#258): it asks instead of building on the old number, in the week and here.
+      await page.clock.setFixedTime(new Date(2026, 11, 30, 10, 0));
+      await page.reload();
+      const since = async () => (await firstRow<{ bigGoal: { since: string } }>(page, 'profiles')).bigGoal.since;
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await expect(page.locator('.notes')).toContainText(lang === 'de' ? 'Trag es unter' : 'Add it under');
+      await expect(page.getByText(new RegExp(`, ${t.bigGoal.effort.long}$`))).toHaveCount(0);
       await page.goto('/#/ziel');
+      await expect(page.getByText(t.bigGoal.ask)).toBeVisible();
+      await expect(page.locator('.way-list')).toHaveCount(0);
+      await check('5k-big-goal-ask');
+      // Only a new name: the old entry does not become a recent one.
+      await page.getByRole('button', { name: t.bigGoal.change }).click();
+      await expect(page.getByLabel(t.bigGoal.fromKm)).toHaveValue('');
+      await page.getByLabel(t.bigGoal.name).fill('Seerunde');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('heading', { name: 'Seerunde' })).toBeVisible();
+      expect(await since()).toBe('2026-11-18');
+      await page.getByRole('button', { name: t.bigGoal.askButton }).click();
+      await expect(page.getByLabel(t.bigGoal.fromKm)).toBeFocused();
+      await check('5k-big-goal-ask-form');
+      await page.getByLabel(t.bigGoal.fromKm).fill('6');
+      await page.getByLabel(t.bigGoal.fromMin).fill('40');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(t.bigGoal.ask)).toHaveCount(0);
+      await expect(page.getByText(t.bigGoal.weeks)).toBeVisible();
+      expect(await since()).toBe('2026-12-30');
       await page.getByRole('button', { name: t.bigGoal.end }).click();
       await expect(page.getByText(t.bigGoal.ended)).toBeVisible();
       await expect(page.getByLabel(t.bigGoal.km)).toBeVisible();

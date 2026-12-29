@@ -1,4 +1,13 @@
-import { bigGoalOf, latelyFor, leadsTo, longKm, taperShare, trainingFor, weeksTo } from '../model/bigGoal.ts';
+import {
+  bigGoalOf,
+  latelyFor,
+  leadsTo,
+  longKm,
+  taperShare,
+  trainingFor,
+  weeksTo,
+  type Lately,
+} from '../model/bigGoal.ts';
 import { goalCovers, kmAt, roundKm, sessionsAsked } from '../model/goals.ts';
 import { isPaused } from '../model/health.ts';
 import type { ActivityType, BigGoal, Effort, I18nText, PlannedSession } from '../model/types.ts';
@@ -29,8 +38,8 @@ export interface Way {
   /** What gets planned on the way. */
   activity: ActivityType;
   weeks: number;
-  lately: { km: number; pace: number };
-  /** Kilometres of this week's long session; none in the week of the day itself. */
+  lately: Lately;
+  /** Kilometres of this week's long session; none in the week of the day itself, or while nobody knows where to start. */
   km?: number;
 }
 
@@ -50,7 +59,7 @@ export function wayOf(week: ProfileWeek, input: PlanInput): Way | undefined {
     input.weekStart,
     input.rules,
   );
-  const km = longKm(goal, lately.km, weeks, input.rules);
+  const km = lately.km === undefined ? undefined : longKm(goal, lately.km, weeks, input.rules);
   return { goal, activity, weeks, lately, ...(km !== undefined ? { km } : {}) };
 }
 
@@ -94,7 +103,7 @@ export function wantsLong(
   input: PlanInput,
   unmet: ProfileWeek['profile']['goals'],
 ): boolean {
-  if (way.km === undefined || week.quiet) return false;
+  if (way.weeks < 1 || week.quiet) return false;
   const { goals, id } = week.profile;
   if (goals.some((g) => goalCovers(g, way.activity)) && !unmet.some((g) => goalCovers(g, way.activity))) return false;
   // Let go counts as answered: it is not proposed twice.
@@ -102,7 +111,7 @@ export function wantsLong(
     const m = minuteOfWeek(s.start, input.weekStart);
     return s.profileId === id && s.effort === 'long' && m >= 0 && m < WEEK_MIN;
   });
-  const far = Math.min(way.km, way.lately.km);
+  const far = Math.min(way.km ?? Infinity, way.lately.km ?? Infinity);
   return !asked && !week.done.some((d) => leadsTo(way.goal, d.activity?.id) && (d.distanceKm ?? 0) >= far);
 }
 
@@ -119,16 +128,17 @@ export function longOptions(way: Way): Option[] {
 const others = (way: Way, week: ProfileWeek) =>
   week.done.filter((d) => leadsTo(way.goal, d.activity?.id) && d.effort !== 'long');
 
-/** At most one brisk session a week, every other week when there is room for one only; none for beginners. */
+/** At most one brisk session a week, every other week when there is room for one only; none for beginners or after a break. */
 function effortOf(way: Way, week: ProfileWeek): Effort {
   const rest = others(way, week);
-  if (week.quiet || week.profile.level === 'beginner' || rest.some((d) => d.effort === 'brisk')) return 'easy';
+  if (week.quiet || week.profile.level === 'beginner' || way.lately.km === undefined) return 'easy';
+  if (rest.some((d) => d.effort === 'brisk')) return 'easy';
   return rest.length > 0 || way.weeks % 2 === 0 ? 'brisk' : 'easy';
 }
 
 /** The other sessions of the sport on the way: a kind each, shorter than the long one, and less of them before the day. */
 export function onTheWay(way: Way, week: ProfileWeek, input: PlanInput, options: readonly Option[]): Option[] {
-  const longest = upTo5((way.km ?? way.lately.km) * way.lately.pace);
+  const longest = upTo5((way.km ?? way.lately.km ?? Infinity) * way.lately.pace);
   return options.map((o) => {
     if (o.activity.id !== way.activity.id || o.programme || o.workout) return o;
     const most = way.weeks === 1 ? longest : longest * OTHERS_SHARE;
@@ -152,13 +162,14 @@ export const EFFORT_TEXT: Record<Exclude<Effort, 'long'>, I18nText> = {
 
 export function longWhy(way: Way, c: Candidate): I18nText {
   const day = WEEKDAYS[dayIndexOf(c.start)]!;
-  const [km, before] = [amountText(c.distanceKm ?? 0), amountText(way.lately.km)];
+  const lately = way.lately.km ?? 0;
+  const [km, before] = [amountText(c.distanceKm ?? 0), amountText(lately)];
   const why: I18nText =
     c.distanceKm !== way.km
       ? { de: 'So weit, wie deine freie Zeit reicht.', en: 'As far as your free time goes.' }
       : way.weeks === 1
         ? { de: 'Kürzer als zuletzt, dein großer Tag ist nah.', en: 'Shorter than lately, your big day is close.' }
-        : way.km! > way.lately.km
+        : way.km! > lately
           ? { de: `Zuletzt waren es ${before.de}.`, en: `Lately it was ${before.en}.` }
           : { de: 'So weit wie zuletzt.', en: 'As far as lately.' };
   return {
@@ -166,6 +177,16 @@ export function longWhy(way: Way, c: Candidate): I18nText {
     en: `${way.activity.name.en} on ${day.en}: your long session, ${km.en} km. ${why.en} At an easy pace.`,
   };
 }
+
+/** Instead of a long session built on an old number (#258): what Weekbeat needs to know first. */
+export const unknownNote = (week: ProfileWeek): PlanNote => ({
+  kind: 'long-unknown',
+  profileId: week.profile.id,
+  text: {
+    de: 'Dein großes Ziel: Weekbeat weiß nicht, wie weit du in letzter Zeit am Stück gekommen bist, und plant deshalb keine lange Einheit. Trag es unter „Großes Ziel“ ein. Warst du länger nicht unterwegs, geht es ab deiner nächsten Einheit weiter.',
+    en: 'Your big goal: Weekbeat does not know how far you got in one go lately, so it plans no long session. Add it under “Big goal”. If you have not been out for a while, it goes on from your next session.',
+  },
+});
 
 /** Said once, while there is a whole week to find the time in. */
 export function longNote(way: Way, week: ProfileWeek, input: PlanInput, picked?: Candidate): PlanNote[] {

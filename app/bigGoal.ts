@@ -40,7 +40,10 @@ export const goalName = (goal: BigGoal, lang: Lang): string =>
   goal.name ??
   `${kmText(goal.distanceKm, lang)} km ${activityCatalogue.find((a) => a.id === goal.activityTypeId)?.name[lang] ?? ''}`.trim();
 
-/** The weeks up to the goal, worked out anew from what really happened; once this week's long one is done, from the next. */
+/**
+ * The weeks up to the goal, worked out anew from what really happened; once this week's long one is done, from the next.
+ * Empty when nothing says how far the person got lately (#258): the page asks instead of building on an old entry.
+ */
 export function wayFrom(
   goal: BigGoal,
   profileId: Id,
@@ -53,8 +56,14 @@ export function wayFrom(
     toIsoDate(weekOf(new Date(at.getFullYear(), at.getMonth(), at.getDate() + n))[0]!),
   ) as [IsoDate, IsoDate];
   const done = sessions.some((s) => s.effort === 'long' && s.status === 'done' && s.start >= thisWeek);
-  const monday = done && goal.date >= nextWeek ? nextWeek : thisWeek;
-  return wayTo(goal, latelyFor(goal, profileId, { logs, sessions }, monday, knowledgeRules).km, monday, knowledgeRules);
+  const latest = (monday: IsoDate) =>
+    latelyFor(goal, profileId, { logs, sessions, now: `${today}T00:00` }, monday, knowledgeRules).km;
+  // Nothing to build on yet, but an outing is planned: the way goes on after it, as in the week's suggestion.
+  const later = latest(thisWeek) === undefined && latest(nextWeek) !== undefined;
+  const monday = (done || later) && goal.date >= nextWeek ? nextWeek : thisWeek;
+  const km = latest(monday);
+  // The day itself stays what it is, wherever the person stands.
+  return km === undefined && weeksTo(goal, monday) > 0 ? [] : wayTo(goal, km ?? 0, monday, knowledgeRules);
 }
 
 /** How long it still is, in a few words. */

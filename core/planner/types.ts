@@ -245,7 +245,8 @@ export type NoteKind =
   | 'no-distance'
   | 'no-place'
   | 'goal-own'
-  | 'long-short';
+  | 'long-short'
+  | 'long-unknown';
 
 /** Neutral information for the person: why the plan has fewer sessions than the goal. Never a reproach. */
 export interface PlanNote {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
   distanceOf,
+  entryCounts,
   furthest,
   leadsTo,
   setBigGoal,
@@ -34,7 +35,8 @@ interface Known {
 /** "Großes Ziel" (#230): set a distance and a day, then see the way there, worked out anew from what really happened. */
 export function BigGoal({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
+  /** `from`: they came to say how far they got lately. */
+  const [editing, setEditing] = useState<boolean | 'from'>(false);
   const [message, setMessage] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const known = useLiveQuery(
@@ -77,7 +79,11 @@ export function BigGoal({ profile }: { profile: Profile }) {
       </p>
       {goal &&
         !editing &&
-        (over ? <Afterwards goal={goal} {...known} /> : <TheWay goal={goal} profileId={profile.id} {...known} />)}
+        (over ? (
+          <Afterwards goal={goal} {...known} />
+        ) : (
+          <TheWay goal={goal} profileId={profile.id} onAsk={() => setEditing('from')} {...known} />
+        ))}
       {goal && !editing && (
         <div className="actions">
           <button type="button" className={over ? 'cta' : 'ghost'} onClick={() => setEditing(true)}>
@@ -93,7 +99,8 @@ export function BigGoal({ profile }: { profile: Profile }) {
           profile={profile}
           known={known}
           goal={over ? undefined : goal}
-          onSaved={() => say(t('bigGoal.saved'))}
+          startAtFrom={editing === 'from'}
+          onSaved={(from) => say(t(from ? 'bigGoal.saved' : 'bigGoal.savedOnly'))}
           onCancel={goal && (() => say(''))}
         />
       )}
@@ -101,11 +108,19 @@ export function BigGoal({ profile }: { profile: Profile }) {
   );
 }
 
-function TheWay({ goal, profileId, logs, sessions }: { goal: Goal; profileId: string } & Known) {
+function TheWay({
+  goal,
+  profileId,
+  onAsk,
+  logs,
+  sessions,
+}: { goal: Goal; profileId: string; onAsk: () => void } & Known) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const date = useDateText();
   const way = wayFrom(goal, profileId, logs, sessions, toIsoDate(new Date()));
+  // No way without a start (#258): ask how far they got lately.
+  const ask = way.length === 0;
   const far = furthest(way);
   return (
     <article className="card" aria-labelledby="big-goal-name">
@@ -117,13 +132,25 @@ function TheWay({ goal, profileId, logs, sessions }: { goal: Goal; profileId: st
           date: date(goal.date),
         })}
       </p>
-      <WayBars way={way} />
+      {ask ? (
+        <>
+          <p>{t('bigGoal.ask')}</p>
+          <p className="muted">{t('bigGoal.askBreak')}</p>
+        </>
+      ) : (
+        <WayBars way={way} />
+      )}
       {way[0]?.kind === 'grow' && <p>{t('bigGoal.nextLong', { km: kmText(way[0].km, lang) })}</p>}
       {way[0]?.kind === 'less' && <p>{t('bigGoal.less', { km: kmText(way[0].km, lang) })}</p>}
       {way[0]?.kind === 'day' && <p>{t('bigGoal.dayWeek')}</p>}
       {far > 0 && <p className="muted">{farText(t, far, goal.distanceKm, lang)}</p>}
       <p className="muted small">{t('bigGoal.how')}</p>
       <div className="actions">
+        {ask && (
+          <button type="button" className="cta" onClick={onAsk}>
+            {t('bigGoal.askButton')}
+          </button>
+        )}
         <a className="btn" href={SUGGEST_HASH}>
           {t('bigGoal.toWeek')}
         </a>
@@ -174,19 +201,29 @@ function GoalForm({
   profile,
   known,
   goal,
+  startAtFrom,
   onSaved,
   onCancel,
 }: {
   profile: Profile;
   known: Known;
   goal?: Goal;
-  onSaved: () => void;
+  startAtFrom: boolean;
+  /** `known`: whether Weekbeat knows how far they got lately. */
+  onSaved: (known: boolean) => void;
   onCancel?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
   const activities = goalActivities();
+  const today = toIsoDate(new Date());
+  // An old entry is not offered again as the longest one lately (#258).
+  const old = goal !== undefined && !entryCounts(goal, today, knowledgeRules);
+  const fromKm = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (startAtFrom) fromKm.current?.focus();
+  }, [startAtFrom]);
   const startOf = (activityTypeId: string) => {
     const l = longestKnown(activityTypeId, known);
     return l ? { fromKm: kmText(l.km, lang), fromMin: String(l.min) } : { fromKm: '', fromMin: '' };
@@ -199,7 +236,7 @@ function GoalForm({
       km: goal ? kmText(goal.distanceKm, lang) : '',
       date: goal?.date ?? '',
       name: goal?.name ?? '',
-      ...(goal && !own.fromKm
+      ...(goal && !old && !own.fromKm
         ? { fromKm: kmText(goal.from.distanceKm, lang), fromMin: String(goal.from.durationMin) }
         : own),
     };
@@ -210,21 +247,26 @@ function GoalForm({
     setError(null);
   };
   const num = (s: string) => optionalNumber(s) ?? Number.NaN;
+  // Left as it was, or left empty because there is nothing new to say: the entry keeps its day.
+  const empty = old && f.fromKm.trim() === '' && f.fromMin.trim() === '';
+  const askNew = old && f.activityTypeId === goal.activityTypeId && !longestKnown(f.activityTypeId, known);
+  const same = goal && num(f.fromKm) === goal.from.distanceKm && num(f.fromMin) === goal.from.durationMin;
+  const kept = goal && f.activityTypeId === goal.activityTypeId && (empty || (!old && same)) ? goal : undefined;
   const draft = {
     name: f.name,
     activityTypeId: f.activityTypeId,
     distanceKm: num(f.km),
     date: f.date,
-    from: { distanceKm: num(f.fromKm), durationMin: num(f.fromMin) },
+    from: kept?.from ?? { distanceKm: num(f.fromKm), durationMin: num(f.fromMin) },
+    ...(kept ? { since: kept.since } : {}),
   };
-  const today = toIsoDate(new Date());
-  const ready = draft.distanceKm > 0 && draft.from.distanceKm > 0 && draft.date > today;
+  const ready = !empty && draft.distanceKm > 0 && draft.from.distanceKm > 0 && draft.date > today;
   const far = ready ? furthest(wayTo(draft, draft.from.distanceKm, today, knowledgeRules)) : 0;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     try {
       await setBigGoal(db, profile.id, draft, today);
-      onSaved();
+      onSaved(!empty);
     } catch (err) {
       if (!(err instanceof ValidationError)) throw err;
       setError({ field: err.field, text: t(`errors.${err.field}`, { defaultValue: err.message }) });
@@ -274,6 +316,7 @@ function GoalForm({
           <input
             inputMode="decimal"
             autoComplete="off"
+            ref={fromKm}
             aria-label={t('bigGoal.fromKm')}
             value={f.fromKm}
             {...bad('bigGoalFrom')}
@@ -291,7 +334,7 @@ function GoalForm({
           />
           <span className="muted">{t('profile.goalKinds.minutes')}</span>
         </div>
-        <p className="muted small">{t('bigGoal.fromHint')}</p>
+        <p className="muted small">{t(askNew ? 'bigGoal.fromOld' : 'bigGoal.fromHint')}</p>
       </fieldset>
       <div className="field">
         <label htmlFor={`${id}-n`}>{t('bigGoal.name')}</label>

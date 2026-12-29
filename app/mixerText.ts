@@ -58,10 +58,9 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
         title: t('mixer.long'),
         sub: km && t('bigGoal.weekKm', { km }),
         about:
-          pad.way &&
-          (pad.way.kind === 'day'
+          pad.way?.kind === 'day'
             ? t('bigGoal.dayWeek')
-            : t(pad.way.kind === 'less' ? 'bigGoal.less' : 'bigGoal.nextLong', { km })),
+            : t(!pad.way ? 'bigGoal.ask' : pad.way.kind === 'less' ? 'bigGoal.less' : 'bigGoal.nextLong', { km }),
         link: { href: BIG_GOAL_HASH, label: t('mixer.toBig') },
       };
     }
