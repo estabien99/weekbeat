@@ -174,8 +174,8 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   return { profile, windows, away, quiet, busy, done, past, turns, membershipIds, memberships, places, declined };
 }
 
-export function addPick(week: ProfileWeek, c: Candidate): void {
-  week.done.push({
+export function addPick(week: ProfileWeek, c: Candidate): Done {
+  const done: Done = {
     activity: c.activity,
     worked: c.planDay?.worked.length
       ? c.planDay.worked
@@ -191,8 +191,10 @@ export function addPick(week: ProfileWeek, c: Candidate): void {
     planDay: c.planDay?.name,
     placeId: c.place?.id,
     ...(c.programme ? {} : { picked: true as const }),
-  });
+  };
+  week.done.push(done);
   week.done.sort((a, b) => a.start - b.start);
+  return done;
 }
 
 /** Last day (0 = Monday, may be negative or ≥ 7) the person is paused, or undefined. */

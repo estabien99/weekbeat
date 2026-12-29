@@ -19,6 +19,7 @@ const PARTS = [
   'weather',
   'long-session',
   'taper',
+  'hard-sessions',
 ];
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;

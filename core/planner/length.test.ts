@@ -22,7 +22,8 @@ describe('auto session length', () => {
   it('splits the WHO weekly minimum over the sessions goal in an empty week', () => {
     const plan = planWeek(input({ programmes: [], anchors: [], profiles: [auto()] }));
     expect(plan.proposals).toHaveLength(3);
-    expect(plan.proposals.every((p) => p.session.durationMin === 50)).toBe(true);
+    // Shared out over a longer ride and shorter ones, not a minute more in total.
+    expect(plan.proposals.map((p) => p.session.durationMin).sort()).toEqual([45, 50, 55]);
   });
 
   it('shares only the minutes still open: a long ride makes the other sessions shorter', () => {

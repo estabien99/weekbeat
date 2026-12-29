@@ -121,8 +121,11 @@ describe('the week on the way to a big goal', () => {
 
   it('is over the day after', () => {
     const own = { bigGoal: { ...GOAL, date: '2026-11-25' } };
-    expect(efforts(sessions(own, { notBefore: '2026-11-26T08:00' }))).toEqual([]);
-    expect(efforts(sessions({ bigGoal: { ...GOAL, date: '2026-11-20' } }))).toEqual([]);
+    const week = sessions({ bigGoal: { ...GOAL, date: '2026-11-20' } });
+    // Back to a normal week: the same kinds and lengths as without a big goal.
+    expect(week).toEqual(sessions({ bigGoal: undefined }));
+    const after = sessions(own, { notBefore: '2026-11-26T08:00' });
+    for (const s of [...week, ...after]) expect(s.why.de).not.toContain('große');
   });
 
   it('stays the long session when it moves, and the short alternative is none', () => {

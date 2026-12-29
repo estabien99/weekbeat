@@ -3,13 +3,16 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
+  EFFORTS,
   WORKOUT_TEMPLATES,
+  hasRideKinds,
   getHousehold,
   addOwnSession,
   buildWorkout,
   editSession,
   removeSession,
   startWorkoutWith,
+  type Effort,
   type Exercise,
   type Id,
   type IsoDate,
@@ -92,6 +95,7 @@ export function SessionEditor({
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
   const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);
   const [duration, setDuration] = useState(String(session?.durationMin ?? profile.preferredSessionMin ?? ''));
+  const [effort, setEffort] = useState<Effort | ''>(session?.effort ?? '');
   const [booked, setBooked] = useState(!!session?.booking);
   const [className, setClassName] = useState(session?.booking?.name ?? '');
   const [placeId, setPlaceId] = useState(session?.placeId ?? '');
@@ -113,6 +117,11 @@ export function SessionEditor({
     // The session keeps its own exercises as long as the workout stays the same.
     built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
   })).filter((w) => !exercises || (w.built?.exerciseIds.length ?? 0) > 0);
+
+  const activity = what.startsWith(ACTIVITY)
+    ? activityCatalogue.find((a) => a.id === what.slice(ACTIVITY.length))
+    : undefined;
+  const ride = !booked && hasRideKinds(activity);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -140,6 +149,7 @@ export function SessionEditor({
       ...change,
       start: `${date}T${time}`,
       durationMin: optionalNumber(duration) ?? Number.NaN,
+      ...(ride ? { effort: effort || null } : {}),
       ...(booked
         ? { booking: { name: className, ...(cancelBy ? { cancelBy } : {}) }, ...(placeId ? { placeId } : {}) }
         : {}),
@@ -188,6 +198,29 @@ export function SessionEditor({
           <ActivityOptions activities={activities} hobbies={profile.hobbies} prefix={ACTIVITY} />
         </select>
       </div>
+      {ride && (
+        <div className="field">
+          <label htmlFor={`${id}-kind`}>{t('editor.ride')}</label>
+          <select
+            id={`${id}-kind`}
+            value={effort}
+            aria-describedby={effort ? `${id}-kind-hint` : undefined}
+            onChange={(e) => setEffort(e.target.value as Effort | '')}
+          >
+            <option value="">{t('editor.rideAny')}</option>
+            {EFFORTS.map((e) => (
+              <option key={e} value={e}>
+                {t(`bigGoal.effort.${e}`)}
+              </option>
+            ))}
+          </select>
+          {effort && (
+            <p id={`${id}-kind-hint`} className="muted small">
+              {t(`editor.rideHint.${effort}`)}
+            </p>
+          )}
+        </div>
+      )}
       <div className="field">
         <label htmlFor={`${id}-day`}>{t('manualLog.day')}</label>
         <select id={`${id}-day`} value={date} onChange={(e) => setDate(e.target.value)}>

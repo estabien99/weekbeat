@@ -1293,6 +1293,13 @@
     "editLabel": "{{activity}} am {{day}} ändern",
     "editTitle": "Einheit ändern",
     "what": "Was",
+    "ride": "Art der Fahrt",
+    "rideAny": "Wie es passt",
+    "rideHint": {
+      "long": "Etwas weiter als sonst, in ruhigem Tempo.",
+      "easy": "So, dass du dich gut unterhalten kannst.",
+      "brisk": "Fahr dich in Ruhe ein, dann 4 × 4 Minuten so zügig, dass du nur noch ein paar Worte schaffst. Dazwischen locker."
+    },
     "workouts": "Weekbeat-Workouts",
     "added": "Einheit eingeplant.",
     "changed": "Einheit geändert.",

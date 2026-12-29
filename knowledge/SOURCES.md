@@ -165,3 +165,10 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   sessions next to the long one. The app never says that small steps prevent injuries; it only takes them. Not read, so
   not used: Seiler-style reviews on how much training should be easy, and Fokkema 2020 on the longest run before a
   marathon (PubMed Central and PubMed showed a browser check, the publisher's page is not reachable from here).
+- **Kinds of rides (#230, 29.12.2026):** `hard-sessions-two` was read on PubMed Central (full text), `intervals-long` as
+  the abstract on Europe PMC. Read, not turned into a rule: Rosenblat 2025 (doi:10.1007/s40279-024-02149-3, abstract):
+  recreational athletes may do better with mostly easy, some medium and little hard training; Hansen & Rønnestad 2017
+  (PMID 28095074): no strong evidence for riding at a low cadence, so the app does not suggest it. No source covers people
+  who ride two or three times a week. Ours, not sourced: one brisk ride a week at most, none for beginners or without
+  rides in the last four weeks, with two rides only every other week, a day between hard sessions, 4 × 4 minutes inside
+  40, the long ride up to 1.3 times the average, and ball sports, HIIT and martial arts counting as hard.

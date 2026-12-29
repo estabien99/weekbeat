@@ -50,6 +50,7 @@ import {
 import { avoidOutdoorDates } from './weather.ts';
 import { COUNTING, type ProfileWeek, addPick, buildWeek, pausedThroughDay } from './week.ts';
 import { CATEGORIES, amountText, explain, formatDate } from './why.ts';
+import { BRISK_RIDE, LONG_RIDE, type PickedRide, rideKinds } from './rides.ts';
 import { goalName, serves, usualRound } from './mix.ts';
 import { goalCovers, isMix, isNamed, kmAt } from '../model/goals.ts';
 
@@ -540,6 +541,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   let firstRound = true;
   // The why lines count through the finished week, so they are written once every session is picked.
   const explainLater: (() => void)[] = [];
+  const picked: PickedRide[] = [];
 
   // The long session on the way to a big goal (#230) picks its day first: it needs the most room.
   if (way && (max === undefined || week.done.length < max) && wantsLong(way, week, input, unmetGoals(week))) {
@@ -612,7 +614,9 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       de: '',
       en: '',
     });
-    const { c, terms } = best;
+    const { terms } = best;
+    // Its own copy: rides get their kind and length once the week is picked.
+    const c = { ...best.c };
     const then = { ...sctx, week: { ...week, done: [...week.done] } };
     const usual: Proposal['usual'] = shortened && {
       durationMin: shortened.from.durationMin,
@@ -621,7 +625,16 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     };
     explainLater.push(() => {
       const said = explain(c, terms, then, week);
-      const kind = c.effort && c.effort !== 'long' ? EFFORT_TEXT[c.effort] : { de: '', en: '' };
+      const none = { de: '', en: '' };
+      const cycles = c.activity.category === 'cycling';
+      const kind =
+        c.effort === 'long'
+          ? LONG_RIDE
+          : c.effort === 'brisk' && cycles
+            ? BRISK_RIDE
+            : c.effort
+              ? EFFORT_TEXT[c.effort]
+              : none;
       const why = { de: said.de + kind.de, en: said.en + kind.en };
       if (!shortened || !usual) session.why = why;
       else {
@@ -642,8 +655,12 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       s.withProfileIds = [...new Set([...(s.withProfileIds ?? []), profile.id])].sort();
     }
     plan.proposals.push({ session, score: best.score, terms: best.terms, ...(usual ? { usual } : {}) });
-    addPick(week, best.c);
+    const done = addPick(week, c);
+    // One that got shorter for a reason keeps that length.
+    if (!shortened) picked.push({ c, session, done });
   }
+  // The way to a big ride has its own kinds.
+  if (!input.starting && way?.activity.category !== 'cycling') rideKinds(picked, week, input, cctx);
   for (const write of explainLater) write();
 
   plan.notes.push(...limitNotes(week, input.weekStart));
