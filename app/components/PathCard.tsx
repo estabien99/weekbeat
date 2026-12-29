@@ -23,10 +23,21 @@ import { pathInputFor, usePathWorld, type PracticeData } from '../practiceData.t
  * Paths (#66): themed steps toward the weekly target. The steps are the same for everyone; where you are on
  * them is derived from your logs and blocks. A week that falls short loses nothing.
  */
-export function PathCard({ profile, data, today }: { profile: Profile; data: PracticeData; today: string }) {
+export function PathCard({
+  profile,
+  data,
+  today,
+  startWith,
+}: {
+  profile: Profile;
+  data: PracticeData;
+  today: string;
+  /** The routine shown first. */
+  startWith?: string;
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const [chosen, setChosen] = useState<string | undefined>();
+  const [chosen, setChosen] = useState(startWith);
   const [picked, setPicked] = useState<string | undefined>();
   const [error, setError] = useState('');
   const viewId = chosen ?? data.enrollment?.pathId ?? data.microEnrollment?.pathId ?? PATHS[0]!.id;

@@ -248,13 +248,9 @@
       "done": "Refreshed: “{{step}}” is met again."
     },
     "links": {
-      "label": "Everything to discover",
       "blockText": "2–4 weeks on one exercise, with a test at the start and the end",
-      "blockRunning": "Running: {{name}}",
       "rhythm": "Routines",
-      "rhythmText": "Steady habits for the week and for short breaks",
-      "more": "Discover more",
-      "trackText": "Your week as music. Every session plays an instrument."
+      "rhythmText": "Steady habits for the week and for short breaks"
     },
     "rhythm": {
       "title": "Your routine",
@@ -2475,5 +2471,125 @@
     "none": "Nothing fits right now. With more minutes something might.",
     "goalMet": "You have already reached your weekly goal. This is a bonus, not a must.",
     "taken": "Off you go: {{name}}. Then tap “Done” here."
+  },
+  "mixer": {
+    "title": "Your mixer",
+    "intro": "Tap a pad: the cables show what is connected.",
+    "rows": {
+      "does": "You do",
+      "grows": "What grows",
+      "goals": "Your goals",
+      "opens": "What opens"
+    },
+    "any": "Sessions",
+    "mini": "Short exercises",
+    "long": "Long session",
+    "week": "Your week",
+    "routine": "Routine",
+    "learn": "+ Learn something",
+    "aim": "+ Big goal",
+    "done_one": "done {{count}} time",
+    "done_other": "done {{count}} times",
+    "planned_one": "planned {{count}} time",
+    "planned_other": "planned {{count}} times",
+    "days_one": "on {{count}} day",
+    "days_other": "on {{count}} days",
+    "goal": {
+      "sessions": "{{done}} of {{target}}",
+      "minutes": "{{done}} of {{target}} min",
+      "distance": "{{done}} of {{target}} km"
+    },
+    "paused": "Paused",
+    "fork": "path splits",
+    "finished": "finished",
+    "nextStep": "next step",
+    "direction": "New direction",
+    "together": "needs two things",
+    "found": "open",
+    "hidden": "Hidden",
+    "from": "Fed by: {{names}}.",
+    "to": "Moves forward: {{names}}.",
+    "toToday": "To “Today”",
+    "toBig": "To the big goal",
+    "toSkill": "To the exercise",
+    "about": {
+      "sport": "This week: done {{done}}, planned {{planned}}.",
+      "mini": "A few sets or a short break in between. They never count as a session.",
+      "goal": "This is where everything comes together. Nothing on this page makes your weekly goal bigger.",
+      "big": "Your big day: {{date}}.",
+      "step": "Opens as soon as you have your current step.",
+      "fork": "Two things together open something new here: your exercise and your routine “{{name}}”.",
+      "forkMissing": "Two things together open something new here: your exercise and the routine “{{name}}”. The routine is not running yet.",
+      "find": "Keep doing your exercise and something will turn up here. Breaks cost nothing.",
+      "story": "Every session brings a new scene, up to {{max}} a week.",
+      "storyReady": "You can go on here right now. Every session brings a new scene, up to {{max}} a week.",
+      "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it."
+    }
+  },
+  "crate": {
+    "title": "Record crate",
+    "intro": "What do you feel like?",
+    "does": "You do",
+    "feeds": "Moves forward",
+    "opens": "Opens",
+    "look": "See “{{name}}”",
+    "more": "Show others",
+    "all": "Show all exercises",
+    "allRoutines": "Show all routines",
+    "moods": {
+      "you": "For you",
+      "short": "Short",
+      "outside": "Outside",
+      "big": "Something big",
+      "together": "With someone",
+      "music": "Music"
+    },
+    "journey": {
+      "does_one": "{{count}} step, with short practice days",
+      "does_other": "{{count}} steps, with short practice days",
+      "opens": "The next exercise, step by step",
+      "fork": "New exercises, and together with the routine “{{name}}” a new direction"
+    },
+    "routine": {
+      "feeds": "Your weekly goal. Weekbeat plans matching sessions for it.",
+      "breaks": "Short breaks on more days",
+      "opens": "The next stage, step by step",
+      "fork": "Together with the matching exercise, a new direction: {{names}}"
+    },
+    "story": {
+      "does": "Your sessions, just as planned",
+      "feeds": "A story in which you decide",
+      "opens": "A new scene with every session, up to {{max}} a week"
+    },
+    "big": {
+      "title": "Big goal",
+      "does": "One long session a week that slowly grows",
+      "feeds": "Your tour or run on a day you choose",
+      "opens": "The way there, week by week"
+    },
+    "block": {
+      "title": "Practice block",
+      "does": "One exercise for 2–4 weeks",
+      "feeds": "Exactly that exercise",
+      "opens": "The comparison: your test at the start and at the end"
+    },
+    "meet": {
+      "title": "Ask someone along",
+      "does": "Tap a planned session and send the invitation",
+      "feeds": "Your weekly goal, just not alone",
+      "opens": "A date in your week"
+    },
+    "track": {
+      "title": "Your track",
+      "does": "Your week, just as it is",
+      "feeds": "Nothing, this is only for listening",
+      "opens": "Every session plays an instrument"
+    },
+    "song": {
+      "title": "Your song",
+      "does": "The exercise you are learning",
+      "feeds": "Nothing, this is only for listening",
+      "opens": "Every finished step brings an instrument"
+    }
   }
 }

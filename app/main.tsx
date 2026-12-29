@@ -7,6 +7,7 @@ import './looks.css';
 import './drum.css';
 import './poster.css';
 import './mixtape.css';
+import './mixer.css';
 import { App } from './App.tsx';
 import { startLook } from './look.ts';
 
