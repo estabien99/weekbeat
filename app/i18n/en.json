@@ -2686,7 +2686,12 @@
     "way": "{{place}}, {{count}} min there",
     "none": "Nothing fits right now. With more minutes something might.",
     "goalMet": "You have already reached your weekly goal. This is a bonus, not a must.",
-    "taken": "Off you go: {{name}}. Then tap “Done” here."
+    "taken": "Off you go: {{name}}. Then tap “Done” here.",
+    "openDay": "Suggest something for this day",
+    "from": "From when?",
+    "noneDay": "Nothing fits here. With more minutes or another time something might.",
+    "goalMetDay": "What is planned already reaches your weekly goal. This is a bonus, not a must.",
+    "takenDay": "Planned: {{name}}."
   },
   "mixer": {
     "any": "Sessions",

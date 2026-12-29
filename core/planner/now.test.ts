@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
-import { gym, home, input, profile } from './fixtures.ts';
-import { timeNow } from './now.ts';
+import { WINDOWS, gym, home, input, profile } from './fixtures.ts';
+import { startOn, timeNow } from './now.ts';
 import type { PlanInput } from './types.ts';
 
 const TUE = '2026-11-24';
@@ -97,5 +97,76 @@ describe('time now', () => {
     expect(ask(60, {}, `${TUE}T23:58`).offers).toEqual([]);
     const many = { hobbies: ['jogging', 'yoga', 'hiit', 'pilates', 'tabata', 'dancing', 'boxing'] };
     expect(ask(60, {}, undefined, many).offers).toHaveLength(4);
+  });
+});
+
+describe('planning a day (#286)', () => {
+  const FRI = '2026-11-27';
+  const own = [profile({ hobbies: ['jogging', 'yoga'] })];
+  const plan = (minutes: number, at: string, over: Partial<PlanInput> = {}) =>
+    timeNow(input({ profiles: own, programmes: [], anchors: [], availability: [], places: [home], ...over }), {
+      profileId: 'p-a',
+      now: at,
+      minutes,
+      plan: true,
+    });
+
+  it('suggests on a day without usual times, or outside them', () => {
+    expect(text(plan(30, `${FRI}T18:00`))).toContain('yoga 18:00 30');
+    const availability = [{ id: 'av', profileId: 'p-a', windows: WINDOWS.filter((w) => w.day !== 5), busy: [] }];
+    expect(text(plan(30, `${FRI}T07:00`, { availability }))).toContain('yoga 07:00 30');
+  });
+
+  it("brings later sessions forward and leaves the day's own alone", () => {
+    const anchors = [
+      planned('same', { start: `${FRI}T20:00` }),
+      planned('later', { start: '2026-11-28T10:00', activityTypeId: 'yoga' }),
+      planned('before', { start: '2026-11-25T10:00' }),
+    ];
+    const moves = plan(60, `${FRI}T12:00`, { anchors }).offers.flatMap((o) => o.moves?.id ?? []);
+    expect(moves).toEqual(['later']);
+  });
+
+  it('ends before the next session or calendar entry', () => {
+    const busy = [{ start: `${FRI}T18:40`, end: `${FRI}T20:00`, source: 'ical' }];
+    const availability = [{ id: 'av', profileId: 'p-a', windows: [], busy }];
+    expect(text(plan(60, `${FRI}T18:00`, { availability }))).toContain('yoga 18:00 40');
+    const anchors = [planned('same', { start: `${FRI}T18:30` })];
+    expect(text(plan(60, `${FRI}T18:00`, { anchors }))).toContain('yoga 18:00 30');
+  });
+
+  it('counts what is planned toward the goal', () => {
+    const three = ['2026-11-25', '2026-11-26', '2026-11-28'].map((d) => planned(d, { start: `${d}T10:00` }));
+    expect(plan(30, `${FRI}T18:00`, { anchors: three }).goalMet).toBe(true);
+    expect(plan(30, `${FRI}T18:00`).goalMet).toBe(false);
+  });
+
+  it('still rests in a pause and with a health hold', () => {
+    const paused = [profile({ hobbies: ['yoga'], pausedUntil: FRI })];
+    expect(plan(30, `${FRI}T18:00`, { profiles: paused }).offers).toEqual([]);
+  });
+
+  const start = (date: string, now: string, windows = WINDOWS, busy: { start: string; end: string }[] = []) =>
+    startOn(
+      input({
+        anchors: [],
+        availability: [{ id: 'av', profileId: 'p-a', windows, busy: busy.map((b) => ({ ...b, source: 'ical' })) }],
+      }),
+      { profileId: 'p-a', date, now },
+    );
+
+  it('starts in the usual time, else in the evening, around what is there', () => {
+    const now = `${TUE}T10:02`;
+    expect(start('2026-11-28', now)).toBe('09:00');
+    expect(start('2026-11-29', now)).toBe('18:00');
+    expect(start(FRI, now, [], [{ start: `${FRI}T17:00`, end: `${FRI}T18:50` }])).toBe('19:00');
+    expect(start(FRI, now, [], [{ start: `${FRI}T17:00`, end: `${FRI}T23:00` }])).toBe('08:00');
+    expect(start(FRI, now, WINDOWS, [{ start: `${FRI}T18:00`, end: `${FRI}T19:00` }])).toBe('19:00');
+    expect(start(FRI, now, [], [{ start: `${FRI}T00:00`, end: `${FRI}T23:59` }])).toBe('18:00');
+  });
+
+  it('never starts in the past', () => {
+    expect(start(TUE, `${TUE}T18:20`)).toBe('18:30');
+    expect(start(TUE, `${TUE}T21:50`)).toBe('22:00');
   });
 });

@@ -2692,7 +2692,12 @@
     "way": "{{place}}, {{count}} Min. hin",
     "none": "Dafür passt gerade nichts. Mit mehr Minuten geht vielleicht etwas.",
     "goalMet": "Dein Wochenziel hast du schon erreicht. Das hier ist eine Zugabe, kein Muss.",
-    "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen."
+    "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen.",
+    "openDay": "Etwas für diesen Tag vorschlagen",
+    "from": "Ab wann?",
+    "noneDay": "Dafür passt gerade nichts. Mit mehr Minuten oder einer anderen Uhrzeit geht vielleicht etwas.",
+    "goalMetDay": "Mit dem, was geplant ist, ist dein Wochenziel schon erreicht. Das hier ist eine Zugabe, kein Muss.",
+    "takenDay": "Eingeplant: {{name}}."
   },
   "mixer": {
     "any": "Einheiten",

@@ -46,6 +46,7 @@ import { CoverageCard } from '../components/CoverageCard.tsx';
 import { HouseholdWeek } from '../components/HouseholdWeek.tsx';
 import { LogEditor } from '../components/LogEditor.tsx';
 import { ManualLogForm } from '../components/ManualLogForm.tsx';
+import { TimeNowCard } from '../components/TimeNowCard.tsx';
 import { SessionEditor } from '../components/SessionEditor.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
@@ -680,13 +681,25 @@ export function WeekView({
             ))}
           </ul>
         )}
+        {/* The usual times only steer the automatic planning: a suggestion works on any day (#286). */}
+        {iso >= today && !held && !(pausedUntil && iso <= pausedUntil) && editing !== 'new' && (
+          <TimeNowCard
+            key={iso}
+            profile={profile}
+            weekStart={weekStart}
+            nowIso={nowIso}
+            date={iso}
+            placeName={placeName}
+            onTaken={setMessage}
+          />
+        )}
         {iso >= today &&
           (editing === 'new' ? (
             <SessionEditor
               profile={profile}
               days={editDays}
               day={iso}
-              defaultTime={windows[0]?.from ?? ''}
+              defaultTime={windows[0]?.from ?? '18:00'}
               onCancel={() => setEditing(null)}
               onDone={closeEditor}
             />

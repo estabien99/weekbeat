@@ -3085,6 +3085,34 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '5v-time-now-done', info.project.name, lang);
     });
 
+    test(`plan a day without usual times: suggested, picked, in the week (${lang})`, async ({ page }, info) => {
+      const n = t.now;
+      await runSetup(page, lang, [['saturday', 'morning']], ['run', 'yoga']);
+      await tab(page, t.nav.week).click();
+      // Thursday is tomorrow and has no usual time.
+      await page.locator('.strip-day').nth(3).click();
+      const day = page.locator('.day');
+      await expect(day.locator('.free')).toHaveCount(0);
+      await day.getByRole('button', { name: n.openDay }).click();
+      await expect(page.getByRole('heading', { name: n.ask })).toBeFocused();
+      await expect(day.getByLabel(n.from)).toHaveValue('18:00');
+      await day.getByLabel(n.from).fill('19:00');
+      await day.getByRole('button', { name: n.min.replace('{{count}}', '30'), exact: true }).click();
+      const offer = day.locator('.offers').getByRole('button');
+      await expect(offer.first()).toContainText('19:00–19:30');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5w-plan-a-day', info.project.name, lang);
+      await offer.first().click();
+      await expect(weekStatus(page)).toContainText(n.takenDay.split('{{name}}')[0]!.trim());
+      await expect(day.locator('.session.accepted')).toContainText('19:00–19:30');
+      await shot(page, '5x-plan-a-day-done', info.project.name, lang);
+      // An own session has a time from the start there, too.
+      await day.getByRole('button', { name: t.editor.add }).click();
+      await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');
+    });
+
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const m = t.meet;
