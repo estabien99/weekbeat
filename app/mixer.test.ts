@@ -141,9 +141,18 @@ describe('the mixer on "Entdecken"', () => {
     expect(feeds(mixer(p, { blocks: [{ ...block, exerciseId: 'bridge' }] }))).toEqual(['mini > collect:n']);
   });
 
-  it('has an empty place for them only on the full desk', () => {
-    expect(ids(mixer({ style: 'personal' }))).toContain('collect');
-    expect(ids(mixer())).not.toContain('collect');
+  it('has a socket for goals as long as there is room for one', () => {
+    const bigGoal = {
+      activityTypeId: 'mtb',
+      distanceKm: 60,
+      date: '2027-02-20',
+      from: { distanceKm: 25, durationMin: 100 },
+      since: '2026-11-02',
+    };
+    const year = { id: 'y', kind: 'year' as const, year: 2026, unit: 'days' as const, target: 100 };
+    const number = { id: 'n', kind: 'number' as const, exerciseId: 'push-up', target: 1000, since: '2026-11-02' };
+    expect(ids(mixer({ bigGoal }))).toContain('aim');
+    expect(ids(mixer({ bigGoal, collectGoals: [year, number] }))).not.toContain('aim');
   });
 
   it('feeds a skill from short exercises, and from workouts only where they start with it', () => {

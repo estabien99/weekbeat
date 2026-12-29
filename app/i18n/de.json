@@ -1776,8 +1776,6 @@
     "paused": "Dein Plan ruht gerade. Deine Übung wartet auf dich.",
     "finished": "Alle Schritte sind frei. Spiel damit, wie du magst.",
     "now": {
-      "none": "Möchtest du etwas Neues können?",
-      "noneText": "Lern eine Übung in kleinen Schritten, mit kurzen Übungstagen. Dein Wochenziel bleibt gleich.",
       "finished": "Alle Schritte geschafft",
       "chooseNext": "Nächste Übung wählen",
       "open": "Schritt öffnen"
@@ -1861,7 +1859,9 @@
     "surprise": "Such eine für mich aus",
     "inWeek": "Bis zu zwei Übungstage pro Woche, ein Satz reicht. Dein Wochenziel ändert sich nicht.",
     "fits": "Zum Beispiel für dich",
-    "all": "Alle {{count}} Übungen"
+    "all": "Alle {{count}} Übungen",
+    "goOn": "Weiter mit „{{name}}“",
+    "resting": "Diese Übung ruht. Dein Stand bleibt."
   },
   "snack": {
     "weekTitle": "So übst du diesen Schritt",
@@ -2591,7 +2591,7 @@
   },
   "mixer": {
     "title": "Dein Mischpult",
-    "intro": "Tipp auf ein Feld: Die Kabel zeigen, was womit zusammenhängt.",
+    "intro": "Tipp auf ein + und steck etwas ein. Tipp auf ein anderes Feld, und die Kabel zeigen, was zusammenhängt.",
     "rows": {
       "does": "Du machst",
       "grows": "Das wächst",
@@ -2604,7 +2604,7 @@
     "week": "Deine Woche",
     "routine": "Routine",
     "learn": "+ Etwas lernen",
-    "aim": "+ Großes Ziel",
+    "aim": "+ Ziel",
     "done_one": "{{count}}-mal geschafft",
     "done_other": "{{count}}-mal geschafft",
     "planned_one": "{{count}}-mal geplant",
@@ -2644,11 +2644,9 @@
       },
       "story": "Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
       "storyReady": "Hier geht es gerade weiter. Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
-      "aim": "Eine lange Tour oder ein Lauf an einem Tag deiner Wahl. Danach wächst deine lange Einheit darauf zu.",
-      "collect": "Kilometer in einem Jahr oder eine große Zahl an Wiederholungen. Hier wird nur mitgezählt.",
-      "collectOn": "Hier wird nur mitgezählt. Dein Wochenplan bleibt, wie er ist."
+      "collectOn": "Hier wird nur mitgezählt. Dein Wochenplan bleibt, wie er ist.",
+      "sportFrom": "Das Feld kommt aus deinen Sportarten und dem, was du einträgst."
     },
-    "collect": "+ Jahr oder Zahl",
     "toCollect": "Zu den Sammelzielen",
     "soFar": "bisher {{done}}",
     "fromYear": "ab Januar {{year}}",
@@ -2657,6 +2655,25 @@
       "reps": "{{done}} von {{target}} Wdh.",
       "seconds": "{{done}} von {{target}} Sek.",
       "days": "{{done}} von {{target}} Tagen"
+    },
+    "plugIn": "Einstecken",
+    "unplug": "Ausstecken",
+    "others": "Andere zeigen",
+    "setUp": "Einrichten",
+    "undo": "Rückgängig",
+    "plugged": "Eingesteckt. Die Kabel zeigen, womit es zusammenhängt.",
+    "unplugged": "„{{name}}“ ist ausgesteckt. Was du geschafft hast, bleibt.",
+    "unpluggedGoal": "„{{name}}“ ist ausgesteckt. Deine Einheiten und Sätze bleiben.",
+    "rests": "„{{name}}“ ruht dann und wartet auf dich.",
+    "ends": "Die Routine „{{name}}“ endet dann.",
+    "resumes": "Es geht da weiter, wo du aufgehört hast.",
+    "see": "Auf dem Mischpult ansehen",
+    "ask": {
+      "learn": "Was möchtest du lernen?",
+      "learnText": "Kurze Übungen zwischendurch bringen es voran.",
+      "aim": "Welches Ziel?",
+      "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
+      "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     }
   },
   "crate": {

@@ -33,6 +33,40 @@ export async function startJourney(
   });
 }
 
+/** Lets everything the person is learning rest, and returns what did not rest yet, to undo it. */
+export async function restJourneys(db: WeekbeatDB, profileId: Id): Promise<Id[]> {
+  return db.transaction('rw', db.journeyRuns, async () => {
+    const own = await db.journeyRuns.where('profileId').equals(profileId).toArray();
+    const ids = own.filter((r) => !r.resting).map((r) => r.id);
+    for (const id of ids) await db.journeyRuns.update(id, { resting: true });
+    return ids;
+  });
+}
+
+/** Goes on with journeys that rest, exactly where they were. */
+export async function wakeJourneys(db: WeekbeatDB, runIds: readonly Id[]): Promise<void> {
+  await db.transaction('rw', db.journeyRuns, async () => {
+    // Dexie removes properties updated to undefined.
+    for (const id of runIds) await db.journeyRuns.update(id, { resting: undefined });
+  });
+}
+
+/** Puts a journey on the mixer: starts it or goes on with it, while the others rest. */
+export async function plugInJourney(
+  db: WeekbeatDB,
+  profileId: Id,
+  journeyId: Id,
+  on: IsoDate,
+  rhythmPathId?: Id,
+): Promise<Id> {
+  return db.transaction('rw', db.profiles, db.journeyRuns, db.pathEnrollments, async () => {
+    const id = await startJourney(db, profileId, journeyId, on, rhythmPathId);
+    await restJourneys(db, profileId);
+    await wakeJourneys(db, [id]);
+    return id;
+  });
+}
+
 /** "I can already do this": marks a step as known, or takes that back. */
 export async function setStepKnown(db: WeekbeatDB, runId: Id, stepId: Id, known: boolean): Promise<void> {
   await db.transaction('rw', db.journeyRuns, async () => {

@@ -1,10 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getHousehold, type Lang, type Profile } from '../../core/index.ts';
-import { MOODS, crateOf, recordText, type Mood } from '../crate.ts';
+import { focusRun, getHousehold, isPaused, type Lang, type Profile } from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
+import { journeys } from '../../exercises/journeys/index.ts';
+import { MOODS, crateOf, goalOffers, recordText, type Mood } from '../crate.ts';
 import { db } from '../db.ts';
+import { errorText } from '../errorText.ts';
+import { loadJourneyData } from '../journeyData.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { plugIn, plugNotes, pluggable } from '../plugIn.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { RecordCover } from './ui/RecordCover.tsx';
 
@@ -12,17 +17,27 @@ import { RecordCover } from './ui/RecordCover.tsx';
 const COVERS = { few: 2, many: 4 };
 
 /** The record crate below the mixer: flick through what else there is, each with what it asks, feeds and opens. */
-export function Crate({ profile, today }: { profile: Profile; today: string }) {
+export function Crate({
+  profile,
+  today,
+  onPlugged,
+}: {
+  profile: Profile;
+  today: string;
+  /** A record went onto the mixer as this pad. */
+  onPlugged: (pad: string) => void;
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
   const [mood, setMood] = useState<Mood>('you');
   const [page, setPage] = useState(0);
   const [picked, setPicked] = useState<string>();
+  const [error, setError] = useState('');
   const world = usePathWorld(profile);
   const data = useLiveQuery(
     async () => ({
-      runs: await db.journeyRuns.where('profileId').equals(profile.id).toArray(),
+      ...(await loadJourneyData(profile.id)),
       gear: (await getHousehold(db))?.gear,
     }),
     [profile.id],
@@ -38,6 +53,10 @@ export function Crate({ profile, today }: { profile: Profile; today: string }) {
   const covers = crate[now].slice(from, from + size);
   const record = covers.find((r) => r.id === picked) ?? covers[0]!;
   const shown = recordText(record, t, lang);
+  const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
+  const plug = pluggable(record) && !isPaused(profile, today) ? record : undefined;
+  const notes = plug ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning }) : [];
+  const goal = goalOffers(profile, today).some((r) => r.id === record.id);
   const turn = (to: Mood, n: number) => {
     setMood(to);
     setPage(n);
@@ -82,10 +101,29 @@ export function Crate({ profile, today }: { profile: Profile; today: string }) {
             </div>
           ))}
         </dl>
+        {notes.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
       </div>
       <div className="actions">
-        <a className="btn cta" href={record.href}>
-          {t('crate.look', { name: shown.title })}
+        {plug && (
+          <button
+            type="button"
+            className="cta"
+            onClick={async () => {
+              setError('');
+              try {
+                onPlugged(await plugIn(plug, profile.id, today));
+              } catch (e) {
+                setError(errorText(t, e));
+              }
+            }}
+          >
+            {t('mixer.plugIn')}
+          </button>
+        )}
+        <a className={plug ? 'btn' : 'btn cta'} href={record.href}>
+          {goal ? t('mixer.setUp') : t('crate.look', { name: shown.title })}
         </a>
         {pages > 1 && (
           <button type="button" className="ghost" onClick={() => turn(now, page + 1)}>
@@ -93,6 +131,11 @@ export function Crate({ profile, today }: { profile: Profile; today: string }) {
           </button>
         )}
       </div>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       {(now === 'short' || now === 'big') && (
         <p>
           <a href={now === 'short' ? JOURNEY_HASH : RHYTHM_HASH}>

@@ -169,6 +169,11 @@ describe('focusRun', () => {
     expect(focus(both, [set('2026-11-05', 'rocks', { profileId: 'q' })])).toBe('k');
   });
 
+  it('leaves out what rests', () => {
+    expect(focus([both[0]!, { ...both[1]!, resting: true }])).toBe('j');
+    expect(focus(both.map((r) => ({ ...r, resting: true })))).toBeUndefined();
+  });
+
   it('prefers an open journey to a finished one', () => {
     const done = run({ id: 'r2', journeyId: 'k', startedOn: '2026-11-09', knownStepIds: ['only'] });
     expect(focus([run(), done])).toBe('j');

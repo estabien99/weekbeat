@@ -46,22 +46,52 @@ export interface CrateInput {
   profile: Profile;
   today: IsoDate;
   world: PathWorld;
-  runs: readonly Pick<JourneyRun, 'journeyId'>[];
+  runs: readonly Pick<JourneyRun, 'journeyId' | 'resting'>[];
   gear?: readonly Equipment[];
+}
+
+const journeyRecord = (journey: Journey): CrateRecord & { kind: 'journey' } => ({
+  id: `journey:${journey.id}`,
+  href: journeyHash(journey.id),
+  kind: 'journey',
+  journey,
+});
+
+/** What the socket for learning offers: what rests comes first, then what fits the person. */
+export function skillOffers({ profile, runs, gear = [] }: Pick<CrateInput, 'profile' | 'runs' | 'gear'>, count = 3) {
+  const resting = journeys.filter((j) => runs.some((r) => r.resting && r.journeyId === j.id));
+  const fitting = suggestJourneys(journeys, runs, gear, profile.hobbies, count);
+  return [...resting, ...fitting].slice(0, count).map(journeyRecord);
+}
+
+/** The goals there is room for: one big goal, and one of each kind that only adds up. More are on their pages. */
+export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
+  const all = profile.collectGoals ?? [];
+  const own = all.filter((g) => g.kind === 'number' || String(g.year) >= today.slice(0, 4));
+  const room = (kind: 'year' | 'number') => all.length < MAX_COLLECT_GOALS && !own.some((g) => g.kind === kind);
+  return [
+    ...(profile.bigGoal && profile.bigGoal.date >= today
+      ? []
+      : [{ id: 'big', href: BIG_GOAL_HASH, kind: 'big' as const }]),
+    ...(room('year') ? [{ id: 'year', href: YEAR_HASH, kind: 'year' as const }] : []),
+    ...(room('number') ? [{ id: 'number', href: NUMBER_HASH, kind: 'number' as const }] : []),
+  ];
 }
 
 /** The records of a mood, best fit first; what is already on the mixer is left out. */
 export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput): Record<Mood, CrateRecord[]> {
   const mine = world.enrollments.filter((e) => e.profileId === profile.id);
   const running = new Set(mine.filter((e) => !e.endedOn).map((e) => e.pathId));
-  const journeyRecords = suggestJourneys(journeys, runs, gear, profile.hobbies, journeys.length, true).map(
-    (journey): CrateRecord => ({
-      id: `journey:${journey.id}`,
-      href: journeyHash(journey.id),
-      kind: 'journey',
-      journey,
-    }),
-  );
+  // What rests was unplugged and may come back.
+  const plugged = runs.filter((r) => !r.resting);
+  const journeyRecords: CrateRecord[] = suggestJourneys(
+    journeys,
+    plugged,
+    gear,
+    profile.hobbies,
+    journeys.length,
+    true,
+  ).map(journeyRecord);
   const suggested = suggestPaths({
     profile,
     paths: PATHS,
@@ -91,15 +121,12 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
         kind: 'story',
         story,
       }));
-  const big: CrateRecord[] =
-    profile.bigGoal && profile.bigGoal.date >= today ? [] : [{ id: 'big', href: BIG_GOAL_HASH, kind: 'big' }];
-  // Goals that only add up: one of each kind to find here, more on their page.
-  const own = (profile.collectGoals ?? []).filter((g) => g.kind === 'number' || String(g.year) >= today.slice(0, 4));
-  const room = (profile.collectGoals ?? []).length < MAX_COLLECT_GOALS;
-  const year: CrateRecord[] =
-    room && !own.some((g) => g.kind === 'year') ? [{ id: 'year', href: YEAR_HASH, kind: 'year' }] : [];
-  const number: CrateRecord[] =
-    room && !own.some((g) => g.kind === 'number') ? [{ id: 'number', href: NUMBER_HASH, kind: 'number' }] : [];
+  const goals = goalOffers(profile, today);
+  const [big, year, number] = (['big', 'year', 'number'] as const).map((k) => goals.filter((g) => g.kind === k)) as [
+    CrateRecord[],
+    CrateRecord[],
+    CrateRecord[],
+  ];
   const block: CrateRecord[] = world.blocks.some((b) => b.profileId === profile.id && blockActive(b, today))
     ? []
     : [{ id: 'block', href: BLOCK_HASH, kind: 'block' }];

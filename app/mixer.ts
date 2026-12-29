@@ -51,6 +51,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { wayFrom } from './bigGoal.ts';
 import { addsTo, collectInput } from './collect.ts';
 import { challengeOpen } from './challengeText.ts';
+import { goalOffers } from './crate.ts';
 import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
@@ -82,10 +83,9 @@ type Kinds =
   /** A skill and an activity that open an extra together. */
   | { kind: 'pair'; state: PairState; skill: I18nText }
   | { kind: 'story'; name: I18nText; episode: number; of: number; ready: boolean }
-  /** Empty places: something to learn, a big goal, a goal for a year or a number. */
+  /** Sockets, to plug in something to learn or one more goal. */
   | { kind: 'learn' }
-  | { kind: 'aim' }
-  | { kind: 'collect' };
+  | { kind: 'aim' };
 
 export type Pad = { id: string; row: Row } & Kinds;
 export type Wire = readonly [from: string, to: string];
@@ -405,7 +405,7 @@ export function mixerOf(input: MixerInput): Mixer {
     for (const s of sports) if (feedsGoal(s, progress.goal)) wires.push([`sport:${s.id}`, id]);
     if (sports.length === 0 && !isAbout(progress.goal)) wires.push(['sport:any', id]);
   });
-  pads.push(goal ? { id: 'big', row: 'goals', kind: 'big', goal } : { id: 'aim', row: 'goals', kind: 'aim' });
+  if (goal) pads.push({ id: 'big', row: 'goals', kind: 'big', goal });
 
   // Goals for a year or a number, with a cable from everything that adds to them. A year that is over is on their page.
   const facts = collectInput(profile, today, { logs, sets: mine(sets), blocks });
@@ -424,8 +424,7 @@ export function mixerOf(input: MixerInput): Mixer {
       if (sports.length === 0 && !isAbout(g) && g.unit !== 'km') wires.push(['sport:any', id]);
     }
   }
-  if (collected.length === 0 && profile.style === 'personal')
-    pads.push({ id: 'collect', row: 'goals', kind: 'collect' });
+  if (goalOffers(profile, today).length > 0) pads.push({ id: 'aim', row: 'goals', kind: 'aim' });
 
   // Every finished session tells the story on, whatever it was.
   const story = plain ? undefined : storyState(profile, STORIES, logs);

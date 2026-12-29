@@ -12,7 +12,7 @@ export const rhythmHash = (pathId: string) => `${RHYTHM_HASH}/${encodeURICompone
 
 /** The id in "#/block/push-up" or "#/reise/bridge", or undefined. */
 export function pathIdFromHash(hash: string): string | undefined {
-  const base = [BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH].find((b) => hash.startsWith(`${b}/`));
+  const base = [PATH_HASH, BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH].find((b) => hash.startsWith(`${b}/`));
   if (!base) return undefined;
   try {
     return decodeURIComponent(hash.slice(base.length + 1)) || undefined;
@@ -20,7 +20,11 @@ export function pathIdFromHash(hash: string): string | undefined {
     return undefined;
   }
 }
+/** "Entdecken" with one pad of the mixer already chosen, e.g. a goal that was just set. */
+export const padHash = (padId: string) => `${PATH_HASH}/${encodeURIComponent(padId)}`;
+
 const isPart = (base: string) => (hash: string) => hash === base || hash.startsWith(`${base}/`);
 export const isBlockHash = isPart(BLOCK_HASH);
 export const isJourneyHash = isPart(JOURNEY_HASH);
 export const isRhythmHash = isPart(RHYTHM_HASH);
+export const isPathHash = isPart(PATH_HASH);

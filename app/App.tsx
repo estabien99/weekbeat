@@ -37,7 +37,7 @@ import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { Adventure } from './pages/Adventure.tsx';
 import { ME_HASH, mePartFromHash } from './mePages.ts';
-import { PATH_HASH, isBlockHash, isJourneyHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
+import { PATH_HASH, isBlockHash, isJourneyHash, isPathHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
@@ -105,6 +105,7 @@ function pageFromHash(hash: string): Page {
   if (isBlockHash(hash)) return 'block';
   if (isJourneyHash(hash)) return 'journey';
   if (isRhythmHash(hash)) return 'rhythm';
+  if (isPathHash(hash)) return 'path';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
   if (mePartFromHash(hash)) return 'settings';
@@ -290,7 +291,7 @@ export function App() {
           ) : page === 'sunday' ? (
             <Sunday key={active.id} profile={active} />
           ) : page === 'path' ? (
-            <Path profile={active} />
+            <Path key={`${active.id} ${hash}`} profile={active} startWith={pathIdFromHash(hash)} />
           ) : page === 'bigGoal' ? (
             <BigGoal key={active.id} profile={active} />
           ) : page === 'collect' ? (

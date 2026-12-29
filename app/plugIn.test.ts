@@ -1,0 +1,91 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createHousehold, focusRun, pathById, saveCollectGoal, setBigGoal, type Profile } from '../core/index.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
+import { journeys } from '../exercises/journeys/index.ts';
+import { db } from './db.ts';
+import { loadJourneyData } from './journeyData.ts';
+import { mixerOf } from './mixer.ts';
+import { plugIn, plugNotes, unplugOf, type Pluggable } from './plugIn.ts';
+
+const today = '2026-11-18';
+const skill = (id: string): Pluggable => ({
+  id,
+  href: '',
+  kind: 'journey',
+  journey: journeys.find((j) => j.id === id)!,
+});
+const routine = (id: string): Pluggable => ({ id, href: '', kind: 'routine', path: pathById(id)! });
+let id: string;
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((table) => table.clear()));
+  const goal = { kind: 'sessions' as const, target: 3 };
+  id = (await createHousehold(db, 'H', { name: 'A', lang: 'en', level: 'beginner', goal })).profile.id;
+});
+
+/** The mixer as the page would draw it now. */
+async function desk() {
+  const profile = (await db.profiles.get(id)) as Profile;
+  const data = await loadJourneyData(id);
+  const enrollments = await db.pathEnrollments.toArray();
+  const world = { logs: [], planned: [], blocks: [], enrollments, profiles: [profile], coop: false };
+  const { pads } = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets });
+  const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
+  const t = ((key: string, o: { name?: string } = {}) => `${key} ${o.name ?? ''}`.trim()) as unknown as Parameters<
+    typeof plugNotes
+  >[1]['t'];
+  return {
+    profile,
+    ids: pads.map((p) => p.id),
+    pad: (padId: string) => pads.find((p) => p.id === padId)!,
+    notes: (r: Pluggable) =>
+      plugNotes(r, { t, lang: 'en', profile, world, runs: data.runs, ...(learning ? { learning } : {}) }),
+  };
+}
+
+describe('plugging into the mixer (#230)', () => {
+  it('names what comes along, what makes room and what goes on, before anything happens', async () => {
+    expect((await desk()).notes(skill('push-up'))).toEqual(['journey.withRhythm Strength basics']);
+    expect((await desk()).notes(routine('mtb-balance'))).toEqual([]);
+    expect(await plugIn(skill('push-up'), id, today)).toBe('skill');
+    const now = await desk();
+    expect(now.ids).toEqual(expect.arrayContaining(['skill', 'rhythm']));
+    expect(now.ids).not.toContain('learn');
+    expect(now.notes(skill('bridge'))).toEqual(['mixer.rests Push-up']);
+    expect(now.notes(routine('mtb-balance'))).toEqual(['mixer.ends Strength basics']);
+    await plugIn(skill('bridge'), id, today);
+    expect((await desk()).notes(skill('push-up'))).toEqual(['mixer.resumes', 'mixer.rests Bridge']);
+  });
+
+  it('puts short breaks next to a weekly routine', async () => {
+    expect(await plugIn(routine('strength-basics'), id, today)).toBe('rhythm');
+    expect(await plugIn(routine('active-breaks'), id, today)).toBe('breaks');
+    expect((await desk()).ids).toEqual(expect.arrayContaining(['rhythm', 'breaks']));
+  });
+
+  it('takes each pad off and brings the very same back', async () => {
+    await plugIn(skill('push-up'), id, today);
+    await setBigGoal(
+      db,
+      id,
+      { activityTypeId: 'mtb', distanceKm: 60, date: '2027-02-20', from: { distanceKm: 25, durationMin: 100 } },
+      today,
+    );
+    await saveCollectGoal(db, id, { id: 'n', kind: 'number', exerciseId: 'push-up', target: 900, since: today }, today);
+    const before = await desk();
+    for (const padId of ['skill', 'rhythm', 'big', 'collect:n']) {
+      const { pad, profile } = await desk();
+      const undo = await unplugOf(pad(padId), profile, '2026-11-18')!();
+      expect((await desk()).ids).not.toContain(padId);
+      await undo();
+      expect((await desk()).pad(padId)).toEqual(before.pad(padId));
+    }
+  });
+
+  it('leaves the weekly goal and what the person does where they are', async () => {
+    const { pad, profile, ids } = await desk();
+    for (const padId of ids.filter((x) => x.startsWith('sport') || x === 'mini' || x.startsWith('goal')))
+      expect(unplugOf(pad(padId), profile, today)).toBeUndefined();
+  });
+});

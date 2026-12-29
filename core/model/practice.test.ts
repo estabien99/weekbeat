@@ -11,6 +11,7 @@ import {
   enrollCoopPath,
   enrollPath,
   leavePath,
+  rejoinPath,
   removePracticeSet,
   saveRetest,
   startBlock,
@@ -136,6 +137,26 @@ describe('paths', () => {
     expect(await activePathOf(db, profileId)).toBeUndefined();
     await expect(enrollPath(db, 'nobody', 'x', '2026-12-01')).rejects.toThrow(/Unknown profile/);
     await expect(enrollPath(db, profileId, '', '2026-12-01')).rejects.toThrow(/Choose a path/);
+  });
+});
+
+describe('taking back that a path was left', () => {
+  it('goes on with its old start, but never next to another path of the kind', async () => {
+    const first = await enrollPath(db, profileId, 'strength-basics', '2026-12-01');
+    await leavePath(db, first, '2026-12-08');
+    await rejoinPath(db, first);
+    expect(await activePathOf(db, profileId)).toEqual({
+      id: first,
+      profileId,
+      pathId: 'strength-basics',
+      startedOn: '2026-12-01',
+    });
+    await leavePath(db, first, '2026-12-08');
+    const second = await enrollPath(db, profileId, 'mtb-balance', '2026-12-09');
+    await rejoinPath(db, first);
+    expect(await activePathOf(db, profileId)).toMatchObject({ id: second });
+    expect(await db.pathEnrollments.get(first)).toMatchObject({ endedOn: '2026-12-08' });
+    await expect(rejoinPath(db, 'gone')).rejects.toThrow(/Unknown/);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   inPool,
   isPaused,
   pathById,
+  plugInJourney,
   journeyChallenges,
   journeyMilestones,
   journeyProgress,
@@ -503,8 +504,14 @@ export function JourneyCard({
             {!run && !paused && !walking && (
               <p className="muted">{t('journey.withRhythm', { name: pathById(rhythmPathOf(journey))?.name[lang] })}</p>
             )}
+            {run?.resting && !paused && <p className="muted">{t('journey.resting')}</p>}
             {run && paused && <p className="muted">{t('journey.paused')}</p>}
             <div className="actions">
+              {run?.resting && !paused && (
+                <button type="button" onClick={() => void save(() => plugInJourney(db, profile.id, journey.id, today))}>
+                  {t('journey.goOn', { name: journey.name[lang] })}
+                </button>
+              )}
               {!run && !paused && (
                 <button
                   type="button"

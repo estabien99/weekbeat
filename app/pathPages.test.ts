@@ -4,7 +4,9 @@ import {
   blockHash,
   isBlockHash,
   isJourneyHash,
+  isPathHash,
   journeyHash,
+  padHash,
   pathIdFromHash,
   rhythmHash,
 } from './pathPages.ts';
@@ -19,6 +21,8 @@ describe('block hash', () => {
     expect(pathIdFromHash(journeyHash('bridge'))).toBe('bridge');
     expect(isJourneyHash(journeyHash('bridge'))).toBe(true);
     expect(pathIdFromHash(rhythmHash('mtb-balance'))).toBe('mtb-balance');
+    expect(pathIdFromHash(padHash('collect:a/1'))).toBe('collect:a/1');
+    expect(isPathHash(padHash('big'))).toBe(true);
     expect(pathIdFromHash('#/ich/spiel')).toBeUndefined();
   });
 
