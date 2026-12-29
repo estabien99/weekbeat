@@ -5,12 +5,10 @@ import {
   ValidationError,
   distanceOf,
   furthest,
-  latelyFor,
   leadsTo,
   setBigGoal,
   toIsoDate,
   wayTo,
-  weekOf,
   type BigGoal as Goal,
   type Lang,
   type LoggedActivity,
@@ -20,7 +18,7 @@ import {
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
 import { WayBars } from '../components/WayBars.tsx';
-import { goalActivities, goalName } from '../bigGoal.ts';
+import { goalActivities, goalName, wayFrom } from '../bigGoal.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { optionalNumber } from '../memberships.ts';
@@ -107,15 +105,7 @@ function TheWay({ goal, profileId, logs, sessions }: { goal: Goal; profileId: st
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const date = useDateText();
-  const now = new Date();
-  const [thisWeek, nextWeek] = [now, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)].map((d) =>
-    toIsoDate(weekOf(d)[0]!),
-  ) as [string, string];
-  // This week's long one is behind them: the next one is what counts.
-  const done = sessions.some((s) => s.effort === 'long' && s.status === 'done' && s.start >= thisWeek);
-  const monday = done && goal.date >= nextWeek ? nextWeek : thisWeek;
-  const lately = latelyFor(goal, profileId, { logs, sessions }, monday, knowledgeRules);
-  const way = wayTo(goal, lately.km, monday, knowledgeRules);
+  const way = wayFrom(goal, profileId, logs, sessions, toIsoDate(new Date()));
   const far = furthest(way);
   return (
     <article className="card" aria-labelledby="big-goal-name">

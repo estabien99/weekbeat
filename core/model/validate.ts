@@ -16,6 +16,7 @@ import {
   HUMOURS,
   LOOKS,
   REMIX_DIRECTIONS,
+  YEAR_UNITS,
   MIX_AMOUNTS,
   MUSCLE_GROUPS,
 } from './types.ts';
@@ -172,6 +173,25 @@ const look: Check = (v, p) => {
   return oneOf(...LOOKS[theme])(colour, `${p}.colour`);
 };
 
+/** A goal for a year or for a number (#230): the check picks the schema by `kind`. */
+const collectGoals: Record<string, Check> = {
+  year: obj({
+    id: nonEmpty,
+    kind: str,
+    year: wholeFrom1,
+    unit: oneOf(...YEAR_UNITS),
+    target: wholeFrom1,
+    categories: opt(arr(nonEmpty)),
+    activityTypeIds: opt(arr(nonEmpty)),
+  }),
+  number: obj({ id: nonEmpty, kind: str, exerciseId: nonEmpty, target: wholeFrom1, since: isoDate }),
+};
+const collectGoal: Check = (v, p) => {
+  const kind = v && typeof v === 'object' ? (v as Record<string, unknown>).kind : undefined;
+  const check = typeof kind === 'string' && Object.hasOwn(collectGoals, kind) ? collectGoals[kind] : undefined;
+  return check ? check(v, p) : fail(`${p}.kind`, 'expected one of year, number');
+};
+
 const windows = arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) }));
 
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
@@ -232,6 +252,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
         since: isoDate,
       }),
     ),
+    collectGoals: opt(arr(collectGoal)),
     otherWeeks: opt(
       arr(
         obj({

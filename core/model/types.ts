@@ -86,6 +86,8 @@ export interface Profile {
   fixedDates?: FixedDate[];
   /** A distance on a day of the person's choice that the weeks lead up to (#230). */
   bigGoal?: BigGoal;
+  /** Goals that only add up what was done, for a year or a number of repetitions (#230); the planner never reads them. */
+  collectGoals?: CollectGoal[];
   /** Weeks that are different from the usual ones (#230), oldest first; past ones stay, the game reads them. */
   otherWeeks?: OtherWeek[];
   /** Free text the person enters; the planner only reads structured limitations. */
@@ -137,6 +139,32 @@ export interface BigGoal {
   /** The day it was set. */
   since: IsoDate;
 }
+
+export const YEAR_UNITS = ['km', 'days', 'sessions'] as const;
+export type YearUnit = (typeof YEAR_UNITS)[number];
+
+/** So much in a calendar year (#230): kilometres, active days or sessions. See `core/collect`. */
+export interface YearGoal {
+  id: Id;
+  kind: 'year';
+  year: number;
+  unit: YearUnit;
+  target: number;
+  /** Optional filters as in `WeeklyGoal`; without one, every session counts. */
+  categories?: string[];
+  activityTypeIds?: Id[];
+}
+
+/** So many repetitions of an exercise and its variants (#230), from `since` on, for as long as it takes. */
+export interface NumberGoal {
+  id: Id;
+  kind: 'number';
+  exerciseId: Id;
+  target: number;
+  since: IsoDate;
+}
+
+export type CollectGoal = YearGoal | NumberGoal;
 
 /**
  * What a session is for (#230): on the way to a big goal `long` grows and `easy` and `brisk` are the others; several
@@ -365,6 +393,7 @@ export const EQUIPMENT = [
   'bench',
   'swissBall',
   'jumpRope',
+  'pool',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
@@ -411,7 +440,14 @@ export interface OwnExerciseSource {
   createdAt: IsoDateTime;
 }
 
-export type ExerciseSource = WgerExerciseSource | PackExerciseSource | OwnExerciseSource;
+/** A library entry written by us; what we read before is named, nothing is copied from it. */
+export interface WeekbeatExerciseSource {
+  kind: 'weekbeat';
+  licence: ExerciseLicence;
+  basedOn: Source[];
+}
+
+export type ExerciseSource = WeekbeatExerciseSource | WgerExerciseSource | PackExerciseSource | OwnExerciseSource;
 
 /**
  * One exercise: what it is and how to do it. No doses (seconds, reps, rounds): those come from sourced rules in

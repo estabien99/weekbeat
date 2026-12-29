@@ -25,6 +25,7 @@ import { SeasonMix } from './pages/SeasonMix.tsx';
 import { Invitation } from './pages/Invitation.tsx';
 import { OwnPlan } from './pages/OwnPlan.tsx';
 import { BigGoal } from './pages/BigGoal.tsx';
+import { Collect } from './pages/Collect.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
@@ -36,7 +37,7 @@ import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { Adventure } from './pages/Adventure.tsx';
 import { ME_HASH, mePartFromHash } from './mePages.ts';
-import { JOURNEY_HASH, PATH_HASH, RHYTHM_HASH, blockExerciseFromHash, isBlockHash } from './pathPages.ts';
+import { PATH_HASH, isBlockHash, isJourneyHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
@@ -46,6 +47,7 @@ import { autoSyncGarmin, finishConnect } from './garmin.ts';
 import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
+import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
 
 type Page =
@@ -67,6 +69,7 @@ type Page =
   | 'remix'
   | 'song'
   | 'bigGoal'
+  | 'collect'
   | 'adventure'
   | 'mix'
   | 'season';
@@ -77,13 +80,14 @@ const PAGES: Record<string, Page> = {
   [OTHER_HASH]: 'week',
   [SUNDAY_HASH]: 'sunday',
   [PATH_HASH]: 'path',
-  [JOURNEY_HASH]: 'journey',
-  [RHYTHM_HASH]: 'rhythm',
   [TRACK_HASH]: 'track',
   [PATTERNS_HASH]: 'patterns',
   [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
   [BIG_GOAL_HASH]: 'bigGoal',
+  [COLLECT_HASH]: 'collect',
+  [YEAR_HASH]: 'collect',
+  [NUMBER_HASH]: 'collect',
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
   // Older links to the settings page.
@@ -99,6 +103,8 @@ const PAGES: Record<string, Page> = {
 function pageFromHash(hash: string): Page {
   if (hash.startsWith(INVITE_HASH)) return 'invite';
   if (isBlockHash(hash)) return 'block';
+  if (isJourneyHash(hash)) return 'journey';
+  if (isRhythmHash(hash)) return 'rhythm';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
   if (mePartFromHash(hash)) return 'settings';
@@ -112,6 +118,7 @@ const PATH_PAGES: readonly Page[] = [
   'remix',
   'song',
   'bigGoal',
+  'collect',
   'adventure',
   'mix',
   'season',
@@ -203,6 +210,7 @@ export function App() {
       remix: t('remix.title'),
       song: t('song.title'),
       bigGoal: t('bigGoal.title'),
+      collect: t('collect.title'),
       mix: t('finale.title'),
       season: t('season.title'),
       journey: t('journey.title'),
@@ -285,6 +293,8 @@ export function App() {
             <Path profile={active} />
           ) : page === 'bigGoal' ? (
             <BigGoal key={active.id} profile={active} />
+          ) : page === 'collect' ? (
+            <Collect key={`${active.id} ${hash}`} profile={active} hash={hash} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
           ) : page === 'patterns' ? (
@@ -300,12 +310,7 @@ export function App() {
           ) : page === 'season' ? (
             <SeasonMix key={`${active.id}${hash}`} profile={active} season={seasonFromHash(hash)} />
           ) : page === 'journey' || page === 'rhythm' || page === 'block' ? (
-            <PathDetail
-              key={`${active.id}${page}`}
-              profile={active}
-              part={page}
-              startWith={blockExerciseFromHash(hash)}
-            />
+            <PathDetail key={`${active.id}${page}`} profile={active} part={page} startWith={pathIdFromHash(hash)} />
           ) : (
             <Today profile={active} />
           )}

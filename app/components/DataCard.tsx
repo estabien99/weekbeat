@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
   ImportError,
-  exportAll,
-  exportFileName,
   importAll,
   parseExportFile,
   summarizeExport,
@@ -14,7 +12,7 @@ import {
 import { db } from '../db.ts';
 import { dropReplacedConnections } from '../garmin.ts';
 import { localeOf } from '../format.ts';
-import { saveTextFile } from '../saveFile.ts';
+import { saveBackup } from '../startOver.ts';
 
 function formatExportDate(iso: string, lang: string | undefined): string {
   const d = new Date(iso);
@@ -54,8 +52,7 @@ export function DataCard() {
 
   const doExport = async () => {
     try {
-      const file = await exportAll(db);
-      const result = await saveTextFile(exportFileName(new Date()), JSON.stringify(file, null, 2));
+      const result = await saveBackup();
       // Closed the share sheet (app) without saving: nothing was exported, nothing to report.
       setStatus(result === 'saved' ? { kind: 'ok', text: t('data.exported') } : null);
     } catch {

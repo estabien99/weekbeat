@@ -102,6 +102,12 @@
 - Forks (`fork` in `journeys/*.json`, owner decision 23.12.2026): a skill and a weekly rhythm together open two
   directions. Which exercises make a direction is our own choice (confidence low), as with the order. The rhythm is a
   step of an existing path, so its number of days and weeks has that step's sources in `knowledge/`.
+- Swimming journey (#230, read 29.12.2026): `crawl-*` and `swim-200/400/800` are ours, wger has no swimming technique.
+  Read before writing: Swim England "Teaching the four strokes" (order: body position, legs, arms, breathing, timing),
+  its front crawl pages (swimming.org), the Swim Wales drill progressions and the STA front crawl teaching sheet. No
+  sentence or drill sheet was copied. The distances are those of the German swimming badges
+  ([DLRG](https://www.dlrg.de/informieren/ausbildung/schwimmabzeichen/)). No controlled study on adults learning
+  front crawl was found, so the order has confidence low and the days per step are our own choice.
 - Rejected sources (licence and provenance read 02.12.2026, #105), so nobody checks them again: free-exercise-db (text
   matches bodybuilding.com, the public-domain dedication is not by the author), exercemus/exercises (wger plus the same
   text), zohar-ui/open-exercise-db (merged from those, no provenance per entry, rehab content).

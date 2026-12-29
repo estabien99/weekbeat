@@ -248,13 +248,9 @@
       "done": "Refreshed: “{{step}}” is met again."
     },
     "links": {
-      "label": "Everything to discover",
       "blockText": "2–4 weeks on one exercise, with a test at the start and the end",
-      "blockRunning": "Running: {{name}}",
       "rhythm": "Routines",
-      "rhythmText": "Steady habits for the week and for short breaks",
-      "more": "Discover more",
-      "trackText": "Your week as music. Every session plays an instrument."
+      "rhythmText": "Steady habits for the week and for short breaks"
     },
     "rhythm": {
       "title": "Your routine",
@@ -280,7 +276,7 @@
       "game": "Game and humour",
       "gameText": "With the game or plain, playing together, jokes",
       "data": "Language and data",
-      "dataText": "German or English, back up and move",
+      "dataText": "German or English, back up, move, start over",
       "look": "Look",
       "lookText": "Style, colours, dark or high contrast"
     }
@@ -555,7 +551,11 @@
     "picture": "The app cannot read this picture. A JPEG or PNG works best.",
     "cancelBy": "The deadline must be before the class starts.",
     "distanceKm": "Kilometres must be a number above 0 and at most 1000.",
-    "usual": "The usual round needs kilometres and whole minutes."
+    "usual": "The usual round needs kilometres and whole minutes.",
+    "collectTarget": "The goal must be a whole number from 1 to 100000.",
+    "collectYear": "Please choose this year or the next.",
+    "collectDays": "The year does not have that many days.",
+    "collectMany": "You cannot have more of these goals at once. End one first."
   },
   "data": {
     "title": "Your data",
@@ -587,6 +587,27 @@
     },
     "exportFailed": "That did not work and nothing was saved. Check the free storage and try again.",
     "importedUnrevoked": "The earlier access to intervals.icu is deleted from this device. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
+  },
+  "startOver": {
+    "title": "Start over",
+    "explain": "You can also change everything one by one, without deleting anything. Here you start from scratch.",
+    "history": "Delete the history of {{name}}",
+    "history_self": "Delete my history",
+    "historyTitle": "Delete the history of {{name}}?",
+    "historyTitle_self": "Delete your history?",
+    "historyGone": "Gone: planned and done sessions, points, journeys, routines, practice blocks, stories and pictures.",
+    "historyStays": "Kept: goals, times, places, training plans, own exercises and the result of the health self-check.",
+    "historyGarmin": "Garmin activities no longer come by themselves afterwards. If you tap “Fetch now”, the last weeks are back.",
+    "historyDone": "The history is deleted.",
+    "all": "Delete everything",
+    "allTitle": "Delete everything on this device?",
+    "allText": "Everyone is deleted, with history, settings and connections. Then the setup starts.",
+    "noUndo": "This cannot be undone.",
+    "historyYes": "Yes, delete history",
+    "allYes": "Yes, delete everything",
+    "backup": "Save as a file first",
+    "failed": "That did not work. Please try again.",
+    "unrevoked": "Everything on this device is deleted. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
   },
   "interview": {
     "progress": "Question {{n}} of {{of}}",
@@ -982,7 +1003,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -996,7 +1017,7 @@
     },
     "control": {
       "title": "You are in control",
-      "text": "Under “Me” → “Language and data” you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. To delete everything, clear this site's data in your browser settings or remove the installed app."
+      "text": "Under “Me” → “Language and data” you can export your data as a file; this page says at each point what is not in it. The file contains health information; keep it safe. In the same place you delete your history or everything on this device. You can also clear this site's data in your browser settings or remove the installed app."
     },
     "rights": {
       "title": "Your rights",
@@ -1077,6 +1098,7 @@
     "harder": "Harder: {{name}}",
     "note": "Your note",
     "source": "Source",
+    "byWeekbeat": "Written by us after reading this:",
     "fromWger": "Based on a wger entry (exercise {{id}})",
     "fromPack": "From the exercise pack “{{pack}}”",
     "authors": "Original text by: {{list}}",
@@ -1095,6 +1117,7 @@
       "wger": "wger.de",
       "licenceLink": "CC BY-SA 4.0",
       "library": "Library",
+      "ours": "Written by Weekbeat",
       "pack": "Pack “{{pack}}”",
       "original": "Original on wger"
     },
@@ -1172,7 +1195,8 @@
     "dipBars": "Dip bars or a fixed bar",
     "bench": "Bench",
     "swissBall": "Exercise ball",
-    "jumpRope": "Jump rope"
+    "jumpRope": "Jump rope",
+    "pool": "Swimming pool"
   },
   "gear": {
     "title": "Gear at home",
@@ -1210,6 +1234,7 @@
     "source": "Source:",
     "sourceName": "ACSM position stand on resistance training (2026)",
     "exercises": "Exercises",
+    "turns": "Where several exercises fit, they take turns from one workout to the next.",
     "easier": "Easier:",
     "stopOnPain": "If something hurts: stop. The exercises are for fitness and wellbeing, not for treatment.",
     "start": "Start workout",
@@ -1684,6 +1709,23 @@
     "together": "Active on the same day: {{days}}."
   },
   "journey": {
+    "pool": {
+      "tip": "A course or someone who swims well sees what you cannot see yourself. If you cannot swim yet, start with a course.",
+      "safe": "Practise in a pool with a lifeguard and where you can stand. Stop when you get tired or cold.",
+      "sources": "Where this comes from",
+      "source": "Source",
+      "notStarted": "Not started yet. After that you enter your days in the water here.",
+      "practise_one": "Practised in the water on {{done}} of {{count}} day.",
+      "practise_other": "Practised in the water on {{done}} of {{count}} days.",
+      "once": "Do it once and the next step opens. Take as many weeks as you like.",
+      "add": "Practised today",
+      "did": "Distance done",
+      "today": "Entered for today.",
+      "saved": "Entered.",
+      "week": "You practise when you are at the pool.",
+      "plan": "Plan a swim",
+      "planText": "A day in the water counts as a normal session for your week."
+    },
     "title": "Learn an exercise",
     "intro": "What would you like to be able to do, a pull-up for example? You practise one small step until it works. Then comes the next.",
     "choose": "Choose an exercise",
@@ -2361,6 +2403,76 @@
       "brisk": "brisk"
     }
   },
+  "collect": {
+    "title": "Goals that add up",
+    "intro": "So many kilometres in a year, or as many push-ups as you like. This only counts along: your weekly plan and your weekly goal stay as they are.",
+    "new": "New goal",
+    "another": "Add another goal",
+    "kind": "Kind of goal",
+    "kinds": {
+      "year": "For a year",
+      "number": "A number"
+    },
+    "year": "Year",
+    "unit": "What counts?",
+    "units": {
+      "km": "Kilometres",
+      "days": "Active days",
+      "sessions": "How often"
+    },
+    "about": "Doing what?",
+    "all": "Everything together",
+    "pick": "Please choose",
+    "exercise": "Which exercise?",
+    "target": {
+      "km": "How many kilometres?",
+      "days": "How many days?",
+      "sessions": "How many times?",
+      "number": "How many repetitions?"
+    },
+    "suggested": "Suggested from what you did lately. Change it as you like.",
+    "yearHow": "Your logged sessions of the whole year count. Short exercises do not count here, and sessions without kilometres do not count towards the kilometres.",
+    "numberHow": "Every set from today on counts, easier variants too, up to {{max}} a day. Workouts are not included, because Weekbeat does not know their repetitions.",
+    "saved": "Saved. Counting starts now.",
+    "changed": "Saved.",
+    "ended": "Goal ended. Your entries stay.",
+    "change": "Change goal",
+    "changeLabel": "Change goal: {{name}}",
+    "end": "End goal",
+    "endLabel": "End goal: {{name}}",
+    "endAsk": "End “{{name}}”? Your entries stay, only the counting stops.",
+    "full": "You can have up to {{max}} of these goals at once. End one if you would like a new one.",
+    "name": {
+      "km": "{{target}} km",
+      "days_one": "{{target}} active day",
+      "days_other": "{{target}} active days",
+      "sessions": "{{target}} ×",
+      "sessionsAll_one": "{{target}} session",
+      "sessionsAll_other": "{{target}} sessions",
+      "about": "{{amount}} {{name}}",
+      "daysAbout_one": "{{target}} day: {{name}}",
+      "daysAbout_other": "{{target}} days: {{name}}",
+      "number": "{{target}} × {{name}}"
+    },
+    "so": {
+      "km": "{{done}} of {{target}} km",
+      "days": "{{done}} of {{target}} days",
+      "sessions": "{{done}} of {{target}}",
+      "number": "{{done}} of {{target}} repetitions"
+    },
+    "inYear": "In {{year}}",
+    "ahead": "Starts on 1 January {{year}}.",
+    "over": "That was your {{year}}.",
+    "since": "Counted since {{date}}",
+    "reached": "Done! Anything more is just for you.",
+    "paused": "Paused: nothing is added right now, and nothing is lost.",
+    "reps": "Your set: repetitions",
+    "add": "Add set",
+    "added": "{{count}} added.",
+    "undo": "Undo",
+    "today": "Today {{done}} count, {{max}} at most.",
+    "todayFull": "That is enough counted for today. It goes on another day."
+  },
   "ownPlan": {
     "title": "My training plan",
     "linkText": "Enter a plan of your own",
@@ -2461,5 +2573,145 @@
     "none": "Nothing fits right now. With more minutes something might.",
     "goalMet": "You have already reached your weekly goal. This is a bonus, not a must.",
     "taken": "Off you go: {{name}}. Then tap “Done” here."
+  },
+  "mixer": {
+    "title": "Your mixer",
+    "intro": "Tap a pad: the cables show what is connected.",
+    "rows": {
+      "does": "You do",
+      "grows": "What grows",
+      "goals": "Your goals",
+      "opens": "What opens"
+    },
+    "any": "Sessions",
+    "mini": "Short exercises",
+    "long": "Long session",
+    "week": "Your week",
+    "routine": "Routine",
+    "learn": "+ Learn something",
+    "aim": "+ Big goal",
+    "done_one": "done {{count}} time",
+    "done_other": "done {{count}} times",
+    "planned_one": "planned {{count}} time",
+    "planned_other": "planned {{count}} times",
+    "days_one": "on {{count}} day",
+    "days_other": "on {{count}} days",
+    "goal": {
+      "sessions": "{{done}} of {{target}}",
+      "minutes": "{{done}} of {{target}} min",
+      "distance": "{{done}} of {{target}} km"
+    },
+    "paused": "Paused",
+    "fork": "path splits",
+    "finished": "finished",
+    "nextStep": "next step",
+    "direction": "New direction",
+    "together": "needs two things",
+    "found": "open",
+    "hidden": "Hidden",
+    "from": "Fed by: {{names}}.",
+    "to": "Moves forward: {{names}}.",
+    "toToday": "To “Today”",
+    "toGoals": "Change goals",
+    "toBig": "To the big goal",
+    "toSkill": "To the exercise",
+    "about": {
+      "sport": "This week: done {{done}}, planned {{planned}}.",
+      "mini": "A few sets or a short break in between. They never count as a session.",
+      "goal": "This is where everything comes together. Nothing on this page makes your weekly goal bigger.",
+      "big": "Your big day: {{date}}.",
+      "step": "Opens as soon as you have your current step.",
+      "fork": "Two things together open something new here: your exercise and your routine “{{name}}”.",
+      "forkMissing": "Two things together open something new here: your exercise and the routine “{{name}}”. The routine is not running yet.",
+      "find": "Keep doing your exercise and something will turn up here. Breaks cost nothing.",
+      "story": "Every session brings a new scene, up to {{max}} a week.",
+      "storyReady": "You can go on here right now. Every session brings a new scene, up to {{max}} a week.",
+      "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it.",
+      "collect": "Kilometres in a year or a big number of repetitions. This only counts along.",
+      "collectOn": "This only counts along. Your weekly plan stays as it is."
+    },
+    "collect": "+ Year or number",
+    "toCollect": "To the goals that add up",
+    "soFar": "{{done}} so far",
+    "fromYear": "from January {{year}}"
+  },
+  "crate": {
+    "title": "Record crate",
+    "intro": "What do you feel like?",
+    "does": "You do",
+    "feeds": "Moves forward",
+    "opens": "Opens",
+    "look": "See “{{name}}”",
+    "more": "Show others",
+    "all": "Show all exercises",
+    "allRoutines": "Show all routines",
+    "moods": {
+      "you": "For you",
+      "short": "Short",
+      "outside": "Outside",
+      "big": "Something big",
+      "together": "With someone",
+      "music": "Music"
+    },
+    "journey": {
+      "pool": "{{count}} steps at the pool, best with someone who swims well",
+      "does_one": "{{count}} step, with short practice days",
+      "does_other": "{{count}} steps, with short practice days",
+      "opens": "The next exercise, step by step",
+      "fork": "New exercises, and together with the routine “{{name}}” a new direction"
+    },
+    "routine": {
+      "feeds": "Your weekly goal. Weekbeat plans matching sessions for it.",
+      "breaks": "Short breaks on more days",
+      "opens": "The next stage, step by step",
+      "fork": "Together with the matching exercise, a new direction: {{names}}"
+    },
+    "story": {
+      "does": "Your sessions, just as planned",
+      "feeds": "A story in which you decide",
+      "opens": "A new scene with every session, up to {{max}} a week"
+    },
+    "big": {
+      "title": "Big goal",
+      "does": "One long session a week that slowly grows",
+      "feeds": "Your tour or run on a day you choose",
+      "opens": "The way there, week by week"
+    },
+    "year": {
+      "title": "Year goal",
+      "does": "Your sessions, just as you like",
+      "feeds": "Kilometres, active days or outings in a whole year",
+      "opens": "A look at the year. Your weekly plan stays as it is."
+    },
+    "number": {
+      "title": "Number goal",
+      "does": "Small sets of one exercise, whenever it suits you",
+      "feeds": "A big number, for example 1,000 push-ups",
+      "opens": "A counter for exactly this exercise. It has no end date."
+    },
+    "block": {
+      "title": "Practice block",
+      "does": "One exercise for 2–4 weeks",
+      "feeds": "Exactly that exercise",
+      "opens": "The comparison: your test at the start and at the end"
+    },
+    "meet": {
+      "title": "Ask someone along",
+      "does": "Tap a planned session and send the invitation",
+      "feeds": "Your weekly goal, just not alone",
+      "opens": "A date in your week"
+    },
+    "track": {
+      "title": "Your track",
+      "does": "Your week, just as it is",
+      "feeds": "Nothing, this is only for listening",
+      "opens": "Every session plays an instrument"
+    },
+    "song": {
+      "title": "Your song",
+      "does": "The exercise you are learning",
+      "feeds": "Nothing, this is only for listening",
+      "opens": "Every finished step brings an instrument"
+    }
   }
 }

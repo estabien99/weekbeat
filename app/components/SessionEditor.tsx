@@ -10,6 +10,7 @@ import {
   addOwnSession,
   buildWorkout,
   editSession,
+  recentWorkouts,
   removeSession,
   startWorkoutWith,
   type Effort,
@@ -48,6 +49,7 @@ export function SessionEditor({
   workoutId,
   startWith,
   own,
+  activityId,
   onDone,
   onCancel,
 }: {
@@ -66,6 +68,8 @@ export function SessionEditor({
   startWith?: Exercise;
   /** Starts with the person's own activities, not with a workout (something to do with a friend). */
   own?: boolean;
+  /** The activity offered first for a new session. */
+  activityId?: Id;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -74,6 +78,10 @@ export function SessionEditor({
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const exercises = useExercises(lang);
+  const recent = useLiveQuery(
+    async () => recentWorkouts(await db.plannedSessions.toArray(), profile.id, session?.id),
+    [profile.id, session?.id],
+  );
   const gear = useLiveQuery(async () => (await getHousehold(db))?.gear, []);
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
   const activities = [...activityCatalogue].sort(
@@ -88,9 +96,11 @@ export function SessionEditor({
         : session.workout
           ? WORKOUT + session.workout.templateId
           : ACTIVITY + session.activityTypeId
-      : !own && (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
-        ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
-        : ACTIVITY + (activities[0]?.id ?? ''),
+      : activityId
+        ? ACTIVITY + activityId
+        : !own && (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+          ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+          : ACTIVITY + (activities[0]?.id ?? ''),
   );
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
   const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);
@@ -108,15 +118,15 @@ export function SessionEditor({
 
   // Built-in workouts with at least one usable exercise (the library always has some; own packs may add more).
   const build = (tpl: WorkoutTemplate) => {
-    if (!exercises) return undefined;
-    const plain = buildWorkout(tpl, exercises, knowledgeRules);
+    if (!exercises || !recent) return undefined;
+    const plain = buildWorkout(tpl, exercises, knowledgeRules, recent);
     return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, gear) : plain;
   };
   const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
     tpl,
     // The session keeps its own exercises as long as the workout stays the same.
     built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
-  })).filter((w) => !exercises || (w.built?.exerciseIds.length ?? 0) > 0);
+  })).filter((w) => !exercises || !recent || (w.built?.exerciseIds.length ?? 0) > 0);
 
   const activity = what.startsWith(ACTIVITY)
     ? activityCatalogue.find((a) => a.id === what.slice(ACTIVITY.length))
@@ -137,7 +147,7 @@ export function SessionEditor({
       };
     } else if (what.startsWith(WORKOUT)) {
       const w = workouts.find((x) => x.tpl.id === what.slice(WORKOUT.length));
-      if (!w?.built) return; // exercises still loading
+      if (!w?.built) return; // still loading
       change = {
         activityTypeId: w.tpl.activityTypeId,
         workout: { templateId: w.tpl.id, exerciseIds: w.built.exerciseIds },

@@ -814,6 +814,38 @@
     "lastReviewed": "2026-12-04"
   },
   {
+    "id": "swim-order",
+    "part": "principle",
+    "summary": {
+      "de": "Beim Kraulen helfen diese Schritte der Reihe nach: Wasserlage, Beine, Arme, Atmung, Koordination. So wird es gelehrt; Studien mit Erwachsenen dazu haben wir nicht gefunden.",
+      "en": "For front crawl, these steps help one after the other: body position, legs, arms, breathing, timing. This is how it is taught; we found no studies with adults on it."
+    },
+    "data": {},
+    "source": {
+      "title": "Swim England: Teaching the four strokes",
+      "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+    },
+    "quote": "An explanation of BLABT (Body Position, Legs, Arms, Breathing Pattern, Timing)",
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "swim-badge-distances",
+    "part": "principle",
+    "summary": {
+      "de": "Strecken der deutschen Schwimmabzeichen: Bronze 15 Minuten schwimmen und dabei mindestens 200 m, Silber 20 Minuten und 400 m, Gold 30 Minuten und 800 m. Dazu kommen Tauchen, Springen und Baderegeln.",
+      "en": "Distances of the German swimming badges: bronze is 15 minutes of swimming with at least 200 m, silver 20 minutes and 400 m, gold 30 minutes and 800 m. Diving, jumping and the bathing rules come on top."
+    },
+    "data": {},
+    "source": {
+      "title": "DLRG: Schwimmabzeichen",
+      "url": "https://www.dlrg.de/informieren/ausbildung/schwimmabzeichen/"
+    },
+    "quote": "Sprung kopfwärts vom Beckenrand und 15 Minuten Schwimmen. In dieser Zeit sind mindestens 200 m zurückzulegen […] 20 Minuten Schwimmen. In dieser Zeit sind mindestens 400 m zurückzulegen […] 30 Minuten Schwimmen. In dieser Zeit sind mindestens 800 m zurückzulegen",
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
     "id": "long-session-step",
     "part": "long-session",
     "summary": {

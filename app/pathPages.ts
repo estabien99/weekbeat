@@ -6,14 +6,21 @@ export const BLOCK_HASH = '#/block';
 
 /** The Übungsblock page with an exercise already chosen, e.g. a journey's current step. */
 export const blockHash = (exerciseId: string) => `${BLOCK_HASH}/${encodeURIComponent(exerciseId)}`;
+/** The pages of the skills and the routines with one of them already shown. */
+export const journeyHash = (journeyId: string) => `${JOURNEY_HASH}/${encodeURIComponent(journeyId)}`;
+export const rhythmHash = (pathId: string) => `${RHYTHM_HASH}/${encodeURIComponent(pathId)}`;
 
-/** The exercise in "#/block/push-up", or undefined; `isBlockHash` also accepts the page without one. */
-export function blockExerciseFromHash(hash: string): string | undefined {
-  if (!hash.startsWith(`${BLOCK_HASH}/`)) return undefined;
+/** The id in "#/block/push-up" or "#/reise/bridge", or undefined. */
+export function pathIdFromHash(hash: string): string | undefined {
+  const base = [BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH].find((b) => hash.startsWith(`${b}/`));
+  if (!base) return undefined;
   try {
-    return decodeURIComponent(hash.slice(BLOCK_HASH.length + 1)) || undefined;
+    return decodeURIComponent(hash.slice(base.length + 1)) || undefined;
   } catch {
     return undefined;
   }
 }
-export const isBlockHash = (hash: string) => hash === BLOCK_HASH || hash.startsWith(`${BLOCK_HASH}/`);
+const isPart = (base: string) => (hash: string) => hash === base || hash.startsWith(`${base}/`);
+export const isBlockHash = isPart(BLOCK_HASH);
+export const isJourneyHash = isPart(JOURNEY_HASH);
+export const isRhythmHash = isPart(RHYTHM_HASH);

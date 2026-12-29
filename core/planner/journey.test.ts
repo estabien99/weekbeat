@@ -29,6 +29,13 @@ describe('journey steps in the week (#177)', () => {
     expect(days(plan({ profiles: noGoal }))).toEqual([MON, day(2)]);
   });
 
+  it('never suggests a step for the pool as a quick set at home', () => {
+    const swim = focus({ journeyId: 'swimming', exerciseId: 'crawl-glide' });
+    expect(days(plan({ profiles: noGoal }, swim))).toEqual([]);
+    const planned = plan({}, swim).proposals.flatMap((p) => p.session.workout?.exerciseIds ?? []);
+    expect(planned).not.toContain('crawl-glide');
+  });
+
   it('starts today, and leaves out rest days and pauses', () => {
     expect(days(plan({ profiles: noGoal, notBefore: `${day(1)}T10:00` }))).toEqual([day(1), day(3)]);
     expect(days(plan({ profiles: [{ ...noGoal[0]!, restDays: [MON, day(2)] }] }))).toEqual([day(1), day(3)]);

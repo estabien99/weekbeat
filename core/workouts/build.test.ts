@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { newOwnExercise } from '../model/exercises.ts';
-import { EQUIPMENT, MUSCLE_GROUPS, type WorkoutTemplate } from '../model/types.ts';
-import { buildWorkout, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
+import { EQUIPMENT, MUSCLE_GROUPS, type PlannedSession, type WorkoutTemplate } from '../model/types.ts';
+import { buildWorkout, recentWorkouts, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
 import { WORKOUT_TEMPLATES } from './templates.ts';
 
 const byId = (id: string) => WORKOUT_TEMPLATES.find((t) => t.id === id)!;
@@ -214,5 +214,71 @@ describe('workouts to pick from (#155)', () => {
       swapOptions(id, short, byId('short-three'), exerciseLibrary, knowledgeRules).map((e) => e.id);
     expect(inShort('lunge')).toEqual(['prisoner-squat', 'reverse-lunge']);
     expect(inShort('superman')).toEqual([]);
+  });
+});
+
+describe('taking turns (#230)', () => {
+  /** The same workout again and again, each knowing the ones before. */
+  const series = (id: string, times: number) => {
+    const recent: string[][] = [];
+    for (let i = 0; i < times; i++)
+      recent.unshift(buildWorkout(byId(id), exerciseLibrary, knowledgeRules, recent).exerciseIds);
+    return recent.reverse();
+  };
+  const primary = new Map(exerciseLibrary.map((e) => [e.id, e.primary]));
+
+  it('never gives the same workout twice in a row, and keeps its length, its groups and its gear', () => {
+    for (const t of WORKOUT_TEMPLATES) {
+      const first = buildWorkout(t, exerciseLibrary, knowledgeRules);
+      const all = series(t.id, 10);
+      expect(all[0]).toEqual(first.exerciseIds);
+      const gear = (ids: string[]) =>
+        ids.filter((id) => t.gear && exerciseLibrary.find((e) => e.id === id)!.equipment.includes(t.gear)).length;
+      const needed = t.slots.filter((g) => !first.missing.includes(g));
+      // Legs and glutes needs every exercise there is for them, so nothing can take turns.
+      const spare = t.id !== 'legs-glutes';
+      all.forEach((ids, i) => {
+        if (i > 0 && spare) expect(new Set(ids), t.id).not.toEqual(new Set(all[i - 1]));
+        expect(new Set(ids).size).toBe(first.exerciseIds.length);
+        expect(gear(ids)).toBe(gear(first.exerciseIds));
+        const worked = new Set(ids.flatMap((id) => primary.get(id)!));
+        for (const g of needed) expect(worked, `${t.id} ${g}`).toContain(g);
+      });
+    }
+  });
+
+  it('comes back to what was used longest ago', () => {
+    const [a, b, c, d] = series('short-three', 4).map((ids) => ids[0]);
+    expect(new Set([a, b, c]).size).toBe(3);
+    expect(d).toBe(a);
+  });
+
+  it('brings no journey-only step and no harder variant', () => {
+    const used = new Set(series('full-body', 20).flat());
+    const usable = new Set(usableExercises(byId('full-body'), exerciseLibrary, knowledgeRules).map((e) => e.id));
+    expect([...used].filter((id) => !usable.has(id))).toEqual([]);
+  });
+
+  it("reads the person's own workouts, latest first, without skipped ones and the session itself", () => {
+    const s = (id: string, start: string, status: PlannedSession['status'], profileId = 'p1'): PlannedSession => ({
+      id,
+      profileId,
+      activityTypeId: 'bodyweight-moderate',
+      start,
+      durationMin: 30,
+      why: { de: '', en: '' },
+      status,
+      workout: { templateId: 'full-body', exerciseIds: [id] },
+    });
+    const sessions = [
+      s('old', '2026-11-02T18:00', 'done'),
+      s('new', '2026-11-20T18:00', 'accepted'),
+      s('skipped', '2026-11-21T18:00', 'skipped'),
+      s('missed', '2026-11-22T18:00', 'missed'),
+      s('self', '2026-11-23T18:00', 'accepted'),
+      s('other', '2026-11-23T18:00', 'done', 'p2'),
+      { ...s('ride', '2026-11-24T18:00', 'done'), workout: undefined },
+    ];
+    expect(recentWorkouts(sessions, 'p1', 'self')).toEqual([['new'], ['old']]);
   });
 });

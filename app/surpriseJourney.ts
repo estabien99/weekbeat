@@ -1,4 +1,4 @@
-import { HOME_GEAR, type Equipment, type Id, type Journey, type JourneyRun } from '../core/index.ts';
+import { HOME_GEAR, inPool, type Equipment, type Id, type Journey, type JourneyRun } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
 /** Shown before the person chose anything: needs nothing but the floor. */
@@ -14,6 +14,10 @@ export function gearFits(journey: Journey, gear: readonly Equipment[]): boolean 
   );
 }
 
+/** Learned at the pool, not at home. */
+export const poolJourney = (journey: Journey): boolean =>
+  allSteps(journey).some((s) => inPool(exerciseLibrary.find((e) => e.id === s.exerciseId)));
+
 /** "Pick one for me": a journey not started yet that fits the equipment at home, never the one already shown. */
 export function surpriseJourney(
   journeys: readonly Journey[],
@@ -22,7 +26,9 @@ export function surpriseJourney(
   shown: Id,
   random: () => number = Math.random,
 ): Journey | undefined {
-  const open = journeys.filter((j) => j.id !== shown && !runs.some((r) => r.journeyId === j.id) && gearFits(j, gear));
+  const open = journeys.filter(
+    (j) => j.id !== shown && !poolJourney(j) && !runs.some((r) => r.journeyId === j.id) && gearFits(j, gear),
+  );
   return open[Math.floor(random() * open.length)];
 }
 
@@ -37,6 +43,8 @@ const FOR_SPORT: Readonly<Record<string, Id>> = {
   'trail-running': 'sure-footed',
   bouldering: 'climbing-grip',
   'sport-climbing': 'climbing-grip',
+  'swimming-laps': 'swimming',
+  'swimming-open-water': 'swimming',
   boxing: 'round-one',
   kickboxing: 'round-one',
 };
@@ -50,9 +58,11 @@ export function suggestJourneys(
   gear: readonly Equipment[],
   hobbies: readonly Id[],
   count = 3,
+  /** Go on with all others once these run out. */
+  others = false,
 ): Journey[] {
   const forSports = [...new Set(hobbies.flatMap((h) => FOR_SPORT[h] ?? []))].slice(0, count - 1);
-  const ids = new Set([...forSports, ...FOR_ALL]);
+  const ids = new Set([...forSports, ...FOR_ALL, ...(others ? journeys.map((j) => j.id) : [])]);
   return [...ids]
     .flatMap((id) => journeys.find((j) => j.id === id) ?? [])
     .filter((j) => !runs.some((r) => r.journeyId === j.id) && gearFits(j, gear))

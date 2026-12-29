@@ -34,6 +34,8 @@ export interface Done {
   placeId?: Id;
   /** Muscle groups it works: a built-in workout's exercises, else the activity's own (sourced) groups. */
   worked?: MuscleGroup[];
+  /** Exercises of a built-in workout picked in this run. */
+  exerciseIds?: Id[];
   /** Picked in this run, and not part of a programme: its length must not change the length of the next pick. */
   picked?: true;
 }
@@ -190,6 +192,7 @@ export function addPick(week: ProfileWeek, c: Candidate): Done {
     programmeId: c.programme?.id,
     planDay: c.planDay?.name,
     placeId: c.place?.id,
+    ...(c.workout ? { exerciseIds: c.workout.exerciseIds } : {}),
     ...(c.programme ? {} : { picked: true as const }),
   };
   week.done.push(done);

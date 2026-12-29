@@ -691,13 +691,12 @@ for (const lang of ['de', 'en'] as const) {
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
-      // Entdecken is a short overview: nothing is running, so the routines wait behind "Mehr".
-      const rhythmLink = page.getByRole('link', { name: new RegExp(`^${t.path.links.rhythm}`) });
-      await expect(page.getByRole('region', { name: t.journey.now.none })).toBeVisible();
-      await expect(rhythmLink).toHaveCount(0);
+      // Nothing is running yet: the mixer shows the goal and an empty place to learn something.
+      await expect(mixerPad(page, t.mixer.week)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByRole('region', { name: t.journey.now.none })).toHaveCount(0);
       await shot(page, '10-path-first', project, lang);
-      await openDiscover(page, lang);
-      await expect(rhythmLink).toContainText(t.path.links.rhythmText);
+      await mixerPad(page, t.mixer.learn).click();
+      await expect(page.getByRole('region', { name: t.journey.now.none })).toBeVisible();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -715,8 +714,8 @@ for (const lang of ['de', 'en'] as const) {
 
       // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
       await tab(page, t.nav.path).click();
-      await openDiscover(page, lang);
-      await rhythmLink.click();
+      await page.getByRole('button', { name: t.crate.moods.big, exact: true }).click();
+      await page.getByRole('link', { name: t.crate.allRoutines }).click();
       await expect(page).toHaveTitle(title(t.path.rhythm.title));
       await expect(tab(page, t.nav.path)).toHaveAttribute('aria-current', 'page');
       const suggest = page.getByRole('region', { name: T[lang].path.suggest.title });
@@ -743,6 +742,7 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await shot(page, '10-path-quest', project, lang);
       await tab(page, t.nav.path).click();
+      await mixerPad(page, lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics').click();
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       // A micro path runs next to the long one; its current step shows on the Mikro card.
       const microName = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
@@ -760,12 +760,10 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
       await page.getByRole('link', { name: `‹ ${t.track.back}` }).click();
-      await expect(rhythmLink).toContainText(microName);
-      await expect(page.locator('.journey-rhythm')).toContainText(
-        lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics',
-      );
-      await openDiscover(page, lang);
-      await page.getByRole('link', { name: new RegExp(`^${t.practice.title}`) }).click();
+      await expect(mixerPad(page, lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics')).toBeVisible();
+      await mixerPad(page, microName).click();
+      await expect(page.locator('.mixer-lcd').first()).toContainText(t.mixer.from.replace('{{names}}', t.mixer.mini));
+      await openRecord(page, lang, 'big', t.practice.title);
       await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
       await practice.getByRole('button', { name: T[lang].practice.start }).click();
@@ -816,6 +814,7 @@ for (const lang of ['de', 'en'] as const) {
       // Co-op: the household walks a path together; a step counts when everyone met it. Leaving ends only my row.
       const strength = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
       await tab(page, t.nav.path).click();
+      await mixerPad(page, strength).click();
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       const pathNow = page.locator('.card.path');
       await pathNow.getByRole('button', { name: new RegExp(`^${strength}`) }).click();
@@ -1344,9 +1343,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.track-card')).toHaveCount(0);
       await check('5z-plain-today');
       await tab(page, t.nav.path).click();
-      await expect(page.getByRole('link', { name: t.bigGoal.title })).toBeVisible();
-      await expect(page.getByRole('link', { name: t.story.title })).toHaveCount(0);
-      await expect(page.getByRole('link', { name: t.track.title })).toHaveCount(0);
+      await expect(mixerPad(page, t.mixer.aim)).toBeVisible();
+      await expect(page.getByRole('button', { name: t.crate.moods.short, exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: t.crate.moods.music, exact: true })).toHaveCount(0);
       await check('5z-plain-discover');
 
       // Switching back brings everything back.
@@ -1749,10 +1748,19 @@ async function openMore(page: Page, lang: Lang) {
   await page.locator('section > .today-more > summary').click();
 }
 
-/** Opens the rest behind "Mehr entdecken". */
-async function openDiscover(page: Page, lang: Lang) {
-  await page.getByText(T[lang].path.links.more, { exact: true }).click();
+/** Finds a record in the crate on "Entdecken" and opens its page. */
+async function openRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
+  const c = T[lang].crate;
+  const crate = page.getByRole('region', { name: c.title });
+  await crate.getByRole('button', { name: c.moods[mood], exact: true }).click();
+  const cover = crate.locator('.crate-cover').filter({ hasText: title });
+  for (let i = 0; i < 20 && (await cover.count()) === 0; i++) await crate.getByRole('button', { name: c.more }).click();
+  await cover.click();
+  await crate.getByRole('link', { name: c.look.replace('{{name}}', title) }).click();
 }
+
+/** A pad of the mixer on "Entdecken", by what it says. */
+const mixerPad = (page: Page, name: string) => page.locator('.mixer-pad').filter({ hasText: name });
 
 async function quickSetup(page: Page, lang: Lang) {
   await runSetup(page, lang, [['monday', 'evening']]);
@@ -2419,6 +2427,70 @@ for (const lang of ['de', 'en'] as const) {
 
 /** Answers for intervals.icu: the sign-in sends the person straight back, then a token and two activities. */
 /** A connection from before Weekbeat fetched by itself, last asked an hour ago. */
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  test(`${lang}: starting over`, async ({ page }, info) => {
+    const project = info.project.name;
+    test.setTimeout(60_000);
+    // Days still ahead, so the first week holds something.
+    await runSetup(page, lang, [
+      ['friday', 'evening'],
+      ['saturday', 'morning'],
+    ]);
+    const sessions = () =>
+      page.evaluate(async () => {
+        const idb = await new Promise<IDBDatabase>((ok, no) => {
+          const r = indexedDB.open('weekbeat');
+          r.onsuccess = () => ok(r.result);
+          r.onerror = () => no(r.error);
+        });
+        const all = idb.transaction('plannedSessions').objectStore('plannedSessions').count();
+        const n = await new Promise<number>((ok) => (all.onsuccess = () => ok(all.result)));
+        idb.close();
+        return n;
+      });
+    // The setup still writes when its last page is gone.
+    await expect.poll(sessions).toBeGreaterThan(0);
+    await openMe(page, lang, 'daten');
+
+    // The history: the question names what goes and what stays; Escape leaves everything as it is.
+    const own = page.getByRole('button', { name: t.startOver.history_self });
+    await own.click();
+    const ask = page.getByRole('alertdialog');
+    await expect(ask).toContainText(t.startOver.historyStays);
+    await expect(ask).not.toContainText(t.startOver.historyGarmin);
+    await expect(page.locator('#start-over-q')).toBeFocused();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await ask.scrollIntoViewIfNeeded();
+    await shot(page, '6b-start-over', project, lang);
+    // Closing the offline notice for the shot took the focus along.
+    await ask.getByRole('button', { name: t.common.cancel }).press('Escape');
+    await expect(ask).toHaveCount(0);
+    await expect(own).toBeFocused();
+    expect(await sessions()).toBeGreaterThan(0);
+    await own.click();
+    await page.getByRole('button', { name: t.startOver.historyYes }).click();
+    await expect(page.getByRole('status').filter({ hasText: t.startOver.historyDone })).toBeVisible();
+    expect(await sessions()).toBe(0);
+
+    // Everything, after saving a file first: the setup begins again and nothing is left.
+    await page.getByRole('button', { name: t.startOver.all, exact: true }).click();
+    await expect(ask).toContainText(t.startOver.allText);
+    await shot(page, '6c-delete-all', project, lang);
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: t.startOver.backup }).click();
+    expect((await download).suggestedFilename()).toBe('weekbeat-2026-11-18.json');
+    await page.getByRole('button', { name: t.startOver.allYes }).click();
+    await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('weekbeat.')))).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
+  });
+}
+
 async function seedAuto(page: Page, auto: boolean | undefined) {
   await page.evaluate(async (auto) => {
     const open = indexedDB.open('weekbeat');
@@ -2719,7 +2791,7 @@ for (const lang of ['de', 'en'] as const) {
       const sheep = lang === 'de' ? 'Dem Schaf folgen' : 'Follow the sheep';
       await quickSetup(page, lang);
       await tab(page, t.nav.path).click();
-      await page.locator('a[href="#/abenteuer"]').click();
+      await openRecord(page, lang, 'big', tour);
       await expect(page).toHaveTitle(title(t.story.title));
       await check('28a-adventure-choose');
       await page.getByRole('button', { name: t.story.start.replace('{{name}}', tour) }).click();
@@ -2918,7 +2990,8 @@ for (const lang of ['de', 'en'] as const) {
       );
       await expect(page.locator('#today-title')).toBeVisible();
       await page.goto('/#/pfad');
-      await page.getByRole('link', { name: t.bigGoal.title }).click();
+      await mixerPad(page, t.mixer.aim).click();
+      await page.getByRole('link', { name: t.bigGoal.set }).click();
       await expect(page.getByRole('heading', { name: t.bigGoal.title, level: 2 })).toBeVisible();
       await expect(page.getByLabel(t.bigGoal.activity)).toHaveValue('jogging');
       await page.getByRole('button', { name: t.common.save }).click();
@@ -2960,6 +3033,93 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.bigGoal.end }).click();
       await expect(page.getByText(t.bigGoal.ended)).toBeVisible();
       await expect(page.getByLabel(t.bigGoal.km)).toBeVisible();
+    });
+
+    test(`goals that add up: a year and a number, counted only (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const c = t.collect;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string; goals: object[] }>(page, 'profiles');
+      const ride = (id: string, day: string, distanceKm: number) => ({
+        id,
+        profileId: alex.id,
+        activityTypeId: 'mtb',
+        start: `2026-${day}T18:00`,
+        durationMin: 90,
+        distanceKm,
+        source: 'manual',
+      });
+      await seed(page, {
+        profiles: [{ ...alex, style: 'personal', hobbies: ['mtb', 'yoga'] }],
+        loggedActivities: [ride('a', '03-10', 220), ride('b', '11-11', 38), ride('c', '11-16', 30)],
+      });
+      await page.goto('/#/pfad');
+      await mixerPad(page, t.mixer.collect).click();
+      await page.getByRole('link', { name: t.bigGoal.set }).click();
+      await expect(page).toHaveTitle(title(c.title));
+
+      // The amount comes from the last weeks: 288 km so far, and 43 days at 68 km in 56.
+      await expect(page.getByLabel(c.target.km)).toHaveValue('340');
+      await check('37a-collect-form');
+      await page.getByLabel(c.target.km).fill('0');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.collectTarget);
+      await page.getByLabel(c.target.km).fill(lang === 'de' ? '1.500' : '1,500');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(c.saved)).toBeVisible();
+      const big = lang === 'de' ? '1.500' : '1,500';
+      const so = c.so.km.replace('{{done}}', '288').replace('{{target}}', big);
+      await expect(page.getByText(so)).toBeVisible();
+
+      // A number, with sets entered right here; a day counts up to its limit.
+      await page.goto('/#/sammeln/zahl');
+      await page.getByLabel(c.target.number).fill('1000');
+      await check('37b-collect-number');
+      await page.getByRole('button', { name: t.common.save }).click();
+      const add = async (reps: string) => {
+        await page.getByLabel(c.reps).fill(reps);
+        await page.getByRole('button', { name: c.add }).click();
+      };
+      await add('12');
+      await expect(page.getByText(c.today.replace('{{done}}', '12').replace('{{max}}', '60'))).toBeVisible();
+      await check('37c-collect-goals');
+      await add('70');
+      await expect(page.getByText(c.todayFull)).toBeVisible();
+      await page.getByRole('button', { name: c.undo }).click();
+      await expect(page.getByText(c.todayFull)).toHaveCount(0);
+
+      // On the mixer each has its cables; the weekly goal is as it was.
+      await page.goto('/#/pfad');
+      const lit = async () => (await page.locator('.mixer-pad.on').allInnerTexts()).join(' ');
+      await mixerPad(page, `${big} km`).click();
+      expect(await lit()).toContain(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
+      expect(await lit()).not.toContain('Yoga');
+      await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
+      await check('37d-collect-mixer');
+      await mixerPad(page, lang === 'de' ? '1.000 ×' : '1,000 ×').click();
+      expect(await lit()).toContain(t.mixer.mini);
+      const me = await firstRow<{ goals: object[] }>(page, 'profiles');
+      expect(me.goals).toEqual(alex.goals);
+      for (const theme of ['poster', 'mixtape'] as const) {
+        await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await check(`37e-collect-mixer-${theme}`);
+      }
+
+      await page.goto('/#/sammeln');
+      await page
+        .getByRole('button', { name: new RegExp(`^${c.end}`) })
+        .first()
+        .click();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByText(c.ended)).toBeVisible();
+      await expect(page.getByText(so)).toHaveCount(0);
     });
 
     test(`own plan: enter the days, get them in order and go through one (${lang})`, async ({ page }, info) => {
@@ -3809,7 +3969,7 @@ for (const lang of ['de', 'en'] as const) {
         has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
       });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
-    const all = t.journey.all.replace('{{count}}', '28');
+    const all = t.journey.all.replace('{{count}}', '29');
     await shot(page, '13r-journey-choose', project, lang);
     // "Pick one for me" shows another journey that needs nothing the household lacks.
     const shown = card.locator('h4').first();
@@ -3818,7 +3978,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.locator('.journey-few button')).toHaveCount(3);
     await expect(card).toContainText(t.journey.inWeek);
     await card.getByText(all).click();
-    await expect(card.locator('.journey-picks button')).toHaveCount(28);
+    await expect(card.locator('.journey-picks button')).toHaveCount(29);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
@@ -3910,6 +4070,106 @@ for (const lang of ['de', 'en'] as const) {
     await card.getByRole('link', { name: t.practice.start }).click();
     await expect(page.getByLabel(t.practice.exercise, { exact: true })).toHaveValue('incline-push-up');
     await expectAccessible(page);
+  });
+
+  test(`mixer and crate: what drives what, and what else there is (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const on = (id: string, day: string, activityTypeId: string) => ({
+      id,
+      profileId: alex.id,
+      activityTypeId,
+      start: `2026-11-${day}T18:00`,
+      durationMin: 60,
+      source: 'manual',
+    });
+    const basics = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
+    const bridge = lang === 'de' ? 'Brücke' : 'Bridge';
+    const ride = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+    await seed(page, {
+      profiles: [
+        {
+          ...alex,
+          style: 'personal',
+          hobbies: ['mtb', 'yoga', 'bodyweight-circuit'],
+          goals: [
+            { kind: 'sessions', target: 2, activityTypeIds: ['mtb'], lead: true },
+            { kind: 'sessions', target: 1, categories: ['strength'] },
+          ],
+          bigGoal: {
+            activityTypeId: 'mtb',
+            name: 'Seerunde',
+            distanceKm: 60,
+            date: '2027-02-20',
+            from: { distanceKm: 25, durationMin: 100 },
+            since: '2026-11-02',
+          },
+          adventures: [{ storyId: 'bandtour', startedAt: '2026-11-16T08:00', at: 0, picks: [] }],
+        },
+      ],
+      loggedActivities: [on('a', '16', 'mtb'), on('b', '17', 'bodyweight-circuit')],
+      journeyRuns: [
+        {
+          id: 'run',
+          profileId: alex.id,
+          journeyId: 'push-up',
+          startedOn: '2026-10-26',
+          knownStepIds: ['incline-push-up', 'knee-push-up'],
+        },
+      ],
+      pathEnrollments: [{ id: 'e', profileId: alex.id, pathId: 'strength-basics', startedOn: '2026-11-02' }],
+    });
+    await page.goto('/#/pfad');
+    const lcd = page.locator('.mixer .mixer-lcd');
+    const lit = () => page.locator('.mixer-pad.on').allInnerTexts();
+
+    // What the person learns comes first; with the routine it opens a new direction.
+    await expect(mixerPad(page, library.find((e) => e.id === 'push-up')!.name[lang])).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.locator('.journey-now')).toBeVisible();
+    await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
+    await check('36a-mixer-skill');
+    await mixerPad(page, t.mixer.direction).click();
+    await expect(lcd).toContainText(t.mixer.about.fork.replace('{{name}}', basics));
+    await expect(lcd).toContainText(basics);
+    await expect(page.locator('.journey-now')).toHaveCount(0);
+
+    // The big goal: rides feed the long one, and that leads there. Yoga has no part in it.
+    await mixerPad(page, 'Seerunde').click();
+    await expect(lcd).toContainText(t.mixer.from.replace('{{names}}', t.mixer.long));
+    const names = (await lit()).join(' ');
+    expect(names).toContain(ride);
+    expect(names).not.toContain('Yoga');
+    await check('36b-mixer-goal');
+
+    // The crate: other moods, other records, each with its page.
+    const crate = page.getByRole('region', { name: t.crate.title });
+    await expect(crate.locator('.crate-cover')).toHaveCount(4);
+    const before = await crate.locator('.crate-cover').allInnerTexts();
+    await crate.getByRole('button', { name: t.crate.more }).click();
+    expect(await crate.locator('.crate-cover').allInnerTexts()).not.toEqual(before);
+    await crate.getByRole('button', { name: t.crate.moods.outside, exact: true }).click();
+    await check('36c-crate-outside');
+    // The other looks draw it in their own way.
+    for (const theme of ['poster', 'mixtape'] as const) {
+      const me = await firstRow<object>(page, 'profiles');
+      await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await mixerPad(page, 'Seerunde').click();
+      await check(`36d-mixer-${theme}`);
+    }
+    await openRecord(page, lang, 'short', bridge);
+    await expect(page).toHaveTitle(title(t.journey.title));
+    await expect(page.getByRole('button', { name: t.journey.start.replace('{{name}}', bridge) })).toBeVisible();
   });
 
   test(`journey fork: skill and rhythm open it, take a direction, change it (${lang})`, async ({ page }, info) => {
@@ -4174,7 +4434,8 @@ for (const lang of ['de', 'en'] as const) {
     await page.getByRole('button', { name: plankFile.name[lang] }).click();
     await expect(parts).toHaveCount(1);
     await tab(page, t.nav.path).click();
-    await expect(page.locator(`a[href="#/song"]`)).toContainText(t.song.genres.house.name);
+    await openRecord(page, lang, 'music', t.song.title);
+    await expect(page.getByRole('radio', { name: t.song.genres.house.name })).toBeChecked();
     expect(errors).toEqual([]);
   });
 
@@ -4252,6 +4513,57 @@ for (const lang of ['de', 'en'] as const) {
     expect(errors).toEqual([]);
   });
 
+  test(`learning to swim: days in the water, no sets at home (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    await page.goto('/#/reise');
+    const swim = lang === 'de' ? 'Kraulen lernen' : 'Learn front crawl';
+    const glide = lang === 'de' ? 'Gleiten' : 'Gliding';
+    const p = t.journey.pool;
+    const card = page.getByRole('region', { name: t.journey.title });
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
+    await card.getByRole('button', { name: swim, exact: true }).click();
+    await expect(card).toContainText(p.safe);
+    await card.getByText(p.sources).click();
+    await expect(card.getByRole('link', { name: 'DLRG' })).toBeVisible();
+    await card.getByRole('button', { name: t.journey.start.replace('{{name}}', swim), exact: true }).click();
+    await expect(card).toContainText(p.practise_other.replace('{{done}}', '0').replace('{{count}}', '2'));
+    // Neither sets nor quick practice days: it happens in the pool.
+    await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toHaveCount(0);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '35a-swimming', project, lang);
+
+    await card.getByRole('button', { name: p.add, exact: true }).click();
+    await expect(card).toContainText(p.today);
+    await expect(card.getByRole('button', { name: p.add, exact: true })).toHaveCount(0);
+    expect(await firstRow(page, 'practiceSets')).toMatchObject({ exerciseId: 'crawl-glide' });
+
+    // A swim is a normal session, with swimming already chosen.
+    await card.getByRole('button', { name: p.plan }).click();
+    await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('activity:swimming-laps');
+    await card.getByLabel(t.manualLog.duration).fill('40');
+    await expectAccessible(page);
+    await shot(page, '35b-swimming-plan', project, lang);
+    await card.getByRole('button', { name: t.common.save, exact: true }).click();
+    await expect(card).toContainText(t.editor.added);
+    expect(await firstRow(page, 'plannedSessions')).toMatchObject({ activityTypeId: 'swimming-laps', durationMin: 40 });
+
+    await tab(page, t.nav.week).click();
+    await expect(page.getByRole('region', { name: glide, exact: true })).toContainText(
+      t.week.journeyDays_one.replace('{{count}}', '1'),
+    );
+    await tab(page, t.nav.path).click();
+    await expect(page.getByRole('region', { name: glide, exact: true })).toContainText(p.today);
+    await shot(page, '35c-swimming-discover', project, lang);
+
+    // Where the texts come from.
+    await page.goto('/#/uebungen/crawl-glide');
+    await expect(page.getByText(t.exercises.byWeekbeat)).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test(`journey in the week: suggested days and workout, nothing saved before accepting (${lang})`, async ({
     page,
   }, info) => {
@@ -4261,7 +4573,7 @@ for (const lang of ['de', 'en'] as const) {
     const squat = library.find((e) => e.id === squatFile.steps[0]!.exerciseId)!;
     const name = squatFile.name[lang];
     const card = page.getByRole('region', { name: t.journey.title });
-    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
     await card.getByRole('button', { name, exact: true }).click();
     // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
     const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
@@ -4322,7 +4634,7 @@ for (const lang of ['de', 'en'] as const) {
     const button = (name: string) => card.getByRole('button', { name, exact: true });
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
     const catPlank = library.find((e) => e.id === 'cat-plank')!.name[lang];
-    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
     await button(plank).click();
     await button(t.journey.start.replace('{{name}}', plank)).click();
 

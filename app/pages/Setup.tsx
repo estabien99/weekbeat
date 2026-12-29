@@ -21,6 +21,7 @@ import { SlotRow } from '../components/SlotRow.tsx';
 import { FixedDates } from '../components/FixedDates.tsx';
 import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
+import { useUnrevoked } from '../startOver.ts';
 import { localeOf, weekdayNames } from '../format.ts';
 import {
   DAYS,
@@ -274,11 +275,17 @@ const HOW = ['could', 'pick', 'done'] as const;
 /** How a week works, in three pictures, before anything is asked (#220). */
 function Welcome({ heading, onNext }: { heading: Heading; onNext: () => void }) {
   const { t } = useTranslation();
+  const unrevoked = useUnrevoked();
   return (
     <div className="setup-body">
       <h2 id="setup-h" ref={heading} tabIndex={-1}>
         {t('setup.title')}
       </h2>
+      {unrevoked && (
+        <p className="error" role="alert">
+          {t('startOver.unrevoked')}
+        </p>
+      )}
       <ol className="setup-how">
         {HOW.map((k) => (
           <li key={k}>
