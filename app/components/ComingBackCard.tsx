@@ -33,7 +33,8 @@ const DAYS_AHEAD = 7;
 
 /**
  * Heute after a trip or a quiet week (#230): a first step instead of the rest day card (`children`): a short workout
- * right now, a hard one where it fits (`hardFits`), or a date with somebody. An offer only; it says nothing about what was missed.
+ * right now, a hard one where it fits (`hardFits`), or a date with somebody. An offer only; it says nothing about what
+ * was missed.
  */
 export function ComingBackCard({
   profile,

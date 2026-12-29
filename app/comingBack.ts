@@ -66,9 +66,9 @@ export function comingBack(
 }
 
 /**
- * Whether a short, hard workout fits today as the first one back: for someone who trained often
- * before (the level says little, everyone starts as a beginner), not in a lighter week, not the day before or after another hard session, and only while the week has room for one
- * (`hard-sessions` rule). The gentle first step is offered either way.
+ * Whether a short, hard workout fits today as the first one back: for someone who trained often before (the level says
+ * little, everyone starts as a beginner), not in a lighter week, not the day before or after another hard session, and
+ * only while the week has room for one (`hard-sessions` rule). The gentle first step is offered either way.
  */
 export function hardFits(input: {
   profile: Profile;

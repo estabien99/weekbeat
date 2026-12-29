@@ -2140,7 +2140,7 @@ for (const lang of ['de', 'en'] as const) {
       const suggest = pick.getByRole('button', { name: m.suggest });
       await expect(freeletics).toHaveAttribute('aria-pressed', 'false');
       await expect(suggest).toHaveAttribute('aria-pressed', 'false');
-      await expect(page.locator('.workout-choices > li')).toHaveCount(9);
+      await expect(page.locator('.workout-choices > li')).toHaveCount(10);
       await expect(page.locator('.workout-choices > li:visible')).toHaveCount(1);
       const short = lang === 'de' ? 'Kurz und rund' : 'Short and complete';
       await expect(page.locator('.workout-choices > li').first()).toContainText(short);
@@ -2182,6 +2182,12 @@ for (const lang of ['de', 'en'] as const) {
       const gear = lang === 'de' ? 'Ganzkörper mit Band' : 'Full body with a band';
       await page.getByRole('button', { name: m.takeLabel.replace('{{name}}', gear) }).click();
       await expect(page.getByRole('heading', { name: gear, level: 2 })).toBeVisible();
+      // The timed workout brings its own length (#230).
+      const hard = lang === 'de' ? 'Kurz und hart' : 'Short and hard';
+      await page.getByText(m.other).click();
+      await page.getByRole('button', { name: m.takeLabel.replace('{{name}}', hard) }).click();
+      await expect(page.getByRole('heading', { name: hard, level: 2 })).toBeVisible();
+      await expect(main.getByText(t.today.minutes.replace('{{count}}', '11'))).toBeVisible();
       await freeletics.click();
       await expect(main.getByRole('status')).toHaveText(m.chosenCoach);
       await tab(page, t.nav.week).click();
