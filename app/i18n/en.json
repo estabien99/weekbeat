@@ -65,6 +65,9 @@
     "title": "Back again?",
     "text": "A small first step is enough. What do you feel like?",
     "short": "Short strength workout, {{count}} min",
+    "hard": "Short and hard, {{count}} min",
+    "hardHint": "Short and hard means one minute hard, one minute easy, no gear. Still tired from being away? Then rather take the strength workout.",
+    "hardReady": "Your short, hard workout is ready. The clock takes you through it.",
     "friend": "Meet somebody",
     "no": "I don’t need this",
     "ready": "Your short workout is ready: three exercises and you are done."
@@ -1250,6 +1253,22 @@
     "finishedTitle": "Done",
     "finishedText": "{{name}} is done. Well done.",
     "log": "Log as done"
+  },
+  "intervals": {
+    "planTitle": "How it goes",
+    "hard": "Hard",
+    "warmUp": "Warm-up",
+    "easy": "Walk easily",
+    "coolDown": "Cool-down",
+    "bout": "Hard, {{n}} of {{total}}",
+    "easyPace": "Easy",
+    "next": "Coming up: {{name}}",
+    "hardHow": "Challenging, but at your own pace: so that you only manage a few words.",
+    "warmUpHow": "Jumping jacks, or walk briskly on the spot.",
+    "easyHow": "Walk on the spot and get your breath back.",
+    "source": "Source: study with 19 people (2021)",
+    "pause": "Pause",
+    "resume": "Continue"
   },
   "means": {
     "question": "What are you training with?",

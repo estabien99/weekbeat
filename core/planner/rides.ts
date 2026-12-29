@@ -46,7 +46,8 @@ export const LONG_RIDE: I18nText = {
 
 const isRide = (d: { activity?: Done['activity'] }) => d.activity?.category === 'cycling';
 
-const isHard = (d: Done) =>
+/** Whether a session counts as a hard one for the `hard-sessions` rule. */
+export const isHard = (d: Pick<Done, 'effort' | 'activity'>): boolean =>
   d.effort === 'brisk' ||
   d.activity?.id === 'indoor-cycling-class' ||
   (d.activity !== undefined && HARD_CATEGORIES.has(d.activity.category));

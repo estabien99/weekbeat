@@ -936,5 +936,59 @@
     "quote": "To maximize the training effects on VO2max, long-interval (≥2min), high-volume (≥15min) and moderate to long-term (≥4-12weeks) HIIT are recommended.",
     "confidence": "medium",
     "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "short-hard-bodyweight",
+    "part": "intervals",
+    "summary": {
+      "de": "Fünfmal eine Minute fordernd im eigenen Tempo, dazwischen je eine Minute locker gehen, mit Aufwärmen und Auslaufen 11 Minuten: Dreimal pro Woche verbesserte das in sechs Wochen die Ausdauer (eine kleine Studie mit jungen Erwachsenen, die sich wenig bewegten).",
+      "en": "Five times one challenging minute at your own pace with a minute of easy walking in between, 11 minutes with warm-up and cool-down: three times a week, this improved endurance within six weeks (one small study with young adults who moved little)."
+    },
+    "data": {
+      "warmUpSec": 60,
+      "hardSec": 60,
+      "easySec": 60,
+      "bouts": 5,
+      "coolDownSec": 60
+    },
+    "source": {
+      "title": "Archila LR, Bostad W, Joyner MJ, Gibala MJ. Simple Bodyweight Training Improves Cardiorespiratory Fitness with Minimal Time Commitment: A Contemporary Application of the 5BX Approach. Int J Exerc Sci 2021;14(3):93–100. doi:10.70252/weqd2681",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8136567/"
+    },
+    "quote": "The 11-minute session involved five exercises (burpees, high knees, split squat jumps, high knees, squat jumps), each performed for 60-seconds at a self-selected “challenging” pace, interspersed with active recovery periods (walking).",
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "bodyweight-intervals-fitness",
+    "part": "principle",
+    "summary": {
+      "de": "Intervalltraining mit dem eigenen Körpergewicht verbessert Ausdauer und Kraft gegenüber keinem Training. Für die Ausdauer allein bringen Laufen oder Radfahren mehr.",
+      "en": "Interval training with your own body weight improves endurance and strength compared with no training. For endurance alone, running or cycling does more."
+    },
+    "data": {},
+    "source": {
+      "title": "Scoubeau C, Bonnechère B, Cnop M, Faoro V, Klass M. Effectiveness of Whole-Body High-Intensity Interval Training on Health-Related Fitness: A Systematic Review and Meta-Analysis. Int J Environ Res Public Health 2022;19(15):9559. doi:10.3390/ijerph19159559",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9367756/"
+    },
+    "quote": "Although traditional forms of aerobic training are more effective at improving CRF, WB-HIIT induces equivalent improvements in body composition and has greater effects on musculoskeletal fitness required for execution of daily tasks.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "travel-arrival-easy",
+    "part": "principle",
+    "summary": {
+      "de": "Am Tag der Ankunft nach einer langen Reise leicht bis moderat trainieren. Empfehlung von Fachleuten für den Leistungssport; Studien dazu fehlen weitgehend.",
+      "en": "On the day you arrive from a long trip, train at low to moderate intensity. Expert advice for athletes; studies on it are largely missing."
+    },
+    "data": {},
+    "source": {
+      "title": "Janse van Rensburg DC, Jansen van Rensburg A, Fowler PM, et al. Managing Travel Fatigue and Jet Lag in Athletes: A Review and Consensus Statement. Sports Med 2021;51(10):2029–2050. doi:10.1007/s40279-021-01502-0",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8279034/"
+    },
+    "quote": "Post-travel […] Training on arrival […] At low to moderate intensity",
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
   }
 ]

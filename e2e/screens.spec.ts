@@ -1278,6 +1278,64 @@ for (const lang of ['de', 'en'] as const) {
       await expect(title).toHaveCount(0);
       await shot(page, '5y-back-short', info.project.name, lang);
     });
+    test(`back after a trip: short and hard, with a clock (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      const name = { de: 'Kurz und hart', en: 'Short and hard' }[lang];
+      const named = (id: string) => library.find((e) => e.id === id)!.name[lang];
+      await runSetup(page, lang, [['saturday', 'morning']], ['yoga']);
+      await expect(page.locator('#today-title')).toBeVisible();
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, {
+        loggedActivities: ['2026-10-28', '2026-11-02', '2026-11-05', '2026-11-08'].map((d, i) => ({
+          id: `old-${i}`,
+          profileId: me.id,
+          activityTypeId: 'yoga',
+          start: `${d}T18:00`,
+          durationMin: 60,
+          source: 'manual',
+        })),
+      });
+      const offer = page.getByRole('button', { name: t.back.hard.replace('{{count}}', '11') });
+      await expect(offer).toBeVisible();
+      await check('5z-back-offer-hard');
+      await offer.click();
+      await expect(page.getByText(t.back.hardReady)).toBeVisible();
+      await page.getByRole('link', { name: t.workout.open }).first().click();
+      await expect(page.getByRole('heading', { name, exact: true })).toBeFocused();
+      await expect(page.locator('.interval-plan li')).toHaveCount(11);
+      await check('5z-hard-plan');
+
+      const at = (sec: number) => page.clock.setFixedTime(new Date(2026, 10, 18, 10, 0, sec));
+      const now = page.locator('#interval-now');
+      const clock = page.getByRole('timer');
+      await page.getByRole('button', { name: t.workout.start }).click();
+      await expect(now).toHaveText(t.intervals.warmUp);
+      await expect(clock).toHaveText('1:00');
+      await at(75);
+      await expect(now).toHaveText(named('burpee'));
+      await expect(clock).toHaveText('0:45');
+      await check('5z-hard-run');
+      // Paused, the clock stands still.
+      await page.getByRole('button', { name: t.intervals.pause, exact: true }).click();
+      await at(300);
+      await expect(clock).toHaveText('0:45');
+      await page.getByRole('button', { name: t.intervals.resume, exact: true }).click();
+      await at(345);
+      await expect(now).toHaveText(t.intervals.easy);
+      await expect(page.getByText(t.intervals.next.replace('{{name}}', named('high-knees')))).toBeVisible();
+      await check('5z-hard-easy');
+      await at(300 + 660);
+      await expect(page.getByRole('heading', { name: t.workout.finishedTitle })).toBeFocused();
+      await page.getByRole('button', { name: t.workout.log }).click();
+      await expect(page.locator('#today-title')).toBeVisible();
+      const log = await firstRow<{ id: string }>(page, 'loggedActivities');
+      expect(log).toBeDefined();
+    });
     test(`plain mode: numbers without the game, a partly done week (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {
         await expectAccessible(page);

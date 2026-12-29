@@ -6,13 +6,15 @@ import {
   WORKOUT_TEMPLATES,
   addOwnSession,
   buildWorkout,
+  intervalMinutes,
+  intervalsOf,
   recentWorkouts,
   toIsoDate,
   type Lang,
   type Profile,
 } from '../../core/index.ts';
-import { knowledgeRules } from '../../knowledge/index.ts';
-import { comingBack } from '../comingBack.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { comingBack, hardFits } from '../comingBack.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localIso } from '../otherWeek.ts';
@@ -23,12 +25,15 @@ import { SessionEditor } from './SessionEditor.tsx';
 
 /** One exercise each for legs, back and pushing: enough for a first step. */
 const SHORT = WORKOUT_TEMPLATES.find((w) => w.id === 'short-three')!;
+/** For those who would rather start with a bang; its length comes with its sourced times. */
+const HARD = WORKOUT_TEMPLATES.find((w) => w.id === 'short-hard')!;
+const HARD_TIMES = intervalsOf(HARD, knowledgeRules);
 /** Days that can be picked for a date with somebody. */
 const DAYS_AHEAD = 7;
 
 /**
  * Heute after a trip or a quiet week (#230): a first step instead of the rest day card (`children`): a short workout
- * right now, or a date with somebody. An offer only; it says nothing about what was missed.
+ * right now, a hard one where it fits (`hardFits`), or a date with somebody. An offer only; it says nothing about what was missed.
  */
 export function ComingBackCard({
   profile,
@@ -53,12 +58,12 @@ export function ComingBackCard({
   );
   const last = ahead.at(-1)!;
   const data = useLiveQuery(async () => {
-    const [logs, coming] = await Promise.all([
+    const [logs, sessions] = await Promise.all([
       db.loggedActivities.where('[profileId+start]').between([profile.id, ''], [profile.id, '\uffff']).toArray(),
-      db.plannedSessions.where('[profileId+start]').between([profile.id, today], [profile.id, last]).toArray(),
+      db.plannedSessions.where('[profileId+start]').between([profile.id, ''], [profile.id, '\uffff']).toArray(),
     ]);
-    return { logs, coming };
-  }, [profile.id, today, last]);
+    return { logs, sessions };
+  }, [profile.id]);
   const [declined, setDeclined] = useState<string>();
   const [asking, setAsking] = useState(false);
   if (!data || !exercises) return null;
@@ -71,19 +76,24 @@ export function ComingBackCard({
     setDeclined(since);
     onSaved(text);
   };
-  const short = async () => {
+  const start = async (template: typeof SHORT, durationMin: number, ready: string) => {
     const recent = recentWorkouts(await db.plannedSessions.toArray(), profile.id);
-    const { exerciseIds } = buildWorkout(SHORT, exercises, knowledgeRules, recent);
+    const { exerciseIds } = buildWorkout(template, exercises, knowledgeRules, recent);
     await addOwnSession(db, profile.id, {
-      activityTypeId: SHORT.activityTypeId,
+      activityTypeId: template.activityTypeId,
       start: nowIso,
-      durationMin: FALLBACK_MIN,
-      workout: { templateId: SHORT.id, exerciseIds },
+      durationMin,
+      workout: { templateId: template.id, exerciseIds },
     });
-    settle(t('back.ready'));
+    settle(ready);
   };
   // Something to do together is planned already; a workout at home or a class is not what to ask a friend to.
-  const together = data.coming
+  const hard =
+    HARD_TIMES !== undefined &&
+    buildWorkout(HARD, exercises, knowledgeRules).exerciseIds.length > 0 &&
+    hardFits({ profile, ...data, catalogue: activityCatalogue, rules: knowledgeRules, today });
+  const together = data.sessions
+    .filter((s) => s.start.slice(0, 10) <= last)
     .filter((s) => s.status === 'accepted' && s.start > nowIso && !s.workout && !s.booking && !s.meet?.with)
     .sort((a, b) => a.start.localeCompare(b.start))[0];
 
@@ -123,10 +133,24 @@ export function ComingBackCard({
     <section className="card" aria-labelledby="back-title">
       <h3 id="back-title">{t('back.title')}</h3>
       <p>{t('back.text')}</p>
+      {hard && (
+        <p id="back-hard" className="muted small">
+          {t('back.hardHint')}
+        </p>
+      )}
       <div className="actions">
-        <button type="button" onClick={() => void short()}>
+        <button type="button" onClick={() => void start(SHORT, FALLBACK_MIN, t('back.ready'))}>
           {t('back.short', { count: FALLBACK_MIN })}
         </button>
+        {hard && (
+          <button
+            type="button"
+            aria-describedby="back-hard"
+            onClick={() => void start(HARD, intervalMinutes(HARD_TIMES), t('back.hardReady'))}
+          >
+            {t('back.hard', { count: intervalMinutes(HARD_TIMES) })}
+          </button>
+        )}
         <button type="button" className="ghost" onClick={() => setAsking(true)}>
           {t('back.friend')}
         </button>

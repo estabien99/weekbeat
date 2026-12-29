@@ -122,4 +122,23 @@ export const WORKOUT_TEMPLATES: readonly WorkoutTemplate[] = [
     activityTypeId: 'weight-training',
     byChoice: true,
   },
+  {
+    // Hard bouts with walking in between (short-hard-bodyweight). In the study high knees came twice; here mountain
+    // climbers take the second turn, so the arms get something too. Never planned, only offered or picked.
+    id: 'short-hard',
+    name: { de: 'Kurz und hart', en: 'Short and hard' },
+    summary: {
+      de: 'Eine Minute kräftig, eine Minute locker. Die Uhr sagt dir, was dran ist.',
+      en: 'One minute hard, one minute easy. The clock tells you what is next.',
+    },
+    slots: [],
+    categories: [],
+    equipment: [],
+    activityTypeId: 'hiit-moderate',
+    timed: {
+      ruleId: 'short-hard-bodyweight',
+      exerciseIds: ['burpee', 'high-knees', 'split-squat-jump', 'mountain-climber', 'squat-jump'],
+    },
+    byChoice: true,
+  },
 ];

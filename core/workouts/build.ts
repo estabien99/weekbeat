@@ -1,4 +1,5 @@
 import { doseFor } from '../knowledge.ts';
+import { intervalsOf } from './intervals.ts';
 import {
   HOME_GEAR,
   type Equipment,
@@ -71,6 +72,7 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
  * as a primary muscle, ones with the template's own gear first, then the most focused (fewest primary groups), then by id. A slot nothing fills is
  * skipped. With `recent` workouts (latest first) each slot then goes to the exercise used longest ago (#230), never to
  * one another slot has and never away from the template's gear, so the workout keeps its length and its groups.
+ * A timed workout has its own exercises, and none without its sourced times.
  * Taking turns is a product choice, not a training rule. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
@@ -79,6 +81,11 @@ export function buildWorkout(
   rules: readonly KnowledgeRule[],
   recent: readonly (readonly Id[])[] = [],
 ): BuiltWorkout {
+  if (template.timed) {
+    const known = new Set(exercises.map((e) => e.id));
+    const exerciseIds = template.timed.exerciseIds.filter((id) => intervalsOf(template, rules) && known.has(id));
+    return { templateId: template.id, exerciseIds, missing: [] };
+  }
   const { gear } = template;
   const withGear = (e: Exercise) => Number(gear !== undefined && e.equipment.includes(gear));
   const pool = usableExercises(template, exercises, rules).sort(
@@ -162,7 +169,7 @@ export interface WorkoutSuggestion {
 
 /**
  * Every workout the person can pick for a session (#155), best fit first: workouts that need gear the household does not have last, short
- * ones first when time is short (else after the others), then the most muscle groups the week still lacks, then
+ * ones first when time is short (else after the others), the hard timed one after both, then the most muscle groups the week still lacks, then
  * template order. `worked`: groups the week's other sessions work. Deterministic: same inputs, same order.
  */
 export function suggestWorkouts(input: {
@@ -192,6 +199,7 @@ export function suggestWorkouts(input: {
     .sort(
       (a, b) =>
         lacksGear(a.template) - lacksGear(b.template) ||
+        Number(!!a.template.timed) - Number(!!b.template.timed) ||
         Number(!!a.template.short !== littleTime) - Number(!!b.template.short !== littleTime) ||
         b.fresh.length - a.fresh.length,
     );

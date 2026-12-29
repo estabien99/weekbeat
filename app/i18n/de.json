@@ -65,6 +65,9 @@
     "title": "Wieder da?",
     "text": "Ein kleiner erster Schritt reicht. Worauf hast du Lust?",
     "short": "Kurzes Krafttraining, {{count}} Min.",
+    "hard": "Kurz und hart, {{count}} Min.",
+    "hardHint": "Kurz und hart heißt: eine Minute kräftig, eine Minute locker, ohne Geräte. Noch müde von unterwegs? Dann lieber das Krafttraining.",
+    "hardReady": "Dein kurzes, hartes Training steht bereit. Die Uhr führt dich durch.",
     "friend": "Mit jemandem verabreden",
     "no": "Brauche ich nicht",
     "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig."
@@ -1250,6 +1253,22 @@
     "finishedTitle": "Geschafft",
     "finishedText": "{{name}} ist durch. Gut gemacht.",
     "log": "Als erledigt eintragen"
+  },
+  "intervals": {
+    "planTitle": "So läuft es ab",
+    "hard": "Kräftig",
+    "warmUp": "Aufwärmen",
+    "easy": "Locker gehen",
+    "coolDown": "Auslaufen",
+    "bout": "Kräftig, {{n}} von {{total}}",
+    "easyPace": "Locker",
+    "next": "Gleich: {{name}}",
+    "hardHow": "Fordernd, aber in deinem Tempo: so, dass du nur noch ein paar Worte schaffst.",
+    "warmUpHow": "Hampelmänner oder zügig auf der Stelle gehen.",
+    "easyHow": "Geh auf der Stelle und komm wieder zu Atem.",
+    "source": "Quelle: Studie mit 19 Personen (2021)",
+    "pause": "Pause",
+    "resume": "Weiter"
   },
   "means": {
     "question": "Womit trainierst du?",

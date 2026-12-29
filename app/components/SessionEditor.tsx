@@ -7,6 +7,8 @@ import {
   WORKOUT_TEMPLATES,
   hasRideKinds,
   getHousehold,
+  intervalMinutes,
+  intervalsOf,
   addOwnSession,
   buildWorkout,
   editSession,
@@ -128,6 +130,18 @@ export function SessionEditor({
     built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
   })).filter((w) => !exercises || !recent || (w.built?.exerciseIds.length ?? 0) > 0);
 
+  // The clock decides how long a timed workout takes.
+  const timedMin = (value: string) => {
+    const tpl = WORKOUT_TEMPLATES.find((x) => WORKOUT + x.id === value);
+    const times = tpl && intervalsOf(tpl, knowledgeRules);
+    return times && intervalMinutes(times);
+  };
+  const pick = (value: string) => {
+    setWhat(value);
+    const min = timedMin(value);
+    if (min) setDuration(String(min));
+  };
+
   const activity = what.startsWith(ACTIVITY)
     ? activityCatalogue.find((a) => a.id === what.slice(ACTIVITY.length))
     : undefined;
@@ -194,7 +208,7 @@ export function SessionEditor({
       )}
       <div className="field">
         <label htmlFor={`${id}-what`}>{t('editor.what')}</label>
-        <select id={`${id}-what`} value={what} onChange={(e) => setWhat(e.target.value)}>
+        <select id={`${id}-what`} value={what} onChange={(e) => pick(e.target.value)}>
           {!booked && session?.planDay && <option value={PLAN_DAY}>{session.planDay.name}</option>}
           {!booked && (
             <optgroup label={t('editor.workouts')}>
@@ -253,6 +267,7 @@ export function SessionEditor({
             inputMode="numeric"
             autoComplete="off"
             value={duration}
+            disabled={timedMin(what) !== undefined}
             onChange={(e) => setDuration(e.target.value)}
           />
         </label>

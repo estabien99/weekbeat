@@ -1755,6 +1755,34 @@ textarea {
 .workout-list > li > * + * {
   margin-top: 6px;
 }
+/* Timed workout (#230) */
+.interval-clock {
+  margin: 0;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.interval-plan {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.interval-plan li {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  align-items: baseline;
+}
+.interval-plan li.hard {
+  font-weight: 600;
+}
+.interval-plan a {
+  display: inline-block;
+  min-height: 24px;
+}
 .notice {
   font-weight: 600;
 }
