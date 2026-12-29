@@ -551,7 +551,11 @@
     "picture": "The app cannot read this picture. A JPEG or PNG works best.",
     "cancelBy": "The deadline must be before the class starts.",
     "distanceKm": "Kilometres must be a number above 0 and at most 1000.",
-    "usual": "The usual round needs kilometres and whole minutes."
+    "usual": "The usual round needs kilometres and whole minutes.",
+    "collectTarget": "The goal must be a whole number from 1 to 100000.",
+    "collectYear": "Please choose this year or the next.",
+    "collectDays": "The year does not have that many days.",
+    "collectMany": "You cannot have more of these goals at once. End one first."
   },
   "data": {
     "title": "Your data",
@@ -1230,6 +1234,7 @@
     "source": "Source:",
     "sourceName": "ACSM position stand on resistance training (2026)",
     "exercises": "Exercises",
+    "turns": "Where several exercises fit, they take turns from one workout to the next.",
     "easier": "Easier:",
     "stopOnPain": "If something hurts: stop. The exercises are for fitness and wellbeing, not for treatment.",
     "start": "Start workout",
@@ -2397,6 +2402,76 @@
       "brisk": "brisk"
     }
   },
+  "collect": {
+    "title": "Goals that add up",
+    "intro": "So many kilometres in a year, or as many push-ups as you like. This only counts along: your weekly plan and your weekly goal stay as they are.",
+    "new": "New goal",
+    "another": "Add another goal",
+    "kind": "Kind of goal",
+    "kinds": {
+      "year": "For a year",
+      "number": "A number"
+    },
+    "year": "Year",
+    "unit": "What counts?",
+    "units": {
+      "km": "Kilometres",
+      "days": "Active days",
+      "sessions": "How often"
+    },
+    "about": "Doing what?",
+    "all": "Everything together",
+    "pick": "Please choose",
+    "exercise": "Which exercise?",
+    "target": {
+      "km": "How many kilometres?",
+      "days": "How many days?",
+      "sessions": "How many times?",
+      "number": "How many repetitions?"
+    },
+    "suggested": "Suggested from what you did lately. Change it as you like.",
+    "yearHow": "Your logged sessions of the whole year count. Short exercises do not count here, and sessions without kilometres do not count towards the kilometres.",
+    "numberHow": "Every set from today on counts, easier variants too, up to {{max}} a day. Workouts are not included, because Weekbeat does not know their repetitions.",
+    "saved": "Saved. Counting starts now.",
+    "changed": "Saved.",
+    "ended": "Goal ended. Your entries stay.",
+    "change": "Change goal",
+    "changeLabel": "Change goal: {{name}}",
+    "end": "End goal",
+    "endLabel": "End goal: {{name}}",
+    "endAsk": "End “{{name}}”? Your entries stay, only the counting stops.",
+    "full": "You can have up to {{max}} of these goals at once. End one if you would like a new one.",
+    "name": {
+      "km": "{{target}} km",
+      "days_one": "{{target}} active day",
+      "days_other": "{{target}} active days",
+      "sessions": "{{target}} ×",
+      "sessionsAll_one": "{{target}} session",
+      "sessionsAll_other": "{{target}} sessions",
+      "about": "{{amount}} {{name}}",
+      "daysAbout_one": "{{target}} day: {{name}}",
+      "daysAbout_other": "{{target}} days: {{name}}",
+      "number": "{{target}} × {{name}}"
+    },
+    "so": {
+      "km": "{{done}} of {{target}} km",
+      "days": "{{done}} of {{target}} days",
+      "sessions": "{{done}} of {{target}}",
+      "number": "{{done}} of {{target}} repetitions"
+    },
+    "inYear": "In {{year}}",
+    "ahead": "Starts on 1 January {{year}}.",
+    "over": "That was your {{year}}.",
+    "since": "Counted since {{date}}",
+    "reached": "Done! Anything more is just for you.",
+    "paused": "Paused: nothing is added right now, and nothing is lost.",
+    "reps": "Your set: repetitions",
+    "add": "Add set",
+    "added": "{{count}} added.",
+    "undo": "Undo",
+    "today": "Today {{done}} count, {{max}} at most.",
+    "todayFull": "That is enough counted for today. It goes on another day."
+  },
   "ownPlan": {
     "title": "My training plan",
     "linkText": "Enter a plan of your own",
@@ -2550,8 +2625,14 @@
       "find": "Keep doing your exercise and something will turn up here. Breaks cost nothing.",
       "story": "Every session brings a new scene, up to {{max}} a week.",
       "storyReady": "You can go on here right now. Every session brings a new scene, up to {{max}} a week.",
-      "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it."
-    }
+      "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it.",
+      "collect": "Kilometres in a year or a big number of repetitions. This only counts along.",
+      "collectOn": "This only counts along. Your weekly plan stays as it is."
+    },
+    "collect": "+ Year or number",
+    "toCollect": "To the goals that add up",
+    "soFar": "{{done}} so far",
+    "fromYear": "from January {{year}}"
   },
   "crate": {
     "title": "Record crate",
@@ -2594,6 +2675,18 @@
       "does": "One long session a week that slowly grows",
       "feeds": "Your tour or run on a day you choose",
       "opens": "The way there, week by week"
+    },
+    "year": {
+      "title": "Year goal",
+      "does": "Your sessions, just as you like",
+      "feeds": "Kilometres, active days or outings in a whole year",
+      "opens": "A look at the year. Your weekly plan stays as it is."
+    },
+    "number": {
+      "title": "Number goal",
+      "does": "Small sets of one exercise, whenever it suits you",
+      "feeds": "A big number, for example 1,000 push-ups",
+      "opens": "A counter for exactly this exercise. It has no end date."
     },
     "block": {
       "title": "Practice block",

@@ -1,5 +1,5 @@
 import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
-import { WORKOUT_TEMPLATES, buildWorkout, gearOf, startWorkoutWith } from '../workouts/index.ts';
+import { WORKOUT_TEMPLATES, buildWorkout, gearOf, recentWorkouts, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { goalCovers, isMix, kmAt } from '../model/goals.ts';
 import { dayOf, nextDay } from './ownPlan.ts';
@@ -273,12 +273,17 @@ export function workoutOption(
   const step = focus && byId.get(focus.exerciseId);
   const owned = input.gear ?? [];
   const resting = restingIds(week.profile);
+  // Exercises take turns (#230): with this run's workouts first, then the saved ones.
+  const recent = [
+    ...week.done.flatMap((d) => (d.exerciseIds ? [d.exerciseIds] : [])).reverse(),
+    ...recentWorkouts(input.anchors, week.profile.id),
+  ];
   let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number; own: number } | undefined;
   for (const template of WORKOUT_TEMPLATES) {
     const own = Number(template.gear !== undefined && owned.includes(template.gear));
     if ((template.byChoice && !own) || resting.has(template.activityTypeId)) continue;
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
-    const plain = buildWorkout(template, exercises, input.rules);
+    const plain = buildWorkout(template, exercises, input.rules, recent);
     // Starts with the open step of the person's journey where it fits (#177).
     const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules, owned) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;

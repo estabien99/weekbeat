@@ -3,6 +3,8 @@ import {
   WORKOUT_TEMPLATES,
   activeEnrollment,
   blockActive,
+  collectProgress,
+  countsForNumber,
   buildWorkout,
   focusRun,
   forkRhythm,
@@ -23,6 +25,7 @@ import {
   weekOf,
   type ActivityType,
   type BigGoal,
+  type CollectProgress,
   type Equipment,
   type Exercise,
   type GoalProgress,
@@ -36,11 +39,13 @@ import {
   type PracticeSet,
   type Profile,
   type WayWeek,
+  type YearGoal,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { wayFrom } from './bigGoal.ts';
+import { addsTo, collectInput } from './collect.ts';
 import { challengeOpen } from './challengeText.ts';
 import { isPlain } from './plain.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
@@ -63,14 +68,17 @@ type Kinds =
   | { kind: 'rhythm'; enrollment: PathEnrollment; name: I18nText }
   | { kind: 'goal'; progress: GoalProgress; several: boolean; paused: boolean }
   | { kind: 'big'; goal: BigGoal }
+  /** So much in a year or so many repetitions; only counted, never planned. */
+  | { kind: 'collected'; progress: CollectProgress }
   | { kind: 'step'; name: I18nText }
   | { kind: 'fork'; found: boolean; rhythm: I18nText; walking: boolean }
   | { kind: 'challenge'; unit: 'reps' | 'seconds' | 'days'; target: number }
   | { kind: 'find'; done: number; target: number }
   | { kind: 'story'; name: I18nText; episode: number; of: number; ready: boolean }
-  /** Empty places: something to learn, a big goal. */
+  /** Empty places: something to learn, a big goal, a goal for a year or a number. */
   | { kind: 'learn' }
-  | { kind: 'aim' };
+  | { kind: 'aim' }
+  | { kind: 'collect' };
 
 export type Pad = { id: string; row: Row } & Kinds;
 export type Wire = readonly [from: string, to: string];
@@ -127,6 +135,7 @@ function sportsOf({ profile, today, world }: MixerInput, monday: IsoDate): Sport
   const strengthGoal = profile.goals.some((g) => g.categories?.includes('strength'));
   const ids = new Set([
     ...profile.goals.flatMap((g) => g.activityTypeIds ?? []),
+    ...yearGoalsOf(profile, today).flatMap((g) => g.activityTypeIds?.slice(0, 1) ?? []),
     ...profile.hobbies,
     ...sessions.map((s) => s.primary.activityTypeId),
     ...planned.map((s) => s.activityTypeId),
@@ -149,9 +158,16 @@ function sportsOf({ profile, today, world }: MixerInput, monday: IsoDate): Sport
     s.done = own.filter((x) => x.primary.start >= monday && x.primary.start < nextWeek).length;
     s.planned = planned.filter((x) => has(x.activityTypeId)).length;
   }
-  const wanted = (s: Sport) => Number(profile.goals.some((g) => isAbout(g) && feedsGoal(s, g)));
+  const wanted = (s: Sport) =>
+    profile.goals.some((g) => isAbout(g) && feedsGoal(s, g))
+      ? 2
+      : Number(yearGoalsOf(profile, today).some((g) => isAbout(g) && s.activities.some((a) => addsTo(g, a))));
   return [...sports.values()].sort((a, b) => wanted(b) - wanted(a) || b.lately - a.lately || b.planned - a.planned);
 }
+
+/** The year goals that count now. */
+const yearGoalsOf = (profile: Profile, today: IsoDate) =>
+  (profile.collectGoals ?? []).filter((g) => g.kind === 'year' && String(g.year) === today.slice(0, 4)) as YearGoal[];
 
 const isAbout = (g: Pick<GoalProgress['goal'], 'categories' | 'activityTypeIds'>) =>
   !!g.categories?.length || !!g.activityTypeIds?.length;
@@ -350,6 +366,26 @@ export function mixerOf(input: MixerInput): Mixer {
     if (sports.length === 0 && !isAbout(progress.goal)) wires.push(['sport:any', id]);
   });
   pads.push(goal ? { id: 'big', row: 'goals', kind: 'big', goal } : { id: 'aim', row: 'goals', kind: 'aim' });
+
+  // Goals for a year or a number, with a cable from everything that adds to them. A year that is over is on their page.
+  const facts = collectInput(profile, today, { logs, sets: mine(sets), blocks });
+  const collected = (profile.collectGoals ?? [])
+    .map((g) => collectProgress(g, facts))
+    .filter((p) => p.state !== 'over');
+  for (const progress of collected) {
+    const id = `collect:${progress.goal.id}`;
+    pads.push({ id, row: 'goals', kind: 'collected', progress });
+    const { goal: g } = progress;
+    if (g.kind === 'number') {
+      wires.push(['mini', id]);
+      if (block && countsForNumber(g, block.exerciseId, exerciseLibrary)) wires.push(['block', id]);
+    } else if (progress.state === 'running') {
+      for (const s of sports) if (s.activities.some((a) => addsTo(g, a))) wires.push([`sport:${s.id}`, id]);
+      if (sports.length === 0 && !isAbout(g) && g.unit !== 'km') wires.push(['sport:any', id]);
+    }
+  }
+  if (collected.length === 0 && profile.style === 'personal')
+    pads.push({ id: 'collect', row: 'goals', kind: 'collect' });
 
   // Every finished session tells the story on, whatever it was.
   const story = plain ? undefined : storyState(profile, STORIES, logs);

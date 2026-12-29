@@ -3052,6 +3052,93 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByLabel(t.bigGoal.km)).toBeVisible();
     });
 
+    test(`goals that add up: a year and a number, counted only (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const c = t.collect;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string; goals: object[] }>(page, 'profiles');
+      const ride = (id: string, day: string, distanceKm: number) => ({
+        id,
+        profileId: alex.id,
+        activityTypeId: 'mtb',
+        start: `2026-${day}T18:00`,
+        durationMin: 90,
+        distanceKm,
+        source: 'manual',
+      });
+      await seed(page, {
+        profiles: [{ ...alex, style: 'personal', hobbies: ['mtb', 'yoga'] }],
+        loggedActivities: [ride('a', '03-10', 220), ride('b', '11-11', 38), ride('c', '11-16', 30)],
+      });
+      await page.goto('/#/pfad');
+      await mixerPad(page, t.mixer.collect).click();
+      await page.getByRole('link', { name: t.bigGoal.set }).click();
+      await expect(page).toHaveTitle(title(c.title));
+
+      // The amount comes from the last weeks: 288 km so far, and 43 days at 68 km in 56.
+      await expect(page.getByLabel(c.target.km)).toHaveValue('340');
+      await check('37a-collect-form');
+      await page.getByLabel(c.target.km).fill('0');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.collectTarget);
+      await page.getByLabel(c.target.km).fill(lang === 'de' ? '1.500' : '1,500');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByText(c.saved)).toBeVisible();
+      const big = lang === 'de' ? '1.500' : '1,500';
+      const so = c.so.km.replace('{{done}}', '288').replace('{{target}}', big);
+      await expect(page.getByText(so)).toBeVisible();
+
+      // A number, with sets entered right here; a day counts up to its limit.
+      await page.goto('/#/sammeln/zahl');
+      await page.getByLabel(c.target.number).fill('1000');
+      await check('37b-collect-number');
+      await page.getByRole('button', { name: t.common.save }).click();
+      const add = async (reps: string) => {
+        await page.getByLabel(c.reps).fill(reps);
+        await page.getByRole('button', { name: c.add }).click();
+      };
+      await add('12');
+      await expect(page.getByText(c.today.replace('{{done}}', '12').replace('{{max}}', '60'))).toBeVisible();
+      await check('37c-collect-goals');
+      await add('70');
+      await expect(page.getByText(c.todayFull)).toBeVisible();
+      await page.getByRole('button', { name: c.undo }).click();
+      await expect(page.getByText(c.todayFull)).toHaveCount(0);
+
+      // On the mixer each has its cables; the weekly goal is as it was.
+      await page.goto('/#/pfad');
+      const lit = async () => (await page.locator('.mixer-pad.on').allInnerTexts()).join(' ');
+      await mixerPad(page, `${big} km`).click();
+      expect(await lit()).toContain(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
+      expect(await lit()).not.toContain('Yoga');
+      await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
+      await check('37d-collect-mixer');
+      await mixerPad(page, lang === 'de' ? '1.000 ×' : '1,000 ×').click();
+      expect(await lit()).toContain(t.mixer.mini);
+      const me = await firstRow<{ goals: object[] }>(page, 'profiles');
+      expect(me.goals).toEqual(alex.goals);
+      for (const theme of ['poster', 'mixtape'] as const) {
+        await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await check(`37e-collect-mixer-${theme}`);
+      }
+
+      await page.goto('/#/sammeln');
+      await page
+        .getByRole('button', { name: new RegExp(`^${c.end}`) })
+        .first()
+        .click();
+      await page.getByRole('button', { name: t.common.removeConfirm }).click();
+      await expect(page.getByText(c.ended)).toBeVisible();
+      await expect(page.getByText(so)).toHaveCount(0);
+    });
+
     test(`own plan: enter the days, get them in order and go through one (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const o = t.ownPlan;
