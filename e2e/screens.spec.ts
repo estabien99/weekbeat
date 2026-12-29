@@ -4045,6 +4045,15 @@ for (const lang of ['de', 'en'] as const) {
     await expect(lcd).toContainText(basics);
     await expect(page.locator('.journey-now')).toHaveCount(0);
 
+    // What the repetitions open next has a name; the skill and yoga open an extra together.
+    await mixerPad(page, t.mixer.sound).click();
+    await expect(lcd).toContainText(t.mixer.about.find.sound);
+    await check('36e-mixer-find');
+    await mixerPad(page, t.pairs.names['strong-calm']).click();
+    await expect(lcd).toContainText(t.pairs.how);
+    await expect(page.locator('.mixer-pad.on').filter({ hasText: 'Yoga' })).toBeVisible();
+    await check('36f-mixer-pair');
+
     // The big goal: rides feed the long one, and that leads there. Yoga has no part in it.
     await mixerPad(page, 'Seerunde').click();
     await expect(lcd).toContainText(t.mixer.from.replace('{{names}}', t.mixer.long));
@@ -4175,9 +4184,9 @@ for (const lang of ['de', 'en'] as const) {
     });
     await page.goto('/#/reise');
     const finds = page.getByRole('region', { name: f.title });
+    await expect(finds).toContainText(`${f.next}${f.sound}`);
     await expect(finds).toContainText(f.hidden);
     await expect(finds).toContainText(t.game.ofTarget.replace('{{done}}', '96').replace('{{target}}', '100'));
-    await expect(finds).not.toContainText(f.sound);
     await expect(finds).not.toContainText(wide);
 
     // The field offers the own last number; a set with it finds the sound.
@@ -4186,8 +4195,8 @@ for (const lang of ['de', 'en'] as const) {
     await card.getByLabel(t.journey.setReps).fill('8');
     await card.getByRole('button', { name: t.journey.addSet, exact: true }).click();
     await expect(card.getByRole('status')).toContainText(f.new);
-    await expect(finds).toContainText(f.sound);
-    await expect(finds).not.toContainText(wide);
+    await expect(finds.locator('li')).toContainText(f.sound);
+    await expect(finds).toContainText(`${f.next}${f.exercise.replace('{{name}}', wide)}`);
     await finds.scrollIntoViewIfNeeded();
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
@@ -4219,6 +4228,51 @@ for (const lang of ['de', 'en'] as const) {
     await finds.getByRole('button', { name: f.look }).click();
     await expect(card.locator('h4').first()).toBeFocused();
     await expect(card.locator('h4').first()).toHaveText(journeyDip.name[lang]);
+  });
+
+  test(`two things together: a skill and an activity open a badge and a bell (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const p = t.pairs;
+    const ride = (day: string) => ({
+      id: day,
+      profileId: alex.id,
+      activityTypeId: 'mtb',
+      start: `${day}T07:00`,
+      durationMin: 60,
+      source: 'manual',
+    });
+    const run = { id: 'run', profileId: alex.id, journeyId: 'trunk', startedOn: '2026-10-01' };
+    await seed(page, {
+      profiles: [{ ...alex, hobbies: ['mtb'] }],
+      journeyRuns: [{ ...run, knownStepIds: ['reverse-crunch', 'superman'] }],
+      loggedActivities: ['2026-10-20', '2026-10-27', '2026-11-10'].map(ride),
+    });
+    await page.goto('/#/reise');
+    const pairs = page.getByRole('region', { name: p.title });
+    await expect(pairs).toContainText(p.names['trunk-wheels']);
+    await expect(pairs.locator('.fork-key.met')).toHaveCount(1);
+    await pairs.scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '13r-pair', project, lang);
+
+    // The fourth week with a ride: open for good, and the mixer says so.
+    await seed(page, { loggedActivities: [ride('2026-11-17')] });
+    await expect(pairs).toContainText(p.bell.replace('{{what}}', p.with['trunk-wheels']));
+    await tab(page, t.nav.path).click();
+    await mixerPad(page, p.names['trunk-wheels']).click();
+    await expect(page.locator('.mixer .mixer-lcd')).toContainText(p.new);
+    await expectAccessible(page);
+    await shot(page, '13s-pair-open', project, lang);
+    await page.locator('.mixer .mixer-lcd').getByRole('link').click();
+    await page.locator('.disc-day').nth(1).click();
+    await expect(page.getByText(t.track.bell)).toBeVisible();
+    await expectAccessible(page);
+    await tab(page, t.nav.me).click();
+    await expect(page.locator('.card.game .badges')).toContainText(p.names['trunk-wheels']);
   });
 
   test(`big challenge: shows only when ready, done brings a badge and a fanfare (${lang})`, async ({ page }, info) => {

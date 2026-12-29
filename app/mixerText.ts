@@ -1,15 +1,17 @@
 import type { TFunction } from 'i18next';
-import { GAME_TUNING, type Lang, type Profile } from '../core/index.ts';
+import { GAME_TUNING, MILESTONE_TUNING, type Lang, type Profile } from '../core/index.ts';
 import { goalTitle } from './band.ts';
 import { BIG_GOAL_HASH, goalName, goalWhen } from './bigGoal.ts';
 import { challengeText } from './challengeText.ts';
 import { kmText } from './distance.ts';
 import { meHash } from './mePages.ts';
 import type { Pad } from './mixer.ts';
+import { pairBell, pairHalves, pairName } from './pairs.ts';
 import { BLOCK_HASH, JOURNEY_HASH, RHYTHM_HASH } from './pathPages.ts';
 import type { PathWorld } from './practiceData.ts';
 import { rhythmLine } from './rhythmLine.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
+import { TRACK_HASH } from './trackData.ts';
 
 export interface PadText {
   title: string;
@@ -129,11 +131,25 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
       };
     case 'find':
       return {
-        title: t('mixer.hidden'),
-        sub: t('game.ofTarget', { done: pad.done, target: pad.target }),
-        about: t('mixer.about.find'),
+        title: pad.name?.[lang] ?? t('mixer.sound'),
+        sub: t(`mixer.find.${pad.unit}`, { done: pad.done, target: pad.target }),
+        about: `${t(`mixer.about.find.${pad.find}`)} ${t(`journey.finds.how.${pad.unit}`, { max: MILESTONE_TUNING[pad.unit].perDay })}`,
         link: { href: JOURNEY_HASH, label: t('mixer.toSkill') },
       };
+    case 'pair': {
+      const { state } = pad;
+      const halves = pairHalves(t, state, pad.skill[lang]);
+      return {
+        title: pairName(t, state.pair.id),
+        sub: t(state.openedOn ? 'mixer.found' : 'mixer.together'),
+        about: state.openedOn
+          ? `${t('pairs.new')} ${pairBell(t, state.pair.id)}`
+          : `${t('pairs.how')} ${halves.skill}. ${halves.weeks}.`,
+        link: state.openedOn
+          ? { href: TRACK_HASH, label: t('journey.challenge.hear') }
+          : { href: JOURNEY_HASH, label: t('mixer.toSkill') },
+      };
+    }
     case 'story':
       return {
         title: pad.name[lang],

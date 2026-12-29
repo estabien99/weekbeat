@@ -144,11 +144,66 @@ describe('the mixer on "Entdecken"', () => {
     const adventures = [{ storyId: 'bandtour', startedAt: '2026-11-16T08:00', at: 0, picks: [] }];
     const facts = { runs: [run('push-up')] };
     const m = mixer({ hobbies: ['mtb', 'yoga'], adventures }, facts);
-    expect(wires(m)).toEqual(expect.arrayContaining(['sport:mtb > story', 'sport:yoga > story', 'skill > extra']));
+    expect(wires(m)).toEqual(expect.arrayContaining(['sport:mtb > story', 'sport:yoga > story', 'mini > find']));
     const plain = mixer({ adventures, game: { enabled: false } }, facts);
     expect(ids(plain)).not.toContain('story');
-    expect(ids(plain)).not.toContain('extra');
+    expect(ids(plain)).not.toContain('find');
+    expect(ids(plain).filter((id) => id.startsWith('pair'))).toEqual([]);
     expect(ids(plain)).toContain('step');
+  });
+
+  it('names what the short exercise opens next', () => {
+    const sets = ['03', '04'].map((d) => ({
+      id: d,
+      profileId: 'p-a',
+      exerciseId: 'push-up',
+      at: `2026-11-${d}T08:00`,
+      reps: 60,
+      source: 'tap' as const,
+    }));
+    const find = (n: number) =>
+      mixer({}, { runs: [run('push-up')], sets: sets.slice(0, n) }).pads.find((p) => p.id === 'find');
+    expect(find(1)).toMatchObject({ find: 'sound', done: 60, target: 100 });
+    const lit = (journeyId: string) => {
+      const m = mixer({ hobbies: ['bodyweight-circuit'] }, { runs: [run(journeyId)] });
+      return [...cablesOf(m.wires, 'find').on].sort();
+    };
+    // Workouts add no repetitions, but they are days of practice.
+    expect(lit('push-up')).toEqual(['find', 'mini']);
+    expect(lit('deep-squat')).toContain('skill');
+    expect(find(2)).toMatchObject({ find: 'exercise', name: { de: expect.any(String) }, done: 120, target: 500 });
+  });
+
+  it('joins a skill and an activity that open something together, one for those who like it simple', () => {
+    const facts = { runs: [run('trunk', ['reverse-crunch'])] };
+    const hobbies = ['mtb', 'yoga'];
+    const all = mixer({ style: 'personal', hobbies }, facts);
+    expect(
+      wires(all)
+        .filter((w) => w.includes('> pair:'))
+        .sort(),
+    ).toEqual([
+      'skill > pair:strong-calm',
+      'skill > pair:trunk-wheels',
+      'sport:mtb > pair:trunk-wheels',
+      'sport:yoga > pair:strong-calm',
+    ]);
+    // The nearer one: rides are already logged.
+    const simple = mixer({ style: 'simple', hobbies }, { ...facts, logs: [log('mtb', '10')] });
+    expect(ids(simple).filter((id) => id.startsWith('pair'))).toEqual(['pair:trunk-wheels']);
+    expect(ids(mixer({ hobbies: ['jogging'] }, facts)).filter((id) => id.startsWith('pair'))).toEqual([]);
+  });
+
+  it('shows a pair that has just opened for a week, then no longer', () => {
+    const logs = ['2026-10-20', '2026-10-27', '2026-11-03'].map((d) => ({
+      ...log('mtb', '01'),
+      id: d,
+      start: `${d}T18:00`,
+    }));
+    const pads = (last: string) =>
+      ids(mixer({}, { runs: [run('trunk', ['reverse-crunch', 'superman'])], logs: [...logs, log('mtb', last)] }));
+    expect(pads('17')).toContain('pair:trunk-wheels');
+    expect(pads('10')).not.toContain('pair:trunk-wheels');
   });
 
   it('joins only pads that are there', () => {

@@ -41,3 +41,7 @@ and makes the sound (`app/trackSound.ts`).
 one after the other and stay open; a weaker test never closes one. Stored are only the start and the steps a person
 says they already know (`journeyRuns`). Exercise snacks a person puts on a
 day (`plannedSnacks`) are no sessions: the planner and the session goal never see them.
+
+`journeyMilestones` says what the collected amount opens next. `PAIRS` (`pairs.ts`) are two things that open an extra
+together: steps of a skill and weeks with an activity bring a badge and a bell in the track. Gaps cost nothing, what is
+open stays open, and which things go together is a game idea without a training claim.

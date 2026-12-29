@@ -14,6 +14,7 @@ import {
   leadsTo,
   matchesSuggestion,
   mergedSessions,
+  pairHas,
   pathById,
   pathProgress,
   startWorkoutWith,
@@ -25,11 +26,14 @@ import {
   type BigGoal,
   type Equipment,
   type Exercise,
+  type Find,
   type GoalProgress,
   type I18nText,
   type Id,
   type IsoDate,
   type JourneyRun,
+  type Pair,
+  type PairState,
   type PathEnrollment,
   type PathStepGoal,
   type PracticeBlock,
@@ -42,6 +46,7 @@ import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { wayFrom } from './bigGoal.ts';
 import { challengeOpen } from './challengeText.ts';
+import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
@@ -66,7 +71,9 @@ type Kinds =
   | { kind: 'step'; name: I18nText }
   | { kind: 'fork'; found: boolean; rhythm: I18nText; walking: boolean }
   | { kind: 'challenge'; unit: 'reps' | 'seconds' | 'days'; target: number }
-  | { kind: 'find'; done: number; target: number }
+  | { kind: 'find'; find: Find; name?: I18nText; unit: 'reps' | 'seconds' | 'days'; done: number; target: number }
+  /** A skill and an activity that open an extra together. */
+  | { kind: 'pair'; state: PairState; skill: I18nText }
   | { kind: 'story'; name: I18nText; episode: number; of: number; ready: boolean }
   /** Empty places: something to learn, a big goal. */
   | { kind: 'learn' }
@@ -298,10 +305,43 @@ export function mixerOf(input: MixerInput): Mixer {
       if (challenge) {
         const { unit } = journey.finds;
         opens.push({ id: 'extra', row: 'opens', kind: 'challenge', unit, target: challenge.target });
-      } else if (find) {
-        opens.push({ id: 'extra', row: 'opens', kind: 'find', done: total, target: find.at });
+        wires.push(['skill', 'extra']);
       }
-      if (challenge || find) wires.push(['skill', 'extra']);
+      if (find && (!challenge || profile.style === 'personal')) {
+        const { unit, exerciseId, journeyId } = journey.finds;
+        const name =
+          find.find === 'exercise'
+            ? exerciseOf(exerciseId)?.name
+            : find.find === 'journey'
+              ? journeys.find((j) => j.id === journeyId)?.name
+              : undefined;
+        opens.push({
+          id: 'find',
+          row: 'opens',
+          kind: 'find',
+          find: find.find,
+          ...(name ? { name } : {}),
+          unit,
+          done: total,
+          target: find.at,
+        });
+        // Workouts count as days of practice, but their repetitions are not added up.
+        wires.push([unit === 'days' ? 'skill' : 'mini', 'find']);
+      }
+      // Only what this skill and an activity on the desk really open together; a new one stays for a week.
+      const feeds = (p: Pair) => sports.filter((s) => s.activities.some((a) => pairHas(p, a)));
+      const pairs = pairsOf(profile, today, world, { runs, sets }).filter(
+        (s) => s.pair.journeyIds.includes(journey.id) && feeds(s.pair).length > 0,
+      );
+      const fresh = pairs.filter((s) => s.openedOn && s.openedOn > plus(today, -7));
+      for (const state of [...fresh, ...nextPairs(pairs, profile)]) {
+        const id = `pair:${state.pair.id}`;
+        const from = journeys.find((j) => j.id === state.journeyId) ?? journey;
+        opens.push({ id, row: 'opens', kind: 'pair', state, skill: from.name });
+        // Steps of another skill may already be there; then this one adds nothing.
+        if (from === journey || state.skill.done < state.skill.target) wires.push(['skill', id]);
+        for (const s of feeds(state.pair)) wires.push([`sport:${s.id}`, id]);
+      }
     }
   } else {
     pads.push({ id: 'learn', row: 'grows', kind: 'learn' });

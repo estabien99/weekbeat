@@ -39,7 +39,7 @@ describe('journeyMilestones', () => {
       set(day(9), { reps: 30, profileId: 'q' }),
       set(day(9)),
     ]);
-    expect(m).toEqual({ total: 47, found: [], next: { at: 100 } });
+    expect(m).toEqual({ total: 47, found: [], next: { find: 'sound', at: 100 } });
   });
 
   it('opens a sound, an exercise and a direction on the day each amount is reached', () => {
@@ -50,6 +50,15 @@ describe('journeyMilestones', () => {
       { find: 'journey', at: 1000, on: day(16) },
     ]);
     expect(m).not.toHaveProperty('next');
+  });
+
+  it('says which one comes next', () => {
+    const next = (days: number) => of(Array.from({ length: days }, (_, i) => set(day(i), { reps: 60 }))).next;
+    expect([1, 2, 9].map(next)).toEqual([
+      { find: 'sound', at: 100 },
+      { find: 'exercise', at: 500 },
+      { find: 'journey', at: 1000 },
+    ]);
   });
 
   it('never rewards one huge day', () => {
