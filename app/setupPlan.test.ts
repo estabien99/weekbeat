@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { planWeek, type Weekday } from '../core/index.ts';
+import { humourOf } from './humour.ts';
 import {
   DRAFT_ID,
   coachDaysFit,
@@ -404,6 +405,22 @@ describe('saveSetup', () => {
     const stored = await db.plannedSessions.toArray();
     expect(stored).toHaveLength(3);
     expect(stored.every((s) => s.profileId === id && s.status === 'accepted' && !s.id.includes(DRAFT_ID))).toBe(true);
+  });
+
+  it('stores who starts the week and how playful it is; the usual answers change nothing (#230)', async () => {
+    const saved = async (over: Partial<SetupChoices>) => {
+      const id = await saveSetup(db, choices(over), knowledgeRules, [], { today: MON, flagged: false });
+      const p = (await db.profiles.get(id))!;
+      await Promise.all([db.households.clear(), db.profiles.clear()]);
+      return p;
+    };
+    const usual = await saved({});
+    expect(usual).toMatchObject({ autoPlan: false, game: { enabled: true } });
+    expect(usual.humour).toBeUndefined();
+    const plain = await saved({ autoPlan: true, mood: 'plain' });
+    expect(plain).toMatchObject({ autoPlan: true, game: { enabled: false } });
+    expect(humourOf(plain)).toBe('off');
+    expect(await saved({ mood: 'cheeky' })).toMatchObject({ game: { enabled: true }, humour: 'cheeky' });
   });
 
   it('stores the Coach plan and ties its sessions to it', async () => {

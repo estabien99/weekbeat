@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isoWeekday,
@@ -19,8 +19,10 @@ import { ActivityOptions } from '../components/ActivityOptions.tsx';
 import { Check } from '../components/ui/Check.tsx';
 import { SlotRow } from '../components/SlotRow.tsx';
 import { FixedDates } from '../components/FixedDates.tsx';
+import { Segmented } from '../components/ui/Segmented.tsx';
 import { StepBars } from '../components/ui/StepBars.tsx';
 import { db } from '../db.ts';
+import { CLIENT_ID } from '../garmin.ts';
 import { useUnrevoked } from '../startOver.ts';
 import { localeOf, weekdayNames } from '../format.ts';
 import {
@@ -28,6 +30,7 @@ import {
   FIRST_TILES,
   FREQUENCIES,
   LENGTHS,
+  MOOD_IDS,
   MORE_SPORTS,
   PART_IDS,
   TILES,
@@ -56,6 +59,7 @@ import {
   type Frequency,
   type Hours,
   type Length,
+  type Mood,
   type Part,
   type SetupChoices,
   type Slot,
@@ -64,8 +68,8 @@ import {
 import { meHash } from '../mePages.ts';
 import { sessionName } from '../sessionName.ts';
 
-type Stage = 'welcome' | 'likes' | 'times' | 'health' | 'week';
-const STEPS: Stage[] = ['likes', 'times', 'health', 'week'];
+type Stage = 'welcome' | 'likes' | 'times' | 'wishes' | 'health' | 'week';
+const STEPS: Stage[] = ['likes', 'times', 'wishes', 'health', 'week'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -79,8 +83,8 @@ interface Week {
 }
 
 /**
- * First run (#61, #220): three pictures of how a week works, then what the person likes, when they could, the health
- * self-check, and the first week to look at and change. Nothing is stored before the end; a yes in the self-check
+ * First run (#61, #220): three pictures of how a week works, then what the person likes, when they could, how Weekbeat
+ * should work for them, the health self-check, and the first week to look at and change. Nothing is stored before the end; a yes in the self-check
  * ends the setup there, and the plan rests.
  */
 export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id, hash?: string) => void }) {
@@ -98,6 +102,10 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   const [frequency, setFrequency] = useState<Frequency>('auto');
   const [workBreak, setWorkBreak] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
+  const [autoPlan, setAutoPlan] = useState(false);
+  const [mood, setMood] = useState<Mood>('play');
+  /** Only opens the page to connect at the end; the consent is asked there. */
+  const [garmin, setGarmin] = useState(false);
   /** The self-check was answered with no throughout. */
   const [checked, setChecked] = useState(false);
   const [week, setWeek] = useState<Week | null>(null);
@@ -117,8 +125,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak }),
-    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak],
+    () => ({ lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, autoPlan, mood }),
+    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, autoPlan, mood],
   );
 
   const showWeek = () => {
@@ -213,8 +221,21 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           onBack={() => setStage('likes')}
           onNext={() => {
             if (slots.length === 0) setSlotsError(true);
-            else setStage('health');
+            else setStage('wishes');
           }}
+        />
+      )}
+      {stage === 'wishes' && (
+        <WishesStep
+          heading={heading}
+          autoPlan={autoPlan}
+          onAutoPlan={setAutoPlan}
+          mood={mood}
+          onMood={setMood}
+          garmin={garmin}
+          onGarmin={setGarmin}
+          onBack={() => setStage('times')}
+          onNext={() => setStage('health')}
         />
       )}
       {stage === 'health' && (
@@ -231,7 +252,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
                 else setChecked(true);
               }}
               onDone={() => (savedId.current ? onDone(savedId.current) : showWeek())}
-              onCancel={() => setStage('times')}
+              onCancel={() => setStage('wishes')}
               cancelLabel={t('common.back')}
             />
           </div>
@@ -242,6 +263,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           heading={heading}
           choices={choices}
           week={week}
+          garmin={garmin}
           error={saveError}
           onSessions={(sessions) => setWeek({ ...week, sessions })}
           onBack={() => setStage('health')}
@@ -593,6 +615,113 @@ function TimesStep({
   );
 }
 
+/** How Weekbeat should work for the person (#230): each answer says what it brings, and all have a usual one. */
+function WishesStep({
+  heading,
+  autoPlan,
+  mood,
+  garmin,
+  onAutoPlan,
+  onMood,
+  onGarmin,
+  onBack,
+  onNext,
+}: {
+  heading: Heading;
+  autoPlan: boolean;
+  mood: Mood;
+  garmin: boolean;
+  onAutoPlan: (on: boolean) => void;
+  onMood: (m: Mood) => void;
+  onGarmin: (yes: boolean) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="setup-body">
+      <h2 id="setup-h" ref={heading} tabIndex={-1}>
+        {t('setup.wishes.title')}
+      </h2>
+      <p className="lead">{t('setup.wishes.intro')}</p>
+      <div className="setup-panel stack">
+        <Choices
+          legend={t('setup.wishes.plan.title')}
+          options={(['self', 'auto'] as const).map((id) => ({
+            id,
+            name: t(`setup.wishes.plan.${id}.name`),
+            text: t(`setup.wishes.plan.${id}.text`),
+          }))}
+          value={autoPlan ? 'auto' : 'self'}
+          onChange={(v) => onAutoPlan(v === 'auto')}
+        />
+        <Choices
+          legend={t('setup.wishes.mood.title')}
+          options={MOOD_IDS.map((id) => ({
+            id,
+            name: t(`setup.wishes.mood.${id}.name`),
+            text: t(`setup.wishes.mood.${id}.text`),
+          }))}
+          value={mood}
+          onChange={onMood}
+        />
+        {CLIENT_ID && (
+          <div className="stack">
+            <strong aria-hidden="true">{t('setup.wishes.garmin.title')}</strong>
+            <Segmented
+              label={t('setup.wishes.garmin.title')}
+              options={(['no', 'yes'] as const).map((value) => ({ value, text: t(`common.${value}`) }))}
+              value={garmin ? 'yes' : 'no'}
+              onChange={(v) => onGarmin(v === 'yes')}
+            />
+            <p className="small" role="status">
+              {t(garmin ? 'setup.wishes.garmin.yes' : 'setup.wishes.garmin.no')}
+            </p>
+          </div>
+        )}
+      </div>
+      <Actions onBack={onBack} onNext={onNext} nextLabel={t('common.next')} />
+    </div>
+  );
+}
+
+/** One question with an answer picked already; the line under each answer says what it brings. */
+function Choices<T extends string>({
+  legend,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  options: readonly { id: T; name: string; text: string }[];
+  value: T;
+  onChange: (id: T) => void;
+}) {
+  const id = useId();
+  return (
+    <fieldset className="choices">
+      <legend>{legend}</legend>
+      {options.map((o) => (
+        <label key={o.id} className="choice">
+          <input
+            type="radio"
+            name={id}
+            checked={value === o.id}
+            onChange={() => onChange(o.id)}
+            aria-describedby={`${id}-${o.id}`}
+          />
+          <span>
+            <strong>{o.name}</strong>
+            <span className="style-text" id={`${id}-${o.id}`}>
+              {o.text}
+            </span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** Earlier, later, or longer than the usual columns: only for the times that are picked (owner decision 28.12.2026). */
 function HoursFields({ slots, hours, onChange }: { slots: Slot[]; hours: Hours; onChange: (h: Hours) => void }) {
   const { t } = useTranslation();
@@ -654,6 +783,7 @@ function WeekStep({
   heading,
   choices,
   week,
+  garmin,
   error,
   onSessions,
   onBack,
@@ -662,6 +792,8 @@ function WeekStep({
   heading: Heading;
   choices: SetupChoices;
   week: Week;
+  /** Goes on to connecting the watch. */
+  garmin: boolean;
   error: string;
   onSessions: (s: PlannedSession[]) => void;
   onBack: () => void;
@@ -781,12 +913,16 @@ function WeekStep({
         </p>
       )}
       {sessions.length > 0 && <p className="small">{t('setup.week.saved')}</p>}
-      <Actions onBack={onBack} onNext={() => onNext()} nextLabel={t('setup.week.accept')} />
+      <Actions
+        onBack={onBack}
+        onNext={() => onNext(garmin ? meHash('connect') : undefined)}
+        nextLabel={t(garmin ? 'setup.week.acceptGarmin' : 'setup.week.accept')}
+      />
       <fieldset className="freq">
         <legend>{t('setup.also.title')}</legend>
         <p className="small">{t('setup.also.hint')}</p>
         <div className="freq-options">
-          {ALSO.map(({ id, hash }) => (
+          {ALSO.filter(({ id }) => !(garmin && id === 'watch')).map(({ id, hash }) => (
             <button key={id} type="button" onClick={() => onNext(hash)}>
               {t(`setup.also.${id}`)}
             </button>
