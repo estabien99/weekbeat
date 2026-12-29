@@ -26,7 +26,8 @@ const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 // Platform vocabularies, verified 22.11.2026 against the sources listed in knowledge/SOURCES.md
-// (`stairs` and `floorClimbing` on 01.12.2026, #107; the kinds of #213 on 26.12.2026).
+// (`stairs` and `floorClimbing` on 01.12.2026, #107; the kinds of #213 on 26.12.2026, of #280 on
+// 29.12.2026).
 const HEALTH_KIT = new Set([
   'cycling',
   'functionalStrengthTraining',
@@ -69,6 +70,24 @@ const HEALTH_KIT = new Set([
   'taiChi',
   'tennis',
   'volleyball',
+  'archery',
+  'baseball',
+  'curling',
+  'discSports',
+  'equestrianSports',
+  'fencing',
+  'golf',
+  'gymnastics',
+  'handCycling',
+  'hockey',
+  'pickleball',
+  'rugby',
+  'sailing',
+  'underwaterDiving',
+  'waterFitness',
+  'waterPolo',
+  'wheelchairWalkPace',
+  'wrestling',
 ]);
 const FIT_SPORT = new Set([
   'generic',
@@ -102,6 +121,20 @@ const FIT_SPORT = new Set([
   'teamSport',
   'tennis',
   'volleyball',
+  'archery',
+  'baseball',
+  'discGolf',
+  'diving',
+  'golf',
+  'hockey',
+  'horsebackRiding',
+  'kitesurfing',
+  'rugby',
+  'sailing',
+  'waterSport',
+  'wheelchairPushWalk',
+  'windsurfing',
+  'winterSport',
 ]);
 const FIT_SUB = new Set([
   'generic',
@@ -129,6 +162,15 @@ const FIT_SUB = new Set([
   'squash',
   'tabata',
   'tableTennis',
+  'adventureRace',
+  'eBikeFitness',
+  'field',
+  'handCycling',
+  'ice',
+  'padel',
+  'pickleball',
+  'speedWalking',
+  'ultimate',
 ]);
 
 describe('knowledge rules', () => {

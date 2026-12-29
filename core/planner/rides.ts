@@ -25,8 +25,11 @@ const FIXED_KIND = new Set(['cycling-easy', 'indoor-cycling-class']);
 export const hasRideKinds = (a: ActivityType | undefined): boolean =>
   a?.category === 'cycling' && !FIXED_KIND.has(a.id);
 
-/** Sports that are hard on most days, next to a class on the bike. */
+/** Sports that are hard on most days, next to a class on the bike and a match on the ice. */
 const HARD_CATEGORIES = new Set<string>(['hiit', 'ball', 'combat']);
+const HARD_IDS = new Set(['indoor-cycling-class', 'ice-hockey']);
+/** Among the ball sports, but a round of golf is a long walk. */
+const NOT_HARD = new Set(['golf']);
 
 /** A ride picked in this run; its candidate, session and place in the week change together. */
 export interface PickedRide {
@@ -49,8 +52,9 @@ const isRide = (d: { activity?: Done['activity'] }) => d.activity?.category === 
 /** Whether a session counts as a hard one for the `hard-sessions` rule. */
 export const isHard = (d: Pick<Done, 'effort' | 'activity'>): boolean =>
   d.effort === 'brisk' ||
-  d.activity?.id === 'indoor-cycling-class' ||
-  (d.activity !== undefined && HARD_CATEGORIES.has(d.activity.category));
+  (d.activity !== undefined &&
+    !NOT_HARD.has(d.activity.id) &&
+    (HARD_IDS.has(d.activity.id) || HARD_CATEGORIES.has(d.activity.category)));
 
 const upTo5 = (min: number) => Math.ceil(min / 5 - 1e-6) * 5;
 /** Minutes shared by `n` rides in steps of five, smallest first; their sum is exactly `sum`. */

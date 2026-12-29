@@ -247,8 +247,32 @@ describe('activity types', () => {
       'hiking',
       'tennis',
     ]);
-    expect(named('Golf')).toBeUndefined();
+    expect(['Golf', 'Padel', 'Kitesurf', 'Handcycle', 'Wheelchair', 'EBikeRide'].map(named)).toEqual([
+      'golf',
+      'padel',
+      'kitesurfing',
+      'handbike',
+      'wheeling',
+      'e-bike',
+    ]);
+    // "Hockey" may be on ice or on a field: the person says.
+    expect(named('Hockey')).toBeUndefined();
     expect(matchActivityType(undefined, types)).toBeUndefined();
+  });
+
+  it('keeps an e-bike ride a bike ride unless the person lists the e-bike, so goals go on counting it', () => {
+    const ride = (likes: string[]) =>
+      toLogs(parseActivities([activity({ type: 'EBikeRide' })]).activities, 'p1', types, () => 'l', likes).logs[0]!
+        .activityTypeId;
+    expect(ride(['cycling'])).toBe('cycling');
+    expect(ride(['cycling', 'e-bike'])).toBe('e-bike');
+  });
+
+  it('files a match under the wheelchair sport the person plays', () => {
+    const match = (likes: string[]) =>
+      matchActivityType({ sport: 'basketball', subSport: 'generic' }, types, likes)?.id;
+    expect(match([])).toBe('basketball');
+    expect(match(['wheelchair-basketball'])).toBe('wheelchair-basketball');
   });
 
   it('calls weight training that, unless the person likes another activity a watch records the same way', () => {
@@ -266,9 +290,9 @@ describe('activity types', () => {
     const page = parseActivities([
       activity(),
       activity({ id: 'i102', type: 'Run', source: 'UPLOAD', device_name: null }),
-      activity({ id: 'i103', type: 'Golf' }),
-      activity({ id: 'i104', type: 'Kitesurf' }),
-      activity({ id: 'i105', type: 'Kitesurf' }),
+      activity({ id: 'i103', type: 'Hockey' }),
+      activity({ id: 'i104', type: 'Velomobile' }),
+      activity({ id: 'i105', type: 'Velomobile' }),
     ]);
     const { logs, unsorted } = toLogs(page.activities, 'p1', types, () => `log${++n}`);
     expect(logs).toEqual([
@@ -293,9 +317,9 @@ describe('activity types', () => {
       },
     ]);
     expect(unsorted.map((u) => [u.sourceRef, u.type])).toEqual([
-      ['intervals:i103', 'Golf'],
-      ['intervals:i104', 'Kitesurf'],
-      ['intervals:i105', 'Kitesurf'],
+      ['intervals:i103', 'Hockey'],
+      ['intervals:i104', 'Velomobile'],
+      ['intervals:i105', 'Velomobile'],
     ]);
     expect(unsorted[0]).toMatchObject({ start: '2026-12-08T17:05', durationMin: 129, source: 'garmin' });
   });

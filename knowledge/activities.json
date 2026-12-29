@@ -2946,5 +2946,1556 @@
     ],
     "confidence": "medium",
     "lastReviewed": "2026-12-26"
+  },
+  {
+    "id": "e-bike",
+    "name": {
+      "de": "E-Bike fahren",
+      "en": "E-biking"
+    },
+    "category": "cycling",
+    "met": 4.0,
+    "compendium": {
+      "code": "01088",
+      "met": 4.0,
+      "description": "E-bike (electrically assisted) with high electronic support"
+    },
+    "setting": "outdoor",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_BIKING",
+      "healthKit": "cycling",
+      "fit": {
+        "sport": "cycling",
+        "subSport": "eBikeFitness"
+      }
+    },
+    "mappingNote": "The MET value is for high electronic support; light support is 6.0.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Bicycling",
+        "url": "https://pacompendium.com/bicycling/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "handbike",
+    "name": {
+      "de": "Handbike fahren",
+      "en": "Handcycling"
+    },
+    "category": "cycling",
+    "met": 3.0,
+    "compendium": {
+      "code": "90120",
+      "met": 3.0,
+      "description": "Handcycle – 8 km/h"
+    },
+    "setting": "outdoor",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_BIKING",
+      "healthKit": "handCycling",
+      "fit": {
+        "sport": "cycling",
+        "subSport": "handCycling"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value. The row is for 8 km/h; 16 km/h is 7.5.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "race-walking",
+    "name": {
+      "de": "Sportgehen",
+      "en": "Race walking"
+    },
+    "category": "endurance",
+    "met": 6.5,
+    "compendium": {
+      "code": "17110",
+      "met": 6.5,
+      "description": "Race walking"
+    },
+    "setting": "outdoor",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_WALKING",
+      "healthKit": "walking",
+      "fit": {
+        "sport": "walking",
+        "subSport": "speedWalking"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Walking",
+        "url": "https://pacompendium.com/walking/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "orienteering",
+    "name": {
+      "de": "Orientierungslauf",
+      "en": "Orienteering"
+    },
+    "category": "endurance",
+    "met": 9.0,
+    "compendium": {
+      "code": "15480",
+      "met": 9.0,
+      "description": "Orienteering"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_RUNNING",
+      "healthKit": "running",
+      "fit": {
+        "sport": "running",
+        "subSport": "adventureRace"
+      }
+    },
+    "mappingNote": "No platform has its own orienteering type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "roller-skating",
+    "name": {
+      "de": "Rollschuhlaufen",
+      "en": "Roller skating"
+    },
+    "category": "endurance",
+    "met": 7.0,
+    "compendium": {
+      "code": "15590",
+      "met": 7.0,
+      "description": "Skating, roller (Taylor Code 360)"
+    },
+    "setting": "both",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SKATING",
+      "healthKit": "skatingSports",
+      "fit": {
+        "sport": "inlineSkating",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "FIT has no roller skating type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheeling",
+    "name": {
+      "de": "Rollstuhlfahren als Training",
+      "en": "Wheelchair training"
+    },
+    "category": "endurance",
+    "met": 4.3,
+    "compendium": {
+      "code": "90157",
+      "met": 4.3,
+      "description": "Wheeling outdoor track 5.5 km/h"
+    },
+    "setting": "outdoor",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_WHEELCHAIR",
+      "healthKit": "wheelchairWalkPace",
+      "fit": {
+        "sport": "wheelchairPushWalk",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value. The row is for 5.5 km/h.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "aqua-fitness",
+    "name": {
+      "de": "Aquafitness",
+      "en": "Aqua fitness"
+    },
+    "category": "swimming",
+    "met": 5.5,
+    "compendium": {
+      "code": "18355",
+      "met": 5.5,
+      "description": "Water aerobics, water calisthenics, general"
+    },
+    "setting": "indoor",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "waterFitness",
+      "fit": {
+        "sport": "waterSport",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "Health Connect and FIT have no aqua fitness type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "water-polo",
+    "name": {
+      "de": "Wasserball",
+      "en": "Water polo"
+    },
+    "category": "ball",
+    "met": 10.0,
+    "compendium": {
+      "code": "18360",
+      "met": 10.0,
+      "description": "Water polo"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_WATER_POLO",
+      "healthKit": "waterPolo",
+      "fit": {
+        "sport": "teamSport",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "FIT has no water polo type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "padel",
+    "name": {
+      "de": "Padel",
+      "en": "Padel"
+    },
+    "category": "ball",
+    "met": 4.5,
+    "compendium": {
+      "code": "15685",
+      "met": 4.5,
+      "description": "Tennis, doubles"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "other",
+      "fit": {
+        "sport": "racket",
+        "subSport": "padel"
+      }
+    },
+    "mappingNote": "The Compendium has no padel entry; the MET value is the one for tennis doubles. Health Connect and HealthKit have no padel type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "pickleball",
+    "name": {
+      "de": "Pickleball",
+      "en": "Pickleball"
+    },
+    "category": "ball",
+    "met": 4.5,
+    "compendium": {
+      "code": "15685",
+      "met": 4.5,
+      "description": "Tennis, doubles"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "pickleball",
+      "fit": {
+        "sport": "racket",
+        "subSport": "pickleball"
+      }
+    },
+    "mappingNote": "The Adult Compendium has no pickleball entry; the MET value is the one for tennis doubles. Health Connect has no pickleball type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "golf",
+    "name": {
+      "de": "Golf",
+      "en": "Golf"
+    },
+    "category": "ball",
+    "met": 4.5,
+    "compendium": {
+      "code": "15255",
+      "met": 4.5,
+      "description": "Golf, general"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_GOLF",
+      "healthKit": "golf",
+      "fit": {
+        "sport": "golf",
+        "subSport": "generic"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "field-hockey",
+    "name": {
+      "de": "Feldhockey",
+      "en": "Field hockey"
+    },
+    "category": "ball",
+    "met": 7.8,
+    "compendium": {
+      "code": "15350",
+      "met": 7.8,
+      "description": "Hockey, field"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "hockey",
+      "fit": {
+        "sport": "hockey",
+        "subSport": "field"
+      }
+    },
+    "mappingNote": "Health Connect has no field hockey type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "floorball",
+    "name": {
+      "de": "Floorball (Unihockey)",
+      "en": "Floorball"
+    },
+    "category": "ball",
+    "met": 7.8,
+    "compendium": {
+      "code": "15350",
+      "met": 7.8,
+      "description": "Hockey, field"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "hockey",
+      "fit": {
+        "sport": "hockey",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "The Compendium has no floorball entry; the MET value is the one for field hockey. No platform has its own floorball type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "rugby",
+    "name": {
+      "de": "Rugby",
+      "en": "Rugby"
+    },
+    "category": "ball",
+    "met": 6.3,
+    "compendium": {
+      "code": "15562",
+      "met": 6.3,
+      "description": "Rugby, touch, non-competitive"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_RUGBY",
+      "healthKit": "rugby",
+      "fit": {
+        "sport": "rugby",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "The MET value is for non-competitive touch rugby; competitive rugby union is 8.3.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "baseball",
+    "name": {
+      "de": "Baseball und Softball",
+      "en": "Baseball and softball"
+    },
+    "category": "ball",
+    "met": 5.0,
+    "compendium": {
+      "code": "15620",
+      "met": 5.0,
+      "description": "Softball or baseball, fast or slow pitch, general, moderate effort (Taylor Code 440)"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_BASEBALL",
+      "healthKit": "baseball",
+      "fit": {
+        "sport": "baseball",
+        "subSport": "generic"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "ultimate-frisbee",
+    "name": {
+      "de": "Ultimate Frisbee",
+      "en": "Ultimate frisbee"
+    },
+    "category": "ball",
+    "met": 8.0,
+    "compendium": {
+      "code": "15250",
+      "met": 8.0,
+      "description": "Frisbee, ultimate"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_FRISBEE_DISC",
+      "healthKit": "discSports",
+      "fit": {
+        "sport": "discGolf",
+        "subSport": "ultimate"
+      }
+    },
+    "mappingNote": "FIT lists ultimate under disc sports; the sport name is disc golf.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheelchair-basketball",
+    "name": {
+      "de": "Rollstuhlbasketball",
+      "en": "Wheelchair basketball"
+    },
+    "category": "ball",
+    "met": 5.1,
+    "compendium": {
+      "code": "90501",
+      "met": 5.1,
+      "description": "Basketball"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_BASKETBALL",
+      "healthKit": "basketball",
+      "fit": {
+        "sport": "basketball",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheelchair-tennis",
+    "name": {
+      "de": "Rollstuhltennis",
+      "en": "Wheelchair tennis"
+    },
+    "category": "ball",
+    "met": 4.1,
+    "compendium": {
+      "code": "90550",
+      "met": 4.1,
+      "description": "Tennis"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_TENNIS",
+      "healthKit": "tennis",
+      "fit": {
+        "sport": "tennis",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheelchair-table-tennis",
+    "name": {
+      "de": "Rollstuhltischtennis",
+      "en": "Wheelchair table tennis"
+    },
+    "category": "ball",
+    "met": 2.7,
+    "compendium": {
+      "code": "90545",
+      "met": 2.7,
+      "description": "Table tennis"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_TABLE_TENNIS",
+      "healthKit": "tableTennis",
+      "fit": {
+        "sport": "racket",
+        "subSport": "tableTennis"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheelchair-rugby",
+    "name": {
+      "de": "Rollstuhlrugby",
+      "en": "Wheelchair rugby"
+    },
+    "category": "ball",
+    "met": 2.7,
+    "compendium": {
+      "code": "90540",
+      "met": 2.7,
+      "description": "Rugby"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_RUGBY",
+      "healthKit": "rugby",
+      "fit": {
+        "sport": "rugby",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wrestling",
+    "name": {
+      "de": "Ringen",
+      "en": "Wrestling"
+    },
+    "category": "combat",
+    "met": 6.0,
+    "compendium": {
+      "code": "15730",
+      "met": 6.0,
+      "description": "Wrestling, competitive (one match = 5 minutes)"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_MARTIAL_ARTS",
+      "healthKit": "wrestling",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "The Compendium row is for a match. FIT has no wrestling type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "fencing",
+    "name": {
+      "de": "Fechten",
+      "en": "Fencing"
+    },
+    "category": "combat",
+    "met": 6.0,
+    "compendium": {
+      "code": "15200",
+      "met": 6.0,
+      "description": "Fencing, general"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_FENCING",
+      "healthKit": "fencing",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "FIT has no fencing type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "wheelchair-fencing",
+    "name": {
+      "de": "Rollstuhlfechten",
+      "en": "Wheelchair fencing"
+    },
+    "category": "combat",
+    "met": 7.1,
+    "compendium": {
+      "code": "90525",
+      "met": 7.1,
+      "description": "Fencing"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_FENCING",
+      "healthKit": "fencing",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "METs for wheelchair users (Wheelchair Compendium), relative to their own resting value. FIT has no fencing type.",
+    "sources": [
+      {
+        "title": "2024 Wheelchair Compendium of Physical Activities",
+        "url": "https://pacompendium.com/adult-wheelchair-users-compendium/"
+      },
+      {
+        "title": "Conger SA et al. 2024 Wheelchair Compendium of Physical Activities: An update of activity codes and energy expenditure values. J Sport Health Sci 2024;13(1):18–23. doi:10.1016/j.jshs.2023.11.003",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "ice-hockey",
+    "name": {
+      "de": "Eishockey",
+      "en": "Ice hockey"
+    },
+    "category": "snow",
+    "met": 8.0,
+    "compendium": {
+      "code": "15360",
+      "met": 8.0,
+      "description": "Hockey, ice, general"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_ICE_HOCKEY",
+      "healthKit": "hockey",
+      "fit": {
+        "sport": "hockey",
+        "subSport": "ice"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "curling",
+    "name": {
+      "de": "Curling",
+      "en": "Curling"
+    },
+    "category": "snow",
+    "met": 4.0,
+    "compendium": {
+      "code": "15170",
+      "met": 4.0,
+      "description": "Curling"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "curling",
+      "fit": {
+        "sport": "winterSport",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "Health Connect and FIT have no curling type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "windsurfing",
+    "name": {
+      "de": "Windsurfen",
+      "en": "Windsurfing"
+    },
+    "category": "water",
+    "met": 5.0,
+    "compendium": {
+      "code": "18380",
+      "met": 5.0,
+      "description": "Windsurfing, not pumping for speed"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SURFING",
+      "healthKit": "surfingSports",
+      "fit": {
+        "sport": "windsurfing",
+        "subSport": "generic"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "kitesurfing",
+    "name": {
+      "de": "Kitesurfen",
+      "en": "Kitesurfing"
+    },
+    "category": "water",
+    "met": 5.0,
+    "compendium": {
+      "code": "18380",
+      "met": 5.0,
+      "description": "Windsurfing, not pumping for speed"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SURFING",
+      "healthKit": "surfingSports",
+      "fit": {
+        "sport": "kitesurfing",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "The Compendium names kitesurfing only for a crossing trial (11.0); the MET value is the one for easy windsurfing.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "low",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "sailing",
+    "name": {
+      "de": "Segeln",
+      "en": "Sailing"
+    },
+    "category": "water",
+    "met": 3.0,
+    "compendium": {
+      "code": "18120",
+      "met": 3.0,
+      "description": "Sailing, boat and board sailing, windsurfing, ice sailing, general (Taylor Code 235)"
+    },
+    "setting": "outdoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SAILING",
+      "healthKit": "sailing",
+      "fit": {
+        "sport": "sailing",
+        "subSport": "generic"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "scuba-diving",
+    "name": {
+      "de": "Gerätetauchen",
+      "en": "Scuba diving"
+    },
+    "category": "water",
+    "met": 5.8,
+    "compendium": {
+      "code": "18204",
+      "met": 5.8,
+      "description": "Scuba diving, general, moderate effort"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SCUBA_DIVING",
+      "healthKit": "underwaterDiving",
+      "fit": {
+        "sport": "diving",
+        "subSport": "generic"
+      }
+    },
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Water Activities",
+        "url": "https://pacompendium.com/water-activities/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "high",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "horse-riding",
+    "name": {
+      "de": "Reiten",
+      "en": "Horse riding"
+    },
+    "category": "other",
+    "met": 5.5,
+    "compendium": {
+      "code": "15370",
+      "met": 5.5,
+      "description": "Horseback riding, general"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "equestrianSports",
+      "fit": {
+        "sport": "horsebackRiding",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "Health Connect has no riding type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "gymnastics",
+    "name": {
+      "de": "Turnen",
+      "en": "Gymnastics"
+    },
+    "category": "other",
+    "met": 3.8,
+    "compendium": {
+      "code": "15300",
+      "met": 3.8,
+      "description": "Gymnastics, general"
+    },
+    "setting": "indoor",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_GYMNASTICS",
+      "healthKit": "gymnastics",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "FIT has no gymnastics type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "trampoline",
+    "name": {
+      "de": "Trampolinspringen",
+      "en": "Trampoline"
+    },
+    "category": "other",
+    "met": 6.3,
+    "compendium": {
+      "code": "15700",
+      "met": 6.3,
+      "description": "Trampoline, recreational"
+    },
+    "setting": "both",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_GYMNASTICS",
+      "healthKit": "gymnastics",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "No platform has its own trampoline type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "skateboarding",
+    "name": {
+      "de": "Skateboarden",
+      "en": "Skateboarding"
+    },
+    "category": "other",
+    "met": 5.0,
+    "compendium": {
+      "code": "15580",
+      "met": 5.0,
+      "description": "Skateboarding, general, moderate effort"
+    },
+    "setting": "both",
+    "suggest": "liked",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_SKATING",
+      "healthKit": "skatingSports",
+      "fit": {
+        "sport": "generic",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "FIT has no skateboarding type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "archery",
+    "name": {
+      "de": "Bogenschießen",
+      "en": "Archery"
+    },
+    "category": "other",
+    "met": 4.3,
+    "compendium": {
+      "code": "15010",
+      "met": 4.3,
+      "description": "Archery (non-hunting)"
+    },
+    "setting": "both",
+    "suggest": "never",
+    "mapping": {
+      "healthConnect": "EXERCISE_TYPE_OTHER_WORKOUT",
+      "healthKit": "archery",
+      "fit": {
+        "sport": "archery",
+        "subSport": "generic"
+      }
+    },
+    "mappingNote": "Health Connect has no archery type.",
+    "sources": [
+      {
+        "title": "2024 Adult Compendium of Physical Activities: Sports",
+        "url": "https://pacompendium.com/sports/"
+      },
+      {
+        "title": "Android Developers: ExerciseSessionRecord (Health Connect)",
+        "url": "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord"
+      },
+      {
+        "title": "Apple Developer: HKWorkoutActivityType",
+        "url": "https://developer.apple.com/documentation/healthkit/hkworkoutactivitytype"
+      },
+      {
+        "title": "Garmin FIT JavaScript SDK, profile.js (Profile 21.223.0)",
+        "url": "https://github.com/garmin/fit-javascript-sdk/blob/main/src/profile.js"
+      }
+    ],
+    "confidence": "medium",
+    "lastReviewed": "2026-12-29"
   }
 ]

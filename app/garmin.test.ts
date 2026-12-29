@@ -180,7 +180,7 @@ describe('syncing', () => {
       {
         id: 'i2',
         start_date_local: '2026-12-07T07:00:00',
-        type: 'Kitesurf',
+        type: 'Velomobile',
         moving_time: 3600,
         source: 'GARMIN_CONNECT',
       },
@@ -245,7 +245,7 @@ describe('syncing', () => {
     const waiting = async () => (await garminStatus('p1'))!.state.unsorted!;
     await sync();
     const [kite] = await waiting();
-    expect(kite).toMatchObject({ type: 'Kitesurf', start: '2026-12-07T07:00', durationMin: 60 });
+    expect(kite).toMatchObject({ type: 'Velomobile', start: '2026-12-07T07:00', durationMin: 60 });
     await sortRecording('p1', kite!, 'surfing');
     // A second tap changes nothing.
     await sortRecording('p1', kite!, 'surfing');

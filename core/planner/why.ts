@@ -44,6 +44,7 @@ export const CATEGORIES: Record<ActivityCategory, I18nText> = {
   ball: { de: 'Ballsport', en: 'ball sports' },
   snow: { de: 'Wintersport', en: 'winter sports' },
   water: { de: 'Wassersport', en: 'water sports' },
+  other: { de: 'weitere Sportarten', en: 'other sports' },
 };
 
 const join = (parts: string[], and: string) =>

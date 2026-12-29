@@ -702,7 +702,8 @@
     "dance": "Tanzen und Aerobic",
     "ball": "Ballsport und Rückschlagspiele",
     "snow": "Wintersport",
-    "water": "Wassersport"
+    "water": "Wassersport",
+    "other": "Weitere Sportarten"
   },
   "activityGroups": {
     "liked": "Was du gern machst"

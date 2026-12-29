@@ -242,7 +242,7 @@ type Fit = { sport: string; subSport: string };
 /**
  * intervals.icu activity types (enum in the OpenAPI spec, https://intervals.icu/api/v1/docs, read 09.12.2026) in FIT
  * SDK profile terms (Garmin FIT SDK 21.223, `Sport`/`SubSport` in its profile, https://developer.garmin.com/fit/;
- * every name checked against the SDK's profile on 09.12.2026). The core
+ * every name checked against the SDK's profile on 09.12.2026, the sports of #280 on 29.12.2026). The core
  * only knows FIT (ActivityType.mapping.fit); types not listed here are asked about, never guessed.
  */
 export const INTERVALS_TO_FIT: Readonly<Record<string, Fit>> = {
@@ -286,6 +286,15 @@ export const INTERVALS_TO_FIT: Readonly<Record<string, Fit>> = {
   Canoeing: { sport: 'kayaking', subSport: 'generic' },
   StandUpPaddling: { sport: 'standUpPaddleboarding', subSport: 'generic' },
   Surfing: { sport: 'surfing', subSport: 'generic' },
+  Windsurf: { sport: 'windsurfing', subSport: 'generic' },
+  Kitesurf: { sport: 'kitesurfing', subSport: 'generic' },
+  Sail: { sport: 'sailing', subSport: 'generic' },
+  Golf: { sport: 'golf', subSport: 'generic' },
+  Padel: { sport: 'racket', subSport: 'padel' },
+  Pickleball: { sport: 'racket', subSport: 'pickleball' },
+  Rugby: { sport: 'rugby', subSport: 'generic' },
+  Handcycle: { sport: 'cycling', subSport: 'handCycling' },
+  Wheelchair: { sport: 'wheelchairPushWalk', subSport: 'generic' },
 };
 
 /** Several activities share these FIT names. Without a liked one among them, the recording is what its type says. */
@@ -335,7 +344,9 @@ export function toLogs(
       sourceRef: `${REF_PREFIX}${a.id}`,
       ...(a.device ? { device: a.device } : {}),
     };
-    const type = matchActivityType(INTERVALS_TO_FIT[a.type], types, likes, USUAL_TYPE[a.type]);
+    // An e-bike ride stays a bike ride, as before, for people who don't list the e-bike: their goals go on counting it.
+    const fitType = a.type === 'EBikeRide' && !likes.includes('e-bike') ? 'Ride' : a.type;
+    const type = matchActivityType(INTERVALS_TO_FIT[fitType], types, likes, USUAL_TYPE[a.type]);
     if (type) logs.push({ id: newId(), profileId, activityTypeId: type.id, ...recording });
     else unsorted.push({ ...recording, type: a.type });
   }

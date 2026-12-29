@@ -1602,6 +1602,50 @@ for (const lang of ['de', 'en'] as const) {
       expect(windows).toContainEqual({ day: 5, from: '20:00', to: '22:00' });
     });
 
+    test(`the sports of #280: in the setup, on "Heute" and among the likes (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await page.addInitScript((l) => localStorage.setItem('weekbeat.lang', l), lang);
+      await page.goto('/');
+      await page.getByRole('button', { name: t.setup.start }).click();
+      await page.getByRole('button', { name: t.setup.likes.more }).click();
+      const other = page.getByLabel(t.setup.likes.other);
+      await expect(other.locator(`optgroup[label="${t.activityCategories.other}"] option`)).toHaveCount(5);
+      for (const id of ['trampoline', 'padel', 'wheelchair-basketball']) {
+        await other.selectOption(id);
+        await page.getByRole('button', { name: t.setup.likes.add, exact: true }).click();
+      }
+      await check('1d-setup-new-sports');
+
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, {
+        profiles: [{ ...alex, hobbies: ['trampoline', 'padel'] }],
+        plannedSessions: [
+          {
+            id: 'jump',
+            profileId: alex.id,
+            activityTypeId: 'trampoline',
+            start: '2026-11-18T19:00',
+            durationMin: 45,
+            status: 'accepted',
+            why: { de: 'Deine Wahl.', en: 'Your choice.' },
+          },
+        ],
+      });
+      await tab(page, t.nav.today).click();
+      await expect(page.getByText(lang === 'de' ? 'Trampolinspringen' : 'Trampoline').first()).toBeVisible();
+      await check('1e-today-new-sport');
+      await openMe(page, lang, 'personen');
+      await page.getByRole('button', { name: t.settings.editPrefs_self, exact: true }).click();
+      await expect(page.locator('.hobby-kind summary', { hasText: `${t.activityCategories.other} (1)` })).toBeVisible();
+      await check('1f-likes-new-sports');
+    });
+
     test(`setup: a fixed date stands in every week, the rest goes around it (${lang})`, async ({ page }, info) => {
       const project = info.project.name;
       const check = async (name: string) => {
