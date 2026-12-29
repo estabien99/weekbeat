@@ -6,6 +6,7 @@ import {
   activeEnrollment,
   addMicroSet,
   focusRun,
+  inPool,
   isPaused,
   journeyChallenges,
   journeyMilestones,
@@ -22,7 +23,7 @@ import { rhythmOf } from '../forkGate.ts';
 import { localDateTime } from '../format.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { mixHash } from '../journeySongs.ts';
-import { stepGoal } from '../journeyText.ts';
+import { addLabel, stepGoal, todayText } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
@@ -161,7 +162,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
       <p>{paused ? t('journey.paused') : stepGoal(t, dateText, sp, exercise)}</p>
       {wink}
       <div className="actions">
-        {!paused && (
+        {!paused && !(inPool(exercise) && setsToday.length > 0) && (
           <button
             type="button"
             className="cta"
@@ -177,7 +178,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
               )
             }
           >
-            {t('journey.addSet')}
+            {addLabel(t, sp, exercise)}
             {quick.suffix}
           </button>
         )}
@@ -186,7 +187,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
         </a>
       </div>
       <div role="status">
-        {setsToday.length > 0 && <p className="meta">{t('journey.setsToday', { count: setsToday.length })}</p>}
+        {setsToday.length > 0 && <p className="meta">{todayText(t, exercise, setsToday.length)}</p>}
         {!plain && finds.found.some((f) => f.on === today) && <p>✦ {t('journey.finds.new')}</p>}
       </div>
       {setsToday.length > 0 && !paused && (

@@ -1,5 +1,6 @@
 import { adultWeeklyTarget, doseFor } from '../knowledge.ts';
 import { isPaused } from '../model/health.ts';
+import { inPool } from '../model/exercises.ts';
 import { blockActive, blockEnd } from '../model/practice.ts';
 import type { Id, IsoDate, PlannedSession, PracticeBlock, PracticeSet, Profile } from '../model/types.ts';
 import { isoWeekday } from '../week.ts';
@@ -75,7 +76,7 @@ export function suggestSnacks(
 ): SnackProposal[] {
   const focus = journeyFocusOf(profile, input);
   const exercise = focus && input.exercises?.find((e) => e.id === focus.exerciseId);
-  if (!focus || !exercise) return [];
+  if (!focus || !exercise || inPool(exercise)) return [];
   const strength = doseFor(exercise.category, input.rules) !== undefined;
   const wanted = (strength ? adultWeeklyTarget(input.rules)?.strengthDaysMin : undefined) ?? START_DAYS;
   const from = input.notBefore?.slice(0, 10) ?? input.weekStart;

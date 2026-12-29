@@ -21,7 +21,13 @@ const stretch: Journey = {
   steps: [step('a'), step('b')],
   finds: { ...journey.finds, unit: 'days' },
 };
-const exercises = [{ id: 'push' }, { id: 'easy', variantOf: 'push' }, { id: 'a' }, { id: 'b' }] as Exercise[];
+const exercises = [
+  { id: 'push', equipment: ['none'] },
+  { id: 'easy', variantOf: 'push', equipment: ['none'] },
+  { id: 'a', equipment: ['none'] },
+  { id: 'b', equipment: ['none'] },
+  { id: 'swim', equipment: ['pool'] },
+] as Exercise[];
 const run = (over: Partial<JourneyRun> = {}): JourneyRun => ({
   id: 'r',
   profileId: 'p',
@@ -51,6 +57,11 @@ const of = (sets: PracticeSet[], today: number, r = run(), j = journey) =>
 const close = [set(1, 34), set(3, 34), set(5, 34)];
 
 describe('journeyChallenges', () => {
+  it('has none in the water', () => {
+    const swimming = { ...stretch, steps: [step('swim')] };
+    expect(of([], 9, run({ knownStepIds: ['swim'] }), swimming)).toEqual({ done: [] });
+  });
+
   it('stays away until the skill is mastered and three other days came close', () => {
     expect(of([], 5)).toEqual({ done: [] });
     expect(of(close.slice(0, 2), 9)).toEqual({ done: [] });

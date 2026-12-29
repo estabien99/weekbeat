@@ -20,7 +20,7 @@ describe('pick one for me', () => {
     const runs = [{ journeyId: 'evening' }];
     for (let i = 0; i < 100; i++) {
       const j = surpriseJourney(journeys, runs, [], 'bridge', () => i / 100)!;
-      expect(['bridge', 'evening', 'kettlebell', 'pull-up', 'rope']).not.toContain(j.id);
+      expect(['bridge', 'evening', 'kettlebell', 'pull-up', 'rope', 'swimming']).not.toContain(j.id);
     }
   });
 
@@ -41,6 +41,8 @@ describe('the few journeys shown first', () => {
 
   it('starts with what goes with the sports, each once', () => {
     expect(ids(['mtb', 'cycling', 'day-hike'])).toEqual(['out-of-the-saddle', 'sure-footed', 'push-up']);
+    expect(ids(['swimming-laps'])[0]).toBe('swimming');
+    expect(ids(['yoga'])).not.toContain('swimming');
     expect(ids(['day-hike', 'boxing'])).toEqual(['sure-footed', 'round-one', 'push-up']);
   });
 
