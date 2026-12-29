@@ -1,15 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCK_HASH, blockExerciseFromHash, blockHash, isBlockHash } from './pathPages.ts';
+import {
+  BLOCK_HASH,
+  blockHash,
+  isBlockHash,
+  isJourneyHash,
+  journeyHash,
+  pathIdFromHash,
+  rhythmHash,
+} from './pathPages.ts';
 
 describe('block hash', () => {
   it('round-trips an exercise id', () => {
-    expect(blockExerciseFromHash(blockHash('push-up'))).toBe('push-up');
-    expect(blockExerciseFromHash(blockHash('own/ü 1'))).toBe('own/ü 1');
+    expect(pathIdFromHash(blockHash('push-up'))).toBe('push-up');
+    expect(pathIdFromHash(blockHash('own/ü 1'))).toBe('own/ü 1');
+  });
+
+  it('does the same for a skill and a routine', () => {
+    expect(pathIdFromHash(journeyHash('bridge'))).toBe('bridge');
+    expect(isJourneyHash(journeyHash('bridge'))).toBe(true);
+    expect(pathIdFromHash(rhythmHash('mtb-balance'))).toBe('mtb-balance');
+    expect(pathIdFromHash('#/ich/spiel')).toBeUndefined();
   });
 
   it('reads no exercise from the bare page or a broken link', () => {
     for (const h of [BLOCK_HASH, `${BLOCK_HASH}/`, `${BLOCK_HASH}/%E0%A4%A`]) {
-      expect(blockExerciseFromHash(h)).toBeUndefined();
+      expect(pathIdFromHash(h)).toBeUndefined();
       expect(isBlockHash(h)).toBe(true);
     }
     expect(isBlockHash('#/blockade')).toBe(false);

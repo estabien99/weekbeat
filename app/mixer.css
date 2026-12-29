@@ -1,0 +1,274 @@
+/* "Entdecken" (#230): the mixer with its cables, and the record crate below it. */
+.mixer,
+.crate {
+  max-width: 640px;
+}
+.mixer p,
+.crate p {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.mixer-desk {
+  position: relative;
+  display: grid;
+  gap: 34px;
+}
+.mixer-desk > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mixer-desk path {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.mixer-desk path.lit {
+  stroke: var(--mark);
+  stroke-width: 4;
+  opacity: 1;
+}
+.mixer-row {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.mixer-row > p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+/* A cable passes behind the words, not through them. */
+.mixer-row > p > span {
+  padding-right: 6px;
+  background: var(--mixer-ground, var(--surface));
+  color: var(--muted);
+}
+.mixer-row > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
+  gap: 14px 12px;
+}
+@media (min-width: 600px) {
+  .mixer-row > ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  }
+}
+.mixer-row li {
+  display: grid;
+}
+button.mixer-pad {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 5px;
+  border: 2px solid var(--field-line);
+  border-radius: var(--r-md);
+  background: var(--pad-plan, var(--surface-2));
+  color: var(--on-plan, var(--text));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.mixer-pad > span {
+  min-width: 0;
+}
+.mixer-sub {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+button.mixer-pad.goal {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* Not there yet: an outline to fill. */
+button.mixer-pad.open {
+  border-style: dashed;
+  background: var(--surface);
+  color: var(--text);
+}
+button.mixer-pad.on {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+button.mixer-pad[aria-pressed='true'] {
+  outline: 4px solid var(--text);
+  outline-offset: 2px;
+}
+button.mixer-pad:focus-visible {
+  outline: 4px double var(--focus);
+  outline-offset: 3px;
+}
+.mixer-lcd {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  overflow-wrap: anywhere;
+}
+/* The display of the desk stands above the pads: a tap changes it in view, and the pads stay where they are. */
+.mixer > .mixer-lcd {
+  align-content: space-between;
+  min-height: 10.5rem;
+  margin-bottom: 6px;
+}
+.mixer-lcd [role='status'] {
+  display: grid;
+  gap: 4px;
+}
+.mixer-lcd a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+}
+.mixer-lcd a:focus-visible {
+  outline-color: var(--lcd-ink);
+}
+.mixer-lcd p,
+.mixer-lcd dl,
+.mixer-lcd dd {
+  margin: 0;
+}
+.mixer-lcd dl {
+  display: grid;
+  gap: 6px;
+}
+.mixer-lcd dt {
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.mixer-lcd .mixer-name {
+  font-family: var(--font-name);
+  font-size: 1.6rem;
+  line-height: 1.05;
+}
+
+.crate-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+:root .crate-moods button.ghost[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.crate-covers {
+  --sleeve-ink: #14235c;
+  --sleeve-light: #ffffff;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 8.5rem), 1fr));
+  gap: 16px 14px;
+}
+@media (min-width: 600px) {
+  .crate-covers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+button.crate-cover {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  padding: 0 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.record-cover {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--sleeve-ink);
+  border-radius: 6px;
+}
+.crate-cover[aria-pressed='true'] .record-cover {
+  outline: 4px solid var(--mark);
+  outline-offset: 3px;
+}
+.crate-cover[aria-pressed='true'] > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.record-cover path,
+.record-cover circle {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.record-cover .ink,
+.record-cover .disc {
+  fill: var(--sleeve-ink);
+}
+.record-cover .light-fill {
+  fill: var(--sleeve-light);
+}
+.record-cover .line,
+.record-cover .thin {
+  fill: none;
+  stroke: var(--sleeve-ink);
+  stroke-width: 11;
+}
+.record-cover .thin {
+  stroke-width: 5;
+}
+.record-cover .thin.light {
+  stroke: var(--sleeve-light);
+}
+.record-cover.ground-0 rect {
+  fill: #ff8a6b;
+}
+.record-cover.ground-1 rect {
+  fill: #ffd034;
+}
+.record-cover.ground-2 rect {
+  fill: #8be0f5;
+}
+
+:root[data-theme='drum'] .mixer {
+  --mixer-ground: var(--bg);
+}
+:root[data-theme='drum'] button.mixer-pad {
+  border-color: var(--pad-plan);
+  box-shadow: 0 4px 0 var(--pad-plan-shade);
+}
+:root[data-theme='drum'] button.mixer-pad.goal {
+  border-color: var(--accent);
+  box-shadow: 0 4px 0 var(--accent-shade);
+}
+:root[data-theme='drum'] button.mixer-pad.open {
+  border-color: var(--field-line);
+  box-shadow: none;
+}
+:root[data-theme='drum'] .mixer-lcd {
+  border: 6px solid var(--lcd-frame);
+}
+
+:root[data-theme='drum'] .crate-moods button.ghost[aria-pressed='true'] {
+  box-shadow: 0 4px 0 var(--accent-shade);
+}

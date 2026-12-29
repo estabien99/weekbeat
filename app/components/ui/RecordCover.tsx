@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react';
+import type { CrateRecord } from '../../crate.ts';
+
+/** Simple drawings in the colours of the look; the title below says what the record is. */
+const ART: Record<string, ReactNode> = {
+  // Someone in a push-up.
+  strength: (
+    <>
+      <path className="line" d="M16 88L78 64M74 66L80 92" />
+      <circle className="ink" cx="94" cy="56" r="10" />
+      <path className="ink" d="M0 98H120V120H0Z" />
+    </>
+  ),
+  // On one leg, arms out.
+  balance: (
+    <>
+      <circle className="ink" cx="60" cy="24" r="10" />
+      <path className="line" d="M60 38V70L60 102M28 50H92M60 70L84 84 76 98" />
+      <path className="ink" d="M0 104H120V120H0Z" />
+    </>
+  ),
+  // Sitting, reaching for the feet.
+  mobility: (
+    <>
+      <path className="line" d="M32 92H102V78M32 92L44 58M46 62L86 78" />
+      <circle className="ink" cx="52" cy="38" r="11" />
+      <path className="ink" d="M0 101H120V120H0Z" />
+    </>
+  ),
+  // A jump with the rope.
+  endurance: (
+    <>
+      <path className="thin" d="M30 60C22 -6 98 -6 90 60 96 122 24 122 30 60" />
+      <circle className="ink" cx="60" cy="36" r="9" />
+      <path className="line" d="M60 48V74L52 92M60 74L68 92M34 60L60 54 86 60" />
+    </>
+  ),
+  // The same groove every week.
+  routine: (
+    <>
+      <circle className="disc" cx="60" cy="60" r="46" />
+      <path className="thin light" d="M60 30A30 30 0 1 1 30 60" />
+      <circle className="light-fill" cx="60" cy="60" r="10" />
+    </>
+  ),
+  story: (
+    <>
+      <path className="ink" d="M0 78H120V120H0Z" />
+      <path className="light-fill" d="M52 120L58 78H62L68 120Z" />
+      <path className="ink" d="M34 44H86V74H34Z" />
+      <path className="light-fill" d="M40 50H56V60H40ZM64 50H80V60H64Z" />
+      <circle className="ink" cx="46" cy="76" r="6" />
+      <circle className="ink" cx="74" cy="76" r="6" />
+    </>
+  ),
+  big: (
+    <>
+      <circle className="light-fill" cx="92" cy="28" r="13" />
+      <path className="ink" d="M0 104L44 34 66 70 80 52 120 104V120H0Z" />
+      <path className="line" d="M44 34V12" />
+      <path className="light-fill" d="M46 12L66 19 46 26Z" />
+    </>
+  ),
+  block: (
+    <>
+      <path className="ink" d="M18 72H42V102H18ZM48 54H72V102H48ZM78 30H102V102H78Z" />
+      <path className="line" d="M10 106H110" />
+    </>
+  ),
+  meet: (
+    <>
+      <circle className="ink" cx="40" cy="42" r="13" />
+      <circle className="light-fill" cx="80" cy="42" r="13" />
+      <path className="ink" d="M16 104C16 48 64 48 64 104Z" />
+      <path className="light-fill" d="M56 104C56 48 104 48 104 104Z" />
+    </>
+  ),
+  track: (
+    <>
+      <circle className="disc" cx="60" cy="60" r="48" />
+      <circle className="thin light" cx="60" cy="60" r="34" />
+      <circle className="thin light" cx="60" cy="60" r="24" />
+      <circle className="light-fill" cx="60" cy="60" r="11" />
+    </>
+  ),
+  song: (
+    <>
+      <path className="line" d="M42 90V32L88 22V80" />
+      <circle className="ink" cx="32" cy="90" r="12" />
+      <circle className="ink" cx="78" cy="80" r="12" />
+    </>
+  ),
+};
+const GROUNDS = 3;
+
+export function RecordCover({ record }: { record: CrateRecord }) {
+  const art = record.kind === 'journey' ? record.journey.area : record.kind;
+  // Always the same ground for the same record.
+  const ground = [...record.id].reduce((n, c) => n + c.charCodeAt(0), 0) % GROUNDS;
+  return (
+    <svg className={`record-cover ground-${ground}`} viewBox="0 0 120 120" aria-hidden="true">
+      <rect width="120" height="120" />
+      {ART[art]}
+    </svg>
+  );
+}

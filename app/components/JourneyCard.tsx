@@ -54,12 +54,21 @@ const areas = JOURNEY_AREAS.filter((area) => journeys.some((j) => j.area === are
  * Journeys (#139): a map of skills that unlock one after the other. A step opens the next one when the person beats
  * their own test or has practised it on a few days; unlocked skills stay free to practise. No norm, no deadline.
  */
-export function JourneyCard({ profile, today }: { profile: Profile; today: string }) {
+export function JourneyCard({
+  profile,
+  today,
+  startWith,
+}: {
+  profile: Profile;
+  today: string;
+  /** The skill shown first. */
+  startWith?: Id;
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const dateText = useDateText();
   const resultId = useId();
-  const [chosen, setChosen] = useState<Id>();
+  const [chosen, setChosen] = useState(startWith);
   const [picked, setPicked] = useState<Id>();
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState('');

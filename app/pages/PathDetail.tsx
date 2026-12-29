@@ -18,7 +18,7 @@ export function PathDetail({
 }: {
   profile: Profile;
   part: PathPart;
-  /** Block page: the exercise to start with. */
+  /** The exercise, skill or routine to show first. */
   startWith?: string;
 }) {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export function PathDetail({
         <a href={PATH_HASH}>‹ {t('track.back')}</a>
       </p>
       {part === 'journey' ? (
-        <JourneyCard profile={profile} today={today} />
+        <JourneyCard profile={profile} today={today} startWith={startWith} />
       ) : part === 'block' ? (
         <PracticeCard profile={profile} data={data} today={today} startWith={startWith} />
       ) : (
@@ -45,8 +45,8 @@ export function PathDetail({
             <h2>{t('path.rhythm.title')}</h2>
             <p className="muted">{t('path.rhythm.intro')}</p>
           </div>
-          <PathSuggestions profile={profile} data={data} today={today} />
-          <PathCard profile={profile} data={data} today={today} />
+          {!startWith && <PathSuggestions profile={profile} data={data} today={today} />}
+          <PathCard profile={profile} data={data} today={today} startWith={startWith} />
         </>
       )}
     </div>

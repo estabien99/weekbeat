@@ -248,13 +248,9 @@
       "done": "Aufgefrischt: „{{step}}“ ist wieder geschafft."
     },
     "links": {
-      "label": "Alles zum Entdecken",
       "blockText": "2–4 Wochen gezielt an einer Übung, mit Test am Anfang und am Ende",
-      "blockRunning": "Läuft: {{name}}",
       "rhythm": "Routinen",
-      "rhythmText": "Feste Gewohnheiten für die Woche und für kurze Pausen",
-      "more": "Mehr entdecken",
-      "trackText": "Deine Woche als Musik. Jede Einheit spielt ein Instrument."
+      "rhythmText": "Feste Gewohnheiten für die Woche und für kurze Pausen"
     },
     "rhythm": {
       "title": "Deine Routine",
@@ -2501,5 +2497,127 @@
     "none": "Dafür passt gerade nichts. Mit mehr Minuten geht vielleicht etwas.",
     "goalMet": "Dein Wochenziel hast du schon erreicht. Das hier ist eine Zugabe, kein Muss.",
     "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen."
+  },
+  "mixer": {
+    "title": "Dein Mischpult",
+    "intro": "Tipp auf ein Feld: Die Kabel zeigen, was womit zusammenhängt.",
+    "rows": {
+      "does": "Du machst",
+      "grows": "Das wächst",
+      "goals": "Deine Ziele",
+      "opens": "Das öffnet sich"
+    },
+    "any": "Einheiten",
+    "mini": "Kurze Übungen",
+    "long": "Lange Einheit",
+    "week": "Deine Woche",
+    "routine": "Routine",
+    "learn": "+ Etwas lernen",
+    "aim": "+ Großes Ziel",
+    "done_one": "{{count}}-mal geschafft",
+    "done_other": "{{count}}-mal geschafft",
+    "planned_one": "{{count}}-mal geplant",
+    "planned_other": "{{count}}-mal geplant",
+    "days_one": "an {{count}} Tag",
+    "days_other": "an {{count}} Tagen",
+    "goal": {
+      "sessions": "{{done}} von {{target}}",
+      "minutes": "{{done}} von {{target}} Min.",
+      "distance": "{{done}} von {{target}} km"
+    },
+    "paused": "Pause",
+    "fork": "Weg teilt sich",
+    "finished": "geschafft",
+    "nextStep": "nächster Schritt",
+    "direction": "Neue Richtung",
+    "together": "braucht zwei Dinge",
+    "found": "offen",
+    "hidden": "Versteckt",
+    "from": "Dazu trägt bei: {{names}}.",
+    "to": "Bringt voran: {{names}}.",
+    "toToday": "Zu „Heute“",
+    "toGoals": "Ziele ändern",
+    "toBig": "Zum großen Ziel",
+    "toSkill": "Zur Übung",
+    "about": {
+      "sport": "Diese Woche {{done}}-mal geschafft, {{planned}}-mal geplant.",
+      "mini": "Ein paar Sätze oder eine kurze Pause zwischendurch. Sie zählen nie als Einheit.",
+      "goal": "Hier läuft alles zusammen. Nichts auf dieser Seite macht dein Wochenziel größer.",
+      "big": "Dein großer Tag: {{date}}.",
+      "step": "Öffnet sich, sobald dein jetziger Schritt sitzt.",
+      "fork": "Zwei Dinge zusammen öffnen hier etwas Neues: deine Übung und deine Routine „{{name}}“.",
+      "forkMissing": "Zwei Dinge zusammen öffnen hier etwas Neues: deine Übung und die Routine „{{name}}“. Die Routine läuft noch nicht.",
+      "find": "Wenn du deine Übung weiter machst, taucht hier etwas auf. Pausen kosten nichts.",
+      "story": "Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
+      "storyReady": "Hier geht es gerade weiter. Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
+      "aim": "Eine lange Tour oder ein Lauf an einem Tag deiner Wahl. Danach wächst deine lange Einheit darauf zu."
+    }
+  },
+  "crate": {
+    "title": "Plattenkiste",
+    "intro": "Worauf hast du Lust?",
+    "does": "Du machst",
+    "feeds": "Bringt voran",
+    "opens": "Öffnet",
+    "look": "„{{name}}“ ansehen",
+    "more": "Andere zeigen",
+    "all": "Alle Übungen zeigen",
+    "allRoutines": "Alle Routinen zeigen",
+    "moods": {
+      "you": "Für dich",
+      "short": "Kurz",
+      "outside": "Draußen",
+      "big": "Etwas Großes",
+      "together": "Zu zweit",
+      "music": "Musik"
+    },
+    "journey": {
+      "pool": "{{count}} Schritte im Schwimmbad, am besten mit jemandem, der gut schwimmt",
+      "does_one": "{{count}} Schritt, mit kurzen Übungstagen",
+      "does_other": "{{count}} Schritte, mit kurzen Übungstagen",
+      "opens": "Schritt für Schritt die nächste Übung",
+      "fork": "Neue Übungen, und mit der Routine „{{name}}“ zusammen eine neue Richtung"
+    },
+    "routine": {
+      "feeds": "Dein Wochenziel. Weekbeat plant passende Einheiten dafür ein.",
+      "breaks": "Kurze Pausen an mehr Tagen",
+      "opens": "Schritt für Schritt die nächste Stufe",
+      "fork": "Zusammen mit der passenden Übung eine neue Richtung: {{names}}"
+    },
+    "story": {
+      "does": "Deine Einheiten, so wie geplant",
+      "feeds": "Eine Geschichte, in der du entscheidest",
+      "opens": "Mit jeder Einheit eine neue Szene, bis zu {{max}} in der Woche"
+    },
+    "big": {
+      "title": "Großes Ziel",
+      "does": "Jede Woche eine lange Einheit, die langsam wächst",
+      "feeds": "Deine Tour oder deinen Lauf an einem Tag deiner Wahl",
+      "opens": "Den Weg dorthin, Woche für Woche"
+    },
+    "block": {
+      "title": "Übungsblock",
+      "does": "2–4 Wochen gezielt eine Übung",
+      "feeds": "Genau diese Übung",
+      "opens": "Den Vergleich: dein Test am Anfang und am Ende"
+    },
+    "meet": {
+      "title": "Jemanden fragen",
+      "does": "Eine geplante Einheit antippen und die Einladung verschicken",
+      "feeds": "Dein Wochenziel, nur nicht allein",
+      "opens": "Eine Verabredung in deiner Woche"
+    },
+    "track": {
+      "title": "Dein Track",
+      "does": "Deine Woche, so wie sie ist",
+      "feeds": "Nichts, das ist nur zum Hören",
+      "opens": "Jede Einheit spielt ein Instrument"
+    },
+    "song": {
+      "title": "Dein Song",
+      "does": "Die Übung, die du lernst",
+      "feeds": "Nichts, das ist nur zum Hören",
+      "opens": "Jeder geschaffte Schritt bringt ein Instrument"
+    }
   }
 }

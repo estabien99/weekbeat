@@ -58,9 +58,11 @@ export function suggestJourneys(
   gear: readonly Equipment[],
   hobbies: readonly Id[],
   count = 3,
+  /** Go on with all others once these run out. */
+  others = false,
 ): Journey[] {
   const forSports = [...new Set(hobbies.flatMap((h) => FOR_SPORT[h] ?? []))].slice(0, count - 1);
-  const ids = new Set([...forSports, ...FOR_ALL]);
+  const ids = new Set([...forSports, ...FOR_ALL, ...(others ? journeys.map((j) => j.id) : [])]);
   return [...ids]
     .flatMap((id) => journeys.find((j) => j.id === id) ?? [])
     .filter((j) => !runs.some((r) => r.journeyId === j.id) && gearFits(j, gear))
