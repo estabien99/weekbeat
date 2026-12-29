@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { journeyDays, type JourneyFocus, type Lang, type PlannedSession } from '../../core/index.ts';
+import { inPool, journeyDays, type JourneyFocus, type Lang, type PlannedSession } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 
@@ -21,20 +21,23 @@ export function WeekJourney({
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const exercise = exerciseLibrary.find((e) => e.id === focus.exerciseId);
+  const pool = inPool(exercise);
   const count = journeyDays(focus, weekStart, sessions).length;
   const text =
     count > 0
       ? t('week.journeyDays', { count })
-      : suggested
+      : suggested && !pool
         ? t('week.journeySuggested', { count: suggested })
         : t('week.journeyNone');
   return (
     <section className="card week-journey" aria-labelledby="week-journey">
       <p className="step">{t('week.journey', { name: focus.journeyName[lang] })}</p>
-      <h3 id="week-journey">{exerciseLibrary.find((e) => e.id === focus.exerciseId)?.name[lang]}</h3>
+      <h3 id="week-journey">{exercise?.name[lang]}</h3>
       <p className="muted">
         {text}
-        {count === 0 && suggested === undefined && ` ${t('week.journeyHint', { button: planLabel })}`}
+        {count === 0 && pool && ` ${t('journey.pool.week')}`}
+        {count === 0 && !pool && suggested === undefined && ` ${t('week.journeyHint', { button: planLabel })}`}
       </p>
       <a href={JOURNEY_HASH}>{t('journey.now.open')}</a>
     </section>

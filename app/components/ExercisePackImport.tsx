@@ -23,7 +23,7 @@ function summary(pack: ExercisePack, stored: Exercise[]) {
   const licences = new Set<string>();
   const authors = new Set<string>();
   for (const e of pack.exercises) {
-    if (e.source.kind === 'own') continue;
+    if (e.source.kind === 'own' || e.source.kind === 'weekbeat') continue;
     licences.add(licenceName(e.source.licence));
     for (const a of e.source.authors) authors.add(a);
   }

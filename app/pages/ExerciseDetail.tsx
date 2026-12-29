@@ -110,7 +110,9 @@ export function ExerciseDetail({ exerciseId, activeId }: { exerciseId: Id; activ
           <section className="card stack" aria-labelledby="exercise-muscles">
             <h3 id="exercise-muscles">{t('exercises.muscles')}</h3>
             {exercise.primary.length + exercise.secondary.length === 0 ? (
-              <p className="muted">{exercise.source.kind === 'own' ? '–' : t('exercises.noMuscles')}</p>
+              <p className="muted">
+                {['own', 'weekbeat'].includes(exercise.source.kind) ? '–' : t('exercises.noMuscles')}
+              </p>
             ) : (
               <dl className="muscle-facts">
                 {exercise.primary.length > 0 && (
@@ -208,6 +210,21 @@ function Attribution({ exercise }: { exercise: Exercise }) {
       <h3 id="exercise-source">{t('exercises.source')}</h3>
       {s.kind === 'own' ? (
         <p>{t('exercises.ownSource')}</p>
+      ) : s.kind === 'weekbeat' ? (
+        <>
+          <p>{t('exercises.byWeekbeat')}</p>
+          <ul>
+            {s.basedOn.map((b) => (
+              <li key={b.url}>
+                <a href={b.url} target="_blank" rel="noopener noreferrer">
+                  {b.title}
+                  <span className="sr-only"> {t('common.newTab')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p>{t('exercises.sharedAs')}</p>
+        </>
       ) : (
         <>
           <p>

@@ -45,6 +45,7 @@ export function SessionEditor({
   workoutId,
   startWith,
   own,
+  activityId,
   onDone,
   onCancel,
 }: {
@@ -63,6 +64,8 @@ export function SessionEditor({
   startWith?: Exercise;
   /** Starts with the person's own activities, not with a workout (something to do with a friend). */
   own?: boolean;
+  /** The activity offered first for a new session. */
+  activityId?: Id;
   onDone: (text: string) => void;
   onCancel: () => void;
 }) {
@@ -85,9 +88,11 @@ export function SessionEditor({
         : session.workout
           ? WORKOUT + session.workout.templateId
           : ACTIVITY + session.activityTypeId
-      : !own && (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
-        ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
-        : ACTIVITY + (activities[0]?.id ?? ''),
+      : activityId
+        ? ACTIVITY + activityId
+        : !own && (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+          ? WORKOUT + (workoutId ?? WORKOUT_TEMPLATES[0]?.id)
+          : ACTIVITY + (activities[0]?.id ?? ''),
   );
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
   const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);

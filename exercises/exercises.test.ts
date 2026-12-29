@@ -40,6 +40,16 @@ describe('exercise library', () => {
 
   it.each(exerciseLibrary.map((e) => [e.id, e] as const))('%s is attributed and licensed', (_id, e) => {
     const s = e.source;
+    if (s.kind === 'weekbeat') {
+      // Written by us: what we read is named, and it says so in the app.
+      expect(s.licence).toBe('CC-BY-SA-4.0');
+      expect(s.basedOn.length).toBeGreaterThan(0);
+      for (const b of s.basedOn) {
+        expect(b.title.trim()).not.toBe('');
+        expect(b.url).toMatch(/^https:\/\//);
+      }
+      return;
+    }
     expect(s.kind).toBe('wger');
     if (s.kind !== 'wger') return;
     expect(s.uuid).toMatch(uuid);
@@ -66,6 +76,12 @@ describe('exercise library', () => {
     expect(e.equipment.length).toBeGreaterThan(0);
     for (const q of e.equipment) expect(EQUIPMENT).toContain(q);
     if (e.sides) expect(['each', 'alternating']).toContain(e.sides);
+  });
+
+  it('keeps what is practised in the water out of workouts', () => {
+    const water = exerciseLibrary.filter((e) => e.equipment.includes('pool'));
+    expect(water).toHaveLength(8);
+    for (const e of water) expect(e).toMatchObject({ journeyOnly: true, category: 'cardio', equipment: ['pool'] });
   });
 
   it('marks the exercises held in one position as holds', () => {

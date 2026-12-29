@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ValidationError, addMicroSet, removePracticeSet, type Lang, type Profile } from '../../core/index.ts';
+import { ValidationError, addMicroSet, inPool, removePracticeSet, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
@@ -25,7 +25,7 @@ export function MicroJourney({ profile, today }: { profile: Profile; today: stri
   }, [profile.id, today]);
   const focus = data && journeyFocusFrom(data, profile.id, today);
   const exercise = focus && exerciseLibrary.find((e) => e.id === focus.exerciseId);
-  if (!exercise || focus.snacksOn.includes(today)) return null;
+  if (!exercise || inPool(exercise) || focus.snacksOn.includes(today)) return null;
 
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && !s.blockId && s.at.startsWith(today))

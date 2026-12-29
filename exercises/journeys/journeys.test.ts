@@ -15,6 +15,8 @@ const CLAIMS =
   /schmerz|pain|linder|reliev|heil|heal|therap|rehab|verletz|injur|krankheit|disease|abnehm|lose weight|fett|\bfat\b|kalorie|calorie|stoffwechsel|metabolism/i;
 const DOSES = /\d+\s*(sek|sec|s\b|min|wiederhol|rep|mal\b|times|runde|round|satz|sets?\b)/i;
 
+const inWater = (j: Journey) =>
+  j.steps.every((s) => exerciseLibrary.find((e) => e.id === s.exerciseId)?.equipment.includes('pool'));
 const branches = (j: Journey) => j.fork?.branches ?? [];
 const allSteps = (j: Journey) => [...j.steps, ...branches(j).flatMap((b) => b.steps)];
 const texts = (j: Journey) => [
@@ -52,7 +54,9 @@ describe('journey files', () => {
       ).toBe(true);
       if (s.goal.kind === 'practise') {
         // Different days, spread as the person likes: a small first number, never "every day".
-        expect(Number.isInteger(s.goal.days) && s.goal.days >= 2 && s.goal.days <= 6).toBe(true);
+        // Swimming a distance once is enough.
+        const least = inWater(j) ? 1 : 2;
+        expect(Number.isInteger(s.goal.days) && s.goal.days >= least && s.goal.days <= 6).toBe(true);
       } else expect(s.goal).toEqual({ kind: 'beat' });
     }
     expect(new Set(allSteps(j).map((s) => s.id)).size).toBe(allSteps(j).length);
@@ -87,7 +91,7 @@ describe('journey files', () => {
       expect(journeyId).not.toBe(j.id);
       // The unit fits what the steps ask people to do.
       const steps = allSteps(j).map((s) => exerciseLibrary.find((e) => e.id === s.exerciseId)!);
-      if (unit === 'days') expect(j.area).toBe('mobility');
+      if (unit === 'days') expect(j.area === 'mobility' || inWater(j)).toBe(true);
       else
         expect(steps.filter((e) => !!e.hold === (unit === 'seconds')).length * 2).toBeGreaterThanOrEqual(steps.length);
     },

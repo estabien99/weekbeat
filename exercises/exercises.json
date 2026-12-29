@@ -3749,5 +3749,313 @@
       "retrieved": "2026-12-23"
     },
     "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "crawl-glide",
+    "name": {
+      "de": "Gleiten",
+      "en": "Gliding"
+    },
+    "steps": {
+      "de": [
+        "Stoß dich im hüfttiefen Wasser sanft vom Rand ab, die Arme lang nach vorn.",
+        "Leg das Gesicht ins Wasser und schau zum Boden.",
+        "Mach dich lang und flach, bis du von selbst langsamer wirst. Dann stell dich hin.",
+        "Atme dabei ruhig ins Wasser aus."
+      ],
+      "en": [
+        "In waist-deep water, push off gently from the wall with your arms stretched forward.",
+        "Put your face in the water and look at the bottom.",
+        "Stay long and flat until you slow down by yourself. Then stand up.",
+        "Breathe out calmly into the water as you go."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Swim England: Teaching the four strokes",
+          "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+        },
+        {
+          "title": "Swim England: Improving Front Crawl technique",
+          "url": "https://www.swimming.org/masters/improving-front-crawl-technique/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "crawl-kick",
+    "name": {
+      "de": "Kraulbeinschlag",
+      "en": "Crawl kick"
+    },
+    "steps": {
+      "de": [
+        "Halt dich an einem Schwimmbrett oder am Rand fest.",
+        "Schlag aus der Hüfte, die Beine fast gestreckt, die Füße locker.",
+        "Schlag klein und gleichmäßig. Die Füße kommen kaum aus dem Wasser."
+      ],
+      "en": [
+        "Hold on to a kickboard or the wall.",
+        "Kick from your hips with your legs nearly straight and your feet loose.",
+        "Keep it small and even. Your feet hardly leave the water."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Swim England: Teaching the four strokes",
+          "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+        },
+        {
+          "title": "Swim England: Improving Front Crawl technique",
+          "url": "https://www.swimming.org/masters/improving-front-crawl-technique/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "crawl-arms",
+    "name": {
+      "de": "Kraularme",
+      "en": "Crawl arms"
+    },
+    "steps": {
+      "de": [
+        "Geh zuerst im brusttiefen Wasser und üb die Arme im Gehen.",
+        "Tauch eine Hand vor der Schulter ein und streck sie nach vorn.",
+        "Zieh das Wasser unter dir nach hinten bis zum Oberschenkel, dann kommt der Ellbogen zuerst heraus.",
+        "Klappt das im Gehen, nimm es mit ins Gleiten."
+      ],
+      "en": [
+        "First walk through chest-deep water and practise the arms as you go.",
+        "Slip one hand in ahead of your shoulder and reach forward.",
+        "Pull the water back underneath you to your thigh, then lift your elbow out first.",
+        "Once it works walking, take it into your glide."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Swim England: Teaching the four strokes",
+          "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+        },
+        {
+          "title": "Swim England: Improving Front Crawl technique",
+          "url": "https://www.swimming.org/masters/improving-front-crawl-technique/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "crawl-breathing",
+    "name": {
+      "de": "Atmen zur Seite",
+      "en": "Breathing to the side"
+    },
+    "steps": {
+      "de": [
+        "Halt dich am Rand oder am Brett fest und atme mit dem Gesicht im Wasser aus.",
+        "Dreh den Kopf zur Seite, ein Ohr bleibt im Wasser. Hol kurz Luft.",
+        "Dreh das Gesicht zurück und atme gleich wieder aus. Halt die Luft nicht an.",
+        "Üb beide Seiten und bleib bei der, die dir leichter fällt."
+      ],
+      "en": [
+        "Hold the wall or a board and breathe out with your face in the water.",
+        "Turn your head to the side and keep one ear in the water. Take a short breath.",
+        "Turn your face back and start breathing out again. Do not hold your breath.",
+        "Try both sides and stay with the one that feels easier."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Swim England: Teaching the four strokes",
+          "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+        },
+        {
+          "title": "Swim England: Improving Front Crawl technique",
+          "url": "https://www.swimming.org/masters/improving-front-crawl-technique/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "crawl-timing",
+    "name": {
+      "de": "Alles zusammen",
+      "en": "Putting it together"
+    },
+    "steps": {
+      "de": [
+        "Schwimm nur ein kurzes Stück und mach am Rand Pause, so lange du magst.",
+        "Eine Hand taucht ein, während die andere noch zieht.",
+        "Atme dann ein, wenn der Arm auf deiner Seite aus dem Wasser kommt.",
+        "Lieber langsam und ruhig als schnell."
+      ],
+      "en": [
+        "Swim just a short stretch and rest at the wall for as long as you like.",
+        "One hand goes in while the other is still pulling.",
+        "Breathe in as the arm on your side leaves the water.",
+        "Better slow and calm than fast."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Swim England: Teaching the four strokes",
+          "url": "https://www.swimming.org/swimengland/teaching-the-four-strokes/"
+        },
+        {
+          "title": "Swim England: Improving Front Crawl technique",
+          "url": "https://www.swimming.org/masters/improving-front-crawl-technique/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "swim-200",
+    "name": {
+      "de": "200 Meter am Stück",
+      "en": "200 metres in one go"
+    },
+    "steps": {
+      "de": [
+        "Schwimm die Strecke ohne Pause, in deinem Tempo. Jede Schwimmart zählt.",
+        "Bleib auf einer Bahn, auf der du jederzeit an den Rand kommst.",
+        "So weit geht es auch beim deutschen Schwimmabzeichen in Bronze. Dort gibt es außerdem eine Zeit, Tauchen und Springen."
+      ],
+      "en": [
+        "Swim the distance without a break, at your own pace. Any stroke counts.",
+        "Stay in a lane where you can reach the wall at any time.",
+        "The German Bronze swimming badge asks for the same distance. It also has a time, diving and jumping."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "DLRG: Schwimmabzeichen",
+          "url": "https://www.dlrg.de/informieren/ausbildung/schwimmabzeichen/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "swim-400",
+    "name": {
+      "de": "400 Meter am Stück",
+      "en": "400 metres in one go"
+    },
+    "steps": {
+      "de": [
+        "Schwimm die Strecke ohne Pause, in deinem Tempo. Jede Schwimmart zählt.",
+        "Bleib auf einer Bahn, auf der du jederzeit an den Rand kommst.",
+        "So weit geht es auch beim deutschen Schwimmabzeichen in Silber. Dort gibt es außerdem eine Zeit, Tauchen und Springen."
+      ],
+      "en": [
+        "Swim the distance without a break, at your own pace. Any stroke counts.",
+        "Stay in a lane where you can reach the wall at any time.",
+        "The German silver swimming badge asks for the same distance. It also has a time, diving and jumping."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "DLRG: Schwimmabzeichen",
+          "url": "https://www.dlrg.de/informieren/ausbildung/schwimmabzeichen/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "swim-800",
+    "name": {
+      "de": "800 Meter am Stück",
+      "en": "800 metres in one go"
+    },
+    "steps": {
+      "de": [
+        "Schwimm die Strecke ohne Pause, in deinem Tempo. Jede Schwimmart zählt.",
+        "Bleib auf einer Bahn, auf der du jederzeit an den Rand kommst.",
+        "So weit geht es auch beim deutschen Schwimmabzeichen in Gold. Dort gibt es außerdem eine Zeit, Tauchen und Springen."
+      ],
+      "en": [
+        "Swim the distance without a break, at your own pace. Any stroke counts.",
+        "Stay in a lane where you can reach the wall at any time.",
+        "The German gold swimming badge asks for the same distance. It also has a time, diving and jumping."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["pool"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "DLRG: Schwimmabzeichen",
+          "url": "https://www.dlrg.de/informieren/ausbildung/schwimmabzeichen/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
   }
 ]

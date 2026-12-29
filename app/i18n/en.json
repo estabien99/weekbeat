@@ -1098,6 +1098,7 @@
     "harder": "Harder: {{name}}",
     "note": "Your note",
     "source": "Source",
+    "byWeekbeat": "Written by us after reading this:",
     "fromWger": "Based on a wger entry (exercise {{id}})",
     "fromPack": "From the exercise pack “{{pack}}”",
     "authors": "Original text by: {{list}}",
@@ -1116,6 +1117,7 @@
       "wger": "wger.de",
       "licenceLink": "CC BY-SA 4.0",
       "library": "Library",
+      "ours": "Written by Weekbeat",
       "pack": "Pack “{{pack}}”",
       "original": "Original on wger"
     },
@@ -1193,7 +1195,8 @@
     "dipBars": "Dip bars or a fixed bar",
     "bench": "Bench",
     "swissBall": "Exercise ball",
-    "jumpRope": "Jump rope"
+    "jumpRope": "Jump rope",
+    "pool": "Swimming pool"
   },
   "gear": {
     "title": "Gear at home",
@@ -1698,6 +1701,23 @@
     "together": "Active on the same day: {{days}}."
   },
   "journey": {
+    "pool": {
+      "tip": "A course or someone who swims well sees what you cannot see yourself. If you cannot swim yet, start with a course.",
+      "safe": "Practise in a pool with a lifeguard and where you can stand. Stop when you get tired or cold.",
+      "sources": "Where this comes from",
+      "source": "Source",
+      "notStarted": "Not started yet. After that you enter your days in the water here.",
+      "practise_one": "Practised in the water on {{done}} of {{count}} day.",
+      "practise_other": "Practised in the water on {{done}} of {{count}} days.",
+      "once": "Do it once and the next step opens. Take as many weeks as you like.",
+      "add": "Practised today",
+      "did": "Distance done",
+      "today": "Entered for today.",
+      "saved": "Entered.",
+      "week": "You practise when you are at the pool.",
+      "plan": "Plan a swim",
+      "planText": "A day in the water counts as a normal session for your week."
+    },
     "title": "Learn an exercise",
     "intro": "What would you like to be able to do, a pull-up for example? You practise one small step until it works. Then comes the next.",
     "choose": "Choose an exercise",
