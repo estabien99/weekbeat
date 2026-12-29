@@ -1,148 +1,207 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusRun, getHousehold, isPaused, type Lang, type Profile } from '../../core/index.ts';
+import { focusRun, isPaused, type Instrument, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
-import { MOODS, crateOf, goalOffers, recordText, type Mood } from '../crate.ts';
-import { db } from '../db.ts';
-import { errorText } from '../errorText.ts';
-import { loadJourneyData } from '../journeyData.ts';
+import {
+  MOODS,
+  crateFor,
+  crateOf,
+  goalOffers,
+  goesWith,
+  recordText,
+  type CrateInput,
+  type CrateRecord,
+  type Mood,
+} from '../crate.ts';
+import type { loadJourneyData } from '../journeyData.ts';
+import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
-import { plugIn, plugNotes, pluggable } from '../plugIn.ts';
-import { usePathWorld } from '../practiceData.ts';
+import { isPlain } from '../plain.ts';
+import { plugNotes, pluggable, type Pluggable } from '../plugIn.ts';
+import type { PathWorld } from '../practiceData.ts';
 import { RecordCover } from './ui/RecordCover.tsx';
 
 /** Covers shown at once: fewer for those who like it simple. */
 const COVERS = { few: 2, many: 4 };
 
-/** The record crate below the mixer: flick through what else there is, each with what it asks, feeds and opens. */
+/** The record crate below the stage: flick through what else there is; one that is pulled out says what it brings. */
 export function Crate({
   profile,
   today,
-  onPlugged,
+  world,
+  data,
+  place,
+  onPlace,
+  asked,
+  onAsk,
+  onPlug,
 }: {
   profile: Profile;
   today: string;
-  /** A record went onto the mixer as this pad. */
-  onPlugged: (pad: string) => void;
+  world: PathWorld;
+  data: Awaited<ReturnType<typeof loadJourneyData>> & Pick<CrateInput, 'gear'>;
+  /** Only what plays at this place of the stage. */
+  place?: Instrument;
+  onPlace: (place: Instrument | undefined) => void;
+  /** The record pulled out. */
+  asked?: CrateRecord;
+  onAsk: (record: CrateRecord | undefined) => void;
+  onPlug: (record: Pluggable) => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
   const [mood, setMood] = useState<Mood>('you');
   const [page, setPage] = useState(0);
-  const [picked, setPicked] = useState<string>();
-  const [error, setError] = useState('');
-  const world = usePathWorld(profile);
-  const data = useLiveQuery(
-    async () => ({
-      ...(await loadJourneyData(profile.id)),
-      gear: (await getHousehold(db))?.gear,
-    }),
-    [profile.id],
-  );
-  if (!world || !data) return null;
-
-  const crate = crateOf({ profile, today, world, ...data });
+  const plain = isPlain(profile);
+  const input = { profile, today, world, ...data };
+  const crate = crateOf(input);
   const moods = MOODS.filter((m) => crate[m].length > 0);
   const now = moods.includes(mood) ? mood : 'you';
-  const size = profile.style === 'personal' ? COVERS.many : COVERS.few;
-  const pages = Math.ceil(crate[now].length / size);
+  const records = place ? crateFor(place, input) : crate[now];
+  const size = profile.style === 'simple' ? COVERS.few : COVERS.many;
+  const pages = Math.max(1, Math.ceil(records.length / size));
   const from = (page % pages) * size;
-  const covers = crate[now].slice(from, from + size);
-  const record = covers.find((r) => r.id === picked) ?? covers[0]!;
-  const shown = recordText(record, t, lang);
-  const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
-  const plug = pluggable(record) && !isPaused(profile, today) ? record : undefined;
-  const notes = plug ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning }) : [];
-  const goal = goalOffers(profile, today).some((r) => r.id === record.id);
-  const turn = (to: Mood, n: number) => {
+  const covers = records.slice(from, from + size);
+  const turn = (to: Mood) => {
+    if (asked) onAsk(undefined);
+    onPlace(undefined);
     setMood(to);
-    setPage(n);
-    setPicked(undefined);
+    setPage(0);
+  };
+  const [seen, setSeen] = useState(place);
+  if (place !== seen) {
+    setSeen(place);
+    setPage(0);
+  }
+  const hint = (r: CrateRecord) => {
+    const sport = goesWith(r, profile);
+    if (sport) return { text: t('crate.goesWith', { name: sport.name[lang] }), star: true };
+    if (r.kind === 'journey') return { text: t('crate.skill') };
+    return r.kind === 'routine' ? { text: t('mixer.routine') } : undefined;
   };
 
   return (
-    <section className="card crate" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>{t('crate.title')}</h3>
+    <section className="crate" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`} tabIndex={-1}>
+        {t(plain ? 'crate.titlePlain' : 'crate.title')}
+      </h3>
       <p className="muted" id={`${id}-mood`}>
-        {t('crate.intro')}
+        {place ? t('crate.for', { place: t(`stage.places.${place}`) }) : t('crate.intro')}
       </p>
       <div className="crate-moods" role="group" aria-labelledby={`${id}-mood`}>
         {moods.map((m) => (
-          <button key={m} type="button" className="ghost" aria-pressed={m === now} onClick={() => turn(m, 0)}>
+          <button key={m} type="button" aria-pressed={!place && m === now} className="ghost" onClick={() => turn(m)}>
             {t(`crate.moods.${m}`)}
           </button>
         ))}
       </div>
-      <ul className="crate-covers">
-        {covers.map((r) => (
-          <li key={r.id}>
-            <button
-              type="button"
-              className="crate-cover"
-              aria-pressed={r.id === record.id}
-              onClick={() => setPicked(r.id)}
-            >
-              <RecordCover record={r} />
-              <span>{recordText(r, t, lang).title}</span>
-            </button>
-          </li>
+      {asked ? (
+        <Asked record={asked} {...{ profile, today, world, data, onPlug }} onBack={() => onAsk(undefined)} />
+      ) : (
+        <>
+          {covers.length > 0 ? (
+            <ul className="crate-covers">
+              {covers.map((r) => {
+                const small = hint(r);
+                return (
+                  <li key={r.id}>
+                    <button type="button" className="crate-cover" onClick={() => onAsk(r)}>
+                      <span className="sleeve" aria-hidden="true">
+                        <RecordCover record={r} />
+                      </span>
+                      <span>{recordText(r, t, lang).title}</span>
+                      {small && <span className={small.star ? 'crate-hint star' : 'crate-hint'}>{small.text}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p>{t('crate.none')}</p>
+          )}
+          <div className="actions">
+            {pages > 1 && (
+              <button type="button" className="ghost" onClick={() => setPage(page + 1)}>
+                {t('crate.more')}
+              </button>
+            )}
+            {place && place !== 'percussion' && (
+              <a className="btn" href={meHash('mix')}>
+                {t('mixer.toSports')}
+              </a>
+            )}
+          </div>
+          {!place && (now === 'short' || now === 'big') && (
+            <p>
+              <a href={now === 'short' ? JOURNEY_HASH : RHYTHM_HASH}>
+                {t(now === 'short' ? 'crate.all' : 'crate.allRoutines')}
+              </a>
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** A record pulled out of the crate: what it asks, feeds, opens and brings along; nothing starts before the tap. */
+function Asked({
+  record,
+  profile,
+  today,
+  world,
+  data,
+  onPlug,
+  onBack,
+}: {
+  record: CrateRecord;
+  profile: Profile;
+  today: string;
+  world: PathWorld;
+  data: Awaited<ReturnType<typeof loadJourneyData>>;
+  onPlug: (record: Pluggable) => void;
+  onBack: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const shown = recordText(record, t, lang);
+  const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
+  const rests = isPaused(profile, today);
+  const plug = pluggable(record) && !rests ? record : undefined;
+  const notes = plug ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning }) : [];
+  const goal = goalOffers(profile, today).some((r) => r.id === record.id);
+  return (
+    <div className="mixer-lcd crate-asked">
+      <h4 className="mixer-name" tabIndex={-1} data-shown={record.id}>
+        {plug ? t('crate.with', { name: shown.title }) : shown.title}
+      </h4>
+      <dl>
+        {(['does', 'feeds', 'opens'] as const).map((k) => (
+          <div key={k}>
+            <dt>{t(`crate.${k}`)}</dt>
+            <dd>{shown[k]}</dd>
+          </div>
         ))}
-      </ul>
-      <div className="mixer-lcd" role="status">
-        <p className="mixer-name">{shown.title}</p>
-        <dl>
-          {(['does', 'feeds', 'opens'] as const).map((k) => (
-            <div key={k}>
-              <dt>{t(`crate.${k}`)}</dt>
-              <dd>{shown[k]}</dd>
-            </div>
-          ))}
-        </dl>
-        {notes.map((n) => (
-          <p key={n}>{n}</p>
-        ))}
-      </div>
-      <div className="actions">
+      </dl>
+      {notes.map((n) => (
+        <p key={n}>{n}</p>
+      ))}
+      {rests && pluggable(record) && <p>{t('mixer.ask.rest')}</p>}
+      <div className="mixer-acts">
         {plug && (
-          <button
-            type="button"
-            className="cta"
-            onClick={async () => {
-              setError('');
-              try {
-                onPlugged(await plugIn(plug, profile.id, today));
-              } catch (e) {
-                setError(errorText(t, e));
-              }
-            }}
-          >
+          <button type="button" className="main" onClick={() => onPlug(plug)}>
             {t('mixer.plugIn')}
           </button>
         )}
-        <a className={plug ? 'btn' : 'btn cta'} href={record.href}>
+        <button type="button" onClick={onBack}>
+          {t('crate.putBack')}
+        </button>
+        <a className={plug ? undefined : 'main'} href={record.href}>
           {goal ? t('mixer.setUp') : t('crate.look', { name: shown.title })}
         </a>
-        {pages > 1 && (
-          <button type="button" className="ghost" onClick={() => turn(now, page + 1)}>
-            {t('crate.more')}
-          </button>
-        )}
       </div>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {(now === 'short' || now === 'big') && (
-        <p>
-          <a href={now === 'short' ? JOURNEY_HASH : RHYTHM_HASH}>
-            {t(now === 'short' ? 'crate.all' : 'crate.allRoutines')}
-          </a>
-        </p>
-      )}
-    </section>
+    </div>
   );
 }

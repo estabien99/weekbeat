@@ -2,10 +2,17 @@ import type { TFunction } from 'i18next';
 import {
   GAME_TUNING,
   MAX_COLLECT_GOALS,
+  PAIRS,
   PATHS,
+  activeEnrollment,
   blockActive,
+  pairHas,
+  pathById,
+  rhythmPathOf,
   suggestPaths,
+  type ActivityType,
   type Equipment,
+  type Instrument,
   type IsoDate,
   type Journey,
   type JourneyRun,
@@ -19,6 +26,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { SONG_HASH } from './journeySongs.ts';
+import { placeOfPath } from './mixer.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
 import { isPlain } from './plain.ts';
 import type { PathWorld } from './practiceData.ts';
@@ -56,13 +64,6 @@ const journeyRecord = (journey: Journey): CrateRecord & { kind: 'journey' } => (
   kind: 'journey',
   journey,
 });
-
-/** What the socket for learning offers: what rests comes first, then what fits the person. */
-export function skillOffers({ profile, runs, gear = [] }: Pick<CrateInput, 'profile' | 'runs' | 'gear'>, count = 3) {
-  const resting = journeys.filter((j) => runs.some((r) => r.resting && r.journeyId === j.id));
-  const fitting = suggestJourneys(journeys, runs, gear, profile.hobbies, count);
-  return [...resting, ...fitting].slice(0, count).map(journeyRecord);
-}
 
 /** The goals there is room for: one big goal, and one of each kind that only adds up. More are on their pages. */
 export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
@@ -163,6 +164,38 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
           { id: 'song', href: SONG_HASH, kind: 'song' },
         ],
   };
+}
+
+/** The instruments a record makes play. A skill brings the routine of its kind along where none is running. */
+const placesOf = (r: CrateRecord, alone: (journey: Journey) => boolean): Instrument[] => {
+  if (r.kind === 'routine') return [placeOfPath(r.path)];
+  if (r.kind !== 'journey') return [];
+  const brings = alone(r.journey) && pathById(rhythmPathOf(r.journey));
+  return [poolJourney(r.journey) ? 'synth' : 'percussion', ...(brings ? [placeOfPath(brings)] : [])];
+};
+
+/** Where on the stage a record would play. */
+export function stagePlaces(record: CrateRecord, { profile, world, runs }: CrateInput): Instrument[] {
+  const walking = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind);
+  return placesOf(record, (j) => !walking && !runs.some((r) => r.journeyId === j.id));
+}
+
+/** The records that make one instrument play: what rests first, then routines, then skills. */
+export function crateFor(place: Instrument, input: CrateInput): CrateRecord[] {
+  const { short, big } = crateOf(input);
+  const rests = (r: CrateRecord) =>
+    r.kind === 'journey' && input.runs.some((x) => x.resting && x.journeyId === r.journey.id);
+  const rank = (r: CrateRecord) => (rests(r) ? 0 : r.kind === 'routine' ? 1 : 2);
+  return [...new Map([...short, ...big].map((r) => [r.id, r])).values()]
+    .filter((r) => stagePlaces(r, input).includes(place))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+/** An activity the person likes that goes with a skill: the two open an extra together (a game idea, see PAIRS). */
+export function goesWith(record: CrateRecord, profile: Profile): ActivityType | undefined {
+  if (record.kind !== 'journey' || isPlain(profile)) return undefined;
+  const pairs = PAIRS.filter((p) => p.journeyIds.includes(record.journey.id));
+  return activityCatalogue.find((a) => profile.hobbies.includes(a.id) && pairs.some((p) => pairHas(p, a)));
 }
 
 export interface RecordText {

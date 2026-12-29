@@ -44,11 +44,10 @@ const ids = (m: ReturnType<typeof mixer>) => m.pads.map((p) => p.id);
 const wires = (m: ReturnType<typeof mixer>) => m.wires.map((w) => w.join(' > '));
 
 describe('the mixer on "Entdecken"', () => {
-  it('has empty places for something to learn and a big goal, and starts with the week', () => {
+  it('has empty places for something to learn and a big goal', () => {
     const m = mixer();
     expect(ids(m)).toEqual(['sport:mtb', 'mini', 'learn', 'goal:0', 'aim']);
     expect(wires(m)).toEqual(['sport:mtb > goal:0']);
-    expect(m.first).toBe('goal:0');
   });
 
   it('works for someone who named no activity', () => {
@@ -68,12 +67,16 @@ describe('the mixer on "Entdecken"', () => {
     expect(ids(m)).toContain('sport:yoga');
   });
 
-  it('shows two activities to those who like it simple, what they did most lately first', () => {
+  it('shows what the person did most lately first, each at its place on the stage', () => {
     const m = mixer(
       { hobbies: ['mtb', 'yoga', 'jogging'] },
       { logs: [log('jogging', '10'), log('jogging', '17'), log('yoga', '12')] },
     );
-    expect(ids(m).filter((id) => id.startsWith('sport'))).toEqual(['sport:jogging', 'sport:yoga']);
+    expect(m.pads.slice(0, 3).map((p) => [p.id, p.place])).toEqual([
+      ['sport:jogging', 'bass'],
+      ['sport:yoga', 'melody'],
+      ['sport:mtb', 'bass'],
+    ]);
     expect(m.pads[0]).toMatchObject({ done: 1, planned: 0 });
   });
 
@@ -89,6 +92,10 @@ describe('the mixer on "Entdecken"', () => {
     );
     expect(ids(m)).not.toContain('sport:yoga');
     expect(m.pads[0]).toMatchObject({ planned: 1 });
+    // Done all the same this week: then it is there.
+    const off = { hobbies: ['mtb'], activityMix: [{ activityTypeId: 'yoga', amount: 'off' as const }] };
+    expect(ids(mixer(off, { logs: [log('yoga', '16')] }))).toContain('sport:yoga');
+    expect(ids(mixer(off, { logs: [log('yoga', '12')] }))).not.toContain('sport:yoga');
   });
 
   it('leads from the rides over the long one to the big goal, until its day is over', () => {
@@ -108,7 +115,6 @@ describe('the mixer on "Entdecken"', () => {
   it('joins a goal for the year with the activities that add to it, once its year is here', () => {
     const goal = { id: 'y', kind: 'year' as const, year: 2026, unit: 'km' as const, target: 1500 };
     const p = { hobbies: ['yoga', 'jogging', 'mtb'], collectGoals: [{ ...goal, activityTypeIds: ['mtb'] }] };
-    // Two activities are shown: the one the goal is about is among them.
     expect(wires(mixer(p)).filter((w) => w.endsWith('collect:y'))).toEqual(['sport:mtb > collect:y']);
     const all = { ...goal, unit: 'days' as const };
     expect(wires(mixer({ hobbies: ['mtb', 'yoga'], collectGoals: [all] }))).toEqual(
@@ -158,7 +164,6 @@ describe('the mixer on "Entdecken"', () => {
   it('feeds a skill from short exercises, and from workouts only where they start with it', () => {
     const strong = { hobbies: ['bodyweight-circuit'] };
     const push = mixer(strong, { runs: [run('push-up', ['incline-push-up'])] });
-    expect(push.first).toBe('skill');
     expect(wires(push)).toEqual(expect.arrayContaining(['mini > skill', 'sport:strength > skill', 'skill > step']));
     const evening = mixer(strong, { runs: [run('evening')] });
     expect(wires(evening)).toContain('mini > skill');

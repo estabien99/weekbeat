@@ -2695,18 +2695,10 @@
     "taken": "Los geht’s: {{name}}. Danach hier auf „Erledigt“ tippen."
   },
   "mixer": {
-    "title": "Dein Mischpult",
-    "intro": "Tipp auf ein + und steck etwas ein. Tipp auf ein anderes Feld, und die Kabel zeigen, was zusammenhängt.",
-    "rows": {
-      "does": "Du machst",
-      "grows": "Das wächst",
-      "goals": "Deine Ziele",
-      "opens": "Das öffnet sich"
-    },
     "any": "Einheiten",
     "mini": "Kurze Übungen",
     "long": "Lange Einheit",
-    "week": "Deine Woche",
+    "week": "Dein Wochenziel",
     "routine": "Routine",
     "learn": "+ Etwas lernen",
     "aim": "+ Ziel",
@@ -2766,20 +2758,19 @@
     "others": "Andere zeigen",
     "setUp": "Einrichten",
     "undo": "Rückgängig",
-    "plugged": "Eingesteckt. Die Kabel zeigen, womit es zusammenhängt.",
+    "plugged": "Eingesteckt. Es ist jetzt dabei.",
     "unplugged": "„{{name}}“ ist ausgesteckt. Was du geschafft hast, bleibt.",
     "unpluggedGoal": "„{{name}}“ ist ausgesteckt. Deine Einheiten und Sätze bleiben.",
     "rests": "„{{name}}“ ruht dann und wartet auf dich.",
     "ends": "Die Routine „{{name}}“ endet dann.",
     "resumes": "Es geht da weiter, wo du aufgehört hast.",
-    "see": "Auf dem Mischpult ansehen",
+    "see": "In „Entdecken“ ansehen",
     "ask": {
-      "learn": "Was möchtest du lernen?",
-      "learnText": "Kurze Übungen zwischendurch bringen es voran.",
       "aim": "Welches Ziel?",
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
-    }
+    },
+    "toSports": "Sportart wählen"
   },
   "crate": {
     "title": "Plattenkiste",
@@ -2858,7 +2849,40 @@
       "does": "Die Übung, die du lernst",
       "feeds": "Nichts, das ist nur zum Hören",
       "opens": "Jeder geschaffte Schritt bringt ein Instrument"
-    }
+    },
+    "titlePlain": "Zum Ausprobieren",
+    "for": "Für „{{place}}“:",
+    "none": "Hier liegt gerade nichts Passendes.",
+    "goesWith": "passt zu {{name}}",
+    "skill": "zum Lernen",
+    "with": "Mit „{{name}}“?",
+    "putBack": "Zurücklegen"
+  },
+  "stage": {
+    "goal": "Dein Ziel",
+    "other": "Außerdem",
+    "bigNow": "jetzt {{km}} km",
+    "bigThen": "dann {{km}} km",
+    "week": "Deine Woche",
+    "openWeek": "Woche öffnen",
+    "dayFree": "frei",
+    "daySnack": "kurze Übungen",
+    "dayDone": "{{name}}, geschafft",
+    "title": "Was dich dahin bringt",
+    "free": "frei",
+    "more": "{{name}} +{{count}}",
+    "places": {
+      "bass": "Ausdauer",
+      "drums": "Kraft",
+      "melody": "Beweglich",
+      "synth": "Spiel",
+      "percussion": "Pausen"
+    },
+    "alsoHere": "Hier ist auch",
+    "opens": "Das öffnet sich",
+    "needs": "Das gehört dazu",
+    "toCrate": "Zurück zur Plattenkiste",
+    "toCratePlain": "Zurück zur Auswahl"
   },
   "pairs": {
     "title": "Zwei Dinge zusammen",
