@@ -4015,8 +4015,8 @@ for (const lang of ['de', 'en'] as const) {
 
       // It is the only time there is: ten minutes are offered besides letting it go.
       await hero.getByRole('button', { name: t.today.notToday }).click();
-      await expect(page.locator('.offers li')).toHaveCount(2);
-      await expect(page.locator('.offers li').first()).toContainText(
+      await expect(page.locator('.replan > .offers li')).toHaveCount(2);
+      await expect(page.locator('.replan > .offers li').first()).toContainText(
         t.plan.tenMinutes.split('{{day}}')[0]!.replace('{{count}}', '10'),
       );
       await check('16c-today-ten-minutes');

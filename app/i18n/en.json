@@ -742,7 +742,8 @@
     "more": "Suggest more",
     "tenMinutes": "Just {{count}} minutes: {{day}}, from {{from}}",
     "otherDay": "On another day",
-    "rightNow": "Right now: {{from}}–{{to}}"
+    "rightNow": "Right now: {{from}}–{{to}}",
+    "slot": "{{day}}, {{from}}–{{to}}"
   },
   "membership": {
     "title": "Memberships",

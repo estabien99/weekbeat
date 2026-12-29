@@ -34,10 +34,10 @@ export function ReplanPanel({
     span >= 7 * 86_400_000
       ? new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' })
       : dayFmt;
-  const describe = (o: ReplanOffer, fmt = dayFmt): { title: string; detail?: string } => {
+  const describe = (o: ReplanOffer, fmt?: Intl.DateTimeFormat): { title: string; detail?: string } => {
     if (o.kind === 'skip') return { title: o.text[lang] };
     const when = {
-      day: fmt.format(new Date(`${o.session.start.slice(0, 10)}T12:00`)),
+      day: (fmt ?? dayFmt).format(new Date(`${o.session.start.slice(0, 10)}T12:00`)),
       count: o.session.durationMin,
       from: o.session.start.slice(11, 16),
       to: endTime(o.session.start, o.session.durationMin),
@@ -45,7 +45,9 @@ export function ReplanPanel({
     return {
       title: t(
         o.kind === 'new-slot'
-          ? 'plan.newSlot'
+          ? fmt
+            ? 'plan.slot'
+            : 'plan.newSlot'
           : o.session.durationMin === LAST_RESORT_MIN
             ? 'plan.tenMinutes'
             : 'plan.fallbackTitle',
