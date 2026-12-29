@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   WORKOUT_TEMPLATES,
   getHousehold,
+  recentWorkouts,
   suggestWorkouts,
   toIsoDate,
   weekOf,
@@ -28,17 +29,22 @@ export function useWorkoutSuggestions(
       [session.profileId, toIsoDate(days[0]!)],
       [session.profileId, toIsoDate(new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 1))],
     ] as const;
-    const [sessions, logs, focus, household] = await Promise.all([
+    const [sessions, logs, focus, household, all] = await Promise.all([
       db.plannedSessions.where('[profileId+start]').between(range[0], range[1]).toArray(),
       db.loggedActivities.where('[profileId+start]').between(range[0], range[1]).toArray(),
       loadJourneyFocus(session.profileId, toIsoDate(new Date())),
       getHousehold(db),
+      db.plannedSessions
+        .where('[profileId+start]')
+        .between([session.profileId, ''], [session.profileId, '\uffff'])
+        .toArray(),
     ]);
     const others = sessions.filter((s) => s.id !== session.id && ['accepted', 'done'].includes(s.status));
     return {
       others: [...others, ...logs.filter((l) => !l.plannedSessionId && !l.mergedIntoId)],
       focus,
       owned: household?.gear,
+      recent: recentWorkouts(all, session.profileId, session.id),
     };
   }, [session?.id, session?.profileId, session?.start]);
   if (!session || !exercises || !week) return undefined;
@@ -58,5 +64,6 @@ export function useWorkoutSuggestions(
     littleTime: session.durationMin <= LENGTH_CHOICES[0],
     step: week.focus && byId.get(week.focus.exerciseId),
     owned: week.owned,
+    recent: week.recent,
   });
 }

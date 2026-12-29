@@ -21,6 +21,24 @@ describe('built-in workouts in the plan', () => {
     expect(w.map((x) => x.session.workout!.templateId)).toEqual(['full-body', 'full-body']);
   });
 
+  it('takes turns with the exercises, within a week and after the weeks before (#230)', () => {
+    const ids = (p: ReturnType<typeof planWeek>) => workouts(p).map((x) => x.session.workout!.exerciseIds);
+    const [a, b] = ids(planWeek(input({ ...base, profiles: [plain] })));
+    expect(b).toHaveLength(a!.length);
+    expect(new Set(b)).not.toEqual(new Set(a));
+    const last = (exerciseIds: string[], start: string): PlannedSession => ({
+      ...saturdayMtb,
+      id: start,
+      activityTypeId: 'bodyweight-moderate',
+      start,
+      status: 'done',
+      workout: { templateId: 'full-body', exerciseIds },
+    });
+    const anchors = [last(a!, '2026-11-16T18:00'), last(b!, '2026-11-18T18:00')];
+    const [c] = ids(planWeek(input({ ...base, anchors, profiles: [plain] })));
+    expect(new Set(c)).not.toEqual(new Set(b));
+  });
+
   it('names the workout and the WHO strength day in the why line', () => {
     const [first, second] = workouts(planWeek(input({ ...base, profiles: [plain] })));
     expect(first!.session.why.de).toMatch(/^Ganzkörper-Kraft am Montag: Krafttag 1 von 2, wie die WHO empfiehlt/);

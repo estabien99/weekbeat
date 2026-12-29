@@ -6,6 +6,7 @@ import {
   type Id,
   type KnowledgeRule,
   type MuscleGroup,
+  type PlannedSession,
   type WorkoutTemplate,
 } from '../model/types.ts';
 
@@ -50,14 +51,33 @@ export function usableExercises(
 }
 
 /**
+ * The exercises of a person's workouts, latest first, so the next workout can take turns with them. Sessions they let
+ * go do not count; `exceptId` leaves out the session the workout is for.
+ */
+export function recentWorkouts(sessions: readonly PlannedSession[], profileId: Id, exceptId?: Id): Id[][] {
+  return sessions
+    .filter(
+      (s) =>
+        s.profileId === profileId &&
+        s.id !== exceptId &&
+        (s.status === 'done' || s.status === 'accepted' || s.status === 'proposed'),
+    )
+    .sort((a, b) => b.start.localeCompare(a.start) || a.id.localeCompare(b.id))
+    .flatMap((s) => (s.workout ? [s.workout.exerciseIds] : []));
+}
+
+/**
  * Fills the template's slots in order: each takes an exercise not yet in the workout that works the slot's group
  * as a primary muscle, ones with the template's own gear first, then the most focused (fewest primary groups), then by id. A slot nothing fills is
- * skipped. Deterministic: same inputs, same workout.
+ * skipped. With `recent` workouts (latest first) each slot then goes to the exercise used longest ago (#230), never to
+ * one another slot has and never away from the template's gear, so the workout keeps its length and its groups.
+ * Taking turns is a product choice, not a training rule. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
   template: WorkoutTemplate,
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
+  recent: readonly (readonly Id[])[] = [],
 ): BuiltWorkout {
   const { gear } = template;
   const withGear = (e: Exercise) => Number(gear !== undefined && e.equipment.includes(gear));
@@ -65,10 +85,29 @@ export function buildWorkout(
     (a, b) => withGear(b) - withGear(a) || a.primary.length - b.primary.length || a.id.localeCompare(b.id),
   );
   const picked: Exercise[] = [];
+  const groups: MuscleGroup[] = [];
   for (const group of template.slots) {
     const next = pool.find((e) => !picked.includes(e) && e.primary.includes(group));
-    if (next) picked.push(next);
+    if (!next) continue;
+    picked.push(next);
+    groups.push(group);
   }
+  // How many workouts ago an exercise was last used; never counts as longest ago.
+  const ago = (e: Exercise) => {
+    const i = recent.findIndex((ids) => ids.includes(e.id));
+    return i < 0 ? recent.length : i;
+  };
+  groups.forEach((group, i) => {
+    const current = picked[i]!;
+    for (const e of pool)
+      if (
+        !picked.includes(e) &&
+        e.primary.includes(group) &&
+        withGear(e) === withGear(current) &&
+        ago(e) > ago(picked[i]!)
+      )
+        picked[i] = e;
+  });
   const worked = new Set(picked.flatMap((e) => e.primary));
   return {
     templateId: template.id,
@@ -136,13 +175,15 @@ export function suggestWorkouts(input: {
   step?: Exercise;
   /** The household's gear at home. */
   owned?: readonly Equipment[];
+  /** The person's other workouts (`recentWorkouts`): exercises take turns. */
+  recent?: readonly (readonly Id[])[];
 }): WorkoutSuggestion[] {
-  const { exercises, rules, worked, step, littleTime = false, owned = [] } = input;
+  const { exercises, rules, worked, step, littleTime = false, owned = [], recent } = input;
   const lacksGear = (t: WorkoutTemplate) => Number(t.gear !== undefined && !owned.includes(t.gear));
   const byId = new Map(exercises.map((e) => [e.id, e]));
   return input.templates
     .flatMap((template) => {
-      const plain = buildWorkout(template, exercises, rules);
+      const plain = buildWorkout(template, exercises, rules, recent);
       if (plain.exerciseIds.length === 0) return [];
       const built = step ? startWorkoutWith(plain, template, step, exercises, rules, owned) : plain;
       const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
