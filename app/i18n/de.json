@@ -450,6 +450,17 @@
     "wishes": {
       "title": "Wie soll Weekbeat für dich sein?",
       "intro": "Es ist schon etwas angekreuzt. Passt es, geh einfach weiter. Unter „Ich“ änderst du es jederzeit.",
+      "level": {
+        "title": "Wie viel Übung hast du?",
+        "new": {
+          "name": "Ich fange an, oder wieder an",
+          "text": "Fahrten und Läufe werden ohne flotte Einlagen geplant."
+        },
+        "regular": {
+          "name": "Ich trainiere schon regelmäßig",
+          "text": "Ab und zu ist etwas Flottes dabei: beim Radfahren und auf dem Weg zu einem großen Ziel."
+        }
+      },
       "plan": {
         "title": "Wer macht jede Woche den Anfang?",
         "self": {

@@ -450,6 +450,17 @@
     "wishes": {
       "title": "How should Weekbeat work for you?",
       "intro": "Something is picked already. If it fits, just go on. You can change it any time under “Me”.",
+      "level": {
+        "title": "How much practice do you have?",
+        "new": {
+          "name": "I’m starting, or starting again",
+          "text": "Rides and runs are planned without brisk parts."
+        },
+        "regular": {
+          "name": "I already train regularly",
+          "text": "Now and then something brisk is in the mix: when cycling and on the way to a big goal."
+        }
+      },
       "plan": {
         "title": "Who gets each week started?",
         "self": {

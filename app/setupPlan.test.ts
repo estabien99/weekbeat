@@ -407,7 +407,7 @@ describe('saveSetup', () => {
     expect(stored.every((s) => s.profileId === id && s.status === 'accepted' && !s.id.includes(DRAFT_ID))).toBe(true);
   });
 
-  it('stores who starts the week and how playful it is; the usual answers change nothing (#230)', async () => {
+  it('stores the experience, who starts the week and how playful it is; the usual answers change nothing (#230)', async () => {
     const saved = async (over: Partial<SetupChoices>) => {
       const id = await saveSetup(db, choices(over), knowledgeRules, [], { today: MON, flagged: false });
       const p = (await db.profiles.get(id))!;
@@ -415,8 +415,9 @@ describe('saveSetup', () => {
       return p;
     };
     const usual = await saved({});
-    expect(usual).toMatchObject({ autoPlan: false, game: { enabled: true } });
+    expect(usual).toMatchObject({ level: 'beginner', autoPlan: false, game: { enabled: true } });
     expect(usual.humour).toBeUndefined();
+    expect((await saved({ regular: true })).level).toBe('intermediate');
     const plain = await saved({ autoPlan: true, mood: 'plain' });
     expect(plain).toMatchObject({ autoPlan: true, game: { enabled: false } });
     expect(humourOf(plain)).toBe('off');

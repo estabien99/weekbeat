@@ -143,6 +143,8 @@ export interface SetupChoices {
   workBreak?: boolean;
   /** Weekbeat proposes every week by itself; the person still confirms each proposal. */
   autoPlan?: boolean;
+  /** Trains regularly already: the planner then mixes in something brisk where its rules allow it. */
+  regular?: boolean;
   mood?: Mood;
 }
 
@@ -337,7 +339,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     householdId: DRAFT_ID,
     name: UNNAMED[c.lang],
     lang: c.lang,
-    level: 'beginner',
+    level: c.regular ? 'intermediate' : 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
     hobbies: hobbiesOf(c.tiles, coachDaysOf(c), c.sports),
     ...(length === undefined ? {} : { preferredSessionMin: length }),
