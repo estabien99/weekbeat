@@ -13,11 +13,14 @@ import {
   savePreferences,
   saveProgramme,
   setFixedDates,
+  setGameEnabled,
+  setHumour,
   setStyle,
   setWindows,
   type ActivityType,
   type Daylight,
   type FixedDate,
+  type Humour,
   type Id,
   type IsoDate,
   type IsoDateTime,
@@ -110,6 +113,18 @@ export type Length = (typeof LENGTHS)[number];
 /** "Weekbeat wählt" stops here, so other free days stay for moving things (owner decision 26.12.2026, #220). */
 const AUTO_MOST = 3;
 
+/**
+ * How playful the app is; both parts can be changed under "Ich". The first two bring no tone of their own: without one,
+ * jokes are off in the plain mode and light otherwise (`humourOf`), also when the person switches later.
+ */
+export const MOOD_IDS = ['plain', 'play', 'cheeky'] as const;
+export type Mood = (typeof MOOD_IDS)[number];
+const MOODS: Record<Mood, { game: boolean; humour?: Humour }> = {
+  plain: { game: false },
+  play: { game: true },
+  cheeky: { game: true, humour: 'cheeky' },
+};
+
 export interface SetupChoices {
   lang: Lang;
   tiles: TileId[];
@@ -126,6 +141,9 @@ export interface SetupChoices {
   frequency: Frequency;
   /** The midday slots from Monday to Friday are a break at work. */
   workBreak?: boolean;
+  /** Weekbeat proposes every week by itself; the person still confirms each proposal. */
+  autoPlan?: boolean;
+  mood?: Mood;
 }
 
 /**
@@ -313,6 +331,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   // Without a length the planner's auto length shares the WHO minimum over the sessions (issue #64).
   const { sessions } = setupGoal(c, rules);
   const length = lengthOf(c);
+  const mood = MOODS[c.mood ?? 'play'];
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
@@ -326,8 +345,9 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     // Everyone starts simple (owner decision 26.12.2026, #220); the rest is under "Ich" when they want it.
     style: 'simple',
     limitations: [],
-    game: { enabled: true },
-    autoPlan: false,
+    game: { enabled: mood.game },
+    ...(mood.humour ? { humour: mood.humour } : {}),
+    autoPlan: c.autoPlan ?? false,
   };
 }
 
@@ -577,8 +597,10 @@ export async function saveSetup(
       await savePreferences(db, profile.id, {
         hobbies: draft.hobbies,
         sessionMin: draft.preferredSessionMin,
-        autoPlan: false,
+        autoPlan: draft.autoPlan ?? false,
       });
+      await setGameEnabled(db, profile.id, draft.game.enabled);
+      if (draft.humour) await setHumour(db, profile.id, draft.humour);
       if (c.fixedDates?.length) await setFixedDates(db, profile.id, c.fixedDates);
       const placeIds = new Map<Id, Id>();
       for (const { id, ...place } of starterPlaces(c.tiles, c.lang, c.sports))
