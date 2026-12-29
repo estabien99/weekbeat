@@ -61,6 +61,22 @@ const ART: Record<string, ReactNode> = {
       <path className="light-fill" d="M46 12L66 19 46 26Z" />
     </>
   ),
+  // Once around the sun.
+  year: (
+    <>
+      <circle className="thin" cx="60" cy="60" r="42" />
+      <path className="line" d="M60 18A42 42 0 0 1 98 78" />
+      <circle className="ink" cx="98" cy="78" r="9" />
+      <circle className="light-fill" cx="60" cy="60" r="15" />
+    </>
+  ),
+  // Tally marks, five by five.
+  number: (
+    <>
+      <path className="thin" d="M20 32V88M33 32V88M46 32V88M59 32V88M82 32V88M98 32V88" />
+      <path className="thin light" d="M10 80L69 40" />
+    </>
+  ),
   block: (
     <>
       <path className="ink" d="M18 72H42V102H18ZM48 54H72V102H48ZM78 30H102V102H78Z" />

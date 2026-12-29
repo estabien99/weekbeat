@@ -86,6 +86,8 @@ export interface Profile {
   fixedDates?: FixedDate[];
   /** A distance on a day of the person's choice that the weeks lead up to (#230). */
   bigGoal?: BigGoal;
+  /** Goals that only add up what was done, for a year or a number of repetitions (#230); the planner never reads them. */
+  collectGoals?: CollectGoal[];
   /** Weeks that are different from the usual ones (#230), oldest first; past ones stay, the game reads them. */
   otherWeeks?: OtherWeek[];
   /** Free text the person enters; the planner only reads structured limitations. */
@@ -137,6 +139,32 @@ export interface BigGoal {
   /** The day it was set. */
   since: IsoDate;
 }
+
+export const YEAR_UNITS = ['km', 'days', 'sessions'] as const;
+export type YearUnit = (typeof YEAR_UNITS)[number];
+
+/** So much in a calendar year (#230): kilometres, active days or sessions. See `core/collect`. */
+export interface YearGoal {
+  id: Id;
+  kind: 'year';
+  year: number;
+  unit: YearUnit;
+  target: number;
+  /** Optional filters as in `WeeklyGoal`; without one, every session counts. */
+  categories?: string[];
+  activityTypeIds?: Id[];
+}
+
+/** So many repetitions of an exercise and its variants (#230), from `since` on, for as long as it takes. */
+export interface NumberGoal {
+  id: Id;
+  kind: 'number';
+  exerciseId: Id;
+  target: number;
+  since: IsoDate;
+}
+
+export type CollectGoal = YearGoal | NumberGoal;
 
 /** What a session on the way to a big goal is for (#230): `long` grows, `easy` and `brisk` are the others. */
 export const EFFORTS = ['long', 'easy', 'brisk'] as const;

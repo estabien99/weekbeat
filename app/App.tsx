@@ -25,6 +25,7 @@ import { SeasonMix } from './pages/SeasonMix.tsx';
 import { Invitation } from './pages/Invitation.tsx';
 import { OwnPlan } from './pages/OwnPlan.tsx';
 import { BigGoal } from './pages/BigGoal.tsx';
+import { Collect } from './pages/Collect.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
 import { WeekView } from './pages/WeekView.tsx';
@@ -46,6 +47,7 @@ import { autoSyncGarmin, finishConnect } from './garmin.ts';
 import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
+import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
 
 type Page =
@@ -67,6 +69,7 @@ type Page =
   | 'remix'
   | 'song'
   | 'bigGoal'
+  | 'collect'
   | 'adventure'
   | 'mix'
   | 'season';
@@ -82,6 +85,9 @@ const PAGES: Record<string, Page> = {
   [REMIX_HASH]: 'remix',
   [SONG_HASH]: 'song',
   [BIG_GOAL_HASH]: 'bigGoal',
+  [COLLECT_HASH]: 'collect',
+  [YEAR_HASH]: 'collect',
+  [NUMBER_HASH]: 'collect',
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
   // Older links to the settings page.
@@ -112,6 +118,7 @@ const PATH_PAGES: readonly Page[] = [
   'remix',
   'song',
   'bigGoal',
+  'collect',
   'adventure',
   'mix',
   'season',
@@ -203,6 +210,7 @@ export function App() {
       remix: t('remix.title'),
       song: t('song.title'),
       bigGoal: t('bigGoal.title'),
+      collect: t('collect.title'),
       mix: t('finale.title'),
       season: t('season.title'),
       journey: t('journey.title'),
@@ -285,6 +293,8 @@ export function App() {
             <Path profile={active} />
           ) : page === 'bigGoal' ? (
             <BigGoal key={active.id} profile={active} />
+          ) : page === 'collect' ? (
+            <Collect key={`${active.id} ${hash}`} profile={active} hash={hash} />
           ) : page === 'track' ? (
             <Track key={active.id} profile={active} />
           ) : page === 'patterns' ? (

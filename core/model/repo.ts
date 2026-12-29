@@ -4,6 +4,7 @@ import type {
   ActivityMix,
   Availability,
   BigGoal,
+  CollectGoal,
   Equipment,
   GameMode,
   Genre,
@@ -212,6 +213,43 @@ export async function setGoals(db: WeekbeatDB, id: Id, goals: readonly WeeklyGoa
       goalHistory: goalsChanged(existing, goals, today),
       ...(isMix(existing.goals) !== isMix(goals) ? { parkedGoals: existing.goals } : {}),
     });
+  });
+}
+
+/** Goals that add up a person may have at once: enough to choose from, few enough for the mixer. */
+export const MAX_COLLECT_GOALS = 4;
+/** The largest amount one may ask for; a typing error, not a plan, beyond that. */
+export const MAX_COLLECT_TARGET = 100_000;
+
+/** Saves a goal for a year or a number (#230), a new one or a changed one; nothing planned or done changes. */
+export async function saveCollectGoal(db: WeekbeatDB, id: Id, goal: CollectGoal, today: IsoDate): Promise<void> {
+  if (!Number.isInteger(goal.target) || goal.target < 1 || goal.target > MAX_COLLECT_TARGET)
+    throw new ValidationError('collectTarget', 'The goal must be a whole number from 1');
+  await db.transaction('rw', db.profiles, async () => {
+    const profile = await db.profiles.get(id);
+    if (!profile) throw new ValidationError('profile', 'Unknown profile');
+    const goals = profile.collectGoals ?? [];
+    const old = goals.some((g) => g.id === goal.id);
+    if (goal.kind === 'year') {
+      const now = Number(today.slice(0, 4));
+      if (!old && goal.year !== now && goal.year !== now + 1)
+        throw new ValidationError('collectYear', 'The year must be this one or the next');
+      if (goal.unit === 'days' && goal.target > 366) throw new ValidationError('collectDays', 'A year has 365 days');
+    } else if (!goal.exerciseId.trim()) throw new ValidationError('exercise', 'Choose an exercise');
+    if (!old && goals.length >= MAX_COLLECT_GOALS)
+      throw new ValidationError('collectMany', `At most ${MAX_COLLECT_GOALS} goals at once`);
+    await db.profiles.update(id, {
+      collectGoals: old ? goals.map((g) => (g.id === goal.id ? goal : g)) : [...goals, goal],
+    });
+  });
+}
+
+/** Ends such a goal; sessions and sets stay. */
+export async function endCollectGoal(db: WeekbeatDB, id: Id, goalId: Id): Promise<void> {
+  await db.transaction('rw', db.profiles, async () => {
+    const left = (await db.profiles.get(id))?.collectGoals?.filter((g) => g.id !== goalId);
+    // Dexie removes properties updated to undefined.
+    await db.profiles.update(id, { collectGoals: left?.length ? left : undefined });
   });
 }
 

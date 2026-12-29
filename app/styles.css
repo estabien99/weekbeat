@@ -3134,6 +3134,13 @@ button.fork-choice[aria-pressed='true'] {
   overflow-wrap: anywhere;
 }
 
+/* Goals that add up (#230): how far along, with the same in words below. */
+.collect progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+
 /* The weeks to a big goal (#230): one bar each, the day itself in the strong colour. */
 .way {
   display: flex;

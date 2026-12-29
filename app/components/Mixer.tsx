@@ -77,7 +77,7 @@ export function Mixer({ profile, today }: { profile: Profile; today: string }) {
                     {own.map((p) => {
                       const { title, sub } = text(p);
                       const look =
-                        p.kind === 'learn' || p.kind === 'aim' || row === 'opens'
+                        p.kind === 'learn' || p.kind === 'aim' || p.kind === 'collect' || row === 'opens'
                           ? 'open'
                           : row === 'goals'
                             ? 'goal'
