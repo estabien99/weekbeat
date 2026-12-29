@@ -43,7 +43,7 @@ export default defineConfig({
       // The Android app ships its files itself; a service worker would keep old ones after an update.
       disable: process.env.VITE_NATIVE === '1',
       registerType: 'prompt',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['logo-pads.svg'],
       // The self-hosted fonts (app/fonts.css) work offline too.
       workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
@@ -57,11 +57,12 @@ export default defineConfig({
         orientation: 'any',
         theme_color: '#2347d9',
         background_color: '#2347d9',
+        // Installed apps only take a new picture when its address is new: give changed icons a new name.
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: 'logo-pads-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'logo-pads-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'logo-pads-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'logo-pads.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
     }),
