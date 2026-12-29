@@ -23,6 +23,7 @@ export function ExerciseSources() {
 
   if (!exercises) return null;
   const library = exercises.filter((e) => e.source.kind === 'wger');
+  const ours = exercises.filter((e) => e.source.kind === 'weekbeat');
   const packs = new Map<string, Exercise[]>();
   for (const e of exercises)
     if (e.source.kind === 'pack') packs.set(e.source.pack, [...(packs.get(e.source.pack) ?? []), e]);
@@ -58,6 +59,7 @@ export function ExerciseSources() {
         </ul>
       </div>
       <SourceList title={t('exercises.sources.library')} id="sources-library" exercises={library} lang={lang} />
+      <SourceList title={t('exercises.sources.ours')} id="sources-ours" exercises={ours} lang={lang} />
       {[...packs].map(([pack, list], i) => (
         <SourceList
           key={pack}
@@ -118,6 +120,21 @@ function SourceList({
         {exercises.map((e) => {
           const s = e.source;
           if (s.kind === 'own') return null;
+          if (s.kind === 'weekbeat') {
+            return (
+              <li key={e.id}>
+                <a href={exerciseHash(e.id)}>
+                  <strong>{e.name[lang]}</strong>
+                </a>
+                {s.basedOn.map((b) => (
+                  <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer">
+                    {b.title}
+                    <span className="sr-only"> {t('common.newTab')}</span>
+                  </a>
+                ))}
+              </li>
+            );
+          }
           return (
             <li key={e.id}>
               <a href={exerciseHash(e.id)}>

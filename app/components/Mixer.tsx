@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getHousehold, type Lang, type Profile } from '../../core/index.ts';
+import { cablePath } from '../cables.ts';
 import { db } from '../db.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { ROWS, cablesOf, mixerOf, type Wire } from '../mixer.ts';
@@ -118,18 +119,18 @@ function Cables({ wires, lit }: { wires: readonly Wire[]; lit: (wire: Wire) => b
     if (!desk) return undefined;
     const draw = () => {
       const at = desk.getBoundingClientRect();
-      const box = new Map(
-        [...desk.querySelectorAll<HTMLElement>('[data-pad]')].map((e) => [e.dataset.pad, e.getBoundingClientRect()]),
+      const boxes = new Map(
+        [...desk.querySelectorAll<HTMLElement>('[data-pad]')].map((e) => {
+          const { left, right, top, bottom } = e.getBoundingClientRect();
+          const box = { left: left - at.left, right: right - at.left, top: top - at.top, bottom: bottom - at.top };
+          return [e.dataset.pad, box] as const;
+        }),
       );
       setCables(
         key.split(' ').flatMap((k) => {
           const [a, b] = k.split('>') as [string, string];
-          const [from, to] = [box.get(a), box.get(b)];
-          if (!from || !to) return [];
-          const [x, y] = [from.left + from.width / 2 - at.left, from.bottom - at.top];
-          const [u, v] = [to.left + to.width / 2 - at.left, to.top - at.top];
-          const bend = Math.min(40, (v - y) / 2);
-          return [{ wire: [a, b] as const, d: `M${x} ${y}C${x} ${y + bend} ${u} ${v - bend} ${u} ${v}` }];
+          const [from, to] = [boxes.get(a), boxes.get(b)];
+          return from && to ? [{ wire: [a, b] as const, d: cablePath(from, to, [...boxes.values()]) }] : [];
         }),
       );
     };

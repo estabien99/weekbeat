@@ -22,7 +22,7 @@ import { isPlain } from './plain.ts';
 import type { PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
-import { suggestJourneys } from './surpriseJourney.ts';
+import { poolJourney, suggestJourneys } from './surpriseJourney.ts';
 import { TRACK_HASH } from './trackData.ts';
 
 /** The record crate on "Entdecken": what else there is, sorted by what the person feels like. */
@@ -95,6 +95,7 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
     ? []
     : [{ id: 'block', href: BLOCK_HASH, kind: 'block' }];
   const meet: CrateRecord = { id: 'meet', href: '#/woche', kind: 'meet' };
+  const pool = (r: CrateRecord) => r.kind === 'journey' && poolJourney(r.journey);
   const long = routines.filter((r) => r.path.kind !== 'micro');
   const breaks = routines.filter((r) => r.path.kind === 'micro');
   const first = <T>(list: readonly T[]) => list.slice(0, 1);
@@ -109,14 +110,14 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
       ...journeyRecords.slice(2, 4),
       ...first(breaks),
     ].filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i),
-    short: [...journeyRecords, ...breaks, ...block],
+    short: [...journeyRecords.filter((r) => !pool(r)), ...breaks, ...block],
     outside: [
       ...journeyRecords.filter((r) => r.kind === 'journey' && OUTSIDE.has(r.journey.id)),
       ...big,
       ...long.filter((r) => OUTSIDE_ROUTINES.has(r.path.id)),
     ],
-    big: [...big, ...stories, ...long, ...block],
-    together: [meet, ...(world.coop ? long : [])],
+    big: [...big, ...stories, ...journeyRecords.filter(pool), ...long, ...block],
+    together: [meet, ...journeyRecords.filter(pool), ...(world.coop ? long : [])],
     music: plain
       ? []
       : [
@@ -141,7 +142,7 @@ export function recordText(record: CrateRecord, t: TFunction, lang: Lang): Recor
       const routine = journey.fork && PATHS.find((p) => p.id === journey.fork!.rhythm.pathId);
       return {
         title: journey.name[lang],
-        does: t('crate.journey.does', { count: journey.steps.length }),
+        does: t(poolJourney(journey) ? 'crate.journey.pool' : 'crate.journey.does', { count: journey.steps.length }),
         feeds: t(`journey.area.${journey.area}`),
         opens: routine ? t('crate.journey.fork', { name: routine.name[lang] }) : t('crate.journey.opens'),
       };

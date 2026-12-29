@@ -1,0 +1,117 @@
+{
+  "id": "swimming",
+  "name": {
+    "de": "Kraulen lernen",
+    "en": "Learn front crawl"
+  },
+  "summary": {
+    "de": "Vom Gleiten zum Kraulen, dann Bahn für Bahn weiter.",
+    "en": "From gliding to front crawl, then further length by length."
+  },
+  "area": "endurance",
+  "instrument": "synth",
+  "ruleIds": ["swim-order", "swim-badge-distances"],
+  "steps": [
+    {
+      "id": "crawl-glide",
+      "exerciseId": "crawl-glide",
+      "goal": {
+        "kind": "practise",
+        "days": 2
+      },
+      "sound": {
+        "de": "Unter Wasser",
+        "en": "Underwater"
+      }
+    },
+    {
+      "id": "crawl-kick",
+      "exerciseId": "crawl-kick",
+      "goal": {
+        "kind": "practise",
+        "days": 2
+      },
+      "sound": {
+        "de": "Blubbern",
+        "en": "Bubbles"
+      }
+    },
+    {
+      "id": "crawl-arms",
+      "exerciseId": "crawl-arms",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Wellenschlag",
+        "en": "Wave splash"
+      }
+    },
+    {
+      "id": "crawl-breathing",
+      "exerciseId": "crawl-breathing",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Luftholen",
+        "en": "Taking a breath"
+      }
+    },
+    {
+      "id": "crawl-timing",
+      "exerciseId": "crawl-timing",
+      "goal": {
+        "kind": "practise",
+        "days": 3
+      },
+      "sound": {
+        "de": "Ruhige See",
+        "en": "Calm sea"
+      }
+    },
+    {
+      "id": "swim-200",
+      "exerciseId": "swim-200",
+      "goal": {
+        "kind": "practise",
+        "days": 1
+      },
+      "sound": {
+        "de": "Bronzegong",
+        "en": "Bronze gong"
+      }
+    },
+    {
+      "id": "swim-400",
+      "exerciseId": "swim-400",
+      "goal": {
+        "kind": "practise",
+        "days": 1
+      },
+      "sound": {
+        "de": "Silberglocke",
+        "en": "Silver bell"
+      }
+    },
+    {
+      "id": "swim-800",
+      "exerciseId": "swim-800",
+      "goal": {
+        "kind": "practise",
+        "days": 1
+      },
+      "sound": {
+        "de": "Goldene Welle",
+        "en": "Golden wave"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "days",
+    "exerciseId": "superman",
+    "journeyId": "shoulders-back"
+  }
+}

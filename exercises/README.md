@@ -31,6 +31,9 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
   weight-loss claims. The test checks for the common words.
 - **No coach-app content.** Never import or copy Freeletics exercises, workouts or plans (Freeletics T&C § 14).
   People can enter an exercise in their own words as an own exercise.
+- **Our own entries** (`source.kind` `weekbeat`): written by us in our own words, with what we read in `basedOn`. Only
+  for what wger does not have, such as learning to swim. `equipment: ["pool"]` means it is practised in the water: such
+  steps never become a set at home, part of a workout or a big challenge.
 - **Muscles only from the source.** `primary` and `secondary` come from wger's muscle lists via the table below.
   An empty list means wger names none. `level` is only set where a source states it.
 - **Variants:** `easierId` / `harderId` link entries only where one is an obvious regression of the other (e.g.

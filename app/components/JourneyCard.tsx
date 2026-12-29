@@ -8,6 +8,7 @@ import {
   addMicroSet,
   focusRun,
   getHousehold,
+  inPool,
   isPaused,
   pathById,
   journeyChallenges,
@@ -28,7 +29,7 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
-import { stepGoal, testAmount } from '../journeyText.ts';
+import { addLabel, stepGoal, testAmount, todayText } from '../journeyText.ts';
 import { isPlain } from '../plain.ts';
 import { amountOf } from '../quickSet.ts';
 import { challengeOpen } from '../challengeText.ts';
@@ -36,10 +37,11 @@ import { JourneyChallenge } from './JourneyChallenge.tsx';
 import { JourneyFinds } from './JourneyFinds.tsx';
 import { JourneyFork } from './JourneyFork.tsx';
 import { StepPicture } from './StepPicture.tsx';
+import { PoolNote, PoolWeek } from './PoolWeek.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
 import { mixHash } from '../journeySongs.ts';
 import { useStepPictures } from '../stepPictures.ts';
-import { FIRST_JOURNEY, suggestJourneys, surpriseJourney } from '../surpriseJourney.ts';
+import { FIRST_JOURNEY, poolJourney, suggestJourneys, surpriseJourney } from '../surpriseJourney.ts';
 import { playStepSound, soundOf } from '../trackSound.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { loadJourneyData } from '../journeyData.ts';
@@ -190,7 +192,7 @@ export function JourneyCard({
           ...amountOf(exercise, value),
           source: 'tap',
         }),
-      withFind(t('journey.setSaved'), value),
+      withFind(t(inPool(exercise) ? 'journey.pool.saved' : 'journey.setSaved'), value),
     );
   };
   const saveTest = async () => {
@@ -324,6 +326,7 @@ export function JourneyCard({
             {journey.name[lang]}
           </h4>
           <p>{journey.summary[lang]}</p>
+          {poolJourney(journey) && <PoolNote journey={journey} />}
 
           <ol className="journey-map" ref={map}>
             {progress.steps.map((s, i) => (
@@ -380,7 +383,11 @@ export function JourneyCard({
           <div className="subcard">
             <div aria-live="polite">
               <h4>{exercise.name[lang]}</h4>
-              <p>{run ? stepGoal(t, dateText, sp, exercise) : t('journey.notStarted')}</p>
+              <p>
+                {run
+                  ? stepGoal(t, dateText, sp, exercise)
+                  : t(inPool(exercise) ? 'journey.pool.notStarted' : 'journey.notStarted')}
+              </p>
             </div>
             {sp.best && <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>}
             <ol className="steps">
@@ -435,9 +442,11 @@ export function JourneyCard({
                         />
                       </label>
                     )}
-                    <button type="button" onClick={() => void addSet()}>
-                      {t('journey.addSet')}
-                    </button>
+                    {!(inPool(exercise) && setsToday.length > 0) && (
+                      <button type="button" onClick={() => void addSet()}>
+                        {addLabel(t, sp, exercise)}
+                      </button>
+                    )}
                     {sp.step.goal.kind === 'beat' && (
                       <button type="button" className="ghost" onClick={() => setTesting(true)}>
                         {t('journey.test')}
@@ -447,7 +456,7 @@ export function JourneyCard({
                 )}
                 {setsToday.length > 0 && (
                   <p className="muted">
-                    {t('journey.setsToday', { count: setsToday.length })}{' '}
+                    {todayText(t, exercise, setsToday.length)}{' '}
                     <button
                       type="button"
                       className="link"
@@ -479,7 +488,8 @@ export function JourneyCard({
                 />
               </details>
             )}
-            {run && sp.state !== 'next' && !paused && (
+            {run && !paused && inPool(exercise) && <PoolWeek profile={profile} today={today} />}
+            {run && sp.state !== 'next' && !paused && !inPool(exercise) && (
               <JourneyWeek
                 key={exercise.id}
                 profile={profile}

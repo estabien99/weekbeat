@@ -7,6 +7,7 @@ import {
   focusRun,
   forkRhythm,
   goalCovers,
+  inPool,
   isPaused,
   journeyChallenges,
   journeyMilestones,
@@ -247,7 +248,11 @@ export function mixerOf(input: MixerInput): Mixer {
       of: progress.steps.length,
       ...(progress.atFork ? { fork: true as const } : {}),
     });
-    if (exercise) {
+    if (exercise && inPool(exercise)) {
+      // Practised on days at the pool only (#230).
+      for (const s of sports)
+        if (s.activities.some((a) => a.category === 'swimming')) wires.push([`sport:${s.id}`, 'skill']);
+    } else if (exercise) {
       wires.push(['mini', 'skill']);
       if (sports.some((s) => s.id === 'strength') && inWorkouts(exercise, gear))
         wires.push(['sport:strength', 'skill']);

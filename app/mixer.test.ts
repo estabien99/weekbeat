@@ -115,6 +115,11 @@ describe('the mixer on "Entdecken"', () => {
     expect(wires(evening)).not.toContain('sport:strength > skill');
   });
 
+  it('feeds learning to swim from days in the water, not from sets at home', () => {
+    const m = mixer({ hobbies: ['swimming-laps', 'mtb'] }, { runs: [run('swimming')] });
+    expect(wires(m).filter((w) => w.endsWith('> skill'))).toEqual(['sport:swimming-laps > skill']);
+  });
+
   it('opens a new direction with a skill and its routine together', () => {
     const known = ['incline-push-up', 'knee-push-up'];
     const alone = mixer({}, { runs: [run('push-up', known)] });

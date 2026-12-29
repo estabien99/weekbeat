@@ -2,6 +2,9 @@ import type { WeekbeatDB } from './db.ts';
 import type { Equipment, Exercise, ExerciseCategory, Id, MuscleGroup } from './types.ts';
 import { exerciseRow } from './validate.ts';
 
+/** Something to practise in the water (#230): only on days at the pool, never a quick set at home. */
+export const inPool = (e: Pick<Exercise, 'equipment'> | undefined): boolean => !!e?.equipment.includes('pool');
+
 export const PACK_FORMAT = 'weekbeat-exercise-pack';
 export const PACK_VERSION = 1;
 /** Upper bound for one pack file, so a huge file cannot fill the device. */
@@ -114,7 +117,8 @@ export function parseExercisePack(text: string, libraryIds: ReadonlySet<Id>): Ex
     const path = `exercises[${i}]`;
     const problem = exerciseRow(e, path);
     if (problem) throw new PackError('bad-entry', problem);
-    if (e.source.kind === 'own') throw new PackError('bad-entry', `${path}.source: needs licence and authors`);
+    if (e.source.kind === 'own' || e.source.kind === 'weekbeat')
+      throw new PackError('bad-entry', `${path}.source: needs licence and authors`);
     if (isBlockedHost(e.source.url)) throw new PackError('bad-entry', `${path}.source.url: not allowed`);
     if (e.id.startsWith(OWN_PREFIX) || libraryIds.has(e.id) || ids.has(e.id)) {
       throw new PackError('bad-entry', `${path}.id: already in use`);

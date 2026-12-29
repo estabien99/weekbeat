@@ -3871,7 +3871,7 @@ for (const lang of ['de', 'en'] as const) {
         has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
       });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
-    const all = t.journey.all.replace('{{count}}', '28');
+    const all = t.journey.all.replace('{{count}}', '29');
     await shot(page, '13r-journey-choose', project, lang);
     // "Pick one for me" shows another journey that needs nothing the household lacks.
     const shown = card.locator('h4').first();
@@ -3880,7 +3880,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.locator('.journey-few button')).toHaveCount(3);
     await expect(card).toContainText(t.journey.inWeek);
     await card.getByText(all).click();
-    await expect(card.locator('.journey-picks button')).toHaveCount(28);
+    await expect(card.locator('.journey-picks button')).toHaveCount(29);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
@@ -4415,6 +4415,57 @@ for (const lang of ['de', 'en'] as const) {
     expect(errors).toEqual([]);
   });
 
+  test(`learning to swim: days in the water, no sets at home (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    await page.goto('/#/reise');
+    const swim = lang === 'de' ? 'Kraulen lernen' : 'Learn front crawl';
+    const glide = lang === 'de' ? 'Gleiten' : 'Gliding';
+    const p = t.journey.pool;
+    const card = page.getByRole('region', { name: t.journey.title });
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
+    await card.getByRole('button', { name: swim, exact: true }).click();
+    await expect(card).toContainText(p.safe);
+    await card.getByText(p.sources).click();
+    await expect(card.getByRole('link', { name: 'DLRG' })).toBeVisible();
+    await card.getByRole('button', { name: t.journey.start.replace('{{name}}', swim), exact: true }).click();
+    await expect(card).toContainText(p.practise_other.replace('{{done}}', '0').replace('{{count}}', '2'));
+    // Neither sets nor quick practice days: it happens in the pool.
+    await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toHaveCount(0);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '35a-swimming', project, lang);
+
+    await card.getByRole('button', { name: p.add, exact: true }).click();
+    await expect(card).toContainText(p.today);
+    await expect(card.getByRole('button', { name: p.add, exact: true })).toHaveCount(0);
+    expect(await firstRow(page, 'practiceSets')).toMatchObject({ exerciseId: 'crawl-glide' });
+
+    // A swim is a normal session, with swimming already chosen.
+    await card.getByRole('button', { name: p.plan }).click();
+    await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('activity:swimming-laps');
+    await card.getByLabel(t.manualLog.duration).fill('40');
+    await expectAccessible(page);
+    await shot(page, '35b-swimming-plan', project, lang);
+    await card.getByRole('button', { name: t.common.save, exact: true }).click();
+    await expect(card).toContainText(t.editor.added);
+    expect(await firstRow(page, 'plannedSessions')).toMatchObject({ activityTypeId: 'swimming-laps', durationMin: 40 });
+
+    await tab(page, t.nav.week).click();
+    await expect(page.getByRole('region', { name: glide, exact: true })).toContainText(
+      t.week.journeyDays_one.replace('{{count}}', '1'),
+    );
+    await tab(page, t.nav.path).click();
+    await expect(page.getByRole('region', { name: glide, exact: true })).toContainText(p.today);
+    await shot(page, '35c-swimming-discover', project, lang);
+
+    // Where the texts come from.
+    await page.goto('/#/uebungen/crawl-glide');
+    await expect(page.getByText(t.exercises.byWeekbeat)).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test(`journey in the week: suggested days and workout, nothing saved before accepting (${lang})`, async ({
     page,
   }, info) => {
@@ -4424,7 +4475,7 @@ for (const lang of ['de', 'en'] as const) {
     const squat = library.find((e) => e.id === squatFile.steps[0]!.exerciseId)!;
     const name = squatFile.name[lang];
     const card = page.getByRole('region', { name: t.journey.title });
-    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
     await card.getByRole('button', { name, exact: true }).click();
     // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
     const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
@@ -4485,7 +4536,7 @@ for (const lang of ['de', 'en'] as const) {
     const button = (name: string) => card.getByRole('button', { name, exact: true });
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
     const catPlank = library.find((e) => e.id === 'cat-plank')!.name[lang];
-    await card.getByText(t.journey.all.replace('{{count}}', '28')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
     await button(plank).click();
     await button(t.journey.start.replace('{{name}}', plank)).click();
 

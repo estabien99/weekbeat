@@ -59,9 +59,12 @@ describe('the record crate', () => {
     const { short, together } = crate();
     expect(short.length).toBeGreaterThan(journeys.length / 2);
     expect(ids(short)).not.toContain('journey:kettlebell');
+    // Learned at the pool, and best with someone.
+    expect(ids(short)).not.toContain('journey:swimming');
+    expect(ids(together)).toContain('journey:swimming');
     expect(ids(crate({}, { gear: ['kettlebell'] }).short)).toContain('journey:kettlebell');
-    expect(together.map((r) => r.kind)).toEqual(['meet']);
-    expect(crate({}, { coop: true }).together.length).toBeGreaterThan(1);
+    expect(together.map((r) => r.kind)).toEqual(['meet', 'journey']);
+    expect(crate({}, { coop: true }).together.length).toBeGreaterThan(2);
   });
 
   it.each([

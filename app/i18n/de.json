@@ -1094,6 +1094,7 @@
     "harder": "Schwerer: {{name}}",
     "note": "Deine Notiz",
     "source": "Quelle",
+    "byWeekbeat": "Von uns geschrieben, nachdem wir das hier gelesen haben:",
     "fromWger": "Nach einem Eintrag von wger (Übung {{id}})",
     "fromPack": "Aus dem Übungspaket „{{pack}}“",
     "authors": "Originaltext von: {{list}}",
@@ -1112,6 +1113,7 @@
       "wger": "wger.de",
       "licenceLink": "CC BY-SA 4.0",
       "library": "Bibliothek",
+      "ours": "Von Weekbeat geschrieben",
       "pack": "Paket „{{pack}}“",
       "original": "Original bei wger"
     },
@@ -1189,7 +1191,8 @@
     "dipBars": "Dip-Barren oder feste Stange",
     "bench": "Bank",
     "swissBall": "Gymnastikball",
-    "jumpRope": "Springseil"
+    "jumpRope": "Springseil",
+    "pool": "Schwimmbad"
   },
   "gear": {
     "title": "Geräte zu Hause",
@@ -1694,6 +1697,23 @@
     "together": "Am selben Tag aktiv: {{days}}."
   },
   "journey": {
+    "pool": {
+      "tip": "Ein Kurs oder jemand, der gut schwimmt, sieht, was du selbst nicht siehst. Kannst du noch nicht schwimmen, fang mit einem Kurs an.",
+      "safe": "Üb in einem Bad mit Aufsicht und dort, wo du stehen kannst. Hör auf, wenn du müde wirst oder frierst.",
+      "sources": "Woher das kommt",
+      "source": "Quelle",
+      "notStarted": "Noch nicht gestartet. Danach trägst du hier deine Tage im Wasser ein.",
+      "practise_one": "An {{done}} von {{count}} Tag im Wasser geübt.",
+      "practise_other": "An {{done}} von {{count}} Tagen im Wasser geübt.",
+      "once": "Einmal geschafft, dann öffnet sich der nächste Schritt. Nimm dir so viele Wochen, wie du magst.",
+      "add": "Heute geübt",
+      "did": "Strecke geschafft",
+      "today": "Heute eingetragen.",
+      "saved": "Eingetragen.",
+      "week": "Geübt wird, wenn du im Schwimmbad bist.",
+      "plan": "Schwimmen einplanen",
+      "planText": "Ein Tag im Wasser zählt als ganz normale Einheit für deine Woche."
+    },
     "title": "Übung lernen",
     "intro": "Was möchtest du können, zum Beispiel einen Klimmzug? Du übst einen kleinen Schritt, bis er sitzt. Dann kommt der nächste.",
     "choose": "Übung wählen",
@@ -2516,6 +2536,7 @@
     "from": "Dazu trägt bei: {{names}}.",
     "to": "Bringt voran: {{names}}.",
     "toToday": "Zu „Heute“",
+    "toGoals": "Ziele ändern",
     "toBig": "Zum großen Ziel",
     "toSkill": "Zur Übung",
     "about": {
@@ -2551,6 +2572,7 @@
       "music": "Musik"
     },
     "journey": {
+      "pool": "{{count}} Schritte im Schwimmbad, am besten mit jemandem, der gut schwimmt",
       "does_one": "{{count}} Schritt, mit kurzen Übungstagen",
       "does_other": "{{count}} Schritte, mit kurzen Übungstagen",
       "opens": "Schritt für Schritt die nächste Übung",

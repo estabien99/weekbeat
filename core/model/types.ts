@@ -362,6 +362,7 @@ export const EQUIPMENT = [
   'bench',
   'swissBall',
   'jumpRope',
+  'pool',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
@@ -408,7 +409,14 @@ export interface OwnExerciseSource {
   createdAt: IsoDateTime;
 }
 
-export type ExerciseSource = WgerExerciseSource | PackExerciseSource | OwnExerciseSource;
+/** A library entry written by us; what we read before is named, nothing is copied from it. */
+export interface WeekbeatExerciseSource {
+  kind: 'weekbeat';
+  licence: ExerciseLicence;
+  basedOn: Source[];
+}
+
+export type ExerciseSource = WeekbeatExerciseSource | WgerExerciseSource | PackExerciseSource | OwnExerciseSource;
 
 /**
  * One exercise: what it is and how to do it. No doses (seconds, reps, rounds): those come from sourced rules in

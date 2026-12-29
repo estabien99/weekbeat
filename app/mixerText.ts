@@ -95,7 +95,7 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
           ? t('mixer.paused')
           : t(`mixer.goal.${goal.kind}`, { done: kmText(Math.min(done, goal.target), lang), target: goal.target }),
         about: pad.paused ? t('game.paused') : t('mixer.about.goal'),
-        link: { href: meHash('mix'), label: t('mix.change') },
+        link: { href: meHash('mix'), label: t('mixer.toGoals') },
       };
     }
     case 'big':

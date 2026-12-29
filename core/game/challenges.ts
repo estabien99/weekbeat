@@ -9,6 +9,7 @@ import type {
   PracticeBlock,
   PracticeSet,
 } from '../model/types.ts';
+import { inPool } from '../model/exercises.ts';
 import { journeyProgress, type JourneyProgress } from './journeys.ts';
 import { journeyFamily } from './milestones.ts';
 import { CHALLENGE_TUNING } from './tuning.ts';
@@ -57,6 +58,8 @@ function masteredOn({ journey, run, progress }: ChallengeInput): IsoDate | undef
  */
 export function journeyChallenges(input: ChallengeInput): JourneyChallenges {
   const { journey, run, progress } = input;
+  // A lot in one day is no idea for the water.
+  if (journey.steps.some((s) => inPool(input.exercises.find((e) => e.id === s.exerciseId)))) return { done: [] };
   const current = challengesOn(input);
   if (journey.finds.unit !== 'days' || !journey.fork) return current;
   const done = journey.fork.branches.flatMap((b) => {
