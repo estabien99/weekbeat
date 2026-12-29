@@ -413,7 +413,8 @@
       "moveNone": "No other time fits right now.",
       "moved": "{{name}} is on {{day}} now.",
       "coachSet": "You gave this day for Freeletics.",
-      "saved": "After that you find them under “Today” and tick them off there."
+      "saved": "After that you find them under “Today” and tick them off there.",
+      "acceptGarmin": "Looks good, on to Garmin"
     },
     "healthTitle": "A quick health check",
     "coach": {
@@ -445,6 +446,41 @@
       "membership": "Wellpass or a gym",
       "watch": "A Garmin watch",
       "calendar": "A calendar"
+    },
+    "wishes": {
+      "title": "How should Weekbeat work for you?",
+      "intro": "Something is picked already. If it fits, just go on. You can change it any time under “Me”.",
+      "plan": {
+        "title": "Who gets each week started?",
+        "self": {
+          "name": "I do",
+          "text": "You tap “Plan my week” when you want to."
+        },
+        "auto": {
+          "name": "Weekbeat",
+          "text": "The suggestion is there when you open your week. Only what you confirm is planned."
+        }
+      },
+      "mood": {
+        "title": "How playful may it be?",
+        "plain": {
+          "name": "Plain",
+          "text": "Your plan, your weekly goal and how the last weeks went. Nothing else."
+        },
+        "play": {
+          "name": "With the game",
+          "text": "Plus points, badges, stories and music, and a little joke now and then."
+        },
+        "cheeky": {
+          "name": "With the game, and cheeky",
+          "text": "Like “With the game”, but with cheekier lines. Never about your body."
+        }
+      },
+      "garmin": {
+        "title": "Do you have a Garmin watch?",
+        "yes": "At the end you go straight to connecting it. Recorded sessions then count without typing. Nothing is fetched until you agree there.",
+        "no": "No problem: you simply tick off your sessions."
+      }
     }
   },
   "fixed": {
@@ -829,7 +865,7 @@
     }
   },
   "weeks": {
-    "title": "Your last weeks",
+    "title": "Your weeks",
     "sessions": "{{done}} of {{target}} sessions",
     "minutes": "{{done}} of {{target}} minutes",
     "distance": "{{done}} of {{target}} km",
@@ -838,7 +874,45 @@
     "paused": "Paused",
     "quiet": "A quiet week",
     "reached": "Weekly goal reached. Rest is part of it.",
-    "hint": "From half of your goal on, a week counts for “Weeks in a row”."
+    "hint": "The tick marks a week with its goal reached. From half of your goal on, a week counts for “Weeks in a row”.",
+    "link": "See your weeks",
+    "intro": "What you did and what is new. Tap a week for the details.",
+    "last_one": "Your first week",
+    "last_other": "The last {{count}} weeks",
+    "unit": "What do the bars show?",
+    "units": {
+      "sessions": "Sessions",
+      "minutes": "Minutes",
+      "km": "Kilometres"
+    },
+    "running": "This week",
+    "fresh": "Nothing logged yet.",
+    "pausedLong": "This week was a pause.",
+    "goalMet": "Weekly goal reached",
+    "goalSo": "Weekly goal: {{so}}",
+    "sum": {
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "min": "{{count}} min",
+    "with": "with {{names}}",
+    "micro_one": "{{count}} minute of it with short exercises.",
+    "micro_other": "{{count}} minutes of it with short exercises.",
+    "tests": {
+      "title": "Then and now",
+      "first": "First {{what}} ({{date}})",
+      "latest": "Latest {{what}} ({{date}})",
+      "reps_one": "{{count}} repetition",
+      "reps_other": "{{count}} repetitions",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds"
+    },
+    "joined": {
+      "title": "New for you",
+      "on": "For the first time on {{date}}"
+    }
   },
   "game": {
     "toPlain": "Rather plain, without points?",

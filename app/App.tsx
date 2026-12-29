@@ -28,6 +28,7 @@ import { BigGoal } from './pages/BigGoal.tsx';
 import { Collect } from './pages/Collect.tsx';
 import { Song } from './pages/Song.tsx';
 import { Track } from './pages/Track.tsx';
+import { Weeks } from './pages/Weeks.tsx';
 import { WeekView } from './pages/WeekView.tsx';
 import { Workout } from './pages/Workout.tsx';
 import { keepStorage } from './persistStorage.ts';
@@ -47,6 +48,7 @@ import { autoSyncGarmin, finishConnect } from './garmin.ts';
 import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
+import { WEEKS_HASH } from './weeksPage.ts';
 import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
 
@@ -56,6 +58,7 @@ type Page =
   | 'settings'
   | 'places'
   | 'ownPlan'
+  | 'weeks'
   | 'invite'
   | 'privacy'
   | 'imprint'
@@ -90,6 +93,7 @@ const PAGES: Record<string, Page> = {
   [NUMBER_HASH]: 'collect',
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
+  [WEEKS_HASH]: 'weeks',
   // Older links to the settings page.
   '#/einstellungen': 'me',
   '#/orte': 'places',
@@ -197,6 +201,7 @@ export function App() {
       settings: t('nav.me'),
       places: t('nav.places'),
       ownPlan: t('ownPlan.title'),
+      weeks: t('weeks.title'),
       invite: t('meet.inviteTitle'),
       privacy: t('privacy.title'),
       imprint: t('imprint.title'),
@@ -284,6 +289,8 @@ export function App() {
             <ExerciseSources />
           ) : page === 'ownPlan' && active ? (
             <OwnPlan key={active.id} profile={active} />
+          ) : page === 'weeks' && active ? (
+            <Weeks key={active.id} profile={active} />
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (

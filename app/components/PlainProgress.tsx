@@ -4,10 +4,10 @@ import { weekHistory, type IsoDate, type Lang, type Profile } from '../../core/i
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { who } from '../person.ts';
+import { WEEKS_HASH } from '../weeksPage.ts';
 import { GoalFigures } from './GoalFigures.tsx';
-import { PastWeeks } from './PastWeeks.tsx';
 
-/** "Dein Fortschritt" in the plain mode (#230): the week's goal, weeks in a row and the last weeks, no points. */
+/** "Dein Fortschritt" in the plain mode (#230): the week's goal, weeks in a row and the way to the last weeks, no points. */
 export function PlainProgress({ profile, today }: { profile: Profile; today: IsoDate }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -30,7 +30,11 @@ export function PlainProgress({ profile, today }: { profile: Profile; today: Iso
         week.status === 'met' && <p className="ok">{t('weeks.reached')}</p>
       )}
       <GoalFigures week={week} streak={history.streak} lang={lang} />
-      <PastWeeks weeks={history.weeks} />
+      <div className="actions">
+        <a className="btn" href={WEEKS_HASH}>
+          {t('weeks.link')}
+        </a>
+      </div>
     </section>
   );
 }

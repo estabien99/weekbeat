@@ -1,4 +1,5 @@
 import { doseFor } from '../knowledge.ts';
+import { familyLevels } from '../micro/index.ts';
 import {
   HOME_GEAR,
   type Equipment,
@@ -50,6 +51,21 @@ export function usableExercises(
   return mains.filter((e) => !easier.has(e.id));
 }
 
+/** The variants of a main exercise that are neither easier nor harder than it and fit the template by themselves. */
+function sameLevel(
+  main: Exercise,
+  template: WorkoutTemplate,
+  exercises: readonly Exercise[],
+  rules: readonly KnowledgeRule[],
+): Exercise[] {
+  const variants = exercises.filter((e) => e.variantOf === main.id);
+  if (variants.length === 0) return [];
+  const levels = familyLevels(main.id, exercises);
+  return usableExercises(template, variants, rules)
+    .filter((e) => levels.get(e.id) === 0)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
 /**
  * The exercises of a person's workouts, latest first, so the next workout can take turns with them. Sessions they let
  * go do not count; `exceptId` leaves out the session the workout is for.
@@ -70,7 +86,8 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
  * Fills the template's slots in order: each takes an exercise not yet in the workout that works the slot's group
  * as a primary muscle, ones with the template's own gear first, then the most focused (fewest primary groups), then by id. A slot nothing fills is
  * skipped. With `recent` workouts (latest first) each slot then goes to the exercise used longest ago (#230), never to
- * one another slot has and never away from the template's gear, so the workout keeps its length and its groups.
+ * one another slot has and never away from the template's gear, so the workout keeps its length and its groups. Where
+ * a main exercise fits, its variants of the same level (e.g. the wide push-up) take turns with it too (#105).
  * Taking turns is a product choice, not a training rule. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
@@ -97,11 +114,17 @@ export function buildWorkout(
     const i = recent.findIndex((ids) => ids.includes(e.id));
     return i < 0 ? recent.length : i;
   };
+  const family = (e: Exercise) => e.variantOf ?? e.id;
+  const turns = pool.flatMap((e) => [
+    { e, main: e },
+    ...sameLevel(e, template, exercises, rules).map((v) => ({ e: v, main: e })),
+  ]);
   groups.forEach((group, i) => {
     const current = picked[i]!;
-    for (const e of pool)
+    for (const { e, main } of turns)
       if (
-        !picked.includes(e) &&
+        !picked.some((p, j) => p === e || (j !== i && family(p) === family(e))) &&
+        main.primary.includes(group) &&
         e.primary.includes(group) &&
         withGear(e) === withGear(current) &&
         ago(e) > ago(picked[i]!)
