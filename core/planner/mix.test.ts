@@ -37,8 +37,8 @@ describe('several goals side by side (#210)', () => {
   it('plans 50 km of cycling and two strength sessions, one a day', () => {
     const p = plan([{ ...RIDES, usual: USUAL }, STRENGTH]);
     expect(of(p, 'cycling').map((s) => [s.distanceKm, s.durationMin])).toEqual([
-      [25, 75],
-      [25, 75],
+      [27.5, 85],
+      [22.5, 70],
     ]);
     expect(sessions(p)).toHaveLength(4);
     expect(new Set(sessions(p).map((s) => s.start.slice(0, 10))).size).toBe(4);
@@ -56,7 +56,10 @@ describe('several goals side by side (#210)', () => {
     const rides = of(plan([{ ...RIDES, usual: USUAL }], { logs }), 'cycling');
     expect(rides).toHaveLength(3);
     expect(Math.abs(km(rides) - 50)).toBeLessThan(0.5);
-    expect(Math.max(...rides.map((s) => s.distanceKm!))).toBeLessThanOrEqual(17 * 1.1);
+    // One of them is the longer ride (rides.ts), and still shorter than the ride of 60 km.
+    const lengths = rides.map((s) => s.distanceKm!).sort((a, b) => a - b);
+    expect(lengths[1]).toBeLessThanOrEqual(17 * 1.1);
+    expect(lengths[2]).toBeLessThanOrEqual(17 * 1.3);
   });
 
   it('plans only the kilometres still open, and only counts this week’s', () => {

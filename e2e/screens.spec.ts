@@ -393,7 +393,15 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.editor.add }).click();
       await expect(page.getByRole('heading', { name: t.editor.addTitle })).toBeFocused();
       await expect(weekStatus(page)).toBeEmpty();
+      // A ride can be a long, an easy or a brisk one (#230); yoga has no such choice.
+      await page.getByLabel(t.editor.what).selectOption({ label: lang === 'de' ? 'Radfahren' : 'Cycling' });
+      await page.getByLabel(t.editor.ride).selectOption('brisk');
+      await expect(page.getByText(t.editor.rideHint.brisk)).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '4f-ride-kind', project, lang);
       await page.getByLabel(t.editor.what).selectOption({ label: 'Yoga' });
+      await expect(page.getByLabel(t.editor.ride)).toHaveCount(0);
       await page.getByLabel(t.manualLog.time).fill('19:00');
       await page.getByLabel(t.manualLog.duration).fill('0');
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
@@ -1636,6 +1644,9 @@ for (const lang of ['de', 'en'] as const) {
       const week = page.getByRole('region', { name: t.band.title });
       const amount = t.band.planned.replace('{{amount}}', '40');
       await expect(week.getByRole('listitem').filter({ hasText: mtb })).toContainText(amount);
+      // Two rides are not the same ride twice (#230).
+      const long = page.locator('.day .session').filter({ hasText: `${mtb}, ${t.bigGoal.effort.long}` });
+      await expect(long).toHaveCount(1);
       await check('29c-band-week');
 
       // Simple again: one goal; personal brings the band back.

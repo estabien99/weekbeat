@@ -1318,6 +1318,13 @@
     "editLabel": "Change {{activity}} on {{day}}",
     "editTitle": "Change session",
     "what": "What",
+    "ride": "Kind of ride",
+    "rideAny": "Whatever suits",
+    "rideHint": {
+      "long": "A little further than usual, at an easy pace.",
+      "easy": "So that you can chat comfortably.",
+      "brisk": "Warm up at your ease, then 4 × 4 minutes fast enough that you only manage a few words. Easy in between."
+    },
     "workouts": "Weekbeat workouts",
     "added": "Session planned.",
     "changed": "Session changed.",

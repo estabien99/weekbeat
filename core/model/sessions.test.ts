@@ -138,6 +138,9 @@ describe('week editor', () => {
 
   it('adds an own session, accepted at once', async () => {
     const id = await person();
+    const ride = await addOwnSession(db, id, { ...own, activityTypeId: 'cycling', effort: 'long' });
+    expect(ride.effort).toBe('long');
+    await removeSession(db, ride.id);
     const s = await addOwnSession(db, id, own);
     expect(await db.plannedSessions.get(s.id)).toMatchObject({
       ...own,
@@ -231,6 +234,21 @@ describe('week editor', () => {
     const s = await addOwnSession(db, await person(), own);
     await editSession(db, s.id, { ...own, durationMin: 30 });
     expect((await db.plannedSessions.get(s.id))?.why).toEqual(OWN_WHY);
+  });
+
+  it('keeps the kind of a ride when it moves, and changes it when the person says so', async () => {
+    const ride = { activityTypeId: 'cycling', start: '2026-11-25T18:00', durationMin: 60 };
+    const effort = async () => (await db.plannedSessions.get('s1'))?.effort;
+    await acceptSessions(db, [session({ ...ride, effort: 'brisk' })]);
+    await editSession(db, 's1', { ...ride, start: '2026-11-26T18:00' });
+    expect(await effort()).toBe('brisk');
+    await editSession(db, 's1', { ...ride, effort: 'easy' });
+    expect(await effort()).toBe('easy');
+    await editSession(db, 's1', { ...ride, effort: null });
+    expect(await effort()).toBeUndefined();
+    await editSession(db, 's1', { ...ride, effort: 'long' });
+    await editSession(db, 's1', { ...ride, activityTypeId: 'yoga' });
+    expect(await effort()).toBeUndefined();
   });
 
   it('changes and removes only planned sessions, never done ones', async () => {

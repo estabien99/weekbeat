@@ -166,7 +166,10 @@ export interface NumberGoal {
 
 export type CollectGoal = YearGoal | NumberGoal;
 
-/** What a session on the way to a big goal is for (#230): `long` grows, `easy` and `brisk` are the others. */
+/**
+ * What a session is for (#230): on the way to a big goal `long` grows and `easy` and `brisk` are the others; several
+ * rides in a week get the same kinds.
+ */
 export const EFFORTS = ['long', 'easy', 'brisk'] as const;
 export type Effort = (typeof EFFORTS)[number];
 
@@ -575,7 +578,7 @@ export interface PlannedSession {
   durationMin: number;
   /** Kilometres the session is meant to have, for a distance goal (#210). */
   distanceKm?: number;
-  /** Which kind of session it is on the way to the person's big goal (#230). */
+  /** Which kind of session it is: on the way to a big goal, or one of several rides (#230). */
   effort?: Effort;
   /** One-line reason, shown to the user. */
   why: I18nText;
@@ -1054,6 +1057,11 @@ export interface TaperData {
   volumeCutPercent: { min: number; max: number };
 }
 
+/** How many hard endurance sessions a week holds at most. */
+export interface HardSessionsData {
+  maxPerWeek: number;
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -1078,6 +1086,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'weather'; data: WeatherRuleData })
   | (RuleBase & { part: 'long-session'; data: LongSessionData })
   | (RuleBase & { part: 'taper'; data: TaperData })
+  | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

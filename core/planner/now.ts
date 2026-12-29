@@ -99,7 +99,7 @@ export function timeNow(
       const sized = options.flatMap((o) => {
         if (o.durationMin <= room) return [o];
         // A programme's or plan's day is what it is, a long session too; the rest also works shorter.
-        if (o.origin === 'programme' || o.planDay || o.effort || room < least(o)) return [];
+        if (o.origin === 'programme' || o.planDay || (o.effort && o.effort !== 'easy') || room < least(o)) return [];
         return [{ ...o, durationMin: room, ...kmAt(o, room) }];
       });
       return candidatesFor(week, sized, place ? [place] : [], [], input).filter((c) => c.place?.id === place?.id);

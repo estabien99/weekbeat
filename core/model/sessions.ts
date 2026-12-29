@@ -3,7 +3,7 @@ import { kmAt, validDistance } from './goals.ts';
 import { checkIn } from './memberships.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Booking, I18nText, Id, LoggedActivity, PlannedSession, SessionWorkout, Meet } from './types.ts';
+import type { Booking, I18nText, Effort, Id, LoggedActivity, PlannedSession, SessionWorkout, Meet } from './types.ts';
 
 const newId = (): Id => crypto.randomUUID();
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -67,6 +67,8 @@ export interface SessionChange {
   /** Local date and time, YYYY-MM-DDTHH:mm. */
   start: string;
   durationMin: number;
+  /** Which kind of ride it is; null for none, left out when it stays as it is. */
+  effort?: Effort | null;
   /** A booked class, and where it is; only a booked class sets the place here. */
   booking?: Booking;
   placeId?: Id;
@@ -151,6 +153,7 @@ export async function addOwnSession(
       why: booking ? BOOKED_WHY : c.meet ? MEET_WHY : OWN_WHY,
       status: 'accepted',
       ...(c.workout ? { workout: c.workout } : {}),
+      ...(c.effort && !booking ? { effort: c.effort } : {}),
       ...(c.meet ? { meet: meetOf(c.meet) } : {}),
       ...(booking ? { booking, ...(c.placeId ? { placeId: c.placeId } : {}) } : {}),
     };
@@ -171,11 +174,15 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
     const s = await db.plannedSessions.get(id);
     if (!s) throw new ValidationError('session', 'Unknown session');
     if (s.status !== 'accepted') throw new ValidationError('session', 'Only planned sessions can be changed');
+    // A ride stays the easy or the long one when it moves; another activity is neither, unless the person says so.
+    const kept = c.effort === undefined && s.activityTypeId === c.activityTypeId ? s.effort : c.effort;
+    const effort = booking ? undefined : (kept ?? undefined);
     const same =
       s.activityTypeId === c.activityTypeId &&
       s.workout?.templateId === c.workout?.templateId &&
       s.start === c.start &&
       s.durationMin === c.durationMin &&
+      s.effort === effort &&
       !s.booking === !booking &&
       s.booking?.name === booking?.name &&
       s.booking?.cancelBy === booking?.cancelBy &&
@@ -193,8 +200,7 @@ export async function editSession(db: WeekbeatDB, id: Id, c: SessionChange): Pro
       distanceKm: s.activityTypeId === c.activityTypeId ? kmAt(s, c.durationMin).distanceKm : undefined,
       // Another sport or workout is no longer that day of the plan, and none of its sessions.
       ...(s.planDay && !sameDay ? { planDay: undefined, programmeId: undefined } : {}),
-      // A ride stays the easy or the long one when it moves; another activity is neither.
-      effort: s.activityTypeId === c.activityTypeId && !booking ? s.effort : undefined,
+      effort,
       coachId: c.workout || s.activityTypeId !== c.activityTypeId ? undefined : s.coachId,
       booking,
       // A booked class is where it was booked; other sessions keep their place.
