@@ -741,7 +741,8 @@
     "combo": "Kombi: Besuch und Workout in einer Einheit",
     "more": "Mehr vorschlagen",
     "tenMinutes": "Nur {{count}} Minuten: {{day}}, ab {{from}}",
-    "otherDay": "An einem anderen Tag"
+    "otherDay": "An einem anderen Tag",
+    "rightNow": "Jetzt gleich: {{from}}–{{to}}"
   },
   "membership": {
     "title": "Mitgliedschaften",

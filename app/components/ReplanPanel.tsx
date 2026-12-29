@@ -10,12 +10,15 @@ import { endTime, localeOf } from '../format.ts';
 export function ReplanPanel({
   offers,
   others,
+  now,
   onChoose,
   onCancel,
 }: {
   offers: ReplanOffer[];
   /** The days outside the usual times (#286), folded away while there are other new slots. */
   others: ReplanOffer[];
+  /** The session right now instead of on its later day. */
+  now?: ReplanOffer;
   onChoose: (o: ReplanOffer) => void;
   onCancel: () => void;
 }) {
@@ -24,10 +27,17 @@ export function ReplanPanel({
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  const describe = (o: ReplanOffer): { title: string; detail?: string } => {
+  // Days of two weeks need their date.
+  const dates = others.flatMap((o) => (o.kind === 'skip' ? [] : [o.session.start.slice(0, 10)]));
+  const span = dates.length > 0 ? Date.parse(dates.at(-1)!) - Date.parse(dates[0]!) : 0;
+  const otherFmt =
+    span >= 7 * 86_400_000
+      ? new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' })
+      : dayFmt;
+  const describe = (o: ReplanOffer, fmt = dayFmt): { title: string; detail?: string } => {
     if (o.kind === 'skip') return { title: o.text[lang] };
     const when = {
-      day: dayFmt.format(new Date(`${o.session.start.slice(0, 10)}T12:00`)),
+      day: fmt.format(new Date(`${o.session.start.slice(0, 10)}T12:00`)),
       count: o.session.durationMin,
       from: o.session.start.slice(11, 16),
       to: endTime(o.session.start, o.session.durationMin),
@@ -54,7 +64,7 @@ export function ReplanPanel({
         {others.map((o) => (
           <li key={o.kind === 'skip' ? 'skip' : o.session.id}>
             <button type="button" className="ghost" onClick={() => onChoose(o)}>
-              <span className="offer-title">{describe(o).title}</span>
+              <span className="offer-title">{describe(o, otherFmt).title}</span>
             </button>
           </li>
         ))}
@@ -66,6 +76,20 @@ export function ReplanPanel({
       <h4 id="replan-title" ref={heading} tabIndex={-1}>
         {t('plan.replanTitle')}
       </h4>
+      {now && now.kind !== 'skip' && (
+        <ul className="offers">
+          <li>
+            <button type="button" className="ghost" onClick={() => onChoose(now)}>
+              <span className="offer-title">
+                {t('plan.rightNow', {
+                  from: now.session.start.slice(11, 16),
+                  to: endTime(now.session.start, now.session.durationMin),
+                })}
+              </span>
+            </button>
+          </li>
+        </ul>
+      )}
       {!newSlot && otherList}
       <ul className="offers">
         {offers.map((o, i) => {

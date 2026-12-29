@@ -3117,6 +3117,9 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
+      // It can also come forward to right now (Wednesday, 10:00).
+      const rightNow = t.plan.rightNow.replace('{{from}}', '10:00').replace('{{to}}', '10:30');
+      await expect(day.getByRole('button', { name: rightNow })).toBeVisible();
       await shot(page, '5y-move-any-day', info.project.name, lang);
       await sunday.click();
       await expect(day.locator('.session.accepted')).toHaveCount(0);
@@ -3126,6 +3129,27 @@ for (const lang of ['de', 'en'] as const) {
       // An own session has a time from the start there, too.
       await day.getByRole('button', { name: t.editor.add }).click();
       await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');
+      await page.getByRole('button', { name: t.common.cancel, exact: true }).click();
+
+      // A session of next week comes forward into this one, done right now.
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.locator('.strip-day').nth(1).click();
+      await day.getByRole('button', { name: n.openDay }).click();
+      await day.getByRole('button', { name: n.min.replace('{{count}}', '30'), exact: true }).click();
+      await offer.first().click();
+      await day.getByRole('button', { name: t.plan.move }).click();
+      if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
+      await expect(others).toContainText(lang === 'de' ? 'Freitag, 20. Nov.' : 'Friday');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5z-move-next-week', info.project.name, lang);
+      await day.getByRole('button', { name: rightNow }).click();
+      await expect(day.locator('.session.accepted')).toHaveCount(0);
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await page.locator('.strip-day').nth(2).click();
+      await expect(day.locator('.session.accepted')).toContainText('10:00–10:30');
+      await expect(day.locator('.session.accepted').getByRole('button', { name: t.plan.done })).toBeVisible();
     });
 
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {

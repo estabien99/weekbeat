@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
 import { input, profile, saturdayMtb } from './fixtures.ts';
-import { FALLBACK_MIN, LAST_RESORT_MIN, otherDays, replan } from './replan.ts';
+import { FALLBACK_MIN, LAST_RESORT_MIN, otherDays, replan, rightNow, type ReplanRequest } from './replan.ts';
 
 const monday: PlannedSession = {
   id: 's-mon',
@@ -140,7 +140,7 @@ describe('other days (#286)', () => {
     why: { de: '', en: '' },
     status: 'accepted',
   };
-  const req = { sessionId: 'run', notBefore: '2026-11-24T10:02' };
+  const req: ReplanRequest = { sessionId: 'run', notBefore: '2026-11-24T10:02' };
   const ask = (over: object = {}, own: object = {}, r = req) =>
     otherDays(
       input({ anchors: [run], programmes: [], profiles: [profile({ hobbies: ['jogging'], ...own })], ...over }),
@@ -179,5 +179,49 @@ describe('other days (#286)', () => {
   it('allows a second session on a day, and has nothing for an unknown one', () => {
     expect(ask({ availability: none, anchors: [run, saturdayMtb] })).toContain('2026-11-28T18:00');
     expect(ask({}, {}, { ...req, sessionId: 'gone' })).toEqual([]);
+  });
+
+  it('brings a session of a coming week forward into this one', () => {
+    const next = { ...run, start: '2026-12-02T18:00' };
+    const days = ask({ anchors: [next], availability: none }, {}, { ...req, maxSlots: 0 });
+    expect(days.map((s) => s.slice(8, 10))).toEqual(['24', '25', '26', '27', '28', '29']);
+    // With usual times those come first, and none is left out.
+    const usual = ask({ anchors: [next] }, {}, { ...req, maxSlots: 0 });
+    expect(usual).toHaveLength(6);
+    expect(usual).toContain('2026-11-28T09:00');
+  });
+
+  describe('right now', () => {
+    const now = (s: Partial<PlannedSession>, notBefore = req.notBefore, over: object = {}, own: object = {}) =>
+      rightNow(
+        input({
+          anchors: [{ ...run, ...s }],
+          programmes: [],
+          availability: none,
+          profiles: [profile({ hobbies: ['jogging'], ...own })],
+          ...over,
+        }),
+        { sessionId: 'run', notBefore },
+      )?.session;
+
+    it('starts a session of a later day this minute, also one of next week, also late in the evening', () => {
+      const friday = now({ start: '2026-11-27T18:00' });
+      expect(friday).toMatchObject({ start: '2026-11-24T10:02', durationMin: 30 });
+      expect(friday?.why.de).toBe('Vorgezogen, geplant war Freitag.');
+      expect(now({ start: '2026-12-02T18:00' })?.why.de).toBe('Vorgezogen, geplant war Mittwoch.');
+      expect(now({ start: '2026-11-27T18:00' }, '2026-11-24T23:50')?.start).toBe('2026-11-24T23:50');
+      expect(now({ start: '2026-12-02T18:00' }, '2026-11-29T23:50')?.start).toBe('2026-11-29T23:50');
+    });
+
+    it('counts the way there', () => {
+      const lift = { start: '2026-11-27T18:00', activityTypeId: 'weight-training', placeId: 'gym' };
+      expect(now(lift)).toMatchObject({ start: '2026-11-24T10:17', placeId: 'gym' });
+    });
+
+    it('is not for a session of today, in a pause, or one that is not there', () => {
+      expect(now({})).toBeUndefined();
+      expect(now({ start: '2026-11-27T18:00' }, undefined, {}, { pausedUntil: '2026-11-24' })).toBeUndefined();
+      expect(now({ id: 'other', start: '2026-11-27T18:00' })).toBeUndefined();
+    });
   });
 });
