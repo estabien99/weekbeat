@@ -280,7 +280,7 @@
       "game": "Spiel und Humor",
       "gameText": "Mit Spiel oder schlicht, zusammen spielen, Witze",
       "data": "Sprache und Daten",
-      "dataText": "Deutsch oder Englisch, sichern und übertragen",
+      "dataText": "Deutsch oder Englisch, sichern, übertragen, neu anfangen",
       "look": "Aussehen",
       "lookText": "Gestaltung, Farben, dunkel oder mit viel Kontrast"
     }
@@ -587,6 +587,27 @@
     },
     "exportFailed": "Das hat nicht geklappt, es wurde nichts gespeichert. Prüf den freien Speicher und versuch es noch einmal.",
     "importedUnrevoked": "Der Zugang zu intervals.icu von vorher ist auf diesem Gerät gelöscht. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps."
+  },
+  "startOver": {
+    "title": "Neu anfangen",
+    "explain": "Ändern kannst du alles auch einzeln, ohne etwas zu löschen. Hier fängst du ganz von vorn an.",
+    "history": "Verlauf von {{name}} löschen",
+    "history_self": "Meinen Verlauf löschen",
+    "historyTitle": "Verlauf von {{name}} löschen?",
+    "historyTitle_self": "Deinen Verlauf löschen?",
+    "historyGone": "Weg sind: geplante und erledigte Einheiten, Punkte, Reisen, Routinen, Übungsblöcke, Geschichten und Bilder.",
+    "historyStays": "Es bleiben: Ziele, Zeiten, Orte, Trainingspläne, eigene Übungen und das Ergebnis des Gesundheits-Checks.",
+    "historyGarmin": "Garmin-Aktivitäten kommen danach nicht mehr von selbst. Tippst du auf „Jetzt abrufen“, sind die letzten Wochen wieder da.",
+    "historyDone": "Der Verlauf ist gelöscht.",
+    "all": "Alles löschen",
+    "allTitle": "Alles auf diesem Gerät löschen?",
+    "allText": "Alle Personen mit Verlauf, Einstellungen und Verbindungen werden gelöscht. Danach beginnt die Einrichtung.",
+    "noUndo": "Das lässt sich nicht rückgängig machen.",
+    "historyYes": "Ja, Verlauf löschen",
+    "allYes": "Ja, alles löschen",
+    "backup": "Erst als Datei sichern",
+    "failed": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+    "unrevoked": "Alles auf diesem Gerät ist gelöscht. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps."
   },
   "interview": {
     "progress": "Frage {{n}} von {{of}}",
@@ -982,7 +1003,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -996,7 +1017,7 @@
     },
     "control": {
       "title": "Deine Kontrolle",
-      "text": "Unter „Ich“ → „Sprache und Daten“ exportierst du deine Daten als Datei; was nicht dabei ist, steht auf dieser Seite beim jeweiligen Punkt. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. Löschen kannst du alles, indem du die Website-Daten dieser Seite in den Browser-Einstellungen löschst oder die installierte App entfernst."
+      "text": "Unter „Ich“ → „Sprache und Daten“ exportierst du deine Daten als Datei; was nicht dabei ist, steht auf dieser Seite beim jeweiligen Punkt. Die Datei enthält Gesundheitsangaben; bewahre sie sorgfältig auf. An derselben Stelle löschst du deinen Verlauf oder alles auf diesem Gerät. Du kannst auch die Website-Daten dieser Seite in den Browser-Einstellungen löschen oder die installierte App entfernen."
     },
     "rights": {
       "title": "Deine Rechte",

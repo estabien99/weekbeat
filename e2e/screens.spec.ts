@@ -2408,6 +2408,70 @@ for (const lang of ['de', 'en'] as const) {
 
 /** Answers for intervals.icu: the sign-in sends the person straight back, then a token and two activities. */
 /** A connection from before Weekbeat fetched by itself, last asked an hour ago. */
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  test(`${lang}: starting over`, async ({ page }, info) => {
+    const project = info.project.name;
+    test.setTimeout(60_000);
+    // Days still ahead, so the first week holds something.
+    await runSetup(page, lang, [
+      ['friday', 'evening'],
+      ['saturday', 'morning'],
+    ]);
+    const sessions = () =>
+      page.evaluate(async () => {
+        const idb = await new Promise<IDBDatabase>((ok, no) => {
+          const r = indexedDB.open('weekbeat');
+          r.onsuccess = () => ok(r.result);
+          r.onerror = () => no(r.error);
+        });
+        const all = idb.transaction('plannedSessions').objectStore('plannedSessions').count();
+        const n = await new Promise<number>((ok) => (all.onsuccess = () => ok(all.result)));
+        idb.close();
+        return n;
+      });
+    // The setup still writes when its last page is gone.
+    await expect.poll(sessions).toBeGreaterThan(0);
+    await openMe(page, lang, 'daten');
+
+    // The history: the question names what goes and what stays; Escape leaves everything as it is.
+    const own = page.getByRole('button', { name: t.startOver.history_self });
+    await own.click();
+    const ask = page.getByRole('alertdialog');
+    await expect(ask).toContainText(t.startOver.historyStays);
+    await expect(ask).not.toContainText(t.startOver.historyGarmin);
+    await expect(page.locator('#start-over-q')).toBeFocused();
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await ask.scrollIntoViewIfNeeded();
+    await shot(page, '6b-start-over', project, lang);
+    // Closing the offline notice for the shot took the focus along.
+    await ask.getByRole('button', { name: t.common.cancel }).press('Escape');
+    await expect(ask).toHaveCount(0);
+    await expect(own).toBeFocused();
+    expect(await sessions()).toBeGreaterThan(0);
+    await own.click();
+    await page.getByRole('button', { name: t.startOver.historyYes }).click();
+    await expect(page.getByRole('status').filter({ hasText: t.startOver.historyDone })).toBeVisible();
+    expect(await sessions()).toBe(0);
+
+    // Everything, after saving a file first: the setup begins again and nothing is left.
+    await page.getByRole('button', { name: t.startOver.all, exact: true }).click();
+    await expect(ask).toContainText(t.startOver.allText);
+    await shot(page, '6c-delete-all', project, lang);
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: t.startOver.backup }).click();
+    expect((await download).suggestedFilename()).toBe('weekbeat-2026-11-18.json');
+    await page.getByRole('button', { name: t.startOver.allYes }).click();
+    await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('weekbeat.')))).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: t.setup.title })).toBeVisible();
+  });
+}
+
 async function seedAuto(page: Page, auto: boolean | undefined) {
   await page.evaluate(async (auto) => {
     const open = indexedDB.open('weekbeat');

@@ -108,6 +108,8 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
     setConsent(false);
     setMessage(t(r.revoked ? 'garmin.disconnected' : 'garmin.disconnectedLocal', { ...who(person) }));
   };
+  // Recordings that wait for an answer are on the device too (#259).
+  const stored = (status?.activities ?? 0) + (status?.state.unsorted?.length ?? 0);
   const removeActivities = async () => {
     const n = await deleteGarminActivities(person.id);
     setConfirmDelete(false);
@@ -205,16 +207,16 @@ export function GarminCard({ profiles }: { profiles: Profile[] }) {
           onDone={setMessage}
         />
       )}
-      {status && status.activities > 0 && !confirmDelete && (
+      {stored > 0 && !confirmDelete && (
         <div className="actions">
           <button type="button" className="ghost" onClick={() => setConfirmDelete(true)}>
-            {t('garmin.delete', { count: status.activities })}
+            {t('garmin.delete', { count: stored })}
           </button>
         </div>
       )}
       {confirmDelete && (
         <ConfirmRemove
-          text={t('garmin.deleteConfirm', { count: status?.activities ?? 0, ...who(person) })}
+          text={t('garmin.deleteConfirm', { count: stored, ...who(person) })}
           onYes={removeActivities}
           onNo={() => setConfirmDelete(false)}
         />

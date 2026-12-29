@@ -33,6 +33,16 @@ export function declineRestart(profileId: Id, since: IsoDate): void {
     // Without storage it is offered again next time.
   }
 }
+/** Forgets the person's answers to it, when their history is deleted. */
+export function forgetRestart(profileId: Id): void {
+  try {
+    const others = (localStorage.getItem(KEY) ?? '').split(',').filter((k) => k && !k.startsWith(`${profileId}|`));
+    if (others.length > 0) localStorage.setItem(KEY, others.join(','));
+    else localStorage.removeItem(KEY);
+  } catch {
+    // Without storage nothing was remembered.
+  }
+}
 
 /** One line of the offer: a week and how much it holds, as sessions where the person has one goal in sessions. */
 export interface RestartStep {

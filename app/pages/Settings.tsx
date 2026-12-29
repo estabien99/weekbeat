@@ -19,6 +19,7 @@ import {
 import { DataCard } from '../components/DataCard.tsx';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
+import { StartOverCard } from '../components/StartOverCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
@@ -88,6 +89,7 @@ export function Settings({ part, profiles, active }: { part: MePart; profiles: P
         <>
           <LanguageCard />
           <DataCard />
+          <StartOverCard key={active.id} profile={active} />
         </>
       )}
     </section>
