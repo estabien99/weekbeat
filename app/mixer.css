@@ -1,123 +1,25 @@
-/* "Entdecken" (#230): the mixer with its cables, and the record crate below it. */
-.mixer,
-.crate {
+/* "Entdecken" (#282): the goal, the week, the stage that plays in it and the record crate, joined by cables. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   max-width: 640px;
 }
-.mixer p,
-.crate p {
+.desk p,
+.desk h3,
+.desk h4 {
+  margin: 0;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.mixer-desk {
-  position: relative;
-  display: grid;
-  gap: 34px;
+.desk [tabindex='-1']:focus {
+  outline: none;
 }
-.mixer-desk > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.mixer-desk path {
-  fill: none;
-  stroke: var(--field-line);
-  stroke-width: 2;
-  opacity: 0.45;
-}
-.mixer-desk path.lit {
-  stroke: var(--mark);
-  stroke-width: 4;
-  opacity: 1;
-}
-.mixer-row {
-  position: relative;
-  display: grid;
-  gap: 6px;
-}
-.mixer-row > p {
-  margin: 0;
-  font-size: 0.875rem;
-}
-/* A cable passes behind the words, not through them. */
-.mixer-row > p > span {
-  padding-right: 6px;
-  background: var(--mixer-ground, var(--surface));
-  color: var(--muted);
-}
-.mixer-row > ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
-  gap: 14px 12px;
-}
-@media (min-width: 600px) {
-  .mixer-row > ul {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-  }
-}
-.mixer-row li {
-  display: grid;
-}
-button.mixer-pad {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  width: 100%;
-  min-height: 64px;
-  padding: 6px 5px;
-  border: 2px solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--pad-plan, var(--surface-2));
-  color: var(--on-plan, var(--text));
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: center;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.mixer-pad > span {
-  min-width: 0;
-}
-.mixer-sub {
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-button.mixer-pad.goal {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-/* Not there yet: an outline to fill. */
-button.mixer-pad.open {
-  border-style: dashed;
-  background: var(--surface);
-  color: var(--text);
-}
-/* A socket takes something new. */
-button.mixer-pad.socket {
-  border-color: var(--accent);
-}
-button.mixer-pad.on {
-  outline: 2px solid var(--mark);
-  outline-offset: 2px;
-}
-button.mixer-pad[aria-pressed='true'] {
-  outline: 4px solid var(--text);
-  outline-offset: 2px;
-}
-button.mixer-pad:focus-visible {
-  outline: 4px double var(--focus);
-  outline-offset: 3px;
-}
+
+/* Displays */
 .mixer-lcd {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   padding: 12px 14px;
   border: 2px solid var(--line);
   border-radius: var(--r-md);
@@ -125,21 +27,27 @@ button.mixer-pad:focus-visible {
   color: var(--lcd-ink);
   overflow-wrap: anywhere;
 }
-/* The display of the desk stands above the pads: a tap changes it in view, and the pads stay where they are. */
-.mixer > .mixer-lcd {
-  align-content: space-between;
-  min-height: 14rem;
-  margin-bottom: 6px;
-}
 .mixer-lcd [role='status'] {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
-.mixer-acts {
+.desk .mixer-lcd .mixer-name {
+  color: inherit;
+  font-family: var(--font-name);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+.mixer-acts,
+.mixer-others {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
+}
+.mixer-others > span {
+  flex: 1 0 100%;
+  font-size: 0.875rem;
 }
 .mixer-lcd a {
   display: inline-flex;
@@ -148,7 +56,7 @@ button.mixer-pad:focus-visible {
   color: inherit;
   font-weight: 700;
 }
-:root[data-theme] .mixer .mixer-lcd button,
+:root[data-theme] .desk .mixer-lcd button,
 .mixer-lcd a.main {
   min-height: 44px;
   padding: 6px 14px;
@@ -159,16 +67,19 @@ button.mixer-pad:focus-visible {
   color: var(--lcd-ink);
   font-weight: 700;
 }
-:root[data-theme] .mixer .mixer-lcd button.main,
+:root[data-theme] .desk .mixer-lcd button.main,
 .mixer-lcd a.main {
   background: var(--lcd-ink);
   color: var(--lcd);
   text-decoration: none;
 }
+:root[data-theme] .desk .mixer-others button {
+  border-width: 1px;
+  font-weight: 600;
+}
 .mixer-lcd :is(a, button):focus-visible {
   outline-color: var(--lcd-ink);
 }
-.mixer-lcd p,
 .mixer-lcd dl,
 .mixer-lcd dd {
   margin: 0;
@@ -182,12 +93,349 @@ button.mixer-pad:focus-visible {
   font-size: 0.875rem;
   font-weight: 700;
 }
-.mixer-lcd .mixer-name {
-  font-family: var(--font-name);
-  font-size: 1.6rem;
-  line-height: 1.05;
+.stage-where {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+:root[data-theme='drum'] .mixer-lcd {
+  border: 6px solid var(--lcd-frame);
 }
 
+/* How far the goal is: lamps, or a bar for more than fit side by side. */
+.lamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lamps > * {
+  flex: 1 1 0;
+  min-height: 16px;
+  border: 2px dashed var(--lcd-ink);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+.lamps > li {
+  flex-basis: 4.75rem;
+  padding: 2px 6px;
+  font-weight: 600;
+}
+.lamps > .on {
+  border-style: solid;
+  background: var(--lcd-ink);
+  color: var(--lcd);
+}
+.lamp-bar {
+  height: 16px;
+  border: 2px solid var(--lcd-ink);
+  border-radius: var(--r-sm);
+}
+.lamp-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--lcd-ink);
+}
+
+/* The week on top, the stage below, the cables across both. */
+.stage-desk {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  container-type: inline-size;
+}
+.stage-cables {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.stage-cables path {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 2;
+  opacity: 0.7;
+  /* Dark cables stay visible on the dark stage. */
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.8));
+}
+.stage-cables path.lit {
+  stroke: var(--mark);
+  stroke-width: 4;
+  opacity: 1;
+}
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.stage-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.stage-week ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stage-week li {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+}
+/* With very large letters the names of the days need two rows. */
+@container (max-width: 13rem) {
+  .stage-week ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.stage-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 66px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.stage-day .instrument-icon {
+  width: 34px;
+  height: 32px;
+  max-width: 100%;
+}
+.stage-week .plan .stage-day {
+  border-color: var(--field-line);
+  background: var(--pad-plan, var(--surface-2));
+  color: var(--on-plan, var(--text));
+}
+.stage-week .done .stage-day {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stage-week .lit .stage-day {
+  outline: 3px solid var(--mark);
+  outline-offset: 1px;
+}
+.stage-day .check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+}
+/* A short exercise that day. */
+.stage-snack {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.instrument-icon {
+  display: block;
+  fill: currentColor;
+}
+.instrument-icon .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.instrument-icon .hole {
+  fill: var(--icon-hole);
+}
+.instrument-icon .line.hole {
+  fill: none;
+  stroke: var(--icon-hole);
+}
+.stage-week {
+  --icon-hole: var(--pad-plan, var(--surface-2));
+}
+.stage-week .done {
+  --icon-hole: var(--accent);
+}
+
+/* A dark stage in every look, lit from above; the colours are those of the track. */
+.stage {
+  --icon-hole: var(--stage-ground);
+  --stage-ground: var(--track-disc);
+  position: relative;
+  padding: 44px 2px 8px;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(100deg, var(--stage-curtain) 0 14px, transparent 15px) 0 0 / 50% 100% no-repeat,
+    linear-gradient(-100deg, var(--stage-curtain) 0 14px, transparent 15px) 100% 0 / 50% 100% no-repeat,
+    var(--stage-ground);
+  --stage-curtain: #e0593a;
+}
+.stage ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  gap: 12px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (min-width: 18.5rem) {
+  .stage ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.stage li {
+  display: grid;
+}
+:root[data-theme] button.stage-spot {
+  --light: #a9b0cc;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0 8px;
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.stage-spot > * {
+  min-width: 0;
+  max-width: 100%;
+}
+/* The name of the place may use the edge as well, so it stays in one piece. */
+.stage-spot > strong {
+  max-width: calc(100% + 2px);
+  margin-inline: -1px;
+  font-size: 0.875rem;
+}
+:root:not([data-theme='drum']) .stage-spot > strong {
+  font-size: 0.8125rem;
+}
+.stage-spot .instrument-icon {
+  width: 58px;
+  height: 54px;
+  color: var(--light);
+}
+:root .stage-spot.plays.bass {
+  --light: var(--track-bass);
+}
+:root .stage-spot.plays.drums {
+  --light: var(--track-drums);
+}
+:root .stage-spot.plays.melody {
+  --light: var(--track-melody);
+}
+:root .stage-spot.plays.synth {
+  --light: var(--track-synth);
+}
+:root .stage-spot.plays.percussion {
+  --light: var(--track-percussion);
+}
+/* Something plays: a spot of light falls on it. */
+.stage-spot.plays .instrument-icon,
+.stage-spot.maybe .instrument-icon {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.22), transparent);
+}
+:root[data-theme] button.stage-spot.idle .instrument-icon {
+  opacity: 0.6;
+}
+:root[data-theme] button.stage-spot.lit {
+  border-color: var(--light);
+}
+:root[data-theme] button.stage-spot[aria-pressed='true'] {
+  border-color: #ffffff;
+  background: rgb(255 255 255 / 0.12);
+}
+/* The record in the hand would play here. */
+:root[data-theme] button.stage-spot.maybe {
+  --light: #ff9d83;
+  border: 2px dashed #ff9d83;
+}
+:root[data-theme] button.stage-spot:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-spot.maybe .instrument-icon {
+    animation: stage-maybe 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes stage-maybe {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-5px);
+    }
+  }
+}
+
+/* The plain mode: a row of pads, no stage. */
+.stage.plain {
+  --stage-ground: var(--surface);
+  --icon-hole: var(--surface);
+  padding: 0;
+  background: none;
+}
+.stage.plain ul {
+  gap: 8px 6px;
+}
+:root[data-theme] .plain button.stage-spot,
+:root[data-theme] .plain button.stage-spot.lit {
+  --light: var(--text);
+  border-color: var(--field-line);
+  background: var(--surface);
+  color: var(--text);
+}
+:root[data-theme] .plain button.stage-spot.idle {
+  border-style: dashed;
+}
+:root[data-theme] .plain button.stage-spot.maybe {
+  border: 3px dashed var(--accent);
+}
+:root[data-theme] .plain button.stage-spot[aria-pressed='true'] {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+:root[data-theme] .plain button.stage-spot:focus-visible {
+  outline: 4px double var(--focus);
+  outline-offset: 2px;
+}
+.plain .stage-spot .instrument-icon {
+  width: 40px;
+  height: 38px;
+  background: none;
+}
+
+/* The record crate */
+.crate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  container-type: inline-size;
+}
 .crate-moods {
   display: flex;
   flex-wrap: wrap;
@@ -198,49 +446,84 @@ button.mixer-pad:focus-visible {
   background: var(--accent);
   color: var(--on-accent);
 }
+:root[data-theme='drum'] .crate-moods button.ghost[aria-pressed='true'] {
+  box-shadow: 0 4px 0 var(--accent-shade);
+}
 .crate-covers {
   --sleeve-ink: #14235c;
   --sleeve-light: #ffffff;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(45%, 8.5rem), 1fr));
-  gap: 16px 14px;
+  list-style: none;
 }
-@media (min-width: 600px) {
+@container (min-width: 18.5rem) {
   .crate-covers {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 10px;
   }
 }
-button.crate-cover {
+:root[data-theme] button.crate-cover {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 3px;
   width: 100%;
   padding: 0 0 4px;
   border: 0;
   background: none;
   box-shadow: none;
   color: var(--text);
-  text-align: left;
+  font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+/* The record looks out of its sleeve, ready to be pulled. */
+.sleeve {
+  position: relative;
+  display: block;
+  padding-top: 16%;
+  margin-bottom: 5px;
+}
+.sleeve::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #1b1b22 0 4px, #3a3a46 4px 5px);
+}
+.sleeve .record-cover {
+  position: relative;
+}
+.crate-hint {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.crate-hint.star {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sleeve::before {
+    transition: transform 0.15s ease-out;
+  }
+  .crate-cover:hover .sleeve::before {
+    transform: translateY(-6px);
+  }
 }
 .record-cover {
   display: block;
   width: 100%;
   border: 2px solid var(--sleeve-ink);
   border-radius: 6px;
-}
-.crate-cover[aria-pressed='true'] .record-cover {
-  outline: 4px solid var(--mark);
-  outline-offset: 3px;
-}
-.crate-cover[aria-pressed='true'] > span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .record-cover path,
 .record-cover circle {
@@ -274,30 +557,4 @@ button.crate-cover {
 }
 .record-cover.ground-2 rect {
   fill: #8be0f5;
-}
-
-:root[data-theme='drum'] .mixer {
-  --mixer-ground: var(--bg);
-}
-:root[data-theme='drum'] button.mixer-pad {
-  border-color: var(--pad-plan);
-  box-shadow: 0 4px 0 var(--pad-plan-shade);
-}
-:root[data-theme='drum'] button.mixer-pad.goal {
-  border-color: var(--accent);
-  box-shadow: 0 4px 0 var(--accent-shade);
-}
-:root[data-theme='drum'] button.mixer-pad.open {
-  border-color: var(--field-line);
-  box-shadow: none;
-}
-:root[data-theme='drum'] button.mixer-pad.socket {
-  border-color: var(--accent);
-}
-:root[data-theme='drum'] .mixer-lcd {
-  border: 6px solid var(--lcd-frame);
-}
-
-:root[data-theme='drum'] .crate-moods button.ghost[aria-pressed='true'] {
-  box-shadow: 0 4px 0 var(--accent-shade);
 }

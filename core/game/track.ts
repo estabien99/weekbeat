@@ -38,7 +38,7 @@ const INSTRUMENT_OF: Record<ActivityCategory, Instrument> = {
   other: 'melody',
 };
 
-export const instrumentOf = (a: ActivityType): Instrument => INSTRUMENT_OF[a.category];
+export const instrumentOf = (a: Pick<ActivityType, 'category'>): Instrument => INSTRUMENT_OF[a.category];
 
 export interface TrackNote {
   /** Unique in the track. */

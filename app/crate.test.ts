@@ -4,22 +4,23 @@ import { profile } from '../core/planner/fixtures.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import { MOODS, crateOf, goalOffers, recordText, skillOffers, type CrateInput } from './crate.ts';
+import { MOODS, crateOf, crateFor, goalOffers, goesWith, recordText, stagePlaces, type CrateInput } from './crate.ts';
 
-const crate = (
+const input = (
   over: Partial<Profile> = {},
   rest: Partial<Omit<CrateInput, 'world'>> & Partial<CrateInput['world']> = {},
 ) => {
   const { enrollments = [], blocks = [], coop = false, ...more } = rest;
   const p = profile(over);
-  return crateOf({
+  return {
     profile: p,
     today: '2026-11-18',
     runs: [],
     world: { logs: [], planned: [], blocks, enrollments, profiles: [p], coop },
     ...more,
-  });
+  };
 };
+const crate = (...args: Parameters<typeof input>) => crateOf(input(...args));
 const ids = (list: { id: string }[]) => list.map((r) => r.id);
 
 describe('the record crate', () => {
@@ -38,18 +39,38 @@ describe('the record crate', () => {
     expect(kinds({ collectGoals: ['a', 'b', 'c', 'd'].map(number) })).toEqual(['big']);
   });
 
-  it('offers what rests again, first of all in the socket', () => {
+  it('offers what rests again, first of all for its place', () => {
     const runs = [
       { journeyId: 'push-up', resting: true },
       { journeyId: 'out-of-the-saddle', resting: true },
       { journeyId: 'evening' },
     ];
-    const offers = ids(skillOffers({ profile: profile(), runs }));
-    expect(offers).toHaveLength(3);
+    const offers = ids(crateFor('percussion', input({}, { runs })));
     expect([...offers].slice(0, 2).sort()).toEqual(['journey:out-of-the-saddle', 'journey:push-up']);
     expect(offers).not.toContain('journey:evening');
     expect(ids(crate({}, { runs }).short)).toContain('journey:push-up');
     expect(ids(crate({}, { runs }).short)).not.toContain('journey:evening');
+  });
+
+  it('knows where a record plays: a skill brings the routine of its kind along while there is none', () => {
+    const find = (id: string) => crate().short.find((r) => r.id === id)!;
+    expect(stagePlaces(find('journey:push-up'), input())).toEqual(['percussion', 'drums']);
+    const e = { id: 'e', profileId: 'p-a', pathId: 'stay-flexible', startedOn: '2026-11-02' };
+    const walking = input({}, { enrollments: [e] });
+    expect(stagePlaces(find('journey:push-up'), walking)).toEqual(['percussion']);
+    expect(stagePlaces({ id: 'big', href: '', kind: 'big' }, input())).toEqual([]);
+    // Routines first; without a routine to bring along, only they make the place play.
+    expect(ids(crateFor('drums', input()))[0]).toBe('routine:strength-basics');
+    expect(crateFor('drums', walking).every((r) => r.kind === 'routine')).toBe(true);
+    expect(ids(crateFor('bass', input()))).toContain('routine:active-150');
+    expect(ids(crateFor('synth', input()))).toContain('journey:swimming');
+  });
+
+  it('names an activity of the person that goes with a skill, never in the plain mode', () => {
+    const trunk = crate().short.find((r) => r.id === 'journey:trunk')!;
+    expect(goesWith(trunk, profile({ hobbies: ['mtb'] }))?.id).toBe('mtb');
+    expect(goesWith(trunk, profile({ hobbies: ['jogging'] }))).toBeUndefined();
+    expect(goesWith(trunk, profile({ hobbies: ['mtb'], game: { enabled: false } }))).toBeUndefined();
   });
 
   it('starts with what goes with the sports, and mixes kinds', () => {

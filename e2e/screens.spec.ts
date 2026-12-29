@@ -707,11 +707,13 @@ for (const lang of ['de', 'en'] as const) {
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
-      // Nothing is running yet: the mixer shows the goal and an empty place to learn something.
-      await expect(mixerPad(page, t.mixer.week)).toHaveAttribute('aria-pressed', 'true');
+      // The goal on top, and a place on the stage that is still free: the crate then shows what plays there.
+      await expect(goalOf(page)).toContainText(t.mixer.week);
+      await expectAccessible(page);
       await shot(page, '10-path-first', project, lang);
-      await mixerPad(page, t.mixer.learn).click();
-      await expect(page.locator('.mixer .mixer-lcd')).toContainText(t.mixer.ask.learn);
+      await spot(page, 'synth').click();
+      await expect(spot(page, 'synth')).toHaveAttribute('aria-pressed', 'true');
+      await expect(crateOf(page, lang)).toContainText(t.crate.for.replace('{{place}}', t.stage.places.synth));
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -757,7 +759,7 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await shot(page, '10-path-quest', project, lang);
       await tab(page, t.nav.path).click();
-      await mixerPad(page, lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics').click();
+      await onStage(page, 'drums', lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics');
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       // A micro path runs next to the long one; its current step shows on the Mikro card.
       const microName = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
@@ -775,9 +777,9 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
       await page.getByRole('link', { name: `‹ ${t.track.back}` }).click();
-      await expect(mixerPad(page, lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics')).toBeVisible();
-      await mixerPad(page, microName).click();
-      await expect(page.locator('.mixer-lcd').first()).toContainText(t.mixer.from.replace('{{names}}', t.mixer.mini));
+      await onStage(page, 'percussion', microName);
+      await expect(display(page)).toContainText(t.mixer.routine);
+      await display(page).getByRole('button', { name: t.stage.toCrate }).click();
       await openRecord(page, lang, 'big', t.practice.title);
       await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
@@ -829,7 +831,7 @@ for (const lang of ['de', 'en'] as const) {
       // Co-op: the household walks a path together; a step counts when everyone met it. Leaving ends only my row.
       const strength = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
       await tab(page, t.nav.path).click();
-      await mixerPad(page, strength).click();
+      await onStage(page, 'drums', strength);
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       const pathNow = page.locator('.card.path');
       await pathNow.getByRole('button', { name: new RegExp(`^${strength}`) }).click();
@@ -1427,7 +1429,8 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.track-card')).toHaveCount(0);
       await check('5z-plain-today');
       await tab(page, t.nav.path).click();
-      await expect(mixerPad(page, t.mixer.aim)).toBeVisible();
+      await expect(goalOf(page).getByRole('button', { name: t.mixer.aim })).toBeVisible();
+      await expect(page.locator('.stage.plain')).toBeVisible();
       await expect(page.getByRole('button', { name: t.crate.moods.short, exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: t.crate.moods.music, exact: true })).toHaveCount(0);
       await check('5z-plain-discover');
@@ -1926,19 +1929,39 @@ async function openMore(page: Page, lang: Lang) {
   await page.locator('section > .today-more > summary').click();
 }
 
-/** Finds a record in the crate on "Entdecken" and opens its page. */
-async function openRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
+/** The parts of "Entdecken": the goal's display, the crate, and the display that covers it while something is shown. */
+const goalOf = (page: Page) => page.locator('.goal-display');
+const display = (page: Page) => page.locator('.stage-display');
+const crateOf = (page: Page, lang: Lang) => page.getByRole('region', { name: T[lang].crate.title });
+const spot = (page: Page, place: keyof typeof de.stage.places) => page.locator(`[data-place="${place}"]`);
+const shownPad = (page: Page, id: string) => page.locator(`[data-shown="${id}"]`);
+
+/** Opens what plays at a place of the stage, by its name. */
+async function onStage(page: Page, place: keyof typeof de.stage.places, name: string) {
+  await spot(page, place).click();
+  const heading = display(page).locator('h3');
+  await expect(heading).toBeVisible();
+  if (!(await heading.innerText()).includes(name)) await display(page).getByRole('button', { name }).click();
+  await expect(heading).toContainText(name);
+}
+
+/** Pulls a record out of the crate. */
+async function pullRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
   const c = T[lang].crate;
-  const crate = page.getByRole('region', { name: c.title });
+  const crate = crateOf(page, lang);
   await crate.getByRole('button', { name: c.moods[mood], exact: true }).click();
   const cover = crate.locator('.crate-cover').filter({ hasText: title });
   for (let i = 0; i < 20 && (await cover.count()) === 0; i++) await crate.getByRole('button', { name: c.more }).click();
   await cover.click();
-  await crate.getByRole('link', { name: c.look.replace('{{name}}', title) }).click();
 }
 
-/** A pad of the mixer on "Entdecken", by what it says. */
-const mixerPad = (page: Page, name: string) => page.locator('.mixer-pad').filter({ hasText: name });
+/** Finds a record in the crate and opens its page. */
+async function openRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
+  await pullRecord(page, lang, mood, title);
+  await crateOf(page, lang)
+    .getByRole('link', { name: T[lang].crate.look.replace('{{name}}', title) })
+    .click();
+}
 
 async function quickSetup(page: Page, lang: Lang) {
   await runSetup(page, lang, [['monday', 'evening']]);
@@ -3178,9 +3201,9 @@ for (const lang of ['de', 'en'] as const) {
       );
       await expect(page.locator('#today-title')).toBeVisible();
       await page.goto('/#/pfad');
-      await mixerPad(page, t.mixer.aim).click();
-      await page.locator('.mixer-lcd').getByRole('button', { name: t.crate.big.title }).click();
-      await page.locator('.mixer').getByRole('link', { name: t.mixer.setUp }).click();
+      await goalOf(page).getByRole('button', { name: t.mixer.aim }).click();
+      await goalOf(page).getByRole('button', { name: t.crate.big.title }).click();
+      await goalOf(page).getByRole('link', { name: t.mixer.setUp }).click();
       await expect(page.getByRole('heading', { name: t.bigGoal.title, level: 2 })).toBeVisible();
       await expect(page.getByLabel(t.bigGoal.activity)).toHaveValue('jogging');
       await page.getByRole('button', { name: t.common.save }).click();
@@ -3376,9 +3399,9 @@ for (const lang of ['de', 'en'] as const) {
         loggedActivities: [ride('a', '03-10', 220), ride('b', '11-11', 38), ride('c', '11-16', 30)],
       });
       await page.goto('/#/pfad');
-      await mixerPad(page, t.mixer.aim).click();
-      await page.locator('.mixer-lcd').getByRole('button', { name: t.crate.year.title }).click();
-      await page.locator('.mixer').getByRole('link', { name: t.mixer.setUp }).click();
+      await goalOf(page).getByRole('button', { name: t.mixer.aim }).click();
+      await goalOf(page).getByRole('button', { name: t.crate.year.title }).click();
+      await goalOf(page).getByRole('link', { name: t.mixer.setUp }).click();
       await expect(page).toHaveTitle(title(c.title));
 
       // The amount comes from the last weeks: 288 km so far, and 43 days at 68 km in 56.
@@ -3392,8 +3415,8 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByText(c.saved)).toBeVisible();
       // From here back to its new pad, already lit.
       await page.getByRole('link', { name: t.mixer.see }).click();
-      await expect(page.locator('.mixer-pad[aria-pressed="true"]')).toContainText('km');
-      await expect(page.locator('.mixer .mixer-lcd')).toContainText(t.mixer.plugged);
+      await expect(goalOf(page).locator('h3')).toContainText('km');
+      await expect(goalOf(page)).toContainText(t.mixer.plugged);
       await page.goBack();
       const big = lang === 'de' ? '1.500' : '1,500';
       const so = c.so.km.replace('{{done}}', '288').replace('{{target}}', big);
@@ -3416,22 +3439,27 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: c.undo }).click();
       await expect(page.getByText(c.todayFull)).toHaveCount(0);
 
-      // On the mixer each has its cables; the weekly goal is as it was.
+      // On the desk each lights what feeds it; the weekly goal is as it was.
       await page.goto('/#/pfad');
-      const lit = async () => (await page.locator('.mixer-pad.on').allInnerTexts()).join(' ');
-      await mixerPad(page, `${big} km`).click();
-      expect(await lit()).toContain(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
-      expect(await lit()).not.toContain('Yoga');
-      await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
-      await check('37d-collect-mixer');
-      await mixerPad(page, lang === 'de' ? '1.000 ×' : '1,000 ×').click();
-      expect(await lit()).toContain(t.mixer.mini);
+      await goalOf(page)
+        .getByRole('button', { name: `${big} km` })
+        .click();
+      await expect(goalOf(page)).toContainText(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
+      await expect(goalOf(page)).not.toContainText('Yoga');
+      await expect(spot(page, 'bass')).toHaveClass(/ lit/);
+      await expect(spot(page, 'melody')).not.toHaveClass(/ lit/);
+      await expect(page.locator('.stage-cables path.lit').first()).toBeAttached();
+      await check('37d-collect-desk');
+      await goalOf(page)
+        .getByRole('button', { name: lang === 'de' ? '1.000 ×' : '1,000 ×' })
+        .click();
+      await expect(goalOf(page)).toContainText(t.mixer.mini);
       const me = await firstRow<{ goals: object[] }>(page, 'profiles');
       expect(me.goals).toEqual(alex.goals);
       for (const theme of ['poster', 'mixtape'] as const) {
         await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await check(`37e-collect-mixer-${theme}`);
+        await check(`37e-collect-desk-${theme}`);
       }
 
       await page.goto('/#/sammeln');
@@ -4370,10 +4398,11 @@ for (const lang of ['de', 'en'] as const) {
 
     // The Pfad shows where this journey stands and logs a set right there.
     await tab(page, t.nav.path).click();
+    await spot(page, 'percussion').click();
     const here = page.getByRole('region', { name: library.find((e) => e.id === 'plank')!.name[lang], exact: true });
     await expect(here).toContainText(plank);
     await expect(here).toContainText(t.journey.firstTest);
-    const lcd = page.locator('.mixer .mixer-lcd');
+    const lcd = display(page);
     await lcd.getByRole('button', { name: t.journey.addSet, exact: true }).click();
     await expect(lcd).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
     await expectAccessible(page);
@@ -4395,7 +4424,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectAccessible(page);
   });
 
-  test(`mixer and crate: what drives what, and what else there is (${lang})`, async ({ page }, info) => {
+  test(`desk and crate: goal, week, stage, and what else there is (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     const check = async (name: string) => {
       await expectAccessible(page);
@@ -4450,41 +4479,66 @@ for (const lang of ['de', 'en'] as const) {
       pathEnrollments: [{ id: 'e', profileId: alex.id, pathId: 'strength-basics', startedOn: '2026-11-02' }],
     });
     await page.goto('/#/pfad');
-    const lcd = page.locator('.mixer .mixer-lcd');
-    const lit = () => page.locator('.mixer-pad.on').allInnerTexts();
+    const lcd = display(page);
+    const push = library.find((e) => e.id === 'push-up')!.name[lang];
 
-    // What the person learns comes first; with the routine it opens a new direction.
-    await expect(mixerPad(page, library.find((e) => e.id === 'push-up')!.name[lang])).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // From the crate up to the goal: the big day first, then what plays this week and what is free.
+    await expect(goalOf(page).locator('h3')).toContainText('Seerunde');
+    await expect(goalOf(page).locator('.lamps li').first()).toHaveClass('on');
+    await expect(spot(page, 'bass')).toContainText(ride);
+    await expect(spot(page, 'percussion')).toContainText(push);
+    await expect(spot(page, 'synth')).toContainText(t.stage.free);
+    await expect(page.locator('.stage-week .done')).toHaveCount(2);
+    await expect(page.locator('.stage-cables path')).toHaveCount(2);
+    // The names of the places are never broken inside a word.
+    const oneLine = async () => {
+      const lines = await page
+        .locator('.stage-spot strong')
+        .evaluateAll((all) => all.map((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))));
+      expect(new Set(lines)).toEqual(new Set([1]));
+    };
+    await oneLine();
+    await check('36a-desk');
+
+    // What the person learns; with the routine it opens a new direction.
+    await spot(page, 'percussion').click();
+    await expect(shownPad(page, 'skill')).toHaveText(push);
+    await expect(lcd).toBeInViewport();
     await expect(page.locator('.journey-now')).toBeVisible();
-    await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
-    await check('36a-mixer-skill');
-    await mixerPad(page, t.mixer.direction).click();
+    await check('36b-desk-skill');
+    await lcd.getByRole('button', { name: t.mixer.direction }).click();
+    await expect(shownPad(page, 'fork')).toBeFocused();
     await expect(lcd).toContainText(t.mixer.about.fork.replace('{{name}}', basics));
-    await expect(lcd).toContainText(basics);
     await expect(page.locator('.journey-now')).toHaveCount(0);
+    await check('36e-desk-fork');
 
     // What the repetitions open next has a name; the skill and yoga open an extra together.
-    await mixerPad(page, t.mixer.sound).click();
+    await lcd.getByRole('button', { name: push }).click();
+    await expect(shownPad(page, 'skill')).toBeFocused();
+    await lcd.getByRole('button', { name: t.mixer.mini }).click();
+    await lcd.getByRole('button', { name: t.mixer.sound }).click();
     await expect(lcd).toContainText(t.mixer.about.find.sound);
-    await check('36e-mixer-find');
-    await mixerPad(page, t.pairs.names['strong-calm']).click();
+    await onStage(page, 'melody', 'Yoga');
+    await lcd.getByRole('button', { name: t.pairs.names['strong-calm'] }).click();
     await expect(lcd).toContainText(t.pairs.how);
-    await expect(page.locator('.mixer-pad.on').filter({ hasText: 'Yoga' })).toBeVisible();
-    await check('36f-mixer-pair');
+    await expect(spot(page, 'melody')).toHaveClass(/ lit/);
+    await expect(spot(page, 'percussion')).toHaveClass(/ lit/);
+    await check('36f-desk-pair');
 
-    // The big goal: rides feed the long one, and that leads there. Yoga has no part in it.
-    await mixerPad(page, 'Seerunde').click();
-    await expect(lcd).toContainText(t.mixer.from.replace('{{names}}', t.mixer.long));
-    const names = (await lit()).join(' ');
-    expect(names).toContain(ride);
-    expect(names).not.toContain('Yoga');
-    await check('36b-mixer-goal');
+    // The other goals: one tap, and it says what feeds them. Only what does is lit.
+    await goalOf(page)
+      .getByRole('button', { name: new RegExp(ride) })
+      .click();
+    await expect(goalOf(page).locator('h3')).toBeFocused();
+    await expect(goalOf(page).locator('.lamps > *')).toHaveCount(2);
+    await expect(goalOf(page).locator('.lamps > .on')).toHaveCount(1);
+    await expect(spot(page, 'bass')).toHaveClass(/ lit/);
+    await expect(spot(page, 'melody')).not.toHaveClass(/ lit/);
+    await goalOf(page).getByRole('button', { name: 'Seerunde' }).click();
+    await expect(goalOf(page)).toContainText(t.mixer.from.replace('{{names}}', t.mixer.long));
 
     // The crate: other moods, other records, each with its page.
-    const crate = page.getByRole('region', { name: t.crate.title });
+    const crate = crateOf(page, lang);
     await expect(crate.locator('.crate-cover')).toHaveCount(4);
     const before = await crate.locator('.crate-cover').allInnerTexts();
     await crate.getByRole('button', { name: t.crate.more }).click();
@@ -4496,15 +4550,18 @@ for (const lang of ['de', 'en'] as const) {
       const me = await firstRow<object>(page, 'profiles');
       await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await mixerPad(page, 'Seerunde').click();
-      await check(`36d-mixer-${theme}`);
+      await spot(page, 'bass').click();
+      await expect(lcd).toContainText(ride);
+      await oneLine();
+      await check(`36d-desk-${theme}`);
+      await lcd.getByRole('button', { name: t.stage.toCrate }).click();
     }
     await openRecord(page, lang, 'short', bridge);
     await expect(page).toHaveTitle(title(t.journey.title));
     await expect(page.getByRole('button', { name: t.journey.start.replace('{{name}}', bridge) })).toBeVisible();
   });
 
-  test(`plug in: a skill from its socket, another from the crate, and out again (${lang})`, async ({ page }, info) => {
+  test(`plug in: a skill onto a free place, another instead, and out again (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     const check = async (name: string) => {
       await expectAccessible(page);
@@ -4514,61 +4571,64 @@ for (const lang of ['de', 'en'] as const) {
     };
     await quickSetup(page, lang);
     const m = t.mixer;
-    const lcd = page.locator('.mixer .mixer-lcd');
-    const pad = (id: string) => page.locator(`[data-pad="${id}"]`);
+    const lcd = display(page);
+    const crate = crateOf(page, lang);
     const basics = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
     const [push, bridge] = lang === 'de' ? ['Liegestütz', 'Brücke'] : ['Push-up', 'Bridge'];
     const rest = async () =>
       (await rows<{ journeyId: string; resting?: boolean }>(page, 'journeyRuns')).filter((r) => r.resting).length;
     await page.goto('/#/pfad');
 
-    // The socket: three to choose from, then what the choice asks and brings along; nothing starts before the tap.
-    await pad('learn').click();
-    await expect(lcd).toContainText(m.ask.learn);
-    await check('38a-socket');
-    await lcd.getByRole('button', { name: push, exact: true }).click();
-    await expect(lcd).toContainText(t.journey.withRhythm.replace('{{name}}', basics));
-    await expect(lcd.getByRole('button', { name: m.plugIn })).toBeFocused();
-    await expect(pad('learn')).toBeVisible();
-    await check('38b-socket-choice');
-    await lcd.getByRole('button', { name: m.plugIn }).click();
-    await expect(pad('skill')).toBeFocused();
+    // A free place shows what would play there, routines first.
+    await spot(page, 'melody').click();
+    await expect(crate).toContainText(t.crate.for.replace('{{place}}', t.stage.places.melody));
+    await expect(crate.locator('.crate-cover').first()).toContainText(t.mixer.routine);
+    await expect(crate.getByRole('link', { name: m.toSports })).toBeVisible();
+    await check('38a-free-place');
+
+    // Pulled out: it says what it asks and brings along, and the stage shows where; nothing starts before the tap.
+    await pullRecord(page, lang, 'short', push!);
+    await expect(crate.locator('.crate-asked h4')).toBeFocused();
+    await expect(crate).toContainText(t.journey.withRhythm.replace('{{name}}', basics));
+    for (const place of ['percussion', 'drums'] as const) await expect(spot(page, place)).toHaveClass(/ maybe/);
+    expect(await rows(page, 'journeyRuns')).toEqual([]);
+    await check('38b-record-out');
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+    await expect(page.locator('.stage-spot.maybe')).toHaveCount(0);
+    await pullRecord(page, lang, 'short', push!);
+    await crate.getByRole('button', { name: m.plugIn }).click();
+    await expect(shownPad(page, 'skill')).toBeFocused();
     await expect(lcd).toContainText(m.plugged);
-    await expect(pad('rhythm')).toContainText(basics);
-    await expect(page.locator('.mixer-desk path.lit').first()).toBeAttached();
+    await expect(lcd).toBeInViewport();
+    await expect(crate).toBeHidden();
+    await expect(spot(page, 'percussion')).toHaveClass(/ plays/);
     await check('38c-plugged');
 
     // Out and back in: it rests, and undo brings back what was there.
     await lcd.getByRole('button', { name: m.unplug }).click();
     await expect(lcd.getByRole('button', { name: m.undo })).toBeFocused();
-    await expect(pad('skill')).toHaveCount(0);
+    await expect(spot(page, 'percussion')).toContainText(t.stage.free);
     expect(await rest()).toBe(1);
     await check('38d-unplugged');
     await lcd.getByRole('button', { name: m.undo }).click();
-    await expect(pad('skill')).toBeFocused();
+    await expect(shownPad(page, 'skill')).toBeFocused();
     expect(await rest()).toBe(0);
 
-    // From the crate: it says what makes room, and the view goes up to the new pad.
-    const crate = page.getByRole('region', { name: t.crate.title });
-    await crate.getByRole('button', { name: t.crate.moods.short, exact: true }).click();
-    const cover = crate.locator('.crate-cover').filter({ hasText: bridge });
-    for (let i = 0; i < 20 && (await cover.count()) === 0; i++)
-      await crate.getByRole('button', { name: t.crate.more }).click();
-    await cover.click();
+    // Another one instead: it says what makes room.
+    await lcd.getByRole('button', { name: t.stage.toCrate }).click();
+    await expect(crate.locator('h3')).toBeFocused();
+    await pullRecord(page, lang, 'short', bridge!);
     await expect(crate).toContainText(m.rests.replace('{{name}}', push!));
-    await check('38e-crate-plug');
     await crate.getByRole('button', { name: m.plugIn }).click();
-    await expect(pad('skill')).toBeFocused();
-    await expect(lcd).toContainText(m.plugged);
-    await expect(lcd).toBeInViewport();
+    await expect(shownPad(page, 'skill')).toBeFocused();
     expect(await rest()).toBe(1);
 
     // The routine goes off the same way, and comes back with its old start.
-    await pad('rhythm').click();
+    await onStage(page, 'drums', basics);
     await lcd.getByRole('button', { name: m.unplug }).click();
-    await expect(pad('rhythm')).toHaveCount(0);
+    expect((await rows<{ endedOn?: string }>(page, 'pathEnrollments')).every((e) => e.endedOn)).toBe(true);
     await lcd.getByRole('button', { name: m.undo }).click();
-    await expect(pad('rhythm')).toBeFocused();
+    await expect(shownPad(page, 'rhythm')).toBeFocused();
 
     // The resting one is offered first, and its page goes on with it too.
     await page.goto('/#/reise/push-up');
@@ -4607,6 +4667,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13d-fork-hidden', project, lang);
     await tab(page, t.nav.path).click();
+    await spot(page, 'percussion').click();
     await expect(page.getByRole('button', { name: takeRhythm })).toBeVisible();
     await expect(page.getByRole('region', { name: f.hidden })).toContainText(f.waiting.split('„')[0]!.split('“')[0]!);
     await expectAccessible(page);
@@ -4626,6 +4687,7 @@ for (const lang of ['de', 'en'] as const) {
       pathEnrollments: [{ id: 'walk', profileId: alex.id, pathId: 'strength-basics', startedOn: '2026-11-02' }],
       loggedActivities: ['2026-11-02', '2026-11-04', '2026-11-09', '2026-11-11'].map(log),
     });
+    await spot(page, 'percussion').click();
     const found = page.getByRole('region', { name: f.discovered });
     await expect(found).toContainText(f.choose);
     await found.getByRole('link', { name: f.see }).click();
@@ -4701,7 +4763,8 @@ for (const lang of ['de', 'en'] as const) {
 
     // The Pfad's one-tap set repeats the last number and says so.
     await tab(page, t.nav.path).click();
-    const here = page.locator('.mixer .mixer-lcd');
+    await spot(page, 'percussion').click();
+    const here = display(page);
     await expect(here).toContainText(f.new);
     await here
       .getByRole('button', { name: `${t.journey.addSet} · ${t.journey.short.reps.replace('{{value}}', '8')}` })
@@ -4757,11 +4820,12 @@ for (const lang of ['de', 'en'] as const) {
     await seed(page, { loggedActivities: [ride('2026-11-17')] });
     await expect(pairs).toContainText(p.bell.replace('{{what}}', p.with['trunk-wheels']));
     await tab(page, t.nav.path).click();
-    await mixerPad(page, p.names['trunk-wheels']).click();
-    await expect(page.locator('.mixer .mixer-lcd')).toContainText(p.new);
+    await spot(page, 'percussion').click();
+    await display(page).getByRole('button', { name: p.names['trunk-wheels'] }).click();
+    await expect(display(page)).toContainText(p.new);
     await expectAccessible(page);
     await shot(page, '13s-pair-open', project, lang);
-    await page.locator('.mixer .mixer-lcd').getByRole('link').click();
+    await display(page).getByRole('link').click();
     await page.locator('.disc-day').nth(1).click();
     await expect(page.getByText(t.track.bell)).toBeVisible();
     await expectAccessible(page);
@@ -4806,6 +4870,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13o-challenge', project, lang);
     await tab(page, t.nav.path).click();
+    await spot(page, 'percussion').click();
     await expect(page.locator('.journey-now')).toContainText(fifty);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
@@ -4915,6 +4980,7 @@ for (const lang of ['de', 'en'] as const) {
 
     await seed(page, { journeyRuns: [{ ...run, knownStepIds: steps.slice(2).map((s) => s.id) }] });
     await tab(page, t.nav.path).click();
+    await spot(page, 'percussion').click();
     await page.getByRole('link', { name: f.open }).click();
     const chapter = page.locator('.mix-chapter');
     await expect(chapter).toContainText(f.start);
@@ -5005,7 +5071,8 @@ for (const lang of ['de', 'en'] as const) {
       t.week.journeyDays_one.replace('{{count}}', '1'),
     );
     await tab(page, t.nav.path).click();
-    await expect(page.locator('.mixer .mixer-lcd')).toContainText(p.today);
+    await spot(page, 'synth').click();
+    await expect(display(page)).toContainText(p.today);
     await shot(page, '35c-swimming-discover', project, lang);
 
     // Where the texts come from.
@@ -5032,6 +5099,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
     expect(await firstRow(page, 'pathEnrollments')).toMatchObject({ pathId: 'mtb-balance' });
     await tab(page, t.nav.path).click();
+    await spot(page, 'percussion').click();
     await expect(page.getByRole('region', { name: squat.name[lang], exact: true })).toContainText(balance);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);

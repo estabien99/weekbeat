@@ -31,12 +31,15 @@ import {
   type Exercise,
   type Find,
   type GoalProgress,
+  instrumentOf,
   type I18nText,
   type Id,
+  type Instrument,
   type IsoDate,
   type JourneyRun,
   type Pair,
   type PairState,
+  type Path,
   type PathEnrollment,
   type PathStepGoal,
   type PracticeBlock,
@@ -56,13 +59,13 @@ import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
+import { poolJourney } from './surpriseJourney.ts';
 
 /**
- * The mixer on "Entdecken": what the person does, what grows from it, their goals and what opens next, joined by
+ * What "Entdecken" is about: what the person does, what grows from it, their goals and what opens next, joined by
  * cables. Derived only; every cable stands for something the planner or the game really counts.
  */
-export const ROWS = ['does', 'grows', 'goals', 'opens'] as const;
-export type Row = (typeof ROWS)[number];
+export type Row = 'does' | 'grows' | 'goals' | 'opens';
 
 type Kinds =
   /** An activity, or all strength training as one; without any, sessions of every kind. */
@@ -73,7 +76,7 @@ type Kinds =
   | { kind: 'block'; name?: I18nText }
   | { kind: 'rhythm'; enrollment: PathEnrollment; name: I18nText }
   | { kind: 'goal'; progress: GoalProgress; several: boolean; paused: boolean }
-  | { kind: 'big'; goal: BigGoal }
+  | { kind: 'big'; goal: BigGoal; way: WayWeek[] }
   /** So much in a year or so many repetitions; only counted, never planned. */
   | { kind: 'collected'; progress: CollectProgress }
   | { kind: 'step'; name: I18nText }
@@ -87,14 +90,13 @@ type Kinds =
   | { kind: 'learn' }
   | { kind: 'aim' };
 
-export type Pad = { id: string; row: Row } & Kinds;
+/** `place`: the instrument on the stage that plays it. */
+export type Pad = { id: string; row: Row; place?: Instrument } & Kinds;
 export type Wire = readonly [from: string, to: string];
 
 export interface Mixer {
   pads: Pad[];
   wires: Wire[];
-  /** The pad shown first: what the person learns, else their first goal. */
-  first: string;
 }
 
 export interface MixerInput {
@@ -107,8 +109,6 @@ export interface MixerInput {
   gear?: readonly Equipment[];
 }
 
-/** Sports on the desk: a few for those who like it simple. */
-const SPORTS = { few: 2, many: 5 };
 const LATELY_DAYS = 28;
 
 interface Sport {
@@ -121,6 +121,14 @@ interface Sport {
 
 const activityOf = (id: Id) => activityCatalogue.find((a) => a.id === id);
 const exerciseOf = (id: Id): Exercise | undefined => exerciseLibrary.find((e) => e.id === id);
+/** The instrument a routine makes play: the kind of movement its first step asks for. */
+export function placeOfPath(path: Path): Instrument {
+  const goal = path.steps[0]!.goal;
+  if (goal.kind === 'minutes') return goal.categories ? instrumentOf({ category: goal.categories[0]! }) : 'bass';
+  if (goal.kind !== 'days') return 'percussion';
+  const category = goal.categories?.[0] ?? activityOf(goal.activityIds?.[0] ?? '')?.category;
+  return category ? instrumentOf({ category }) : 'bass';
+}
 const plus = (d: IsoDate, n: number): IsoDate => {
   const x = new Date(`${d}T12:00`);
   x.setDate(x.getDate() + n);
@@ -136,16 +144,22 @@ function sportsOf({ profile, today, world }: MixerInput, monday: IsoDate): Sport
     world.logs.filter((l) => l.profileId === profile.id),
     world.planned,
   ).filter((s) => s.primary.start >= since);
-  const planned = world.planned.filter(
-    (s) => s.profileId === profile.id && s.status === 'accepted' && s.start >= today && s.start < nextWeek,
+  const inPlan = world.planned.filter(
+    (s) => s.profileId === profile.id && s.status === 'accepted' && s.start >= monday && s.start < nextWeek,
   );
+  const planned = inPlan.filter((s) => s.start >= today);
   const strengthGoal = profile.goals.some((g) => g.categories?.includes('strength'));
   const ids = new Set([
     ...profile.goals.flatMap((g) => g.activityTypeIds ?? []),
     ...yearGoalsOf(profile, today).flatMap((g) => g.activityTypeIds?.slice(0, 1) ?? []),
     ...profile.hobbies,
     ...sessions.map((s) => s.primary.activityTypeId),
-    ...planned.map((s) => s.activityTypeId),
+    ...inPlan.map((s) => s.activityTypeId),
+  ]);
+  // Switched off, but in this week all the same: then it plays.
+  const inWeek = new Set([
+    ...sessions.filter((s) => s.primary.start >= monday).map((s) => s.primary.activityTypeId),
+    ...inPlan.map((s) => s.activityTypeId),
   ]);
   const sports = new Map<string, Sport>();
   const add = (id: string, activity?: ActivityType) => {
@@ -155,7 +169,7 @@ function sportsOf({ profile, today, world }: MixerInput, monday: IsoDate): Sport
   };
   for (const id of ids) {
     const activity = activityOf(id);
-    if (activity && !off.has(id)) add(activity.category === 'strength' ? 'strength' : id, activity);
+    if (activity && (!off.has(id) || inWeek.has(id))) add(activity.category === 'strength' ? 'strength' : id, activity);
   }
   if (strengthGoal && !sports.has('strength')) add('strength');
   for (const s of sports.values()) {
@@ -218,12 +232,13 @@ export function mixerOf(input: MixerInput): Mixer {
   const wires: Wire[] = [];
 
   // You do
-  const sports = sportsOf(input, monday).slice(0, profile.style === 'personal' ? SPORTS.many : SPORTS.few);
+  const sports = sportsOf(input, monday);
   const sportPads = sports.map((s) => `sport:${s.id}`);
   for (const s of sports) {
     pads.push({
       id: `sport:${s.id}`,
       row: 'does',
+      place: s.id === 'strength' ? 'drums' : instrumentOf(s.activities[0]!),
       kind: 'sport',
       ...(s.id === 'strength' ? { strength: true as const } : { name: s.activities[0]!.name }),
       done: s.done,
@@ -237,13 +252,21 @@ export function mixerOf(input: MixerInput): Mixer {
       .filter(thisWeek)
       .map((at) => at.slice(0, 10)),
   );
-  pads.push({ id: 'mini', row: 'does', kind: 'mini', days: miniDays.size });
+  pads.push({ id: 'mini', row: 'does', place: 'percussion', kind: 'mini', days: miniDays.size });
 
   // What grows, and what opens from it
   const opens: Pad[] = [];
   const goal = profile.bigGoal && profile.bigGoal.date >= today ? profile.bigGoal : undefined;
+  const way = goal ? wayFrom(goal, profile.id, logs, planned, today) : [];
   if (goal) {
-    pads.push({ id: 'long', row: 'grows', kind: 'long', way: wayFrom(goal, profile.id, logs, planned, today)[0] });
+    const activity = activityOf(goal.activityTypeId);
+    pads.push({
+      id: 'long',
+      row: 'grows',
+      ...(activity ? { place: instrumentOf(activity) } : {}),
+      kind: 'long',
+      way: way[0],
+    });
     for (const s of sports) if (s.activities.some((a) => leadsTo(goal, a.id))) wires.push([`sport:${s.id}`, 'long']);
     wires.push(['long', 'big']);
   }
@@ -265,6 +288,7 @@ export function mixerOf(input: MixerInput): Mixer {
     pads.push({
       id: 'skill',
       row: 'grows',
+      place: poolJourney(journey) ? 'synth' : 'percussion',
       kind: 'skill',
       name: exercise?.name ?? journey.name,
       ...(at === undefined ? {} : { step: at + 1 }),
@@ -360,12 +384,18 @@ export function mixerOf(input: MixerInput): Mixer {
       }
     }
   } else {
-    pads.push({ id: 'learn', row: 'grows', kind: 'learn' });
+    pads.push({ id: 'learn', row: 'grows', place: 'percussion', kind: 'learn' });
   }
 
   const block = [...blocks].sort((a, b) => b.startOn.localeCompare(a.startOn)).find((b) => blockActive(b, today));
   if (block) {
-    pads.push({ id: 'block', row: 'grows', kind: 'block', name: exerciseOf(block.exerciseId)?.name });
+    pads.push({
+      id: 'block',
+      row: 'grows',
+      place: 'percussion',
+      kind: 'block',
+      name: exerciseOf(block.exerciseId)?.name,
+    });
     wires.push(['mini', 'block']);
   }
   for (const [id, enrollment] of [
@@ -374,7 +404,7 @@ export function mixerOf(input: MixerInput): Mixer {
   ] as const) {
     const path = enrollment && pathById(enrollment.pathId);
     if (!path) continue;
-    pads.push({ id, row: 'grows', kind: 'rhythm', enrollment, name: path.name });
+    pads.push({ id, row: 'grows', place: placeOfPath(path), kind: 'rhythm', enrollment, name: path.name });
     const progress = pathProgress(pathInputFor(world, profile, enrollment, path, today));
     const step = progress.current === undefined ? undefined : progress.steps[progress.current]!.step.goal;
     if (!step) continue;
@@ -405,7 +435,7 @@ export function mixerOf(input: MixerInput): Mixer {
     for (const s of sports) if (feedsGoal(s, progress.goal)) wires.push([`sport:${s.id}`, id]);
     if (sports.length === 0 && !isAbout(progress.goal)) wires.push(['sport:any', id]);
   });
-  if (goal) pads.push({ id: 'big', row: 'goals', kind: 'big', goal });
+  if (goal) pads.push({ id: 'big', row: 'goals', kind: 'big', goal, way });
 
   // Goals for a year or a number, with a cable from everything that adds to them. A year that is over is on their page.
   const facts = collectInput(profile, today, { logs, sets: mine(sets), blocks });
@@ -441,7 +471,7 @@ export function mixerOf(input: MixerInput): Mixer {
     for (const id of sportPads.length > 0 ? sportPads : ['sport:any']) wires.push([id, 'story']);
   }
   pads.push(...opens);
-  return { pads, wires, first: focus ? 'skill' : goals.length > 0 ? 'goal:0' : 'mini' };
+  return { pads, wires };
 }
 
 /** Everything a pad's cables lead to and come from, further on as well, with the pad itself. */

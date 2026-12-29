@@ -1,0 +1,611 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getHousehold, weekTrack, type Instrument, type Lang, type Profile } from '../../core/index.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
+import { cablePath, type Box } from '../cables.ts';
+import { goalOffers, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
+import { db } from '../db.ts';
+import { kmText } from '../distance.ts';
+import { errorText } from '../errorText.ts';
+import { weekdayNames } from '../format.ts';
+import { loadJourneyData } from '../journeyData.ts';
+import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
+import { padText } from '../mixerText.ts';
+import { isPlain } from '../plain.ts';
+import { plugIn, unplugOf, type Pluggable } from '../plugIn.ts';
+import { usePathWorld } from '../practiceData.ts';
+import { meterOf, stageOf } from '../stage.ts';
+import { mondayIso, useTrackData } from '../trackData.ts';
+import { useDateText } from '../useDateText.ts';
+import { Crate } from './Crate.tsx';
+import { JourneyNow } from './JourneyNow.tsx';
+import { StepSet } from './StepSet.tsx';
+import { Check } from './ui/Check.tsx';
+import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
+
+/** Something was just taken out, until the person goes on. */
+interface Unplugged {
+  text: string;
+  undo: () => Promise<void>;
+  /** The pad it had. */
+  pad: string;
+  goal: boolean;
+}
+
+/** Sessions of a day drawn side by side; more are named, not drawn. */
+const DAY_ICONS = 2;
+
+/**
+ * "Entdecken" (#282) reads from the bottom up: a record from the crate goes onto the stage, the stage plays in the
+ * week, and the week leads to the goal. While the person looks at something, a display takes the place of the crate.
+ */
+export function Desk({
+  profile,
+  today,
+  startWith,
+}: {
+  profile: Profile;
+  today: string;
+  /** A pad to go to: something was just plugged in elsewhere. */
+  startWith?: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const dateText = useDateText();
+  const id = useId();
+  /** The pad looked at last, a goal or something on the stage: its cables are lit. */
+  const [lead, setLead] = useState(startWith);
+  const [goalId, setGoalId] = useState(startWith);
+  /** The pad in the display that covers the crate. */
+  const [shownId, setShownId] = useState(startWith);
+  /** The free place the crate shows records for. */
+  const [place, setPlace] = useState<Instrument>();
+  /** The record the person looks at in the crate. */
+  const [asked, setAsked] = useState<CrateRecord>();
+  /** The goal the person looks at in the goal's display. */
+  const [offer, setOffer] = useState<string>();
+  const [plugged, setPlugged] = useState(startWith);
+  const [unplugged, setUnplugged] = useState<Unplugged>();
+  const [error, setError] = useState('');
+  const world = usePathWorld(profile);
+  const data = useLiveQuery(
+    async () => ({ ...(await loadJourneyData(profile.id)), gear: (await getHousehold(db))?.gear }),
+    [profile.id],
+  );
+  const monday = mondayIso(new Date(`${today}T12:00`));
+  const track = useTrackData(profile, monday);
+  const root = useRef<HTMLDivElement>(null);
+  // The button that was used is gone or its effect is out of view: go on there, once it is drawn.
+  const next = useRef(startWith === undefined ? undefined : { to: `[data-shown="${CSS.escape(startWith)}"]` });
+  const look = useRef<string>(undefined);
+  useEffect(() => {
+    const target = next.current && root.current?.querySelector<HTMLElement>(next.current.to);
+    if (target) {
+      next.current = undefined;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
+    }
+    const box = look.current && root.current?.querySelector<HTMLElement>(look.current);
+    if (box) {
+      look.current = undefined;
+      box.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  if (!world || !data || !track) return null;
+
+  const plain = isPlain(profile);
+  const mixer = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets, gear: data.gear });
+  const { pads, wires } = mixer;
+  const { notes } = weekTrack({
+    weekStart: monday,
+    profileIds: [profile.id],
+    logs: track.logs,
+    planned: track.planned,
+    sets: track.sets,
+    snacks: track.snacks,
+    catalogue: activityCatalogue,
+  });
+  const stage = stageOf(mixer, notes);
+  const text = (p: Pad) => padText(p, { t, lang, dateText, profile, world, today });
+  const title = (p: Pad) => text(p).title;
+  const from = (p: Pad) => pads.filter((x) => wires.some(([a, b]) => a === x.id && b === p.id));
+  const placeName = (p: Instrument) => t(`stage.places.${p}`);
+
+  const goals = pads.filter((p) => p.row === 'goals');
+  const goal = goals.find((p) => p.id === goalId) ?? goals.find((p) => p.kind === 'big') ?? goals[0]!;
+  const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
+  const spot = shown && stage.find((s) => s.pads.includes(shown));
+  const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
+  const lit = (p: Instrument) => stage.some((s) => s.place === p && s.pads.some((x) => on?.has(x.id)));
+  const maybe = asked ? stagePlaces(asked, { profile, today, world, ...data }) : [];
+
+  const clear = () => {
+    setOffer(undefined);
+    setPlugged(undefined);
+    setUnplugged(undefined);
+    setAsked(undefined);
+    setPlace(undefined);
+    setError('');
+  };
+  const showGoal = (padId: string) => {
+    clear();
+    setGoalId(padId);
+    setLead(padId);
+    setShownId(undefined);
+    next.current = { to: '.goal-display [data-shown]' };
+  };
+  const show = (padId: string) => {
+    clear();
+    setLead(padId);
+    setShownId(padId);
+  };
+  /** From within the display: the button that was used goes, so its new title takes over. */
+  const goOn = (padId: string) => {
+    show(padId);
+    next.current = { to: '.stage-display [data-shown]' };
+  };
+  const toCrate = (at?: Instrument) => {
+    clear();
+    setPlace(at);
+    setLead(undefined);
+    setShownId(undefined);
+  };
+  const tapSpot = (at: Instrument) => {
+    const own = stage.find((s) => s.place === at)!.pads;
+    if (own.length > 0) show(own[0]!.id);
+    else toCrate(at);
+    look.current = own.length > 0 ? '.stage-display' : '.crate';
+  };
+  const save = async (fn: () => Promise<void>) => {
+    setError('');
+    try {
+      await fn();
+    } catch (e) {
+      setError(errorText(t, e));
+    }
+  };
+  const land = (padId: string) => {
+    if (goals.some((g) => g.id === padId) || unplugged?.goal) showGoal(padId);
+    else show(padId);
+    next.current = { to: `[data-shown="${CSS.escape(padId)}"]` };
+  };
+  const plug = (record: Pluggable) =>
+    save(async () => {
+      const padId = await plugIn(record, profile.id, today);
+      land(padId);
+      setPlugged(padId);
+    });
+  const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
+    save(async () => {
+      const undo = await go();
+      const isGoal = pad.row === 'goals';
+      clear();
+      setUnplugged({
+        text: t(isGoal ? 'mixer.unpluggedGoal' : 'mixer.unplugged', { name: title(pad) }),
+        undo,
+        pad: pad.id,
+        goal: isGoal,
+      });
+      setLead(undefined);
+      next.current = { to: '[data-undo]' };
+    });
+
+  const undone = unplugged && (
+    <>
+      <p role="status">{unplugged.text}</p>
+      <div className="mixer-acts">
+        <button
+          type="button"
+          className="main"
+          data-undo
+          onClick={() =>
+            void save(async () => {
+              await unplugged.undo();
+              land(unplugged.pad);
+            })
+          }
+        >
+          {t('mixer.undo')}
+        </button>
+        {!unplugged.goal && backButton()}
+      </div>
+    </>
+  );
+  function backButton() {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          toCrate();
+          next.current = { to: '.crate h3' };
+        }}
+      >
+        {t(plain ? 'stage.toCratePlain' : 'stage.toCrate')}
+      </button>
+    );
+  }
+  const offButton = (pad: Pad) => {
+    const go = unplugOf(pad, profile, today);
+    return (
+      go && (
+        <button type="button" onClick={() => void takeOut(pad, go)}>
+          {t('mixer.unplug')}
+        </button>
+      )
+    );
+  };
+  const about = (pad: Pad, more?: ReactNode, brief = false) => {
+    const { about: line, sub } = text(pad);
+    return (
+      <>
+        <h3 className="mixer-name" tabIndex={-1} data-shown={pad.id}>
+          {title(pad)}
+        </h3>
+        <div role="status">
+          {plugged === pad.id && <p>{t('mixer.plugged')}</p>}
+          {sub && <p>{sub}</p>}
+          {more}
+          {!brief && line && <p>{line}</p>}
+        </div>
+      </>
+    );
+  };
+  const link = (pad: Pad) => {
+    const { link: to } = text(pad);
+    return to && <a href={to.href}>{to.label}</a>;
+  };
+
+  const goalFrom = from(goal);
+  const learn = pads.find((p) => p.kind === 'learn');
+  const covered = !!shown || (!!unplugged && !unplugged.goal);
+  return (
+    <div className="desk" ref={root}>
+      <section className="mixer-lcd goal-display" aria-label={t('stage.goal')}>
+        {unplugged?.goal ? (
+          undone
+        ) : goal.kind === 'aim' ? (
+          <Aim
+            offers={goalOffers(profile, today)}
+            picked={offer}
+            onPick={(r) => {
+              setOffer(r);
+              next.current = { to: '.goal-display .mixer-acts :is(button, a)' };
+            }}
+          />
+        ) : (
+          <>
+            {/* Short until the person asks for it: the page is about what leads there. */}
+            {about(goal, <Meter pad={goal} lang={lang} />, lead !== goal.id)}
+            {lead === goal.id && goalFrom.length > 0 && (
+              <p>{t('mixer.from', { names: goalFrom.map(title).join(', ') })}</p>
+            )}
+            <div className="mixer-acts">
+              {link(goal)}
+              {offButton(goal)}
+            </div>
+          </>
+        )}
+        {!unplugged?.goal && (
+          <Others
+            label={t('stage.other')}
+            pads={goals.filter((g) => g !== goal)}
+            title={title}
+            onPick={(g) => showGoal(g.id)}
+          />
+        )}
+        {error && !covered && <p role="alert">{error}</p>}
+      </section>
+
+      <div className="stage-desk">
+        <section className="stage-week" aria-labelledby={`${id}-week`}>
+          <div className="stage-head">
+            <h3 id={`${id}-week`}>{t('stage.week')}</h3>
+            <a href="#/woche">{t('stage.openWeek')}</a>
+          </div>
+          <ol>
+            {weekdayNames(lang, 'short').map((name, day) => {
+              const own = notes.filter((n) => n.day === day);
+              const sessions = own.filter((n) => n.kind === 'session');
+              const short = own.some((n) => n.kind !== 'session');
+              const says = [
+                ...sessions.map((n) => {
+                  const what = activityCatalogue.find((a) => a.id === n.activityTypeId)?.name[lang] ?? t('mixer.any');
+                  return n.done ? t('stage.dayDone', { name: what }) : what;
+                }),
+                ...(short ? [t('stage.daySnack')] : []),
+              ];
+              const done = sessions.length > 0 && sessions.every((n) => n.done);
+              return (
+                <li
+                  key={name}
+                  data-day={day}
+                  className={[
+                    sessions.length > 0 ? (done ? 'done' : 'plan') : '',
+                    own.some((n) => lit(n.instrument)) ? 'lit' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <span aria-hidden="true">{name}</span>
+                  <span className="stage-day" aria-hidden="true">
+                    {[...new Set(sessions.map((n) => n.instrument))].slice(0, DAY_ICONS).map((p) => (
+                      <InstrumentIcon key={p} place={p} plain={plain} />
+                    ))}
+                    {done && <Check />}
+                    {short && <span className="stage-snack" />}
+                  </span>
+                  <span className="sr-only">
+                    {weekdayNames(lang)[day]}: {says.join(', ') || t('stage.dayFree')}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+        <Cables ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))} lit={lit} />
+        <section className={plain ? 'stage plain' : 'stage'} aria-label={t('stage.title')}>
+          <ul>
+            {stage.map((s) => {
+              const own = s.pads.map(title);
+              const coming = maybe.includes(s.place);
+              const state = coming ? 'maybe' : own.length > 0 ? 'plays' : 'idle';
+              return (
+                <li key={s.place}>
+                  <button
+                    type="button"
+                    data-place={s.place}
+                    className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}`}
+                    aria-pressed={spot === s || place === s.place}
+                    onClick={() => tapSpot(s.place)}
+                  >
+                    <InstrumentIcon place={s.place} plain={plain} />
+                    <strong>{placeName(s.place)}</strong>
+                    <span>
+                      {coming && asked
+                        ? recordText(asked, t, lang).title
+                        : own.length > 1
+                          ? t('stage.more', { name: own[0], count: own.length - 1 })
+                          : (own[0] ?? t('stage.free'))}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+
+      {covered && (
+        <section className="mixer-lcd stage-display" aria-label={spot ? placeName(spot.place) : t('stage.title')}>
+          {undone ||
+            (shown && (
+              <>
+                {spot && <p className="stage-where">{placeName(spot.place)}</p>}
+                {about(shown)}
+                {shown.kind === 'skill' ? (
+                  <StepSet profile={profile} today={today}>
+                    {offButton(shown)}
+                  </StepSet>
+                ) : (
+                  <div className="mixer-acts">
+                    {link(shown)}
+                    {offButton(shown)}
+                  </div>
+                )}
+                {shown.row === 'opens' ? (
+                  <Others label={t('stage.needs')} pads={from(shown)} title={title} onPick={(p) => goOn(p.id)} />
+                ) : (
+                  <>
+                    <Others
+                      label={t('stage.opens')}
+                      pads={pads.filter(
+                        (p) => p.row === 'opens' && wires.some(([a, b]) => a === shown.id && b === p.id),
+                      )}
+                      title={title}
+                      onPick={(p) => goOn(p.id)}
+                    />
+                    <Others
+                      label={t('stage.alsoHere')}
+                      pads={[
+                        ...(spot?.pads.filter((p) => p !== shown) ?? []),
+                        ...(learn && spot?.place === learn.place ? [learn] : []),
+                      ]}
+                      title={title}
+                      onPick={(p) => {
+                        if (p.kind !== 'learn') return goOn(p.id);
+                        toCrate(p.place);
+                        next.current = { to: '.crate h3' };
+                      }}
+                    />
+                  </>
+                )}
+                <div className="mixer-acts">{backButton()}</div>
+              </>
+            ))}
+          {error && <p role="alert">{error}</p>}
+        </section>
+      )}
+      {shown?.kind === 'skill' && !unplugged && <JourneyNow profile={profile} today={today} />}
+      <div hidden={covered}>
+        <Crate
+          profile={profile}
+          today={today}
+          world={world}
+          data={data}
+          place={place}
+          onPlace={setPlace}
+          asked={asked}
+          onAsk={(r) => {
+            clear();
+            setPlace(place);
+            setLead(undefined);
+            setAsked(r);
+            next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
+          }}
+          onPlug={(r) => void plug(r)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Other pads to go on to, by name; nothing without any. */
+function Others({
+  label,
+  pads,
+  title,
+  onPick,
+}: {
+  label: string;
+  pads: readonly Pad[];
+  title: (pad: Pad) => string;
+  onPick: (pad: Pad) => void;
+}) {
+  if (pads.length === 0) return null;
+  return (
+    <div role="group" aria-label={label} className="mixer-others">
+      <span aria-hidden="true">{label}</span>
+      {pads.map((p) => (
+        <button key={p.id} type="button" onClick={() => onPick(p)}>
+          {title(p)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** How far a goal is: a lamp for each session, a bar for more, or the next steps of the way to a big day. */
+function Meter({ pad, lang }: { pad: Pad; lang: Lang }) {
+  const { t } = useTranslation();
+  if (pad.kind === 'big') {
+    const steps = pad.way.slice(0, 3);
+    return (
+      steps.length > 0 && (
+        <ul className="lamps">
+          {steps.map((w, i) => (
+            <li key={w.week} className={i === 0 ? 'on' : undefined}>
+              {t(i === 0 ? 'stage.bigNow' : 'stage.bigThen', { km: kmText(w.km, lang) })}
+            </li>
+          ))}
+        </ul>
+      )
+    );
+  }
+  // The line above says the same in words.
+  const meter = meterOf(pad);
+  if (meter?.kind === 'lamps')
+    return (
+      <div className="lamps" aria-hidden="true">
+        {Array.from({ length: meter.of }, (_, i) => (
+          <span key={i} className={i < meter.on ? 'on' : undefined} />
+        ))}
+      </div>
+    );
+  return (
+    meter && (
+      <div className="lamp-bar" aria-hidden="true">
+        <span style={{ width: `${(meter.done / meter.of) * 100}%` }} />
+      </div>
+    )
+  );
+}
+
+/** Which goal to add: the ones there is room for, then what the chosen one asks and opens. */
+function Aim({
+  offers,
+  picked,
+  onPick,
+}: {
+  offers: readonly CrateRecord[];
+  picked?: string;
+  onPick: (id: string | undefined) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const record = offers.find((r) => r.id === picked);
+  const shown = record && recordText(record, t, lang);
+  return (
+    <>
+      <h3 className="mixer-name" tabIndex={-1} data-shown="aim">
+        {shown ? shown.title : t('mixer.ask.aim')}
+      </h3>
+      <div role="status">
+        {shown ? (
+          <>
+            <p>
+              {t('crate.does')}: {shown.does}
+            </p>
+            <p>
+              {t('crate.opens')}: {shown.opens}
+            </p>
+          </>
+        ) : (
+          <p>{t('mixer.ask.aimText')}</p>
+        )}
+      </div>
+      <div className="mixer-acts">
+        {record ? (
+          <>
+            <a className="main" href={record.href}>
+              {t('mixer.setUp')}
+            </a>
+            <button type="button" onClick={() => onPick(undefined)}>
+              {t('mixer.others')}
+            </button>
+          </>
+        ) : (
+          offers.map((r) => (
+            <button key={r.id} type="button" onClick={() => onPick(r.id)}>
+              {recordText(r, t, lang).title}
+            </button>
+          ))
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The cables from the stage up to the days it plays on, drawn where both really are: they grow with the text. */
+function Cables({ ends, lit }: { ends: readonly string[]; lit: (place: Instrument) => boolean }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [cables, setCables] = useState<{ place: Instrument; key: string; d: string }[]>([]);
+  const key = ends.join(' ');
+  useLayoutEffect(() => {
+    const desk = svg.current?.parentElement;
+    if (!desk) return undefined;
+    const draw = () => {
+      const at = desk.getBoundingClientRect();
+      const boxes = (name: 'day' | 'place') =>
+        new Map(
+          [...desk.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((e): [string, Box] => {
+            const { left, right, top, bottom } = e.getBoundingClientRect();
+            const box = { left: left - at.left, right: right - at.left, top: top - at.top, bottom: bottom - at.top };
+            return [e.dataset[name]!, box];
+          }),
+        );
+      const [days, places] = [boxes('day'), boxes('place')];
+      setCables(
+        key.split(' ').flatMap((k) => {
+          const [a, b] = k.split('>') as [string, Instrument];
+          const [from, to] = [days.get(a), places.get(b)];
+          return from && to
+            ? [{ place: b, key: k, d: cablePath(from, to, [...days.values(), ...places.values()]) }]
+            : [];
+        }),
+      );
+    };
+    const watch = new ResizeObserver(draw);
+    watch.observe(desk);
+    for (const e of desk.querySelectorAll('[data-day], [data-place]')) watch.observe(e);
+    return () => watch.disconnect();
+  }, [key]);
+  const sorted = [...cables].sort((a, b) => Number(lit(a.place)) - Number(lit(b.place)));
+  return (
+    <svg ref={svg} className="stage-cables" aria-hidden="true">
+      {sorted.map((c) => (
+        <path key={c.key} d={c.d} className={lit(c.place) ? 'lit' : undefined} />
+      ))}
+    </svg>
+  );
+}

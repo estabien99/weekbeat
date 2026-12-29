@@ -2689,18 +2689,10 @@
     "taken": "Off you go: {{name}}. Then tap “Done” here."
   },
   "mixer": {
-    "title": "Your mixer",
-    "intro": "Tap a + to plug something in. Tap any other pad and the cables show what is connected.",
-    "rows": {
-      "does": "You do",
-      "grows": "What grows",
-      "goals": "Your goals",
-      "opens": "What opens"
-    },
     "any": "Sessions",
     "mini": "Short exercises",
     "long": "Long session",
-    "week": "Your week",
+    "week": "Your weekly goal",
     "routine": "Routine",
     "learn": "+ Learn something",
     "aim": "+ Goal",
@@ -2760,20 +2752,19 @@
     "others": "Show others",
     "setUp": "Set it up",
     "undo": "Undo",
-    "plugged": "Plugged in. The cables show what it is connected to.",
+    "plugged": "Plugged in. It is part of it now.",
     "unplugged": "“{{name}}” is unplugged. What you have done stays.",
     "unpluggedGoal": "“{{name}}” is unplugged. Your sessions and sets stay.",
     "rests": "“{{name}}” then rests and waits for you.",
     "ends": "The routine “{{name}}” then ends.",
     "resumes": "It goes on where you stopped.",
-    "see": "See it on the mixer",
+    "see": "See it in “Discover”",
     "ask": {
-      "learn": "What would you like to learn?",
-      "learnText": "Short exercises in between move it forward.",
       "aim": "Which goal?",
       "aimText": "It sits next to your week and does not make it bigger.",
       "rest": "Your plan is resting. After that you can plug something in here."
-    }
+    },
+    "toSports": "Choose a sport"
   },
   "crate": {
     "title": "Record crate",
@@ -2852,7 +2843,40 @@
       "does": "The exercise you are learning",
       "feeds": "Nothing, this is only for listening",
       "opens": "Every finished step brings an instrument"
-    }
+    },
+    "titlePlain": "To try out",
+    "for": "For “{{place}}”:",
+    "none": "There is nothing that fits here right now.",
+    "goesWith": "goes with {{name}}",
+    "skill": "to learn",
+    "with": "With “{{name}}”?",
+    "putBack": "Put it back"
+  },
+  "stage": {
+    "goal": "Your goal",
+    "other": "Also there",
+    "bigNow": "now {{km}} km",
+    "bigThen": "then {{km}} km",
+    "week": "Your week",
+    "openWeek": "Open week",
+    "dayFree": "free",
+    "daySnack": "short exercises",
+    "dayDone": "{{name}}, done",
+    "title": "What gets you there",
+    "free": "free",
+    "more": "{{name}} +{{count}}",
+    "places": {
+      "bass": "Endurance",
+      "drums": "Strength",
+      "melody": "Flexibility",
+      "synth": "Play",
+      "percussion": "Breaks"
+    },
+    "alsoHere": "Also here",
+    "opens": "What opens",
+    "needs": "What it takes",
+    "toCrate": "Back to the record crate",
+    "toCratePlain": "Back to the choices"
   },
   "pairs": {
     "title": "Two things together",
