@@ -4490,6 +4490,14 @@ for (const lang of ['de', 'en'] as const) {
     await expect(spot(page, 'synth')).toContainText(t.stage.free);
     await expect(page.locator('.stage-week .done')).toHaveCount(2);
     await expect(page.locator('.stage-cables path')).toHaveCount(2);
+    // The names of the places are never broken inside a word.
+    const oneLine = async () => {
+      const lines = await page
+        .locator('.stage-spot strong')
+        .evaluateAll((all) => all.map((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))));
+      expect(new Set(lines)).toEqual(new Set([1]));
+    };
+    await oneLine();
     await check('36a-desk');
 
     // What the person learns; with the routine it opens a new direction.
@@ -4544,6 +4552,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await spot(page, 'bass').click();
       await expect(lcd).toContainText(ride);
+      await oneLine();
       await check(`36d-desk-${theme}`);
       await lcd.getByRole('button', { name: t.stage.toCrate }).click();
     }
