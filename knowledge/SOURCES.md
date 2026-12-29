@@ -172,3 +172,10 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   who ride two or three times a week. Ours, not sourced: one brisk ride a week at most, none for beginners or without
   rides in the last four weeks, with two rides only every other week, a day between hard sessions, 4 × 4 minutes inside
   40, the long ride up to 1.3 times the average, and ball sports, HIIT and martial arts counting as hard.
+- **Short, hard workout (#230, 29.12.2026):** `short-hard-bodyweight` was read on PubMed Central (abstract and methods: 19
+  people, 9 of them trained, supervised, about 82 % of maximum heart rate), `bodyweight-intervals-fitness` as abstract and
+  conclusions, `travel-arrival-easy` in the recommendations of the full text. No source found tests a hard session as
+  the first one after a trip or a week off. Ours, not sourced: offering it then, only to people who trained on four days in the
+  three weeks before, not in a lighter week,
+  not the day before or after another hard session, mountain climbers for the second round of high knees, and counting
+  it among the at most two hard sessions a week. After 14 days or more without training it is not offered.

@@ -645,6 +645,8 @@ export interface WorkoutTemplate {
   gear?: Equipment;
   /** Few exercises, for a day with little time. */
   short?: true;
+  /** Timed instead of counted (#230): one of these exercises per hard bout, with the times of the rule `ruleId`. */
+  timed?: { ruleId: Id; exerciseIds: readonly Id[] };
   /** Only the person picks it, unless it is built around gear the household has (`Household.gear`). */
   byChoice?: true;
 }
@@ -1062,6 +1064,16 @@ export interface HardSessionsData {
   maxPerWeek: number;
 }
 
+/** A timed workout: hard bouts with easy ones in between, a warm-up before and a cool-down after, in seconds. */
+export interface IntervalsData {
+  warmUpSec: number;
+  hardSec: number;
+  easySec: number;
+  /** Hard bouts; between two of them is an easy one. */
+  bouts: number;
+  coolDownSec: number;
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -1087,6 +1099,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'long-session'; data: LongSessionData })
   | (RuleBase & { part: 'taper'; data: TaperData })
   | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
+  | (RuleBase & { part: 'intervals'; data: IntervalsData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

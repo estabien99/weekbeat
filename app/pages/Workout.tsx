@@ -1,24 +1,30 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   WORKOUT_TEMPLATES,
   chooseMeans,
   completeSession,
   doseFor,
+  intervalMinutes,
+  intervalPhases,
+  intervalsOf,
   setSessionLength,
   type Exercise,
   type Id,
+  type IntervalsData,
   type Lang,
   type WorkoutSuggestion,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, meansOf } from '../../connectors/freeletics-coach/coach.ts';
 import { knowledgeRules } from '../../knowledge/index.ts';
+import { IntervalPlan, IntervalRun } from '../components/IntervalRun.tsx';
 import { FreeleticsSteps, FreshGroups, SwapExercise, WorkoutChoices } from '../components/SessionMeans.tsx';
 import { Chips } from '../components/ui/Chips.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { exerciseHash, useExercises } from '../exerciseLibrary.ts';
+import { readySound } from '../intervalClock.ts';
 import { OWN_PLAN_HASH, dayTemplate } from '../ownPlan.ts';
 import { sessionName } from '../sessionName.ts';
 import { LENGTH_CHOICES } from '../workout.ts';
@@ -56,6 +62,9 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     return () => window.clearInterval(timer);
   }, [mode]);
 
+  // The planned length, kept while a timed workout with its own length is tried out.
+  const lengthBefore = useRef<number>(undefined);
+  const finish = useCallback(() => setMode('finished'), []);
   const suggestions = useWorkoutSuggestions(session, exercises);
   const means = session ? meansOf(session) : undefined;
   const ownDay = session ? dayTemplate(session) : undefined;
@@ -124,6 +133,19 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       setError(t('errors.sessionMin'));
     }
   };
+
+  const intervals = template && intervalsOf(template, knowledgeRules);
+  const phases =
+    intervals &&
+    intervalPhases(
+      intervals,
+      list.map((e) => e.id),
+    );
+  const intervalRule = knowledgeRules.find((r) => r.id === template?.timed?.ruleId);
+
+  if (mode === 'run' && phases) {
+    return <IntervalRun name={name} phases={phases} byId={byId} heading={heading} onEnd={finish} />;
+  }
 
   if (mode === 'run') {
     const current = list[step.index]!;
@@ -210,12 +232,22 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const editable = session.status === 'accepted';
   // A day of the own plan is what it is; the plan is where to change it.
   const choosable = editable && !ownDay && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
+  // The clock decides how long a timed workout takes; anything else gets the planned length back.
+  const fitLength = async (times?: IntervalsData) => {
+    if (times) {
+      if (!phases) lengthBefore.current = session.durationMin;
+      await setSessionLength(db, session.id, intervalMinutes(times));
+    } else if (phases && lengthBefore.current) {
+      await setSessionLength(db, session.id, lengthBefore.current);
+    }
+  };
   const take = async (s: WorkoutSuggestion) => {
     const { template: tpl, built } = s;
     await chooseMeans(db, session.id, {
       activityTypeId: tpl.activityTypeId,
       workout: { templateId: tpl.id, exerciseIds: built.exerciseIds },
     });
+    await fitLength(intervalsOf(tpl, knowledgeRules));
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
   };
   const swap = async (from: Exercise, to: Exercise) => {
@@ -242,9 +274,9 @@ export function Workout({ sessionId }: { sessionId: Id }) {
             if (suggestions?.[0]) void take(suggestions[0]);
             return;
           }
-          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID }).then(() =>
-            setStatus(t('means.chosenCoach')),
-          );
+          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID })
+            .then(() => fitLength())
+            .then(() => setStatus(t('means.chosenCoach')));
         }}
       />
     </section>
@@ -286,7 +318,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
               <a href={OWN_PLAN_HASH}>{t('ownPlan.edit')}</a>
             </p>
           )}
-          {!done && suggestion && <FreshGroups groups={suggestion.fresh} />}
+          {!done && suggestion && !phases && <FreshGroups groups={suggestion.fresh} />}
           {shortRule && (
             <p className="muted small">
               {shortRule.summary[lang]} {t('means.shortNote')}{' '}
@@ -306,7 +338,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </div>
       )}
 
-      {!done && (
+      {!done && !phases && (
         <section className="card stack" aria-labelledby="workout-length">
           <h3 id="workout-length">{t('workout.length')}</h3>
           <Segmented
@@ -347,7 +379,25 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </section>
       )}
 
-      {template && (
+      {phases && (
+        <>
+          <section className="card stack" aria-labelledby="workout-plan">
+            <h3 id="workout-plan">{t('intervals.planTitle')}</h3>
+            <p>{t('intervals.hardHow')}</p>
+            <IntervalPlan phases={phases} byId={byId} />
+            {intervalRule && (
+              <p className="muted small">
+                {intervalRule.summary[lang]}{' '}
+                <a href={intervalRule.source.url} target="_blank" rel="noopener noreferrer">
+                  {t('intervals.source')}
+                </a>
+              </p>
+            )}
+          </section>
+          {stopNote}
+        </>
+      )}
+      {template && !phases && (
         <>
           {!ownDay && (
             <section className="card stack" aria-labelledby="workout-dose">
@@ -411,6 +461,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           className="cta"
           onClick={() => {
             const start = Date.now();
+            if (phases) readySound();
             setStartedAt(start);
             setNow(start);
             setStep({ index: 0, set: 1 });

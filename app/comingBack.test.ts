@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { OtherWeek, Profile } from '../core/index.ts';
-import { comingBack } from './comingBack.ts';
+import type { OtherWeek, PlannedSession, Profile } from '../core/index.ts';
+import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
+import { comingBack, hardFits } from './comingBack.ts';
 
 const TODAY = '2026-11-18'; // Wednesday
 const profile = (over: Partial<Profile> = {}): Profile => ({
@@ -44,5 +45,57 @@ describe('coming back after a trip (#230)', () => {
   it('leaves pauses alone, and a long break to the gentle restart', () => {
     expect(comingBack(profile({ pausedUntil: '2026-11-20' }), OFTEN, TODAY)).toBeUndefined();
     expect(comingBack(profile(), OFTEN, '2026-11-25')).toBeUndefined();
+  });
+});
+
+describe('a short, hard workout as the first one back (#230)', () => {
+  const session = (day: string, over: Partial<PlannedSession> = {}) => ({
+    id: day,
+    activityTypeId: 'hiit',
+    start: `${day}T18:00`,
+    status: 'accepted' as const,
+    ...over,
+  });
+  const often = OFTEN.map((l) => ({ ...l, activityTypeId: 'yoga' }));
+  const fits = (over: Partial<Parameters<typeof hardFits>[0]> = {}) =>
+    hardFits({
+      profile: profile(),
+      logs: often,
+      sessions: [],
+      catalogue: activityCatalogue,
+      rules: knowledgeRules,
+      today: TODAY,
+      ...over,
+    });
+
+  it('fits someone who trained often before, in a usual week', () => {
+    expect(fits()).toBe(true);
+    expect(fits({ logs: [] })).toBe(false);
+    expect(fits({ logs: often.slice(2) })).toBe(false);
+    const lighter = [{ week: '2026-11-16', days: [], lighter: true as const }];
+    expect(fits({ profile: profile({ otherWeeks: lighter }) })).toBe(false);
+    expect(fits({ rules: [] })).toBe(false); // no number without a source
+  });
+
+  it('keeps a day between hard sessions', () => {
+    expect(fits({ sessions: [session('2026-11-19')] })).toBe(false);
+    expect(fits({ sessions: [session('2026-11-20')] })).toBe(true);
+    expect(fits({ sessions: [session('2026-11-19', { activityTypeId: 'yoga' })] })).toBe(true);
+    expect(fits({ sessions: [session('2026-11-19', { status: 'skipped' })] })).toBe(true);
+    const brisk = { activityTypeId: 'mtb', effort: 'brisk' as const };
+    expect(fits({ sessions: [session('2026-11-19', brisk)] })).toBe(false);
+    // A log knows how hard it was through the session it belongs to.
+    const log = { activityTypeId: 'mtb', start: '2026-11-17T18:00', plannedSessionId: '2026-11-17' };
+    expect(fits({ logs: [...often, log], sessions: [session('2026-11-17', { ...brisk, status: 'done' })] })).toBe(
+      false,
+    );
+    expect(
+      fits({ logs: [...often, log], sessions: [session('2026-11-17', { activityTypeId: 'mtb', status: 'done' })] }),
+    ).toBe(true);
+  });
+
+  it('stays within the hard sessions of the week', () => {
+    expect(fits({ sessions: [session('2026-11-20'), session('2026-11-22')] })).toBe(false);
+    expect(fits({ sessions: [session('2026-11-20'), session('2026-11-24')] })).toBe(true); // next week
   });
 });

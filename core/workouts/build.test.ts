@@ -10,6 +10,7 @@ import {
   type WorkoutTemplate,
 } from '../model/types.ts';
 import { buildWorkout, recentWorkouts, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
+import { intervalMinutes, intervalPhases, intervalsOf, phaseAt } from './intervals.ts';
 import { WORKOUT_TEMPLATES } from './templates.ts';
 
 const byId = (id: string) => WORKOUT_TEMPLATES.find((t) => t.id === id)!;
@@ -234,7 +235,7 @@ describe('taking turns (#230)', () => {
   const primary = new Map(exerciseLibrary.map((e) => [e.id, e.primary]));
 
   it('never gives the same workout twice in a row, and keeps its length, its groups and its gear', () => {
-    for (const t of WORKOUT_TEMPLATES) {
+    for (const t of WORKOUT_TEMPLATES.filter((w) => !w.timed)) {
       const first = buildWorkout(t, exerciseLibrary, knowledgeRules);
       const all = series(t.id, 10);
       expect(all[0]).toEqual(first.exerciseIds);
@@ -263,7 +264,7 @@ describe('taking turns (#230)', () => {
       new Set(series(id, 6).map((ids) => ids[byId(id).slots.indexOf(group)])).size;
     for (const g of ['chest', 'upperBack', 'shoulders', 'arms'] as const)
       expect(at('full-body', g), g).toBeGreaterThanOrEqual(3);
-    const lengths = WORKOUT_TEMPLATES.filter((t) => !t.gear).map((t) => [t.id, series(t.id, 1)[0]!.length]);
+    const lengths = WORKOUT_TEMPLATES.filter((t) => !t.gear && !t.timed).map((t) => [t.id, series(t.id, 1)[0]!.length]);
     expect(Object.fromEntries(lengths)).toEqual({
       'core-round': 5,
       'full-body': 7,
@@ -310,5 +311,54 @@ describe('taking turns (#230)', () => {
       { ...s('ride', '2026-11-24T18:00', 'done'), workout: undefined },
     ];
     expect(recentWorkouts(sessions, 'p1', 'self')).toEqual([['new'], ['old']]);
+  });
+});
+
+describe('the short, hard workout (#230)', () => {
+  const hard = byId('short-hard');
+  const times = intervalsOf(hard, knowledgeRules)!;
+
+  it('uses its own exercises, and none without its sourced times', () => {
+    expect(buildWorkout(hard, exerciseLibrary, knowledgeRules).exerciseIds).toEqual(hard.timed!.exerciseIds);
+    expect(buildWorkout(hard, exerciseLibrary, []).exerciseIds).toEqual([]);
+    expect(intervalsOf(byId('short-three'), knowledgeRules)).toBeUndefined();
+  });
+
+  it('takes 11 minutes: a warm-up, five hard minutes with easy ones in between, a cool-down', () => {
+    const phases = intervalPhases(times, ['a', 'b', 'c', 'd', 'e']);
+    expect(intervalMinutes(times)).toBe(11);
+    expect(phases.map((p) => p.kind).join(' ')).toBe('warmUp hard easy hard easy hard easy hard easy hard coolDown');
+    expect(phases[2]).toEqual({ kind: 'easy', seconds: 60, exerciseId: 'b' }); // what comes next
+    expect(intervalPhases(times, ['a', 'b']).flatMap((p) => (p.kind === 'hard' ? [p.exerciseId] : []))).toEqual([
+      'a',
+      'b',
+      'a',
+      'b',
+      'a',
+    ]);
+    expect(intervalPhases(times, [])).toEqual([]);
+  });
+
+  it('knows where the clock is', () => {
+    const phases = intervalPhases(times, ['a']);
+    expect(phaseAt(phases, 0)).toEqual({ index: 0, leftSec: 60 });
+    expect(phaseAt(phases, 59)).toEqual({ index: 0, leftSec: 1 });
+    expect(phaseAt(phases, 60)).toEqual({ index: 1, leftSec: 60 });
+    expect(phaseAt(phases, 659)).toEqual({ index: 10, leftSec: 1 });
+    expect(phaseAt(phases, 660)).toBeUndefined();
+  });
+
+  it('is never the first suggestion, also with little time', () => {
+    for (const littleTime of [true, false]) {
+      const all = suggestWorkouts({
+        templates: WORKOUT_TEMPLATES,
+        exercises: exerciseLibrary,
+        rules: knowledgeRules,
+        worked: new Set(),
+        littleTime,
+      });
+      expect(all[0]!.template.id).not.toBe('short-hard');
+      expect(all.some((s) => s.template.id === 'short-hard')).toBe(true);
+    }
   });
 });
