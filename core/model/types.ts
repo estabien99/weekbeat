@@ -314,6 +314,7 @@ export const ACTIVITY_CATEGORIES = [
   'ball',
   'snow',
   'water',
+  'other',
 ] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 

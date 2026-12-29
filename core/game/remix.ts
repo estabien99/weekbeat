@@ -13,6 +13,9 @@ import type {
 import { instrumentOf, trackBpm, type Album, type Track, type TrackNote } from './track.ts';
 import { REMIX_TUNING } from './tuning.ts';
 
+/** Only the person knows whether these are for them, so nobody is told to try them. */
+const OWN_CHOICE = new Set<Id>(['e-bike', 'handbike', 'wheeling']);
+
 /**
  * An activity the person has not done lately and could do: outdoors or at one of their places. One whose instrument is
  * missing from their weeks comes first, then one their membership covers, then the calmest.
@@ -41,7 +44,7 @@ export function newInstrument(input: {
   const mine = new Set(input.memberships.filter((m) => m.ownerProfileId === profile.id).map((m) => m.id));
   const covered = (p?: Place) => !!p?.membershipIds.some((id) => mine.has(id));
   return catalogue
-    .filter((a) => !known.has(a.id) && a.suggest !== 'never')
+    .filter((a) => !known.has(a.id) && a.suggest !== 'never' && !OWN_CHOICE.has(a.id))
     .flatMap((activity) => {
       const at = input.places.filter((p) => placeFits(activity, p));
       const place = at.find(covered) ?? at[0];

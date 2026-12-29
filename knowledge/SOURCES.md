@@ -156,9 +156,19 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   minutes per exercise, so workouts show how many exercises they have and never claim how long those take.
 - **More sports (#213, 26.12.2026):** platform vocabularies were checked again for the new types. Entries without an own
   type on a platform or without an own Compendium row (EMOM, AMRAP, CrossFit-style training, kettlebell, trail running
-  …) say so in `mappingNote` and are `medium`. Padel is left out: the Compendium has no row for it. Impact levels and
+  …) say so in `mappingNote` and are `medium`. Impact levels and
   muscle groups stay empty until a source is read. intervals.icu type names come from its
   [API description](https://intervals.icu/api/v1/docs); it has no type for boxing, dancing or Tabata.
+- **The missing sports (#280, 29.12.2026):** sports, water, walking, bicycling and conditioning pages of the Adult
+  Compendium, the Wheelchair Compendium page and the three platform vocabularies (FIT Profile 21.223.0) were read again.
+  Padel, pickleball and floorball have no row in the Adult Compendium: they take the closest one (tennis doubles, field
+  hockey), with low confidence. That is our choice, not a measurement; a search found no study that gives METs for padel
+  or floorball. Kitesurfing is only named for a crossing trial (11.0), so it takes the easy windsurfing row (5.0). Where
+  several rows fit, the milder one is used (e-bike with high support, touch rugby, handcycle at 8 km/h). Wheelchair
+  sports use the [2024 Wheelchair Compendium](https://pacompendium.com/adult-wheelchair-users-compendium/) (Conger SA et
+  al., J Sport Health Sci 2024, [PMC10818147](https://pmc.ncbi.nlm.nih.gov/articles/PMC10818147/)): its METs relate to
+  the resting value of wheelchair users. By them, wheelchair rugby and table tennis (2.7) count as light. Ours, not
+  sourced: golf does not count as a hard session, ice hockey does. Impact and muscle groups stay empty.
 - **Big goal (#230, 28.12.2026):** `long-session-step` and `taper-endurance` were read on PubMed Central (abstract and
   conclusions), `cdc-talk-test` on the CDC page. Ours, not sourced: the same 10 % for rides, hikes and swims (studied on runs only), the last two weeks with
   less (the review says up to 21 days), at most one brisk session a week and none for beginners, and the lengths of the

@@ -322,8 +322,8 @@ export function workoutOption(
 
 /** Sports that need a bike, water, a wall, snow or gear of their own, so nobody has them along (a product choice). */
 const STAYS_BEHIND = {
-  categories: new Set<string>(['cycling', 'swimming', 'climbing', 'snow', 'ball']),
-  ids: new Set(['kettlebell', 'inline-skating', 'nordic-walking']),
+  categories: new Set<string>(['cycling', 'swimming', 'climbing', 'snow', 'ball', 'other']),
+  ids: new Set(['kettlebell', 'inline-skating', 'roller-skating', 'nordic-walking']),
 };
 
 /** Whether an activity works on a day away, with nothing but the person's clothes and shoes. */

@@ -702,7 +702,8 @@
     "dance": "Dance and aerobics",
     "ball": "Ball and racket sports",
     "snow": "Winter sports",
-    "water": "Water sports"
+    "water": "Water sports",
+    "other": "Other sports"
   },
   "activityGroups": {
     "liked": "What you like"

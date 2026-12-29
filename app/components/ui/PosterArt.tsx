@@ -129,6 +129,16 @@ const ART: Record<ActivityCategory, ReactNode> = {
       <path d="M10 60h120M40 92h110M20 124h90" className="line" />
     </>
   ),
+  // A row of pennants over the ground, for everything from riding to archery.
+  other: (
+    <>
+      <path d="M0 158h390v8H0z" className="deep" />
+      <path d="M-10 22c130 34 270 34 410 0" className="line" />
+      {[22, 98, 174, 250, 326].map((x, i) => (
+        <path key={x} d={`M${x} 40h52l-26 ${i % 2 ? 62 : 84}z`} className={i % 2 ? 'page' : 'hot'} />
+      ))}
+    </>
+  ),
 };
 
 export function PosterArt({ kind }: { kind: ActivityCategory }) {

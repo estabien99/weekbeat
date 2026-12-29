@@ -35,6 +35,7 @@ const INSTRUMENT_OF: Record<ActivityCategory, Instrument> = {
   mobility: 'melody',
   climbing: 'synth',
   swimming: 'synth',
+  other: 'melody',
 };
 
 export const instrumentOf = (a: ActivityType): Instrument => INSTRUMENT_OF[a.category];

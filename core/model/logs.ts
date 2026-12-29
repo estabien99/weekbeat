@@ -102,7 +102,7 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
 
 /** Ways a watch may name the same outing: a planned mountain bike ride is often recorded as just "Ride" (#230). */
 const OUTINGS: readonly (readonly Id[])[] = [
-  ['mtb', 'cycling', 'cycling-easy'],
+  ['mtb', 'cycling', 'cycling-easy', 'e-bike'],
   ['jogging', 'trail-running'],
   ['brisk-walking', 'nordic-walking', 'hiking', 'day-hike', 'trekking'],
 ];
