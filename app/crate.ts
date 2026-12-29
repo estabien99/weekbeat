@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import {
   GAME_TUNING,
+  MAX_COLLECT_GOALS,
   PATHS,
   blockActive,
   suggestPaths,
@@ -16,6 +17,7 @@ import {
 import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
+import { NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { SONG_HASH } from './journeySongs.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
 import { isPlain } from './plain.ts';
@@ -33,7 +35,7 @@ export type CrateRecord = { id: string; href: string } & (
   | { kind: 'journey'; journey: Journey }
   | { kind: 'routine'; path: Path }
   | { kind: 'story'; story: Story }
-  | { kind: 'big' | 'block' | 'meet' | 'track' | 'song' }
+  | { kind: 'big' | 'year' | 'number' | 'block' | 'meet' | 'track' | 'song' }
 );
 
 /** Journeys made for a sport outside; their own texts name it. */
@@ -91,6 +93,13 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
       }));
   const big: CrateRecord[] =
     profile.bigGoal && profile.bigGoal.date >= today ? [] : [{ id: 'big', href: BIG_GOAL_HASH, kind: 'big' }];
+  // Goals that only add up: one of each kind to find here, more on their page.
+  const own = (profile.collectGoals ?? []).filter((g) => g.kind === 'number' || String(g.year) >= today.slice(0, 4));
+  const room = (profile.collectGoals ?? []).length < MAX_COLLECT_GOALS;
+  const year: CrateRecord[] =
+    room && !own.some((g) => g.kind === 'year') ? [{ id: 'year', href: YEAR_HASH, kind: 'year' }] : [];
+  const number: CrateRecord[] =
+    room && !own.some((g) => g.kind === 'number') ? [{ id: 'number', href: NUMBER_HASH, kind: 'number' }] : [];
   const block: CrateRecord[] = world.blocks.some((b) => b.profileId === profile.id && blockActive(b, today))
     ? []
     : [{ id: 'block', href: BLOCK_HASH, kind: 'block' }];
@@ -107,16 +116,18 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
       ...big,
       ...(told ? [] : first(stories).filter(() => profile.style !== 'adventure')),
       meet,
+      ...year,
       ...journeyRecords.slice(2, 4),
+      ...number,
       ...first(breaks),
     ].filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i),
-    short: [...journeyRecords.filter((r) => !pool(r)), ...breaks, ...block],
+    short: [...journeyRecords.filter((r) => !pool(r)), ...breaks, ...number, ...block],
     outside: [
       ...journeyRecords.filter((r) => r.kind === 'journey' && OUTSIDE.has(r.journey.id)),
       ...big,
       ...long.filter((r) => OUTSIDE_ROUTINES.has(r.path.id)),
     ],
-    big: [...big, ...stories, ...journeyRecords.filter(pool), ...long, ...block],
+    big: [...big, ...year, ...number, ...stories, ...journeyRecords.filter(pool), ...long, ...block],
     together: [meet, ...journeyRecords.filter(pool), ...(world.coop ? long : [])],
     music: plain
       ? []

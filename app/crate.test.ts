@@ -23,6 +23,13 @@ const crate = (
 const ids = (list: { id: string }[]) => list.map((r) => r.id);
 
 describe('the record crate', () => {
+  it('offers a goal for the year and one for a number until there is one', () => {
+    expect(ids(crate().big)).toEqual(expect.arrayContaining(['year', 'number']));
+    const year = { id: 'y', kind: 'year' as const, unit: 'days' as const, target: 100 };
+    expect(ids(crate({ collectGoals: [{ ...year, year: 2026 }] }).big)).not.toContain('year');
+    expect(ids(crate({ collectGoals: [{ ...year, year: 2025 }] }).big)).toContain('year');
+  });
+
   it('starts with what goes with the sports, and mixes kinds', () => {
     const { you } = crate();
     expect(you[0]!.id).toBe('journey:out-of-the-saddle');

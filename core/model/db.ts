@@ -165,9 +165,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 24: programme sessions may carry `name`, `exerciseIds` and `note`, planned sessions `planDay` (#230).
  * 25: weeks in `otherWeeks` may be `some` lighter (#230).
  * 26: planned sessions may carry `meet`, fixed dates `with` (#230).
+ * 27: profiles may carry `collectGoals` (#230).
  * Older files still import.
  */
-export const EXPORT_VERSION = 26;
+export const EXPORT_VERSION = 27;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
