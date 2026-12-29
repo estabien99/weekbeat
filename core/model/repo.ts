@@ -253,11 +253,14 @@ export async function endCollectGoal(db: WeekbeatDB, id: Id, goalId: Id): Promis
   });
 }
 
-/** Sets the person's big goal (#230), or ends it; what was planned and done stays as it is. */
+/**
+ * Sets the person's big goal (#230), or ends it; what was planned and done stays as it is. `since` keeps the day of a
+ * longest outing that was not entered anew, so that changing the name does not make an old number recent (#258).
+ */
 export async function setBigGoal(
   db: WeekbeatDB,
   id: Id,
-  goal: Omit<BigGoal, 'since'> | undefined,
+  goal: (Omit<BigGoal, 'since'> & { since?: IsoDate }) | undefined,
   today: IsoDate,
 ): Promise<void> {
   if (goal) {
@@ -280,7 +283,7 @@ export async function setBigGoal(
         distanceKm: goal.distanceKm,
         date: goal.date,
         from: goal.from,
-        since: today,
+        since: goal.since ?? today,
       },
     });
   });

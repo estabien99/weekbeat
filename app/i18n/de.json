@@ -2153,7 +2153,8 @@
       "length": "Länge festlegen",
       "round": "Runde eintragen",
       "lights": "Ich fahre mit Licht",
-      "place": "Ort anlegen"
+      "place": "Ort anlegen",
+      "longest": "Strecke eintragen"
     }
   },
   "jokes": {
@@ -2375,8 +2376,13 @@
     "fromKm": "Längste Strecke in Kilometern",
     "fromMin": "Zeit dafür in Minuten",
     "fromHint": "Damit startet dein Weg. Danach zählt, was du wirklich machst.",
+    "fromOld": "Deine letzte Angabe ist zu lange her. Warst du länger nicht unterwegs, lass die Felder leer: Dann geht es ab deiner nächsten Einheit weiter.",
+    "ask": "Weekbeat weiß nicht, wie weit du in letzter Zeit am Stück gekommen bist. Deine letzte Angabe ist zu lange her, um darauf aufzubauen.",
+    "askBreak": "Warst du länger nicht unterwegs? Dann geht es ab deiner nächsten Einheit weiter, du musst nichts eintragen.",
+    "askButton": "Strecke eintragen",
     "name": "Name (optional)",
     "saved": "Gespeichert. Die lange Einheit ist ab deinem nächsten Wochenvorschlag dabei.",
+    "savedOnly": "Gespeichert.",
     "ended": "Ziel beendet. Was geplant ist, bleibt.",
     "what": "{{activity}}, {{km}} km am {{date}}",
     "nextLong": "Deine nächste lange Einheit: {{km}} km.",

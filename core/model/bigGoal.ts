@@ -120,8 +120,8 @@ export const furthest = (way: readonly WayWeek[]): number =>
   Math.max(0, ...way.filter((w) => w.kind === 'grow').map((w) => w.km));
 
 export interface Lately {
-  /** The longest outing of the last weeks. */
-  km: number;
+  /** The longest outing of the rule's last days; undefined when nothing says how far the person got in them (#258). */
+  km?: number;
   /** Minutes per kilometre. */
   pace: number;
 }
@@ -132,9 +132,19 @@ const median = (xs: readonly number[]): number => {
   return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
 };
 
+/** From when on an outing or an entry still says where the person stands for the week of `weekStart`. */
+const recentSince = (weekStart: IsoDate, rules: readonly KnowledgeRule[]): IsoDate =>
+  addDays(weekStart, -rulesOf(rules).days);
+
+/** Whether what they entered with the goal still counts, this week and in the suggestion for the next one. */
+export const entryCounts = (goal: Pick<BigGoal, 'since'>, today: IsoDate, rules: readonly KnowledgeRule[]): boolean =>
+  goal.since >= recentSince(addDays(mondayOf(today), 7), rules);
+
 /**
  * Where the person stands before the week of `weekStart`: the longest outing of the rule's last days, from their logs, from
- * sessions still planned until then, or from what they entered with the goal while that is as recent.
+ * sessions still planned until then, or from what they entered with the goal while that is as recent. An older entry says
+ * nothing about now, so nothing grows from it (#258). A first outing in the week itself counts when there is no other.
+ * Nobody knows yet what happens before a week further ahead: it goes by where the person stands for the next one.
  */
 export function latelyFor(
   goal: BigGoal,
@@ -143,26 +153,30 @@ export function latelyFor(
   weekStart: IsoDate,
   rules: readonly KnowledgeRule[],
 ): Lately {
-  const since = addDays(weekStart, -rulesOf(rules).days);
-  const inTime = (start: string) => start.slice(0, 10) >= since && start.slice(0, 10) < weekStart;
-  const mine = (x: { profileId: Id; activityTypeId: Id; start: string }) =>
-    x.profileId === profileId && leadsTo(goal, x.activityTypeId) && inTime(x.start);
+  const next = now === undefined ? weekStart : addDays(mondayOf(now.slice(0, 10)), 7);
+  const since = recentSince(weekStart < next ? weekStart : next, rules);
+  const mine = (x: { profileId: Id; activityTypeId: Id; start: string }, until = weekStart) =>
+    x.profileId === profileId && leadsTo(goal, x.activityTypeId) && x.start >= since && x.start < until;
   const own = goal.from.durationMin / goal.from.distanceKm;
-  const outings = logs
-    .filter((l) => !l.mergedIntoId && !l.micro && l.durationMin > 0 && mine(l))
-    .map((l) => ({
-      min: l.durationMin,
-      km: distanceOf(logs.filter((o) => o.id === l.id || o.mergedIntoId === l.id)),
-    }));
+  const outingsUntil = (until: IsoDate) =>
+    logs
+      .filter((l) => !l.mergedIntoId && !l.micro && l.durationMin > 0 && mine(l, until))
+      .map((l) => ({
+        min: l.durationMin,
+        km: distanceOf(logs.filter((o) => o.id === l.id || o.mergedIntoId === l.id)),
+      }));
+  const planned = sessions.filter((s) => s.status === 'accepted' && mine(s) && now !== undefined && s.start >= now);
+  const entered = goal.since >= since ? [goal.from.distanceKm] : [];
+  const before = outingsUntil(weekStart);
+  const outings = before.length + planned.length + entered.length > 0 ? before : outingsUntil(addDays(weekStart, 7));
   const paces = outings.flatMap((o) => (o.km ? [o.min / o.km] : []));
   const pace = paces.length > 0 ? median(paces) : own;
-  const planned = sessions.filter((s) => s.status === 'accepted' && mine(s) && now !== undefined && s.start >= now);
   const known = [
     ...outings.map((o) => o.km ?? o.min / pace),
     ...planned.map((s) => s.distanceKm ?? s.durationMin / pace),
+    ...entered,
   ];
-  const entered = goal.since >= since || known.length === 0;
-  return { km: roundKm(Math.max(...known, entered ? goal.from.distanceKm : 0)), pace };
+  return { pace, ...(known.length > 0 ? { km: roundKm(Math.max(...known)) } : {}) };
 }
 
 /** The big goal while it is still ahead (or today), for the week that starts on `weekStart`. */

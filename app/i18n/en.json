@@ -2153,7 +2153,8 @@
       "length": "Set a length",
       "round": "Add your round",
       "lights": "I ride with lights",
-      "place": "Add a place"
+      "place": "Add a place",
+      "longest": "Add distance"
     }
   },
   "jokes": {
@@ -2369,8 +2370,13 @@
     "fromKm": "Longest distance in kilometres",
     "fromMin": "Time for it in minutes",
     "fromHint": "This is where your way starts. After that, what you really do counts.",
+    "fromOld": "Your last entry is too long ago. If you have not been out for a while, leave the fields empty: it goes on from your next session.",
+    "ask": "Weekbeat does not know how far you got in one go lately. Your last entry is too long ago to build on.",
+    "askBreak": "Not been out for a while? Then it goes on from your next session, there is nothing to enter.",
+    "askButton": "Add distance",
     "name": "Name (optional)",
     "saved": "Saved. The long session is part of your next week suggestion.",
+    "savedOnly": "Saved.",
     "ended": "Goal ended. What is planned stays.",
     "what": "{{activity}}, {{km}} km on {{date}}",
     "nextLong": "Your next long session: {{km}} km.",

@@ -62,6 +62,49 @@ describe('the week on the way to a big goal', () => {
     expect(efforts(sessions({ hobbies: ['yoga', 'cycling'], ...off }))).toEqual([]);
   });
 
+  // #258: 80 km in June, nothing since. The plan built on it as if it had been last week.
+  const OLD = { ...GOAL, distanceKm: 120, date: '2027-05-29', from: { distanceKm: 80, durationMin: 240 } };
+  const JUNE = { bigGoal: { ...OLD, since: '2026-06-01' } };
+  const rode = (day: string, distanceKm: number) => ({
+    id: day,
+    profileId: 'p-a',
+    activityTypeId: 'cycling',
+    start: `${day}T10:00`,
+    durationMin: distanceKm * 3,
+    distanceKm,
+    source: 'manual',
+  });
+
+  it.each([
+    ['no ride at all', []],
+    ['a last ride three months ago', [rode('2026-08-22', 30)]],
+  ])('asks for the longest distance of late instead of building on an old one: %s', (_, logs) => {
+    const p = plan(JUNE, { logs });
+    const week = p.proposals.map((x) => x.session);
+    expect(long(week)).toBeUndefined();
+    expect(week).toHaveLength(3);
+    // Nothing brisk after a long time without the sport either.
+    expect(efforts(week)).not.toContain('brisk');
+    expect(JSON.stringify(week)).not.toContain('Zuletzt');
+    expect(p.notes.filter((n) => n.kind === 'long-unknown')).toHaveLength(1);
+  });
+
+  it('has its long session back after one outing or a new entry', () => {
+    expect(long(sessions(JUNE, { logs: [rode('2026-11-18', 10)] }))).toMatchObject({ distanceKm: 11 });
+    const entered = { bigGoal: { ...OLD, from: { distanceKm: 30, durationMin: 90 }, since: MON } };
+    expect(long(sessions(entered))!.distanceKm).toBeLessThanOrEqual(33);
+    // A first outing in the week itself is its long one: nothing to ask, and none on top.
+    const p = plan(JUNE, { logs: [rode('2026-11-24', 20)], notBefore: '2026-11-25T08:00' });
+    expect(long(p.proposals.map((x) => x.session))).toBeUndefined();
+    expect(p.notes.map((n) => n.kind)).not.toContain('long-unknown');
+  });
+
+  it('does not ask while there is no long session to plan anyway', () => {
+    const kinds = (own: Partial<Profile>) => plan({ ...JUNE, ...own }).notes.map((n) => n.kind);
+    expect(kinds({ otherWeeks: [{ week: MON, lighter: true, days: [] }] })).not.toContain('long-unknown');
+    expect(kinds({ bigGoal: { ...JUNE.bigGoal, date: '2026-11-28' } })).not.toContain('long-unknown');
+  });
+
   it('goes as far as the free time does and says so', () => {
     const windows = WINDOWS.slice(0, 5);
     const p = plan({}, { availability: [{ id: 'a', profileId: 'p-a', windows, busy: [] }] });

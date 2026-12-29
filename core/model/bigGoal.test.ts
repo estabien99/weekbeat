@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { knowledgeRules } from '../../knowledge/index.ts';
-import { furthest, latelyFor, leadsTo, longKm, trainingFor, wayTo, weeksTo } from './bigGoal.ts';
+import { entryCounts, furthest, latelyFor, leadsTo, longKm, trainingFor, wayTo, weeksTo } from './bigGoal.ts';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import { createHousehold, setBigGoal } from './repo.ts';
 import type { BigGoal, LoggedActivity, PlannedSession } from './types.ts';
@@ -74,10 +74,31 @@ describe('where the person stands', () => {
   it('starts with what they entered and goes on with what they did', () => {
     expect(lately([])).toEqual({ km: 40, pace: 3 });
     expect(lately([ride('2026-11-21', 60)])).toEqual({ km: 60, pace: 3 });
-    // Nothing recent: the entry is older than the rule looks back, but the only thing known.
-    expect(lately([], [], { ...RIDE, since: '2026-09-01' }).km).toBe(40);
+    // Nothing recent: an entry older than the rule looks back says nothing about now (#258), only the pace is left.
+    expect(lately([], [], { ...RIDE, since: '2026-09-01' })).toEqual({ pace: 3 });
+    expect(lately([ride('2026-08-22', 30)], [], { ...RIDE, since: '2026-09-01' }).km).toBeUndefined();
+    expect(lately([], [], { ...RIDE, since: '2026-10-24' }).km).toBe(40);
+    expect(lately([], [], { ...RIDE, since: '2026-10-23' }).km).toBeUndefined();
     // Recent outings count more than an old entry.
     expect(lately([ride('2026-11-21', 20)], [], { ...RIDE, since: '2026-09-01' }).km).toBe(20);
+  });
+
+  it('starts again with the first outing of the week when there is nothing before it', () => {
+    const old = { ...RIDE, since: '2026-06-01' };
+    expect(lately([ride('2026-11-24', 20)], [], old).km).toBe(20);
+    expect(lately([ride('2026-11-21', 10), ride('2026-11-24', 20)], [], old).km).toBe(10);
+  });
+
+  it('goes by the next week for weeks further ahead', () => {
+    const at = (week: string, since: string) =>
+      latelyFor({ ...RIDE, since }, 'p', { logs: [], sessions: [], now: '2026-11-18T10:00' }, week, knowledgeRules).km;
+    expect(at('2027-01-18', '2026-11-18')).toBe(40);
+    expect(at('2027-01-18', '2026-10-23')).toBeUndefined();
+  });
+
+  it('offers the entry in the form as long as next week can build on it', () => {
+    expect(entryCounts({ since: '2026-10-24' }, '2026-11-18', knowledgeRules)).toBe(true);
+    expect(entryCounts({ since: '2026-10-23' }, '2026-11-18', knowledgeRules)).toBe(false);
   });
 
   it('looks back as far as the rule, leaves others and other sports out, and works out missing kilometres', () => {
@@ -126,6 +147,11 @@ describe('saving a big goal', () => {
     expect((await db.profiles.get(id))!.bigGoal).toEqual({ ...RIDE, name: 'Seen' });
     await setBigGoal(db, id, undefined, today);
     expect(await db.profiles.get(id)).not.toHaveProperty('bigGoal');
+  });
+
+  it('keeps the day of an entry that was not made anew', async () => {
+    await setBigGoal(db, id, { ...goal, name: 'Seen', since: '2026-06-01' }, today);
+    expect((await db.profiles.get(id))!.bigGoal!.since).toBe('2026-06-01');
   });
 
   it.each([

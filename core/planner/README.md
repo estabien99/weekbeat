@@ -39,7 +39,8 @@ Rules:
   on the way to a big ride. All numbers but the two rules are product choices.
 - **Big goal** (#230, `bigGoal.ts`, `core/model/bigGoal.ts`): one long session a week toward a distance on a day the person
   chose. It grows evenly over the weeks left, never by more than the `long-session` rule's step over the longest one of
-  its last days, and stops at the goal; a week that fell through just moves the way. The last two weeks have less
+  its last days, and stops at the goal; a week that fell through just moves the way. With no outing and no entry in those
+  days there is no long session: the note `long-unknown` asks for the longest one lately (#258). The last two weeks have less
   (`taper` rule), the day itself becomes a session. The long one picks its day first and shrinks to the free time (note
   `long-short`); it counts toward the weekly goal and is left out in a quieter week. The other sessions of the sport are
   `easy`, with at most one `brisk` a week (none for beginners). That split, their length (three quarters of the long one

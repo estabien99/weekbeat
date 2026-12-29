@@ -136,7 +136,7 @@ export interface BigGoal {
   date: IsoDate;
   /** The person's longest outing when they set the goal: where the way starts, and their pace until logs show it. */
   from: { distanceKm: number; durationMin: number };
-  /** The day it was set. */
+  /** The day `from` was entered: it counts only as long as the `long-session` rule looks back (#258). */
   since: IsoDate;
 }
 

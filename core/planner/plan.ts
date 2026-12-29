@@ -22,6 +22,7 @@ import {
   longOptions,
   longWhy,
   onTheWay,
+  unknownNote,
   wantsLong,
   wantsMore,
   wayOf,
@@ -546,7 +547,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
   // The long session on the way to a big goal (#230) picks its day first: it needs the most room.
   if (way && (max === undefined || week.done.length < max) && wantsLong(way, week, input, unmetGoals(week))) {
     let long: Ranked | undefined;
-    for (const option of longOptions(way)) {
+    for (const option of way.km === undefined ? [] : longOptions(way)) {
       const fits = candidatesFor(week, [option], input.places, [], input).filter((c) => !c.workBreak);
       long = rank(fits, cctx, sctx, weights)[0];
       if (long) break;
@@ -557,7 +558,7 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
       plan.proposals.push({ session: toSession(c, input.weekStart, id, longWhy(way, c)), score, terms });
       addPick(week, c);
     }
-    plan.notes.push(...longNote(way, week, input, long?.c));
+    plan.notes.push(...(way.km === undefined ? [unknownNote(week)] : longNote(way, week, input, long?.c)));
   }
 
   for (;;) {

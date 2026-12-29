@@ -38,6 +38,7 @@ import { loadPlanInput } from '../planInput.ts';
 import { useRemix } from '../remixData.ts';
 import { sessionName } from '../sessionName.ts';
 import { songName } from '../songName.ts';
+import { BIG_GOAL_HASH } from '../bigGoal.ts';
 import { SUGGEST_HASH, songStory, weekChange, type WeekChange } from '../sunday.ts';
 import { meHash } from '../mePages.ts';
 import { useFreshWeather } from '../storms.ts';
@@ -400,6 +401,7 @@ const NOTE_ORDER: NoteKind[] = [
   'no-duration',
   'no-distance',
   'no-place',
+  'long-unknown',
   'dark',
   'check-in-limit',
   'goal-own',
@@ -408,11 +410,14 @@ const NOTE_ORDER: NoteKind[] = [
 ];
 const rankOf = (n: PlanNote) => (NOTE_ORDER.indexOf(n.kind) + NOTE_ORDER.length + 1) % (NOTE_ORDER.length + 1);
 /** Where the person can change it. */
-const NOTE_LINKS: Partial<Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights' | 'place')[]>> = {
+const NOTE_LINKS: Partial<
+  Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights' | 'place' | 'longest')[]>
+> = {
   'no-activity': ['likes'],
   'no-duration': ['length'],
   'no-distance': ['round'],
   'no-place': ['place'],
+  'long-unknown': ['longest'],
   dark: ['times', 'lights'],
   'goal-short': ['times'],
 };
@@ -423,6 +428,7 @@ const NOTE_HREF = {
   round: meHash('mix'),
   lights: meHash('mix'),
   place: '#/orte',
+  longest: BIG_GOAL_HASH,
 } as const;
 
 /** What stands in the coming week and what the planner proposes: take it, change it by hand, or leave it. */
