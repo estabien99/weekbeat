@@ -16,7 +16,9 @@ import {
   sessionOfPlanned,
   planSnacks,
   planWeek,
+  otherDays,
   replan,
+  rightNow,
   isMix,
   toIsoDate,
   toggleRestDay,
@@ -81,6 +83,8 @@ interface Replanning {
   session: PlannedSession;
   reason: 'missed' | 'moved';
   offers: ReplanOffer[];
+  others: ReplanOffer[];
+  now?: ReplanOffer;
 }
 
 /**
@@ -332,6 +336,9 @@ export function WeekView({
   };
   // Own sessions are planned from today to the end of the shown week; past days are logged instead.
   const editDays = dayIsos.filter((iso) => iso >= today);
+  // A planned one can also come forward to any day from today on.
+  const moveDays: string[] = [];
+  for (let d = now; toIsoDate(d) < weekEnd; d = addDays(d, 1)) moveDays.push(toIsoDate(d));
   // Logs are added and corrected on the shown week's days up to today.
   const logDays = dayIsos.filter((iso) => iso <= today);
   const openCorrect = (logId: string) => {
@@ -367,8 +374,19 @@ export function WeekView({
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
     setMessage('');
     setAsking(null);
-    const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
-    setReplanning({ session, reason, offers });
+    const input = await loadPlanInput(weekStart, nowIso);
+    const req = { sessionId: session.id, notBefore: nowIso };
+    // A session of a coming week can also come forward into this one (#286).
+    const thisWeek = toIsoDate(weekOf(now)[0]!);
+    const current = weekStart > thisWeek ? await loadPlanInput(thisWeek, nowIso) : input;
+    const sooner = current === input ? [] : otherDays(current, { ...req, maxSlots: 0 });
+    setReplanning({
+      session,
+      reason,
+      offers: replan(input, req),
+      others: [...sooner, ...otherDays(input, req)],
+      now: rightNow(current, req),
+    });
   };
   const drop = async (s: PlannedSession) => {
     await dropBooked(db, s.id, nowIso);
@@ -576,7 +594,7 @@ export function WeekView({
                   {editing !== null && editing !== 'new' && editing.id === s.id && (
                     <SessionEditor
                       profile={profile}
-                      days={editDays}
+                      days={moveDays}
                       day={iso}
                       defaultTime={s.start.slice(11, 16)}
                       session={s}
@@ -587,6 +605,8 @@ export function WeekView({
                   {replanning?.session.id === s.id && (
                     <ReplanPanel
                       offers={replanning.offers}
+                      others={replanning.others}
+                      now={replanning.now}
                       onChoose={(o) => void choose(o)}
                       onCancel={() => setReplanning(null)}
                     />

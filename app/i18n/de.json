@@ -740,7 +740,10 @@
     "fallbackTitle": "Kurze Alternative: {{day}}, {{from}}–{{to}}",
     "combo": "Kombi: Besuch und Workout in einer Einheit",
     "more": "Mehr vorschlagen",
-    "tenMinutes": "Nur {{count}} Minuten: {{day}}, ab {{from}}"
+    "tenMinutes": "Nur {{count}} Minuten: {{day}}, ab {{from}}",
+    "otherDay": "An einem anderen Tag",
+    "rightNow": "Jetzt gleich: {{from}}–{{to}}",
+    "slot": "{{day}}, {{from}}–{{to}}"
   },
   "membership": {
     "title": "Mitgliedschaften",

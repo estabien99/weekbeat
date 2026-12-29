@@ -3108,9 +3108,48 @@ for (const lang of ['de', 'en'] as const) {
       await expect(weekStatus(page)).toContainText(n.takenDay.split('{{name}}')[0]!.trim());
       await expect(day.locator('.session.accepted')).toContainText('19:00–19:30');
       await shot(page, '5x-plan-a-day-done', info.project.name, lang);
+      // Moving reaches the days without usual times, too.
+      await day.getByRole('button', { name: t.plan.move }).click();
+      const others = day.locator('.replan details');
+      if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
+      const sunday = others.getByRole('button', { name: lang === 'de' ? 'Sonntag' : 'Sunday' });
+      await expect(sunday).toContainText('18:00–18:30');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      // It can also come forward to right now (Wednesday, 10:00).
+      const rightNow = t.plan.rightNow.replace('{{from}}', '10:00').replace('{{to}}', '10:30');
+      await expect(day.getByRole('button', { name: rightNow })).toBeVisible();
+      await shot(page, '5y-move-any-day', info.project.name, lang);
+      await sunday.click();
+      await expect(day.locator('.session.accepted')).toHaveCount(0);
+      await page.locator('.strip-day').nth(6).click();
+      await expect(day.locator('.session.accepted')).toContainText('18:00–18:30');
+      await page.locator('.strip-day').nth(3).click();
       // An own session has a time from the start there, too.
       await day.getByRole('button', { name: t.editor.add }).click();
       await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');
+      await page.getByRole('button', { name: t.common.cancel, exact: true }).click();
+
+      // A session of next week comes forward into this one, done right now.
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.locator('.strip-day').nth(1).click();
+      await day.getByRole('button', { name: n.openDay }).click();
+      await day.getByRole('button', { name: n.min.replace('{{count}}', '30'), exact: true }).click();
+      await offer.first().click();
+      await day.getByRole('button', { name: t.plan.move }).click();
+      if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
+      await expect(others).toContainText(lang === 'de' ? 'Freitag, 20. Nov.' : 'Friday');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5z-move-next-week', info.project.name, lang);
+      await day.getByRole('button', { name: rightNow }).click();
+      await expect(day.locator('.session.accepted')).toHaveCount(0);
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await page.locator('.strip-day').nth(2).click();
+      await expect(day.locator('.session.accepted')).toContainText('10:00–10:30');
+      await expect(day.locator('.session.accepted').getByRole('button', { name: t.plan.done })).toBeVisible();
     });
 
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
@@ -3976,8 +4015,8 @@ for (const lang of ['de', 'en'] as const) {
 
       // It is the only time there is: ten minutes are offered besides letting it go.
       await hero.getByRole('button', { name: t.today.notToday }).click();
-      await expect(page.locator('.offers li')).toHaveCount(2);
-      await expect(page.locator('.offers li').first()).toContainText(
+      await expect(page.locator('.replan > .offers li')).toHaveCount(2);
+      await expect(page.locator('.replan > .offers li').first()).toContainText(
         t.plan.tenMinutes.split('{{day}}')[0]!.replace('{{count}}', '10'),
       );
       await check('16c-today-ten-minutes');
