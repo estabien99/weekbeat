@@ -874,6 +874,8 @@ export interface JourneyRun {
   knownStepIds?: Id[];
   /** The direction taken at the journey's fork. */
   branchId?: Id;
+  /** Unplugged from the mixer: not suggested or planned until the person goes on; everything done stays. */
+  resting?: boolean;
 }
 
 /**

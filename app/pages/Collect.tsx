@@ -41,7 +41,7 @@ import { ConfirmRemove } from '../components/ConfirmRemove.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { localDateTime } from '../format.ts';
-import { PATH_HASH } from '../pathPages.ts';
+import { PATH_HASH, padHash } from '../pathPages.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** "Sammelziele" (#230): so much in a year, or so many repetitions. They only count what was done; no plan changes. */
@@ -49,6 +49,8 @@ export function Collect({ profile, hash }: { profile: Profile; hash: string }) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(hash === YEAR_HASH || hash === NUMBER_HASH);
   const [message, setMessage] = useState('');
+  /** The goal that was just set: its pad is on the mixer now. */
+  const [fresh, setFresh] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
   const data = useLiveQuery(async () => {
     const [logs, sets, blocks] = await Promise.all([
@@ -67,7 +69,8 @@ export function Collect({ profile, hash }: { profile: Profile; hash: string }) {
   const goals = profile.collectGoals ?? [];
   const full = goals.length >= MAX_COLLECT_GOALS;
   // The button or form that was used is gone: go on reading from the top.
-  const say = (text: string) => {
+  const say = (text: string, id?: string) => {
+    setFresh(id);
     setAdding(false);
     setMessage(text);
     heading.current?.focus();
@@ -86,6 +89,11 @@ export function Collect({ profile, hash }: { profile: Profile; hash: string }) {
       <p role="status" className="ok">
         {message}
       </p>
+      {fresh && (
+        <p>
+          <a href={padHash(`collect:${fresh}`)}>{t('mixer.see')}</a>
+        </p>
+      )}
       {goals.map((g) => (
         <GoalCard key={g.id} progress={collectProgress(g, input)} profile={profile} today={today} onDone={say} />
       ))}
@@ -95,7 +103,7 @@ export function Collect({ profile, hash }: { profile: Profile; hash: string }) {
         <NewGoal
           input={input}
           kind={hash === NUMBER_HASH ? 'number' : 'year'}
-          onSaved={() => say(t('collect.saved'))}
+          onSaved={(id) => say(t('collect.saved'), id)}
           onCancel={goals.length > 0 ? () => say('') : undefined}
         />
       ) : (
@@ -105,6 +113,7 @@ export function Collect({ profile, hash }: { profile: Profile; hash: string }) {
             className="ghost"
             onClick={() => {
               setMessage('');
+              setFresh(undefined);
               setAdding(true);
             }}
           >
@@ -332,7 +341,7 @@ function NewGoal({
 }: {
   input: CollectInput;
   kind: CollectGoal['kind'];
-  onSaved: () => void;
+  onSaved: (id: string) => void;
   onCancel?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -374,7 +383,7 @@ function NewGoal({
     const goal: CollectGoal = draft.kind === 'number' ? { ...draft, ...amount, since: today } : { ...draft, ...amount };
     try {
       await saveCollectGoal(db, profile.id, goal, today);
-      onSaved();
+      onSaved(goal.id);
     } catch (err) {
       setError({ field: 'target', text: errorText(err) });
     }

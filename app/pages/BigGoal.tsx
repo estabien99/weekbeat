@@ -23,7 +23,7 @@ import { goalActivities, goalName, wayFrom } from '../bigGoal.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { optionalNumber } from '../memberships.ts';
-import { PATH_HASH } from '../pathPages.ts';
+import { PATH_HASH, padHash } from '../pathPages.ts';
 import { SUGGEST_HASH } from '../sunday.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -38,6 +38,8 @@ export function BigGoal({ profile }: { profile: Profile }) {
   /** `from`: they came to say how far they got lately. */
   const [editing, setEditing] = useState<boolean | 'from'>(false);
   const [message, setMessage] = useState('');
+  /** A new goal was just set: its pad is on the mixer now. */
+  const [fresh, setFresh] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const known = useLiveQuery(
     async (): Promise<Known> => ({
@@ -53,7 +55,8 @@ export function BigGoal({ profile }: { profile: Profile }) {
   const goal = profile.bigGoal;
   const today = toIsoDate(new Date());
   // The button or form that was used is gone: go on reading from the top.
-  const say = (text: string) => {
+  const say = (text: string, isNew = false) => {
+    setFresh(isNew);
     setEditing(false);
     setMessage(text);
     heading.current?.focus();
@@ -77,6 +80,11 @@ export function BigGoal({ profile }: { profile: Profile }) {
       <p role="status" className="ok">
         {message}
       </p>
+      {fresh && (
+        <p>
+          <a href={padHash('big')}>{t('mixer.see')}</a>
+        </p>
+      )}
       {goal &&
         !editing &&
         (over ? (
@@ -100,7 +108,7 @@ export function BigGoal({ profile }: { profile: Profile }) {
           known={known}
           goal={over ? undefined : goal}
           startAtFrom={editing === 'from'}
-          onSaved={(from) => say(t(from ? 'bigGoal.saved' : 'bigGoal.savedOnly'))}
+          onSaved={(from) => say(t(from ? 'bigGoal.saved' : 'bigGoal.savedOnly'), !goal || over)}
           onCancel={goal && (() => say(''))}
         />
       )}

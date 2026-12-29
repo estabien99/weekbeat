@@ -1880,8 +1880,6 @@
     "paused": "Your plan is resting. Your exercise waits for you.",
     "finished": "All steps are free. Play with them as you like.",
     "now": {
-      "none": "Would you like to learn something new?",
-      "noneText": "Learn an exercise in small steps, with short practice days. Your weekly goal stays the same.",
       "finished": "Every step done",
       "chooseNext": "Choose the next exercise",
       "open": "Open this step"
@@ -1965,7 +1963,9 @@
     "surprise": "Pick one for me",
     "inWeek": "Up to two practice days a week, one set is enough. Your weekly goal does not change.",
     "fits": "For example, for you",
-    "all": "All {{count}} exercises"
+    "all": "All {{count}} exercises",
+    "goOn": "Go on with “{{name}}”",
+    "resting": "This exercise is resting. Your progress stays."
   },
   "snack": {
     "weekTitle": "How to practise this step",
@@ -2689,7 +2689,7 @@
   },
   "mixer": {
     "title": "Your mixer",
-    "intro": "Tap a pad: the cables show what is connected.",
+    "intro": "Tap a + to plug something in. Tap any other pad and the cables show what is connected.",
     "rows": {
       "does": "You do",
       "grows": "What grows",
@@ -2702,7 +2702,7 @@
     "week": "Your week",
     "routine": "Routine",
     "learn": "+ Learn something",
-    "aim": "+ Big goal",
+    "aim": "+ Goal",
     "done_one": "done {{count}} time",
     "done_other": "done {{count}} times",
     "planned_one": "planned {{count}} time",
@@ -2742,11 +2742,9 @@
       },
       "story": "Every session brings a new scene, up to {{max}} a week.",
       "storyReady": "You can go on here right now. Every session brings a new scene, up to {{max}} a week.",
-      "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it.",
-      "collect": "Kilometres in a year or a big number of repetitions. This only counts along.",
-      "collectOn": "This only counts along. Your weekly plan stays as it is."
+      "collectOn": "This only counts along. Your weekly plan stays as it is.",
+      "sportFrom": "This pad comes from your sports and what you log."
     },
-    "collect": "+ Year or number",
     "toCollect": "To the goals that add up",
     "soFar": "{{done}} so far",
     "fromYear": "from January {{year}}",
@@ -2755,6 +2753,25 @@
       "reps": "{{done}} of {{target}} reps",
       "seconds": "{{done}} of {{target}} sec",
       "days": "{{done}} of {{target}} days"
+    },
+    "plugIn": "Plug in",
+    "unplug": "Unplug",
+    "others": "Show others",
+    "setUp": "Set it up",
+    "undo": "Undo",
+    "plugged": "Plugged in. The cables show what it is connected to.",
+    "unplugged": "“{{name}}” is unplugged. What you have done stays.",
+    "unpluggedGoal": "“{{name}}” is unplugged. Your sessions and sets stay.",
+    "rests": "“{{name}}” then rests and waits for you.",
+    "ends": "The routine “{{name}}” then ends.",
+    "resumes": "It goes on where you stopped.",
+    "see": "See it on the mixer",
+    "ask": {
+      "learn": "What would you like to learn?",
+      "learnText": "Short exercises in between move it forward.",
+      "aim": "Which goal?",
+      "aimText": "It sits next to your week and does not make it bigger.",
+      "rest": "Your plan is resting. After that you can plug something in here."
     }
   },
   "crate": {

@@ -4,7 +4,7 @@ import { profile } from '../core/planner/fixtures.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import { MOODS, crateOf, recordText, type CrateInput } from './crate.ts';
+import { MOODS, crateOf, goalOffers, recordText, skillOffers, type CrateInput } from './crate.ts';
 
 const crate = (
   over: Partial<Profile> = {},
@@ -28,6 +28,28 @@ describe('the record crate', () => {
     const year = { id: 'y', kind: 'year' as const, unit: 'days' as const, target: 100 };
     expect(ids(crate({ collectGoals: [{ ...year, year: 2026 }] }).big)).not.toContain('year');
     expect(ids(crate({ collectGoals: [{ ...year, year: 2025 }] }).big)).toContain('year');
+  });
+
+  it('has goals only while there is room for them', () => {
+    const kinds = (over: Partial<Profile>) => goalOffers(profile(over), '2026-11-18').map((r) => r.id);
+    expect(kinds({})).toEqual(['big', 'year', 'number']);
+    const number = (id: string) => ({ id, kind: 'number' as const, exerciseId: id, target: 9, since: '2026-11-02' });
+    expect(kinds({ collectGoals: [number('push-up')] })).toEqual(['big', 'year']);
+    expect(kinds({ collectGoals: ['a', 'b', 'c', 'd'].map(number) })).toEqual(['big']);
+  });
+
+  it('offers what rests again, first of all in the socket', () => {
+    const runs = [
+      { journeyId: 'push-up', resting: true },
+      { journeyId: 'out-of-the-saddle', resting: true },
+      { journeyId: 'evening' },
+    ];
+    const offers = ids(skillOffers({ profile: profile(), runs }));
+    expect(offers).toHaveLength(3);
+    expect([...offers].slice(0, 2).sort()).toEqual(['journey:out-of-the-saddle', 'journey:push-up']);
+    expect(offers).not.toContain('journey:evening');
+    expect(ids(crate({}, { runs }).short)).toContain('journey:push-up');
+    expect(ids(crate({}, { runs }).short)).not.toContain('journey:evening');
   });
 
   it('starts with what goes with the sports, and mixes kinds', () => {

@@ -166,7 +166,7 @@ export function journeyProgress(input: {
 
 /**
  * The journey in focus: of the ones still open, the one the person last practised or started. Finished journeys only
- * count when nothing else is open. Derived, so nobody has to choose or keep it up to date.
+ * count when nothing else is open, resting ones never. Derived, so nobody has to choose or keep it up to date.
  */
 export function focusRun(input: {
   journeys: readonly Journey[];
@@ -178,6 +178,7 @@ export function focusRun(input: {
 }): { journey: Journey; run: JourneyRun; progress: JourneyProgress } | undefined {
   const { sets, blocks = [], sessions, exercises } = input;
   const all = input.runs.flatMap((run) => {
+    if (run.resting) return [];
     const journey = input.journeys.find((j) => j.id === run.journeyId);
     if (!journey) return [];
     const progress = journeyProgress({ journey, run, sets, blocks, sessions, exercises });

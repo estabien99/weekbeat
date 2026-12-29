@@ -4,10 +4,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import {
   planSnacks,
+  plugInJourney,
   removeSnack,
+  restJourneys,
   setStepKnown,
   startJourney,
   takeBranch,
+  wakeJourneys,
   removeStepPicture,
   setStepPicture,
 } from './journeys.ts';
@@ -31,6 +34,46 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await db.delete();
+});
+
+describe('plugging in and out (#230)', () => {
+  const resting = async () =>
+    Object.fromEntries((await db.journeyRuns.toArray()).map((r) => [r.journeyId, !!r.resting]));
+
+  it('keeps one journey on the mixer; the others rest with everything they had', async () => {
+    const plank = await plugInJourney(db, profileId, 'plank', '2026-12-23', 'strength-basics');
+    await setStepKnown(db, plank, 'knee-plank', true);
+    await plugInJourney(db, profileId, 'bridge', '2026-12-24');
+    expect(await resting()).toEqual({ plank: true, bridge: false });
+    expect(await plugInJourney(db, profileId, 'plank', '2027-01-10')).toBe(plank);
+    expect(await resting()).toEqual({ plank: false, bridge: true });
+    expect(await db.journeyRuns.get(plank)).toEqual({
+      id: plank,
+      profileId,
+      journeyId: 'plank',
+      startedOn: '2026-12-23',
+      knownStepIds: ['knee-plank'],
+    });
+  });
+
+  it('takes everything off and back on again', async () => {
+    await startJourney(db, profileId, 'plank', '2026-12-23');
+    await startJourney(db, profileId, 'bridge', '2026-12-24');
+    const ids = await restJourneys(db, profileId);
+    expect(await resting()).toEqual({ plank: true, bridge: true });
+    expect(await restJourneys(db, profileId)).toEqual([]);
+    await wakeJourneys(db, ids);
+    expect(await resting()).toEqual({ plank: false, bridge: false });
+  });
+
+  it('keeps what rests in a backup', async () => {
+    await startJourney(db, profileId, 'plank', '2026-12-23');
+    await restJourneys(db, profileId);
+    const file = await exportAll(db);
+    await importAll(db, file);
+    expect(await resting()).toEqual({ plank: true });
+    expect(validateRows('journeyRuns', await db.journeyRuns.toArray())).toBeNull();
+  });
 });
 
 describe('startJourney', () => {

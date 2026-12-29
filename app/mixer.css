@@ -99,6 +99,10 @@ button.mixer-pad.open {
   background: var(--surface);
   color: var(--text);
 }
+/* A socket takes something new. */
+button.mixer-pad.socket {
+  border-color: var(--accent);
+}
 button.mixer-pad.on {
   outline: 2px solid var(--mark);
   outline-offset: 2px;
@@ -124,22 +128,44 @@ button.mixer-pad:focus-visible {
 /* The display of the desk stands above the pads: a tap changes it in view, and the pads stay where they are. */
 .mixer > .mixer-lcd {
   align-content: space-between;
-  min-height: 10.5rem;
+  min-height: 14rem;
   margin-bottom: 6px;
 }
 .mixer-lcd [role='status'] {
   display: grid;
   gap: 4px;
 }
+.mixer-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
 .mixer-lcd a {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
   min-height: 44px;
   color: inherit;
   font-weight: 700;
 }
-.mixer-lcd a:focus-visible {
+:root[data-theme] .mixer .mixer-lcd button,
+.mixer-lcd a.main {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--lcd-ink);
+  border-radius: var(--r-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--lcd-ink);
+  font-weight: 700;
+}
+:root[data-theme] .mixer .mixer-lcd button.main,
+.mixer-lcd a.main {
+  background: var(--lcd-ink);
+  color: var(--lcd);
+  text-decoration: none;
+}
+.mixer-lcd :is(a, button):focus-visible {
   outline-color: var(--lcd-ink);
 }
 .mixer-lcd p,
@@ -264,6 +290,9 @@ button.crate-cover {
 :root[data-theme='drum'] button.mixer-pad.open {
   border-color: var(--field-line);
   box-shadow: none;
+}
+:root[data-theme='drum'] button.mixer-pad.socket {
+  border-color: var(--accent);
 }
 :root[data-theme='drum'] .mixer-lcd {
   border: 6px solid var(--lcd-frame);

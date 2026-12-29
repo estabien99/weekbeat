@@ -438,6 +438,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     startedOn: isoDate,
     knownStepIds: opt(arr(nonEmpty)),
     branchId: opt(nonEmpty),
+    resting: opt(bool),
   }),
   plannedSnacks: obj({
     id: nonEmpty,

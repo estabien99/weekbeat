@@ -204,3 +204,14 @@ export async function leavePath(db: WeekbeatDB, id: Id, on: IsoDate): Promise<vo
   if (!ISO.test(on)) throw new ValidationError('endedOn', 'Day must be YYYY-MM-DD');
   await db.pathEnrollments.update(id, { endedOn: on });
 }
+
+/** Takes back that a path was left, unless another of its kind runs by now. */
+export async function rejoinPath(db: WeekbeatDB, id: Id): Promise<void> {
+  await db.transaction('rw', db.pathEnrollments, async () => {
+    const e = await db.pathEnrollments.get(id);
+    if (!e) throw new ValidationError('path', 'Unknown path enrollment');
+    if (await activePathOf(db, e.profileId, kindOf(e.pathId))) return;
+    // Dexie removes properties updated to undefined.
+    await db.pathEnrollments.update(id, { endedOn: undefined });
+  });
+}

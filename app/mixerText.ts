@@ -44,7 +44,7 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
             : planned > 0
               ? t('mixer.planned', { count: planned })
               : undefined,
-        about: t('mixer.about.sport', { done, planned }),
+        about: `${t('mixer.about.sport', { done, planned })} ${t('mixer.about.sportFrom')}`,
         link: { href: '#/woche', label: t('bigGoal.toWeek') },
       };
     }
@@ -86,7 +86,12 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
       return {
         title: pad.name[lang],
         sub: t('mixer.routine'),
-        about: rhythmLine(t, lang, { world, profile, today }, pad.enrollment)?.text,
+        about: [
+          rhythmLine(t, lang, { world, profile, today }, pad.enrollment)?.text,
+          pad.enrollment.coopId && t('path.coop.leaveNote'),
+        ]
+          .filter(Boolean)
+          .join(' '),
         link: { href: RHYTHM_HASH, label: t('path.rhythm.open') },
       };
     case 'goal': {
@@ -172,16 +177,6 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
     case 'learn':
       return { title: t('mixer.learn') };
     case 'aim':
-      return {
-        title: t('mixer.aim'),
-        about: t('mixer.about.aim'),
-        link: { href: BIG_GOAL_HASH, label: t('bigGoal.set') },
-      };
-    case 'collect':
-      return {
-        title: t('mixer.collect'),
-        about: t('mixer.about.collect'),
-        link: { href: COLLECT_HASH, label: t('bigGoal.set') },
-      };
+      return { title: t('mixer.aim') };
   }
 }
