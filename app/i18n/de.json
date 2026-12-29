@@ -865,7 +865,7 @@
     }
   },
   "weeks": {
-    "title": "Deine letzten Wochen",
+    "title": "Deine Wochen",
     "sessions": "{{done}} von {{target}} Einheiten",
     "minutes": "{{done}} von {{target}} Minuten",
     "distance": "{{done}} von {{target}} km",
@@ -874,7 +874,45 @@
     "paused": "Pause",
     "quiet": "Ruhige Woche",
     "reached": "Wochenziel erreicht. Erholung gehört dazu.",
-    "hint": "Ab der Hälfte deines Ziels zählt eine Woche für „Wochen in Folge“."
+    "hint": "Der Haken steht für ein erreichtes Wochenziel. Ab der Hälfte deines Ziels zählt eine Woche für „Wochen in Folge“.",
+    "link": "Deine Wochen ansehen",
+    "intro": "Was du gemacht hast und was dazugekommen ist. Tipp auf eine Woche für die Einzelheiten.",
+    "last_one": "Deine erste Woche",
+    "last_other": "Die letzten {{count}} Wochen",
+    "unit": "Was zeigen die Balken?",
+    "units": {
+      "sessions": "Einheiten",
+      "minutes": "Minuten",
+      "km": "Kilometer"
+    },
+    "running": "Diese Woche",
+    "fresh": "Noch nichts eingetragen.",
+    "pausedLong": "Diese Woche war Pause.",
+    "goalMet": "Wochenziel erreicht",
+    "goalSo": "Wochenziel: {{so}}",
+    "sum": {
+      "sessions_one": "{{count}} Einheit",
+      "sessions_other": "{{count}} Einheiten",
+      "minutes_one": "{{count}} Minute",
+      "minutes_other": "{{count}} Minuten"
+    },
+    "min": "{{count}} Min.",
+    "with": "mit {{names}}",
+    "micro_one": "Davon {{count}} Minute mit kurzen Übungen.",
+    "micro_other": "Davon {{count}} Minuten mit kurzen Übungen.",
+    "tests": {
+      "title": "Damals und heute",
+      "first": "Zuerst {{what}} ({{date}})",
+      "latest": "Zuletzt {{what}} ({{date}})",
+      "reps_one": "{{count}} Wiederholung",
+      "reps_other": "{{count}} Wiederholungen",
+      "seconds_one": "{{count}} Sekunde",
+      "seconds_other": "{{count}} Sekunden"
+    },
+    "joined": {
+      "title": "Neu dazugekommen",
+      "on": "Zum ersten Mal am {{date}}"
+    }
   },
   "game": {
     "toPlain": "Lieber schlicht, ohne Punkte?",

@@ -17,3 +17,4 @@ export * from './rhythm.ts';
 export * from './milestones.ts';
 export * from './challenges.ts';
 export * from './pairs.ts';
+export * from './weeks.ts';

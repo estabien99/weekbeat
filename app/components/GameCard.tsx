@@ -27,10 +27,10 @@ import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import { meHash } from '../mePages.ts';
 import { GoalFigures } from './GoalFigures.tsx';
-import { PastWeeks } from './PastWeeks.tsx';
 import { TourCard } from './TourCard.tsx';
 import { pairName } from '../pairs.ts';
 import { who } from '../person.ts';
+import { WEEKS_HASH } from '../weeksPage.ts';
 
 /** Badges shown at once. */
 const SHOWN_BADGES = 3;
@@ -165,9 +165,12 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
         {t('game.xp', { xp: state.xp })}
         {state.bestStreak > state.streak && ` · ${t('game.best', { count: state.bestStreak })}`}
       </p>
+      <div className="actions">
+        <a className="btn" href={WEEKS_HASH}>
+          {t('weeks.link')}
+        </a>
+      </div>
       <TourCard profile={profile} state={state} />
-
-      <PastWeeks weeks={state.weeks} />
 
       {household && household.members > 1 && (
         <p>
