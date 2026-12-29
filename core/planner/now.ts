@@ -1,20 +1,23 @@
 import { isAppointment } from '../model/sessions.ts';
 import { otherWeekOf } from '../model/otherWeek.ts';
 import { kmAt } from '../model/goals.ts';
-import type { I18nText, Id, IsoDateTime, PlannedSession, Weekday } from '../model/types.ts';
-import { type Option, candidatesFor, optionsFor } from './candidates.ts';
+import type { I18nText, Id, IsoDate, IsoDateTime, PlannedSession, Weekday } from '../model/types.ts';
+import { type Option, candidatesFor, freeStretches, optionsFor } from './candidates.ts';
 import { type Ranked, contexts, normalize, rank, toSession } from './plan.ts';
 import { optionOf } from './replan.ts';
 import { unmetGoals } from './score.ts';
-import { DAY_MIN, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
+import { DAY_MIN, dayIndexOf, isoAt, minuteOfWeek, overlaps } from './time.ts';
 import { DEFAULT_WEIGHTS, type PlanInput, type Rejection } from './types.ts';
-import { buildWeek } from './week.ts';
+import { buildWeek, occupied } from './week.ts';
 import { WEEKDAYS } from './why.ts';
 
 /**
  * "Ich habe jetzt Zeit" (#230): the person has some minutes right now and picks from a short list. Nothing here is
  * planned by itself. What the week holds already comes first, brought forward, so a free hour does not make the week
  * fuller; the rest are the person's own activities, cut to the time there is.
+ *
+ * With `plan` it is the same for a day the person plans (#286): the usual times only steer the automatic planning, so
+ * they don't count here either.
  */
 
 /** Shorter than this is no session. */
@@ -44,7 +47,14 @@ const hhmm = (min: number) =>
 
 export function timeNow(
   raw: PlanInput,
-  req: { profileId: Id; now: IsoDateTime; minutes: number },
+  req: {
+    profileId: Id;
+    /** When the free time starts. */
+    now: IsoDateTime;
+    minutes: number;
+    /** A time still to come, on any day of the week: that day's own sessions stay as they are. */
+    plan?: true;
+  },
 ): { offers: NowOffer[]; goalMet: boolean } {
   const input0 = normalize(raw);
   const own = input0.profiles.find((p) => p.id === req.profileId);
@@ -60,12 +70,15 @@ export function timeNow(
       s.status === 'accepted' &&
       !isAppointment(s) &&
       !s.withProfileIds?.length &&
-      dayIndexOf(minuteOfWeek(s.start, input0.weekStart)) >= day &&
+      dayIndexOf(minuteOfWeek(s.start, input0.weekStart)) >= (req.plan ? day + 1 : day) &&
       dayIndexOf(minuteOfWeek(s.start, input0.weekStart)) < 7,
   );
-  // What has its time today ends the free minutes.
-  const next = input0.anchors
-    .filter((s) => s.profileId === own.id && s.status === 'accepted' && !coming.includes(s))
+  // What has its time today ends the free minutes; for a time to come so does the next calendar entry.
+  const entries = req.plan ? input0.availability.filter((a) => a.profileId === own.id).flatMap((a) => a.busy) : [];
+  const next = [
+    ...input0.anchors.filter((s) => s.profileId === own.id && s.status === 'accepted' && !coming.includes(s)),
+    ...entries,
+  ]
     .map((s) => minuteOfWeek(s.start, input0.weekStart))
     .filter((m) => m > from);
   const until = Math.min(from + req.minutes, (day + 1) * DAY_MIN - 1, ...next);
@@ -127,7 +140,9 @@ export function timeNow(
     const was = s && WEEKDAYS[dayIndexOf(minuteOfWeek(s.start, input.weekStart))]!;
     const why: I18nText = was
       ? { de: `Vorgezogen, geplant war ${was.de}.`, en: `Brought forward, planned for ${was.en}.` }
-      : { de: 'Du hattest gerade Zeit.', en: 'You had time just then.' };
+      : req.plan
+        ? { de: 'Für diesen Tag ausgesucht.', en: 'Picked for this day.' }
+        : { de: 'Du hattest gerade Zeit.', en: 'You had time just then.' };
     offers.push({
       session: toSession(c, input.weekStart, `now:${own.id}:${start}:${c.activity.id}`, why),
       ...(s ? { moves: { id: s.id, start: s.start, durationMin: s.durationMin } } : {}),
@@ -143,6 +158,38 @@ export function timeNow(
     if (activity)
       for (const r of best([{ activity, durationMin: 30, equipment: [], origin: 'hobby' }], () => NOW_MIN)) add(r);
   }
-  // Whether the goal is reached without anything still planned.
-  return { offers, goalMet: own.goals.length > 0 && unmetGoals(week).length === 0 };
+  // Whether the goal is reached without anything still planned; when planning, what is planned counts too.
+  const counted = req.plan ? buildWeek(own, input0) : week;
+  return { offers, goalMet: own.goals.length > 0 && unmetGoals(counted).length === 0 };
+}
+
+/** Where a day without usual times starts looking for room: the evening, else from the morning on. */
+const EVENING = { from: 18 * 60, to: 21 * 60 };
+const MORNING = 8 * 60;
+const QUARTER = 15;
+/** Room a start needs, so that it does not land in a gap between two entries. */
+const ROOM = 30;
+
+/** The time (HH:mm) offered first when the person plans something on `date`; it can be changed. */
+export function startOn(raw: PlanInput, req: { profileId: Id; date: IsoDate; now: IsoDateTime }): string {
+  const input = normalize(raw);
+  const own = input.profiles.find((p) => p.id === req.profileId);
+  if (!own) return hhmm(EVENING.from);
+  const week = buildWeek(own, input);
+  const base = minuteOfWeek(req.date, input.weekStart);
+  const now = minuteOfWeek(req.now, input.weekStart);
+  const up = (m: number) => Math.ceil(m / QUARTER) * QUARTER;
+  const usual = freeStretches(week)
+    .filter((f) => !f.workBreak && dayIndexOf(f.start) === dayIndexOf(base))
+    .map((f) => ({ ...f, start: f.start >= now ? f.start : up(now) }))
+    .find((f) => f.end - f.start >= ROOM);
+  if (usual) return hhmm(usual.start - base);
+  const blocked = [...week.busy, ...week.done.map(occupied)];
+  const first = (from: number, to: number) => {
+    for (let start = Math.max(base + from, up(now)); start <= base + to; start += QUARTER)
+      if (!blocked.some((b) => overlaps({ start, end: start + ROOM }, b))) return start;
+    return undefined;
+  };
+  const start = first(EVENING.from, EVENING.to) ?? first(MORNING, DAY_MIN - ROOM);
+  return hhmm(start === undefined ? EVENING.from : start - base);
 }
