@@ -26,6 +26,15 @@ describe('voicesAt', () => {
     expect(extra(note(2, 'bass', { profileId: 'someone-else' }), 2)).toBe(0);
   });
 
+  it('rings a bell on done days with an activity of an opened pair, never for someone else', () => {
+    const extra = (n: TrackNote) =>
+      all([n], { ...own, bell: (x) => x.activityTypeId === 'mtb' }).flat().length - all([n]).flat().length;
+    expect(extra(note(2, 'bass', { activityTypeId: 'mtb' }))).toBe(2);
+    expect(extra(note(2, 'melody', { activityTypeId: 'yoga' }))).toBe(0);
+    expect(extra(note(2, 'bass', { activityTypeId: 'mtb', done: false }))).toBe(0);
+    expect(extra(note(2, 'bass', { activityTypeId: 'mtb', profileId: 'someone-else' }))).toBe(0);
+  });
+
   it('leaves a rest day to the pulse', () => {
     const pulse = loudness(all([]));
     expect(all([]).filter((s) => s.length > 0)).toHaveLength(7);

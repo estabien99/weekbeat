@@ -22,6 +22,8 @@ export interface TrackSoundOptions {
   profileId: string;
   /** Big challenges done (#177): each lets the fanfare on the person's played days ring one note longer. */
   fanfare?: number;
+  /** Whether a note belongs to a pair the person opened (#230): a bell rings on its day once it is done. */
+  bell?: (note: TrackNote) => boolean;
 }
 
 const PENTATONIC = [0, 3, 5, 7, 10] as const;
@@ -86,6 +88,17 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
           cutoff: 2200,
         }))
       : [];
+  const bell: Voice[] =
+    inDay === 0 && heard.some((n) => n.done && n.profileId === o.profileId && o.bell?.(n))
+      ? [36, 43].map((up) => ({
+          kind: 'tone',
+          wave: 'sine',
+          freq: hz(degree(day) + up),
+          length: 0.9,
+          gain: 0.08,
+          cutoff: 6000,
+        }))
+      : [];
   // Two people on the same day: a second melody joins in, soft until both have played (#207).
   const both = new Set(heard.filter((n) => n.done).map((n) => n.profileId)).size > 1;
   const second: Voice[] =
@@ -102,6 +115,7 @@ export function voicesAt(notes: readonly TrackNote[], step: number, o: TrackSoun
   return [
     ...pulse,
     ...fanfare,
+    ...bell,
     ...second,
     ...people.flatMap((person) =>
       INSTRUMENTS.flatMap((instrument) => {

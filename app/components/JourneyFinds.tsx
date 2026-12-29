@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { MILESTONE_TUNING, type Journey, type JourneyMilestones, type Lang } from '../../core/index.ts';
+import { FINDS, MILESTONE_TUNING, type Journey, type JourneyMilestones, type Lang } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { SONG_HASH } from '../journeySongs.ts';
 import { useDateText } from '../useDateText.ts';
 
-/** Hidden milestones of a journey (#177): what was found, and that something is still hidden, never what. */
+/** Hidden milestones of a journey (#177): what was found, what comes next, and that more is hidden after it. */
 export function JourneyFinds({
   journey,
   milestones,
@@ -59,12 +59,17 @@ export function JourneyFinds({
       )}
       {next && (
         <>
-          <p id="finds-next">{t('journey.finds.hidden')}</p>
+          <p id="finds-next">
+            <span className="muted small">{t('journey.finds.next')}</span>
+            <br />
+            <strong>{text[next.find]}</strong>
+          </p>
           <div className="quest-progress">
             <progress aria-labelledby="finds-next" value={total} max={next.at} />
             <span className="muted">{t('game.ofTarget', { done: total, target: next.at })}</span>
           </div>
           <p className="muted small">{t(`journey.finds.how.${unit}`, { max: MILESTONE_TUNING[unit].perDay })}</p>
+          {found.length + 1 < FINDS.length && <p className="muted small">{t('journey.finds.hidden')}</p>}
         </>
       )}
     </section>

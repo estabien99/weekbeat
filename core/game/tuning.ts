@@ -73,6 +73,12 @@ export const CHALLENGE_TUNING = {
   closeDays: 3,
 } as const;
 
+/**
+ * Two things together (#230): steps of a skill and weeks with a session of an activity that open an extra. Game
+ * values, no training advice.
+ */
+export const PAIR_TUNING = { steps: 2, weeks: 4 } as const;
+
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },

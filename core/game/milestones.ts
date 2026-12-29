@@ -14,8 +14,8 @@ export interface JourneyMilestones {
   /** Collected since the journey started, in its unit; a day's surplus over the cap is left out. */
   total: number;
   found: { find: Find; at: number; on: IsoDate }[];
-  /** What it takes for the next one; which find it is stays hidden in the app. */
-  next?: { at: number };
+  /** The next one and what it takes; the app names this one and keeps later ones hidden (#230). */
+  next?: { find: Find; at: number };
 }
 
 const stepsOf = (journey: Journey) => [...journey.steps, ...(journey.fork?.branches.flatMap((b) => b.steps) ?? [])];
@@ -65,7 +65,7 @@ export function journeyMilestones(input: {
     }
   }
   const next = at[found.length];
-  return { total, found, ...(next !== undefined ? { next: { at: next } } : {}) };
+  return { total, found, ...(next !== undefined ? { next: { find: FINDS[found.length]!, at: next } } : {}) };
 }
 
 /** What the person wrote down for their last set of the exercise (tests aside), to offer it again. */

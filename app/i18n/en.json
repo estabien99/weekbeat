@@ -863,7 +863,8 @@
       "variety-week": "{{count}} kinds in one week",
       "path-finished": "Routine finished: {{name}}",
       "variants-tried": "Tried every variant: {{name}}",
-      "challenge": "{{name}}: {{what}}"
+      "challenge": "{{name}}: {{what}}",
+      "pair": "Opened together: {{name}}"
     },
     "questsTitle": "Quests in {{month}}",
     "quests": {
@@ -1692,7 +1693,8 @@
         "Little Break"
       ]
     },
-    "secondVoice": "You were active on the same day: the duet gets a second voice."
+    "secondVoice": "You were active on the same day: the duet gets a second voice.",
+    "bell": "Your bell rings here too. Two things opened it together."
   },
   "season": {
     "title": "Season mix",
@@ -1811,8 +1813,8 @@
     "setReps": "Repetitions (optional)",
     "setSeconds": "Seconds (optional)",
     "finds": {
-      "title": "Hidden along the way",
-      "hidden": "Something is still hidden here.",
+      "title": "What opens along the way",
+      "hidden": "Something is still hidden after that.",
       "new": "You found something!",
       "sound": "New sound: glockenspiel for your song",
       "exercise": "New exercise by the wayside: {{name}}",
@@ -1830,7 +1832,8 @@
         "reps": "Clean repetitions count, also from easier variants, up to {{max}} a day. Breaks cost nothing.",
         "seconds": "Clean seconds count, also from easier variants, up to {{max}} a day. Breaks cost nothing.",
         "days": "Every practice day counts, however many sets. Breaks cost nothing."
-      }
+      },
+      "next": "Up next"
     },
     "challenge": {
       "title": "Big challenge",
@@ -2614,7 +2617,6 @@
     "direction": "New direction",
     "together": "needs two things",
     "found": "open",
-    "hidden": "Hidden",
     "from": "Fed by: {{names}}.",
     "to": "Moves forward: {{names}}.",
     "toToday": "To “Today”",
@@ -2629,7 +2631,11 @@
       "step": "Opens as soon as you have your current step.",
       "fork": "Two things together open something new here: your exercise and your routine “{{name}}”.",
       "forkMissing": "Two things together open something new here: your exercise and the routine “{{name}}”. The routine is not running yet.",
-      "find": "Keep doing your exercise and something will turn up here. Breaks cost nothing.",
+      "find": {
+        "sound": "A glockenspiel for your song.",
+        "exercise": "A new exercise beside the way.",
+        "journey": "From here this exercise is a good way on."
+      },
       "story": "Every session brings a new scene, up to {{max}} a week.",
       "storyReady": "You can go on here right now. Every session brings a new scene, up to {{max}} a week.",
       "aim": "A long tour or a run on a day you choose. From then on your long session grows towards it.",
@@ -2639,7 +2645,13 @@
     "collect": "+ Year or number",
     "toCollect": "To the goals that add up",
     "soFar": "{{done}} so far",
-    "fromYear": "from January {{year}}"
+    "fromYear": "from January {{year}}",
+    "sound": "New sound",
+    "find": {
+      "reps": "{{done}} of {{target}} reps",
+      "seconds": "{{done}} of {{target}} sec",
+      "days": "{{done}} of {{target}} days"
+    }
   },
   "crate": {
     "title": "Record crate",
@@ -2718,6 +2730,34 @@
       "does": "The exercise you are learning",
       "feeds": "Nothing, this is only for listening",
       "opens": "Every finished step brings an instrument"
+    }
+  },
+  "pairs": {
+    "title": "Two things together",
+    "how": "Two things together open a badge and a bell for your track here.",
+    "new": "Just opened: both are there.",
+    "bell": "On days with {{what}}, a bell now rings in your track.",
+    "calm": "The weeks need not follow each other. Your weekly goal stays the same.",
+    "on": "Open since: {{date}}",
+    "skill": "Steps of “{{name}}”: {{done}} of {{target}}",
+    "weeks": "Weeks with {{what}}: {{done}} of {{target}}",
+    "names": {
+      "trunk-wheels": "Core and wheels",
+      "legs-trails": "Legs and trails",
+      "spring-run": "Spring and run",
+      "grip-wall": "Grip and wall",
+      "shoulders-water": "Shoulders and water",
+      "strong-calm": "Strong and calm",
+      "stretch-lift": "Stretch and lift"
+    },
+    "with": {
+      "trunk-wheels": "cycling",
+      "legs-trails": "hiking or trail running",
+      "spring-run": "running",
+      "grip-wall": "climbing",
+      "shoulders-water": "swimming or water sports",
+      "strong-calm": "yoga or mobility",
+      "stretch-lift": "strength training"
     }
   }
 }

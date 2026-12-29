@@ -36,6 +36,7 @@ import { challengeOpen } from '../challengeText.ts';
 import { JourneyChallenge } from './JourneyChallenge.tsx';
 import { JourneyFinds } from './JourneyFinds.tsx';
 import { JourneyFork } from './JourneyFork.tsx';
+import { JourneyPairs } from './JourneyPairs.tsx';
 import { StepPicture } from './StepPicture.tsx';
 import { PoolNote, PoolWeek } from './PoolWeek.tsx';
 import { JourneyWeek } from './JourneyWeek.tsx';
@@ -546,6 +547,7 @@ export function JourneyCard({
             <JourneyChallenge profile={profile} today={today} journey={journey} challenges={challenge} />
           )}
           {!plain && finds && <JourneyFinds journey={journey} milestones={finds} onChoose={choose} />}
+          {run && <JourneyPairs profile={profile} today={today} journey={journey} />}
           {run && progress.finished && (
             <>
               <p className="ok">{t('journey.finished')}</p>

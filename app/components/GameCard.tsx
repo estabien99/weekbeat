@@ -5,6 +5,7 @@ import {
   challengeBadges,
   gameState,
   householdGame,
+  pairBadges,
   pathBadges,
   pathById,
   pathQuests,
@@ -28,6 +29,7 @@ import { meHash } from '../mePages.ts';
 import { GoalFigures } from './GoalFigures.tsx';
 import { PastWeeks } from './PastWeeks.tsx';
 import { TourCard } from './TourCard.tsx';
+import { pairName } from '../pairs.ts';
 import { who } from '../person.ts';
 
 /** Badges shown at once. */
@@ -91,7 +93,8 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     sessions: data.planned,
     restDays: profile.restDays,
   });
-  const badges = [...state.badges, ...pathBadges(awards), ...challenges].sort((a, b) =>
+  const pairs = pairBadges({ ...awards, journeys, runs: data.runs, sessions: data.planned });
+  const badges = [...state.badges, ...pathBadges(awards), ...challenges, ...pairs].sort((a, b) =>
     a.earnedAt.localeCompare(b.earnedAt),
   );
   // The newest come first; the rest waits behind a tap, so the page stays short.
@@ -113,6 +116,7 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
       return t('game.badges.challenge', { name, what });
     }
     if (base === 'first-category') return t('game.badges.first-category', { category: t(`activityCategories.${arg}`) });
+    if (base === 'pair') return t('game.badges.pair', { name: pairName(t, arg ?? '') });
     if (base === 'path-finished')
       return t('game.badges.path-finished', { name: pathById(arg ?? '')?.name[lang] ?? arg });
     if (base === 'variants-tried') {

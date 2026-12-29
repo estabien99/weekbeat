@@ -863,7 +863,8 @@
       "variety-week": "{{count}} Bereiche in einer Woche",
       "path-finished": "Routine geschafft: {{name}}",
       "variants-tried": "Alle Varianten probiert: {{name}}",
-      "challenge": "{{name}}: {{what}}"
+      "challenge": "{{name}}: {{what}}",
+      "pair": "Zusammen geöffnet: {{name}}"
     },
     "questsTitle": "Aufgaben im {{month}}",
     "quests": {
@@ -1692,7 +1693,8 @@
         "Kleine Pause"
       ]
     },
-    "secondVoice": "Ihr wart am selben Tag aktiv: Das Duett bekommt eine zweite Stimme."
+    "secondVoice": "Ihr wart am selben Tag aktiv: Das Duett bekommt eine zweite Stimme.",
+    "bell": "Hier klingt auch deine Glocke. Zwei Dinge haben sie zusammen geöffnet."
   },
   "season": {
     "title": "Saison-Mix",
@@ -1811,8 +1813,8 @@
     "setReps": "Wiederholungen (optional)",
     "setSeconds": "Sekunden (optional)",
     "finds": {
-      "title": "Versteckt am Weg",
-      "hidden": "Hier ist noch etwas versteckt.",
+      "title": "Das öffnet sich auf dem Weg",
+      "hidden": "Danach ist noch etwas versteckt.",
       "new": "Du hast etwas entdeckt!",
       "sound": "Neuer Sound: Glockenspiel für deinen Song",
       "exercise": "Neue Übung am Wegrand: {{name}}",
@@ -1830,7 +1832,8 @@
         "reps": "Es zählen saubere Wiederholungen, auch von leichteren Varianten, bis zu {{max}} am Tag. Pausen kosten nichts.",
         "seconds": "Es zählen saubere Sekunden, auch von leichteren Varianten, bis zu {{max}} am Tag. Pausen kosten nichts.",
         "days": "Es zählt jeder Übungstag, egal wie viele Sätze. Pausen kosten nichts."
-      }
+      },
+      "next": "Als Nächstes"
     },
     "challenge": {
       "title": "Große Herausforderung",
@@ -2620,7 +2623,6 @@
     "direction": "Neue Richtung",
     "together": "braucht zwei Dinge",
     "found": "offen",
-    "hidden": "Versteckt",
     "from": "Dazu trägt bei: {{names}}.",
     "to": "Bringt voran: {{names}}.",
     "toToday": "Zu „Heute“",
@@ -2635,7 +2637,11 @@
       "step": "Öffnet sich, sobald dein jetziger Schritt sitzt.",
       "fork": "Zwei Dinge zusammen öffnen hier etwas Neues: deine Übung und deine Routine „{{name}}“.",
       "forkMissing": "Zwei Dinge zusammen öffnen hier etwas Neues: deine Übung und die Routine „{{name}}“. Die Routine läuft noch nicht.",
-      "find": "Wenn du deine Übung weiter machst, taucht hier etwas auf. Pausen kosten nichts.",
+      "find": {
+        "sound": "Ein Glockenspiel für deinen Song.",
+        "exercise": "Eine neue Übung am Wegrand.",
+        "journey": "Von hier geht es gut weiter zu dieser Übung."
+      },
       "story": "Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
       "storyReady": "Hier geht es gerade weiter. Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
       "aim": "Eine lange Tour oder ein Lauf an einem Tag deiner Wahl. Danach wächst deine lange Einheit darauf zu.",
@@ -2645,7 +2651,13 @@
     "collect": "+ Jahr oder Zahl",
     "toCollect": "Zu den Sammelzielen",
     "soFar": "bisher {{done}}",
-    "fromYear": "ab Januar {{year}}"
+    "fromYear": "ab Januar {{year}}",
+    "sound": "Neuer Sound",
+    "find": {
+      "reps": "{{done}} von {{target}} Wdh.",
+      "seconds": "{{done}} von {{target}} Sek.",
+      "days": "{{done}} von {{target}} Tagen"
+    }
   },
   "crate": {
     "title": "Plattenkiste",
@@ -2724,6 +2736,34 @@
       "does": "Die Übung, die du lernst",
       "feeds": "Nichts, das ist nur zum Hören",
       "opens": "Jeder geschaffte Schritt bringt ein Instrument"
+    }
+  },
+  "pairs": {
+    "title": "Zwei Dinge zusammen",
+    "how": "Zwei Dinge zusammen öffnen hier ein Abzeichen und eine Glocke für deinen Track.",
+    "new": "Gerade geöffnet: Beides ist da.",
+    "bell": "An Tagen mit {{what}} klingt in deinem Track jetzt eine Glocke.",
+    "calm": "Die Wochen müssen nicht aufeinander folgen. Dein Wochenziel bleibt gleich.",
+    "on": "Offen seit: {{date}}",
+    "skill": "Schritte bei „{{name}}“: {{done}} von {{target}}",
+    "weeks": "Wochen mit {{what}}: {{done}} von {{target}}",
+    "names": {
+      "trunk-wheels": "Rumpf und Rad",
+      "legs-trails": "Beine und Berge",
+      "spring-run": "Feder und Lauf",
+      "grip-wall": "Griff und Wand",
+      "shoulders-water": "Schultern und Wasser",
+      "strong-calm": "Kraft und Ruhe",
+      "stretch-lift": "Dehnen und Stemmen"
+    },
+    "with": {
+      "trunk-wheels": "Radfahren",
+      "legs-trails": "Wandern oder Trailrunning",
+      "spring-run": "Laufen",
+      "grip-wall": "Klettern",
+      "shoulders-water": "Schwimmen oder Wassersport",
+      "strong-calm": "Yoga oder Beweglichkeit",
+      "stretch-lift": "Krafttraining"
     }
   }
 }
