@@ -37,5 +37,6 @@ export * from './model/journeys.ts';
 export * from './workouts/index.ts';
 export * from './practice/index.ts';
 export * from './micro/index.ts';
+export * from './collect/index.ts';
 export * from './paths/index.ts';
 export * from './game/index.ts';

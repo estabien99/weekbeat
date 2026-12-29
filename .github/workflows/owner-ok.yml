@@ -1,9 +1,10 @@
 # "Owner OK": a required check. A PR passes without the owner only if ALL of this is true:
 # - it is Dependabot patch/minor, or: it comes from a branch in this repo, opened by the maintainer's account,
 #   without the `owner-review` label, and EVERY changed file is on the low-risk list below and none is on the
-#   never-auto list. Anything else (forks, other authors, unknown or new paths, the gate, CLAUDE.md, docs,
-#   dependencies, data model, connectors, knowledge, legal/privacy) waits until the maintainer approves the
-#   `owner-approval` environment. Fail closed: when in doubt, hold.
+#   never-auto list, and no changed line outside the tests names one of the sensitive calls below (health clearance,
+#   consent, sharing, import/export, deleting data). Anything else (forks, other authors, unknown or new paths, the
+#   gate, CLAUDE.md, docs, dependencies, data model, connectors, knowledge, legal/privacy) waits until the maintainer
+#   approves the `owner-approval` environment. Fail closed: when in doubt, hold.
 # - pull_request_target: the workflow always comes from `main`, so a PR cannot weaken its own gate.
 #   It never checks out or runs code from the PR; it only reads the PR's file list and labels.
 # - Each new push or label change re-runs the check; a new push asks for approval again.
@@ -67,7 +68,20 @@ jobs:
             'app/garmin.ts' 'app/saveFile.ts' 'app/calendar.ts' 'app/weather.ts'
             'app/components/GarminCard.tsx' 'app/components/CalendarCard.tsx' 'app/components/WeatherCard.tsx'
             'app/components/DataCard.tsx' 'app/components/HealthCheck.tsx' 'app/components/HealthPauseCard.tsx'
+            # The same jobs in newer files (#260): doctor's OK, consent to fetching, invitations, files in and out,
+            # and starting over (backup, deleting everything, withdrawing the access).
+            'app/components/RestBanner.tsx' 'app/components/GarminNews.tsx'
+            'app/invite.ts' 'app/shareText.ts' 'app/components/AskAlong.tsx' 'app/components/PasteInvite.tsx'
+            'app/pages/Invitation.tsx' 'app/components/AddToCalendar.tsx' 'app/components/ExercisePackImport.tsx'
+            'app/startOver.ts' 'app/components/StartOverCard.tsx'
           )
+          # New files with such a job are not on the list yet (#260), so a changed line that names one of these waits too.
+          calls='clearHealthHold|healthCleared|saveHealthCheck|healthChecked'
+          calls+='|startConnect|setAutoSync|allowDistance|enableWeather|importCalendar'
+          calls+='|shareText|saveTextFile|inviteLink|exportAll|importAll|importExercisePack'
+          calls+='|clearAll|clearHistory|deleteEverything|deleteHistory'
+          calls+='|fetch\(|sendBeacon|navigator\.share|navigator\.clipboard'
+          export SENSITIVE="\b($calls)|@capacitor/"
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".
           # Everything not listed here waits for the owner, including new folders.
           auto=(
@@ -82,6 +96,14 @@ jobs:
           listed=$(sort -u files.txt | wc -l)
           # The files API lists at most 3000 files; if it listed fewer than the PR changes, hold.
           [ "$listed" -ge "$CHANGED" ] || hold "file list incomplete"
+
+          # Code outside the tests whose changed lines name a sensitive call, or whose diff GitHub leaves out (too large).
+          # shellcheck disable=SC2016 # $ENV belongs to jq
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[]
+            | select(.filename | test("\\.[cm]?[jt]sx?$") and (test("\\.test\\.tsx?$|^e2e/") | not))
+            | select(if .patch then (.patch | split("\n") | any(test("^[+-]") and test($ENV.SENSITIVE)))
+                     else .changes > 0 end)
+            | .filename' > sensitive.txt
 
           held=()
           while IFS= read -r f; do
@@ -100,6 +122,7 @@ jobs:
             done
             if [ "$ok" = false ]; then held+=("$f"); fi
           done < files.txt
+          while IFS= read -r f; do held+=("$f: sensitive call, or no diff to check"); done < sensitive.txt
 
           if [ "${#held[@]}" -gt 0 ]; then
             { echo '### Owner approval needed'; printf -- '- `%s`\n' "${held[@]}"; } >> "$GITHUB_STEP_SUMMARY"

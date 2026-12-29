@@ -105,6 +105,47 @@ describe('the mixer on "Entdecken"', () => {
     expect(ids(mixer({ bigGoal: { ...bigGoal, date: '2026-11-01' } }))).not.toContain('big');
   });
 
+  it('joins a goal for the year with the activities that add to it, once its year is here', () => {
+    const goal = { id: 'y', kind: 'year' as const, year: 2026, unit: 'km' as const, target: 1500 };
+    const p = { hobbies: ['yoga', 'jogging', 'mtb'], collectGoals: [{ ...goal, activityTypeIds: ['mtb'] }] };
+    // Two activities are shown: the one the goal is about is among them.
+    expect(wires(mixer(p)).filter((w) => w.endsWith('collect:y'))).toEqual(['sport:mtb > collect:y']);
+    const all = { ...goal, unit: 'days' as const };
+    expect(wires(mixer({ hobbies: ['mtb', 'yoga'], collectGoals: [all] }))).toEqual(
+      expect.arrayContaining(['sport:mtb > collect:y', 'sport:yoga > collect:y']),
+    );
+    const next = mixer({ collectGoals: [{ ...all, year: 2027 }] });
+    expect(ids(next)).toContain('collect:y');
+    expect(wires(next).join()).not.toContain('collect:y');
+    expect(ids(mixer({ collectGoals: [{ ...all, year: 2025 }] }))).not.toContain('collect:y');
+  });
+
+  it('feeds a number from short exercises and a block of that exercise, not from workouts', () => {
+    const collectGoals = [
+      { id: 'n', kind: 'number' as const, exerciseId: 'push-up', target: 1000, since: '2026-11-02' },
+    ];
+    const block = {
+      id: 'b',
+      profileId: 'p-a',
+      exerciseId: 'knee-push-up',
+      startOn: '2026-11-09',
+      weeks: 2,
+      weekdays: [1 as const],
+      setsPerDay: 2,
+      test: { on: '2026-11-09', reps: 12 },
+    };
+    const p = { hobbies: ['bodyweight-circuit'], collectGoals };
+    const feeds = (m: ReturnType<typeof mixer>) => wires(m).filter((w) => w.endsWith('collect:n'));
+    expect(feeds(mixer(p))).toEqual(['mini > collect:n']);
+    expect(feeds(mixer(p, { blocks: [block] }))).toEqual(['mini > collect:n', 'block > collect:n']);
+    expect(feeds(mixer(p, { blocks: [{ ...block, exerciseId: 'bridge' }] }))).toEqual(['mini > collect:n']);
+  });
+
+  it('has an empty place for them only on the full desk', () => {
+    expect(ids(mixer({ style: 'personal' }))).toContain('collect');
+    expect(ids(mixer())).not.toContain('collect');
+  });
+
   it('feeds a skill from short exercises, and from workouts only where they start with it', () => {
     const strong = { hobbies: ['bodyweight-circuit'] };
     const push = mixer(strong, { runs: [run('push-up', ['incline-push-up'])] });

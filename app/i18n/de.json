@@ -551,7 +551,11 @@
     "picture": "Dieses Bild kann die App nicht lesen. Nimm am besten ein JPEG oder PNG.",
     "cancelBy": "Die Absagefrist muss vor dem Kurs enden.",
     "distanceKm": "Kilometer müssen eine Zahl über 0 und höchstens 1000 sein.",
-    "usual": "Die übliche Runde braucht Kilometer und ganze Minuten."
+    "usual": "Die übliche Runde braucht Kilometer und ganze Minuten.",
+    "collectTarget": "Das Ziel muss eine ganze Zahl von 1 bis 100000 sein.",
+    "collectYear": "Bitte dieses oder das nächste Jahr wählen.",
+    "collectDays": "Mehr Tage hat das Jahr nicht.",
+    "collectMany": "Mehr Sammelziele gehen nicht gleichzeitig. Beende zuerst eines."
   },
   "data": {
     "title": "Deine Daten",
@@ -1231,6 +1235,7 @@
     "source": "Quelle:",
     "sourceName": "ACSM-Positionspapier zum Krafttraining (2026)",
     "exercises": "Übungen",
+    "turns": "Wo mehrere Übungen passen, wechseln sie sich von Mal zu Mal ab.",
     "easier": "Leichter:",
     "stopOnPain": "Wenn etwas wehtut: aufhören. Die Übungen sind für Fitness und Wohlbefinden, nicht zur Behandlung.",
     "start": "Workout starten",
@@ -2400,6 +2405,76 @@
       "brisk": "flott"
     }
   },
+  "collect": {
+    "title": "Sammelziele",
+    "intro": "So viele Kilometer in einem Jahr oder so viele Liegestütze, wie du magst. Hier wird nur mitgezählt: Dein Wochenplan und dein Wochenziel bleiben, wie sie sind.",
+    "new": "Neues Ziel",
+    "another": "Noch ein Ziel",
+    "kind": "Art des Ziels",
+    "kinds": {
+      "year": "Für ein Jahr",
+      "number": "Eine Zahl"
+    },
+    "year": "Jahr",
+    "unit": "Was zählt?",
+    "units": {
+      "km": "Kilometer",
+      "days": "Aktive Tage",
+      "sessions": "Wie oft"
+    },
+    "about": "Wobei?",
+    "all": "Alles zusammen",
+    "pick": "Bitte wählen",
+    "exercise": "Welche Übung?",
+    "target": {
+      "km": "Wie viele Kilometer?",
+      "days": "Wie viele Tage?",
+      "sessions": "Wie oft?",
+      "number": "Wie viele Wiederholungen?"
+    },
+    "suggested": "Vorschlag aus dem, was du zuletzt gemacht hast. Ändere ihn, wie du magst.",
+    "yearHow": "Es zählen deine eingetragenen Einheiten im ganzen Jahr. Kurze Übungen zählen hier nicht, Einheiten ohne Kilometer nicht für die Kilometer.",
+    "numberHow": "Es zählt jeder Satz ab heute, auch von leichteren Varianten, bis zu {{max}} am Tag. Workouts zählen nicht mit, denn Weekbeat kennt die Wiederholungen daraus nicht.",
+    "saved": "Gespeichert. Ab jetzt wird mitgezählt.",
+    "changed": "Gespeichert.",
+    "ended": "Ziel beendet. Deine Einträge bleiben.",
+    "change": "Ziel ändern",
+    "changeLabel": "Ziel ändern: {{name}}",
+    "end": "Ziel beenden",
+    "endLabel": "Ziel beenden: {{name}}",
+    "endAsk": "„{{name}}“ beenden? Deine Einträge bleiben, nur das Mitzählen hört auf.",
+    "full": "Mehr als {{max}} Sammelziele gehen nicht gleichzeitig. Beende eines, wenn du ein neues möchtest.",
+    "name": {
+      "km": "{{target}} km",
+      "days_one": "{{target}} aktiver Tag",
+      "days_other": "{{target}} aktive Tage",
+      "sessions": "{{target}}-mal",
+      "sessionsAll_one": "{{target}} Einheit",
+      "sessionsAll_other": "{{target}} Einheiten",
+      "about": "{{amount}} {{name}}",
+      "daysAbout_one": "{{target}} Tag {{name}}",
+      "daysAbout_other": "{{target}} Tage {{name}}",
+      "number": "{{target}} × {{name}}"
+    },
+    "so": {
+      "km": "{{done}} von {{target}} km",
+      "days": "{{done}} von {{target}} Tagen",
+      "sessions": "{{done}} von {{target}}",
+      "number": "{{done}} von {{target}} Wiederholungen"
+    },
+    "inYear": "Im Jahr {{year}}",
+    "ahead": "Startet am 1. Januar {{year}}.",
+    "over": "Das war dein Jahr {{year}}.",
+    "since": "Gezählt seit {{date}}",
+    "reached": "Geschafft! Alles Weitere machst du nur für dich.",
+    "paused": "Pause: Gerade zählt nichts dazu, und nichts geht verloren.",
+    "reps": "Dein Satz: Wiederholungen",
+    "add": "Satz eintragen",
+    "added": "{{count}} eingetragen.",
+    "undo": "Zurücknehmen",
+    "today": "Heute zählen {{done}} von höchstens {{max}}.",
+    "todayFull": "Für heute ist genug gezählt. An einem anderen Tag geht es weiter."
+  },
   "ownPlan": {
     "title": "Mein Trainingsplan",
     "linkText": "Trag deinen eigenen Plan ein",
@@ -2556,8 +2631,14 @@
       },
       "story": "Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
       "storyReady": "Hier geht es gerade weiter. Jede Einheit bringt eine neue Szene, bis zu {{max}} in der Woche.",
-      "aim": "Eine lange Tour oder ein Lauf an einem Tag deiner Wahl. Danach wächst deine lange Einheit darauf zu."
+      "aim": "Eine lange Tour oder ein Lauf an einem Tag deiner Wahl. Danach wächst deine lange Einheit darauf zu.",
+      "collect": "Kilometer in einem Jahr oder eine große Zahl an Wiederholungen. Hier wird nur mitgezählt.",
+      "collectOn": "Hier wird nur mitgezählt. Dein Wochenplan bleibt, wie er ist."
     },
+    "collect": "+ Jahr oder Zahl",
+    "toCollect": "Zu den Sammelzielen",
+    "soFar": "bisher {{done}}",
+    "fromYear": "ab Januar {{year}}",
     "sound": "Neuer Sound",
     "find": {
       "reps": "{{done}} von {{target}} Wdh.",
@@ -2606,6 +2687,18 @@
       "does": "Jede Woche eine lange Einheit, die langsam wächst",
       "feeds": "Deine Tour oder deinen Lauf an einem Tag deiner Wahl",
       "opens": "Den Weg dorthin, Woche für Woche"
+    },
+    "year": {
+      "title": "Jahresziel",
+      "does": "Deine Einheiten, so wie du magst",
+      "feeds": "Kilometer, aktive Tage oder Touren in einem ganzen Jahr",
+      "opens": "Den Blick aufs Jahr. Dein Wochenplan bleibt, wie er ist."
+    },
+    "number": {
+      "title": "Zahlenziel",
+      "does": "Kleine Sätze einer Übung, wann immer es passt",
+      "feeds": "Eine große Zahl, zum Beispiel 1.000 Liegestütze",
+      "opens": "Einen Zähler für genau diese Übung. Er läuft ohne Enddatum."
     },
     "block": {
       "title": "Übungsblock",

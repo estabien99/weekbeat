@@ -6,6 +6,7 @@ import {
   WORKOUT_TEMPLATES,
   addOwnSession,
   buildWorkout,
+  recentWorkouts,
   toIsoDate,
   type Lang,
   type Profile,
@@ -71,7 +72,8 @@ export function ComingBackCard({
     onSaved(text);
   };
   const short = async () => {
-    const { exerciseIds } = buildWorkout(SHORT, exercises, knowledgeRules);
+    const recent = recentWorkouts(await db.plannedSessions.toArray(), profile.id);
+    const { exerciseIds } = buildWorkout(SHORT, exercises, knowledgeRules, recent);
     await addOwnSession(db, profile.id, {
       activityTypeId: SHORT.activityTypeId,
       start: nowIso,

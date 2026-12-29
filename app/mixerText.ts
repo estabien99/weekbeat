@@ -1,8 +1,9 @@
 import type { TFunction } from 'i18next';
-import { GAME_TUNING, MILESTONE_TUNING, type Lang, type Profile } from '../core/index.ts';
+import { GAME_TUNING, MILESTONE_TUNING, isPaused, type Lang, type Profile } from '../core/index.ts';
 import { goalTitle } from './band.ts';
 import { BIG_GOAL_HASH, goalName, goalWhen } from './bigGoal.ts';
 import { challengeText } from './challengeText.ts';
+import { COLLECT_HASH, amountText, collectName, collectSo } from './collect.ts';
 import { kmText } from './distance.ts';
 import { meHash } from './mePages.ts';
 import type { Pad } from './mixer.ts';
@@ -107,6 +108,18 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
         about: t('mixer.about.big', { date: dateText(pad.goal.date) }),
         link: { href: BIG_GOAL_HASH, label: t('mixer.toBig') },
       };
+    case 'collected': {
+      const { goal, done, state } = pad.progress;
+      return {
+        title: collectName(t, lang, goal),
+        sub:
+          state === 'ahead' && goal.kind === 'year'
+            ? t('mixer.fromYear', { year: goal.year })
+            : t('mixer.soFar', { done: amountText(done, lang) }),
+        about: `${collectSo(t, lang, goal, done)}. ${isPaused(profile, today) ? t('collect.paused') : t('mixer.about.collectOn')}`,
+        link: { href: COLLECT_HASH, label: t('mixer.toCollect') },
+      };
+    }
     case 'step':
       return {
         title: pad.name[lang],
@@ -164,6 +177,12 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
         title: t('mixer.aim'),
         about: t('mixer.about.aim'),
         link: { href: BIG_GOAL_HASH, label: t('bigGoal.set') },
+      };
+    case 'collect':
+      return {
+        title: t('mixer.collect'),
+        about: t('mixer.about.collect'),
+        link: { href: COLLECT_HASH, label: t('bigGoal.set') },
       };
   }
 }
