@@ -829,7 +829,7 @@
     }
   },
   "weeks": {
-    "title": "Your last weeks",
+    "title": "Your weeks",
     "sessions": "{{done}} of {{target}} sessions",
     "minutes": "{{done}} of {{target}} minutes",
     "distance": "{{done}} of {{target}} km",
@@ -838,7 +838,45 @@
     "paused": "Paused",
     "quiet": "A quiet week",
     "reached": "Weekly goal reached. Rest is part of it.",
-    "hint": "From half of your goal on, a week counts for “Weeks in a row”."
+    "hint": "The tick marks a week with its goal reached. From half of your goal on, a week counts for “Weeks in a row”.",
+    "link": "See your weeks",
+    "intro": "What you did and what is new. Tap a week for the details.",
+    "last_one": "Your first week",
+    "last_other": "The last {{count}} weeks",
+    "unit": "What do the bars show?",
+    "units": {
+      "sessions": "Sessions",
+      "minutes": "Minutes",
+      "km": "Kilometres"
+    },
+    "running": "This week",
+    "fresh": "Nothing logged yet.",
+    "pausedLong": "This week was a pause.",
+    "goalMet": "Weekly goal reached",
+    "goalSo": "Weekly goal: {{so}}",
+    "sum": {
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "min": "{{count}} min",
+    "with": "with {{names}}",
+    "micro_one": "{{count}} minute of it with short exercises.",
+    "micro_other": "{{count}} minutes of it with short exercises.",
+    "tests": {
+      "title": "Then and now",
+      "first": "First {{what}} ({{date}})",
+      "latest": "Latest {{what}} ({{date}})",
+      "reps_one": "{{count}} repetition",
+      "reps_other": "{{count}} repetitions",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds"
+    },
+    "joined": {
+      "title": "New for you",
+      "on": "For the first time on {{date}}"
+    }
   },
   "game": {
     "toPlain": "Rather plain, without points?",
