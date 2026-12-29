@@ -649,7 +649,8 @@
       "changes": "adapted",
       "retrieved": "2026-12-01"
     },
-    "lastReviewed": "2026-12-01"
+    "lastReviewed": "2026-12-01",
+    "easierId": "knee-push-up"
   },
   {
     "id": "close-grip-push-up",
@@ -686,7 +687,8 @@
       "changes": "adapted",
       "retrieved": "2026-12-01"
     },
-    "lastReviewed": "2026-12-01"
+    "lastReviewed": "2026-12-01",
+    "easierId": "knee-push-up"
   },
   {
     "id": "decline-push-up",
@@ -2019,7 +2021,6 @@
     "secondary": ["hamstrings"],
     "equipment": ["none"],
     "sides": "each",
-    "journeyOnly": true,
     "source": {
       "kind": "wger",
       "uuid": "80d83f98-efe5-4d87-a403-c0feadc8650f",
@@ -2351,7 +2352,6 @@
     "primary": ["arms"],
     "secondary": ["shoulders", "chest"],
     "equipment": ["none"],
-    "journeyOnly": true,
     "source": {
       "kind": "wger",
       "uuid": "cf79d9fb-ffce-4648-a64f-27e4274e4c20",
@@ -3749,6 +3749,665 @@
       "retrieved": "2026-12-23"
     },
     "lastReviewed": "2026-12-23"
+  },
+  {
+    "id": "reverse-snow-angel",
+    "name": {
+      "de": "Umgekehrter Schneeengel",
+      "en": "Reverse snow angel"
+    },
+    "steps": {
+      "de": [
+        "Leg dich flach auf den Bauch, die Arme nach vorn gestreckt, die Beine lang.",
+        "Heb beide Arme an und führ sie langsam in einem weiten Bogen neben den Körper.",
+        "Führ sie genauso langsam wieder nach vorn."
+      ],
+      "en": [
+        "Lie flat on your stomach with your arms stretched out in front of you and your legs long.",
+        "Lift both arms and move them slowly in a wide arc to your sides.",
+        "Move them back to the front just as slowly."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": ["shoulders", "hamstrings", "glutes", "obliques", "abs"],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "603895ca-20a0-4272-a62b-293d14220390",
+      "wgerId": 1215,
+      "url": "https://wger.de/en/exercise/1215/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["mike6426", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "butterfly-superman",
+    "name": {
+      "de": "Butterfly-Superman",
+      "en": "Butterfly superman"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Bauch und verschränk die Finger hinter dem Kopf.",
+        "Heb den Kopf an und zieh die Ellbogen so weit nach oben, wie es geht.",
+        "Senk Kopf und Ellbogen kontrolliert ab."
+      ],
+      "en": [
+        "Lie on your stomach with your fingers interlaced behind your head.",
+        "Raise your head and lift your elbows as far as they go.",
+        "Lower your head and elbows under control."
+      ]
+    },
+    "category": "strength",
+    "primary": ["upperBack"],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "de06856d-109d-4bef-acab-0918028cea36",
+      "wgerId": 1908,
+      "url": "https://wger.de/en/exercise/1908/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["cybro"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "arm-raises-tyi",
+    "name": {
+      "de": "Armheben in T, Y und I",
+      "en": "Arm raises (T, Y, I)"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin, die Füße hüftbreit, der Rumpf angespannt, die Arme locker an der Seite.",
+        "T: Heb die gestreckten Arme zur Seite, bis sie waagerecht sind.",
+        "Y: Heb die Arme schräg nach oben.",
+        "I: Heb die Arme gerade über den Kopf, nah beieinander.",
+        "Zieh dabei die Schulterblätter zusammen, lass die Schultern unten und geh nicht ins Hohlkreuz."
+      ],
+      "en": [
+        "Stand tall with your feet hip-width apart, your trunk tense and your arms relaxed at your sides.",
+        "T: Lift your straight arms out to the sides until they are level.",
+        "Y: Lift your arms up at an angle.",
+        "I: Lift your arms straight overhead, close together.",
+        "Squeeze your shoulder blades together, keep your shoulders down and avoid arching your lower back."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders", "upperBack"],
+    "secondary": ["obliques"],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "e62d52fa-32f9-4747-9005-f88f05dc8334",
+      "wgerId": 1606,
+      "url": "https://wger.de/en/exercise/1606/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["WiNNiE", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "scapular-push-up",
+    "name": {
+      "de": "Schulterblatt-Liegestütz",
+      "en": "Scapular push-up"
+    },
+    "steps": {
+      "de": [
+        "Geh in die hohe Planke, die Hände unter den Schultern.",
+        "Die Arme bleiben gestreckt, nur die Schulterblätter bewegen sich.",
+        "Lass die Brust ein kleines Stück sinken.",
+        "Drück dann den Boden weg, sodass die Schulterblätter auseinandergehen."
+      ],
+      "en": [
+        "Get into a high plank with your hands under your shoulders.",
+        "Keep your arms straight and move only your shoulder blades.",
+        "Let your chest sink slightly.",
+        "Then push the floor away so that your shoulder blades spread apart."
+      ]
+    },
+    "category": "strength",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "e044cd7d-ef86-4154-a3a8-bd01fc5535ab",
+      "wgerId": 2681,
+      "url": "https://wger.de/en/exercise/2681/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["nalhilal"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "self-resisted-curl",
+    "name": {
+      "de": "Bizeps-Curl gegen die eigene Hand",
+      "en": "Self-resisted biceps curl"
+    },
+    "steps": {
+      "de": [
+        "Halt einen Oberarm nah am Körper, die Handfläche zeigt nach oben.",
+        "Leg die andere Hand auf den Unterarm und drück langsam stärker dagegen, während du den Ellbogen beugst.",
+        "Geh langsam zurück und halt dabei etwas Widerstand.",
+        "Wechsle dann den Arm."
+      ],
+      "en": [
+        "Keep one upper arm close to your body with the palm facing up.",
+        "Put your other hand on the forearm and gradually push against it while you bend the elbow.",
+        "Return slowly, keeping some resistance.",
+        "Then switch arms."
+      ]
+    },
+    "category": "strength",
+    "primary": ["arms"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "source": {
+      "kind": "wger",
+      "uuid": "bd1a4f5f-96a9-4ba7-839f-4e2c12a60ddd",
+      "wgerId": 2780,
+      "url": "https://wger.de/en/exercise/2780/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["chuls"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "good-morning",
+    "name": {
+      "de": "Good Morning ohne Gewicht",
+      "en": "Bodyweight good morning"
+    },
+    "steps": {
+      "de": [
+        "Stell dich breiter als schulterbreit hin, die Hände an der Hüfte.",
+        "Beug dich aus der Hüfte nach vorn und senk den Oberkörper Richtung Boden. Der Rücken bleibt gerade.",
+        "Richte dich wieder auf."
+      ],
+      "en": [
+        "Stand with your feet wider than your shoulders and your hands on your hips.",
+        "Hinge at your hips and lower your upper body towards the floor. Keep your back straight.",
+        "Come back up."
+      ]
+    },
+    "category": "strength",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "77a56810-d050-4083-9501-d648f773376a",
+      "wgerId": 1392,
+      "url": "https://wger.de/en/exercise/1392/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["captive0592", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "arabesque",
+    "name": {
+      "de": "Standwaage in Bewegung (Arabesque)",
+      "en": "Arabesque"
+    },
+    "steps": {
+      "de": [
+        "Verlager dein Gewicht auf ein Bein. Die Hüfte bleibt die ganze Zeit waagerecht.",
+        "Neig dich mit geradem Rücken nach vorn und streck dabei das andere Bein nach hinten oben.",
+        "Richte dich langsam mit der Kraft aus dem Po wieder auf."
+      ],
+      "en": [
+        "Shift your weight onto one leg. Keep your hips level the whole time.",
+        "With your back straight, tilt forward and stretch the other leg up behind you.",
+        "Use your glutes to come back up slowly."
+      ]
+    },
+    "category": "strength",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "source": {
+      "kind": "wger",
+      "uuid": "7dd7a735-c1fe-4ca0-a6e8-e825d897b065",
+      "wgerId": 1141,
+      "url": "https://wger.de/en/exercise/1141/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["cleen", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "calf-raise",
+    "name": {
+      "de": "Einbeiniges Wadenheben",
+      "en": "Single-leg calf raise"
+    },
+    "steps": {
+      "de": [
+        "Stell dich auf den Boden oder auf die Kante einer stabilen Stufe. Halt dich fest, wenn du magst.",
+        "Heb einen Fuß an.",
+        "Heb die Ferse des anderen Fußes, bis du auf den Zehen stehst.",
+        "Senk die Ferse langsam ab, bis sie fast den Boden berührt."
+      ],
+      "en": [
+        "Stand on the floor or on the edge of a stable step. Hold on to something if you like.",
+        "Lift one foot.",
+        "Raise the heel of your other foot until you are standing on your toes.",
+        "Slowly lower the heel until it almost touches the floor."
+      ]
+    },
+    "category": "strength",
+    "primary": ["calves"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "each",
+    "source": {
+      "kind": "wger",
+      "uuid": "04ba9a37-4725-43f0-a0b6-767cdab9a79e",
+      "wgerId": 1021,
+      "url": "https://wger.de/en/exercise/1021/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": [
+        "Miroslav Mazel (imported from Feeel)",
+        "paolo.dev (imported from Feeel)",
+        "mondstern (imported from Feeel)"
+      ],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "sumo-squat",
+    "name": {
+      "de": "Sumo-Kniebeuge",
+      "en": "Sumo squat"
+    },
+    "steps": {
+      "de": [
+        "Stell dich breiter als schulterbreit hin, die Fußspitzen zeigen schräg nach außen.",
+        "Beug langsam Knie und Hüfte, als würdest du dich hinsetzen. Der Rücken bleibt gerade.",
+        "Geh so tief, bis die Oberschenkel waagerecht sind, wenn das für dich geht.",
+        "Drück dich wieder hoch, das Gewicht gleichmäßig auf Ballen und Ferse."
+      ],
+      "en": [
+        "Stand with your feet wider than your shoulders, toes pointing outwards at an angle.",
+        "Slowly bend your knees and hips as if you were sitting down. Keep your back straight.",
+        "Go down until your thighs are level with the floor, if you can.",
+        "Push back up with your weight spread evenly over forefoot and heel."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes", "quads"],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "0a5a7661-1e24-4c15-bb2b-503672141307",
+      "wgerId": 632,
+      "url": "https://wger.de/en/exercise/632/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["sophialj", "Konsumopfer"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "kneeling-kickback",
+    "name": {
+      "de": "Beinstrecken im Vierfüßlerstand",
+      "en": "Kneeling kickback"
+    },
+    "steps": {
+      "de": [
+        "Geh in den Vierfüßlerstand.",
+        "Schieb einen Fuß nach hinten, bis das Bein ganz gestreckt ist. Spann dabei den Po an.",
+        "Halte kurz, geh zurück und wechsle das Bein."
+      ],
+      "en": [
+        "Get down on all fours.",
+        "Push one foot back until the leg is fully extended, tensing your glutes.",
+        "Pause briefly, return and switch legs."
+      ]
+    },
+    "category": "strength",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "6ddea666-5a57-4ac0-926f-01f8cfdaa4fd",
+      "wgerId": 990,
+      "url": "https://wger.de/en/exercise/990/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": [
+        "Miroslav Mazel (imported from Feeel)",
+        "paolo.dev (imported from Feeel)",
+        "mondstern (imported from Feeel)"
+      ],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "heel-touches",
+    "name": {
+      "de": "Fersen antippen",
+      "en": "Heel touches"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken, die Knie gebeugt, die Füße hüftbreit am Boden, die Arme neben dem Körper.",
+        "Heb Kopf, Schultern und oberen Rücken leicht an, das Kinn etwas zur Brust.",
+        "Neig dich zur Seite und greif mit der Hand zur Ferse derselben Seite. Atme dabei aus.",
+        "Geh zurück zur Mitte, atme ein und wechsle die Seite."
+      ],
+      "en": [
+        "Lie on your back with your knees bent, feet hip-width apart on the floor and arms at your sides.",
+        "Lift your head, shoulders and upper back slightly, chin a little tucked.",
+        "Bend to one side and reach your hand towards the heel on that side. Breathe out as you reach.",
+        "Return to the centre, breathe in and switch sides."
+      ]
+    },
+    "category": "core",
+    "primary": ["obliques"],
+    "secondary": ["abs"],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "cfe3f20e-d078-4e6c-91fc-37da62f5ac0a",
+      "wgerId": 1411,
+      "url": "https://wger.de/en/exercise/1411/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["hpmbala@gmail.com", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "side-plank-dips",
+    "name": {
+      "de": "Seitstütz mit Hüftheben",
+      "en": "Side plank dips"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf die Seite und stütz dich auf einen Ellbogen und die Außenseite des Fußes.",
+        "Heb die Hüfte, bis der Körper eine gerade Linie bildet.",
+        "Senk die Hüfte ein Stück ab und heb sie wieder."
+      ],
+      "en": [
+        "Lie on your side, supported on one elbow and the side of your foot.",
+        "Lift your hips until your body forms a straight line.",
+        "Dip your hips a little, then lift them again."
+      ]
+    },
+    "category": "core",
+    "primary": ["obliques"],
+    "secondary": ["abs"],
+    "equipment": ["none"],
+    "sides": "each",
+    "source": {
+      "kind": "wger",
+      "uuid": "81c6b9ef-7cb7-4328-8cb4-47ae8ecc42be",
+      "wgerId": 1288,
+      "url": "https://wger.de/en/exercise/1288/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["painDpice", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "toe-taps",
+    "name": {
+      "de": "Zehen antippen in Rückenlage",
+      "en": "Lying toe taps"
+    },
+    "steps": {
+      "de": [
+        "Leg dich auf den Rücken, die Arme neben dem Körper. Heb die Beine, die Knie im rechten Winkel.",
+        "Senk langsam einen Fuß ab und tipp sanft auf den Boden. Der untere Rücken bleibt am Boden.",
+        "Geh zurück und wechsle das Bein."
+      ],
+      "en": [
+        "Lie on your back with your arms at your sides. Raise your legs with your knees at a right angle.",
+        "Slowly lower one foot and tap the floor gently. Keep your lower back on the floor.",
+        "Return and switch legs."
+      ]
+    },
+    "category": "core",
+    "primary": ["abs"],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "33728393-2b84-4d39-8b68-462222e004e3",
+      "wgerId": 1425,
+      "url": "https://wger.de/en/exercise/1425/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["hpmbala@gmail.com", "wger.de"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "burpee",
+    "name": {
+      "de": "Burpee ohne Liegestütz",
+      "en": "Burpee without push-up"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin, die Füße hüftbreit.",
+        "Geh tief in die Hocke und stütz die Hände vor den Füßen auf den Boden.",
+        "Spring mit den Füßen nach hinten in die hohe Planke.",
+        "Spring mit den Füßen wieder nach vorn in die Hocke.",
+        "Spring nach oben."
+      ],
+      "en": [
+        "Stand tall with your feet hip-width apart.",
+        "Squat low and put your hands on the floor in front of your feet.",
+        "Jump your feet back into a high plank.",
+        "Jump your feet forward again into the squat.",
+        "Jump up."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "source": {
+      "kind": "wger",
+      "uuid": "853e4429-da4a-492d-b042-5c124282c005",
+      "wgerId": 998,
+      "url": "https://wger.de/en/exercise/998/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "mountain-climber",
+    "name": {
+      "de": "Bergsteiger",
+      "en": "Mountain climber"
+    },
+    "steps": {
+      "de": [
+        "Geh in die hohe Planke, die Hände unter den Schultern, der Kopf in einer Linie mit dem Rücken.",
+        "Zieh ein Knie Richtung Ellbogen, das andere Bein bleibt gestreckt.",
+        "Wechsle die Beine mit einem schnellen Sprung. Der Rücken bleibt möglichst gerade."
+      ],
+      "en": [
+        "Get into a high plank with your hands under your shoulders and your head in line with your back.",
+        "Bring one knee towards your elbows and keep the other leg straight.",
+        "Switch legs with a quick jump. Keep your back as straight as you can."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "source": {
+      "kind": "wger",
+      "uuid": "53324f8e-df38-456f-9b7d-8f3a43f45f31",
+      "wgerId": 996,
+      "url": "https://wger.de/en/exercise/996/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "high-knees",
+    "name": {
+      "de": "Kniehebelauf auf der Stelle",
+      "en": "High knees"
+    },
+    "steps": {
+      "de": [
+        "Stell dich aufrecht hin.",
+        "Lauf auf der Stelle und heb die Knie so hoch, wie es angenehm ist.",
+        "Wechsle die Beine in schnellem Tempo."
+      ],
+      "en": [
+        "Stand up straight.",
+        "Run on the spot, lifting your knees as high as is comfortable.",
+        "Switch legs at a quick pace."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "easierId": "marching-knees",
+    "source": {
+      "kind": "wger",
+      "uuid": "db5bd076-2f1d-4b72-9be9-610e5c3f5724",
+      "wgerId": 983,
+      "url": "https://wger.de/en/exercise/983/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["Miroslav Mazel (imported from Feeel)", "mondstern (imported from Feeel)"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "squat-jump",
+    "name": {
+      "de": "Sprung aus der Kniebeuge",
+      "en": "Squat jump"
+    },
+    "steps": {
+      "de": [
+        "Stell dich schulterbreit hin.",
+        "Beug schnell Knie und Hüfte zu einer flachen Kniebeuge.",
+        "Streck dich sofort und spring nach oben, die Arme schwingen mit.",
+        "Lande weich auf beiden Füßen und federe ab, bevor du wieder springst."
+      ],
+      "en": [
+        "Stand with your feet shoulder-width apart.",
+        "Quickly bend your knees and hips into a shallow squat.",
+        "Straighten up at once and jump, letting your arms swing along.",
+        "Land softly on both feet and absorb the landing before you jump again."
+      ]
+    },
+    "category": "cardio",
+    "primary": ["glutes", "quads"],
+    "secondary": ["hamstrings", "calves"],
+    "equipment": ["none"],
+    "easierId": "prisoner-squat",
+    "source": {
+      "kind": "wger",
+      "uuid": "e4331500-1650-4726-a47c-f2f9fe69d69a",
+      "wgerId": 2769,
+      "url": "https://wger.de/en/exercise/2769/view/",
+      "licence": "CC-BY-SA-4.0",
+      "authors": ["AlejandroOS"],
+      "changes": "adapted",
+      "retrieved": "2026-12-29"
+    },
+    "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "split-squat-jump",
+    "name": {
+      "de": "Gesprungene geteilte Kniebeuge",
+      "en": "Split squat jump"
+    },
+    "steps": {
+      "de": [
+        "Stell dich in Schrittstellung hin, ein Fuß vorn, einer hinten.",
+        "Beug beide Knie und bleib mit dem Oberkörper aufrecht.",
+        "Spring nach oben und wechsle in der Luft die Beine.",
+        "Lande weich in der Schrittstellung und fang dich, bevor du wieder springst."
+      ],
+      "en": [
+        "Stand with one foot in front and one behind.",
+        "Bend both knees and keep your upper body upright.",
+        "Jump up and switch legs in the air.",
+        "Land softly with your legs staggered and steady yourself before you jump again."
+      ]
+    },
+    "category": "cardio",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "easierId": "split-squat",
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Archila et al. 2021: Simple Bodyweight Training Improves Cardiorespiratory Fitness with Minimal Time Commitment",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8136567/"
+        },
+        {
+          "title": "wger: Split squats",
+          "url": "https://wger.de/en/exercise/991/view/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-29"
   },
   {
     "id": "crawl-glide",

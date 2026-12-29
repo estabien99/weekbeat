@@ -32,14 +32,14 @@ share-alike because its texts are adaptations of [wger](https://wger.de/) entrie
 - **No coach-app content.** Never import or copy Freeletics exercises, workouts or plans (Freeletics T&C § 14).
   People can enter an exercise in their own words as an own exercise.
 - **Our own entries** (`source.kind` `weekbeat`): written by us in our own words, with what we read in `basedOn`. Only
-  for what wger does not have, such as learning to swim. `equipment: ["pool"]` means it is practised in the water: such
+  for what wger does not have, such as learning to swim or the split squat jump. `equipment: ["pool"]` means it is practised in the water: such
   steps never become a set at home, part of a workout or a big challenge.
 - **Muscles only from the source.** `primary` and `secondary` come from wger's muscle lists via the table below.
   An empty list means wger names none. `level` is only set where a source states it.
 - **Variants:** `easierId` / `harderId` link entries only where one is an obvious regression of the other (e.g.
   knee push-up → push-up → decline push-up). `variantOf` names the main exercise of a family (e.g. every push-up
-  variant points to `push-up`): built-in workouts offer the main exercise, and the variants rotate at the person's
-  level (#107).
+  variant points to `push-up`): built-in workouts start from the main exercise, its variants of the same level take
+  turns with it (#105), and the variant of the day rotates at the person's level (#107).
 - **`journeyOnly: true`** marks an exercise that is there for a journey only; built-in workouts never pick it.
 - **Holds:** `hold: true` marks exercises held in one position (plank, side plank, hollow hold, wall sit), as their
   steps say. Repetition doses never apply to them, so built-in workouts (`core/workouts`) leave them out until a
