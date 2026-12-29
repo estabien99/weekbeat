@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
 import { input, profile, saturdayMtb } from './fixtures.ts';
-import { FALLBACK_MIN, LAST_RESORT_MIN, replan } from './replan.ts';
+import { FALLBACK_MIN, LAST_RESORT_MIN, otherDays, replan } from './replan.ts';
 
 const monday: PlannedSession = {
   id: 's-mon',
@@ -127,5 +127,57 @@ describe('replan', () => {
 
   it('refuses sessions that are not in the plan', () => {
     expect(() => replan(week(), { sessionId: 'nope', notBefore: '2026-11-24T08:00' })).toThrow(/not in the plan/);
+  });
+});
+
+describe('other days (#286)', () => {
+  const run: PlannedSession = {
+    id: 'run',
+    profileId: 'p-a',
+    activityTypeId: 'jogging',
+    start: '2026-11-24T18:00',
+    durationMin: 30,
+    why: { de: '', en: '' },
+    status: 'accepted',
+  };
+  const req = { sessionId: 'run', notBefore: '2026-11-24T10:02' };
+  const ask = (over: object = {}, own: object = {}, r = req) =>
+    otherDays(
+      input({ anchors: [run], programmes: [], profiles: [profile({ hobbies: ['jogging'], ...own })], ...over }),
+      r,
+    ).map((o) => o.session.start);
+  const none = [{ id: 'av', profileId: 'p-a', windows: [], busy: [] }];
+
+  it('gives every day left a slot, whatever the usual times are', () => {
+    expect(ask({ availability: none })).toEqual([
+      '2026-11-24T10:15', // the evening is where it was
+      '2026-11-25T18:00',
+      '2026-11-26T18:00',
+      '2026-11-27T18:00',
+      '2026-11-28T18:00',
+      '2026-11-29T18:00',
+    ]);
+  });
+
+  it('together with the first offers covers each day once, usual times first', () => {
+    const i = input({ anchors: [run], programmes: [], profiles: [profile({ hobbies: ['jogging'] })] });
+    const first = replan(i, req).flatMap((o) => (o.kind === 'new-slot' ? [o.session.start] : []));
+    const all = [...first, ...otherDays(i, req).map((o) => o.session.start)];
+    expect(all.map((s) => s.slice(0, 10)).sort()).toEqual([24, 25, 26, 27, 28, 29].map((d) => `2026-11-${d}`));
+    expect(all).toContain('2026-11-28T09:00');
+    expect(all).toContain('2026-11-29T18:00');
+  });
+
+  it('goes around calendar entries, and leaves rest days and a pause alone', () => {
+    const busy = [{ start: '2026-11-25T17:00', end: '2026-11-25T23:00', source: 'ical' }];
+    expect(ask({ availability: [{ ...none[0], busy }] })).toContain('2026-11-25T08:00');
+    const rest = ask({ availability: none }, { restDays: ['2026-11-26'] });
+    expect(rest.some((s) => s.startsWith('2026-11-26'))).toBe(false);
+    expect(ask({ availability: none }, { pausedUntil: '2026-11-30' })).toEqual([]);
+  });
+
+  it('allows a second session on a day, and has nothing for an unknown one', () => {
+    expect(ask({ availability: none, anchors: [run, saturdayMtb] })).toContain('2026-11-28T18:00');
+    expect(ask({}, {}, { ...req, sessionId: 'gone' })).toEqual([]);
   });
 });

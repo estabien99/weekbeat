@@ -2,12 +2,13 @@ import { dayOf } from './ownPlan.ts';
 import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
 import { isPaused } from '../model/health.ts';
 import { occupied } from './week.ts';
-import type { ActivityType, I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
+import type { ActivityType, I18nText, Id, IsoDateTime, PlannedSession, Weekday } from '../model/types.ts';
 import { type Option, candidatesFor, optionsFor } from './candidates.ts';
-import type { Candidate } from './types.ts';
+import type { Candidate, Rejection } from './types.ts';
 import { type Ranked, contexts, normalize, rank, sharedFor, toSession } from './plan.ts';
 import { DAY_MIN, WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek, overlaps } from './time.ts';
 import { DEFAULT_WEIGHTS, type PlanInput } from './types.ts';
+import { otherWeekOf } from '../model/otherWeek.ts';
 import { buildWeek } from './week.ts';
 import { WEEKDAYS, explain } from './why.ts';
 
@@ -207,4 +208,86 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   }
   offers.push(skip);
   return offers;
+}
+
+/** The person picks the day, so a second session that day is theirs to decide. */
+const DAY_WAIVED: ReadonlySet<Rejection> = new Set(['day-taken', 'programme-day']);
+/** A day is tried in the evening first, then from the morning on (display choice, like the first start in the week). */
+const EVENING = 18 * 60;
+const DAY_PARTS = [
+  { from: '08:00', to: '18:00' },
+  { from: '18:00', to: '23:00' },
+];
+
+/**
+ * The same session on the days `replan` has no slot for (#286): the usual times only steer what is proposed
+ * automatically, so a session can move to any day left in the week. One offer per day, in the order of the week.
+ * Pause, planned rest days, recovery, calendar entries, opening hours, weather and daylight still count.
+ */
+export function otherDays(raw: PlanInput, req: ReplanRequest): Extract<ReplanOffer, { kind: 'new-slot' }>[] {
+  const input0 = normalize(raw);
+  const affected = input0.anchors.find((s) => s.id === req.sessionId);
+  const own = input0.profiles.find((p) => p.id === affected?.profileId);
+  const activity = input0.catalogue.find((a) => a.id === affected?.activityTypeId);
+  if (!affected || !own || !activity) return [];
+  const dayAt = (iso: IsoDateTime) => dayIndexOf(minuteOfWeek(iso, input0.weekStart));
+  // Days with usual time left keep what the usual times give, also beyond the first few offers.
+  const usual = replan(raw, { ...req, maxSlots: 7 }).filter((o) => o.kind === 'new-slot');
+  const shown = new Set(usual.slice(0, req.maxSlots ?? 3).map((o) => dayAt(o.session.start)));
+  const rest = usual.filter((o) => !shown.has(dayAt(o.session.start)));
+  const covered = new Set(usual.map((o) => dayAt(o.session.start)));
+
+  const notBefore = Math.ceil(minuteOfWeek(req.notBefore, input0.weekStart) / 15) * 15;
+  const other = otherWeekOf(own, input0.weekStart);
+  const profile = {
+    ...own,
+    otherWeeks: [
+      ...(own.otherWeeks ?? []).filter((w) => w.week !== input0.weekStart),
+      {
+        ...other,
+        week: input0.weekStart,
+        days: ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((day) => ({
+          day,
+          ...(other?.days.some((d) => d.day === day && d.away) ? { away: true as const } : {}),
+          windows: DAY_PARTS.map((p) => ({ day, ...p })),
+        })),
+      },
+    ],
+  };
+  const input: PlanInput = {
+    ...input0,
+    profiles: input0.profiles.map((p) => (p.id === own.id ? profile : p)),
+    anchors: input0.anchors.filter((s) => s.id !== affected.id),
+  };
+  const built = buildWeek(profile, input);
+  // Today starts now, not in the morning.
+  const week = {
+    ...built,
+    windows: built.windows.map((w) => ({ ...w, start: Math.max(w.start, notBefore) })).filter((w) => w.start < w.end),
+  };
+  const { cctx, sctx } = contexts(week, input);
+  const originalStart = minuteOfWeek(affected.start, input.weekStart);
+  const candidates = candidatesFor(week, [optionOf(affected, activity, input)], input.places, [], input).filter(
+    (c) => c.place?.id === affected.placeId && c.start !== originalStart && !covered.has(dayIndexOf(c.start)),
+  );
+  const early = (r: Ranked) => Number(r.c.start % DAY_MIN < EVENING);
+  const was = WEEKDAYS[dayIndexOf(originalStart)];
+  const why: I18nText = was
+    ? { de: `Verschoben, geplant war ${was.de}.`, en: `Moved, planned for ${was.en}.` }
+    : { de: 'Verschoben.', en: 'Moved.' };
+  const byDay = new Map<number, Ranked>();
+  for (const r of rank(candidates, cctx, sctx, input.weights ?? DEFAULT_WEIGHTS, DAY_WAIVED).sort(
+    (a, b) => early(a) - early(b) || a.c.start - b.c.start,
+  ))
+    if (!byDay.has(dayIndexOf(r.c.start))) byDay.set(dayIndexOf(r.c.start), r);
+  const free = [...byDay.values()].map((r) => ({
+    kind: 'new-slot' as const,
+    replaces: affected.id,
+    score: r.score,
+    session: {
+      ...toSession(r.c, input.weekStart, `replan:${affected.id}:${r.c.start}`, why),
+      ...(affected.coachId ? { coachId: affected.coachId } : {}),
+    },
+  }));
+  return [...rest, ...free].sort((a, b) => a.session.start.localeCompare(b.session.start));
 }

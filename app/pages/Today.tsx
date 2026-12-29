@@ -13,6 +13,7 @@ import {
   windowsOfWeek,
   healthHold,
   mergedSessions,
+  otherDays,
   replan,
   sessionOfPlanned,
   setSessionStatus,
@@ -73,6 +74,7 @@ interface Replanning {
   session: PlannedSession;
   reason: 'missed' | 'moved';
   offers: ReplanOffer[];
+  others: ReplanOffer[];
 }
 
 /**
@@ -186,8 +188,9 @@ export function Today({ profile }: { profile: Profile }) {
   const openReplan = async (session: PlannedSession) => {
     setMessage('');
     const reason = session.start <= nowIso ? 'missed' : 'moved';
-    const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
-    setReplanning({ session, reason, offers });
+    const input = await loadPlanInput(weekStart, nowIso);
+    const req = { sessionId: session.id, notBefore: nowIso };
+    setReplanning({ session, reason, offers: replan(input, req), others: otherDays(input, req) });
   };
   const choose = async (offer: ReplanOffer) => {
     if (!replanning) return;
@@ -197,7 +200,12 @@ export function Today({ profile }: { profile: Profile }) {
   };
 
   const replanPanel = replanning && (
-    <ReplanPanel offers={replanning.offers} onChoose={(o) => void choose(o)} onCancel={() => setReplanning(null)} />
+    <ReplanPanel
+      offers={replanning.offers}
+      others={replanning.others}
+      onChoose={(o) => void choose(o)}
+      onCancel={() => setReplanning(null)}
+    />
   );
   // Today's session gets the usual offers; a session of an earlier day simply did not happen.
   const coachNot = async (s: PlannedSession) => {

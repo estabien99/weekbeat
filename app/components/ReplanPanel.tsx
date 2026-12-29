@@ -9,10 +9,13 @@ import { endTime, localeOf } from '../format.ts';
  */
 export function ReplanPanel({
   offers,
+  others,
   onChoose,
   onCancel,
 }: {
   offers: ReplanOffer[];
+  /** The days outside the usual times (#286), folded away while there are other new slots. */
+  others: ReplanOffer[];
   onChoose: (o: ReplanOffer) => void;
   onCancel: () => void;
 }) {
@@ -42,17 +45,38 @@ export function ReplanPanel({
       detail: o.kind === 'new-slot' ? o.session.why[lang] : undefined,
     };
   };
+  // Without room in the usual times the other days are the best offer, before a shorter session or none.
+  const newSlot = offers.some((o) => o.kind === 'new-slot');
+  const otherList = others.length > 0 && (
+    <details open={!newSlot}>
+      <summary>{t('plan.otherDay')}</summary>
+      <ul className="offers">
+        {others.map((o) => (
+          <li key={o.kind === 'skip' ? 'skip' : o.session.id}>
+            <button type="button" className="ghost" onClick={() => onChoose(o)}>
+              <span className="offer-title">{describe(o).title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
   return (
     <div className="subcard replan" role="group" aria-labelledby="replan-title">
       <h4 id="replan-title" ref={heading} tabIndex={-1}>
         {t('plan.replanTitle')}
       </h4>
+      {!newSlot && otherList}
       <ul className="offers">
         {offers.map((o, i) => {
           const { title, detail } = describe(o);
           return (
             <li key={o.kind === 'skip' ? 'skip' : o.session.id}>
-              <button type="button" className={i === 0 ? undefined : 'ghost'} onClick={() => onChoose(o)}>
+              <button
+                type="button"
+                className={i === 0 && (newSlot || others.length === 0) ? undefined : 'ghost'}
+                onClick={() => onChoose(o)}
+              >
                 <span className="offer-title">{title}</span>
                 {detail && <span className="offer-detail">{detail}</span>}
               </button>
@@ -60,6 +84,7 @@ export function ReplanPanel({
           );
         })}
       </ul>
+      {newSlot && otherList}
       <button type="button" className="ghost" onClick={onCancel}>
         {t('common.cancel')}
       </button>

@@ -3108,6 +3108,21 @@ for (const lang of ['de', 'en'] as const) {
       await expect(weekStatus(page)).toContainText(n.takenDay.split('{{name}}')[0]!.trim());
       await expect(day.locator('.session.accepted')).toContainText('19:00–19:30');
       await shot(page, '5x-plan-a-day-done', info.project.name, lang);
+      // Moving reaches the days without usual times, too.
+      await day.getByRole('button', { name: t.plan.move }).click();
+      const others = day.locator('.replan details');
+      if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
+      const sunday = others.getByRole('button', { name: lang === 'de' ? 'Sonntag' : 'Sunday' });
+      await expect(sunday).toContainText('18:00–18:30');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5y-move-any-day', info.project.name, lang);
+      await sunday.click();
+      await expect(day.locator('.session.accepted')).toHaveCount(0);
+      await page.locator('.strip-day').nth(6).click();
+      await expect(day.locator('.session.accepted')).toContainText('18:00–18:30');
+      await page.locator('.strip-day').nth(3).click();
       // An own session has a time from the start there, too.
       await day.getByRole('button', { name: t.editor.add }).click();
       await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');

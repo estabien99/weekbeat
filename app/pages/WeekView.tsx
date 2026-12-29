@@ -16,6 +16,7 @@ import {
   sessionOfPlanned,
   planSnacks,
   planWeek,
+  otherDays,
   replan,
   isMix,
   toIsoDate,
@@ -81,6 +82,7 @@ interface Replanning {
   session: PlannedSession;
   reason: 'missed' | 'moved';
   offers: ReplanOffer[];
+  others: ReplanOffer[];
 }
 
 /**
@@ -367,8 +369,9 @@ export function WeekView({
   const openReplan = async (session: PlannedSession, reason: Replanning['reason']) => {
     setMessage('');
     setAsking(null);
-    const offers = replan(await loadPlanInput(weekStart, nowIso), { sessionId: session.id, notBefore: nowIso });
-    setReplanning({ session, reason, offers });
+    const input = await loadPlanInput(weekStart, nowIso);
+    const req = { sessionId: session.id, notBefore: nowIso };
+    setReplanning({ session, reason, offers: replan(input, req), others: otherDays(input, req) });
   };
   const drop = async (s: PlannedSession) => {
     await dropBooked(db, s.id, nowIso);
@@ -587,6 +590,7 @@ export function WeekView({
                   {replanning?.session.id === s.id && (
                     <ReplanPanel
                       offers={replanning.offers}
+                      others={replanning.others}
                       onChoose={(o) => void choose(o)}
                       onCancel={() => setReplanning(null)}
                     />
