@@ -225,6 +225,9 @@ for (const lang of ['de', 'en'] as const) {
       // Step 3: how Weekbeat should work; something is picked already, and each answer says what it brings.
       await expect(page.getByRole('heading', { name: t.setup.wishes.title })).toBeFocused();
       await expect(
+        page.locator('.choice').filter({ hasText: t.setup.wishes.level.new.text }).getByRole('radio'),
+      ).toBeChecked();
+      await expect(
         page.locator('.choice').filter({ hasText: t.setup.wishes.plan.self.text }).getByRole('radio'),
       ).toBeChecked();
       await expect(
@@ -1456,6 +1459,7 @@ for (const lang of ['de', 'en'] as const) {
       await next.click();
       await slot(page, lang, 'friday', 'evening').click();
       await next.click();
+      await answer(w.level.regular.text).check();
       await answer(w.plan.auto.text).check();
       await answer(w.mood.plain.text).check();
       await watch.getByRole('button', { name: t.common.yes }).click();
@@ -1464,6 +1468,7 @@ for (const lang of ['de', 'en'] as const) {
       await next.click();
       // Back from the check: the answers are still there.
       await page.getByRole('button', { name: t.common.back }).click();
+      await expect(answer(w.level.regular.text)).toBeChecked();
       await expect(answer(w.plan.auto.text)).toBeChecked();
       await expect(answer(w.mood.plain.text)).toBeChecked();
       await next.click();
@@ -1476,7 +1481,11 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: t.garmin.title })).toBeVisible();
       await expect(page.getByRole('button', { name: t.garmin.connect })).toBeDisabled();
       expect(await firstRow(page, 'connectors')).toBeUndefined();
-      expect(await firstRow(page, 'profiles')).toMatchObject({ autoPlan: true, game: { enabled: false } });
+      expect(await firstRow(page, 'profiles')).toMatchObject({
+        level: 'intermediate',
+        autoPlan: true,
+        game: { enabled: false },
+      });
       expect(await firstRow(page, 'plannedSessions')).toMatchObject({ status: 'accepted' });
     });
 

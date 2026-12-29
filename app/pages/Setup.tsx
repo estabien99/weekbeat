@@ -102,6 +102,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   const [frequency, setFrequency] = useState<Frequency>('auto');
   const [workBreak, setWorkBreak] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
+  const [regular, setRegular] = useState(false);
   const [autoPlan, setAutoPlan] = useState(false);
   const [mood, setMood] = useState<Mood>('play');
   /** Only opens the page to connect at the end; the consent is asked there. */
@@ -125,8 +126,22 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   }, [stage]);
 
   const choices = useMemo<SetupChoices>(
-    () => ({ lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, autoPlan, mood }),
-    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, autoPlan, mood],
+    () => ({
+      lang,
+      tiles,
+      sports,
+      fixedDates,
+      coachDays,
+      slots,
+      hours,
+      frequency,
+      length,
+      workBreak,
+      regular,
+      autoPlan,
+      mood,
+    }),
+    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, regular, autoPlan, mood],
   );
 
   const showWeek = () => {
@@ -228,6 +243,8 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
       {stage === 'wishes' && (
         <WishesStep
           heading={heading}
+          regular={regular}
+          onRegular={setRegular}
           autoPlan={autoPlan}
           onAutoPlan={setAutoPlan}
           mood={mood}
@@ -618,9 +635,11 @@ function TimesStep({
 /** How Weekbeat should work for the person (#230): each answer says what it brings, and all have a usual one. */
 function WishesStep({
   heading,
+  regular,
   autoPlan,
   mood,
   garmin,
+  onRegular,
   onAutoPlan,
   onMood,
   onGarmin,
@@ -628,9 +647,11 @@ function WishesStep({
   onNext,
 }: {
   heading: Heading;
+  regular: boolean;
   autoPlan: boolean;
   mood: Mood;
   garmin: boolean;
+  onRegular: (yes: boolean) => void;
   onAutoPlan: (on: boolean) => void;
   onMood: (m: Mood) => void;
   onGarmin: (yes: boolean) => void;
@@ -645,6 +666,16 @@ function WishesStep({
       </h2>
       <p className="lead">{t('setup.wishes.intro')}</p>
       <div className="setup-panel stack">
+        <Choices
+          legend={t('setup.wishes.level.title')}
+          options={(['new', 'regular'] as const).map((id) => ({
+            id,
+            name: t(`setup.wishes.level.${id}.name`),
+            text: t(`setup.wishes.level.${id}.text`),
+          }))}
+          value={regular ? 'regular' : 'new'}
+          onChange={(v) => onRegular(v === 'regular')}
+        />
         <Choices
           legend={t('setup.wishes.plan.title')}
           options={(['self', 'auto'] as const).map((id) => ({
