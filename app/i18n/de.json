@@ -416,7 +416,8 @@
       "moveNone": "Gerade passt keine andere Zeit.",
       "moved": "{{name}} ist jetzt am {{day}}.",
       "coachSet": "Diesen Tag hast du für Freeletics angegeben.",
-      "saved": "Danach findest du sie unter „Heute“ und hakst sie dort ab."
+      "saved": "Danach findest du sie unter „Heute“ und hakst sie dort ab.",
+      "acceptGarmin": "Passt so, weiter zu Garmin"
     },
     "healthTitle": "Kurz zur Gesundheit",
     "coach": {
@@ -448,6 +449,41 @@
       "membership": "Wellpass oder Studio",
       "watch": "Garmin-Uhr",
       "calendar": "Kalender"
+    },
+    "wishes": {
+      "title": "Wie soll Weekbeat für dich sein?",
+      "intro": "Es ist schon etwas angekreuzt. Passt es, geh einfach weiter. Unter „Ich“ änderst du es jederzeit.",
+      "plan": {
+        "title": "Wer macht jede Woche den Anfang?",
+        "self": {
+          "name": "Ich",
+          "text": "Du tippst auf „Woche planen“, wenn du planen möchtest."
+        },
+        "auto": {
+          "name": "Weekbeat",
+          "text": "Der Vorschlag steht schon da, wenn du deine Woche öffnest. Geplant ist nur, was du bestätigst."
+        }
+      },
+      "mood": {
+        "title": "Wie verspielt darf es sein?",
+        "plain": {
+          "name": "Schlicht",
+          "text": "Dein Plan, dein Wochenziel und wie die letzten Wochen liefen. Sonst nichts."
+        },
+        "play": {
+          "name": "Mit Spiel",
+          "text": "Dazu Punkte, Abzeichen, Geschichten und Musik, ab und zu ein kleiner Scherz."
+        },
+        "cheeky": {
+          "name": "Mit Spiel und frech",
+          "text": "Wie „Mit Spiel“, nur mit frecheren Sprüchen. Nie über deinen Körper."
+        }
+      },
+      "garmin": {
+        "title": "Hast du eine Garmin-Uhr?",
+        "yes": "Am Ende geht es direkt zum Verbinden. Dann zählen aufgezeichnete Einheiten, ohne dass du sie eintippst. Abgerufen wird erst etwas, wenn du dort zustimmst.",
+        "no": "Kein Problem: Du hakst deine Einheiten einfach ab."
+      }
     }
   },
   "fixed": {

@@ -62,11 +62,12 @@ Rules:
 - **Built-in workouts** (issue #64, needs `input.exercises`): while the week has fewer strength days than the WHO
   adult rule's `strengthDaysMin`, or a complement rule asks for strength, the planner offers a workout from
   `core/workouts`. Each muscle group wants that many days (one when only a complement asks); the template whose
-  groups miss the most days per group wins (then in total, then template order). Done sessions count their workout's
+  groups miss the most days per group wins (then in total, then template order; abs and obliques count as one here). Done sessions count their workout's
   exercises, else the activity's sourced `muscleGroups`. With `input.gear` (the household's gear) the templates built
   around it join in and win ties per group; they are planned at home only, never in a work break. The session stores its exercises and keeps them when moved.
   Exercises take turns (#230): each place in a workout goes to the suitable exercise the person's planned and done
-  workouts used longest ago; length, muscle groups and gear stay. A product choice, not a training rule.
+  workouts used longest ago; length, muscle groups and gear stay. Variants of the same level take turns with their main
+  exercise (#105), harder and easier ones do not. A product choice, not a training rule.
 - **Paths** (#107): `PlanInput.pathFocus` holds each person's current step of their active path when it asks for
   days of activity (the app derives it, `app/pathFocus.ts`). While the week has fewer matching days, matching
   activities become options and the `path` term prefers them, with "Schritt n von m in „…“" as the why. A soft

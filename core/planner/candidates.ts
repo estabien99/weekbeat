@@ -245,6 +245,12 @@ export function strengthDays(week: ProfileWeek): number {
 }
 
 /**
+ * Muscle groups as far as workouts are compared: the obliques count as the abs. Both are the abdomen, and a workout
+ * with one trunk exercise more must not displace the full-body one on the second strength day (#105).
+ */
+const regions = (groups: readonly string[]) => new Set(groups.map((g) => (g === 'obliques' ? 'abs' : g)));
+
+/**
  * A built-in workout (issue #64), when the week still lacks the WHO strength days or a complement rule asks for
  * strength (e.g. next to MTB). Each muscle group wants the WHO strength days (all major groups on 2 days), or one day
  * when only a complement asks. Of the templates, the one whose groups miss the most days per group, then in total,
@@ -267,7 +273,7 @@ export function workoutOption(
     : [];
   const want = Math.max(min ?? 1, ...asked);
   const days = new Map<string, number>();
-  for (const d of week.done) for (const g of new Set(d.worked ?? [])) days.set(g, (days.get(g) ?? 0) + 1);
+  for (const d of week.done) for (const g of regions(d.worked ?? [])) days.set(g, (days.get(g) ?? 0) + 1);
   const byId = new Map(exercises.map((e) => [e.id, e]));
   const focus = journeyFocusOf(week.profile, input);
   const step = focus && byId.get(focus.exerciseId);
@@ -288,8 +294,9 @@ export function workoutOption(
     const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules, owned) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;
     const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
-    const total = groups.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
-    const perGroup = total / groups.length;
+    const compared = [...regions(groups)];
+    const total = compared.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
+    const perGroup = total / compared.length;
     if (best && (perGroup - best.perGroup || own - best.own || total - best.total) <= 0) continue;
     best = {
       perGroup,

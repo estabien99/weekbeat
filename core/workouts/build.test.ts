@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { newOwnExercise } from '../model/exercises.ts';
-import { EQUIPMENT, MUSCLE_GROUPS, type PlannedSession, type WorkoutTemplate } from '../model/types.ts';
+import {
+  EQUIPMENT,
+  MUSCLE_GROUPS,
+  type MuscleGroup,
+  type PlannedSession,
+  type WorkoutTemplate,
+} from '../model/types.ts';
 import { buildWorkout, recentWorkouts, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
 import { intervalMinutes, intervalPhases, intervalsOf, phaseAt } from './intervals.ts';
 import { WORKOUT_TEMPLATES } from './templates.ts';
@@ -32,23 +38,23 @@ describe('buildWorkout', () => {
   it('fills the core round slot by slot, most focused exercise first', () => {
     expect(buildWorkout(byId('core-round'), exerciseLibrary, knowledgeRules)).toEqual({
       templateId: 'core-round',
-      exerciseIds: ['bicycle-crunch', 'bird-dog', 'superman', 'glute-bridge', 'reverse-crunch'],
-      missing: ['obliques', 'lowerBack'],
+      exerciseIds: ['bicycle-crunch', 'heel-touches', 'bird-dog', 'butterfly-superman', 'glute-bridge'],
+      missing: ['lowerBack'],
     });
   });
 
-  it('works every major group the library has an exercise for in the full-body workout', () => {
+  it('works every region of the body once in the full-body workout', () => {
     const w = buildWorkout(byId('full-body'), exerciseLibrary, knowledgeRules);
     expect(w.exerciseIds).toEqual([
       'lunge',
       'glute-bridge',
       'push-up',
-      'superman',
-      'plank-shoulder-taps',
+      'butterfly-superman',
+      'scapular-push-up',
       'chair-dip',
       'bicycle-crunch',
     ]);
-    expect(w.missing).toEqual(['hamstrings', 'obliques', 'calves']);
+    expect(w.missing).toEqual([]);
   });
 
   it('is deterministic and independent of input order', () => {
@@ -82,7 +88,7 @@ describe('buildWorkout', () => {
     );
     const w = buildWorkout(byId('core-round'), [...exerciseLibrary, own], knowledgeRules);
     expect(w.exerciseIds).toContain('own-good-morning');
-    expect(w.missing).toEqual(['obliques']);
+    expect(w.missing).toEqual([]);
   });
 });
 
@@ -141,7 +147,7 @@ describe('workouts to pick from (#155)', () => {
 
   it('the short one has an exercise each for legs, back and pushing', () => {
     expect(buildWorkout(byId('short-three'), exerciseLibrary, knowledgeRules)).toMatchObject({
-      exerciseIds: ['lunge', 'superman', 'push-up'],
+      exerciseIds: ['lunge', 'butterfly-superman', 'push-up'],
       missing: [],
     });
   });
@@ -164,7 +170,7 @@ describe('workouts to pick from (#155)', () => {
     expect(gear).toEqual([...gear].sort());
     // Upper body and abs are done: legs fit best and the reason names them.
     const best = suggest({ worked: new Set(['chest', 'upperBack', 'shoulders', 'arms', 'abs']) })[0]!;
-    expect(best.fresh).toEqual(['glutes', 'quads']);
+    expect(best.fresh).toEqual(['glutes', 'quads', 'hamstrings', 'calves']);
   });
 
   it('treats gear the household has like any other workout (#201)', () => {
@@ -213,8 +219,8 @@ describe('workouts to pick from (#155)', () => {
     const short = ['lunge', 'superman', 'push-up'];
     const inShort = (id: string) =>
       swapOptions(id, short, byId('short-three'), exerciseLibrary, knowledgeRules).map((e) => e.id);
-    expect(inShort('lunge')).toEqual(['prisoner-squat', 'reverse-lunge']);
-    expect(inShort('superman')).toEqual([]);
+    expect(inShort('lunge')).toEqual(['prisoner-squat', 'reverse-lunge', 'split-squat', 'sumo-squat']);
+    expect(inShort('superman')).toEqual(['arm-raises-tyi', 'butterfly-superman', 'reverse-snow-angel']);
   });
 });
 
@@ -236,10 +242,8 @@ describe('taking turns (#230)', () => {
       const gear = (ids: string[]) =>
         ids.filter((id) => t.gear && exerciseLibrary.find((e) => e.id === id)!.equipment.includes(t.gear)).length;
       const needed = t.slots.filter((g) => !first.missing.includes(g));
-      // Legs and glutes needs every exercise there is for them, so nothing can take turns.
-      const spare = t.id !== 'legs-glutes';
       all.forEach((ids, i) => {
-        if (i > 0 && spare) expect(new Set(ids), t.id).not.toEqual(new Set(all[i - 1]));
+        if (i > 0) expect(new Set(ids), t.id).not.toEqual(new Set(all[i - 1]));
         expect(new Set(ids).size).toBe(first.exerciseIds.length);
         expect(gear(ids)).toBe(gear(first.exerciseIds));
         const worked = new Set(ids.flatMap((id) => primary.get(id)!));
@@ -249,15 +253,41 @@ describe('taking turns (#230)', () => {
   });
 
   it('comes back to what was used longest ago', () => {
-    const [a, b, c, d] = series('short-three', 4).map((ids) => ids[0]);
-    expect(new Set([a, b, c]).size).toBe(3);
-    expect(d).toBe(a);
+    // Five leg exercises fit, so the sixth workout starts over.
+    const legs = series('short-three', 6).map((ids) => ids[0]);
+    expect(new Set(legs.slice(0, 5)).size).toBe(5);
+    expect(legs[5]).toBe(legs[0]);
+  });
+
+  it('changes the upper body too without gear, at the length it had (#105)', () => {
+    const at = (id: string, group: MuscleGroup) =>
+      new Set(series(id, 6).map((ids) => ids[byId(id).slots.indexOf(group)])).size;
+    for (const g of ['chest', 'upperBack', 'shoulders', 'arms'] as const)
+      expect(at('full-body', g), g).toBeGreaterThanOrEqual(3);
+    const lengths = WORKOUT_TEMPLATES.filter((t) => !t.gear && !t.timed).map((t) => [t.id, series(t.id, 1)[0]!.length]);
+    expect(Object.fromEntries(lengths)).toEqual({
+      'core-round': 5,
+      'full-body': 7,
+      'upper-core': 6,
+      'legs-glutes': 5,
+      'short-three': 3,
+      'no-equipment': 6,
+    });
+  });
+
+  it('lets push-ups of the same level take turns, never two kinds in one workout and never a harder one (#105)', () => {
+    const family = exerciseLibrary.filter((e) => e.id === 'push-up' || e.variantOf === 'push-up').map((e) => e.id);
+    for (const t of WORKOUT_TEMPLATES) {
+      const all = series(t.id, 12).map((ids) => ids.filter((id) => family.includes(id)));
+      for (const ids of all) expect(ids.length, t.id).toBeLessThanOrEqual(1);
+      for (const id of all.flat()) expect(['push-up', 'wide-push-up', 'close-grip-push-up'], t.id).toContain(id);
+    }
   });
 
   it('brings no journey-only step and no harder variant', () => {
     const used = new Set(series('full-body', 20).flat());
     const usable = new Set(usableExercises(byId('full-body'), exerciseLibrary, knowledgeRules).map((e) => e.id));
-    expect([...used].filter((id) => !usable.has(id))).toEqual([]);
+    expect([...used].filter((id) => !usable.has(id)).sort()).toEqual(['close-grip-push-up', 'wide-push-up']);
   });
 
   it("reads the person's own workouts, latest first, without skipped ones and the session itself", () => {

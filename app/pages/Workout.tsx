@@ -12,6 +12,7 @@ import {
   setSessionLength,
   type Exercise,
   type Id,
+  type IntervalsData,
   type Lang,
   type WorkoutSuggestion,
 } from '../../core/index.ts';
@@ -61,6 +62,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     return () => window.clearInterval(timer);
   }, [mode]);
 
+  // The planned length, kept while a timed workout with its own length is tried out.
+  const lengthBefore = useRef<number>(undefined);
   const finish = useCallback(() => setMode('finished'), []);
   const suggestions = useWorkoutSuggestions(session, exercises);
   const means = session ? meansOf(session) : undefined;
@@ -229,15 +232,22 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const editable = session.status === 'accepted';
   // A day of the own plan is what it is; the plan is where to change it.
   const choosable = editable && !ownDay && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
+  // The clock decides how long a timed workout takes; anything else gets the planned length back.
+  const fitLength = async (times?: IntervalsData) => {
+    if (times) {
+      if (!phases) lengthBefore.current = session.durationMin;
+      await setSessionLength(db, session.id, intervalMinutes(times));
+    } else if (phases && lengthBefore.current) {
+      await setSessionLength(db, session.id, lengthBefore.current);
+    }
+  };
   const take = async (s: WorkoutSuggestion) => {
     const { template: tpl, built } = s;
     await chooseMeans(db, session.id, {
       activityTypeId: tpl.activityTypeId,
       workout: { templateId: tpl.id, exerciseIds: built.exerciseIds },
     });
-    // The clock decides how long a timed workout takes.
-    const times = intervalsOf(tpl, knowledgeRules);
-    if (times) await setSessionLength(db, session.id, intervalMinutes(times));
+    await fitLength(intervalsOf(tpl, knowledgeRules));
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
   };
   const swap = async (from: Exercise, to: Exercise) => {
@@ -264,9 +274,9 @@ export function Workout({ sessionId }: { sessionId: Id }) {
             if (suggestions?.[0]) void take(suggestions[0]);
             return;
           }
-          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID }).then(() =>
-            setStatus(t('means.chosenCoach')),
-          );
+          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID })
+            .then(() => fitLength())
+            .then(() => setStatus(t('means.chosenCoach')));
         }}
       />
     </section>
