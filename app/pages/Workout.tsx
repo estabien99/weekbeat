@@ -367,6 +367,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
 
           <section className="card stack" aria-labelledby="workout-exercises">
             <h3 id="workout-exercises">{t('workout.exercises')}</h3>
+            {editable && !ownDay && <p className="muted small">{t('workout.turns')}</p>}
             <ol className="workout-list">
               {list.map((e) => (
                 <li key={e.id}>
