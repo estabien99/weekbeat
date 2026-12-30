@@ -130,6 +130,15 @@ describe('a start for somebody new to exercise (#288)', () => {
     expect(Math.max(...totals)).toBeLessThanOrEqual(152);
   });
 
+  it('keeps one session a week as long as one of two, and lets it grow as well', () => {
+    const one = { goals: [{ kind: 'sessions' as const, target: 1 }] };
+    expect(mins([], newcomer({ ...one, level: 'intermediate' }))).toEqual([75]);
+    expect(mins([], newcomer(one))).toEqual([30]);
+    const done = (min: number) => mins([log('a', '2026-11-16T18:00', min, 'yoga')], newcomer(one));
+    expect(done(30)).toEqual([35]);
+    expect(done(75)).toEqual([75]);
+  });
+
   it('leaves an own length and an own minutes goal alone', () => {
     expect(mins([], newcomer({ preferredSessionMin: 50 }))).toEqual([50, 50]);
     const goals = [

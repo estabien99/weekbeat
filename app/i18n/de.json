@@ -409,7 +409,9 @@
       "perWeek": "{{count}}×",
       "workBreak": "Mittags (Mo–Fr) ist meine Arbeitspause: 12–13 Uhr, nur was in der Nähe geht",
       "tellNone": "Wähl mindestens eine Zeit.",
-      "tellRoom": "{{days}} Tage gehen, {{count}} werden geplant. Der Rest bleibt frei zum Verschieben.",
+      "tellRoom_one": "{{days}} Tage gehen, einer wird geplant. Der Rest bleibt frei zum Verschieben.",
+      "tellRoom_other": "{{days}} Tage gehen, {{count}} werden geplant. Der Rest bleibt frei zum Verschieben.",
+      "tellOne": "Ein Tag, ein Termin. Dein Wochenziel ist {{count}}×. Reicht dir einer, wähl „1×“.",
       "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr verschiebst du leichter.",
       "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr verschiebst du leichter.",
       "howLong": "Wie lange meistens?",
@@ -2355,7 +2357,8 @@
       "round": "Runde eintragen",
       "lights": "Ich fahre mit Licht",
       "place": "Ort anlegen",
-      "longest": "Strecke eintragen"
+      "longest": "Strecke eintragen",
+      "goal": "Wochenziel ändern"
     }
   },
   "jokes": {

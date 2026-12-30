@@ -409,7 +409,9 @@
       "perWeek": "{{count}}×",
       "workBreak": "Midday (Mon–Fri) is my work break: 12:00–13:00, only what is nearby",
       "tellNone": "Pick at least one time.",
-      "tellRoom": "{{days}} days work, {{count}} get planned. The rest stays free for moving things.",
+      "tellRoom_one": "{{days}} days work, one gets planned. The rest stays free for moving things.",
+      "tellRoom_other": "{{days}} days work, {{count}} get planned. The rest stays free for moving things.",
+      "tellOne": "One day, one session. Your weekly goal is {{count}}×. If one is enough, pick “1×”.",
       "tellFull_one": "One day, one session: one more day makes moving things easier.",
       "tellFull_other": "{{count}} days, {{count}} sessions: one more day makes moving things easier.",
       "howLong": "How long, mostly?",
@@ -2355,7 +2357,8 @@
       "round": "Add your round",
       "lights": "I ride with lights",
       "place": "Add a place",
-      "longest": "Add distance"
+      "longest": "Add distance",
+      "goal": "Change weekly goal"
     }
   },
   "jokes": {

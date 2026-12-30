@@ -112,13 +112,15 @@ export type Slot = `${Weekday}-${Part}`;
 export const slotOf = (day: Weekday, part: Part): Slot => `${day}-${part}`;
 
 /** "Weekbeat wählt" or a fixed number of sessions per week (the choices of the mockup). */
-export const FREQUENCIES = ['auto', 2, 3, 4, 5, 6] as const;
+export const FREQUENCIES = ['auto', 1, 2, 3, 4, 5, 6] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
 /** Usual length of a session in minutes; without one Weekbeat shares the weekly minimum over the sessions. */
 export const LENGTHS = ['auto', 30, 45, 60, 90] as const;
 export type Length = (typeof LENGTHS)[number];
 /** "Weekbeat wählt" stops here, so other free days stay for moving things (owner decision 26.12.2026, #220). */
 const AUTO_MOST = 3;
+/** ... and starts here, also with one free day (owner decision 30.12.2026); "1×" is there for whom one is enough. */
+const AUTO_LEAST = 2;
 
 /**
  * How playful the app is; both parts can be changed under "Ich". The first two bring no tone of their own: without one,
@@ -280,14 +282,16 @@ export function goalOf(
   rules: readonly KnowledgeRule[],
   fixed: readonly FixedDate[] = [],
 ): { sessions: number; sessionMin: number } {
-  const least = Math.min(...FREQUENCIES.filter((f) => f !== 'auto'));
   const sessions =
     frequency === 'auto'
-      ? Math.min(Math.max(daysOf(slots, fixed), least), Math.max(AUTO_MOST, fixed.length))
+      ? Math.min(Math.max(daysOf(slots, fixed), AUTO_LEAST), Math.max(AUTO_MOST, fixed.length))
       : frequency;
-  const minutes = weeklyTarget(rules).moderateMinutes!.min;
-  return { sessions, sessionMin: Math.round(minutes / sessions) };
+  return { sessions, sessionMin: Math.round(weeklyTarget(rules).moderateMinutes!.min / sharedOver(sessions, rules)) };
 }
+
+/** Over how many sessions the weekly minutes are split: one session alone never has to be as long as the whole week. */
+const sharedOver = (sessions: number, rules: readonly KnowledgeRule[]): number =>
+  Math.max(sessions, weeklyTarget(rules).strengthDaysMin ?? 1);
 
 /** On how many days the person could, fixed dates included; with one session a day, the most a week can hold. */
 export const daysOf = (slots: readonly Slot[], fixed: readonly FixedDate[] = []): number =>
@@ -302,8 +306,8 @@ export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { s
   const length = (sessions: number) =>
     lengthOf(c) ??
     (start
-      ? Math.max(SHORT_VARIANT_MIN, Math.round(start.weeklyMinutes / sessions))
-      : Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions));
+      ? Math.max(SHORT_VARIANT_MIN, Math.round(start.weeklyMinutes / sharedOver(sessions, rules)))
+      : Math.round(weeklyTarget(rules).moderateMinutes!.min / sharedOver(sessions, rules)));
   if (c.frequency !== 'auto' || days.length === 0) return { ...goal, sessionMin: length(goal.sessions) };
   const onlyCoach = hobbiesOf(c.tiles, days, c.sports).length === 0;
   const sessions = onlyCoach ? days.length : Math.max(goal.sessions, days.length);

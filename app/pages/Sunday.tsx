@@ -426,7 +426,7 @@ const NOTE_ORDER: NoteKind[] = [
 const rankOf = (n: PlanNote) => (NOTE_ORDER.indexOf(n.kind) + NOTE_ORDER.length + 1) % (NOTE_ORDER.length + 1);
 /** Where the person can change it. */
 const NOTE_LINKS: Partial<
-  Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights' | 'place' | 'longest')[]>
+  Record<NoteKind, ('times' | 'likes' | 'length' | 'round' | 'lights' | 'place' | 'longest' | 'goal')[]>
 > = {
   'no-activity': ['likes'],
   'no-duration': ['length'],
@@ -434,7 +434,7 @@ const NOTE_LINKS: Partial<
   'no-place': ['place'],
   'long-unknown': ['longest'],
   dark: ['times', 'lights'],
-  'goal-short': ['times'],
+  'goal-short': ['times', 'goal'],
 };
 const NOTE_HREF = {
   times: meHash('people'),
@@ -444,6 +444,7 @@ const NOTE_HREF = {
   lights: meHash('mix'),
   place: '#/orte',
   longest: BIG_GOAL_HASH,
+  goal: meHash('mix'),
 } as const;
 
 /** What stands in the coming week and what the planner proposes: take it, change it by hand, or leave it. */
