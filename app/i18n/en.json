@@ -2936,7 +2936,9 @@
     "toCrate": "Back to the record crate",
     "toCratePlain": "Back to the choices",
     "listen": "Listen",
-    "stop": "Stop"
+    "stop": "Stop",
+    "mates": "Goes with it",
+    "pairs": "Play together"
   },
   "pairs": {
     "title": "Two things together",

@@ -2942,7 +2942,9 @@
     "toCrate": "Zurück zur Plattenkiste",
     "toCratePlain": "Zurück zur Auswahl",
     "listen": "Anhören",
-    "stop": "Anhalten"
+    "stop": "Anhalten",
+    "mates": "Passt dazu",
+    "pairs": "Spielen zusammen"
   },
   "pairs": {
     "title": "Zwei Dinge zusammen",

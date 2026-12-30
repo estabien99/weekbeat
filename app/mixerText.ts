@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { GAME_TUNING, MILESTONE_TUNING, isPaused, type Lang, type Profile } from '../core/index.ts';
+import { GAME_TUNING, MILESTONE_TUNING, isPaused, toIsoDate, type Lang, type Profile } from '../core/index.ts';
 import { goalTitle } from './band.ts';
 import { BIG_GOAL_HASH, goalName, goalWhen } from './bigGoal.ts';
 import { challengeText } from './challengeText.ts';
@@ -30,6 +30,13 @@ export interface PadContext {
   world: PathWorld;
   today: string;
 }
+
+/** A pair that has just opened says so for a week. */
+const weekAgo = (today: string) => {
+  const d = new Date(`${today}T12:00`);
+  d.setDate(d.getDate() - 7);
+  return toIsoDate(d);
+};
 
 /** A pad of the mixer in words. */
 export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: PadContext): PadText {
@@ -160,7 +167,7 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
         title: pairName(t, state.pair.id),
         sub: t(state.openedOn ? 'mixer.found' : 'mixer.together'),
         about: state.openedOn
-          ? `${t('pairs.new')} ${pairBell(t, state.pair.id)}`
+          ? `${state.openedOn > weekAgo(today) ? t('pairs.new') : t('pairs.on', { date: dateText(state.openedOn) })} ${pairBell(t, state.pair.id)}`
           : `${t('pairs.how')} ${halves.skill}. ${halves.weeks}.`,
         link: state.openedOn
           ? { href: TRACK_HASH, label: t('journey.challenge.hear') }

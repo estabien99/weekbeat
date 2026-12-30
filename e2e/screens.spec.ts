@@ -4615,7 +4615,8 @@ for (const lang of ['de', 'en'] as const) {
     await expect(spot(page, 'percussion')).toContainText(push);
     await expect(spot(page, 'synth')).toContainText(t.stage.free);
     await expect(page.locator('.stage-week .done')).toHaveCount(2);
-    await expect(page.locator('.stage-cables path')).toHaveCount(2);
+    await expect(page.locator('.stage-cables path:not(.tie)')).toHaveCount(2);
+    await expect(page.locator('.stage-cables .tie')).toHaveCount(1);
     // The names of the places are never broken inside a word.
     const oneLine = async () => {
       const lines = await page
@@ -4853,6 +4854,43 @@ for (const lang of ['de', 'en'] as const) {
     await lcd.getByRole('button', { name: t.mixer.undo }).click();
     await expect(shownPad(page, 'sport:yoga')).toBeFocused();
     expect((await me()).activityMix).toEqual([{ activityTypeId: 'yoga', amount: 'less' }]);
+  });
+
+  test(`two things that go together on the stage (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const me = await firstRow<{ id: string }>(page, 'profiles');
+    await seed(page, { profiles: [{ ...me, hobbies: ['mtb'] }] });
+    const ride = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+    const lcd = display(page);
+    const pairs = page.getByRole('group', { name: t.stage.pairs });
+    await page.goto('/#/pfad');
+    await expect(pairs).toHaveCount(0);
+
+    // The sport says what goes with it; a tap only pulls that record out.
+    await onStage(page, 'bass', ride);
+    await lcd.getByRole('group', { name: t.stage.mates }).getByRole('button').first().click();
+    const crate = crateOf(page, lang);
+    await expect(crate.locator('.crate-asked h4')).toBeFocused();
+    expect(await rows(page, 'journeyRuns')).toEqual([]);
+    await crate.getByRole('button', { name: t.mixer.plugIn }).click();
+    await expect(shownPad(page, 'skill')).toBeFocused();
+
+    // Both are there: a line joins their places, and its name says how far they are.
+    const pair = pairs.getByRole('button', { name: t.pairs.names['trunk-wheels'] });
+    await expect(pair).toBeVisible();
+    await expect(page.locator('.stage-cables .tie')).toHaveCount(1);
+    await expect(lcd.getByRole('group', { name: t.stage.mates })).toHaveCount(0);
+    await pair.click();
+    await expect(lcd).toContainText(t.pairs.how);
+    for (const place of ['bass', 'percussion'] as const) await expect(spot(page, place)).toHaveClass(/ lit/);
+    await check('39d-together');
   });
 
   test(`plug in: a skill onto a free place, another instead, and out again (${lang})`, async ({ page }, info) => {

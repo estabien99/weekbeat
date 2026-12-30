@@ -7,6 +7,7 @@ import {
   activeEnrollment,
   blockActive,
   instrumentOf,
+  isPaused,
   pairHas,
   pathById,
   rhythmPathOf,
@@ -27,7 +28,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { SONG_HASH } from './journeySongs.ts';
-import { placeOfPath } from './mixer.ts';
+import { placeOfPath, type Pad } from './mixer.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
 import { meHash } from './mePages.ts';
 import { isPlain } from './plain.ts';
@@ -254,6 +255,38 @@ export function goesWith(record: CrateRecord, profile: Profile): ActivityType | 
   if (record.kind !== 'journey' || isPlain(profile)) return undefined;
   const pairs = PAIRS.filter((p) => p.journeyIds.includes(record.journey.id));
   return activityCatalogue.find((a) => profile.hobbies.includes(a.id) && pairs.some((p) => pairHas(p, a)));
+}
+
+/** At most this many at once: an idea, not a list to work off. */
+const MATES = 2;
+
+/**
+ * What goes with a sport or with the skill the person learns and is not plugged in yet (a game idea, see PAIRS).
+ * Nothing where they have such a pair already, and none in the plain mode.
+ */
+export function matesOf(
+  pad: Pad,
+  pads: readonly Pad[],
+  input: CrateInput,
+  learning?: Pick<Journey, 'id'>,
+): CrateRecord[] {
+  if (isPlain(input.profile) || isPaused(input.profile, input.today)) return [];
+  const { short, sport } = crateOf(input);
+  if (pad.kind === 'skill') {
+    const pairs = PAIRS.filter((p) => learning && p.journeyIds.includes(learning.id));
+    const plays = activityCatalogue.filter((a) =>
+      pads.some((p) => p.kind === 'sport' && p.activityIds?.includes(a.id)),
+    );
+    if (plays.some((a) => pairs.some((p) => pairHas(p, a)))) return [];
+    return sport
+      .filter((r) => r.kind === 'sport' && r.activity.suggest !== 'never' && pairs.some((p) => pairHas(p, r.activity)))
+      .slice(0, MATES);
+  }
+  if (pad.kind !== 'sport') return [];
+  const pairs = PAIRS.filter((p) => activityCatalogue.some((a) => pad.activityIds?.includes(a.id) && pairHas(p, a)));
+  const has = (id: string) => pairs.some((p) => p.journeyIds.includes(id));
+  if (learning && has(learning.id)) return [];
+  return short.filter((r) => r.kind === 'journey' && has(r.journey.id)).slice(0, MATES);
 }
 
 export interface RecordText {
