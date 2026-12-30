@@ -12,25 +12,21 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
-import { endTime, localeOf } from '../format.ts';
+import { localeOf } from '../format.ts';
 import { optionalNumber } from '../memberships.ts';
 import { DistanceField } from './DistanceField.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import { ActivityOptions } from './ActivityOptions.tsx';
-
-const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-const DAY = 24 * 60;
-/** An end before the start means past midnight, but only for a session up to this long; else it is a typing slip. */
-const LONGEST_PAST_MIDNIGHT = DAY / 2;
+import { StartEnd } from './StartEnd.tsx';
+import { useStartEnd } from '../useStartEnd.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
  * Corrects a logged activity (looking back, issue #65): activity, day, time and length, or removes it when it was
  * logged by mistake. The times are what is mostly wrong, so they stand open; activity and day wait behind "Ändern"
- * (#314). A new start moves the end along, so the length stays until the person sets the end. Only logs made in
- * Weekbeat come here; a device recording stays as it came. A log never lies in the future.
+ * (#314). Only logs made in Weekbeat come here; a device recording stays as it came. A log never lies in the future.
  */
 export function LogEditor({
   profile,
@@ -58,10 +54,7 @@ export function LogEditor({
   );
   const [activity, setActivity] = useState(log.activityTypeId);
   const [day, setDay] = useState(log.start.slice(0, 10));
-  const [time, setTime] = useState(log.start.slice(11, 16));
-  /** `undefined` while the end is empty. */
-  const [duration, setDuration] = useState<number | undefined>(log.durationMin);
-  const [endSet, setEndSet] = useState(false);
+  const times = useStartEnd(log.start.slice(11, 16), log.durationMin);
   const [other, setOther] = useState(false);
   const activityRef = useRef<HTMLSelectElement>(null);
   const [km, setKm] = useState(log.distanceKm === undefined ? '' : kmText(log.distanceKm, lang));
@@ -74,35 +67,25 @@ export function LogEditor({
     if (other) activityRef.current?.focus();
   }, [other]);
 
-  const end = time && duration !== undefined ? endTime(`${day}T${time}`, duration) : '';
-  const setEnd = (value: string) => {
-    setError(null);
-    setEndSet(true);
-    setDuration(value && time ? (minutesOf(value) - minutesOf(time) + DAY) % DAY : undefined);
-  };
   const dayText = (iso: IsoDate) => dayFmt.format(new Date(`${iso}T12:00`));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const now = new Date();
-    const start = `${day}T${time}`;
+    const start = `${day}T${times.time}`;
     if (start > `${toIsoDate(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`) {
       setError(t('errors.future'));
       return;
     }
-    if (duration === undefined) {
-      setError(t('errors.time'));
-      return;
-    }
-    if (endSet && (duration === 0 || (minutesOf(end) < minutesOf(time) && duration > LONGEST_PAST_MIDNIGHT))) {
-      setError(t('errors.endBeforeStart'));
+    if (times.problem) {
+      setError(t(times.problem));
       return;
     }
     try {
       await correctLog(db, log.id, {
         activityTypeId: activity,
         start,
-        durationMin: duration,
+        durationMin: times.duration ?? Number.NaN,
         distanceKm: withKm ? optionalNumber(km) : undefined,
       });
       onDone(t('logEditor.changed'));
@@ -152,26 +135,9 @@ export function LogEditor({
           </button>
         </div>
       )}
-      <div className="row">
-        <label className="inline" htmlFor={`${id}-time`}>
-          <span>{t('logEditor.start')}</span>
-          <input
-            id={`${id}-time`}
-            type="time"
-            value={time}
-            onChange={(e) => {
-              setError(null);
-              setTime(e.target.value);
-            }}
-          />
-        </label>
-        <label className="inline" htmlFor={`${id}-end`}>
-          <span>{t('logEditor.end')}</span>
-          <input id={`${id}-end`} type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
-        </label>
+      <StartEnd times={times} onChange={() => setError(null)}>
         {withKm && <DistanceField value={km} onChange={setKm} />}
-      </div>
-      <p className="muted log-length">{end ? t('today.minutes', { count: duration }) : ''}</p>
+      </StartEnd>
       {error && (
         <p className="error" role="alert">
           {error}

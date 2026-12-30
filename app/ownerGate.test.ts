@@ -7,7 +7,10 @@ import workflow from '../.github/workflows/owner-ok.yml?raw';
  * clears a health hold, asks for consent, shares, imports, exports or deletes belongs in the gate, not here.
  */
 const MODULES = import.meta.glob<string>(
-  ['./{calendar,garmin,invite,saveFile,shareText,startOver,weather}.ts', '../core/model/{db,health,startOver}.ts'],
+  [
+    './{calendar,garmin,googleCalendar,invite,saveFile,shareText,startOver,weather}.ts',
+    '../core/model/{db,health,startOver}.ts',
+  ],
   { query: '?raw', import: 'default', eager: true },
 );
 
@@ -21,8 +24,11 @@ const HARMLESS = [
   ...['inviteFromHash', 'inviteInText', 'healthHold', 'isPaused'],
   // The person's own pause, rest days and answers to "what was this?"; none of them ends a health hold.
   ...['pauseUntil', 'pauseEnded', 'setPause', 'endPause', 'restDayToggled', 'toggleRestDay', 'sortRecording'],
+  // Google Calendar: the client id, reading the state, and the reminder the person picks.
+  ...['GOOGLE_CLIENT_ID', 'DEFAULT_REMIND', 'googleStateId', 'googleStatus', 'canSend', 'peekGoogleRedirect'],
+  'setGoogleRemind',
   // Forgets the result of signing in, not the access.
-  'clearRedirect',
+  ...['clearRedirect', 'clearGoogleRedirect'],
 ];
 
 const calls = [...workflow.matchAll(/^ *calls\+?='(.*)'$/gm)].map((m) => m[1]).join('');
@@ -34,7 +40,7 @@ const exported = Object.values(MODULES).flatMap((code) =>
 
 describe('owner approval gate', () => {
   it('knows every sensitive call', () => {
-    expect(Object.keys(MODULES)).toHaveLength(10);
+    expect(Object.keys(MODULES)).toHaveLength(11);
     // Other ways to export would be missed here.
     expect(Object.values(MODULES).join('\n')).not.toMatch(/^export (default|[{*])/m);
     expect(calls).toContain('clearHealthHold');

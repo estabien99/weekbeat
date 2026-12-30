@@ -48,6 +48,7 @@ import { askFromHash, dayFromHash } from './askHash.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
+import { finishGoogle, watchGoogle } from './googleCalendar.ts';
 import { autoSyncGarmin, finishConnect } from './garmin.ts';
 import { INVITE_HASH } from './invite.ts';
 import { OWN_PLAN_HASH } from './ownPlan.ts';
@@ -183,6 +184,14 @@ export function App() {
     };
     document.addEventListener('visibilitychange', onShow);
     return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
+
+  // Back from signing in at Google (#317), then the calendar follows the plan while the app is open.
+  useEffect(() => {
+    void finishGoogle(new Date()).then((r) => {
+      if (r.kind !== 'none') setHash(location.hash);
+    });
+    return watchGoogle();
   }, []);
 
   const look = active?.look;

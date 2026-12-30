@@ -39,6 +39,7 @@ import { timeText } from '../plannedTime.ts';
 import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
+import { GoogleCalendarNote } from '../components/GoogleCalendarNote.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
 import { BreakCard } from '../components/BreakCard.tsx';
@@ -362,6 +363,7 @@ export function Today({ profile }: { profile: Profile }) {
       )}
 
       {!question && !recorded && !unsorted && <GarminNews profile={profile} state={coach.state} />}
+      <GoogleCalendarNote key={`google-${profile.id}`} profile={profile} onlyWaiting />
 
       <RestartCard profile={profile} now={now} onSaved={setMessage} />
 

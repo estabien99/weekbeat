@@ -28,9 +28,10 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
-import { optionalNumber } from '../memberships.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { StartEnd } from './StartEnd.tsx';
+import { useStartEnd } from '../useStartEnd.ts';
 
 const WORKOUT = 'workout:';
 const ACTIVITY = 'activity:';
@@ -38,8 +39,8 @@ const ACTIVITY = 'activity:';
 const PLAN_DAY = 'plan-day';
 
 /**
- * Adds an own session to a day, or changes a planned one: what (a built-in workout or any activity), day, time and
- * length; a planned session can also be removed. Days run from today to the end of the shown week: past days are
+ * Adds an own session to a day, or changes a planned one: what (a built-in workout or any activity), day, start and
+ * end; a planned session can also be removed. Days run from today to the end of the shown week: past days are
  * logged, not planned. Saved on this device only.
  */
 export function SessionEditor({
@@ -105,8 +106,10 @@ export function SessionEditor({
           : ACTIVITY + (activities[0]?.id ?? ''),
   );
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
-  const [time, setTime] = useState(session ? session.start.slice(11, 16) : defaultTime);
-  const [duration, setDuration] = useState(String(session?.durationMin ?? profile.preferredSessionMin ?? ''));
+  const times = useStartEnd(
+    session ? session.start.slice(11, 16) : defaultTime,
+    session?.durationMin ?? profile.preferredSessionMin,
+  );
   const [effort, setEffort] = useState<Effort | ''>(session?.effort ?? '');
   const [booked, setBooked] = useState(!!session?.booking);
   const [className, setClassName] = useState(session?.booking?.name ?? '');
@@ -139,7 +142,7 @@ export function SessionEditor({
   const pick = (value: string) => {
     setWhat(value);
     const min = timedMin(value);
-    if (min) setDuration(String(min));
+    if (min) times.setDuration(min);
   };
 
   const activity = what.startsWith(ACTIVITY)
@@ -149,8 +152,8 @@ export function SessionEditor({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\d{2}:\d{2}$/.test(time)) {
-      setError(t('errors.time'));
+    if (times.problem) {
+      setError(t(times.problem));
       return;
     }
     let change;
@@ -171,8 +174,8 @@ export function SessionEditor({
     }
     const full = {
       ...change,
-      start: `${date}T${time}`,
-      durationMin: optionalNumber(duration) ?? Number.NaN,
+      start: `${date}T${times.time}`,
+      durationMin: times.duration ?? Number.NaN,
       ...(ride ? { effort: effort || null } : {}),
       ...(booked
         ? { booking: { name: className, ...(cancelBy ? { cancelBy } : {}) }, ...(placeId ? { placeId } : {}) }
@@ -255,23 +258,7 @@ export function SessionEditor({
           ))}
         </select>
       </div>
-      <div className="row">
-        <label className="inline" htmlFor={`${id}-time`}>
-          <span>{t('manualLog.time')}</span>
-          <input id={`${id}-time`} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        </label>
-        <label className="inline" htmlFor={`${id}-duration`}>
-          <span>{t('manualLog.duration')}</span>
-          <input
-            id={`${id}-duration`}
-            inputMode="numeric"
-            autoComplete="off"
-            value={duration}
-            disabled={timedMin(what) !== undefined}
-            onChange={(e) => setDuration(e.target.value)}
-          />
-        </label>
-      </div>
+      <StartEnd times={times} fixedLength={timedMin(what) !== undefined} onChange={() => setError(null)} />
       {booked && (
         <>
           <div className="field">
@@ -302,7 +289,7 @@ export function SessionEditor({
               id={`${id}-cancel`}
               type="datetime-local"
               value={cancelBy}
-              max={`${date}T${time}`}
+              max={`${date}T${times.time}`}
               aria-describedby={`${id}-cancel-hint`}
               onChange={(e) => setCancelBy(e.target.value)}
             />
@@ -327,17 +314,19 @@ export function SessionEditor({
           onNo={() => setRemoving(false)}
         />
       ) : (
-        <div className="actions">
-          <button type="submit">{t('common.save')}</button>
-          <button type="button" className="ghost" onClick={onCancel}>
-            {t('common.cancel')}
-          </button>
+        <>
+          <div className="actions">
+            <button type="submit">{t('common.save')}</button>
+            <button type="button" className="ghost" onClick={onCancel}>
+              {t('common.cancel')}
+            </button>
+          </div>
           {session && (
-            <button type="button" className="ghost" onClick={() => setRemoving(true)}>
+            <button type="button" className="quiet" onClick={() => setRemoving(true)}>
               {t('editor.remove')}
             </button>
           )}
-        </div>
+        </>
       )}
     </form>
   );

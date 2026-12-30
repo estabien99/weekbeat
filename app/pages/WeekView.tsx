@@ -43,7 +43,7 @@ import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu
 import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
 import { RecordedCard } from '../components/RecordedCard.tsx';
 import { RestBanner } from '../components/RestBanner.tsx';
-import { AddToCalendar } from '../components/AddToCalendar.tsx';
+import { IntoCalendar } from '../components/GoogleCalendarNote.tsx';
 import { BandWeek } from '../components/BandWeek.tsx';
 import { AskAlong, MeetLine } from '../components/AskAlong.tsx';
 import { PasteInvite } from '../components/PasteInvite.tsx';
@@ -1000,7 +1000,8 @@ export function WeekView({
             />
           )}
           {view === 'me' && !held && !pausedUntil && (
-            <AddToCalendar
+            <IntoCalendar
+              profile={profile}
               key={key}
               sessions={planned.filter((s) => s.status === 'accepted' && s.start > nowIso)}
               short={snackEntries(snacks ?? [], profile.id, { from: weekStart, last: dayIsos.at(-1)!, nowIso }, lang)}
