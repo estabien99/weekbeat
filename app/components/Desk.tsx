@@ -19,9 +19,11 @@ import { usePathWorld } from '../practiceData.ts';
 import { meterOf, stageOf } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { STEPS_PER_DAY } from '../trackSound.ts';
+import { amountOf, ownSports, plugSport, restSport, setAmount } from '../sport.ts';
 import { useDateText } from '../useDateText.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
 import { Crate } from './Crate.tsx';
+import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
 import { Check } from './ui/Check.tsx';
@@ -192,7 +194,9 @@ export function Desk({
       const isGoal = pad.row === 'goals';
       clear();
       setUnplugged({
-        text: t(isGoal ? 'mixer.unpluggedGoal' : 'mixer.unplugged', { name: title(pad) }),
+        text: t(isGoal ? 'mixer.unpluggedGoal' : pad.kind === 'sport' ? 'crate.sport.off' : 'mixer.unplugged', {
+          name: title(pad),
+        }),
         undo,
         pad: pad.id,
         goal: isGoal,
@@ -236,7 +240,7 @@ export function Desk({
     );
   }
   const offButton = (pad: Pad) => {
-    const go = unplugOf(pad, profile, today);
+    const go = pad.kind === 'sport' ? restSport(pad, profile) : unplugOf(pad, profile, today);
     return (
       go && (
         <button type="button" onClick={() => void takeOut(pad, go)}>
@@ -399,6 +403,16 @@ export function Desk({
               <>
                 {spot && <p className="stage-where">{placeName(spot.place)}</p>}
                 {about(shown)}
+                {ownSports(shown, profile)
+                  .filter((a) => a.suggest !== 'never')
+                  .map((a) => (
+                    <Amount
+                      key={a.id}
+                      label={t('crate.sport.amountOf', { name: a.name[lang] })}
+                      value={amountOf(profile, a.id)}
+                      onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
+                    />
+                  ))}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>
                     {offButton(shown)}
@@ -460,6 +474,13 @@ export function Desk({
             next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
           }}
           onPlug={(r) => void plug(r)}
+          onSport={(activity, amount) =>
+            void save(async () => {
+              const padId = await plugSport(activity, amount, profile);
+              land(padId);
+              setPlugged(padId);
+            })
+          }
           onDrag={setDrag}
         />
       </div>

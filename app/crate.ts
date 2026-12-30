@@ -6,6 +6,7 @@ import {
   PATHS,
   activeEnrollment,
   blockActive,
+  instrumentOf,
   pairHas,
   pathById,
   rhythmPathOf,
@@ -28,21 +29,24 @@ import { NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { SONG_HASH } from './journeySongs.ts';
 import { placeOfPath } from './mixer.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
+import { meHash } from './mePages.ts';
 import { isPlain } from './plain.ts';
 import type { PathWorld } from './practiceData.ts';
+import { playsSport } from './sport.ts';
 import { STORIES } from './stories/index.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { poolJourney, suggestJourneys } from './surpriseJourney.ts';
 import { TRACK_HASH } from './trackData.ts';
 
 /** The record crate on "Entdecken": what else there is, sorted by what the person feels like. */
-export const MOODS = ['you', 'short', 'outside', 'big', 'together', 'music'] as const;
+export const MOODS = ['you', 'sport', 'short', 'outside', 'big', 'together', 'music'] as const;
 export type Mood = (typeof MOODS)[number];
 
 export type CrateRecord = { id: string; href: string } & (
   | { kind: 'journey'; journey: Journey }
   | { kind: 'routine'; path: Path }
   | { kind: 'story'; story: Story }
+  | { kind: 'sport'; activity: ActivityType }
   | { kind: 'big' | 'year' | 'number' | 'block' | 'meet' | 'track' | 'song' }
 );
 
@@ -64,6 +68,41 @@ const journeyRecord = (journey: Journey): CrateRecord & { kind: 'journey' } => (
   kind: 'journey',
   journey,
 });
+
+/** Its id differs from the pad's (`sport:…`): the page finds what to focus by it. */
+export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'sport' } => ({
+  id: `record:${activity.id}`,
+  href: meHash('mix'),
+  kind: 'sport',
+  activity,
+});
+
+/** Done sitting in a wheelchair. */
+const seated = (a: ActivityType) => /wheel(chair|ing)|handbike/.test(a.id);
+
+/**
+ * The sports the person has not picked: what rests first, then one of each kind in turn, new kinds before those they
+ * know. Who does a wheelchair sport sees those first.
+ */
+export function sportRecords(profile: Profile): (CrateRecord & { kind: 'sport' })[] {
+  const own = activityCatalogue.filter((a) => profile.hobbies.includes(a.id));
+  const known = new Set(own.map((a) => a.category));
+  const sits = own.some(seated);
+  const turns = new Map<string, number>();
+  const ranked = activityCatalogue
+    .filter((a) => !playsSport(profile, a.id))
+    .map((activity) => {
+      const turn = turns.get(activity.category) ?? 0;
+      turns.set(activity.category, turn + 1);
+      const rests = own.includes(activity);
+      return {
+        activity,
+        rank: [rests ? 0 : 1, sits && !seated(activity) ? 1 : 0, turn, Number(known.has(activity.category))],
+      };
+    });
+  const by = (a: number[], b: number[]) => a.map((x, i) => x - b[i]!).find((d) => d !== 0) ?? 0;
+  return ranked.sort((a, b) => by(a.rank, b.rank)).map((r) => sportRecord(r.activity));
+}
 
 /** The goals there is room for: one big goal, and one of each kind that only adds up. More are on their pages. */
 export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
@@ -149,6 +188,7 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
       ...number,
       ...first(breaks),
     ].filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i),
+    sport: sportRecords(profile),
     short: [...journeyRecords.filter((r) => !pool(r)), ...breaks, ...number, ...block],
     outside: [
       ...journeyRecords.filter((r) => r.kind === 'journey' && OUTSIDE.has(r.journey.id)),
@@ -169,6 +209,7 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
 /** The instruments a record makes play. A skill brings the routine of its kind along where none is running. */
 const placesOf = (r: CrateRecord, alone: (journey: Journey) => boolean): Instrument[] => {
   if (r.kind === 'routine') return [placeOfPath(r.path)];
+  if (r.kind === 'sport') return [instrumentOf(r.activity)];
   if (r.kind !== 'journey') return [];
   const brings = alone(r.journey) && pathById(rhythmPathOf(r.journey));
   return [poolJourney(r.journey) ? 'synth' : 'percussion', ...(brings ? [placeOfPath(brings)] : [])];
@@ -180,25 +221,30 @@ export function stagePlaces(record: CrateRecord, { profile, world, runs }: Crate
   return placesOf(record, (j) => !walking && !runs.some((r) => r.journeyId === j.id));
 }
 
-/** The records that make one instrument play: what rests first, then routines, then skills. */
+/** The records that make one instrument play: what rests first, then routines, skills and sports. */
 export function crateFor(place: Instrument, input: CrateInput): CrateRecord[] {
-  const { short, big } = crateOf(input);
+  const { short, big, sport } = crateOf(input);
   const rests = (r: CrateRecord) =>
-    r.kind === 'journey' && input.runs.some((x) => x.resting && x.journeyId === r.journey.id);
-  const rank = (r: CrateRecord) => (rests(r) ? 0 : r.kind === 'routine' ? 1 : 2);
-  return [...new Map([...short, ...big].map((r) => [r.id, r])).values()]
+    (r.kind === 'journey' && input.runs.some((x) => x.resting && x.journeyId === r.journey.id)) ||
+    (r.kind === 'sport' && input.profile.hobbies.includes(r.activity.id));
+  const rank = (r: CrateRecord) => (rests(r) ? 0 : r.kind === 'routine' ? 1 : r.kind === 'journey' ? 2 : 3);
+  return [...new Map([...short, ...big, ...sport].map((r) => [r.id, r])).values()]
     .filter((r) => stagePlaces(r, input).includes(place))
     .sort((a, b) => rank(a) - rank(b));
 }
 
-/** "Surprise me": something at home that goes onto the stage, never the one just shown. */
+/** "Surprise me": something that goes onto the stage, never the one just shown; no sport Weekbeat cannot suggest. */
 export function surpriseRecord(
   records: readonly CrateRecord[],
   shown?: string,
   random: () => number = Math.random,
 ): CrateRecord | undefined {
   const open = [...new Map(records.map((r) => [r.id, r])).values()].filter(
-    (r) => r.id !== shown && (r.kind === 'routine' || (r.kind === 'journey' && !poolJourney(r.journey))),
+    (r) =>
+      r.id !== shown &&
+      (r.kind === 'routine' ||
+        (r.kind === 'journey' && !poolJourney(r.journey)) ||
+        (r.kind === 'sport' && r.activity.suggest !== 'never')),
   );
   return open[Math.floor(random() * open.length)];
 }
@@ -242,6 +288,13 @@ export function recordText(record: CrateRecord, t: TFunction, lang: Lang): Recor
             : t('crate.routine.opens'),
       };
     }
+    case 'sport':
+      return {
+        title: record.activity.name[lang],
+        does: t('crate.sport.does', { kind: t(`activityCategories.${record.activity.category}`) }),
+        feeds: t('crate.sport.feeds', { place: t(`stage.places.${instrumentOf(record.activity)}`) }),
+        opens: t('crate.sport.opens'),
+      };
     case 'story':
       return {
         title: record.story.name[lang],

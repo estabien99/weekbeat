@@ -1,0 +1,127 @@
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PAIRS, isPaused, pairHas, type ActivityType, type Lang, type Profile } from '../../core/index.ts';
+import { journeys } from '../../exercises/journeys/index.ts';
+import { recordText, sportRecord } from '../crate.ts';
+import { isPlain } from '../plain.ts';
+import { SPORT_AMOUNTS, amountOf, type SportAmount } from '../sport.ts';
+import { ActivityOptions } from './ActivityOptions.tsx';
+
+/** Less, normal or more of a sport. */
+export function Amount({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: SportAmount;
+  onChange: (amount: SportAmount) => void;
+}) {
+  const { t } = useTranslation();
+  const name = useId();
+  return (
+    <fieldset className="sport-amount">
+      <legend>{label}</legend>
+      <div>
+        {SPORT_AMOUNTS.map((a) => (
+          <label key={a}>
+            <input type="radio" name={name} checked={a === value} onChange={() => onChange(a)} />
+            <span>{t(`mix.${a}`)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** A sport pulled out of the crate: how much of it, and what it changes; nothing is saved before the tap. */
+export function AskedSport({
+  activity,
+  profile,
+  today,
+  onPlug,
+  onBack,
+}: {
+  activity: ActivityType;
+  profile: Profile;
+  today: string;
+  onPlug: (activity: ActivityType, amount: SportAmount) => void;
+  onBack: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const [amount, setAmount] = useState(amountOf(profile, activity.id));
+  const record = sportRecord(activity);
+  const shown = recordText(record, t, lang);
+  const rests = isPaused(profile, today);
+  const never = activity.suggest === 'never';
+  const pair = isPlain(profile) ? undefined : PAIRS.find((p) => pairHas(p, activity));
+  const skill = journeys.find((j) => pair?.journeyIds.includes(j.id));
+  return (
+    <div className="mixer-lcd crate-asked">
+      <h4 className="mixer-name" tabIndex={-1} data-shown={record.id}>
+        {rests ? shown.title : t('crate.with', { name: shown.title })}
+      </h4>
+      <dl>
+        {(['does', 'feeds', 'opens'] as const).map((k) => (
+          <div key={k}>
+            <dt>{t(`crate.${k}`)}</dt>
+            <dd>{shown[k]}</dd>
+          </div>
+        ))}
+      </dl>
+      {skill && <p>{t('crate.sport.pair', { name: skill.name[lang] })}</p>}
+      {rests ? (
+        <p>{t('mixer.ask.rest')}</p>
+      ) : (
+        <>
+          {!never && <Amount label={t('crate.sport.amount')} value={amount} onChange={setAmount} />}
+          <p>{t(never ? 'crate.sport.never' : 'crate.sport.hint')}</p>
+        </>
+      )}
+      <div className="mixer-acts">
+        {!rests && (
+          <button type="button" className="main" onClick={() => onPlug(activity, never ? 'normal' : amount)}>
+            {t('mixer.plugIn')}
+          </button>
+        )}
+        <button type="button" onClick={onBack}>
+          {t('crate.putBack')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Every sport by name, for those who know what they want; the button opens it, so arrow keys can look around. */
+export function SportPicker({
+  sports,
+  onPick,
+}: {
+  sports: readonly ActivityType[];
+  onPick: (activity: ActivityType) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const id = useId();
+  const [picked, setPicked] = useState('');
+  const activity = sports.find((a) => a.id === picked);
+  const sorted = [...sports].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+  if (sports.length === 0) return null;
+  return (
+    <div className="sport-picker">
+      <label htmlFor={id}>{t('crate.sport.all')}</label>
+      <div>
+        <select id={id} value={activity ? picked : ''} onChange={(e) => setPicked(e.target.value)}>
+          <option value="">{t('crate.sport.choose')}</option>
+          <ActivityOptions activities={sorted} hobbies={[]} />
+        </select>
+        {activity && (
+          <button type="button" className="ghost" onClick={() => onPick(activity)}>
+            {t('crate.look', { name: activity.name[lang] })}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

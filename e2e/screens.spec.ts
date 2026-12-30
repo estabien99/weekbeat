@@ -4760,6 +4760,63 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.locator('.stage-week .lit')).toHaveCount(0);
   });
 
+  test(`sports in the crate: less, normal or more, and out again (${lang})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const lcd = display(page);
+    const crate = crateOf(page, lang);
+    const c = t.crate.sport;
+    const [yoga, tennis] = ['Yoga', 'Tennis'];
+    const me = () => firstRow<{ hobbies: string[]; activityMix?: object[] }>(page, 'profiles');
+    await page.goto('/#/pfad');
+    await crate.getByRole('button', { name: t.crate.moods.sport, exact: true }).click();
+    await expect(crate.locator('.crate-cover').first()).toContainText(c.tag);
+    await check('39a-crate-sports');
+
+    // Every sport by name. One Weekbeat never suggests says so and asks for no amount.
+    const pick = async (name: string) => {
+      await crate.getByLabel(c.all).selectOption({ label: name });
+      await crate.getByRole('button', { name: t.crate.look.replace('{{name}}', name) }).click();
+      await expect(crate.locator('.crate-asked h4')).toBeFocused();
+    };
+    await pick(tennis);
+    await expect(crate).toContainText(c.never);
+    await expect(crate.getByRole('radio')).toHaveCount(0);
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+
+    // How much of it, then in; nothing is saved before that, and the week stays.
+    await pick(yoga);
+    await expect(spot(page, 'melody')).toHaveClass(/ maybe/);
+    await expect(crate.getByRole('radio', { name: t.mix.normal, exact: true })).toBeChecked();
+    await crate.getByRole('radio', { name: t.mix.more, exact: true }).check();
+    await check('39b-sport-out');
+    expect((await me()).hobbies).not.toContain('yoga');
+    const planned = await rows(page, 'plannedSessions');
+    await crate.getByRole('button', { name: t.mixer.plugIn }).click();
+    await expect(shownPad(page, 'sport:yoga')).toBeFocused();
+    await expect(lcd).toContainText(t.mixer.plugged);
+    await expect(spot(page, 'melody')).toHaveClass(/ plays/);
+    expect((await me()).activityMix).toEqual([{ activityTypeId: 'yoga', amount: 'more' }]);
+    expect(await rows(page, 'plannedSessions')).toEqual(planned);
+    await check('39c-sport-plugged');
+
+    // Changed on the stage, saved at once; out, and undo brings it back as it was.
+    await lcd.getByRole('radio', { name: t.mix.less, exact: true }).click();
+    await expect(lcd.getByRole('radio', { name: t.mix.less, exact: true })).toBeChecked();
+    await lcd.getByRole('button', { name: t.mixer.unplug }).click();
+    await expect(lcd).toContainText(c.off.replace('{{name}}', yoga));
+    await expect(spot(page, 'melody')).toContainText(t.stage.free);
+    await lcd.getByRole('button', { name: t.mixer.undo }).click();
+    await expect(shownPad(page, 'sport:yoga')).toBeFocused();
+    expect((await me()).activityMix).toEqual([{ activityTypeId: 'yoga', amount: 'less' }]);
+  });
+
   test(`plug in: a skill onto a free place, another instead, and out again (${lang})`, async ({ page }, info) => {
     const project = info.project.name;
     const check = async (name: string) => {
@@ -4782,7 +4839,7 @@ for (const lang of ['de', 'en'] as const) {
     await spot(page, 'melody').click();
     await expect(crate).toContainText(t.crate.for.replace('{{place}}', t.stage.places.melody));
     await expect(crate.locator('.crate-cover').first()).toContainText(t.mixer.routine);
-    await expect(crate.getByRole('link', { name: m.toSports })).toBeVisible();
+    await expect(crate.getByLabel(t.crate.sport.all)).toBeVisible();
     await check('38a-free-place');
 
     // Pulled out: it says what it asks and brings along, and the stage shows where; nothing starts before the tap.
