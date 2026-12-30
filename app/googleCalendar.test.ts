@@ -297,14 +297,14 @@ describe('disconnecting', () => {
   });
 
   it('sends Google’s key to Google only when everything goes', async () => {
-    const urls: string[] = [];
+    const asked: { host: string; sent: string }[] = [];
     const states = [(await state())!, { id: 'intervals-icu:p1', enabledAt: '', accessToken: 'other' }];
     const unrevoked = await revokeAll(states, ((url: string, init?: RequestInit) => {
-      urls.push(`${new URL(url).host} ${JSON.stringify([String(init?.body), init?.headers])}`);
+      asked.push({ host: new URL(url).host, sent: JSON.stringify([String(init?.body), init?.headers]) });
       return Promise.reject(new TypeError('offline'));
     }) as typeof fetch);
     expect(unrevoked).toBe(1);
-    expect(urls.find((u) => u.includes('key'))).toMatch(/^oauth2\.googleapis\.com/);
-    expect(urls.filter((u) => u.includes('"token=key"') || u.includes('Bearer key'))).toHaveLength(1);
+    const withKey = asked.filter(({ sent }) => sent.includes('token=key') || sent.includes('Bearer key'));
+    expect(withKey.map(({ host }) => host)).toEqual(['oauth2.googleapis.com']);
   });
 });
