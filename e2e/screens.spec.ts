@@ -5159,6 +5159,61 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.getByText(t.journey.resting)).toHaveCount(0);
   });
 
+  test(`something new on Heute: last week as a record, then a thing to try, and the shelf (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await runSetup(page, lang, [['wednesday', 'evening']], ['mtb']);
+    const news = page.locator('.news-card');
+    await expect(page.locator('.day-snack')).toBeVisible();
+    await expect(news).toHaveCount(0);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const log = (id: string, start: string, activityTypeId: string) => ({
+      id,
+      profileId: alex.id,
+      activityTypeId,
+      start,
+      durationMin: 60,
+      source: 'manual',
+    });
+    await seed(page, {
+      loggedActivities: [log('a', '2026-11-10T18:00', 'mtb'), log('b', '2026-11-12T18:00', 'yoga')],
+    });
+    // Wednesday: last week is a finished record.
+    await expect(news).toContainText(t.news.record.eyebrow);
+    await check('41a-news-record');
+    await news.getByRole('button', { name: t.news.close }).click();
+    await expect(page.getByText(t.news.away)).toBeFocused();
+    await expect(news).toHaveCount(0);
+
+    // The next visit has something to try; it opens on "Entdecken", where "When?" is asked.
+    await page.reload();
+    await expect(news).toContainText(t.news.try.eyebrow);
+    const name = (await news.getByRole('heading').textContent())!;
+    await check('41b-news-try');
+    await news.getByRole('link', { name: t.news.try.open }).click();
+    await expect(page.locator('.crate-asked [data-shown]')).toBeFocused();
+    await expect(page.locator('.crate-asked')).toContainText(name);
+    await check('41c-news-opened');
+
+    // Below the crate: what was tried. And nothing more on Heute this week.
+    await page.goto('/#/pfad');
+    const shelf = page.locator('.crate-tried');
+    await shelf.locator('summary').click();
+    await expect(shelf.getByRole('listitem')).toHaveCount(2);
+    await check('41d-crate-tried');
+    await page.goto('/#/');
+    await page.reload();
+    await expect(page.locator('.week-card, .day-snack').first()).toBeVisible();
+    await expect(news).toHaveCount(0);
+  });
+
   test(`breaks and sports in the week: picked days, one tap for done, and undo (${lang})`, async ({ page }, info) => {
     test.setTimeout(60_000);
     const project = info.project.name;

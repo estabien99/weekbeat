@@ -14,6 +14,7 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { AIM_HASH } from '../aim.ts';
 import { comingBack, hardFits } from '../comingBack.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
@@ -159,6 +160,9 @@ export function ComingBackCard({
           {t('back.no')}
         </button>
       </div>
+      <p>
+        <a href={AIM_HASH}>{t('back.goal')}</a>
+      </p>
     </section>
   );
 }

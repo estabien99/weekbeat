@@ -77,7 +77,8 @@
     "hardReady": "Dein kurzes, hartes Training steht bereit. Die Uhr führt dich durch.",
     "friend": "Mit jemandem verabreden",
     "no": "Brauche ich nicht",
-    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig."
+    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig.",
+    "goal": "Passt dein Ziel noch?"
   },
   "restart": {
     "title": "Klein wieder anfangen?",
@@ -192,6 +193,26 @@
     },
     "why": "Warum das?",
     "km": "Wie viele Kilometer waren es?"
+  },
+  "news": {
+    "close": "Nicht jetzt",
+    "away": "Alles klar. Mehr gibt es unter „Entdecken“.",
+    "level": {
+      "eyebrow": "Neu diese Woche",
+      "title": "Level {{level}} erreicht",
+      "text": "Das kam durch das, was du gemacht hast. Ein Level geht nie verloren.",
+      "open": "Fortschritt ansehen"
+    },
+    "record": {
+      "eyebrow": "Deine letzte Woche als Platte",
+      "title": "„{{name}}“ ist fertig",
+      "text": "Alles, was du letzte Woche gemacht hast, spielt darauf.",
+      "open": "Anhören"
+    },
+    "try": {
+      "eyebrow": "Diese Woche mal etwas Neues?",
+      "open": "Ansehen"
+    }
   },
   "path": {
     "title": "Entdecken",
@@ -1109,7 +1130,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum), welche Neuigkeiten auf „Heute“ du schon geöffnet oder weggelegt hast (mit der Woche) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -1138,7 +1159,7 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 28. Dezember 2026",
+    "updated": "Stand: 30. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
@@ -2957,7 +2978,9 @@
       "tag": "Sport",
       "rests": "ruht gerade",
       "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
-    }
+    },
+    "tried": "Schon ausprobiert",
+    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast."
   },
   "stage": {
     "goal": "Dein Ziel",

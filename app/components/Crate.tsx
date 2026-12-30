@@ -14,6 +14,7 @@ import {
   recordText,
   sportRecord,
   surpriseRecord,
+  triedOf,
   type CrateInput,
   type CrateRecord,
   type Mood,
@@ -89,6 +90,7 @@ export function Crate({
   const pages = Math.max(1, Math.ceil(records.length / size));
   const from = (page % pages) * size;
   const covers = records.slice(from, from + size);
+  const tried = triedOf({ profile, world, runs: data.runs });
   const turn = (to: Mood) => {
     if (asked) onAsk(undefined);
     onPlace(undefined);
@@ -197,6 +199,24 @@ export function Crate({
                 {t(now === 'short' ? 'crate.all' : 'crate.allRoutines')}
               </a>
             </p>
+          )}
+          {!place && tried.length > 0 && (
+            <details className="crate-tried">
+              <summary>{t('crate.tried')}</summary>
+              <p className="muted">{t('crate.triedText')}</p>
+              <ul>
+                {tried.map((r) => (
+                  <li key={r.id}>
+                    <RecordCover record={r} />
+                    {r.kind === 'sport' ? (
+                      <span>{recordText(r, t, lang).title}</span>
+                    ) : (
+                      <a href={r.href}>{recordText(r, t, lang).title}</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </>
       )}
