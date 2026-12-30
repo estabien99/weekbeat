@@ -434,11 +434,11 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '4f-ride-kind', project, lang);
       await page.getByLabel(t.editor.what).selectOption({ label: 'Yoga' });
       await expect(page.getByLabel(t.editor.ride)).toHaveCount(0);
-      await page.getByLabel(t.manualLog.time).fill('19:00');
-      await page.getByLabel(t.manualLog.duration).fill('0');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('19:00');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:00');
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.durationMin);
-      await page.getByLabel(t.manualLog.duration).fill('20');
+      await expect(page.getByRole('alert')).toHaveText(t.errors.endBeforeStart);
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:20');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4f-own-session', project, lang);
@@ -449,7 +449,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(own).toContainText(lang === 'de' ? 'Deine eigene Einheit' : 'Your own session');
       await own.getByRole('button', { name: t.editor.edit }).click();
       await expect(page.getByRole('heading', { name: t.editor.editTitle })).toBeFocused();
-      await page.getByLabel(t.manualLog.duration).fill('30');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:30');
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
       await expect(page.getByRole('status').filter({ hasText: t.editor.changed })).toBeVisible();
       await expect(own).toContainText('19:00–19:30');
@@ -1346,7 +1346,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await friend.click();
       await expect(page.getByRole('heading', { name: t.editor.addTitle })).toBeFocused();
-      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('45');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('18:45');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
@@ -2199,7 +2200,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: fullBody, level: 2 })).toBeFocused();
       await expect(page).toHaveTitle(title(fullBody));
       await expect(tab(page, t.nav.today)).toHaveAttribute('aria-current', 'page');
-      await expect(page.getByText(w.sets.replace('{{min}}', '2').replace('{{max}}', '3'))).toBeVisible();
+      await expect(page.getByText(w.sets.replace('{{min}}', '1').replace('{{max}}', '3'))).toBeVisible();
+      // New to exercise: one set is enough in the first two weeks (#230).
+      await expect(page.getByText(w.easyStart)).toBeVisible();
       await expect(page.getByText(w.stopOnPain)).toBeVisible();
       await expect(page.locator('.workout-list > li')).toHaveCount(7);
 
@@ -2221,24 +2224,100 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '12-workout', project, lang);
 
-      // Guided run-through: sets within the sourced 2–3, then on to the next exercise.
-      await page.getByRole('button', { name: w.start }).click();
+      // Guided run-through: own numbers, the rest in between, then on to the next exercise after one set.
+      const at = (min: number, sec: number) => page.clock.setFixedTime(new Date(2026, 10, 18, 10, min, sec));
       const run = (n: number) =>
         w.runTitle.replace('{{name}}', fullBody).replace('{{n}}', String(n)).replace('{{total}}', '7');
+      const number = page.locator('#workout-number');
+      const reps = (list: string) => w.numbers.reps.replace('{{list}}', list);
+      await page.getByRole('button', { name: w.start }).click();
       await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
       await expect(page.getByRole('button', { name: w.nextExercise })).toHaveCount(0);
+      await expect(page.getByRole('timer')).toHaveCount(0);
+      await number.fill('0');
       await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.reps);
+      await number.fill('10');
       await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10')))).toBeVisible();
+      await expect(number).toHaveValue('10');
+      await at(0, 42);
+      await expect(page.getByRole('timer')).toHaveText('0:42');
+      await page.getByRole('button', { name: t.setDone.less }).click();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
       await shot(page, '12b-workout-run', project, lang);
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10, 9')))).toBeVisible();
+
+      // A rest of one minute, if the person wants one: it counts down, says so at the end and moves nothing on.
+      await page.getByLabel(w.restClock.length).selectOption('60');
+      await at(1, 0);
+      await expect(page.getByRole('timer')).toHaveText('0:42');
+      await at(2, 0);
+      await expect(page.getByText(w.restClock.over)).toBeVisible();
+      await expect(page.getByRole('timer')).toHaveText('0:00');
+
+      // Back to a set and correct it.
+      await page.getByRole('button', { name: w.setBack }).click();
+      await expect(number).toHaveValue('9');
+      await number.fill('8');
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10, 8')))).toBeVisible();
       await page.getByRole('button', { name: w.nextExercise }).click();
       await expect(page.getByRole('heading', { name: run(2) })).toBeFocused();
+      await expect(number).toHaveValue('');
+
+      // Interrupted: the page goes on after the last set with a number.
+      await page.reload();
+      await page.getByRole('button', { name: w.resume }).click();
+      await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
+      await expect(page.getByRole('heading', { name: /3 \(1–3/ })).toBeVisible();
       await page.getByRole('button', { name: w.stop }).click();
       await expect(page.getByRole('heading', { name: w.finishedTitle })).toBeFocused();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 8'));
       await page.getByRole('button', { name: w.log }).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.locator('.hero p.ok', { hasText: t.plan.statusDone })).toHaveCount(1);
+
+      // The next workout with the same exercise shows them, and starts from them.
+      const first = await firstRow<{ id: string; workout: object; start: string }>(page, 'plannedSessions');
+      await seed(page, {
+        plannedSessions: [{ ...first, id: 'next-one', start: '2026-12-04T18:00', status: 'accepted' }],
+      });
+      await page.clock.setFixedTime(new Date(2026, 11, 4, 18, 0));
+      await page.goto('/#/workout/next-one');
+      const lastTime = page.getByText(reps('10, 8'));
+      await expect(lastTime).toBeVisible();
+      // More than two weeks later the usual two sets are back.
+      await expect(page.getByText(w.easyStart)).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12c-workout-last-time', project, lang);
+      await page.getByRole('button', { name: w.start }).click();
+      await expect(lastTime).toBeVisible();
+      await expect(number).toHaveValue('10');
+      await expect(page.getByText(w.numberFromLast)).toBeVisible();
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(number).toHaveValue('8');
+      // Stopping keeps a number typed just before, never one that was only filled in.
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10')))).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12d-workout-run-again', project, lang);
+      await page.getByRole('button', { name: w.stop }).click();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 8'));
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12e-workout-numbers', project, lang);
+      await expect(page.locator('.workout-numbers')).toContainText(new RegExp(`(^|\\D)${reps('10')}`));
+      await page.getByRole('button', { name: w.backToSets }).click();
+      await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
+      await number.fill('12');
+      await page.getByRole('button', { name: w.stop }).click();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 12'));
     });
   });
 }
@@ -2269,8 +2348,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.editor.add }).click();
       await page.getByLabel(t.booking.is).check();
       await page.getByLabel(t.editor.what, { exact: true }).selectOption({ label: 'Yoga' });
-      await page.getByLabel(t.manualLog.time, { exact: true }).fill('18:30');
-      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('60');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('18:30');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:30');
       await page.getByLabel(t.booking.name, { exact: true }).fill('Yoga Flow');
       await page.getByLabel(t.booking.place, { exact: true }).selectOption({ label: 'Studio am Park' });
       await page.getByLabel(t.booking.cancelBy, { exact: true }).fill('2026-11-18T19:30');
@@ -2935,6 +3014,130 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+/** Answers for Google: the sign-in sends the person straight back, and the calendar keeps its events. */
+async function fakeGoogle(page: Page) {
+  const events = new Map<string, { summary: string; start: { dateTime: string } }>();
+  const signIns: URL[] = [];
+  const revoked: string[] = [];
+  const cors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'authorization,content-type',
+    'access-control-allow-methods': '*',
+  };
+  await page.route('https://accounts.google.com/**', async (r) => {
+    const url = new URL(r.request().url());
+    signIns.push(url);
+    const back = new URL(url.searchParams.get('redirect_uri')!);
+    back.hash = new URLSearchParams({
+      access_token: 'e2e-google',
+      expires_in: '3599',
+      scope: url.searchParams.get('scope')!,
+      state: url.searchParams.get('state')!,
+    }).toString();
+    await r.fulfill({ status: 302, headers: { location: back.href } });
+  });
+  await page.route('https://www.googleapis.com/calendar/v3/**', async (r) => {
+    const req = r.request();
+    const id = /events\/(\w+)$/.exec(req.url())?.[1];
+    if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+    if (req.method() === 'DELETE') {
+      if (id) events.delete(id);
+      return r.fulfill({ status: 204, headers: cors });
+    }
+    if (/events/.test(req.url())) {
+      const event = req.postDataJSON() as { id: string; summary: string; start: { dateTime: string } };
+      events.set(event.id, event);
+    }
+    return r.fulfill({ json: { id: 'e2e@group.calendar.google.com' }, headers: cors });
+  });
+  await page.route('https://oauth2.googleapis.com/revoke', async (r) => {
+    revoked.push(r.request().postData() ?? '');
+    await r.fulfill({ status: 200, body: '', headers: cors });
+  });
+  return { events, signIns, revoked };
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const g = t.google;
+
+  test.describe(`${lang} google calendar`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`google calendar: consent, the plan at Google, a change, one tap later, disconnect (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const google = await fakeGoogle(page);
+      // A day still ahead, so there is something to send.
+      await runSetup(page, lang, [['friday', 'evening']]);
+      await expect.poll(async () => (await rows(page, 'plannedSessions')).length).toBeGreaterThan(0);
+      await openMe(page, lang, 'verbindungen');
+      const card = page.locator('.google-card');
+      const connect = card.getByRole('button', { name: g.connect });
+      await expect(connect).toBeDisabled();
+      await card.getByText(g.howTitle).click();
+      await card.getByRole('checkbox').check();
+      await card.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '38a-google-consent', project, lang);
+      await connect.click();
+
+      // Back from Google: the plan goes over by itself, and the key is gone from the address.
+      await expect(card.getByText(g.upToDate)).toBeVisible();
+      await expect(page).toHaveURL(/#\/ich\/verbindungen$/);
+      expect(google.signIns[0]!.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/calendar.app.created');
+      expect(google.events.size).toBeGreaterThan(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await card.scrollIntoViewIfNeeded();
+      await shot(page, '38b-google-connected', project, lang);
+
+      // Moved while the key works: the event follows without a tap.
+      const [session] = (await rows<{ id: string; start: string; status: string }>(page, 'plannedSessions')).filter(
+        (s) => s.status === 'accepted',
+      );
+      const move = (time: string) =>
+        seed(page, { plannedSessions: [{ ...session!, start: `${session!.start.slice(0, 10)}T${time}` }] });
+      const sentStarts = () => [...google.events.values()].map((e) => e.start.dateTime);
+      const zoned = await page.evaluate((s) => new Date(s).toISOString(), `${session!.start.slice(0, 10)}T20:15`);
+      await move('20:15');
+      await expect.poll(sentStarts).toContain(zoned);
+
+      // The key has run out: Heute says that a change waits, and one tap brings it over.
+      const [state] = (await rows<{ id: string }>(page, 'connectors')).filter((c) =>
+        c.id.startsWith('google-calendar:'),
+      );
+      await seed(page, { connectors: [{ ...state!, tokenUntil: '2026-11-18T00:00:00.000Z' }] });
+      await move('20:45');
+      await page.goto('/#/');
+      const note = page.getByRole('region', { name: g.title });
+      await expect(note).toContainText(g.waiting_one);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await note.scrollIntoViewIfNeeded();
+      await shot(page, '38c-google-waiting', project, lang);
+      await note.getByRole('button', { name: g.send }).click();
+      await expect(note).toHaveCount(0);
+      await expect(page).toHaveURL(/#\/$/);
+      const later = await page.evaluate((s) => new Date(s).toISOString(), `${session!.start.slice(0, 10)}T20:45`);
+      await expect.poll(sentStarts).toContain(later);
+      expect(google.signIns).toHaveLength(2);
+
+      // Disconnect withdraws the access; the calendar stays.
+      await openMe(page, lang, 'verbindungen');
+      await card.getByRole('button', { name: g.disconnect, exact: true }).click();
+      await expect(card.getByText(g.disconnected)).toBeVisible();
+      expect(google.revoked).toEqual(['token=e2e-google']);
+      expect(google.events.size).toBeGreaterThan(0);
+      await expect(connect).toBeVisible();
+    });
+  });
+}
+
 test('has a Content-Security-Policy and no violations', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => {
@@ -2947,7 +3150,14 @@ test('has a Content-Security-Policy and no violations', async ({ page }) => {
   // Every host a connector declares, and nothing else (#118).
   const connect = csp?.split(';').find((d) => d.trim().startsWith('connect-src'));
   expect(connect?.trim().split(/\s+/).slice(1).sort()).toEqual(
-    ["'self'", 'https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://intervals.icu'].sort(),
+    [
+      "'self'",
+      'https://api.open-meteo.com',
+      'https://geocoding-api.open-meteo.com',
+      'https://intervals.icu',
+      'https://oauth2.googleapis.com',
+      'https://www.googleapis.com',
+    ].sort(),
   );
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
   // The service worker registers under the policy.
@@ -3277,7 +3487,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.locator('.strip-day').nth(3).click();
       // An own session has a time from the start there, too.
       await day.getByRole('button', { name: t.editor.add }).click();
-      await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');
+      await expect(day.getByLabel(t.logEditor.start, { exact: true })).toHaveValue('18:00');
       await page.getByRole('button', { name: t.common.cancel, exact: true }).click();
 
       // A session of next week comes forward into this one, done right now.
@@ -3299,6 +3509,35 @@ for (const lang of ['de', 'en'] as const) {
       await page.locator('.strip-day').nth(2).click();
       await expect(day.locator('.session.accepted')).toContainText('10:00–10:30');
       await expect(day.locator('.session.accepted').getByRole('button', { name: t.plan.done })).toBeVisible();
+    });
+
+    test(`a session moved from next week stays when that week is planned again (${lang})`, async ({ page }) => {
+      await runSetup(page, lang, [['friday', 'evening']], ['run']);
+      const day = page.locator('.day');
+      const accepted = day.locator('.session.accepted');
+      const take = day.locator('.session.proposed').getByText(t.plan.accept, { exact: true });
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await page.locator('.strip-day').nth(4).click();
+      await take.click();
+      await expect(accepted).toHaveCount(1);
+      // Into this week, on Thursday.
+      await accepted.getByText(t.editor.edit, { exact: true }).click();
+      await page.getByLabel(t.manualLog.day, { exact: true }).selectOption('2026-11-19');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(accepted).toHaveCount(0);
+      // The freed slot is proposed and accepted again: now there are both.
+      await page
+        .getByRole('button', { name: t.plan.remake })
+        .or(page.getByRole('button', { name: t.plan.make }))
+        .click();
+      await page.locator('.strip-day').nth(4).click();
+      await take.click();
+      await expect(accepted).toHaveCount(1);
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await page.locator('.strip-day').nth(3).click();
+      await expect(accepted).toHaveCount(1);
     });
 
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
@@ -5923,7 +6162,8 @@ for (const lang of ['de', 'en'] as const) {
     // A swim is a normal session, with swimming already chosen.
     await card.getByRole('button', { name: p.plan }).click();
     await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('activity:swimming-laps');
-    await card.getByLabel(t.manualLog.duration).fill('40');
+    await card.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+    await card.getByLabel(t.logEditor.end, { exact: true }).fill('18:40');
     await expectAccessible(page);
     await shot(page, '35b-swimming-plan', project, lang);
     await card.getByRole('button', { name: t.common.save, exact: true }).click();
@@ -6041,7 +6281,8 @@ for (const lang of ['de', 'en'] as const) {
     // One full workout, chosen for the step; the person picks day and time.
     await button(t.snack.workout).click();
     await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('workout:core-round');
-    await card.getByLabel(t.manualLog.duration).fill('25');
+    await card.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+    await card.getByLabel(t.logEditor.end, { exact: true }).fill('18:25');
     await button(t.common.save).click();
     await expect(card.getByText(t.editor.added)).toBeVisible();
     await expectAccessible(page);

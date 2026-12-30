@@ -25,7 +25,7 @@ import {
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
-import { AddToCalendar } from '../components/AddToCalendar.tsx';
+import { IntoCalendar } from '../components/GoogleCalendarNote.tsx';
 import { snackEntries } from '../snackEntries.ts';
 import { PatternCard } from '../components/PatternCard.tsx';
 import { RemixChoices } from '../components/RemixChoices.tsx';
@@ -265,7 +265,8 @@ function Steps({ profile, now, weeks }: { profile: Profile; now: Date; weeks: We
         <>
           {head(t('sunday.end.title'))}
           <Joke text={joke(t, profile, 'sunday', isoWeek(now).week)} />
-          <AddToCalendar
+          <IntoCalendar
+            profile={profile}
             sessions={data.planned.filter(
               (s) =>
                 s.status === 'accepted' &&

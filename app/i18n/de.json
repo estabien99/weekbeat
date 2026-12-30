@@ -139,7 +139,7 @@
     "close": "Schließen"
   },
   "footer": {
-    "disclaimer": "Fitness und Wohlbefinden, kein Medizinprodukt und keine medizinische Beratung. Deine Daten bleiben auf diesem Gerät."
+    "disclaimer": "Fitness und Wohlbefinden, kein Medizinprodukt und keine medizinische Beratung. Deine Daten bleiben auf diesem Gerät, solange du keinen Dienst verbindest."
   },
   "common": {
     "next": "Weiter",
@@ -1129,7 +1129,7 @@
   },
   "privacy": {
     "title": "Datenschutz",
-    "intro": "Weekbeat hat keinen Server und kein Konto. Was du eingibst, bleibt auf diesem Gerät.",
+    "intro": "Weekbeat hat keinen Server und kein Konto. Was du eingibst, bleibt auf diesem Gerät, solange du keinen Dienst verbindest (siehe unten).",
     "controller": {
       "title": "Verantwortlich",
       "text": "Verantwortlich für diese Website im Sinne der DSGVO ist:"
@@ -1154,7 +1154,7 @@
     },
     "rights": {
       "title": "Deine Rechte",
-      "text": "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Deine Planungsdaten liegen nur auf deinem Gerät; wir können sie weder einsehen noch löschen. Für die Protokolle von GitHub wende dich an GitHub (siehe GitHub-Datenschutzerklärung). Fragen beantworten wir unter der oben genannten E-Mail-Adresse."
+      "text": "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Deine Planungsdaten liegen auf deinem Gerät und, wenn du ihn verbindest, in deinem Google Kalender; wir können sie weder einsehen noch löschen. Für die Protokolle von GitHub wende dich an GitHub (siehe GitHub-Datenschutzerklärung). Fragen beantworten wir unter der oben genannten E-Mail-Adresse."
     },
     "connectors": {
       "title": "Verbindungen zu anderen Diensten",
@@ -1180,6 +1180,11 @@
       "title": "Garmin-Aktivitäten (intervals.icu)",
       "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Abgerufen wird, wenn du auf „Jetzt abrufen“ tippst, und von selbst, wenn du die App öffnest oder zu ihr zurückkehrst, höchstens alle 15 Minuten; das kannst du dort ausschalten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Kilometer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Karten oder Orte, keine Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
       "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
+    },
+    "google": {
+      "title": "Google Kalender",
+      "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Google-Konto (Google Ireland Limited, Dublin, Irland), meldest du dich bei Google an, und Google gibt der App einen Zugangsschlüssel, der etwa eine Stunde gilt. Damit legt die App direkt von deinem Gerät aus einen eigenen Kalender „Weekbeat“ an; deine anderen Kalender kann sie weder lesen noch ändern. Übertragen werden Name, Beginn, Dauer und Ort deiner geplanten Einheiten und kurzen Pausen und die gewählte Erinnerung, und zwar wenn du auf „Jetzt übertragen“ tippst und von selbst, wenn sich dein Plan ändert, solange der Schlüssel gilt. Nicht übertragen werden Begründungen, Namen von Freunden, erledigtes Training, Gesundheits-Check und Körperdaten. Wie bei jedem Abruf sieht Google deine IP-Adresse. Google verarbeitet die Termine nach seiner eigenen Datenschutzerklärung, auch außerhalb der EU. Aus geplantem Sport können Angaben zur Gesundheit hervorgehen. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“. Der Zugangsschlüssel und eine Liste des zuletzt Übertragenen bleiben auf diesem Gerät und sind nicht im Export; während der Anmeldung merkt sich die App in diesem Tab, für wen sie ist. Der Kalender „Weekbeat“ bleibt bei Google, bis du ihn löschst, hier mit „Trennen und Kalender löschen“ oder im Google Kalender, auch wenn du alles auf diesem Gerät löschst.",
+      "policy": "Google: Datenschutzerklärung"
     },
     "homeAssistant": {
       "title": "Erinnerungen (Home Assistant)",
@@ -1378,14 +1383,41 @@
     "runTitle": "{{name}}: Übung {{n}} von {{total}}",
     "elapsed": "{{elapsed}} von {{total}} Min.",
     "setOf": "Satz {{set}} ({{min}}–{{max}} Sätze)",
-    "setPlain": "Satz",
     "setDone": "Satz geschafft",
     "nextExercise": "Nächste Übung",
     "finish": "Fertig",
     "stop": "Für heute aufhören",
     "finishedTitle": "Geschafft",
     "finishedText": "{{name}} ist durch. Gut gemacht.",
-    "log": "Als erledigt eintragen"
+    "log": "Als erledigt eintragen",
+    "setNumber": "Satz {{set}}",
+    "how": "So geht die Übung",
+    "setBack": "Einen Satz zurück",
+    "resume": "Workout fortsetzen",
+    "backToSets": "Zurück zu den Sätzen",
+    "reps": "Wiederholungen",
+    "repsSide": "Wiederholungen pro Seite",
+    "seconds": "Sekunden gehalten",
+    "secondsSide": "Sekunden gehalten pro Seite",
+    "numberHint": "Beim nächsten Mal siehst du die Zahl hier wieder. Du kannst das Feld auch leer lassen.",
+    "numberFromLast": "Vom letzten Mal übernommen. Ändere die Zahl, wenn es heute anders war.",
+    "lastTime": "Letztes Mal ({{date}}): {{numbers}}",
+    "today": "Heute: {{numbers}}",
+    "managed": "Geschafft: {{numbers}}",
+    "numbersTitle": "Deine Zahlen",
+    "numbers": {
+      "reps": "{{list}} Wdh.",
+      "seconds": "{{list}} Sek."
+    },
+    "easyStart": "In deinen ersten zwei Wochen Krafttraining reicht ein Satz pro Übung. Mehr geht, wenn es sich gut anfühlt.",
+    "easyStartSource": "Quelle: US-Bewegungsleitlinien (2018, Englisch)",
+    "restClock": {
+      "title": "Pause",
+      "length": "Pausenuhr",
+      "free": "Nach Gefühl",
+      "minutes": "{{time}} Min.",
+      "over": "Pause vorbei. Mach weiter, wenn du so weit bist."
+    }
   },
   "intervals": {
     "planTitle": "So läuft es ab",
@@ -3158,6 +3190,44 @@
     "waiting": "Diese Ziele warten",
     "past": "Frühere Ziele",
     "questions": "Alle Fragen noch einmal beantworten"
+  },
+  "google": {
+    "title": "Google Kalender",
+    "intro": "Verbinde dein Google-Konto, dann stehen deine geplanten Einheiten in deinem Google Kalender. Verschiebst du hier etwas, zieht der Termin mit. Aus, bis du verbindest.",
+    "person": "Google Kalender von",
+    "howTitle": "Wie funktioniert das?",
+    "how": "Weekbeat legt bei Google einen eigenen Kalender „Weekbeat“ an und schreibt nur dort hinein. Solange du angemeldet bist, etwa eine Stunde, gehen Änderungen von selbst hinüber, wenn die App offen ist. Danach zeigt dir die App, wie viele Änderungen warten, und du tippst einmal. Änderst du einen Termin im Google Kalender, bleibt dein Plan hier, wie er ist.",
+    "sendsTitle": "Was dabei übertragen wird:",
+    "consent": "Ich willige ein, dass Weekbeat die geplanten Einheiten und kurzen Pausen von {{name}} mit Name, Zeit, Ort und Erinnerung an Google überträgt, auch von selbst bei Änderungen. Daraus können Angaben zur Gesundheit hervorgehen (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
+    "consent_self": "Ich willige ein, dass Weekbeat meine geplanten Einheiten und kurzen Pausen mit Name, Zeit, Ort und Erinnerung an Google überträgt, auch von selbst bei Änderungen. Daraus können Angaben zur Gesundheit hervorgehen (Art. 9 DSGVO). Ich kann das jederzeit mit „Trennen“ widerrufen.",
+    "connect": "Mit Google verbinden",
+    "upToDate": "Dein Google Kalender ist auf dem neuesten Stand.",
+    "waiting_one": "Eine Änderung ist noch nicht in deinem Google Kalender.",
+    "waiting_other": "{{count}} Änderungen sind noch nicht in deinem Google Kalender.",
+    "send": "Jetzt übertragen",
+    "sending": "Wird übertragen …",
+    "signIn": "Vielleicht fragt Google kurz nach deinem Konto.",
+    "gone": "Weekbeat findet seinen Kalender bei Google nicht. Vielleicht wurde er dort gelöscht, oder du bist mit einem anderen Konto angemeldet.",
+    "newCalendar": "Neuen Kalender anlegen",
+    "otherAccount": "Anderes Konto wählen",
+    "settings": "Einstellungen dazu",
+    "offer": "Lieber von selbst? Google Kalender verbinden",
+    "disconnect": "Trennen",
+    "disconnectAll": "Trennen und Kalender löschen",
+    "deleteConfirm": "Den Kalender „Weekbeat“ bei Google mit allen Terminen darin löschen und die Verbindung trennen? Dein Plan hier bleibt.",
+    "disconnected": "Getrennt, der Zugang bei Google ist zurückgezogen. Der Kalender „Weekbeat“ bleibt dort, bis du ihn löschst.",
+    "disconnectedLocal": "Auf diesem Gerät getrennt. Weekbeat kann nichts mehr übertragen. In deinem Google-Konto kannst du den Zugriff von Weekbeat unter den verbundenen Apps entfernen. Der Kalender „Weekbeat“ bleibt, bis du ihn löschst.",
+    "disconnectedAll": "Getrennt. Der Kalender „Weekbeat“ ist bei Google gelöscht.",
+    "kept": "Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export.",
+    "errors": {
+      "denied": "Die Verbindung wurde bei Google abgelehnt oder abgebrochen.",
+      "state": "Die Anmeldung ließ sich keiner Verbindung zuordnen. Bitte starte sie hier noch einmal.",
+      "expired": "Die Anmeldung bei Google ist abgelaufen. Tippe auf „Jetzt übertragen“.",
+      "calendar-gone": "Weekbeat findet seinen Kalender bei Google nicht.",
+      "rate-limit": "Google nimmt gerade nichts mehr an. Bitte versuche es später noch einmal.",
+      "network": "Google ist gerade nicht erreichbar. Die Änderungen warten, bis es wieder geht.",
+      "bad-response": "Google hat die Änderungen nicht angenommen. Bitte versuche es später noch einmal."
+    }
   },
   "homeAssistant": {
     "title": "Erinnerungen über Home Assistant",

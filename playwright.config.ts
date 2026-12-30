@@ -45,8 +45,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // A test OAuth client id, so the intervals.icu sign-in is in the build (#128); e2e answers for intervals.icu.
-    command: 'VITE_INTERVALS_CLIENT_ID=weekbeat-e2e npm run build && npm run preview -- --port 4173 --strictPort',
+    // Test OAuth client ids, so both sign-ins are in the build (#128, #317); e2e answers for intervals.icu and Google.
+    command:
+      'VITE_INTERVALS_CLIENT_ID=weekbeat-e2e VITE_GOOGLE_CLIENT_ID=weekbeat-e2e npm run build && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

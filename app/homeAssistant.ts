@@ -181,14 +181,14 @@ export function syncHomeAssistant(
 ): Promise<void> {
   return inTurn(async () => {
     for (const { state, reminders } of await haPlans(now)) {
-      const sent = JSON.stringify(reminders);
+      const sentList = JSON.stringify(reminders);
       const age = state.syncedAt ? now.getTime() - Date.parse(state.syncedAt) : Infinity;
-      if (!force && !state.sendFailed && state.sent === sent && age >= 0 && age < RESEND_MS) continue;
+      if (!force && !state.sendFailed && state.sentList === sentList && age >= 0 && age < RESEND_MS) continue;
       const ok = await deliver(state, { sessions: reminders }, send);
       // Does nothing when the person disconnected meanwhile.
       await db.connectors.update(
         state.id,
-        ok ? { sent, syncedAt: now.toISOString(), sendFailed: undefined } : { sendFailed: true },
+        ok ? { sentList, syncedAt: now.toISOString(), sendFailed: undefined } : { sendFailed: true },
       );
     }
   });

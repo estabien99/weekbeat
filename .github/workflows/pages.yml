@@ -35,6 +35,8 @@ jobs:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
           # Weekbeat's public OAuth client id at intervals.icu (#128). Not a secret: it is part of every sign-in link.
           VITE_INTERVALS_CLIENT_ID: '2767'
+          # Weekbeat's public OAuth client id at Google (#317). Not a secret either; the client secret is not used.
+          VITE_GOOGLE_CLIENT_ID: '317812586730-bnddmc4n5qed67vf3ji9gsknr5f7a0n3.apps.googleusercontent.com'
       - name: Check the PWA build
         run: test -f dist/sw.js && test -f dist/manifest.webmanifest
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

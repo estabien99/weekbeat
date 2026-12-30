@@ -13,9 +13,24 @@ const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
  * Planned-session operations behind the week view. The planner only proposes; these run when the person taps.
  */
 
-/** Saves proposals the person accepted. Proposal ids are deterministic, so accepting twice changes nothing. */
+/**
+ * Saves proposals the person accepted. Proposal ids are deterministic, so accepting twice changes nothing. The id names
+ * the slot; when a session from that slot was moved meanwhile, it keeps the id and its place, and the new one gets the
+ * next free id (#324).
+ */
 export async function acceptSessions(db: WeekbeatDB, sessions: readonly PlannedSession[]): Promise<void> {
-  await db.plannedSessions.bulkPut(sessions.map((s) => ({ ...s, status: 'accepted' as const })));
+  await db.transaction('rw', db.plannedSessions, async () => {
+    for (const s of sessions) {
+      let id = s.id;
+      for (let n = 2; await movedAway(db, id, s.start); n++) id = `${s.id}:${n}`;
+      await db.plannedSessions.put({ ...s, id, status: 'accepted' });
+    }
+  });
+}
+
+async function movedAway(db: WeekbeatDB, id: Id, start: string): Promise<boolean> {
+  const there = await db.plannedSessions.get(id);
+  return there !== undefined && there.start.slice(0, 16) !== start.slice(0, 16);
 }
 
 export async function setSessionStatus(

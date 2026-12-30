@@ -229,6 +229,10 @@ const windows = arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isT
 
 /** One schema per exported table. Keep in sync with core/model/types.ts (db.test.ts checks the table list). */
 /** A set belongs to a block or (micro set, #107) to an exercise, never both; a test is a micro set with reps. */
+/** A workout set has repetitions or seconds, exactly one of the two. */
+const workoutSetShape = (r: Record<string, unknown>, p: string): string | null =>
+  (r.reps === undefined) === (r.seconds === undefined) ? fail(p, 'expected reps or seconds') : ok;
+
 const practiceSetShape = (r: Record<string, unknown>, p: string): string | null => {
   if ((r.blockId === undefined) === (r.exerciseId === undefined)) return fail(p, 'expected a blockId or an exerciseId');
   if (r.reps !== undefined && r.seconds !== undefined) return fail(p, 'expected reps or seconds, not both');
@@ -293,6 +297,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     limitations: arr(obj({ tag: str, note: opt(str) })),
     game: obj({ enabled: bool, weeklyMaxSessions: opt(num) }),
     preferredSessionMin: opt(positive),
+    restSec: opt(wholeFrom1),
     autoPlan: opt(bool),
     pausedUntil: opt(isoDate),
     pauses: opt(arr(obj({ from: isoDate, to: isoDate }))),
@@ -450,6 +455,17 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
       source: nonEmpty,
       test: opt(isTrue),
     })(v, p) ?? practiceSetShape(v as Record<string, unknown>, p),
+  workoutSets: (v, p) =>
+    obj({
+      id: nonEmpty,
+      profileId: nonEmpty,
+      sessionId: nonEmpty,
+      exerciseId: nonEmpty,
+      set: wholeFrom1,
+      at: isoDateTime,
+      reps: opt(wholeFrom1),
+      seconds: opt(wholeFrom1),
+    })(v, p) ?? workoutSetShape(v as Record<string, unknown>, p),
   pathEnrollments: obj({
     id: nonEmpty,
     profileId: nonEmpty,

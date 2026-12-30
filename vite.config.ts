@@ -12,6 +12,7 @@ const base = process.env.BASE_PATH ?? '/';
  * Connectors add their declared hosts (`permissions`) to connect-src when they arrive; e2e checks them.
  * The person's own Home Assistant (#318) cannot be on that list: only the unseen `relay.html` may reach it.
  * Open-Meteo (#118): town search and forecast. intervals.icu (#128): token exchange, activities, revoke.
+ * Google Calendar (#317): planned sessions (www.googleapis.com), revoke (oauth2.googleapis.com).
  */
 export const CSP = [
   "default-src 'self'",
@@ -19,7 +20,7 @@ export const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://intervals.icu",
+  "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://intervals.icu https://www.googleapis.com https://oauth2.googleapis.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
