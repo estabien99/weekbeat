@@ -409,7 +409,7 @@ export function Desk({
         )}
         {!unplugged?.goal && (
           <Others label={t('stage.other')} pads={beside} title={title} onPick={(g) => showGoal(g.id)}>
-            {goal && (
+            {goal && !big && (
               <button
                 type="button"
                 onClick={() => {
