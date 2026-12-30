@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Id, Lang, PlannedSession } from '../../core/index.ts';
-import { writeCalendar } from '../../connectors/ical/icalWrite.ts';
+import { writeCalendar, type CalendarEntry } from '../../connectors/ical/icalWrite.ts';
 import { saveTextFile } from '../saveFile.ts';
 import { sessionName } from '../sessionName.ts';
 
@@ -24,10 +24,13 @@ function storedRemind(): number {
  */
 export function AddToCalendar({
   sessions,
+  short = [],
   placeName,
 }: {
   /** What still lies ahead; without any there is nothing to offer. */
   sessions: readonly PlannedSession[];
+  /** Short breaks and exercises planned for a day (#288). */
+  short?: readonly CalendarEntry[];
   placeName: (id?: Id) => string | undefined;
 }) {
   const { t, i18n } = useTranslation();
@@ -35,7 +38,7 @@ export function AddToCalendar({
   const id = useId();
   const [remind, setRemind] = useState(storedRemind);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  if (sessions.length === 0) return null;
+  if (sessions.length + short.length === 0) return null;
 
   const choose = (min: number) => {
     setRemind(min);
@@ -47,19 +50,19 @@ export function AddToCalendar({
     }
   };
   const save = async () => {
-    const sorted = [...sessions].sort((a, b) => a.start.localeCompare(b.start));
-    const text = writeCalendar(
-      sorted.map((s) => ({
+    const entries = [
+      ...sessions.map((s) => ({
         id: s.id,
         title: sessionName(s, lang),
         start: s.start.slice(0, 16),
         durationMin: s.durationMin,
         place: placeName(s.placeId),
       })),
-      { now: new Date(), ...(remind > 0 ? { remindMin: remind } : {}) },
-    );
+      ...short,
+    ].sort((a, b) => a.start.localeCompare(b.start));
+    const text = writeCalendar(entries, { now: new Date(), ...(remind > 0 ? { remindMin: remind } : {}) });
     try {
-      const result = await saveTextFile(`weekbeat-${sorted[0]!.start.slice(0, 10)}.ics`, text, 'text/calendar');
+      const result = await saveTextFile(`weekbeat-${entries[0]!.start.slice(0, 10)}.ics`, text, 'text/calendar');
       setStatus(result === 'saved' ? { ok: true, text: t('toCalendar.saved') } : null);
     } catch {
       setStatus({ ok: false, text: t('toCalendar.failed') });
@@ -68,7 +71,8 @@ export function AddToCalendar({
   return (
     <section className="card" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{t('toCalendar.title')}</h3>
-      <p className="muted">{t('toCalendar.text', { count: sessions.length })}</p>
+      {sessions.length > 0 && <p className="muted">{t('toCalendar.text', { count: sessions.length })}</p>}
+      {short.length > 0 && <p className="muted">{t('toCalendar.short', { count: short.length })}</p>}
       <div className="field">
         <label htmlFor={`${id}-remind`}>{t('toCalendar.remind')}</label>
         <select id={`${id}-remind`} value={remind} onChange={(e) => choose(Number(e.target.value))}>
