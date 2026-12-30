@@ -42,6 +42,7 @@ import { STEPS_PER_DAY } from '../trackSound.ts';
 import { amountOf, ownSports, restSport, setAmount } from '../sport.ts';
 import { plugSportOn } from '../sportDays.ts';
 import { useDateText } from '../useDateText.ts';
+import { localIso } from '../otherWeek.ts';
 import { restingCheck } from '../resting.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
 import { stripNotes, weekSum, weekSumText } from '../weekSum.ts';
@@ -79,11 +80,14 @@ export function Desk({
   profile,
   today,
   startWith,
+  record,
 }: {
   profile: Profile;
   today: string;
   /** A pad to go to: something was just plugged in elsewhere. */
   startWith?: string;
+  /** A record of the crate to pull out (#288). */
+  record?: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -98,6 +102,7 @@ export function Desk({
   const [place, setPlace] = useState<Instrument>();
   /** The record the person looks at in the crate. */
   const [asked, setAsked] = useState<CrateRecord>();
+  const [pulled, setPulled] = useState(record === undefined);
   /** The goal the person looks at in the goal's display. */
   const [offer, setOffer] = useState<string>();
   const [plugged, setPlugged] = useState<Plugged | undefined>(startWith === undefined ? undefined : { pad: startWith });
@@ -116,7 +121,8 @@ export function Desk({
   const track = useTrackData(profile, monday);
   const root = useRef<HTMLDivElement>(null);
   // The button that was used is gone or its effect is out of view: go on there, once it is drawn.
-  const next = useRef(startWith === undefined ? undefined : { to: `[data-shown="${CSS.escape(startWith)}"]` });
+  const first = startWith ?? record;
+  const next = useRef(first === undefined ? undefined : { to: `[data-shown="${CSS.escape(first)}"]` });
   const look = useRef<string>(undefined);
   useEffect(() => {
     const target = next.current && root.current?.querySelector<HTMLElement>(next.current.to);
@@ -132,6 +138,14 @@ export function Desk({
     }
   });
   if (!world || !data || !track) return null;
+  if (!pulled) {
+    setPulled(true);
+    setAsked(
+      Object.values(crateOf({ profile, today, world, ...data, now: localIso(new Date()) }))
+        .flat()
+        .find((r) => r.id === record),
+    );
+  }
 
   const plain = isPlain(profile);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;

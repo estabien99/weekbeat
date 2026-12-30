@@ -71,7 +71,10 @@ export interface CrateInput {
   now?: string;
 }
 
-const journeyRecord = (journey: Journey, gear: readonly Equipment[]): CrateRecord & { kind: 'journey' } => {
+export const journeyRecord = (
+  journey: Journey,
+  gear: readonly Equipment[] = HOME_GEAR,
+): CrateRecord & { kind: 'journey' } => {
   const missing = missingGear(journey, gear);
   return {
     id: `journey:${journey.id}`,
@@ -81,6 +84,42 @@ const journeyRecord = (journey: Journey, gear: readonly Equipment[]): CrateRecor
     ...(missing.length > 0 ? { missing } : {}),
   };
 };
+
+export const routineRecord = (path: Path): CrateRecord & { kind: 'routine' } => ({
+  id: `routine:${path.id}`,
+  href: rhythmHash(path.id),
+  kind: 'routine',
+  path,
+});
+
+/** What the person tried so far (#288), newest first: sports, skills and routines. No dates and no numbers. */
+export function triedOf({
+  profile,
+  world,
+  runs,
+}: Pick<CrateInput, 'profile' | 'world'> & {
+  runs: readonly Pick<JourneyRun, 'journeyId' | 'startedOn'>[];
+}): CrateRecord[] {
+  const own = <T extends { profileId: string }>(rows: readonly T[]) => rows.filter((r) => r.profileId === profile.id);
+  const found: [string, CrateRecord][] = [
+    ...own(world.logs)
+      .filter((l) => !l.micro)
+      .flatMap((l): [string, CrateRecord][] => {
+        const activity = activityCatalogue.find((a) => a.id === l.activityTypeId);
+        return activity ? [[l.start, sportRecord(activity)]] : [];
+      }),
+    ...runs.flatMap((r): [string, CrateRecord][] => {
+      const journey = journeys.find((j) => j.id === r.journeyId);
+      return journey ? [[r.startedOn, journeyRecord(journey)]] : [];
+    }),
+    ...own(world.enrollments).flatMap((e): [string, CrateRecord][] => {
+      const path = pathById(e.pathId);
+      return path ? [[e.startedOn, routineRecord(path)]] : [];
+    }),
+  ];
+  const first = found.sort(([a], [b]) => a.localeCompare(b)).map(([, r]) => r);
+  return [...new Map(first.map((r) => [r.id, r])).values()].reverse();
+}
 
 /** The next session somebody could be asked to: from tomorrow on, else today's. */
 function nextToShare(planned: readonly PlannedSession[], profile: Profile, today: IsoDate, now: string) {
@@ -174,12 +213,7 @@ export function crateOf({
   const place = (p: Path) => (suggested.includes(p.id) ? suggested.indexOf(p.id) : suggested.length);
   const routines = PATHS.filter((p) => !running.has(p.id) && !forBike(p.id))
     .sort((a, b) => place(a) - place(b))
-    .map((path): CrateRecord & { kind: 'routine' } => ({
-      id: `routine:${path.id}`,
-      href: rhythmHash(path.id),
-      kind: 'routine',
-      path,
-    }));
+    .map(routineRecord);
   const plain = isPlain(profile);
   const told = profile.adventures?.at(-1)?.storyId;
   const stories = plain

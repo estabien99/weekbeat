@@ -29,7 +29,7 @@ import { RestBanner } from '../components/RestBanner.tsx';
 import { besides } from '../aim.ts';
 import { AimLine } from '../components/AimLine.tsx';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
-import { StoryCard } from '../components/StoryCard.tsx';
+import { NewsCard } from '../components/NewsCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { AskKm } from '../components/AskKm.tsx';
 import { RecordedCard } from '../components/RecordedCard.tsx';
@@ -62,7 +62,6 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
-import { isPlain } from '../plain.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -441,13 +440,13 @@ export function Today({ profile }: { profile: Profile }) {
 
       {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 
+      {active && <NewsCard key={`news ${profile.id}`} profile={profile} today={today} />}
+
       <WeekCard profile={profile} today={today} weekStart={weekStart} different={!held && !pausedUntil} />
 
       {besides(profile) && <BigGoalLine profile={profile} />}
 
       {!sessionOpen && practice}
-
-      {!isPlain(profile) && <StoryCard profile={profile} />}
 
       {(active || track) && (
         <details className="today-more">

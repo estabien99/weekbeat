@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { toIsoDate, type Profile } from '../../core/index.ts';
 import { AimLine } from '../components/AimLine.tsx';
 import { Desk } from '../components/Desk.tsx';
+import { recordIdOf } from '../weekNews.ts';
 
 /**
  * "Entdecken" (#220, #230, #282): the person's own goal, the week that leads there and what plays in it, with a crate
@@ -9,6 +10,7 @@ import { Desk } from '../components/Desk.tsx';
  */
 export function Path({ profile, startWith }: { profile: Profile; startWith?: string }) {
   const { t } = useTranslation();
+  const record = recordIdOf(startWith);
   return (
     <section aria-labelledby="path-title" className="stack">
       <div className="page-head">
@@ -16,7 +18,12 @@ export function Path({ profile, startWith }: { profile: Profile; startWith?: str
         <p className="muted">{t('path.intro')}</p>
       </div>
       <AimLine profile={profile} />
-      <Desk profile={profile} today={toIsoDate(new Date())} startWith={startWith} />
+      <Desk
+        profile={profile}
+        today={toIsoDate(new Date())}
+        startWith={record ? undefined : startWith}
+        record={record}
+      />
     </section>
   );
 }

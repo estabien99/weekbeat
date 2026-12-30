@@ -84,6 +84,7 @@ describe('what the app keeps beside the database', () => {
       'weekbeat.intervals.pending',
       'weekbeat.lang',
       'weekbeat.look',
+      'weekbeat.news',
       'weekbeat.noRestart',
       'weekbeat.notThatSession',
       'weekbeat.remind',

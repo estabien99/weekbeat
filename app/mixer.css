@@ -585,8 +585,6 @@
 
 /* One record that fits, in the first look */
 :root[data-theme] button.desk-pick {
-  --sleeve-ink: #14235c;
-  --sleeve-light: #ffffff;
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
@@ -624,8 +622,6 @@
   box-shadow: 0 4px 0 var(--accent-shade);
 }
 .crate-covers {
-  --sleeve-ink: #14235c;
-  --sleeve-light: #ffffff;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 14px;
@@ -718,6 +714,8 @@
   }
 }
 .record-cover {
+  --sleeve-ink: #14235c;
+  --sleeve-light: #ffffff;
   display: block;
   width: 100%;
   border: 2px solid var(--sleeve-ink);
@@ -815,4 +813,60 @@
 }
 .sport-picker select {
   max-width: 100%;
+}
+
+/* What the person tried (#288): a shelf below the crate. */
+.crate-tried summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.crate-tried ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 8px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.crate-tried li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.crate-tried a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.crate-tried .record-cover {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* Something new on "Heute" (#288). */
+.news-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+.news-card > div:not(.actions) {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.news-card > .actions {
+  flex: 1 1 100%;
+}
+.news-card :is(h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.news-card :is(.record-cover, .track-cover) {
+  flex: none;
+  width: 72px;
+  height: 72px;
 }

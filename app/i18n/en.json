@@ -77,7 +77,8 @@
     "hardReady": "Your short, hard workout is ready. The clock takes you through it.",
     "friend": "Meet somebody",
     "no": "I don’t need this",
-    "ready": "Your short workout is ready: three exercises and you are done."
+    "ready": "Your short workout is ready: three exercises and you are done.",
+    "goal": "Does your goal still fit?"
   },
   "restart": {
     "title": "Start small again?",
@@ -192,6 +193,26 @@
     },
     "why": "Why this?",
     "km": "How many kilometres was it?"
+  },
+  "news": {
+    "close": "Not now",
+    "away": "All right. There is more under \"Discover\".",
+    "level": {
+      "eyebrow": "New this week",
+      "title": "Level {{level}} reached",
+      "text": "It came from what you did. A level never goes away.",
+      "open": "See your progress"
+    },
+    "record": {
+      "eyebrow": "Your last week as a record",
+      "title": "\"{{name}}\" is finished",
+      "text": "Everything you did last week plays on it.",
+      "open": "Listen"
+    },
+    "try": {
+      "eyebrow": "Something new this week?",
+      "open": "Have a look"
+    }
   },
   "path": {
     "title": "Discover",
@@ -1109,7 +1130,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date), which news on “Today” you have opened or put away (with its week) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -1138,7 +1159,7 @@
       "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 28 December 2026",
+    "updated": "Last updated: 30 December 2026",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {
@@ -2951,7 +2972,9 @@
       "tag": "sport",
       "rests": "resting right now",
       "off": "“{{name}}” is unplugged. What is already in your week stays."
-    }
+    },
+    "tried": "Tried already",
+    "triedText": "Sports, exercises and routines you have done."
   },
   "stage": {
     "goal": "Your goal",

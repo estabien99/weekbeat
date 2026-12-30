@@ -72,6 +72,7 @@ import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 import { SnackDays } from '../components/SnackDays.tsx';
 import { weekSum, weekSumText } from '../weekSum.ts';
+import { snackEntries } from '../snackEntries.ts';
 import { snackDone, snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
@@ -998,6 +999,7 @@ export function WeekView({
             <AddToCalendar
               key={key}
               sessions={planned.filter((s) => s.status === 'accepted' && s.start > nowIso)}
+              short={snackEntries(snacks ?? [], profile.id, { from: weekStart, last: dayIsos.at(-1)!, nowIso }, lang)}
               placeName={placeName}
             />
           )}
