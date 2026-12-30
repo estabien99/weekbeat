@@ -26,8 +26,7 @@
     "journeySuggested_other": "{{count}} Tage vorgeschlagen.",
     "more": "Mehr zur Woche",
     "fellOut": "ausgefallen",
-    "exercise_one": "Übung für zwischendurch",
-    "exercise_other": "{{count}} Übungen für zwischendurch",
+    "short": "Kurz zwischendurch",
     "padsMore": "Weitere",
     "padsNone": "Noch leer"
   },
@@ -2008,7 +2007,6 @@
     "notTodayLabel": "Heute nicht: {{name}}",
     "inWeek": "Kurz üben: {{name}}",
     "notToday": "Heute nicht",
-    "list": "Kurz üben",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
     "suggested": "Weil du gerade „{{journey}}“ lernst.",
     "donePlain": "Satz drin."
@@ -2038,7 +2036,31 @@
     "title": "Wann?",
     "text": "Ein sauberer Satz, zum Beispiel an diesen Tagen: {{name}}.",
     "suggested": "Das ist nur ein Vorschlag. Tipp die Tage an, die dir passen.",
-    "planned": "Eingesteckt. In deiner Woche: {{days}}."
+    "planned": "Eingesteckt. In deiner Woche: {{days}}.",
+    "break": "Eine kurze Pause, {{min}} bis {{max}} Minuten. Sie zählt nicht als Einheit.",
+    "which": "Welche Pause?",
+    "part": "Wann am Tag?",
+    "any": "Egal",
+    "inWeek": "In deiner Woche",
+    "on": "{{day}}: {{name}}",
+    "onPart": {
+      "morning": "{{day}}, morgens: {{name}}",
+      "noon": "{{day}}, mittags: {{name}}",
+      "evening": "{{day}}, abends: {{name}}"
+    },
+    "offLabel": "Entfernen: {{name}}",
+    "choose": "Tage wählen",
+    "more": "Weitere Tage",
+    "sport": "Wenn du magst, gleich mit Termin. Ohne Tag bleibt deine Woche, wie sie ist.",
+    "sportDay_one": "{{day}} um {{time}} Uhr, {{count}} Min.",
+    "sportDay_other": "{{day}} um {{time}} Uhr, {{count}} Min."
+  },
+  "breakCard": {
+    "set": "Pause gemacht · {{count}} Min.",
+    "setLabel": "Pause gemacht · {{count}} Min.: {{name}}",
+    "done": "Pause drin.",
+    "minutes": "Wie lang war sie?",
+    "short": "Kurze Pause: {{name}}"
   },
   "song": {
     "title": "Dein Song",
@@ -2824,8 +2846,8 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
-    "restsDays": "Geplante Übungstage dafür werden frei.",
-    "freed": "Die geplanten Übungstage sind wieder frei."
+    "restsDays": "Was dafür geplant war, wird frei.",
+    "freed": "Was dafür geplant war, ist wieder frei."
   },
   "crate": {
     "title": "Plattenkiste",

@@ -42,6 +42,7 @@ import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
+import { BreakCard } from '../components/BreakCard.tsx';
 import { ComingBackCard } from '../components/ComingBackCard.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { DaySnack } from '../components/DaySnack.tsx';
@@ -411,6 +412,7 @@ export function Today({ profile }: { profile: Profile }) {
       {active && (
         <>
           <SnackCard profile={profile} today={today} />
+          <BreakCard profile={profile} today={today} logs={logs} />
           <DaySnack key={`${profile.id} ${today}`} profile={profile} today={today} />
         </>
       )}

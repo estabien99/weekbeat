@@ -26,8 +26,7 @@
     "journeySuggested_other": "{{count}} days suggested.",
     "more": "More about the week",
     "fellOut": "fell through",
-    "exercise_one": "Exercise in between",
-    "exercise_other": "{{count}} exercises in between",
+    "short": "Short in between",
     "padsMore": "Others",
     "padsNone": "Still empty"
   },
@@ -2008,7 +2007,6 @@
     "notTodayLabel": "Not today: {{name}}",
     "inWeek": "Quick practice: {{name}}",
     "notToday": "Not today",
-    "list": "Quick practice",
     "weekIntro": "Pick what fits your week.",
     "suggested": "Because you are learning “{{journey}}”.",
     "donePlain": "Set logged."
@@ -2038,7 +2036,31 @@
     "title": "When?",
     "text": "One clean set, for example on these days: {{name}}.",
     "suggested": "Only a suggestion. Tap the days that suit you.",
-    "planned": "Plugged in. In your week: {{days}}."
+    "planned": "Plugged in. In your week: {{days}}.",
+    "break": "A short break, {{min}} to {{max}} minutes. It does not count as a session.",
+    "which": "Which break?",
+    "part": "When in the day?",
+    "any": "Any time",
+    "inWeek": "In your week",
+    "on": "{{day}}: {{name}}",
+    "onPart": {
+      "morning": "{{day}}, in the morning: {{name}}",
+      "noon": "{{day}}, at midday: {{name}}",
+      "evening": "{{day}}, in the evening: {{name}}"
+    },
+    "offLabel": "Remove: {{name}}",
+    "choose": "Choose days",
+    "more": "More days",
+    "sport": "With a day right away, if you like. Without one your week stays as it is.",
+    "sportDay_one": "{{day}} at {{time}}, {{count}} min",
+    "sportDay_other": "{{day}} at {{time}}, {{count}} min"
+  },
+  "breakCard": {
+    "set": "Break done · {{count}} min",
+    "setLabel": "Break done · {{count}} min: {{name}}",
+    "done": "Break done.",
+    "minutes": "How long was it?",
+    "short": "Short break: {{name}}"
   },
   "song": {
     "title": "Your song",
@@ -2818,8 +2840,8 @@
       "aimText": "It sits next to your week and does not make it bigger.",
       "rest": "Your plan is resting. After that you can plug something in here."
     },
-    "restsDays": "Practice days planned for it become free.",
-    "freed": "The planned practice days are free again."
+    "restsDays": "What was planned for it becomes free.",
+    "freed": "What was planned for it is free again."
   },
   "crate": {
     "title": "Record crate",

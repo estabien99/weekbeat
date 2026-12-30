@@ -39,9 +39,11 @@ import { usePathWorld } from '../practiceData.ts';
 import { meterOf, stageOf } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { STEPS_PER_DAY } from '../trackSound.ts';
-import { amountOf, ownSports, plugSport, restSport, setAmount } from '../sport.ts';
+import { amountOf, ownSports, restSport, setAmount } from '../sport.ts';
+import { plugSportOn } from '../sportDays.ts';
 import { useDateText } from '../useDateText.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
+import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
@@ -215,16 +217,19 @@ export function Desk({
     else show(padId);
     next.current = { to: `[data-shown="${CSS.escape(padId)}"]` };
   };
+  const daysText = (on: readonly string[]) => {
+    const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
+    const names = on.map((d) => day.format(new Date(`${d}T12:00`)));
+    return names.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(names) } : {};
+  };
   const plug = (record: Pluggable, when?: Practice) =>
     save(async () => {
       const { pad, undo } = await plugIn(record, profile.id, today, when);
-      const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
-      const days = when?.on.map((d) => day.format(new Date(`${d}T12:00`))) ?? [];
       land(pad);
       setPlugged({
         pad,
         undo,
-        ...(days.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(days) } : {}),
+        ...daysText(when?.on ?? []),
       });
     });
   const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
@@ -546,6 +551,9 @@ export function Desk({
                       onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
                     />
                   ))}
+                {shown.kind === 'rhythm' && shown.id === 'breaks' && !isPaused(profile, today) && (
+                  <BreakPlan profile={profile} today={today} world={world} enrollment={shown.enrollment} />
+                )}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>
                     {backOut(shown)}
@@ -618,11 +626,11 @@ export function Desk({
           asked={asked}
           onAsk={ask}
           onPlug={(r, when) => void plug(r, when)}
-          onSport={(activity, amount) =>
+          onSport={(activity, amount, days) =>
             void save(async () => {
-              const padId = await plugSport(activity, amount, profile);
-              land(padId);
-              setPlugged({ pad: padId });
+              const { pad, undo } = await plugSportOn(activity, amount, profile, days);
+              land(pad);
+              setPlugged({ pad, undo, ...daysText(days.map((d) => d.on)) });
             })
           }
           onDrag={setDrag}

@@ -54,11 +54,16 @@ export function timeNow(
     minutes: number;
     /** A time still to come, on any day of the week: that day's own sessions stay as they are. */
     plan?: true;
+    /** Only this activity: the person has picked it (#288). */
+    activityTypeId?: Id;
   },
 ): { offers: NowOffer[]; goalMet: boolean } {
   const input0 = normalize(raw);
-  const own = input0.profiles.find((p) => p.id === req.profileId);
-  if (!own) return { offers: [], goalMet: false };
+  const found = input0.profiles.find((p) => p.id === req.profileId);
+  if (!found) return { offers: [], goalMet: false };
+  const only = req.activityTypeId;
+  // Picked just now, so it need not be on their list yet.
+  const own = only ? { ...found, hobbies: [...new Set([...found.hobbies, only])] } : found;
   const from = Math.ceil(minuteOfWeek(req.now, input0.weekStart) / STEP) * STEP;
   const day = dayIndexOf(minuteOfWeek(req.now, input0.weekStart));
   const weekday = (day + 1) as Weekday;
@@ -158,10 +163,12 @@ export function timeNow(
     });
   };
   // Half the list at most, so there is a choice besides what is planned anyway.
-  for (const { r, s } of moved.filter((m) => !done.has(m.s.activityTypeId)).slice(0, MAX_OFFERS / 2)) add(r, s);
+  if (!only)
+    for (const { r, s } of moved.filter((m) => !done.has(m.s.activityTypeId)).slice(0, MAX_OFFERS / 2)) add(r, s);
   const { options } = optionsFor(week, input);
-  for (const r of best(options, () => NOW_MIN)) add(r);
-  if (offers.length < 2) {
+  const wanted = only ? options.filter((o) => o.activity.id === only) : options;
+  for (const r of best(wanted, () => NOW_MIN)) add(r);
+  if (offers.length < 2 && !only) {
     const activity = input.catalogue.find((a) => a.id === AT_HOME);
     if (activity)
       for (const r of best([{ activity, durationMin: 30, equipment: [], origin: 'hobby' }], () => NOW_MIN)) add(r);

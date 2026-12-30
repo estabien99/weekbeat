@@ -1,3 +1,4 @@
+import { MICRO_ROUTINES } from '../micro/index.ts';
 import { mergedSessions, sessionOfPlanned } from '../model/merge.ts';
 import type {
   ActivityCategory,
@@ -76,7 +77,7 @@ export interface TrackInput {
   logs: readonly LoggedActivity[];
   planned: readonly PlannedSession[];
   sets: readonly PracticeSet[];
-  /** Exercise snacks still to come (#139): soft percussion until the day has a set. */
+  /** Exercise snacks and short breaks still to come (#139, #288): soft percussion until the day has the set or break. */
   snacks?: readonly PlannedSnack[];
   catalogue: readonly ActivityType[];
 }
@@ -85,6 +86,19 @@ export interface TrackInput {
 function dayIndex(weekStart: IsoDate, iso: string): number {
   const ms = new Date(`${iso.slice(0, 10)}T12:00`).getTime() - new Date(`${weekStart}T12:00`).getTime();
   return Math.round(ms / 86_400_000);
+}
+
+/** The micro session that was the planned break (#288): the latest of its activity that day. */
+export function breakDone(
+  s: Pick<PlannedSnack, 'profileId' | 'on' | 'routineId'>,
+  logs: readonly LoggedActivity[],
+): LoggedActivity | undefined {
+  const activityId = MICRO_ROUTINES.find((r) => r.id === s.routineId)?.activityTypeId;
+  return logs
+    .filter(
+      (l) => l.micro && l.profileId === s.profileId && l.activityTypeId === activityId && l.start.startsWith(s.on),
+    )
+    .sort((a, b) => b.start.localeCompare(a.start))[0];
 }
 
 export function weekTrack(input: TrackInput): Track {
@@ -171,7 +185,8 @@ export function weekTrack(input: TrackInput): Track {
     const snacksByDay = new Map<number, number>();
     for (const s of own(input.snacks ?? [])) {
       const d = dayIndex(weekStart, s.on);
-      if (inWeek(s.on) && !setsByDay.has(d)) snacksByDay.set(d, (snacksByDay.get(d) ?? 0) + 1);
+      const had = s.routineId === undefined ? setsByDay.has(d) : breakDone(s, input.logs) !== undefined;
+      if (inWeek(s.on) && !had) snacksByDay.set(d, (snacksByDay.get(d) ?? 0) + 1);
     }
     const snacks = [...snacksByDay].map(([day, count]): TrackNote => ({
       id: `snacks-${profileId}-${day}`,

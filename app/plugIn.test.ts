@@ -110,6 +110,27 @@ describe('plugging into the mixer (#230)', () => {
     expect((await desk()).ids).toEqual(expect.arrayContaining(['rhythm', 'breaks']));
   });
 
+  it('puts breaks on the chosen days, frees them with the routine, and takes it back (#288)', async () => {
+    const on = ['2026-11-18', '2026-11-20'];
+    const breaks = async () => (await db.plannedSnacks.toArray()).map((s) => `${s.routineId} ${s.on} ${s.part}`).sort();
+    const walks = ['brisk-walk 2026-11-18 noon', 'brisk-walk 2026-11-20 noon'];
+    await plugIn(routine('active-breaks'), id, today, { routineId: 'brisk-walk', on, part: 'noon' });
+    expect(await breaks()).toEqual(walks);
+    // Another routine for breaks makes room for its own days.
+    expect((await desk()).notes(routine('stair-snacks'))).toEqual(['mixer.ends Active breaks', 'mixer.restsDays']);
+    const { undo } = await plugIn(routine('stair-snacks'), id, today, { routineId: 'stairs', on: ['2026-11-18'] });
+    expect(await breaks()).toEqual(['stairs 2026-11-18 undefined']);
+    await undo();
+    expect(await breaks()).toEqual(walks);
+    // A skill on the same days leaves them alone.
+    await plugIn(skill('push-up'), id, today, push);
+    const { pad, profile } = await desk();
+    const out = await unplugOf(pad('breaks'), profile, '2026-11-19')!();
+    expect([out.freed, (await db.plannedSnacks.toArray()).length]).toEqual([1, 3]);
+    await out.undo();
+    expect((await db.plannedSnacks.toArray()).length).toBe(4);
+  });
+
   it('takes each pad off and brings the very same back', async () => {
     await plugIn(skill('push-up'), id, today);
     await setBigGoal(
