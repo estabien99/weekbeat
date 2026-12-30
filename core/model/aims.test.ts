@@ -86,6 +86,15 @@ describe('one goal in front (#288)', () => {
     expect((await me()).waitingAims).toBeUndefined();
   });
 
+  it('forgets "I don\'t know yet" once there is a goal', async () => {
+    for (const before of ['waits', 'over'] as const) {
+      await setAim(db, id, aim({ id: 'open', kind: 'open' }), TODAY, 'over');
+      await setAim(db, id, aim(), TODAY, before);
+    }
+    const p = await me();
+    expect([p.aim?.id, p.waitingAims, p.pastAims?.map((a) => a.id)]).toEqual(['fit', undefined, ['fit']]);
+  });
+
   it('ends one, in front or waiting, and moves none up', async () => {
     await setAim(db, id, aim(), TODAY);
     await setAim(db, id, day(), TODAY);

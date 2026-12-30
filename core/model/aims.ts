@@ -31,7 +31,10 @@ function checked(aim: Aim, profile: Profile, today: IsoDate): Aim {
   const same = [profile.aim, ...(profile.waitingAims ?? [])].find((a) => a?.id === aim.id);
   for (const key of ['until', 'lookAgainOn'] as const) {
     const day = aim[key];
-    if (day !== undefined && (!DATE.test(day) || (day <= today && day !== same?.[key])))
+    if (
+      day !== undefined &&
+      (!DATE.test(day) || (day <= today && day !== same?.[key] && day !== profile.bigGoal?.date))
+    )
       throw new ValidationError('aimDay', 'The day must lie ahead');
   }
   if (aim.bigGoal && aim.bigGoal.date > today) checkBigGoal(aim.bigGoal, today);
@@ -88,7 +91,9 @@ export function setAim(
     const same = profile.aim?.id === aim.id;
     const old = same ? undefined : stepBack(profile);
     const waiting = (profile.waitingAims ?? []).filter((a) => a.id !== aim.id);
-    if (old && before === 'waits') waiting.unshift(old);
+    // "I don't know yet" is no goal to come back to.
+    const goal = old?.kind === 'open' ? undefined : old;
+    if (goal && before === 'waits') waiting.unshift(goal);
     if (next.kind === 'day') waiting.push(...loose(profile, today, bigGoal));
     if (waiting.length > MAX_WAITING_AIMS)
       throw new ValidationError('aimMany', `At most ${MAX_WAITING_AIMS} goals can wait`);
@@ -105,7 +110,7 @@ export function setAim(
     return {
       aim: next,
       waitingAims: orNone(waiting),
-      ...(old && before === 'over' ? { pastAims: [...(profile.pastAims ?? []), { ...old, endedOn: today }] } : {}),
+      ...(goal && before === 'over' ? { pastAims: [...(profile.pastAims ?? []), { ...goal, endedOn: today }] } : {}),
       ...day,
     };
   });
