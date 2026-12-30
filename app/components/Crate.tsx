@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusRun, isPaused, type Instrument, type Lang, type Profile } from '../../core/index.ts';
@@ -15,13 +16,16 @@ import {
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
+import { db } from '../db.ts';
+import { localeOf } from '../format.ts';
 import type { loadJourneyData } from '../journeyData.ts';
 import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
-import { plugNotes, pluggable, type Pluggable } from '../plugIn.ts';
+import { plugNotes, pluggable, type Pluggable, type Practice } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
 import { useRecordDrag } from '../useRecordDrag.ts';
+import { whenDays } from '../whenDays.ts';
 import { RecordCover } from './ui/RecordCover.tsx';
 
 /** Covers shown at once: fewer for those who like it simple. */
@@ -50,7 +54,7 @@ export function Crate({
   /** The record pulled out. */
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
-  onPlug: (record: Pluggable) => void;
+  onPlug: (record: Pluggable, when?: Practice) => void;
   /** A record is in the hand, maybe over the stage already. */
   onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
 }) {
@@ -114,7 +118,12 @@ export function Crate({
         ))}
       </div>
       {asked ? (
-        <Asked record={asked} {...{ profile, today, world, data, onPlug }} onBack={() => onAsk(undefined)} />
+        <Asked
+          key={asked.id}
+          record={asked}
+          {...{ profile, today, world, data, onPlug }}
+          onBack={() => onAsk(undefined)}
+        />
       ) : (
         <>
           {covers.length > 0 ? (
@@ -193,7 +202,7 @@ function Asked({
   today: string;
   world: PathWorld;
   data: Awaited<ReturnType<typeof loadJourneyData>>;
-  onPlug: (record: Pluggable) => void;
+  onPlug: (record: Pluggable, when?: Practice) => void;
   onBack: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -201,8 +210,16 @@ function Asked({
   const shown = recordText(record, t, lang);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const rests = isPaused(profile, today);
+  const snacks = useLiveQuery(() => db.plannedSnacks.where('profileId').equals(profile.id).toArray(), [profile.id]);
+  /** The days the person chose; until then the suggestion. */
+  const [chosen, setChosen] = useState<readonly string[]>();
   const plug = pluggable(record) && !rests ? record : undefined;
-  const notes = plug ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning }) : [];
+  const notes =
+    plug && snacks ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning, snacks, today }) : [];
+  const when =
+    plug?.kind === 'journey' && snacks ? whenDays(plug.journey, profile, today, { ...data, snacks }) : undefined;
+  const on = chosen ?? when?.suggested ?? [];
+  const short = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'short' });
   const goal = goalOffers(profile, today).some((r) => r.id === record.id);
   return (
     <div className="mixer-lcd crate-asked">
@@ -217,13 +234,42 @@ function Asked({
           </div>
         ))}
       </dl>
+      {when && (
+        <div className="when" role="group" aria-labelledby="when-title" aria-describedby="when-text">
+          <h5 id="when-title">{t('when.title')}</h5>
+          <p id="when-text">{t('when.text', { name: when.exercise.name[lang] })}</p>
+          <div className="when-days">
+            {when.days.map((d) => {
+              const has = when.has.includes(d);
+              const date = new Date(`${d}T12:00`);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={has || on.includes(d)}
+                  disabled={has || isPaused(profile, d)}
+                  onClick={() => setChosen(on.includes(d) ? on.filter((x) => x !== d) : [...on, d])}
+                >
+                  <span>{short.format(date)}</span> <span>{date.getDate()}</span>
+                  <span className="when-dot" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          {!chosen && when.suggested.length > 0 && <p className="small">{t('when.suggested')}</p>}
+        </div>
+      )}
       {notes.map((n) => (
         <p key={n}>{n}</p>
       ))}
       {rests && pluggable(record) && <p>{t('mixer.ask.rest')}</p>}
       <div className="mixer-acts">
         {plug && (
-          <button type="button" className="main" onClick={() => onPlug(plug)}>
+          <button
+            type="button"
+            className="main"
+            onClick={() => onPlug(plug, when && { exerciseId: when.exercise.id, on: [...on].sort() })}
+          >
             {t('mixer.plugIn')}
           </button>
         )}

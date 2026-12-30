@@ -1856,9 +1856,9 @@
     "locked": "Not open yet. You can listen already: this is how it sounds once you get there.",
     "practise_one": "Practised on {{done}} of {{count}} day. One set a day is enough.",
     "practise_other": "Practised on {{done}} of {{count}} days. One set a day is enough.",
-    "beat": "Beat your test of {{date}}: {{result}}. Then the next step opens.",
-    "firstTest": "Do your own test once. Beat it on another day and the next step opens.",
-    "best": "Your best test: {{result}}",
+    "beat": "Your mark from {{date}}: {{result}}. Do more on another day and the next step opens.",
+    "firstTest": "Do one set and enter how much of it was clean. Do more on another day and the next step opens.",
+    "best": "Your best so far: {{result}}",
     "seconds_one": "{{count}} second",
     "seconds_other": "{{count}} seconds",
     "reps_one": "{{count}} repetition",
@@ -1884,7 +1884,8 @@
     "now": {
       "finished": "Every step done",
       "chooseNext": "Choose the next exercise",
-      "open": "Open this step"
+      "open": "Open this step",
+      "can": "You can already do: {{names}}."
     },
     "chooseOther": "Choose another exercise",
     "fork": {
@@ -1993,7 +1994,8 @@
     "notToday": "Not today",
     "list": "Quick practice",
     "weekIntro": "Pick what fits your week.",
-    "suggested": "Because you are learning “{{journey}}”."
+    "suggested": "Because you are learning “{{journey}}”.",
+    "donePlain": "Set logged."
   },
   "daySnack": {
     "eyebrow": "Always possible",
@@ -2006,6 +2008,21 @@
     "doneTitle": "Done for today",
     "done": "{{name}}: set logged. That is plenty.",
     "again": "One more idea"
+  },
+  "setDone": {
+    "reps": "How many did you do?",
+    "seconds": "How many seconds was it?",
+    "less": "One less",
+    "more": "One more",
+    "hint": "Only the clean ones count. You can also leave this open.",
+    "can": "You can do this now: {{name}}.",
+    "opened": "Newly open: {{name}}."
+  },
+  "when": {
+    "title": "When?",
+    "text": "One clean set, for example on these days: {{name}}.",
+    "suggested": "Only a suggestion. Tap the days that suit you.",
+    "planned": "Plugged in. In your week: {{days}}."
   },
   "song": {
     "title": "Your song",
@@ -2782,7 +2799,9 @@
       "aimText": "It sits next to your week and does not make it bigger.",
       "rest": "Your plan is resting. After that you can plug something in here."
     },
-    "toSports": "Choose a sport"
+    "toSports": "Choose a sport",
+    "restsDays": "Practice days planned for it become free.",
+    "freed": "The planned practice days are free again."
   },
   "crate": {
     "title": "Record crate",

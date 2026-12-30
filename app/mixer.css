@@ -93,6 +93,42 @@
   font-size: 0.875rem;
   font-weight: 700;
 }
+/* "When?" on a record: seven days to tap; the dot says which are picked, not only the colour. */
+.desk .when {
+  display: grid;
+  gap: 8px;
+}
+.desk .when h5 {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+}
+.when-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 4px;
+}
+:root[data-theme] .desk .mixer-lcd .when-days button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border-width: 1px;
+}
+:root[data-theme] .desk .mixer-lcd .when-days button[aria-pressed='true'] {
+  background: var(--lcd-ink);
+  color: var(--lcd);
+}
+.when-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+[aria-pressed='true'] > .when-dot {
+  background: currentColor;
+}
+
 .stage-where {
   font-size: 0.875rem;
   font-weight: 700;

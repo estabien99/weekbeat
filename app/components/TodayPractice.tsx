@@ -3,6 +3,7 @@ import { pathById, pathProgress, type Lang, type Profile } from '../../core/inde
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { BLOCK_HASH, RHYTHM_HASH } from '../pathPages.ts';
+import { pathGoalText } from '../pathGoal.ts';
 import { usePathHistory, usePracticeData } from '../practiceData.ts';
 import { BlockToday } from './BlockToday.tsx';
 
@@ -56,6 +57,7 @@ export function TodayPractice({ profile, today }: { profile: Profile; today: str
         <div className="card">
           <p className="eyebrow">{t('today.stepCard', { name: path.name[lang] })}</p>
           <h3>{step.step.title[lang]}</h3>
+          <p>{pathGoalText(t, lang, step.step)}</p>
           <p className="muted">{t('today.stepOf', { n: progress.current + 1, of: path.steps.length })}</p>
           <div className="actions">
             <a className="btn" href={RHYTHM_HASH}>

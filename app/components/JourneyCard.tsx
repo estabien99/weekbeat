@@ -137,8 +137,9 @@ export function JourneyCard({
       restDays: profile.restDays,
     });
   const challenge = challenges();
-  // Repetitions or seconds of a set are only asked for where the journey collects them.
-  const collects = journey.finds.unit === (exercise.hold ? 'seconds' : 'reps');
+  // Repetitions or seconds of a set are asked for where the journey collects them or the step opens with more.
+  const collects =
+    journey.finds.unit === (exercise.hold ? 'seconds' : 'reps') || (sp.state === 'now' && sp.step.goal.kind === 'beat');
   const entered = amount ?? String(lastAmount(data.sets, profile.id, exercise) ?? '');
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && s.at.startsWith(today))
@@ -179,13 +180,22 @@ export function JourneyCard({
     const after = milestones(sets);
     return after && finds && after.found.length > finds.found.length ? `${text} ${t('journey.finds.new')}` : text;
   };
+  /** More than the own number of an earlier day opens the next step. */
+  const beaten = (value: number | undefined) =>
+    sp.state === 'now' &&
+    sp.toBeat !== undefined &&
+    value !== undefined &&
+    value > sp.toBeat.value &&
+    today > sp.toBeat.on;
   const addSet = async () => {
     const value = collects && entered !== '' ? Number(entered) : undefined;
     if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
       setError(t(exercise.hold ? 'errors.seconds' : 'errors.reps'));
       return;
     }
-    await save(
+    const beats = beaten(value);
+    const saved = t(inPool(exercise) ? 'journey.pool.saved' : 'journey.setSaved');
+    const ok = await save(
       () =>
         addMicroSet(db, {
           profileId: profile.id,
@@ -194,8 +204,12 @@ export function JourneyCard({
           ...amountOf(exercise, value),
           source: 'tap',
         }),
-      withFind(t(inPool(exercise) ? 'journey.pool.saved' : 'journey.setSaved'), value),
+      withFind(beats ? t('journey.unlocked', { sound: sp.step.sound[lang] }) : saved, value),
     );
+    if (!ok || !beats) return;
+    // The tap plays what it unlocked, and the message stays in view.
+    playStepSound(voice, index);
+    setPicked(sp.step.id);
   };
   const saveTest = async () => {
     const value = Number(result);
@@ -203,7 +217,7 @@ export function JourneyCard({
       setError(t(exercise.hold ? 'errors.seconds' : 'errors.reps'));
       return;
     }
-    const beats = sp.state === 'now' && sp.toBeat !== undefined && value > sp.toBeat.value && today > sp.toBeat.on;
+    const beats = beaten(value);
     const ok = await save(
       () =>
         addMicroSet(db, {

@@ -71,7 +71,7 @@ const dayNumber = (d: IsoDate) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
  */
 export function suggestSnacks(
   profile: Profile,
-  input: PlanInput,
+  input: Pick<PlanInput, 'journeyFocus' | 'exercises' | 'rules' | 'weekStart' | 'notBefore'>,
   sessions: readonly PlannedSession[],
 ): SnackProposal[] {
   const focus = journeyFocusOf(profile, input);

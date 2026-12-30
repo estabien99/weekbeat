@@ -19,6 +19,8 @@ import { loadJourneyData } from '../journeyData.ts';
 import { addLabel, todayText } from '../journeyText.ts';
 import { isPlain } from '../plain.ts';
 import { quickSet } from '../quickSet.ts';
+import { lastSetToday } from '../setDone.ts';
+import { SetDone } from './SetDone.tsx';
 
 /** Logs a set of the step the person is at, with today's count and a way back. */
 export function StepSet({
@@ -53,6 +55,11 @@ export function StepSet({
   const setsToday = data.sets
     .filter((s) => s.exerciseId === exercise.id && !s.test && s.at.startsWith(today))
     .sort((a, b) => a.at.localeCompare(b.at));
+  const last = lastSetToday(
+    data.sets,
+    focus.progress.steps.map((s) => s.step.exerciseId),
+    today,
+  );
   const add = () =>
     addMicroSet(db, {
       profileId: profile.id,
@@ -67,6 +74,7 @@ export function StepSet({
         {setsToday.length > 0 && <p>{todayText(t, exercise, setsToday.length)}</p>}
         {!isPlain(profile) && finds.found.some((f) => f.on === today) && <p>✦ {t('journey.finds.new')}</p>}
       </div>
+      {last && <SetDone progress={focus.progress} set={last} today={today} acts="mixer-acts" />}
       {error && <p role="alert">{error}</p>}
       <div className="mixer-acts">
         {!(inPool(exercise) && setsToday.length > 0) && (
@@ -75,12 +83,8 @@ export function StepSet({
             {quick.suffix}
           </button>
         )}
-        {setsToday.length > 0 && (
-          <button
-            type="button"
-            className="undo"
-            onClick={() => void save(() => removePracticeSet(db, setsToday.at(-1)!.id))}
-          >
+        {last && (
+          <button type="button" className="undo" onClick={() => void save(() => removePracticeSet(db, last.id))}>
             {t('practice.undo')}
           </button>
         )}

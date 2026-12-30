@@ -46,6 +46,9 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
       today,
       journeyChallenges({ ...focus, ...data, exercises: exerciseLibrary, today, restDays: profile.restDays }),
     );
+  const can = focus.progress.steps
+    .filter((s) => s.state === 'done')
+    .map((s) => exerciseLibrary.find((e) => e.id === s.step.exerciseId)!.name[lang]);
   const wink = challenge && (
     <p>
       ★ {t('journey.challenge.title')}: {challengeText(t, focus.journey.finds.unit, challenge.target)}
@@ -128,6 +131,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
           <h3 className="hero-title" id="journey-now">
             {exercise.name[lang]}
           </h3>
+          {can.length > 0 && <p>{t('journey.now.can', { names: can.join(', ') })}</p>}
           <p className="meta">
             {t('today.stepOf', { n: focus.progress.current! + 1, of: focus.progress.steps.length })}
           </p>

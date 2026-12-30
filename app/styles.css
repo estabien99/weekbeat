@@ -2675,6 +2675,22 @@ button.journey-node[aria-pressed='true'] {
 }
 
 /* A set with its repetitions or seconds (#177): the field sits above its buttons on narrow screens. */
+/* "How many?" after a set: a number with a smaller and a larger step beside it. */
+.how-many {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.how-many p {
+  margin: 0;
+}
+.how-many input {
+  width: 5.5rem;
+  text-align: center;
+}
+.how-many button[aria-label] {
+  min-width: 44px;
+}
 .add-set {
   align-items: end;
 }

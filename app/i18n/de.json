@@ -1856,9 +1856,9 @@
     "locked": "Noch zu. Reinhören geht schon: So klingt es, wenn du da bist.",
     "practise_one": "An {{done}} von {{count}} Tag geübt. Ein Satz am Tag reicht.",
     "practise_other": "An {{done}} von {{count}} Tagen geübt. Ein Satz am Tag reicht.",
-    "beat": "Schlag deinen Test vom {{date}}: {{result}}. Dann öffnet sich der nächste Schritt.",
-    "firstTest": "Mach einmal deinen eigenen Test. Schlag ihn an einem anderen Tag, dann öffnet sich der nächste Schritt.",
-    "best": "Dein bester Test: {{result}}",
+    "beat": "Dein Wert vom {{date}}: {{result}}. Schaffst du an einem anderen Tag mehr, öffnet sich der nächste Schritt.",
+    "firstTest": "Mach einen Satz und trag ein, wie viel davon sauber war. Schaffst du an einem anderen Tag mehr, öffnet sich der nächste Schritt.",
+    "best": "Dein bester Wert: {{result}}",
     "seconds_one": "{{count}} Sekunde",
     "seconds_other": "{{count}} Sekunden",
     "reps_one": "{{count}} Wiederholung",
@@ -1884,7 +1884,8 @@
     "now": {
       "finished": "Alle Schritte geschafft",
       "chooseNext": "Nächste Übung wählen",
-      "open": "Schritt öffnen"
+      "open": "Schritt öffnen",
+      "can": "Das kannst du schon: {{names}}."
     },
     "chooseOther": "Andere Übung wählen",
     "fork": {
@@ -1993,7 +1994,8 @@
     "notToday": "Heute nicht",
     "list": "Kurz üben",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
-    "suggested": "Weil du gerade „{{journey}}“ lernst."
+    "suggested": "Weil du gerade „{{journey}}“ lernst.",
+    "donePlain": "Satz drin."
   },
   "daySnack": {
     "eyebrow": "Geht immer",
@@ -2006,6 +2008,21 @@
     "doneTitle": "Für heute geschafft",
     "done": "{{name}}: Satz drin. Mehr muss nicht sein.",
     "again": "Noch eine Idee"
+  },
+  "setDone": {
+    "reps": "Wie viele waren es?",
+    "seconds": "Wie viele Sekunden waren es?",
+    "less": "Eins weniger",
+    "more": "Eins mehr",
+    "hint": "Nur die sauberen zählen. Du kannst das auch offen lassen.",
+    "can": "Das kannst du jetzt: {{name}}.",
+    "opened": "Neu offen: {{name}}."
+  },
+  "when": {
+    "title": "Wann?",
+    "text": "Ein sauberer Satz, zum Beispiel an diesen Tagen: {{name}}.",
+    "suggested": "Das ist nur ein Vorschlag. Tipp die Tage an, die dir passen.",
+    "planned": "Eingesteckt. In deiner Woche: {{days}}."
   },
   "song": {
     "title": "Dein Song",
@@ -2788,7 +2805,9 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
-    "toSports": "Sportart wählen"
+    "toSports": "Sportart wählen",
+    "restsDays": "Geplante Übungstage dafür werden frei.",
+    "freed": "Die geplanten Übungstage sind wieder frei."
   },
   "crate": {
     "title": "Plattenkiste",
