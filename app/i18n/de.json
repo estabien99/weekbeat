@@ -2805,7 +2805,6 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
-    "toSports": "Sportart wählen",
     "restsDays": "Geplante Übungstage dafür werden frei.",
     "freed": "Die geplanten Übungstage sind wieder frei."
   },
@@ -2821,6 +2820,7 @@
     "allRoutines": "Alle Routinen zeigen",
     "moods": {
       "you": "Für dich",
+      "sport": "Sport",
       "short": "Kurz",
       "outside": "Draußen",
       "big": "Etwas Großes",
@@ -2895,7 +2895,22 @@
     "with": "Mit „{{name}}“?",
     "putBack": "Zurücklegen",
     "drag": "Tipp eine Platte an. Oder halt sie fest und zieh sie auf die Bühne.",
-    "surprise": "Überrasch mich"
+    "surprise": "Überrasch mich",
+    "sport": {
+      "does": "Einheiten der Art „{{kind}}“, so oft du magst",
+      "feeds": "„{{place}}“",
+      "opens": "Mehr Auswahl für deine Woche",
+      "amount": "Wie viel davon?",
+      "amountOf": "Wie viel „{{name}}“?",
+      "hint": "Weekbeat kann es ab dem nächsten Vorschlag einplanen. Deine Woche bleibt, wie sie ist.",
+      "never": "Weekbeat schlägt das nicht von sich aus vor. Du trägst es in deine Woche ein, und es zählt wie alles andere.",
+      "pair": "Zusammen mit „{{name}}“ öffnet es ein Extra.",
+      "all": "Alle Sportarten",
+      "choose": "Bitte wählen",
+      "tag": "Sport",
+      "rests": "ruht gerade",
+      "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
+    }
   },
   "stage": {
     "goal": "Dein Ziel",
