@@ -75,7 +75,7 @@ import { weekSum, weekSumText } from '../weekSum.ts';
 import { snackEntries } from '../snackEntries.ts';
 import { snackDone, snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
-import { hasSetTime, timeText } from '../plannedTime.ts';
+import { asDone, hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
@@ -446,7 +446,10 @@ export function WeekView({
     const iso = toIsoDate(d);
     const isToday = iso === today;
     const windows = times.filter((w) => w.day === isoWeekday(d));
-    const daySessions = (sessions ?? []).filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status));
+    const daySessions = (sessions ?? [])
+      .map((s) => asDone(s, logged))
+      .filter((s) => s.start.startsWith(iso) && !HIDDEN.has(s.status))
+      .sort((a, b) => a.start.localeCompare(b.start));
     const dayProposals = proposals.filter((p) => p.session.start.startsWith(iso));
     const daySnackProposals = snackProposals.filter((s) => s.on === iso);
     const dayLogs = unplannedOn(iso);
