@@ -1,6 +1,7 @@
 import type { WeekbeatDB } from './db.ts';
 import { kmAt, validDistance } from './goals.ts';
 import { checkIn } from './memberships.ts';
+import { collectParts } from './logs.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
 import type { Booking, I18nText, Effort, Id, LoggedActivity, PlannedSession, SessionWorkout, Meet } from './types.ts';
@@ -265,6 +266,7 @@ export async function completeSession(
         source: 'manual',
         plannedSessionId: s.id,
       });
+      await collectParts(db, s.profileId, start.slice(0, 10));
     });
     return;
   }
@@ -276,6 +278,9 @@ export async function completeSession(
     durationMin,
     plannedSessionId: s.id,
   });
+  await db.transaction('rw', db.plannedSessions, db.loggedActivities, () =>
+    collectParts(db, s.profileId, start.slice(0, 10)),
+  );
   if (distanceKm !== undefined) {
     await db.loggedActivities.where('plannedSessionId').equals(id).modify({ distanceKm });
   }

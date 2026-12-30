@@ -12,6 +12,15 @@ function minutes(iso: string): number {
   return Date.UTC(y!, mo! - 1, d!, h!, mi!) / 60000;
 }
 
+/** Minutes between two sessions; 0 when they touch or overlap. */
+export function gapMin(
+  a: Pick<LoggedActivity, 'start' | 'durationMin'>,
+  b: Pick<LoggedActivity, 'start' | 'durationMin'>,
+): number {
+  const [as, bs] = [minutes(a.start), minutes(b.start)];
+  return Math.max(0, as - (bs + b.durationMin), bs - (as + a.durationMin));
+}
+
 /** Minutes two sessions have in common; 0 when they don't overlap. */
 export function overlapMin(
   a: Pick<LoggedActivity, 'start' | 'durationMin'>,
@@ -32,7 +41,7 @@ export function sameSession(a: LoggedActivity, b: LoggedActivity): boolean {
 }
 
 /** Nothing but the time could keep the two apart. */
-function compatible(a: LoggedActivity, b: LoggedActivity): boolean {
+export function compatible(a: LoggedActivity, b: LoggedActivity): boolean {
   if (a.profileId !== b.profileId) return false;
   if (!!a.micro !== !!b.micro) return false;
   if (a.placeId && b.placeId && a.placeId !== b.placeId) return false;
@@ -105,7 +114,12 @@ export async function addLog(db: WeekbeatDB, log: LoggedActivity): Promise<Logge
     await db.loggedActivities.add(log);
     return log;
   }
-  const group = [...same, log];
+  await saveGroup(db, [...same, log]);
+  return (await db.loggedActivities.get(log.id))!;
+}
+
+/** Saves logs as one session: it counts through its primary, the others point to it. */
+export async function saveGroup(db: WeekbeatDB, group: readonly LoggedActivity[]): Promise<void> {
   const primary = primaryOf(group);
   const plannedSessionId = group.find((l) => l.plannedSessionId)?.plannedSessionId;
   for (const l of group) {
@@ -115,7 +129,6 @@ export async function addLog(db: WeekbeatDB, log: LoggedActivity): Promise<Logge
         : { ...l, mergedIntoId: primary.id };
     await db.loggedActivities.put(next);
   }
-  return (await db.loggedActivities.get(log.id))!;
 }
 
 export interface MergedSession {

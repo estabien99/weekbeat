@@ -93,7 +93,7 @@ describe('takeRecording', () => {
     // A no is about all of them.
     expect(recordedQuestion([session, other], logs, now, new Set(answerKeys(q)))?.recording.id).toBe('early');
 
-    await db.plannedSessions.add(session);
+    await db.plannedSessions.bulkAdd([session, other]);
     await db.loggedActivities.bulkAdd(logs);
     await takeRecording(db, q);
     const taken = mergedSessions(await db.loggedActivities.toArray()).find((m) =>

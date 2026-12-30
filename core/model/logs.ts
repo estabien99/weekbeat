@@ -1,5 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
-import { addLog, overlapMin, partOf } from './merge.ts';
+import { addLog, compatible, gapMin, overlapMin, partOf, saveGroup } from './merge.ts';
 import { validDistance } from './goals.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, LoggedActivity, PlannedSession } from './types.ts';
@@ -83,6 +83,9 @@ export async function correctLog(db: WeekbeatDB, id: Id, c: LogCorrection): Prom
       group.filter((l) => l.id !== id),
     );
     await addLog(db, { ...log, ...c, distanceKm: c.distanceKm, mergedIntoId: undefined });
+    for (const day of new Set([log.start.slice(0, 10), c.start.slice(0, 10)])) {
+      await collectParts(db, log.profileId, day);
+    }
   });
 }
 
@@ -97,6 +100,7 @@ export async function removeLog(db: WeekbeatDB, id: Id): Promise<void> {
       group.filter((l) => l.id !== id),
     );
     await reopenIfUnlogged(db, log.plannedSessionId);
+    await collectParts(db, log.profileId, log.start.slice(0, 10));
   });
 }
 
@@ -109,6 +113,56 @@ const OUTINGS: readonly (readonly Id[])[] = [
 
 /** Both are rides, both runs or both walks. Other sports are no outing. */
 export const sameOuting = (a: Id, b: Id): boolean => OUTINGS.some((o) => o.includes(a) && o.includes(b));
+
+/** A watch has one word for all climbing, so a bouldering session may be recorded as rope climbing (#303). */
+const CLIMBING: readonly Id[] = ['bouldering', 'sport-climbing'];
+/** So close before or after a session a short recording of the same sport is still a part of it. */
+const NEAR_MIN = 30;
+
+/**
+ * Short recordings of the day that stand alone although they belong to a session the person logged: the log may cover
+ * only one of the parts, or a part lies just outside it (#303). They are the same sport, near the logged or planned
+ * time, and at most half as long as the session. Rides, runs and walks stay on their own: their minutes and kilometres
+ * would be lost. Call inside a read-write transaction on `loggedActivities` and `plannedSessions`.
+ */
+export async function collectParts(db: WeekbeatDB, profileId: Id, day: string): Promise<void> {
+  const logs = await db.loggedActivities
+    .where('profileId')
+    .equals(profileId)
+    .filter((l) => l.start.startsWith(day) && !l.micro)
+    .toArray();
+  const inGroup = new Set(logs.map((l) => l.mergedIntoId));
+  const alone = logs.filter((l) => !correctable(l) && !l.mergedIntoId && !l.plannedSessionId && !inGroup.has(l.id));
+  const own = logs.filter(correctable);
+  if (alone.length === 0 || own.length === 0) return;
+  const planned = await db.plannedSessions
+    .where('profileId')
+    .equals(profileId)
+    .filter((s) => s.start.startsWith(day) && (s.status === 'accepted' || s.status === 'done'))
+    .toArray();
+  const times = new Map<Id, Pick<LoggedActivity, 'start' | 'durationMin'>[]>();
+  for (const o of own) {
+    const s = planned.find((x) => x.id === o.plannedSessionId);
+    // The planned time says something only when the session was done around then.
+    times.set(o.id, s && overlapMin(s, o) > 0 ? [o, s] : [o]);
+  }
+  for (const l of alone) {
+    const sameSport = (o: Pick<LoggedActivity, 'activityTypeId'>) =>
+      (o.activityTypeId === l.activityTypeId && !sameOuting(o.activityTypeId, l.activityTypeId)) ||
+      (CLIMBING.includes(o.activityTypeId) && CLIMBING.includes(l.activityTypeId));
+    // Made during another planned session, it belongs to that one.
+    const elsewhere = (o: LoggedActivity) =>
+      planned.some((s) => s.id !== o.plannedSessionId && sameSport(s) && overlapMin(s, l) > 0);
+    const nearest = own
+      .filter((o) => sameSport(o) && compatible(o, l) && !elsewhere(o))
+      .map((o) => ({ o, at: times.get(o.id)! }))
+      .filter(({ at }) => l.durationMin * 2 <= Math.max(...at.map((x) => x.durationMin)))
+      .map(({ o, at }) => ({ o, gap: Math.min(...at.map((x) => gapMin(x, l))) }))
+      .filter((x) => x.gap <= NEAR_MIN)
+      .sort((a, b) => a.gap - b.gap || a.o.start.localeCompare(b.o.start))[0];
+    if (nearest) await saveGroup(db, [...(await groupOf(db, (await db.loggedActivities.get(nearest.o.id))!)), l]);
+  }
+}
 
 /**
  * The accepted session without a place that the recording clearly is: a coach session (for a recording of one of the
@@ -203,6 +257,8 @@ export async function addRecordedLogs(
       if (session) await db.plannedSessions.update(session.id, { status: 'done' });
       added++;
     }
+    const days = new Map(sorted.map((l) => [`${l.profileId}|${l.start.slice(0, 10)}`, l]));
+    for (const l of days.values()) await collectParts(db, l.profileId, l.start.slice(0, 10));
   });
   return added;
 }
