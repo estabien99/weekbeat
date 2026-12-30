@@ -8,7 +8,7 @@ Licensed under [CC BY 4.0](LICENSE) (the code is Apache-2.0), so others can reus
 - `activities.json` — activity catalogue: MET value and verbatim Compendium entry, Health Connect / HealthKit / FIT
   mapping, sources, confidence, `lastReviewed`. `suggest` says how freely the planner may propose it (`liked`: only to
   people who like it, `never`: the person enters it); that is a product choice, not a sourced value. Intensity is derived from MET with the WHO thresholds.
-- `rules.json` — rules (`intensity`, `weekly-targets`, `impact`, `complement`, `deload`, `recovery`, `screening`, `dose`, `start`, `stretch`, `weather`, `principle`), each with the
+- `rules.json` — rules (`intensity`, `weekly-targets`, `impact`, `complement`, `deload`, `recovery`, `screening`, `dose`, `start`, `start-sets`, `stretch`, `weather`, `principle`), each with the
   verbatim `quote` it encodes. `complement` rules say which need an activity leaves open (e.g. bone loading after
   cycling) and which activities cover it; the planner may suggest, never require them.
 - `SOURCES.md` — how each source was used and checked, plus open points.
@@ -29,6 +29,7 @@ Licensed under [CC BY 4.0](LICENSE) (the code is Apache-2.0), so others can reus
 | intensity                         | done                                                           | WHO 2020                                                   |
 | weekly-targets                    | done (5–17, 18–64, 65+)                                        | WHO 2020                                                   |
 | start for beginners               | first week and small steps                                     | PAG 2018 (US guideline)                                    |
+| start with strength training      | one set per exercise is enough                                 | PAG 2018 (US guideline)                                    |
 | activity catalogue                | 99 activities                                                  | Compendium 2024 (adults, wheelchair users) + platform docs |
 | impact                            | cycling, swimming, jog                                         | systematic review (bone)                                   |
 | complement (hobby → needs)        | bone, MTB overuse                                              | systematic reviews, narrative review                       |
