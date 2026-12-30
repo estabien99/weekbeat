@@ -104,6 +104,8 @@ export interface Profile {
   game: { enabled: boolean; weeklyMaxSessions?: number };
   /** Usual session length in minutes, set by the person; the planner uses it where no programme sets one. */
   preferredSessionMin?: number;
+  /** Rest between sets in seconds the clock of a guided workout counts to (#230); without one it only counts up. */
+  restSec?: number;
   /**
    * Propose the week by itself (on Sunday, or when a new week has no plan yet). Set in the optional interview;
    * the person still confirms every proposal.
@@ -716,6 +718,24 @@ export interface SessionWorkout {
   exerciseIds: Id[];
 }
 
+/**
+ * One set of a guided workout with what the person managed (#230). Apart from `PracticeSet` on purpose: those count for
+ * skills and number goals, these are only shown again next time. A set without a number is not kept.
+ */
+export interface WorkoutSet {
+  /** Session, exercise and set number, so the same set again replaces it. */
+  id: Id;
+  profileId: Id;
+  sessionId: Id;
+  exerciseId: Id;
+  /** 1 for the first set of the exercise. */
+  set: number;
+  at: IsoDateTime;
+  reps?: number;
+  /** For a hold, instead of `reps`. */
+  seconds?: number;
+}
+
 export interface LoggedActivity {
   id: Id;
   profileId: Id;
@@ -1142,6 +1162,11 @@ export interface StartData {
   stepSessions: number;
 }
 
+/** How many sets per exercise are enough for somebody who is starting (#230). */
+export interface StartSetsData {
+  sets: number;
+}
+
 /** Less volume before a big day (#230), as often and as hard as before. */
 export interface TaperData {
   maxDays: number;
@@ -1187,6 +1212,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'weather'; data: WeatherRuleData })
   | (RuleBase & { part: 'long-session'; data: LongSessionData })
   | (RuleBase & { part: 'start'; data: StartData })
+  | (RuleBase & { part: 'start-sets'; data: StartSetsData })
   | (RuleBase & { part: 'taper'; data: TaperData })
   | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
   | (RuleBase & { part: 'intervals'; data: IntervalsData })

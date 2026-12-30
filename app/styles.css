@@ -1771,6 +1771,40 @@ textarea {
 .workout-list > li > * + * {
   margin-top: 6px;
 }
+/* Own numbers and the rest in a guided workout (#230) */
+.workout-numbers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.workout-numbers p {
+  margin: 2px 0 0;
+}
+.rest-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.rest-clock p {
+  margin: 0;
+}
+.rest-time {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.rest-over {
+  flex-basis: 100%;
+}
+.rest-over:empty {
+  display: none;
+}
 /* Timed workout (#230) */
 .interval-clock {
   margin: 0;

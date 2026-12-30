@@ -135,6 +135,24 @@
     "lastReviewed": "2026-12-30"
   },
   {
+    "id": "pag-one-set-start",
+    "part": "start-sets",
+    "summary": {
+      "de": "Ein Satz pro Übung wirkt schon, 2 oder 3 Sätze können mehr bringen. Wer mit Krafttraining anfängt, steigert nach und nach.",
+      "en": "One set per exercise already works, 2 or 3 sets may do more. If you are starting strength training, build up gradually."
+    },
+    "data": {
+      "sets": 1
+    },
+    "source": {
+      "title": "U.S. Department of Health and Human Services. Physical Activity Guidelines for Americans, 2nd edition. 2018, pp. 61 and 62",
+      "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf"
+    },
+    "quote": "When resistance training is used to enhance muscle strength, one set of 8 to 12 repetitions of each exercise is effective, although 2 or 3 sets may be more effective. […] Muscle-strengthening activities should also be gradually increased over time. Initially, these activities can be done just 1 day a week starting at a light or moderate level of effort.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-30"
+  },
+  {
     "id": "who-any-bout-counts",
     "part": "principle",
     "summary": {

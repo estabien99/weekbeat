@@ -13,6 +13,7 @@ export const HISTORY_TABLES = [
   'pathEnrollments',
   'journeyRuns',
   'plannedSnacks',
+  'workoutSets',
   'stepPictures',
 ] as const;
 

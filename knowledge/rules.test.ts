@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAPER_WEEKS } from '../core/model/bigGoal.ts';
-import { adultWeeklyTarget, matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
+import { adultWeeklyTarget, doseFor, startSets, matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
 import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from '../core/model/types.ts';
 import { validateRows } from '../core/model/validate.ts';
 import { activityCatalogue, knowledgeRules } from './index.ts';
@@ -19,6 +19,7 @@ const PARTS = [
   'weather',
   'long-session',
   'start',
+  'start-sets',
   'taper',
   'hard-sessions',
   'intervals',
@@ -242,6 +243,14 @@ describe('a start for people who are not active yet', () => {
     expect(start).toHaveLength(1);
     expect(start[0]!.weeklyMinutes).toBeLessThan(adultWeeklyTarget(knowledgeRules)!.moderateMinutes!.min);
     expect(start[0]!.stepMinutes * start[0]!.stepSessions).toBeLessThan(start[0]!.weeklyMinutes / 2);
+  });
+});
+
+describe('sets for somebody who starts strength training', () => {
+  it('is one rule, with fewer sets than the usual dose', () => {
+    expect(knowledgeRules.filter((r) => r.part === 'start-sets')).toHaveLength(1);
+    for (const category of ['strength', 'core'] as const)
+      expect(startSets(knowledgeRules)).toBeLessThan(doseFor(category, knowledgeRules)!.sets!.min);
   });
 });
 

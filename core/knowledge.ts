@@ -61,6 +61,10 @@ export function adultWeeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTarget
 export const startRule = (rules: readonly KnowledgeRule[]): StartData | undefined =>
   rules.flatMap((r) => (r.part === 'start' ? [r.data] : []))[0];
 
+/** Sets per exercise that are enough at the start (#230). */
+export const startSets = (rules: readonly KnowledgeRule[]): number | undefined =>
+  rules.flatMap((r) => (r.part === 'start-sets' ? [r.data.sets] : []))[0];
+
 /**
  * Converts vigorous minutes to moderate-equivalent minutes using the ratio implied by the target's own ranges
  * (WHO: 150–300 moderate ≙ 75–150 vigorous, i.e. 2:1). No ratio is assumed when the target has no ranges.

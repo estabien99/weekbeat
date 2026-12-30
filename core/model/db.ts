@@ -20,6 +20,7 @@ import type {
   Quest,
   StepPicture,
   StoredWeather,
+  WorkoutSet,
   XPEvent,
 } from './types.ts';
 import { toIsoDate } from '../week.ts';
@@ -53,6 +54,8 @@ export class WeekbeatDB extends Dexie {
   pathEnrollments!: EntityTable<PathEnrollment, 'id'>;
   journeyRuns!: EntityTable<JourneyRun, 'id'>;
   plannedSnacks!: EntityTable<PlannedSnack, 'id'>;
+  /** What people managed in guided workouts (#230). */
+  workoutSets!: EntityTable<WorkoutSet, 'id'>;
   /** Own pictures of journey steps; stay on the device, never exported. */
   stepPictures!: EntityTable<StepPicture, 'id'>;
   /** Connectors the household turned on and their settings; never exported (see EXPORT_TABLES). */
@@ -104,6 +107,9 @@ export class WeekbeatDB extends Dexie {
     this.version(8)
       .stores({})
       .upgrade((tx) => intoJourney((name) => tx.table(name)));
+    this.version(9).stores({
+      workoutSets: 'id, profileId',
+    });
   }
 }
 
@@ -168,10 +174,11 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 27: profiles may carry `collectGoals` (#230).
  * 28: profiles may carry `aim`, `waitingAims`, `pastAims` and `regulars`, `collectGoals` a `total`, planned snacks
  *     `part` and, instead of an exercise, a `routineId` (#288).
- * 29: a `meet` may carry `times`, the ones a friend can choose from (#230).
+ * 29: adds workoutSets, profiles may carry `restSec` (#230).
+ * 30: a `meet` may carry `times`, the ones a friend can choose from (#230).
  * Older files still import.
  */
-export const EXPORT_VERSION = 29;
+export const EXPORT_VERSION = 30;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with
@@ -196,6 +203,7 @@ export const EXPORT_TABLES = [
   'pathEnrollments',
   'journeyRuns',
   'plannedSnacks',
+  'workoutSets',
 ] as const;
 
 const isSupportedVersion = (v: unknown): v is number =>
