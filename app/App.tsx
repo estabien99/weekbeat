@@ -44,7 +44,7 @@ import { seasonFromHash } from './seasonMix.ts';
 import { AIM_HASH, QUESTIONS_HASH } from './aim.ts';
 import { AimPage } from './pages/AimPage.tsx';
 import { Questions } from './pages/Questions.tsx';
-import { askFromHash } from './askHash.ts';
+import { askFromHash, dayFromHash } from './askHash.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -122,6 +122,7 @@ function pageFromHash(hash: string): Page {
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
   if (mePartFromHash(hash)) return 'settings';
+  if (dayFromHash(hash)) return 'week';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
@@ -310,11 +311,12 @@ export function App() {
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (
             <WeekView
-              key={askFromHash(hash) ? hash : 'week'}
+              key={askFromHash(hash) || dayFromHash(hash) ? hash : 'week'}
               profile={active}
               suggest={hash === SUGGEST_HASH}
               different={hash === OTHER_HASH}
               ask={askFromHash(hash)}
+              day={dayFromHash(hash)}
             />
           ) : page === 'sunday' ? (
             <Sunday key={active.id} profile={active} />

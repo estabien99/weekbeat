@@ -501,7 +501,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.hero')).toHaveCount(1);
       await expect(page.locator('.hero .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
       // One number (#220); the WHO minutes are under "Ich" now.
-      await expect(page.locator('.week-dots > li')).toHaveCount(7);
+      await expect(page.locator('.week-strip > li')).toHaveCount(7);
       await expect(page.locator('.ring')).toHaveCount(0);
       // Something short that always works stands open, also on the rest day right after the setup (#288).
       const snack = page.locator('.day-snack');
@@ -4028,9 +4028,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/#/');
       await ask.getByRole('button', { name: t.recorded.yes }).click();
       await expect(ask).toHaveCount(0);
-      await expect(page.locator('.week-card').getByRole('heading')).toHaveText(
-        t.today.weekDone.replace('{{done}}', '1').replace('{{count}}', '1'),
-      );
+      await expect(page.locator('.week-card .week-sum')).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
       await check('16f-today-ticked-off');
     });
 
@@ -4080,8 +4078,8 @@ for (const lang of ['de', 'en'] as const) {
       await ask.getByRole('button', { name: t.recorded.yes }).click();
       await expect(ask).toHaveCount(0);
       const week = page.locator('.week-card');
-      const count = (done: string) => t.today.weekDone.replace('{{done}}', done).replace('{{count}}', '2');
-      await expect(week.getByRole('heading')).toHaveText(count('1'));
+      const count = (done: string) => t.week.sum.done_other.replace('{{count}}', done);
+      await expect(week.locator('.week-sum')).toContainText(count('1'));
 
       // Nobody set a time for the run: "abends", and the reason only on request.
       const hero = page.locator('.hero');
@@ -4103,7 +4101,7 @@ for (const lang of ['de', 'en'] as const) {
 
       // Done at once; then its kilometres, filled in with the planned ones.
       await hero.getByRole('button', { name: t.plan.done }).click();
-      await expect(week.getByRole('heading')).toHaveText(count('2'));
+      await expect(week.locator('.week-sum')).toContainText(count('2'));
       const km = hero.getByLabel(t.today.km);
       await expect(km).toHaveValue('5');
       await expect(hero.getByText(t.today.km)).toBeFocused();
@@ -4115,6 +4113,16 @@ for (const lang of ['de', 'en'] as const) {
       await hero.getByRole('button', { name: t.common.save }).click();
       await expect(km).toHaveCount(0);
       await expect(hero).toContainText(lang === 'de' ? '6,2 km' : '6.2 km');
+
+      // The same number on every page, and a day opens in the week (#288).
+      const sum = (await week.locator('.week-sum').textContent())!;
+      await tab(page, t.nav.path).click();
+      await expect(page.locator('.stage-week .week-sum')).toHaveText(sum);
+      await page.goto('/#/');
+      await week.locator('[data-day="4"] a').click();
+      await expect(page).toHaveTitle(title(t.nav.week));
+      await expect(page.locator('.week-sum')).toHaveText(sum);
+      await expect(page.locator('[aria-pressed="true"]', { hasText: '20' })).toHaveCount(1);
     });
 
     test(`Sunday says why a session is short and what keeps the week small (${lang})`, async ({ page }, info) => {
@@ -4634,7 +4642,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(spot(page, 'bass')).toContainText(ride);
     await expect(spot(page, 'percussion')).toContainText(push);
     await expect(spot(page, 'synth')).toContainText(t.stage.free);
-    await expect(page.locator('.stage-week .done')).toHaveCount(2);
+    await expect(page.locator('.week-strip .done')).toHaveCount(2);
     await expect(page.locator('.stage-cables path:not(.tie)')).toHaveCount(2);
     await expect(page.locator('.stage-cables .tie')).toHaveCount(1);
     // The names of the places are never broken inside a word.
@@ -4805,18 +4813,18 @@ for (const lang of ['de', 'en'] as const) {
       ],
     });
     await expect(listen).toBeVisible();
-    await expect(page.locator('.stage-week .lit')).toHaveCount(0);
+    await expect(page.locator('.week-strip .lit')).toHaveCount(0);
     await listen.click();
     const stop = page.getByRole('button', { name: t.stage.stop, exact: true });
     await expect(stop).toBeFocused();
-    await expect(page.locator('.stage-week .lit')).toHaveCount(1);
+    await expect(page.locator('.week-strip .lit')).toHaveCount(1);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
     await shot(page, '38h-listen', project, lang);
     await stop.click();
     await expect(listen).toBeVisible();
-    await expect(page.locator('.stage-week .lit')).toHaveCount(0);
+    await expect(page.locator('.week-strip .lit')).toHaveCount(0);
   });
 
   test(`the goal in front: on top of every page, changed, waiting, and the questions once more (${lang})`, async ({

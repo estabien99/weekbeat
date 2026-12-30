@@ -10,7 +10,6 @@ import {
   distanceOf,
   gameEnabled,
   getAvailability,
-  windowsOfWeek,
   healthHold,
   mergedSessions,
   otherDays,
@@ -61,7 +60,6 @@ import { coachQuestion, localDaysBack, USUAL_DAYS } from '../coachDone.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
-import { sessionsGoalOf } from '../goalLine.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { isPlain } from '../plain.ts';
@@ -443,18 +441,7 @@ export function Today({ profile }: { profile: Profile }) {
 
       {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 
-      {(planned.length > 0 || logs.length > 0) && (
-        <WeekCard
-          days={days}
-          today={today}
-          planned={planned}
-          done={mergedSessions(logs, sessions)}
-          windows={windowsOfWeek(profile, availability?.windows ?? [], weekStart)}
-          restDays={profile.restDays ?? []}
-          goal={sessionsGoalOf(profile, weekStart)}
-          different={!held && !pausedUntil}
-        />
-      )}
+      <WeekCard profile={profile} today={today} weekStart={weekStart} different={!held && !pausedUntil} />
 
       {besides(profile) && <BigGoalLine profile={profile} />}
 

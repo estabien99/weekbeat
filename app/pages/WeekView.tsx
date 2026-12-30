@@ -71,6 +71,7 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 import { SnackDays } from '../components/SnackDays.tsx';
+import { weekSum, weekSumText } from '../weekSum.ts';
 import { snackDone, snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
@@ -104,6 +105,7 @@ export function WeekView({
   suggest = false,
   different = false,
   ask,
+  day,
 }: {
   profile: Profile;
   suggest?: boolean;
@@ -111,6 +113,8 @@ export function WeekView({
   different?: boolean;
   /** Opens the week of this planned session with "Jemanden fragen" (#288). */
   ask?: { day: string; id: string };
+  /** Opens with this day (#288). */
+  day?: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -119,9 +123,10 @@ export function WeekView({
   const nowIso = localIso(now);
   const today = toIsoDate(now);
   // On Sundays the automatic proposal is about the coming week.
+  const start = ask?.day ?? day;
   // Weeks from this one: negative looks back, positive ahead.
   const [offset, setOffset] = useState(() =>
-    ask ? weeksUntil(now, ask.day) : isoWeekday(now) === 7 && (profile.autoPlan || suggest) ? 1 : 0,
+    start ? weeksUntil(now, start) : isoWeekday(now) === 7 && (profile.autoPlan || suggest) ? 1 : 0,
   );
   const days = weekOf(addDays(now, 7 * offset));
   const weekStart = toIsoDate(days[0]!);
@@ -131,7 +136,7 @@ export function WeekView({
   // A week that is over: nothing to plan any more, only to look back at.
   const past = weekEnd <= today;
   // The day shown under the strip: the one picked in this week, else today, else Monday.
-  const [picked, setPicked] = useState<string | null>(ask?.day ?? null);
+  const [picked, setPicked] = useState<string | null>(start ?? null);
   const dayIsos = days.map(toIsoDate);
   const selected = picked && dayIsos.includes(picked) ? picked : dayIsos.includes(today) ? today : weekStart;
 
@@ -758,6 +763,8 @@ export function WeekView({
   const shownDays = days.map(weekDay);
   const dayText = (d: Date) => `${dayFmt.format(d)}, ${dateFmt.format(d)}: `;
 
+  const sum = view === 'me' && logs && saved ? weekSumText(t, weekSum(profile, weekStart, today, logs, saved)) : '';
+
   return (
     <section aria-labelledby="week-title" className="stack">
       <div className="week-head">
@@ -791,6 +798,8 @@ export function WeekView({
       </div>
 
       <AimLine profile={profile} />
+
+      {sum && <p className="week-sum">{sum}</p>}
 
       {past ? (
         <p className="muted">{t('week.past')}</p>
