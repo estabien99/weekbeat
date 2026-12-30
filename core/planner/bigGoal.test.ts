@@ -99,6 +99,20 @@ describe('the week on the way to a big goal', () => {
     expect(p.notes.map((n) => n.kind)).not.toContain('long-unknown');
   });
 
+  it('says why it is much shorter after a quieter time (#288)', () => {
+    const logs = [rode('2026-09-20', 80), rode('2026-11-18', 10)];
+    expect(long(sessions(JUNE, { logs }))!.why.de).toContain(
+      'Früher waren es 80, zuletzt 10. Darum geht es kürzer wieder los.',
+    );
+    // Years ago explains nothing, and a little less is no change worth a word.
+    expect(long(sessions(JUNE, { logs: [rode('2025-09-20', 80), logs[1]!] }))!.why.de).toContain(
+      'Zuletzt waren es 10.',
+    );
+    expect(long(sessions(JUNE, { logs: [rode('2026-09-20', 12), logs[1]!] }))!.why.de).toContain(
+      'Zuletzt waren es 10.',
+    );
+  });
+
   it('does not ask while there is no long session to plan anyway', () => {
     const kinds = (own: Partial<Profile>) => plan({ ...JUNE, ...own }).notes.map((n) => n.kind);
     expect(kinds({ otherWeeks: [{ week: MON, lighter: true, days: [] }] })).not.toContain('long-unknown');

@@ -15,6 +15,7 @@ export function WeekCard({
   done,
   windows,
   restDays,
+  goal,
   different,
 }: {
   days: Date[];
@@ -26,6 +27,8 @@ export function WeekCard({
   /** The person's times this week. */
   windows: readonly TimeWindow[];
   restDays: readonly string[];
+  /** Sessions the weekly goal asks for, when it counts sessions. */
+  goal?: number;
   /** Offers "This week is different" (#230); not while the plan rests. */
   different: boolean;
 }) {
@@ -52,6 +55,9 @@ export function WeekCard({
       </h3>
       {planned.length > 0 && extra.length > 0 && (
         <p className="muted">{t('today.weekExtra', { count: extra.length })}</p>
+      )}
+      {goal !== undefined && planned.length > 0 && goal !== planned.length && (
+        <p className="muted">{t('today.weekGoal', { count: planned.length, goal })}</p>
       )}
       <ol className="week-dots" aria-label={t('week.days')}>
         {days.map((d, i) => {

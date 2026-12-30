@@ -100,6 +100,43 @@ describe('replan', () => {
     expect(at({}, '2026-11-29T21:40')).toBe('skip');
   });
 
+  it('has a short run or walk from the front door before anything at home (#288)', () => {
+    const run = {
+      ...monday,
+      activityTypeId: 'jogging',
+      placeId: undefined,
+      programmeId: undefined,
+      status: 'accepted',
+    };
+    const runner = (over: object = {}) =>
+      input({
+        profiles: [profile({ hobbies: ['yoga', 'jogging'] })],
+        programmes: [],
+        anchors: [run as never],
+        ...over,
+      });
+    const short = (raw: ReturnType<typeof runner>, notBefore: string) => {
+      const o = replan(raw, { sessionId: 's-mon', notBefore }).find((x) => x.kind === 'fallback');
+      return o?.kind === 'fallback' ? o.session : undefined;
+    };
+    const twenty = short(runner(), '2026-11-23T08:00')!;
+    expect(twenty).toMatchObject({ activityTypeId: 'jogging', durationMin: FALLBACK_MIN });
+    expect(twenty.why.de).toContain('20 Min. vor der Haustür');
+    const ten = short(runner(), '2026-11-29T18:00')!;
+    expect(ten).toMatchObject({ activityTypeId: 'jogging', durationMin: LAST_RESORT_MIN });
+    expect(ten.why.de).toContain('vor der Haustür');
+    // Not in a thunderstorm.
+    const storm = ['2026-11-28', '2026-11-29'].map((date) => ({ date, condition: 'thunderstorm' }));
+    expect(short(runner({ weather: storm }), '2026-11-29T18:00')!.activityTypeId).toBe('yoga');
+    // A ride does not get shorter than a walk they like anyway.
+    const rider = runner({ profiles: [profile({ hobbies: ['mtb', 'brisk-walking'] })], anchors: [saturdayMtb] });
+    const walk = replan(
+      { ...rider, rules: [], exercises: [] },
+      { sessionId: 's-mtb', notBefore: '2026-11-29T18:00' },
+    )[0];
+    expect(walk).toMatchObject({ kind: 'fallback', session: { activityTypeId: 'brisk-walking' } });
+  });
+
   it('offers no ten minutes today for a session of a coming week (#236)', () => {
     // Friday before the planned week: what is planned for that Friday is not part of this week's input.
     const rider = { profiles: [profile({ hobbies: ['mtb'] })], programmes: [], anchors: [saturdayMtb] };

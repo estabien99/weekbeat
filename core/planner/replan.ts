@@ -8,6 +8,7 @@ import type { Candidate, Rejection } from './types.ts';
 import { type Ranked, contexts, normalize, rank, sharedFor, toSession } from './plan.ts';
 import { DAY_MIN, WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek, overlaps } from './time.ts';
 import { DEFAULT_WEIGHTS, type PlanInput } from './types.ts';
+import { avoidOutdoorDates } from './weather.ts';
 import { buildWeek } from './week.ts';
 import { WEEKDAYS, explain } from './why.ts';
 
@@ -24,6 +25,14 @@ export const FALLBACK_MIN = 20;
 export const LAST_RESORT_MIN = 10;
 /** It starts on the quarter hour and not after nine in the evening or before eight in the morning. */
 const AT_HOME: Id = 'bodyweight-moderate';
+/** Starts at the front door with nothing but shoes or the wheelchair, so a short one is worth it (a product choice, #288). */
+const FROM_THE_DOOR: ReadonlySet<Id> = new Set([
+  'brisk-walking',
+  'jogging',
+  'nordic-walking',
+  'race-walking',
+  'wheeling',
+]);
 const LAST_RESORT = { from: 8 * 60, to: 21 * 60, step: 15 };
 
 export interface ReplanRequest {
@@ -42,6 +51,14 @@ export type ReplanOffer =
 
 /** At a home place, or nowhere in particular for an activity that works indoors and outdoors. */
 const atHome = (c: Candidate) => !c.workBreak && (c.place ? c.place.kind === 'home' : c.activity.setting === 'both');
+
+const fromTheDoor = (c: Candidate) => !c.workBreak && !c.place && FROM_THE_DOOR.has(c.activity.id);
+
+/** Where a short session happens. */
+const whereText = (activityId: Id): I18nText =>
+  FROM_THE_DOOR.has(activityId)
+    ? { de: 'vor der Haustür', en: 'from your front door' }
+    : { de: 'zu Hause', en: 'at home' };
 
 /** A planned session as an option again: the same activity, length, exercises and programme, for another time. */
 export function optionOf(affected: PlannedSession, activity: ActivityType, input: PlanInput): Option {
@@ -117,8 +134,11 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
     if (slots.length === (req.maxSlots ?? 3)) break;
   }
 
-  // Fallback: a short session at home without equipment, the same activity if it works there, else one of the
-  // person's own options (programme, hobby, sourced complement).
+  const storms = avoidOutdoorDates(input.rules, input.weather);
+  const stormyDay = (date: string) => storms.has(date);
+
+  // Fallback: a short session at home without equipment, the same activity if it works there or right outside, else one
+  // of the person's own options at home (programme, hobby, sourced complement).
   const homeOptions = [same, ...optionsFor(week, input).options]
     // Sessions tied to places (e.g. weights only at the gym) do not work at home.
     .filter((o) => o.equipment.length === 0 && !o.placeIds)
@@ -130,7 +150,15 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
       equipment: [],
       ...(o.planDay ? { planDay: undefined, programme: undefined } : {}),
     }));
-  const fallback = rank(candidatesFor(week, homeOptions, input.places, [], input).filter(atHome), cctx, sctx, weights)
+  // When a storm is why it can't be, the short one is indoors.
+  const fallback = rank(
+    candidatesFor(week, homeOptions, input.places, [], input).filter(
+      (c) => atHome(c) || (c.activity.id === activity.id && fromTheDoor(c) && !stormyDay(affected.start.slice(0, 10))),
+    ),
+    cctx,
+    sctx,
+    weights,
+  )
     .filter(later)
     // Stable sort: the same activity first, otherwise rank order.
     .sort((a, b) => Number(b.c.activity.id === activity.id) - Number(a.c.activity.id === activity.id))[0];
@@ -167,22 +195,29 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
   if (fallback) {
     const day = WEEKDAYS[dayIndexOf(fallback.c.start)]!;
     const name = fallback.c.workout?.template.name ?? fallback.c.activity.name;
+    const where = whereText(fallback.c.activity.id);
     offers.push({
       kind: 'fallback',
       replaces: affected.id,
       session: toSession(fallback.c, input.weekStart, `fallback:${affected.id}:${fallback.c.start}`, {
-        de: `Kurze Alternative: ${name.de}, ${FALLBACK_MIN} Min. zu Hause am ${day.de}.`,
-        en: `Short alternative: ${name.en}, ${FALLBACK_MIN} min at home on ${day.en}.`,
+        de: `Kurze Alternative: ${name.de}, ${FALLBACK_MIN} Min. ${where.de} am ${day.de}.`,
+        en: `Short alternative: ${name.en}, ${FALLBACK_MIN} min ${where.en} on ${day.en}.`,
       }),
     });
   }
   if (offers.length === 0) {
-    const option = homeOptions.find((o) => o.activity.setting === 'both');
-    // Someone who only runs has nothing of their own for the living room.
-    const what = option?.activity ?? input.catalogue.find((a) => a.id === AT_HOME);
     const start = lastResortStart();
+    const stormy = start !== undefined && stormyDay(dateOfDay(input.weekStart, dayIndexOf(start)));
+    const outside = homeOptions.filter((o) => FROM_THE_DOOR.has(o.activity.id) && !stormy);
+    // The planned sport first, then what else is theirs: at home, or right outside.
+    const option =
+      outside.find((o) => o.activity.id === activity.id) ??
+      homeOptions.find((o) => o.activity.setting === 'both') ??
+      outside[0];
+    const what = option?.activity ?? input.catalogue.find((a) => a.id === AT_HOME);
     if (what && start !== undefined) {
       const name = option?.workout?.template.name ?? what.name;
+      const where = whereText(what.id);
       const at = isoAt(input.weekStart, start);
       offers.push({
         kind: 'fallback',
@@ -194,8 +229,8 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
           start: at,
           durationMin: LAST_RESORT_MIN,
           why: {
-            de: `Nur ${LAST_RESORT_MIN} Minuten: ${name.de}, zu Hause. Auch das zählt.`,
-            en: `Just ${LAST_RESORT_MIN} minutes: ${name.en}, at home. That counts too.`,
+            de: `Nur ${LAST_RESORT_MIN} Minuten: ${name.de}, ${where.de}. Auch das zählt.`,
+            en: `Just ${LAST_RESORT_MIN} minutes: ${name.en}, ${where.en}. That counts too.`,
           },
           status: 'proposed',
           ...(option?.workout

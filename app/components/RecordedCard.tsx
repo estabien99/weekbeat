@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { completeSession, type Lang } from '../../core/index.ts';
+import type { Lang } from '../../core/index.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
-import type { RecordedQuestion } from '../recordedQuestion.ts';
+import { takeRecording, type RecordedQuestion } from '../recordedQuestion.ts';
 import { sessionName } from '../sessionName.ts';
 
-/** One question when a recording may be the planned session (#230); leaving it unanswered costs nothing. */
+/** One question when a recording or an own entry may be the planned session (#230, #288); leaving it unanswered costs nothing. */
 export function RecordedCard({
   question: { session, recording },
   onYes,
@@ -26,10 +26,7 @@ export function RecordedCard({
   const yes = async () => {
     setBusy(true);
     try {
-      await completeSession(db, session.id, {
-        start: recording.start.slice(0, 16),
-        durationMin: recording.durationMin,
-      });
+      await takeRecording(db, { session, recording });
       onYes();
     } finally {
       setBusy(false);
@@ -39,7 +36,7 @@ export function RecordedCard({
     <section className="card" aria-labelledby="recorded-question">
       <h3 id="recorded-question">{t('recorded.title')}</h3>
       <p>
-        {t('recorded.text', {
+        {t(recording.source === 'manual' ? 'recorded.own' : 'recorded.text', {
           device: recording.source === GARMIN_SOURCE ? garminAttribution(recording.device) : recording.source,
           activity: sessionName(recording, lang),
           time: recording.start.slice(11, 16),

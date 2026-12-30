@@ -835,6 +835,9 @@ function WeekStep({
   const short = weekdayNames(lang, 'short');
   const long = weekdayNames(lang);
   const { input, sessions, notes } = week;
+  // Why it is fewer than the weekly goal stands next to the number (#288).
+  const goalNotes = notes.filter((n) => n.kind === 'goal-short');
+  const otherNotes = notes.filter((n) => n.kind !== 'goal-short');
   const [open, setOpen] = useState<Weekday | null>(null);
   const [message, setMessage] = useState('');
   const rows = useRef(new Map<Weekday, HTMLButtonElement>());
@@ -870,6 +873,9 @@ function WeekStep({
       <p className={sessions.length > 0 ? 'lead' : 'setup-tell'}>
         {sessions.length > 0 ? t('setup.week.intro', { count: sessions.length }) : t('setup.week.empty')}
       </p>
+      {goalNotes.map((n, i) => (
+        <p key={i}>{n.text[lang]}</p>
+      ))}
       <p className="week-key" aria-hidden="true">
         <span className="planned">{t('setup.week.planned')}</span>
         <span className="possible">{t('setup.week.possible')}</span>
@@ -929,9 +935,9 @@ function WeekStep({
           );
         })}
       </ul>
-      {(notes.length > 0 || needsCoach || needs.place) && (
+      {(otherNotes.length > 0 || needsCoach || needs.place) && (
         <ul className="setup-notes">
-          {notes.map((n, i) => (
+          {otherNotes.map((n, i) => (
             <li key={i}>{n.text[lang]}</li>
           ))}
           {needsCoach && <li>{t('setup.week.needsCoach')}</li>}
