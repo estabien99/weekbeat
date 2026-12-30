@@ -2936,6 +2936,130 @@ for (const lang of ['de', 'en'] as const) {
   });
 }
 
+/** Answers for Google: the sign-in sends the person straight back, and the calendar keeps its events. */
+async function fakeGoogle(page: Page) {
+  const events = new Map<string, { summary: string; start: { dateTime: string } }>();
+  const signIns: URL[] = [];
+  const revoked: string[] = [];
+  const cors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'authorization,content-type',
+    'access-control-allow-methods': '*',
+  };
+  await page.route('https://accounts.google.com/**', async (r) => {
+    const url = new URL(r.request().url());
+    signIns.push(url);
+    const back = new URL(url.searchParams.get('redirect_uri')!);
+    back.hash = new URLSearchParams({
+      access_token: 'e2e-google',
+      expires_in: '3599',
+      scope: url.searchParams.get('scope')!,
+      state: url.searchParams.get('state')!,
+    }).toString();
+    await r.fulfill({ status: 302, headers: { location: back.href } });
+  });
+  await page.route('https://www.googleapis.com/calendar/v3/**', async (r) => {
+    const req = r.request();
+    const id = /events\/(\w+)$/.exec(req.url())?.[1];
+    if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+    if (req.method() === 'DELETE') {
+      if (id) events.delete(id);
+      return r.fulfill({ status: 204, headers: cors });
+    }
+    if (/events/.test(req.url())) {
+      const event = req.postDataJSON() as { id: string; summary: string; start: { dateTime: string } };
+      events.set(event.id, event);
+    }
+    return r.fulfill({ json: { id: 'e2e@group.calendar.google.com' }, headers: cors });
+  });
+  await page.route('https://oauth2.googleapis.com/revoke', async (r) => {
+    revoked.push(r.request().postData() ?? '');
+    await r.fulfill({ status: 200, body: '', headers: cors });
+  });
+  return { events, signIns, revoked };
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const g = t.google;
+
+  test.describe(`${lang} google calendar`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`google calendar: consent, the plan at Google, a change, one tap later, disconnect (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const google = await fakeGoogle(page);
+      // A day still ahead, so there is something to send.
+      await runSetup(page, lang, [['friday', 'evening']]);
+      await expect.poll(async () => (await rows(page, 'plannedSessions')).length).toBeGreaterThan(0);
+      await openMe(page, lang, 'verbindungen');
+      const card = page.locator('.google-card');
+      const connect = card.getByRole('button', { name: g.connect });
+      await expect(connect).toBeDisabled();
+      await card.getByText(g.howTitle).click();
+      await card.getByRole('checkbox').check();
+      await card.scrollIntoViewIfNeeded();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '38a-google-consent', project, lang);
+      await connect.click();
+
+      // Back from Google: the plan goes over by itself, and the key is gone from the address.
+      await expect(card.getByText(g.upToDate)).toBeVisible();
+      await expect(page).toHaveURL(/#\/ich\/verbindungen$/);
+      expect(google.signIns[0]!.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/calendar.app.created');
+      expect(google.events.size).toBeGreaterThan(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await card.scrollIntoViewIfNeeded();
+      await shot(page, '38b-google-connected', project, lang);
+
+      // Moved while the key works: the event follows without a tap.
+      const [session] = (await rows<{ id: string; start: string; status: string }>(page, 'plannedSessions')).filter(
+        (s) => s.status === 'accepted',
+      );
+      const move = (time: string) =>
+        seed(page, { plannedSessions: [{ ...session!, start: `${session!.start.slice(0, 10)}T${time}` }] });
+      const sentStarts = () => [...google.events.values()].map((e) => e.start.dateTime);
+      const zoned = await page.evaluate((s) => new Date(s).toISOString(), `${session!.start.slice(0, 10)}T20:15`);
+      await move('20:15');
+      await expect.poll(sentStarts).toContain(zoned);
+
+      // The key has run out: Heute says that a change waits, and one tap brings it over.
+      const [state] = (await rows<{ id: string }>(page, 'connectors')).filter((c) =>
+        c.id.startsWith('google-calendar:'),
+      );
+      await seed(page, { connectors: [{ ...state!, tokenUntil: '2026-11-18T00:00:00.000Z' }] });
+      await move('20:45');
+      await page.goto('/#/');
+      const note = page.getByRole('region', { name: g.title });
+      await expect(note).toContainText(g.waiting_one);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await note.scrollIntoViewIfNeeded();
+      await shot(page, '38c-google-waiting', project, lang);
+      await note.getByRole('button', { name: g.send }).click();
+      await expect(note).toHaveCount(0);
+      await expect(page).toHaveURL(/#\/$/);
+      const later = await page.evaluate((s) => new Date(s).toISOString(), `${session!.start.slice(0, 10)}T20:45`);
+      await expect.poll(sentStarts).toContain(later);
+      expect(google.signIns).toHaveLength(2);
+
+      // Disconnect withdraws the access; the calendar stays.
+      await openMe(page, lang, 'verbindungen');
+      await card.getByRole('button', { name: g.disconnect, exact: true }).click();
+      await expect(card.getByText(g.disconnected)).toBeVisible();
+      expect(google.revoked).toEqual(['token=e2e-google']);
+      expect(google.events.size).toBeGreaterThan(0);
+      await expect(connect).toBeVisible();
+    });
+  });
+}
+
 test('has a Content-Security-Policy and no violations', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => {
@@ -2948,7 +3072,14 @@ test('has a Content-Security-Policy and no violations', async ({ page }) => {
   // Every host a connector declares, and nothing else (#118).
   const connect = csp?.split(';').find((d) => d.trim().startsWith('connect-src'));
   expect(connect?.trim().split(/\s+/).slice(1).sort()).toEqual(
-    ["'self'", 'https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://intervals.icu'].sort(),
+    [
+      "'self'",
+      'https://api.open-meteo.com',
+      'https://geocoding-api.open-meteo.com',
+      'https://intervals.icu',
+      'https://oauth2.googleapis.com',
+      'https://www.googleapis.com',
+    ].sort(),
   );
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
   // The service worker registers under the policy.

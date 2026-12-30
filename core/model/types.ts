@@ -1262,4 +1262,12 @@ export interface ConnectorState {
   /** Recordings waiting for the person to say what they were, and those they left out (`sourceRef`), not asked again. */
   unsorted?: UnsortedRecording[];
   leftOut?: string[];
+  /**
+   * Google Calendar (#317): until when `accessToken` works, the calendar Weekbeat made there, the reminder in minutes
+   * before the start (0 = none), and what was last sent per session or short break, to send only what changed.
+   */
+  tokenUntil?: IsoDateTime;
+  calendarId?: string;
+  remindMin?: number;
+  sent?: Record<Id, { start: IsoDateTime; sum: string }>;
 }
