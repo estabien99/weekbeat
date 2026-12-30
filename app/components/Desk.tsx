@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getHousehold, weekTrack, type Instrument, type Lang, type Profile } from '../../core/index.ts';
+import { getHousehold, weekTrack, type Instrument, type Lang, type Profile, type Track } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { cablePath, type Box } from '../cables.ts';
 import { goalOffers, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
@@ -13,11 +13,14 @@ import { loadJourneyData } from '../journeyData.ts';
 import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
 import { padText } from '../mixerText.ts';
 import { isPlain } from '../plain.ts';
+import { useTrackBell } from '../pairs.ts';
 import { plugIn, unplugOf, type Pluggable } from '../plugIn.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { meterOf, stageOf } from '../stage.ts';
-import { mondayIso, useTrackData } from '../trackData.ts';
+import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
+import { STEPS_PER_DAY } from '../trackSound.ts';
 import { useDateText } from '../useDateText.ts';
+import { useTrackPlayer } from '../useTrackPlayer.ts';
 import { Crate } from './Crate.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
@@ -67,6 +70,10 @@ export function Desk({
   const [offer, setOffer] = useState<string>();
   const [plugged, setPlugged] = useState(startWith);
   const [unplugged, setUnplugged] = useState<Unplugged>();
+  /** The record in the hand, on its way to the stage. */
+  const [drag, setDrag] = useState<{ item: CrateRecord; over: boolean }>();
+  /** The day that is heard right now. */
+  const [beat, setBeat] = useState<number>();
   const [error, setError] = useState('');
   const world = usePathWorld(profile);
   const data = useLiveQuery(
@@ -97,7 +104,7 @@ export function Desk({
   const plain = isPlain(profile);
   const mixer = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets, gear: data.gear });
   const { pads, wires } = mixer;
-  const { notes } = weekTrack({
+  const week = weekTrack({
     weekStart: monday,
     profileIds: [profile.id],
     logs: track.logs,
@@ -106,6 +113,8 @@ export function Desk({
     snacks: track.snacks,
     catalogue: activityCatalogue,
   });
+  const { notes } = week;
+  const heard = new Set(notes.filter((n) => n.day === beat).map((n) => n.instrument));
   const stage = stageOf(mixer, notes);
   const text = (p: Pad) => padText(p, { t, lang, dateText, profile, world, today });
   const title = (p: Pad) => text(p).title;
@@ -118,7 +127,8 @@ export function Desk({
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
   const lit = (p: Instrument) => stage.some((s) => s.place === p && s.pads.some((x) => on?.has(x.id)));
-  const maybe = asked ? stagePlaces(asked, { profile, today, world, ...data }) : [];
+  const coming = drag?.item ?? asked;
+  const maybe = coming ? stagePlaces(coming, { profile, today, world, ...data }) : [];
 
   const clear = () => {
     setOffer(undefined);
@@ -301,6 +311,7 @@ export function Desk({
         <section className="stage-week" aria-labelledby={`${id}-week`}>
           <div className="stage-head">
             <h3 id={`${id}-week`}>{t('stage.week')}</h3>
+            {!plain && notes.length > 0 && <Listen profile={profile} today={today} track={week} onBeat={setBeat} />}
             <a href="#/woche">{t('stage.openWeek')}</a>
           </div>
           <ol>
@@ -322,7 +333,7 @@ export function Desk({
                   data-day={day}
                   className={[
                     sessions.length > 0 ? (done ? 'done' : 'plan') : '',
-                    own.some((n) => lit(n.instrument)) ? 'lit' : '',
+                    own.some((n) => lit(n.instrument)) || day === beat ? 'lit' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -344,26 +355,31 @@ export function Desk({
           </ol>
         </section>
         <Cables ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))} lit={lit} />
-        <section className={plain ? 'stage plain' : 'stage'} aria-label={t('stage.title')}>
+        <section
+          className={['stage', plain ? 'plain' : '', drag ? (drag.over ? 'target over' : 'target') : '']
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={t('stage.title')}
+        >
           <ul>
             {stage.map((s) => {
               const own = s.pads.map(title);
-              const coming = maybe.includes(s.place);
-              const state = coming ? 'maybe' : own.length > 0 ? 'plays' : 'idle';
+              const here = maybe.includes(s.place);
+              const state = here ? 'maybe' : own.length > 0 ? 'plays' : 'idle';
               return (
                 <li key={s.place}>
                   <button
                     type="button"
                     data-place={s.place}
-                    className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}`}
+                    className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}${heard.has(s.place) ? ' beat' : ''}`}
                     aria-pressed={spot === s || place === s.place}
                     onClick={() => tapSpot(s.place)}
                   >
                     <InstrumentIcon place={s.place} plain={plain} />
                     <strong>{placeName(s.place)}</strong>
                     <span>
-                      {coming && asked
-                        ? recordText(asked, t, lang).title
+                      {here && coming
+                        ? recordText(coming, t, lang).title
                         : own.length > 1
                           ? t('stage.more', { name: own[0], count: own.length - 1 })
                           : (own[0] ?? t('stage.free'))}
@@ -444,9 +460,46 @@ export function Desk({
             next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
           }}
           onPlug={(r) => void plug(r)}
+          onDrag={setDrag}
         />
       </div>
     </div>
+  );
+}
+
+/** Plays the week on the stage, planned sessions softly; only after a tap. */
+function Listen({
+  profile,
+  today,
+  track,
+  onBeat,
+}: {
+  profile: Profile;
+  today: string;
+  track: Track;
+  onBeat: (day: number | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const { playing, play, stop, update } = useTrackPlayer();
+  const fanfare = useChallengeDays(profile, today).length;
+  const bell = useTrackBell(profile, today);
+  const options = { withPlanned: true, profileId: profile.id, fanfare, bell };
+  useEffect(() => update(track, options));
+  useEffect(() => {
+    if (!playing) onBeat(undefined);
+    return () => onBeat(undefined);
+  }, [playing, onBeat]);
+  return (
+    <button
+      type="button"
+      className="stage-listen"
+      onClick={() => (playing ? stop() : play(track, options, (step) => onBeat(Math.floor(step / STEPS_PER_DAY))))}
+    >
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path d={playing ? 'M4 3h4v12H4zM10 3h4v12h-4z' : 'M4 2l11 7-11 7z'} fill="currentColor" />
+      </svg>
+      {t(playing ? 'stage.stop' : 'stage.listen')}
+    </button>
   );
 }
 

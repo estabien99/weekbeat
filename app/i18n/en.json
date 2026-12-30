@@ -2858,7 +2858,9 @@
     "goesWith": "goes with {{name}}",
     "skill": "to learn",
     "with": "With “{{name}}”?",
-    "putBack": "Put it back"
+    "putBack": "Put it back",
+    "drag": "Tap a record. Or hold it and pull it onto the stage.",
+    "surprise": "Surprise me"
   },
   "stage": {
     "goal": "Your goal",
@@ -2884,7 +2886,9 @@
     "opens": "What opens",
     "needs": "What it takes",
     "toCrate": "Back to the record crate",
-    "toCratePlain": "Back to the choices"
+    "toCratePlain": "Back to the choices",
+    "listen": "Listen",
+    "stop": "Stop"
   },
   "pairs": {
     "title": "Two things together",

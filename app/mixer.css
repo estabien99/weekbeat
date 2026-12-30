@@ -354,6 +354,29 @@
 :root .stage-spot.plays.percussion {
   --light: var(--track-percussion);
 }
+/* A record is in the hand: this is where it goes. */
+.stage.target {
+  outline: 3px dashed var(--mark);
+  outline-offset: 3px;
+}
+.stage.target.over {
+  outline-style: solid;
+}
+:root[data-theme] button.stage-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 2px solid var(--field-line);
+  border-radius: var(--r-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* Something plays: a spot of light falls on it. */
 .stage-spot.plays .instrument-icon,
 .stage-spot.maybe .instrument-icon {
@@ -381,6 +404,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .stage-spot.maybe .instrument-icon {
     animation: stage-maybe 0.9s ease-in-out infinite alternate;
+  }
+  /* Heard right now: it hops once. */
+  .stage-spot.beat .instrument-icon {
+    animation: stage-beat 0.3s ease-out;
+  }
+  @keyframes stage-beat {
+    40% {
+      transform: translateY(-8px) scale(1.08);
+    }
   }
   @keyframes stage-maybe {
     from {
@@ -481,6 +513,30 @@
   text-align: left;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+/* Held to be pulled out: no text selection and no menu of the browser. */
+.crate-cover {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.crate-cover.out .sleeve {
+  opacity: 0.4;
+}
+.crate-ghost {
+  position: fixed;
+  z-index: 30;
+  top: -48px;
+  left: -48px;
+  width: 96px;
+  padding: 14px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #1b1b22 0 4px, #3a3a46 4px 5px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.crate-ghost .record-cover {
+  border-radius: 50%;
 }
 /* The record looks out of its sleeve, ready to be pulled. */
 .sleeve {

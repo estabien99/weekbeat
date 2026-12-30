@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import de from '../app/i18n/de.json' with { type: 'json' };
 import en from '../app/i18n/en.json' with { type: 'json' };
 import library from '../exercises/exercises.json' with { type: 'json' };
@@ -4626,6 +4626,117 @@ for (const lang of ['de', 'en'] as const) {
     await openRecord(page, lang, 'short', bridge);
     await expect(page).toHaveTitle(title(t.journey.title));
     await expect(page.getByRole('button', { name: t.journey.start.replace('{{name}}', bridge) })).toBeVisible();
+  });
+
+  test(`crate by hand: pull a record onto the stage, a surprise, and the week to listen to (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const crate = crateOf(page, lang);
+    await page.goto('/#/pfad');
+    // An empty week has nothing to play.
+    await expect(crate.locator('.crate-cover')).not.toHaveCount(0);
+    const listen = page.getByRole('button', { name: t.stage.listen, exact: true });
+    await expect(listen).toHaveCount(0);
+    await crate.getByRole('button', { name: t.crate.moods.short, exact: true }).click();
+    const cover = crate.locator('.crate-cover').first();
+    const name = await cover.locator('> span:nth-child(2)').innerText();
+    const stage = page.locator('.stage');
+    const middle = async (of: Locator) => {
+      const b = (await of.boundingBox())!;
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+
+    // With a finger: a swipe scrolls the page and pulls nothing.
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: { x: number; y: number }) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+    await cover.scrollIntoViewIfNeeded();
+    const top = () => page.evaluate(() => window.scrollY);
+    const before = await top();
+    let at = await middle(cover);
+    await touch('touchStart', at);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', { x: at.x, y: at.y + i * 20 });
+    await touch('touchEnd');
+    await expect.poll(top).toBeLessThan(before);
+    await expect(page.locator('.crate-ghost')).toHaveCount(0);
+    await expect(crate.locator('.crate-asked')).toHaveCount(0);
+
+    // Held, it comes out and the page stays; at the edge the page moves along until the stage is there.
+    await cover.scrollIntoViewIfNeeded();
+    at = await middle(cover);
+    await touch('touchStart', at);
+    await expect(page.locator('.crate-ghost')).toBeVisible();
+    await expect(stage).toHaveClass(/ target/);
+    await expect(page.locator('.stage-spot.maybe')).not.toHaveCount(0);
+    await touch('touchMove', { x: at.x, y: 40 });
+    await expect.poll(async () => (await middle(stage)).y).toBeGreaterThan(60);
+    // Away from the edge the page stands still again.
+    await touch('touchMove', { x: at.x, y: 200 });
+    const over = await middle(stage);
+    await touch('touchMove', over);
+    await expect(stage).toHaveClass(/ over/);
+    await shot(page, '38g-record-in-hand', project, lang);
+    // The full-page picture may have moved the page.
+    await touch('touchMove', { x: over.x, y: 300 });
+    await touch('touchMove', await middle(stage));
+    await expect(stage).toHaveClass(/ over/);
+    await touch('touchEnd');
+    await expect(crate.locator('.crate-asked h4')).toBeFocused();
+    await expect(crate.locator('.crate-asked')).toContainText(name);
+    // Only asked for: nothing is plugged in yet.
+    expect(await rows(page, 'journeyRuns')).toEqual([]);
+
+    // With a mouse: let go elsewhere, or Escape, and it is back in the crate; the click after it opens nothing.
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+    for (const how of ['drop', 'escape'] as const) {
+      await cover.scrollIntoViewIfNeeded();
+      const from = await middle(cover);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 14, from.y, { steps: 3 });
+      await expect(page.locator('.crate-ghost')).toBeVisible();
+      if (how === 'escape') await page.keyboard.press('Escape');
+      await page.mouse.up();
+      await expect(page.locator('.crate-ghost')).toHaveCount(0);
+      await expect(crate.locator('.crate-asked')).toHaveCount(0);
+    }
+    await cover.click();
+    await expect(crate.locator('.crate-asked')).toContainText(name);
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+
+    // A surprise opens a record too, never the same twice in a row.
+    const surprise = crate.getByRole('button', { name: t.crate.surprise });
+    await surprise.click();
+    const first = await crate.locator('.crate-asked h4').innerText();
+    await expect(crate.locator('.crate-asked h4')).toBeFocused();
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+    await surprise.click();
+    await expect(crate.locator('.crate-asked h4')).not.toHaveText(first);
+    expect(await rows(page, 'journeyRuns')).toEqual([]);
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+
+    // A week with something in it can be heard, only after a tap; the day that plays is marked.
+    const { id } = await firstRow<{ id: string }>(page, 'profiles');
+    await seed(page, {
+      loggedActivities: [
+        { id: 'a', profileId: id, activityTypeId: 'mtb', start: '2026-11-16T18:00', durationMin: 60, source: 'manual' },
+      ],
+    });
+    await expect(listen).toBeVisible();
+    await expect(page.locator('.stage-week .lit')).toHaveCount(0);
+    await listen.click();
+    const stop = page.getByRole('button', { name: t.stage.stop, exact: true });
+    await expect(stop).toBeFocused();
+    await expect(page.locator('.stage-week .lit')).toHaveCount(1);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await shot(page, '38h-listen', project, lang);
+    await stop.click();
+    await expect(listen).toBeVisible();
+    await expect(page.locator('.stage-week .lit')).toHaveCount(0);
   });
 
   test(`plug in: a skill onto a free place, another instead, and out again (${lang})`, async ({ page }, info) => {
