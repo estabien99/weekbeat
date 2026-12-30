@@ -400,7 +400,9 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     planDay: opt(obj({ name: nonEmpty, note: opt(nonEmpty) })),
     coachId: opt(nonEmpty),
     booking: opt(obj({ name: opt(nonEmpty), cancelBy: opt(isoDateTime) })),
-    meet: opt(obj({ asked: opt(oneOf(true)), with: opt(nonEmpty), where: opt(nonEmpty) })),
+    meet: opt(
+      obj({ asked: opt(oneOf(true)), times: opt(arr(isoDateTime)), with: opt(nonEmpty), where: opt(nonEmpty) }),
+    ),
   }),
   loggedActivities: obj({
     id: nonEmpty,

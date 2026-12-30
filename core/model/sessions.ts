@@ -4,7 +4,17 @@ import { checkIn } from './memberships.ts';
 import { collectParts } from './logs.ts';
 import { addLog } from './merge.ts';
 import { ValidationError } from './repo.ts';
-import type { Booking, I18nText, Effort, Id, LoggedActivity, PlannedSession, SessionWorkout, Meet } from './types.ts';
+import type {
+  Booking,
+  I18nText,
+  Effort,
+  Id,
+  IsoDateTime,
+  LoggedActivity,
+  PlannedSession,
+  SessionWorkout,
+  Meet,
+} from './types.ts';
 
 const newId = (): Id => crypto.randomUUID();
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -98,7 +108,12 @@ const short = (s: string | undefined, max: number) => s?.replace(/\s+/g, ' ').tr
 
 function meetOf(m: Meet): Meet {
   const [name, where] = [short(m.with, NAME_MAX), short(m.where, WHERE_MAX)];
-  return { ...(m.asked ? { asked: true } : {}), ...(name ? { with: name } : {}), ...(where ? { where } : {}) };
+  return {
+    ...(m.asked ? { asked: true } : {}),
+    ...(m.asked && m.times && m.times.length > 1 ? { times: m.times } : {}),
+    ...(name ? { with: name } : {}),
+    ...(where ? { where } : {}),
+  };
 }
 
 /** Somebody else counts on it: a booked class or a date with a friend. Nothing takes it out of the week unasked. */
@@ -106,18 +121,20 @@ export const isAppointment = (s: Pick<PlannedSession, 'booking' | 'meet'>): bool
   !!s.booking || (!!s.meet && !s.meet.asked);
 
 /**
- * Notes that a friend was asked or comes along; undefined takes it back. `time` (HH:mm) is when they meet: the planner
- * often only picked a part of the day. Everything else about the session stays.
+ * Notes that a friend was asked or comes along; undefined takes it back. `start` is when they meet: the planner
+ * often only picked a part of the day, and of several suggested times one was agreed. Everything else stays.
  */
-export async function setMeet(db: WeekbeatDB, id: Id, meet: Meet | undefined, time?: string): Promise<void> {
-  if (time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
-    throw new ValidationError('time', 'Start must be HH:mm');
+export async function setMeet(db: WeekbeatDB, id: Id, meet: Meet | undefined, start?: IsoDateTime): Promise<void> {
+  if (start !== undefined && !/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(start))
+    throw new ValidationError('time', 'Start must be YYYY-MM-DDTHH:mm');
   await db.transaction('rw', db.plannedSessions, async () => {
     const s = await db.plannedSessions.get(id);
     if (s?.status !== 'accepted') throw new ValidationError('session', 'Only planned sessions can be changed');
     await db.plannedSessions.update(id, {
       meet: meet && meetOf(meet),
-      ...(time !== undefined ? { start: `${s.start.slice(0, 10)}T${time}` } : {}),
+      ...(start !== undefined ? { start } : {}),
+      // The planner's reason was for another day.
+      ...(start !== undefined && start.slice(0, 10) !== s.start.slice(0, 10) ? { why: MEET_WHY } : {}),
     });
   });
 }
