@@ -36,7 +36,7 @@ import { RecordedCard } from '../components/RecordedCard.tsx';
 import { UnsortedCard } from '../components/UnsortedCard.tsx';
 import { WeekCard } from '../components/WeekCard.tsx';
 import { hasSetTime, timeText } from '../plannedTime.ts';
-import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
+import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
@@ -349,8 +349,8 @@ export function Today({ profile }: { profile: Profile }) {
           question={recorded}
           onYes={() => setMessage(t('coachDone.saved'))}
           onNo={() => {
-            rememberNo(answerKey(recorded));
-            setAnswered(new Set([...answered, answerKey(recorded)]));
+            rememberNo(answerKeys(recorded));
+            setAnswered(new Set([...answered, ...answerKeys(recorded)]));
           }}
         />
       )}

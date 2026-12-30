@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { mergedSessions, WeekbeatDB, type LoggedActivity, type PlannedSession } from '../core/index.ts';
-import { answerKey, recordedQuestion, takeRecording } from './recordedQuestion.ts';
+import { distanceOf, mergedSessions, WeekbeatDB, type LoggedActivity, type PlannedSession } from '../core/index.ts';
+import { answerKey, answerKeys, recordedQuestion, takeRecording } from './recordedQuestion.ts';
 
 const plan = (id: string, start: string, over: Partial<PlannedSession> = {}): PlannedSession => ({
   id,
@@ -65,11 +65,57 @@ describe('takeRecording', () => {
     const recording = rec('r', '2026-12-19T14:00', { source: 'manual', distanceKm: 18 });
     await db.plannedSessions.add(session);
     await db.loggedActivities.add(recording);
-    await takeRecording(db, { session, recording });
+    await takeRecording(db, { session, parts: [recording] });
     expect((await db.plannedSessions.get('sat'))!.status).toBe('done');
     const all = mergedSessions(await db.loggedActivities.toArray());
     expect(all).toHaveLength(1);
     expect(all[0]!.logs.map((l) => l.distanceKm)).toEqual(all[0]!.logs.map(() => 18));
     expect(recordedQuestion([session], await db.loggedActivities.toArray(), now)).toBeUndefined();
+  });
+
+  it('takes every part a watch recorded, with one question (#303)', async () => {
+    const db = new WeekbeatDB('parts');
+    const session = plan('s', '2026-12-19T18:00', { activityTypeId: 'bouldering' });
+    const climb = { activityTypeId: 'sport-climbing', durationMin: 20 };
+    const logs = [
+      rec('b', '2026-12-19T14:30', { ...climb, durationMin: 25 }),
+      rec('a', '2026-12-19T14:00', climb),
+      rec('c', '2026-12-19T15:10', climb),
+      // Hours before, another sport, and one made during another planned session.
+      rec('early', '2026-12-19T09:00', climb),
+      rec('yoga', '2026-12-19T15:35', { activityTypeId: 'yoga' }),
+      rec('other', '2026-12-19T16:00', climb),
+    ];
+    const other = plan('o', '2026-12-19T16:00', { activityTypeId: 'sport-climbing', status: 'done', durationMin: 30 });
+    const q = recordedQuestion([session, other], logs, now)!;
+    expect(q.recording.id).toBe('b');
+    expect(q.parts.map((l) => l.id)).toEqual(['a', 'b', 'c']);
+    // A no is about all of them.
+    expect(recordedQuestion([session, other], logs, now, new Set(answerKeys(q)))?.recording.id).toBe('early');
+
+    await db.plannedSessions.add(session);
+    await db.loggedActivities.bulkAdd(logs);
+    await takeRecording(db, q);
+    const taken = mergedSessions(await db.loggedActivities.toArray()).find((m) =>
+      m.logs.some((l) => l.plannedSessionId === 's'),
+    )!;
+    expect(taken.logs.map((l) => l.id)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
+    expect(taken.logs).toHaveLength(4);
+    expect(taken.primary).toMatchObject({ start: '2026-12-19T14:00', durationMin: 90, activityTypeId: 'bouldering' });
+  });
+
+  it('adds the kilometres of the parts up once', async () => {
+    const db = new WeekbeatDB('parts-km');
+    const session = plan('ride', '2026-12-19T09:00');
+    const logs = [
+      rec('a', '2026-12-19T14:00', { durationMin: 40, distanceKm: 10 }),
+      rec('b', '2026-12-19T15:00', { durationMin: 50, distanceKm: 12 }),
+    ];
+    await db.plannedSessions.add(session);
+    await db.loggedActivities.bulkAdd(logs);
+    await takeRecording(db, recordedQuestion([session], logs, now)!);
+    const [ride, ...more] = mergedSessions(await db.loggedActivities.toArray());
+    expect(more).toEqual([]);
+    expect(distanceOf(ride!.logs)).toBe(22);
   });
 });

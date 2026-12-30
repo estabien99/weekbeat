@@ -2548,6 +2548,7 @@
     "title": "Was that your session?",
     "text_one": "{{device}} recorded {{count}} minute at {{time}}: {{activity}}.",
     "text_other": "{{device}} recorded {{count}} minutes at {{time}}: {{activity}}.",
+    "parts": "{{device}} recorded {{parts}} parts from {{from}} to {{to}}: {{activity}}.",
     "own_one": "You logged {{count}} minute at {{time}}: {{activity}}.",
     "own_other": "You logged {{count}} minutes at {{time}}: {{activity}}.",
     "planned": "Planned on {{day}}: {{activity}}.",

@@ -346,7 +346,11 @@ export function toLogs(
     };
     // An e-bike ride stays a bike ride, as before, for people who don't list the e-bike: their goals go on counting it.
     const fitType = a.type === 'EBikeRide' && !likes.includes('e-bike') ? 'Ride' : a.type;
-    const type = matchActivityType(INTERVALS_TO_FIT[fitType], types, likes, USUAL_TYPE[a.type]);
+    // intervals.icu has one word for all climbing (its API lists no bouldering, read 30.12.2026), so what the person
+    // lists says which it was (#303).
+    const boulders = a.type === 'RockClimbing' && likes.includes('bouldering') && !likes.includes('sport-climbing');
+    const fit = boulders ? { sport: 'rockClimbing', subSport: 'bouldering' } : INTERVALS_TO_FIT[fitType];
+    const type = matchActivityType(fit, types, likes, USUAL_TYPE[a.type]);
     if (type) logs.push({ id: newId(), profileId, activityTypeId: type.id, ...recording });
     else unsorted.push({ ...recording, type: a.type });
   }

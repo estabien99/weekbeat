@@ -24,6 +24,92 @@ afterEach(async () => {
   await db.delete();
 });
 
+describe('a session recorded in several parts (#303)', () => {
+  const boulder = { id: 's', profileId: 'p', activityTypeId: 'bouldering', start: '2026-11-16T18:00', durationMin: 90 };
+  const part = (n: number, time: string, durationMin: number, over: Partial<LoggedActivity> = {}) =>
+    log({
+      id: `g${n}`,
+      source: 'garmin',
+      sourceRef: `intervals:${n}`,
+      activityTypeId: 'sport-climbing',
+      start: `2026-11-16T${time}`,
+      durationMin,
+      ...over,
+    });
+  // The first one starts before the planned time.
+  const parts = [part(1, '17:55', 20), part(2, '18:25', 25), part(3, '19:00', 28)];
+  const sessions = async () => mergedSessions(await db.loggedActivities.toArray());
+  const plan = () => acceptSessions(db, [{ ...boulder, why: { de: '', en: '' }, status: 'proposed' }]);
+  const one = async () => {
+    const all = await sessions();
+    expect(all).toHaveLength(1);
+    expect(all[0]!.logs).toHaveLength(4);
+    // What the person logged counts, not one of the parts.
+    expect(all[0]!.primary).toMatchObject({ source: 'manual', activityTypeId: 'bouldering', durationMin: 90 });
+  };
+
+  it('is one session when it was ticked off before the recordings came', async () => {
+    await plan();
+    await completeSession(db, 's');
+    expect(await addRecordedLogs(db, parts)).toBe(3);
+    await one();
+  });
+
+  it('is one session when it is ticked off after them', async () => {
+    await plan();
+    await addRecordedLogs(db, parts);
+    expect(await sessions()).toHaveLength(3);
+    await completeSession(db, 's');
+    await one();
+  });
+
+  it('collects parts that were left alone before, at the next sync, and stays that way', async () => {
+    await db.loggedActivities.bulkAdd([
+      log({ ...boulder, id: 'own' }),
+      { ...parts[0]!, mergedIntoId: 'own' },
+      parts[1]!,
+      parts[2]!,
+    ]);
+    expect(await addRecordedLogs(db, parts)).toBe(0);
+    await one();
+    expect(await addRecordedLogs(db, parts)).toBe(0);
+    await one();
+  });
+
+  it('comes apart again when the own log goes', async () => {
+    const own = await addLog(db, log({ ...boulder, id: 'own' }));
+    await addRecordedLogs(db, parts);
+    await removeLog(db, own.id);
+    expect(await sessions()).toHaveLength(3);
+  });
+
+  it('leaves a neighbour that only touches the session alone', async () => {
+    const run = part(4, '19:28', 40, { activityTypeId: 'jogging' });
+    await addRecordedLogs(db, [...parts, run]);
+    await addLog(db, log({ ...boulder, id: 'own' }));
+    expect((await sessions()).map((m) => m.logs.length)).toEqual([4, 1]);
+    await addRecordedLogs(db, [...parts, run]);
+    expect((await sessions()).map((m) => m.logs.length)).toEqual([4, 1]);
+  });
+
+  it('never joins two sessions the person logged, and puts the recording where most of it is', async () => {
+    await addLog(db, log({ ...boulder, id: 'first', durationMin: 60 }));
+    await addLog(db, log({ ...boulder, id: 'second', start: '2026-11-16T19:00', durationMin: 60 }));
+    await addRecordedLogs(db, [part(1, '18:55', 60)]);
+    const all = await sessions();
+    expect(all.map((m) => m.logs.map((l) => l.id).sort())).toEqual([['first'], ['g1', 'second']]);
+  });
+
+  it('asks about a planned ride recorded in parts instead of ticking it off with one', async () => {
+    await acceptSessions(db, [
+      { ...boulder, activityTypeId: 'mtb', durationMin: 120, why: { de: '', en: '' }, status: 'proposed' },
+    ]);
+    const ride = { activityTypeId: 'cycling' };
+    await addRecordedLogs(db, [part(1, '18:00', 70, ride), part(2, '19:20', 40, ride)]);
+    expect((await db.plannedSessions.get('s'))!.status).toBe('accepted');
+  });
+});
+
 describe('correcting logs', () => {
   it('knows which logs were made in Weekbeat', () => {
     expect(correctable({ source: 'manual' })).toBe(true);

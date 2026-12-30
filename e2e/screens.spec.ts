@@ -4047,6 +4047,47 @@ for (const lang of ['de', 'en'] as const) {
       await check('16f-today-ticked-off');
     });
 
+    test(`Heute: a session the watch recorded in three parts is one session (#303) (${lang})`, async ({
+      page,
+    }, info) => {
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      const part = (n: number, time: string) => ({
+        id: `part-${n}`,
+        profileId: alex.id,
+        activityTypeId: 'bouldering',
+        start: `2026-11-17T${time}`,
+        durationMin: 25,
+        source: 'garmin',
+        sourceRef: `intervals:${n}`,
+        device: 'fenix 7',
+      });
+      await seed(page, {
+        plannedSessions: [
+          {
+            id: 'boulder',
+            profileId: alex.id,
+            activityTypeId: 'bouldering',
+            start: '2026-11-17T18:00',
+            durationMin: 90,
+            status: 'accepted',
+            why: { de: 'Passt.', en: 'Fits.' },
+          },
+        ],
+        loggedActivities: [part(1, '18:05'), part(2, '18:40'), part(3, '19:15')],
+      });
+      const ask = page.getByRole('region', { name: t.recorded.title });
+      await expect(ask).toContainText('18:05');
+      await expect(ask).toContainText('19:40');
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '16g-today-recorded-parts', info.project.name, lang);
+      await ask.getByRole('button', { name: t.recorded.yes }).click();
+      await expect(ask).toHaveCount(0);
+      await expect(page.locator('.week-card .week-sum')).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
+    });
+
     test(`Heute: the week in one number, kilometres, a short run, a recorded ride (${lang})`, async ({
       page,
     }, info) => {

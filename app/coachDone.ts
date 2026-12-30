@@ -33,8 +33,11 @@ export function usualMinutes(planned: readonly PlannedSession[], logs: readonly 
   const lengths = mergedSessions(logs)
     .filter((m) => m.logs.some((l) => l.plannedSessionId !== undefined && coach.has(l.plannedSessionId)))
     .slice(-RECENT)
-    // What a device measured says more than what was tapped.
-    .map((m) => (m.logs.find(isRecording) ?? m.primary).durationMin)
+    // What a device measured says more than what was tapped, unless it recorded only parts (#303).
+    .map((m) => {
+      const measured = m.logs.filter(isRecording);
+      return (measured.length === 1 ? measured[0]! : m.primary).durationMin;
+    })
     .sort((a, b) => a - b);
   return lengths[Math.floor((lengths.length - 1) / 2)];
 }
