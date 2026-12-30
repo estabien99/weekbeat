@@ -121,10 +121,41 @@ describe('journeyProgress', () => {
     expect(p.current).toBeUndefined();
   });
 
-  it('ignores other people and plain sets', () => {
+  it('ignores other people and sets without a number', () => {
     const other = { ...held('2026-11-09', 90), profileId: 'q' };
-    const plain = set('2026-11-08', 'plank', { seconds: 80 });
+    const plain = set('2026-11-08', 'plank');
     expect(progress([...prepared, held('2026-11-05', 30), other, plain]).steps[1]!.state).toBe('now');
+  });
+
+  const sat = (day: string, seconds: number) => set(day, 'plank', { seconds });
+
+  it('takes the number of a set like a test: more on a later day opens the next step (#288)', () => {
+    expect(progress([...prepared, sat('2026-11-05', 20)]).steps[1]).toMatchObject({
+      state: 'now',
+      toBeat: { on: '2026-11-05', value: 20 },
+    });
+    for (const more of [sat('2026-11-05', 30), sat('2026-11-08', 20)])
+      expect(progress([...prepared, sat('2026-11-05', 20), more]).steps[1]!.state).toBe('now');
+    expect(progress([...prepared, sat('2026-11-05', 20), sat('2026-11-08', 21)]).steps[1]).toMatchObject({
+      state: 'done',
+      doneOn: '2026-11-08',
+      best: { value: 21 },
+    });
+  });
+
+  it('asks to beat an earlier test, not a small set after it', () => {
+    const p = progress([held('2026-10-01', 50), sat('2026-10-20', 5), ...prepared, sat('2026-11-06', 10)]);
+    expect(p.steps[1]).toMatchObject({ state: 'now', toBeat: { value: 50 } });
+  });
+
+  it('keeps every step open that tests alone had opened', () => {
+    // The large set from before the start would ask for more than the test that opened the step.
+    const tests = [...prepared, held('2026-11-05', 30), held('2026-11-09', 31)];
+    expect(states(progress([sat('2026-10-20', 90), ...tests]))).toEqual(['done', 'done', 'now']);
+    expect(progress([sat('2026-10-20', 90), ...tests]).steps[1]).toMatchObject({
+      doneOn: '2026-11-09',
+      beat: { from: { value: 30 }, to: { value: 31 } },
+    });
   });
 });
 

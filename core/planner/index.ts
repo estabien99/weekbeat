@@ -3,7 +3,7 @@ export { planWeek, trainingWeeks } from './plan.ts';
 export { comesAlong, sessionLength } from './candidates.ts';
 export { monthlyLimit, placeFits } from './constraints.ts';
 export * from './types.ts';
-export { blockDaysAhead, journeyDays, practisedDays } from './journey.ts';
+export { blockDaysAhead, journeyDays, practisedDays, suggestSnacks } from './journey.ts';
 export { BODY_AREAS, weekCoverage, type BodyAreaId, type CoverageInput, type WeekCoverage } from './coverage.ts';
 export {
   SHORT_VARIANT_MIN,

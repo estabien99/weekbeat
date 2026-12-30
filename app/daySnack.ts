@@ -1,4 +1,4 @@
-import type { Exercise, Id, IsoDate, PracticeSet, Profile } from '../core/index.ts';
+import type { Exercise, Id, IsoDate, Profile } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
 /** How an idea is done; "Heute" says it, so a person at a desk or in a wheelchair sees at once what fits. */
@@ -40,13 +40,4 @@ export function snackIdeas(profile: Pick<Profile, 'hobbies'>, today: IsoDate, ow
     return exercise && id !== own?.id ? [{ exercise, place }] : [];
   });
   return own ? [{ exercise: own }, ...turned] : turned;
-}
-
-/** The last set of today that belongs to one of the ideas. Tests and sets of a practice block are not a snack. */
-export function snackDone(ideas: readonly SnackIdea[], sets: readonly PracticeSet[], today: IsoDate) {
-  const set = sets
-    .filter((s) => s.at.startsWith(today) && !s.test && !s.blockId && ideas.some((i) => i.exercise.id === s.exerciseId))
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .at(-1);
-  return set && { set, exercise: ideas.find((i) => i.exercise.id === set.exerciseId)!.exercise };
 }

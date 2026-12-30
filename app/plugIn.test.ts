@@ -31,6 +31,7 @@ async function desk() {
   const enrollments = await db.pathEnrollments.toArray();
   const world = { logs: [], planned: [], blocks: [], enrollments, profiles: [profile], coop: false };
   const { pads } = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets });
+  const snacks = await db.plannedSnacks.toArray();
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const t = ((key: string, o: { name?: string } = {}) => `${key} ${o.name ?? ''}`.trim()) as unknown as Parameters<
     typeof plugNotes
@@ -40,7 +41,16 @@ async function desk() {
     ids: pads.map((p) => p.id),
     pad: (padId: string) => pads.find((p) => p.id === padId)!,
     notes: (r: Pluggable) =>
-      plugNotes(r, { t, lang: 'en', profile, world, runs: data.runs, ...(learning ? { learning } : {}) }),
+      plugNotes(r, {
+        t,
+        lang: 'en',
+        profile,
+        world,
+        runs: data.runs,
+        snacks,
+        today,
+        ...(learning ? { learning } : {}),
+      }),
   };
 }
 
@@ -48,7 +58,7 @@ describe('plugging into the mixer (#230)', () => {
   it('names what comes along, what makes room and what goes on, before anything happens', async () => {
     expect((await desk()).notes(skill('push-up'))).toEqual(['journey.withRhythm Strength basics']);
     expect((await desk()).notes(routine('mtb-balance'))).toEqual([]);
-    expect(await plugIn(skill('push-up'), id, today)).toBe('skill');
+    expect((await plugIn(skill('push-up'), id, today)).pad).toBe('skill');
     const now = await desk();
     expect(now.ids).toEqual(expect.arrayContaining(['skill', 'rhythm']));
     expect(now.ids).not.toContain('learn');
@@ -58,9 +68,45 @@ describe('plugging into the mixer (#230)', () => {
     expect((await desk()).notes(skill('push-up'))).toEqual(['mixer.resumes', 'mixer.rests Bridge']);
   });
 
+  const days = async () => (await db.plannedSnacks.toArray()).map((s) => `${s.exerciseId} ${s.on}`).sort();
+  const push = { exerciseId: 'incline-push-up', on: ['2026-11-18', '2026-11-20'] };
+  const bridge = { exerciseId: 'glute-bridge', on: ['2026-11-19'] };
+
+  it('puts a skill on the chosen days, frees those of the one that makes room, and takes all of it back (#288)', async () => {
+    await plugIn(skill('push-up'), id, today, push);
+    expect(await days()).toEqual(['incline-push-up 2026-11-18', 'incline-push-up 2026-11-20']);
+    expect((await desk()).notes(skill('bridge'))).toEqual(['mixer.rests Push-up', 'mixer.restsDays']);
+    const { undo } = await plugIn(skill('bridge'), id, today, bridge);
+    expect(await days()).toEqual(['glute-bridge 2026-11-19']);
+    await undo();
+    expect(await days()).toEqual(['incline-push-up 2026-11-18', 'incline-push-up 2026-11-20']);
+    expect((await desk()).notes(skill('bridge'))).toContain('mixer.rests Push-up');
+  });
+
+  it('takes back a routine that came along, and brings back the one that ended (#288)', async () => {
+    const first = await plugIn(skill('push-up'), id, today, push);
+    await first.undo();
+    expect(await days()).toEqual([]);
+    expect((await desk()).ids).not.toContain('rhythm');
+    await plugIn(routine('strength-basics'), id, today);
+    const { undo } = await plugIn(routine('mtb-balance'), id, today);
+    await undo();
+    expect((await desk()).notes(routine('mtb-balance'))).toEqual(['mixer.ends Strength basics']);
+  });
+
+  it('frees the coming days when a skill is taken out, and undo brings them back (#288)', async () => {
+    await plugIn(skill('push-up'), id, today, push);
+    const { pad, profile } = await desk();
+    const out = await unplugOf(pad('skill'), profile, '2026-11-19')!();
+    expect(out.freed).toBe(1);
+    expect(await days()).toEqual(['incline-push-up 2026-11-18']);
+    await out.undo();
+    expect(await days()).toHaveLength(2);
+  });
+
   it('puts short breaks next to a weekly routine', async () => {
-    expect(await plugIn(routine('strength-basics'), id, today)).toBe('rhythm');
-    expect(await plugIn(routine('active-breaks'), id, today)).toBe('breaks');
+    expect((await plugIn(routine('strength-basics'), id, today)).pad).toBe('rhythm');
+    expect((await plugIn(routine('active-breaks'), id, today)).pad).toBe('breaks');
     expect((await desk()).ids).toEqual(expect.arrayContaining(['rhythm', 'breaks']));
   });
 
@@ -76,7 +122,7 @@ describe('plugging into the mixer (#230)', () => {
     const before = await desk();
     for (const padId of ['skill', 'rhythm', 'big', 'collect:n']) {
       const { pad, profile } = await desk();
-      const undo = await unplugOf(pad(padId), profile, '2026-11-18')!();
+      const { undo } = await unplugOf(pad(padId), profile, '2026-11-18')!();
       expect((await desk()).ids).not.toContain(padId);
       await undo();
       expect((await desk()).pad(padId)).toEqual(before.pad(padId));

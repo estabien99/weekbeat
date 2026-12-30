@@ -28,11 +28,11 @@ export interface JourneyStepProgress {
   /** Day it was met; absent for steps the person already knew. */
   doneOn?: IsoDate;
   known?: true;
-  /** The person's best test of the exercise so far, at any time. */
+  /** The person's best number for the exercise so far, from a test or a set, at any time. */
   best?: SkillTest;
-  /** `beat`, done step: the own test that was beaten and the one that did it. */
+  /** `beat`, done step: the own number that was beaten and the one that did it. */
   beat?: { from: SkillTest; to: SkillTest };
-  /** `beat`, current step: the own test to beat; absent until there is one. */
+  /** `beat`, current step: the own number to beat; absent until there is one. */
   toBeat?: SkillTest;
   /** `practise`, current step: different days with a set so far. */
   days?: number;
@@ -78,17 +78,32 @@ export function skillTests(
   return tests.sort((a, b) => a.on.localeCompare(b.on) || a.value - b.value);
 }
 
+/** Sets with a number, oldest first: what the person did without calling it a test (#288). */
+function numberedSets(profileId: Id, exercise: Pick<Exercise, 'id' | 'hold'>, sets: readonly PracticeSet[]) {
+  const plain = sets.flatMap((s) => (s.test ? [] : [{ ...s, test: true as const }]));
+  return skillTests(profileId, exercise, plain);
+}
+
 const best = (tests: readonly SkillTest[]): SkillTest | undefined =>
   tests.reduce<SkillTest | undefined>((top, t) => (top && top.value >= t.value ? top : t), undefined);
 
 /**
- * `beat`: the test to beat is the person's newest one from before the step opened, else their first one since. A
- * better one on a later day meets the step; the same day never does, so nobody tests themselves empty in one go.
+ * `beat`: the mark to beat is the person's newest test from before the step opened, else a set with a number from
+ * before, else their first number since. More on a later day meets the step; the same day never does, so nobody tests
+ * themselves empty in one go.
  */
-function beatGoal(tests: readonly SkillTest[], opens: IsoDate): { toBeat?: SkillTest; beaten?: SkillTest } {
-  const toBeat = tests.filter((t) => t.on < opens).at(-1) ?? tests.find((t) => t.on >= opens);
+function beatGoal(
+  tests: readonly SkillTest[],
+  sets: readonly SkillTest[],
+  opens: IsoDate,
+): { toBeat?: SkillTest; beaten?: SkillTest } {
+  const before = (list: readonly SkillTest[]) => list.filter((t) => t.on < opens).at(-1);
+  const since = [...tests, ...sets]
+    .filter((t) => t.on >= opens)
+    .sort((a, b) => a.on.localeCompare(b.on) || a.value - b.value);
+  const toBeat = before(tests) ?? before(sets) ?? since[0];
   if (!toBeat) return {};
-  const beaten = tests.find((t) => t.on >= opens && t.on > toBeat.on && t.value > toBeat.value);
+  const beaten = since.find((t) => t.on > toBeat.on && t.value > toBeat.value);
   return { toBeat, ...(beaten ? { beaten } : {}) };
 }
 
@@ -103,7 +118,7 @@ const doneWorkouts = (profileId: Id, sessions: readonly PlannedSession[] = [], e
     )
     .map((s) => s.start);
 
-export function journeyProgress(input: {
+interface ProgressInput {
   journey: Journey;
   run: JourneyRun;
   /** Sets and blocks of the person; other people's are ignored. */
@@ -112,7 +127,16 @@ export function journeyProgress(input: {
   /** Planned sessions: a finished workout counts as a day of practice for each of its exercises (#177). */
   sessions?: readonly PlannedSession[];
   exercises: readonly Exercise[];
-}): JourneyProgress {
+}
+
+/**
+ * Numbers of plain sets count like tests (#288). Until then only tests did: a step they had opened stays open, even
+ * where a set in between would now ask for more.
+ */
+export const journeyProgress = (input: ProgressInput): JourneyProgress => walk(input, walk(input));
+
+/** `opened`: the progress from tests alone, which nothing takes back; without it only tests count. */
+function walk(input: ProgressInput, opened?: JourneyProgress): JourneyProgress {
   const { journey, run, sets, exercises } = input;
   const branch = branchOf(journey, run);
   const steps: JourneyStepProgress[] = [];
@@ -120,7 +144,8 @@ export function journeyProgress(input: {
   for (const step of [...journey.steps, ...(branch?.steps ?? [])]) {
     const exercise = exercises.find((e) => e.id === step.exerciseId);
     const tests = exercise ? skillTests(run.profileId, exercise, sets, input.blocks) : [];
-    const top = best(tests);
+    const plain = exercise && opened ? numberedSets(run.profileId, exercise, sets) : [];
+    const top = best([...tests, ...plain]);
     const base = { step, ...(top ? { best: top } : {}) };
     if (opens === undefined) {
       steps.push({ ...base, state: 'next' });
@@ -135,9 +160,11 @@ export function journeyProgress(input: {
     let beat: JourneyStepProgress['beat'];
     let now: Pick<JourneyStepProgress, 'toBeat' | 'days'>;
     if (step.goal.kind === 'beat') {
-      const goal = beatGoal(tests, from);
+      const goal = beatGoal(tests, plain, from);
+      const old = opened?.steps[steps.length];
       doneOn = goal.beaten?.on;
       if (goal.toBeat && goal.beaten) beat = { from: goal.toBeat, to: goal.beaten };
+      if (old?.doneOn && (!doneOn || old.doneOn < doneOn)) [doneOn, beat] = [old.doneOn, old.beat];
       now = goal.toBeat ? { toBeat: goal.toBeat } : {};
     } else {
       const practised = [

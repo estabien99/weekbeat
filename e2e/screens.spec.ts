@@ -4852,16 +4852,39 @@ for (const lang of ['de', 'en'] as const) {
     await crate.getByRole('button', { name: t.crate.putBack }).click();
     await expect(page.locator('.stage-spot.maybe')).toHaveCount(0);
     await pullRecord(page, lang, 'short', push!);
+    // "When?" (#288): the next seven days with a suggestion, today (Wednesday) and Friday; Friday goes, Saturday comes.
+    const when = crate.getByRole('group', { name: t.when.title });
+    const day = (n: number) => when.getByRole('button').nth(n);
+    await expect(when.getByRole('button')).toHaveCount(7);
+    await expect(when.getByRole('button', { pressed: true })).toHaveCount(2);
+    await expect(day(0)).toHaveAttribute('aria-pressed', 'true');
+    await day(2).click();
+    await day(3).click();
     await crate.getByRole('button', { name: m.plugIn }).click();
     await expect(shownPad(page, 'skill')).toBeFocused();
-    await expect(lcd).toContainText(m.plugged);
+    const days = lang === 'de' ? 'Mittwoch und Samstag' : 'Wednesday and Saturday';
+    await expect(lcd).toContainText(t.when.planned.replace('{{days}}', days));
+    expect((await rows<{ on: string }>(page, 'plannedSnacks')).map((s) => s.on).sort()).toEqual([
+      '2026-11-18',
+      '2026-11-21',
+    ]);
     await expect(lcd).toBeInViewport();
     await expect(crate).toBeHidden();
     await expect(spot(page, 'percussion')).toHaveClass(/ plays/);
     await check('38c-plugged');
+    // Taken back at once: nothing is left in the week, and it can go in again with the suggestion.
+    await lcd.getByRole('button', { name: m.undo }).click();
+    await expect(crate.locator('h3')).toBeFocused();
+    expect(await rows(page, 'plannedSnacks')).toEqual([]);
+    await pullRecord(page, lang, 'short', push!);
+    await crate.getByRole('button', { name: m.plugIn }).click();
+    await expect(shownPad(page, 'skill')).toBeFocused();
 
-    // Out and back in: it rests, and undo brings back what was there.
+    // Out and back in: it rests and its days are free, and undo brings back what was there.
+    await spot(page, 'percussion').click();
     await lcd.getByRole('button', { name: m.unplug }).click();
+    await expect(lcd).toContainText(m.freed);
+    expect(await rows(page, 'plannedSnacks')).toEqual([]);
     await expect(lcd.getByRole('button', { name: m.undo })).toBeFocused();
     await expect(spot(page, 'percussion')).toContainText(t.stage.free);
     expect(await rest()).toBe(1);
@@ -4875,6 +4898,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(crate.locator('h3')).toBeFocused();
     await pullRecord(page, lang, 'short', bridge!);
     await expect(crate).toContainText(m.rests.replace('{{name}}', push!));
+    await expect(crate).toContainText(m.restsDays);
     await crate.getByRole('button', { name: m.plugIn }).click();
     await expect(shownPad(page, 'skill')).toBeFocused();
     expect(await rest()).toBe(1);
@@ -4891,6 +4915,61 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.getByText(t.journey.resting)).toBeVisible();
     await page.getByRole('button', { name: t.journey.goOn.replace('{{name}}', push!) }).click();
     await expect(page.getByText(t.journey.resting)).toHaveCount(0);
+  });
+
+  test(`skill that moves on: a set, how many, and more on another day opens the next step (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    await quickSetup(page, lang);
+    const { id } = await firstRow<{ id: string }>(page, 'profiles');
+    await seed(page, {
+      journeyRuns: [{ id: 'run', profileId: id, journeyId: 'push-up', startedOn: '2026-11-09' }],
+      practiceSets: [
+        { id: 's', profileId: id, exerciseId: 'incline-push-up', at: '2026-11-16T18:00', reps: 8, source: 'tap' },
+      ],
+    });
+    const name = (exerciseId: string) => library.find((e) => e.id === exerciseId)!.name[lang];
+    await page.goto('/#/');
+    const snack = page.locator('.day-snack');
+    // What is missing for the next step stands there before anything is done.
+    await expect(snack).toContainText(t.journey.beat.split('{{')[0]!);
+    await snack
+      .getByRole('button', { name: new RegExp(t.snack.setLabel.replace('{{name}}', name('incline-push-up'))) })
+      .click();
+    // The set is in; the number of last time stands there, one more is a tap.
+    const howMany = snack.getByLabel(t.setDone.reps);
+    await expect(howMany).toHaveValue('8');
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await expectTextFitsAt200(page);
+    await snack.scrollIntoViewIfNeeded();
+    await shot(page, '39a-how-many', project, lang);
+    await howMany.fill('0');
+    await snack.getByRole('button', { name: t.common.save }).click();
+    await expect(snack.getByRole('alert')).toHaveText(t.errors.reps);
+    await howMany.fill('8');
+    await snack.getByRole('button', { name: t.setDone.more, exact: true }).click();
+    await snack.getByRole('button', { name: t.common.save }).click();
+    await expect(snack).toContainText(t.setDone.can.replace('{{name}}', name('incline-push-up')));
+    await expect(snack).toContainText(t.setDone.opened.replace('{{name}}', name('knee-push-up')));
+    await expect(howMany).toHaveCount(0);
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '39b-step-opened', project, lang);
+    // "Entdecken" stands at the new step and says what the person can do already.
+    await page.goto('/#/pfad');
+    await spot(page, 'percussion').click();
+    await expect(page.locator('.journey-now')).toContainText(
+      t.journey.now.can.replace('{{names}}', name('incline-push-up')),
+    );
+    await expectAccessible(page);
+    await expectNoHorizontalScroll(page);
+    await shot(page, '39c-now-can', project, lang);
+    // Taken back, the step is open again.
+    await page.goto('/#/');
+    await snack.getByRole('button', { name: t.practice.undo }).click();
+    await expect(snack).toContainText(name('incline-push-up'));
   });
 
   test(`journey fork: skill and rhythm open it, take a direction, change it (${lang})`, async ({ page }, info) => {

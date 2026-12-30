@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
   addMicroSet,
+  journeyProgress,
+  removePracticeSet,
   removeSnack,
   type Lang,
   type PlannedSnack,
@@ -14,23 +16,26 @@ import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
+import { loadJourneyData } from '../journeyData.ts';
+import { stepGoal } from '../journeyText.ts';
+import { isPlain } from '../plain.ts';
 import { quickSet } from '../quickSet.ts';
+import { lastSetToday } from '../setDone.ts';
+import { useDateText } from '../useDateText.ts';
+import { SetDone } from './SetDone.tsx';
 
 /** Heute: today's exercise snacks (#139), each with what was picked, why, and what to do. Nothing when there is none. */
 export function SnackCard({ profile, today }: { profile: Profile; today: string }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const dateText = useDateText();
   const [error, setError] = useState('');
   const data = useLiveQuery(async () => {
-    const [snacks, sets] = await Promise.all([
+    const [snacks, journey] = await Promise.all([
       db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
-      db.practiceSets.where('profileId').equals(profile.id).toArray(),
+      loadJourneyData(profile.id),
     ]);
-    return {
-      snacks: snacks.filter((s) => s.on === today),
-      all: sets,
-      sets: sets.filter((s) => s.at.startsWith(today)),
-    };
+    return { ...journey, snacks: snacks.filter((s) => s.on === today) };
   }, [profile.id, today]);
   if (!data || data.snacks.length === 0) return null;
 
@@ -56,7 +61,11 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
         if (!exercise) return null;
         const journey = journeys.find((j) => j.id === s.journeyId);
         const name = exercise.name[lang];
-        const quick = quickSet(t, data.all, profile.id, exercise);
+        const run = journey && data.runs.find((r) => r.journeyId === journey.id);
+        const progress = run && journeyProgress({ ...data, journey, run, exercises: exerciseLibrary });
+        const step = progress?.steps.find((x) => x.state === 'now' && x.step.exerciseId === s.exerciseId);
+        const last = lastSetToday(data.sets, [s.exerciseId], today);
+        const quick = quickSet(t, data.sets, profile.id, exercise);
         return (
           <section key={s.id} className="card stack snack-card" aria-labelledby={`snack-${s.id}`}>
             <p className="eyebrow">{t('snack.eyebrow')}</p>
@@ -64,6 +73,7 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
             <p className="muted">
               {journey ? t('snack.why', { journey: journey.name[lang] }) : t('snack.whyOwn')} {t('snack.what')}
             </p>
+            {step && !last && <p>{stepGoal(t, dateText, step, exercise)}</p>}
             <ol className="steps">
               {exercise.steps[lang].map((x) => (
                 <li key={x}>{x}</li>
@@ -73,9 +83,19 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
               <a href={exerciseHash(exercise.id)}>{t('journey.details')}</a>
             </p>
             <div role="status">
-              {data.sets.some((x) => x.exerciseId === s.exerciseId) && <p className="ok">{t('snack.done')}</p>}
+              {last && <p className="ok">{t(isPlain(profile) ? 'snack.donePlain' : 'snack.done')}</p>}
             </div>
-            {!data.sets.some((x) => x.exerciseId === s.exerciseId) && (
+            {last && (
+              <>
+                <SetDone progress={progress} set={last} today={today} />
+                <div className="actions">
+                  <button type="button" className="ghost" onClick={() => void removePracticeSet(db, last.id)}>
+                    {t('practice.undo')}
+                  </button>
+                </div>
+              </>
+            )}
+            {!last && (
               <div className="actions">
                 <button
                   type="button"

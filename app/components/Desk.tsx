@@ -8,13 +8,13 @@ import { goalOffers, recordText, stagePlaces, type CrateRecord } from '../crate.
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
-import { weekdayNames } from '../format.ts';
+import { localeOf, weekdayNames } from '../format.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
 import { padText } from '../mixerText.ts';
 import { isPlain } from '../plain.ts';
 import { useTrackBell } from '../pairs.ts';
-import { plugIn, unplugOf, type Pluggable } from '../plugIn.ts';
+import { plugIn, unplugOf, type Pluggable, type Practice } from '../plugIn.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { meterOf, stageOf } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
@@ -36,6 +36,14 @@ interface Unplugged {
   /** The pad it had. */
   pad: string;
   goal: boolean;
+}
+
+/** Something was just plugged in, until the person goes on. */
+interface Plugged {
+  pad: string;
+  /** The days it landed on, in words. */
+  days?: string;
+  undo?: () => Promise<void>;
 }
 
 /** Sessions of a day drawn side by side; more are named, not drawn. */
@@ -70,7 +78,7 @@ export function Desk({
   const [asked, setAsked] = useState<CrateRecord>();
   /** The goal the person looks at in the goal's display. */
   const [offer, setOffer] = useState<string>();
-  const [plugged, setPlugged] = useState(startWith);
+  const [plugged, setPlugged] = useState<Plugged | undefined>(startWith === undefined ? undefined : { pad: startWith });
   const [unplugged, setUnplugged] = useState<Unplugged>();
   /** The record in the hand, on its way to the stage. */
   const [drag, setDrag] = useState<{ item: CrateRecord; over: boolean }>();
@@ -182,21 +190,32 @@ export function Desk({
     else show(padId);
     next.current = { to: `[data-shown="${CSS.escape(padId)}"]` };
   };
-  const plug = (record: Pluggable) =>
+  const plug = (record: Pluggable, when?: Practice) =>
     save(async () => {
-      const padId = await plugIn(record, profile.id, today);
-      land(padId);
-      setPlugged(padId);
+      const { pad, undo } = await plugIn(record, profile.id, today, when);
+      const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
+      const days = when?.on.map((d) => day.format(new Date(`${d}T12:00`))) ?? [];
+      land(pad);
+      setPlugged({
+        pad,
+        undo,
+        ...(days.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(days) } : {}),
+      });
     });
   const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
     save(async () => {
-      const undo = await go();
+      const { undo, freed } = await go();
       const isGoal = pad.row === 'goals';
       clear();
       setUnplugged({
-        text: t(isGoal ? 'mixer.unpluggedGoal' : pad.kind === 'sport' ? 'crate.sport.off' : 'mixer.unplugged', {
-          name: title(pad),
-        }),
+        text: [
+          t(isGoal ? 'mixer.unpluggedGoal' : pad.kind === 'sport' ? 'crate.sport.off' : 'mixer.unplugged', {
+            name: title(pad),
+          }),
+          freed ? t('mixer.freed') : '',
+        ]
+          .join(' ')
+          .trim(),
         undo,
         pad: pad.id,
         goal: isGoal,
@@ -240,13 +259,34 @@ export function Desk({
     );
   }
   const offButton = (pad: Pad) => {
-    const go = pad.kind === 'sport' ? restSport(pad, profile) : unplugOf(pad, profile, today);
+    const rest = pad.kind === 'sport' ? restSport(pad, profile) : undefined;
+    const go = rest ? async () => ({ undo: await rest() }) : unplugOf(pad, profile, today);
     return (
       go && (
         <button type="button" onClick={() => void takeOut(pad, go)}>
           {t('mixer.unplug')}
         </button>
       )
+    );
+  };
+  /** Right after plugging in, taking it back also brings back what made room; later on it is taken out. */
+  const backOut = (pad: Pad) => {
+    const undo = plugged?.pad === pad.id ? plugged.undo : undefined;
+    return undo ? (
+      <button
+        type="button"
+        onClick={() =>
+          void save(async () => {
+            await undo();
+            toCrate();
+            next.current = { to: '.crate h3' };
+          })
+        }
+      >
+        {t('mixer.undo')}
+      </button>
+    ) : (
+      offButton(pad)
     );
   };
   const about = (pad: Pad, more?: ReactNode, brief = false) => {
@@ -257,7 +297,9 @@ export function Desk({
           {title(pad)}
         </h3>
         <div role="status">
-          {plugged === pad.id && <p>{t('mixer.plugged')}</p>}
+          {plugged?.pad === pad.id && (
+            <p>{plugged.days ? t('when.planned', { days: plugged.days }) : t('mixer.plugged')}</p>
+          )}
           {sub && <p>{sub}</p>}
           {more}
           {!brief && line && <p>{line}</p>}
@@ -415,12 +457,12 @@ export function Desk({
                   ))}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>
-                    {offButton(shown)}
+                    {backOut(shown)}
                   </StepSet>
                 ) : (
                   <div className="mixer-acts">
                     {link(shown)}
-                    {offButton(shown)}
+                    {backOut(shown)}
                   </div>
                 )}
                 {shown.row === 'opens' ? (
@@ -473,12 +515,12 @@ export function Desk({
             setAsked(r);
             next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
           }}
-          onPlug={(r) => void plug(r)}
+          onPlug={(r, when) => void plug(r, when)}
           onSport={(activity, amount) =>
             void save(async () => {
               const padId = await plugSport(activity, amount, profile);
               land(padId);
-              setPlugged(padId);
+              setPlugged({ pad: padId });
             })
           }
           onDrag={setDrag}
