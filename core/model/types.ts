@@ -668,6 +668,8 @@ export interface PlanDay {
 export interface Meet {
   /** Asked, no answer yet: the session is as movable as any other. */
   asked?: true;
+  /** The times the friend can choose from, when there were several; gone once one is agreed. */
+  times?: IsoDateTime[];
   /** Who comes along, as the person typed it. */
   with?: string;
   /** Where they meet, in the person's words. */

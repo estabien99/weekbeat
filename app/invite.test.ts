@@ -4,7 +4,7 @@ import { inviteFromHash, inviteInText, inviteLink, type Invite } from './invite.
 const BASE = 'https://example.org/weekbeat/';
 const invite: Invite = {
   activityTypeId: 'jogging',
-  start: '2026-11-21T10:00',
+  starts: ['2026-11-21T10:00'],
   durationMin: 60,
   where: 'Café & Park, Tor #2',
   from: 'Änne',
@@ -16,8 +16,21 @@ describe('invitation links', () => {
     const link = inviteLink(invite, BASE);
     expect(link.startsWith(`${BASE}#/einladung?`)).toBe(true);
     expect(inviteFromHash(hashOf(link))).toEqual(invite);
-    const plain = { activityTypeId: 'jogging', start: '2026-11-21T10:00', durationMin: 60 };
+    const plain = { activityTypeId: 'jogging', starts: ['2026-11-21T10:00'], durationMin: 60 };
     expect(inviteFromHash(hashOf(inviteLink(plain, BASE)))).toEqual(plain);
+  });
+
+  it('can hold up to three times to choose from', () => {
+    const starts = ['2026-11-21T10:00', '2026-11-19T18:30', '2026-11-22T09:00'];
+    const link = inviteLink({ ...invite, starts }, BASE);
+    // The session's own time stands first, for versions that know only one.
+    expect(new URLSearchParams(link.split('?')[1]).get('t')).toBe(starts[0]);
+    expect(inviteFromHash(hashOf(link))!.starts).toEqual([...starts].sort());
+    const read = (...t: string[]) => inviteFromHash(hashOf(inviteLink({ ...invite, starts: t }, BASE)))?.starts;
+    expect(read(starts[0]!, starts[0]!)).toEqual([starts[0]]);
+    expect(read(...starts, '2026-11-23T09:00')).toBeUndefined();
+    expect(read(starts[0]!, '2026-11-31T09:00')).toBeUndefined();
+    expect(read()).toBeUndefined();
   });
 
   it('are refused when anything is off', () => {

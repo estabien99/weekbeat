@@ -168,9 +168,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 27: profiles may carry `collectGoals` (#230).
  * 28: profiles may carry `aim`, `waitingAims`, `pastAims` and `regulars`, `collectGoals` a `total`, planned snacks
  *     `part` and, instead of an exercise, a `routineId` (#288).
+ * 29: a `meet` may carry `times`, the ones a friend can choose from (#230).
  * Older files still import.
  */
-export const EXPORT_VERSION = 28;
+export const EXPORT_VERSION = 29;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

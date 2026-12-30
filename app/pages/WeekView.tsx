@@ -617,8 +617,10 @@ export function WeekView({
                       profile={profile}
                       place={placeName(s.placeId)}
                       onClose={() => setAsking(null)}
-                      onDone={(text) => {
+                      onDone={(text, start) => {
                         setAsking(null);
+                        // Agreed on another day: that day opens, with the session on it.
+                        if (start) setPicked(start.slice(0, 10));
                         setMessage(text);
                       }}
                     />

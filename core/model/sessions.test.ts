@@ -5,6 +5,7 @@ import { mergedSessions } from './merge.ts';
 import { ValidationError, createHousehold } from './repo.ts';
 import {
   CHANGED_WHY,
+  MEET_WHY,
   OWN_WHY,
   acceptSessions,
   BOOKED_WHY,
@@ -187,13 +188,33 @@ describe('week editor', () => {
     expect((await now()).meet).toEqual({ with: 'Alex' });
     await importAll(db, await exportAll(db));
     expect((await now()).meet).toEqual({ with: 'Alex' });
-    await setMeet(db, 's1', { with: 'Alex' }, '19:15');
+    await setMeet(db, 's1', { with: 'Alex' }, '2026-11-24T19:15');
     expect((await now()).start).toBe('2026-11-24T19:15');
-    await expect(setMeet(db, 's1', {}, '25:00')).rejects.toMatchObject({ field: 'time' });
+    await expect(setMeet(db, 's1', {}, '2026-11-24T25:00')).rejects.toMatchObject({ field: 'time' });
     await setMeet(db, 's1', undefined);
     expect(await now()).not.toHaveProperty('meet');
     await setSessionStatus(db, 's1', 'done');
     await expect(setMeet(db, 's1', {})).rejects.toMatchObject({ field: 'session' });
+  });
+
+  it('remembers the times a friend can choose from until one is agreed', async () => {
+    await acceptSessions(db, [session()]);
+    const now = async () => (await db.plannedSessions.get('s1'))!;
+    const before = await now();
+    const times = [before.start, '2026-11-25T18:00'];
+    await setMeet(db, 's1', { asked: true, times });
+    expect((await now()).meet).toEqual({ asked: true, times });
+    // Asking moves nothing, and the file keeps what was asked.
+    expect((await now()).start).toBe(before.start);
+    await importAll(db, await exportAll(db));
+    expect((await now()).meet).toEqual({ asked: true, times });
+    // One time is no choice.
+    await setMeet(db, 's1', { asked: true, times: [before.start] });
+    expect((await now()).meet).toEqual({ asked: true });
+    // Agreed on another day: the session moves there, and the planner's reason for the old day goes.
+    await setMeet(db, 's1', { with: 'Alex', times }, '2026-11-25T18:00');
+    expect(await now()).toMatchObject({ start: '2026-11-25T18:00', why: MEET_WHY });
+    expect((await now()).meet).toEqual({ with: 'Alex' });
   });
 
   it('brings a session forward, or adds what was picked for right now', async () => {

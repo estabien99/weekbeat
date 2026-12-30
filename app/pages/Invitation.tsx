@@ -23,18 +23,20 @@ export function Invitation({ hash, profile }: { hash: string; profile?: Profile 
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => heading.current?.focus(), []);
   const invite = inviteFromHash(hash);
-  const day = invite?.start.slice(0, 10);
-  const sameDay = useLiveQuery(
+  const first = invite?.starts[0]!.slice(0, 10);
+  const last = invite?.starts.at(-1)!.slice(0, 10);
+  const [picked, setPicked] = useState('');
+  const planned = useLiveQuery(
     async () =>
-      profile && day
+      profile && first && last
         ? (
             await db.plannedSessions
               .where('[profileId+start]')
-              .between([profile.id, day], [profile.id, `${day}U`])
+              .between([profile.id, first], [profile.id, `${last}U`])
               .toArray()
           ).filter((s) => s.status === 'accepted')
         : [],
-    [profile?.id, day],
+    [profile?.id, first, last],
   );
 
   const title = (
@@ -56,52 +58,67 @@ export function Invitation({ hash, profile }: { hash: string; profile?: Profile 
     );
 
   const activity = activityCatalogue.find((a) => a.id === invite.activityTypeId)!.name[lang];
-  const date = new Intl.DateTimeFormat(localeOf(lang), {
+  const dateFmt = new Intl.DateTimeFormat(localeOf(lang), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date(`${day}T12:00`));
-  const over = invite.start < now;
-  const there = sameDay?.find(
-    (s) => s.start.slice(0, 16) === invite.start && s.activityTypeId === invite.activityTypeId,
-  );
-  const others = sameDay?.filter((s) => s !== there) ?? [];
+  });
+  const dateOf = (iso: string) => dateFmt.format(new Date(`${iso.slice(0, 10)}T12:00`));
+  const timeOf = (iso: string) => t('plan.time', { from: iso.slice(11), to: endTime(iso, invite.durationMin) });
+  const inPlan = (at: string) =>
+    planned?.find((s) => s.start.slice(0, 16) === at && s.activityTypeId === invite.activityTypeId);
+  // Several times to choose from (#230): the one taken into the plan is the date from then on; past ones are gone.
+  const taken = invite.starts.length > 1 ? invite.starts.find((at) => inPlan(at)?.meet) : undefined;
+  const left = taken ? [taken] : invite.starts.filter((at) => at >= now);
+  const over = !left.some((at) => at >= now);
+  const only = left.length === 1 ? left[0] : invite.starts.length === 1 ? invite.starts[0] : undefined;
+  const start = only ?? (left.includes(picked) ? picked : undefined);
+  const there = start ? inPlan(start) : undefined;
+  const othersOn = (at: string) =>
+    (planned ?? [])
+      .filter((s) => s !== inPlan(at) && s.start.startsWith(at.slice(0, 10)))
+      .map((s) => `${sessionName(s, lang)}, ${s.start.slice(11, 16)}`)
+      .join(' · ');
 
-  const tell = async (work: () => Promise<string | undefined>) => {
+  const tell = async (work: (start: string) => Promise<string | undefined>) => {
+    if (!start) {
+      setStatus({ ok: false, text: t('meet.pickFirst') });
+      return;
+    }
     try {
-      const text = await work();
+      const text = await work(start);
       setStatus(text ? { ok: true, text } : null);
     } catch {
       setStatus({ ok: false, text: t('meet.inviteFailed') });
     }
   };
   const answer = () =>
-    tell(async () => {
-      const how = await shareText(t('meet.reply', { activity, day: date, time: invite.start.slice(11) }));
+    tell(async (start) => {
+      const how = await shareText(t('meet.reply', { activity, day: dateOf(start), time: start.slice(11) }));
       return how === 'copied' ? t('meet.copied') : undefined;
     });
   const add = () =>
-    tell(async () => {
+    tell(async (start) => {
       await addOwnSession(db, profile!.id, {
         activityTypeId: invite.activityTypeId,
-        start: invite.start,
+        start,
         durationMin: invite.durationMin,
         meet: { ...(invite.from ? { with: invite.from } : {}), ...(invite.where ? { where: invite.where } : {}) },
       });
       return t('meet.added');
     });
   const calendar = () =>
-    tell(async () => {
+    tell(async (start) => {
       const entry = {
-        id: `invite-${invite.start}-${invite.activityTypeId}`,
+        id: `invite-${start}-${invite.activityTypeId}`,
         title: invite.from ? t('meet.calendarTitle', { activity, name: invite.from }) : activity,
-        start: invite.start,
+        start,
         durationMin: invite.durationMin,
         ...(invite.where ? { place: invite.where } : {}),
       };
       const result = await saveTextFile(
-        `weekbeat-${day}.ics`,
+        `weekbeat-${start.slice(0, 10)}.ics`,
         writeCalendar([entry], { now: new Date(), remindMin: 60 }),
         'text/calendar',
       );
@@ -114,9 +131,9 @@ export function Invitation({ hash, profile }: { hash: string; profile?: Profile 
       <div className="card invite">
         <p>{invite.from ? t('meet.asks', { name: invite.from }) : t('meet.asksPlain')}</p>
         <h3>{activity}</h3>
-        <p>{date}</p>
+        {only && <p>{dateOf(only)}</p>}
         <p>
-          {t('plan.time', { from: invite.start.slice(11), to: endTime(invite.start, invite.durationMin) })} ·{' '}
+          {only && `${timeOf(only)} · `}
           {t('today.minutes', { count: invite.durationMin })}
         </p>
         {invite.where && <p>{t('meet.at', { where: invite.where })}</p>}
@@ -125,6 +142,30 @@ export function Invitation({ hash, profile }: { hash: string; profile?: Profile 
         <p>{t('meet.over')}</p>
       ) : (
         <>
+          {!only && (
+            <fieldset className="choices">
+              <legend>{t('meet.pick')}</legend>
+              {left.map((at) => (
+                <label key={at} className="choice">
+                  <input
+                    type="radio"
+                    name="invite-time"
+                    checked={start === at}
+                    onChange={() => {
+                      setPicked(at);
+                      setStatus(null);
+                    }}
+                  />
+                  <span>
+                    {dateOf(at)}, {timeOf(at)}
+                    {othersOn(at) && (
+                      <span className="muted small invite-busy">{t('meet.busy', { list: othersOn(at) })}</span>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="actions">
             {profile && !there && (
               <button type="button" className="cta" onClick={() => void add()}>
@@ -142,13 +183,7 @@ export function Invitation({ hash, profile }: { hash: string; profile?: Profile 
             {status?.text}
           </p>
           {there && status?.text !== t('meet.added') && <p>{t('meet.already')}</p>}
-          {others.length > 0 && (
-            <p className="notice">
-              {t('meet.sameDay', {
-                list: others.map((s) => `${sessionName(s, lang)}, ${s.start.slice(11, 16)}`).join(' · '),
-              })}
-            </p>
-          )}
+          {only && othersOn(only) && <p className="notice">{t('meet.sameDay', { list: othersOn(only) })}</p>}
           <p className="muted small">{t('meet.answerHint')}</p>
         </>
       )}

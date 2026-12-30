@@ -3315,6 +3315,111 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: t.privacy.invite.title })).toBeVisible();
     });
 
+    test(`friends: suggest several times, pick one, and the session moves there (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const m = t.meet;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await page.addInitScript(() => {
+        const shared: string[] = [];
+        Object.assign(window, { shared });
+        Object.defineProperty(navigator, 'share', {
+          configurable: true,
+          value: (d: { text: string }) => {
+            shared.push(d.text);
+            return Promise.resolve();
+          },
+        });
+      });
+      const shared = () => page.evaluate(() => (window as unknown as { shared: string[] }).shared);
+      const three = '#/einladung?a=jogging&t=2026-11-19T18%3A30&t=2026-11-20T18%3A30&t=2026-11-21T10%3A00&d=60&n=Alex';
+
+      // A friend without Weekbeat picks a time first; the answer names it.
+      await page.goto(`/${three}`);
+      await expect(page.getByRole('radio')).toHaveCount(3);
+      await page.getByRole('button', { name: m.answerYes }).click();
+      await expect(page.getByRole('alert')).toHaveText(m.pickFirst);
+      await page.getByRole('radio').nth(2).check();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await check('5u-invite-times');
+      await page.getByRole('button', { name: m.answerYes }).click();
+      await expect.poll(shared).toHaveLength(1);
+      expect((await shared())[0]).toContain('21');
+      expect((await shared())[0]).toContain('10:00');
+
+      await page.goto('/#/');
+      await runSetup(
+        page,
+        lang,
+        [
+          ['wednesday', 'evening'],
+          ['friday', 'evening'],
+          ['saturday', 'morning'],
+        ],
+        ['run'],
+      );
+      await expect(page.locator('#today-title')).toBeVisible();
+
+      // Two more times next to the session's own, each filled in on another day; no more than three.
+      await page.goto('/#/woche');
+      const session = page.locator('.sessions > li').first();
+      await session.getByRole('button', { name: new RegExp(`^${m.ask}`) }).click();
+      await page.getByRole('button', { name: m.addTime }).click();
+      const second = page.getByRole('group', { name: m.option.replace('{{n}}', '2') });
+      const third = page.getByRole('group', { name: m.option.replace('{{n}}', '3') });
+      await expect(second).toBeVisible();
+      await page.getByRole('button', { name: m.addTime }).click();
+      await expect(third).toBeVisible();
+      await expect(page.getByRole('button', { name: m.addTime })).toHaveCount(0);
+      const daysOf = [second, third].map((g) => g.getByLabel(t.manualLog.day).inputValue());
+      expect(new Set(['2026-11-18', ...(await Promise.all(daysOf))]).size).toBe(3);
+      await second.getByLabel(t.manualLog.day).selectOption('2026-11-19');
+      await second.getByLabel(t.manualLog.time).fill('18:15');
+      await expect(page.getByLabel(m.text)).toHaveValue(/18:15/);
+      await check('5v-ask-times');
+      await third.getByRole('button').click();
+      await expect(third).toHaveCount(0);
+      await page.getByRole('button', { name: m.send }).click();
+      await expect(page.getByText(m.sent)).toBeVisible();
+      expect((await shared()).at(-1)).toMatch(/#\/einladung\?a=jogging&t=2026-11-18T[^&]+&t=2026-11-19T18%3A15&d=/);
+      await expect(session.getByText(m.openTimes_other.replace('{{count}}', '2'))).toBeVisible();
+
+      // Back with the answer: that comes first now. Which time it is, and the session stands on that day.
+      await page.getByRole('button', { name: m.close, exact: true }).click();
+      await session.getByRole('button', { name: new RegExp(`^${m.noteAnswer}`) }).click();
+      await expect(page.getByText(m.askAgain)).toBeVisible();
+      await expect(page.getByLabel(m.text)).toBeHidden();
+      await page.getByLabel(m.who).fill('Kim');
+      await page.getByRole('button', { name: m.yes }).click();
+      await expect(page.getByRole('alert')).toHaveText(m.pickFirst);
+      await page.getByRole('radio', { name: m.otherTime }).check();
+      await expect(page.locator('.meet-answer').getByLabel(t.manualLog.day, { exact: true })).toBeVisible();
+      await page.getByRole('radio', { name: /18:15/ }).check();
+      await check('5w-agreed-time');
+      await page.getByRole('button', { name: m.yes }).click();
+      await expect(page.getByText(m.saved)).toBeVisible();
+      const moved = page.locator('.sessions > li').filter({ hasText: m.with.replace('{{name}}', 'Kim') });
+      await expect(moved).toContainText('18:15');
+      await expect(page.locator('#day-title')).toContainText('19');
+      await check('5x-moved-to-agreed');
+
+      // Somebody else's invitation with several times: what is planned stands next to each, one goes into the plan.
+      await page.goto(`/${three}`);
+      await expect(page.locator('.choice').first()).toContainText('18:15');
+      await check('5y-invite-times-busy');
+      await page.getByRole('radio').nth(1).check();
+      await page.getByRole('button', { name: m.add }).click();
+      await expect(page.getByText(m.added)).toBeVisible();
+      await expect(page.getByRole('radio')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: m.add })).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByText(m.already)).toBeVisible();
+    });
+
     test(`big goal: set it, see the way, and find the long session in the week (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const check = async (name: string) => {
