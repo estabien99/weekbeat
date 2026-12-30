@@ -147,7 +147,7 @@ function stretch(rides: readonly PickedRide[], week: ProfileWeek, input: PlanInp
 
 const daysApart = (a: Done, b: Done) => Math.abs(dayIndexOf(a.start) - dayIndexOf(b.start));
 
-/** At most one brisk ride a week, never the day before or after another hard session. */
+/** At most one brisk ride a week, never the day before or after another hard session, also across the week's ends. */
 function brisk(
   picks: readonly PickedRide[],
   week: ProfileWeek,
@@ -164,9 +164,10 @@ function brisk(
   const weekNumber = Math.round(Date.parse(`${weekStart}T00:00Z`) / (7 * DAY_MIN * 60_000));
   if (done.filter(isRide).length < 3 && weekNumber % 2 === 0) return;
   const long = done.filter((d) => d.effort === 'long');
+  const hardDays = [...hard, ...week.nextDoor.filter(isHard)];
   const free = picks
     .filter((p) => p.c.effort !== 'long' && p.c.durationMin >= BRISK_FROM_MIN)
-    .filter((p) => hard.every((d) => daysApart(d, p.done) > 1));
+    .filter((p) => hardDays.every((d) => daysApart(d, p.done) > 1));
   // Rather not right next to the long one.
   const pick = free.find((p) => long.every((d) => daysApart(d, p.done) > 1)) ?? free[0];
   if (pick) set(pick, { effort: 'brisk' });
