@@ -298,7 +298,7 @@
       "placesText": "Studios, Anfahrt und Mitgliedschaften",
       "exercisesText": "Anleitungen zum Nachschlagen",
       "connect": "Garmin, Kalender und Wetter",
-      "connectText": "Freiwillig, für passendere Vorschläge",
+      "connectText": "Freiwillig: passendere Vorschläge und Erinnerungen",
       "game": "Spiel und Humor",
       "gameText": "Mit Spiel oder schlicht, zusammen spielen, Witze",
       "data": "Sprache und Daten",
@@ -1180,6 +1180,10 @@
       "title": "Garmin-Aktivitäten (intervals.icu)",
       "text": "Verbindest du unter „Ich“ → „Garmin, Kalender und Wetter“ dein Konto bei intervals.icu (Intervals.icu Ltd, London, Vereinigtes Königreich), meldest du dich dort an, und intervals.icu gibt der App einen Zugangsschlüssel nur zum Lesen deiner Aktivitäten. Abgerufen wird, wenn du auf „Jetzt abrufen“ tippst, und von selbst, wenn du die App öffnest oder zu ihr zurückkehrst, höchstens alle 15 Minuten; das kannst du dort ausschalten. Beim Abrufen fragt die App direkt von deinem Gerät aus bei intervals.icu an und sendet dabei den Zugangsschlüssel und den Zeitraum; wie bei jedem Abruf sieht intervals.icu deine IP-Adresse. Zurück kommen Art, Beginn, Dauer, Kilometer, Quelle und Gerät deiner Aktivitäten dieser Woche und der vier Wochen davor; keine Karten oder Orte, keine Puls-, Schlaf- oder anderen Körperdaten. Das sind Gesundheitsdaten. Rechtsgrundlage ist deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du vor dem Verbinden gibst; du widerrufst sie mit „Trennen“, das auch den Zugang bei intervals.icu zurückzieht. Der Zugangsschlüssel bleibt auf diesem Gerät und ist nicht im Export. Die übernommenen Aktivitäten sind Teil deines Exports; mit „Übernommene Aktivitäten löschen“ entfernst du sie. Weekbeat lädt nichts zu intervals.icu hoch.",
       "policy": "intervals.icu: Datenschutzerklärung (Englisch)"
+    },
+    "homeAssistant": {
+      "title": "Erinnerungen (Home Assistant)",
+      "text": "Richtest du unter „Ich“ → „Garmin, Kalender und Wetter“ Erinnerungen über Home Assistant ein, sendet die App Name, Beginn und Ort deiner geplanten Einheiten der nächsten 14 Tage direkt von deinem Gerät an die Adresse deines eigenen Home Assistant, die du einträgst: wenn sich dein Plan ändert, wenn du die App öffnest und wenn du auf „Jetzt senden“ oder „Testnachricht senden“ tippst. Weekbeat selbst erhält davon nichts. Die Einheiten stehen dann in einer Liste in deinem Home Assistant; wer dort Zugang hat, kann sie lesen. Die Nachricht auf dein Handy schickt dein Home Assistant über dessen App und damit über die Mitteilungsdienste von Home Assistant und von Google oder Apple; dafür gilt deren Datenschutz. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einrichten gibst; du widerrufst sie mit „Trennen“. Dabei leert die App die Liste, wenn sie Home Assistant erreicht; sonst löschst du die Einträge dort selbst. Adresse und Schlüssel bleiben auf diesem Gerät und sind nicht im Export."
     }
   },
   "imprint": {
@@ -3154,5 +3158,47 @@
     "waiting": "Diese Ziele warten",
     "past": "Frühere Ziele",
     "questions": "Alle Fragen noch einmal beantworten"
+  },
+  "homeAssistant": {
+    "title": "Erinnerungen über Home Assistant",
+    "intro": "Für alle, die Home Assistant nutzen: Deine nächsten Einheiten stehen zu Hause in einer Liste, und dein Handy erinnert dich vorher. Auch wenn Weekbeat zu ist.",
+    "person": "Für wen?",
+    "sendsTitle": "An deinen Home Assistant geht:",
+    "sendsMore": "Weekbeat schickt das direkt dorthin, sobald sich dein Plan ändert.",
+    "addressHint": "So, wie du ihn im Browser öffnest, zum Beispiel https://mein-zuhause.example oder homeassistant.local:8123.",
+    "next": "Weiter",
+    "steps": "Drei Schritte in Home Assistant, einmalig:",
+    "stepList": "Lokale Aufgabenliste anlegen",
+    "stepListHint": "Nenne sie zum Beispiel „Weekbeat“. Du kannst sie auf dein Dashboard legen.",
+    "stepImport": "Weekbeat-Vorlage importieren",
+    "stepImportHint": "Danach „Automatisierung erstellen“ wählen und Liste und Handy angeben. Die Erinnerung kommt 60 Minuten vorher, das kannst du dort ändern.",
+    "stepKey": "Diesen Schlüssel dort einfügen und speichern",
+    "copy": "Schlüssel kopieren",
+    "copied": "Schlüssel kopiert.",
+    "homeOnly": "Mit dieser Adresse klappt es nur im Heimnetz und in Browsern wie Chrome oder Edge. Fragt der Browser nach dem Zugriff auf dein lokales Netzwerk, erlaube ihn.",
+    "test": "Testnachricht senden",
+    "testMessage": "Es klappt! Hier erinnert dich Weekbeat an deine Einheiten.",
+    "testSent": "Abgeschickt. Ist sie auf deinem Handy angekommen?",
+    "arrived": "Ja, angekommen",
+    "notArrived": "Nein",
+    "help": "Prüfe in Home Assistant: Ist die Automatisierung gespeichert und eingeschaltet? Ist der Schlüssel genau derselbe? Bist du unterwegs oder nutzt du eine Internet-Adresse, schalte dort „Nur aus dem Heimnetz annehmen“ aus. Sende dann noch einen Test.",
+    "on": "Fertig. Ab jetzt hält Weekbeat die Liste aktuell, wenn du die App öffnest oder etwas änderst.",
+    "lastSent": "Verbunden mit {{address}}. Zuletzt gesendet: {{when}}.",
+    "notYet": "Verbunden mit {{address}}. Noch nichts gesendet.",
+    "failed": "Zuletzt war Home Assistant nicht erreichbar. Weekbeat versucht es beim nächsten Öffnen wieder.",
+    "sendNow": "Jetzt senden",
+    "disconnect": "Trennen",
+    "cancel": "Abbrechen",
+    "disconnected": "Getrennt, die Liste ist geleert. Die Automatisierung kannst du in Home Assistant löschen.",
+    "disconnectedLocal": "Getrennt. Home Assistant war nicht erreichbar: Lösche dort die Automatisierung, sonst erinnert sie noch an die zuletzt gesendeten Einheiten.",
+    "kept": "In einer Pause kommen nur gebuchte Kurse und Verabredungen, und solange dein Plan nach dem Gesundheits-Check ruht, kommt gar keine Erinnerung. Adresse und Schlüssel bleiben auf diesem Gerät und sind nicht im Export.",
+    "errors": {
+      "invalid": "Das ist keine Adresse, die Weekbeat versteht. Kopiere sie am besten aus dem Browser.",
+      "insecure": "Außerhalb deines Heimnetzes muss die Adresse mit https:// beginnen, sonst könnten andere mitlesen.",
+      "app": "In der Android-App geht nur eine Adresse mit https://.",
+      "copy": "Kopieren hat nicht geklappt. Markiere den Schlüssel und kopiere ihn von Hand.",
+      "unreachable": "Home Assistant war unter dieser Adresse nicht erreichbar. Stimmt sie, und bist du online?",
+      "unreachableHome": "Home Assistant war nicht erreichbar. Bist du im Heimnetz, und darf der Browser auf dein lokales Netzwerk zugreifen? Sonst hilft eine Adresse mit https://."
+    }
   }
 }

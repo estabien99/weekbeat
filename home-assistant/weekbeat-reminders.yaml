@@ -1,0 +1,131 @@
+# Weekbeat: https://github.com/estabien99/weekbeat (Apache-2.0)
+blueprint:
+  name: Weekbeat reminders
+  description: Keeps your next Weekbeat sessions in a to-do list and reminds you on your phone beforehand. Keep ticking sessions off in Weekbeat; a tick here does not reach it.
+  domain: automation
+  source_url: https://github.com/estabien99/weekbeat/blob/main/home-assistant/weekbeat-reminders.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    hook:
+      name: Key from Weekbeat
+      description: Copy it in Weekbeat and paste it here.
+      selector:
+        text:
+    list:
+      name: List
+      description: Best a local to-do list of its own, for example “Weekbeat”.
+      selector:
+        entity:
+          filter:
+            - domain: todo
+              supported_features:
+                - todo.TodoListEntityFeature.SET_DUE_DATETIME_ON_ITEM
+    phone:
+      name: Phone
+      description: The phone with the Home Assistant app that should get the reminder.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    minutes_before:
+      name: Minutes before
+      description: How long before the start the message comes.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+          mode: box
+    only_home:
+      name: Only accept from the home network
+      description: Turn this off if Weekbeat should also send changes when you are out or through an internet address.
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: webhook
+    id: plan
+    webhook_id: !input hook
+    allowed_methods:
+      - POST
+    local_only: !input only_home
+  - trigger: time_pattern
+    id: tick
+    minutes: /5
+
+variables:
+  list: !input list
+  minutes_before: !input minutes_before
+  # Marks the entries of this automation, so that nothing else in the list is ever touched.
+  mark: '#weekbeat-{{ this.attributes.id }}'
+
+actions:
+  - choose:
+      - conditions: "{{ trigger.id == 'plan' and trigger.json.test is defined }}"
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input phone
+            title: '{{ trigger.json.title }}'
+            message: '{{ trigger.json.text }}'
+      - conditions: "{{ trigger.id == 'plan' and trigger.json.sessions is defined }}"
+        sequence:
+          - action: todo.get_items
+            target:
+              entity_id: !input list
+            data:
+              status:
+                - needs_action
+                - completed
+            response_variable: found
+          - repeat:
+              for_each: >-
+                {% set own = namespace(uids=[]) %}
+                {% for i in found[list]['items'] if (i.description | default('', true)).endswith(mark) %}
+                {% set own.uids = own.uids + [i.uid] %}
+                {% endfor %}
+                {{ own.uids }}
+              sequence:
+                - action: todo.remove_item
+                  target:
+                    entity_id: !input list
+                  data:
+                    item: '{{ repeat.item }}'
+          - repeat:
+              for_each: '{{ trigger.json.sessions[:50] }}'
+              sequence:
+                - action: todo.add_item
+                  target:
+                    entity_id: !input list
+                  data:
+                    item: '{{ repeat.item.title }}'
+                    due_datetime: "{{ (repeat.item.start | as_datetime | as_local).strftime('%Y-%m-%d %H:%M:%S') }}"
+                    description: "{{ repeat.item.text }}\n{{ mark }}"
+      - conditions: "{{ trigger.id == 'tick' }}"
+        sequence:
+          - action: todo.get_items
+            target:
+              entity_id: !input list
+            data:
+              status: needs_action
+            response_variable: found
+          - repeat:
+              for_each: >-
+                {% set next = namespace(items=[]) %}
+                {% for i in found[list]['items'] if i.due is defined and (i.description | default('', true)).endswith(mark) %}
+                {% set wait = as_timestamp(i.due) - minutes_before * 60 - as_timestamp(now()) %}
+                {% if -300 < wait <= 0 %}{% set next.items = next.items + [i] %}{% endif %}
+                {% endfor %}
+                {{ next.items }}
+              sequence:
+                - domain: mobile_app
+                  type: notify
+                  device_id: !input phone
+                  title: '{{ repeat.item.summary }}'
+                  message: "{{ repeat.item.description.split('\n')[0] }}"

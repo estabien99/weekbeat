@@ -10,6 +10,7 @@ const base = process.env.BASE_PATH ?? '/';
  * Content-Security-Policy for the built app (GitHub Pages cannot send headers, so it is a meta tag).
  * Only in builds: the dev server injects an inline React refresh script that 'self' would block.
  * Connectors add their declared hosts (`permissions`) to connect-src when they arrive; e2e checks them.
+ * The person's own Home Assistant (#318) cannot be on that list: only the unseen `relay.html` may reach it.
  * Open-Meteo (#118): town search and forecast. intervals.icu (#128): token exchange, activities, revoke.
  */
 export const CSP = [
@@ -26,16 +27,30 @@ export const CSP = [
   "form-action 'self'",
 ].join('; ');
 
+/** `relay.html` (app/haRelay.ts) holds no data and shows nothing; it may only run its script and send. */
+export const RELAY_CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  'connect-src https: http:',
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
 const cspMeta = (): Plugin => ({
   name: 'weekbeat-csp',
   apply: 'build',
-  transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+  transformIndexHtml: (_html, { path }) => [
+    {
+      tag: 'meta',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: path === '/relay.html' ? RELAY_CSP : CSP },
+      injectTo: 'head-prepend',
+    },
   ],
 });
 
 export default defineConfig({
   base,
+  build: { rollupOptions: { input: ['index.html', 'relay.html'] } },
   plugins: [
     cspMeta(),
     react(),

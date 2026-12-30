@@ -1262,4 +1262,12 @@ export interface ConnectorState {
   /** Recordings waiting for the person to say what they were, and those they left out (`sourceRef`), not asked again. */
   unsorted?: UnsortedRecording[];
   leftOut?: string[];
+  /**
+   * Reminders through Home Assistant (#318): the address of the person's own Home Assistant and the webhook that only
+   * takes their sessions, kept like an access token; what was sent last; whether the last try did not get through.
+   */
+  address?: string;
+  hookId?: string;
+  sent?: string;
+  sendFailed?: boolean;
 }

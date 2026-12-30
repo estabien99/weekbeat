@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { clearAll, clearHistory, exportAll, exportFileName, type Id } from '../core/index.ts';
 import { db } from './db.ts';
 import { forgetRecordings, revokeAll } from './garmin.ts';
+import { emptyHaLists } from './homeAssistant.ts';
 import { applyLook } from './look.ts';
 import { forgetRestart } from './restart.ts';
 import { saveTextFile } from './saveFile.ts';
@@ -52,6 +53,8 @@ export async function deleteEverything(fetchFn: typeof fetch = fetch): Promise<v
   } catch {
     // Storage is blocked: then nothing was kept there either.
   }
+  // Nothing may remind any more; when Home Assistant is out of reach, its list ends after two weeks at the latest.
+  void emptyHaLists(connections);
   unrevoked = (await revokeAll(connections, fetchFn)) > 0;
   for (const l of listeners) l();
 }

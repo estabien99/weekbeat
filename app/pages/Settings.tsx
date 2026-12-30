@@ -20,6 +20,7 @@ import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { StartOverCard } from '../components/StartOverCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
 import { CalendarCard } from '../components/CalendarCard.tsx';
+import { HomeAssistantCard } from '../components/HomeAssistantCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { LookCard } from '../components/LookCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
@@ -97,6 +98,7 @@ export function Settings({
           <GarminCard profiles={profiles} />
           <CalendarCard profiles={profiles} />
           <WeatherCard />
+          <HomeAssistantCard profiles={profiles} />
         </>
       ) : part === 'look' ? (
         <LookCard key={active.id} profile={active} />

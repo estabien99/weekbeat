@@ -74,6 +74,8 @@ jobs:
             'app/invite.ts' 'app/shareText.ts' 'app/components/AskAlong.tsx' 'app/components/PasteInvite.tsx'
             'app/pages/Invitation.tsx' 'app/components/AddToCalendar.tsx' 'app/components/ExercisePackImport.tsx'
             'app/startOver.ts' 'app/components/StartOverCard.tsx'
+            # Sends sessions to the person's own Home Assistant and keeps its key (#318).
+            'app/homeAssistant.ts' 'app/haRelay.ts' 'app/useHomeAssistant.ts' 'app/components/HomeAssistantCard.tsx'
             # Checks the calls below against the code; its list of harmless names must not grow unseen (#285).
             'app/ownerGate.test.ts'
           )
@@ -85,6 +87,8 @@ jobs:
           calls+='|shareText|saveTextFile|inviteLink|saveBackup|exportAll|importAll|parseExportFile|importExercisePack'
           calls+='|clearAll|clearHistory|deleteEverything|deleteHistory|deleteGarminActivities|forgetRecordings'
           calls+='|disconnectGarmin|revokeAll|dropReplacedConnections|removeCalendar|disableWeather'
+          calls+='|startHomeAssistant|sendHaTest|confirmHomeAssistant|syncHomeAssistant|disconnectHomeAssistant'
+          calls+='|emptyHaLists'
           calls+='|fetch\(|sendBeacon|navigator\.share|navigator\.clipboard'
           export SENSITIVE="\b($calls)|@capacitor/"
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".

@@ -25,6 +25,7 @@ const SECTIONS = [
   'calendar',
   'invite',
   'garmin',
+  'homeAssistant',
 ] as const;
 
 export function Privacy() {
