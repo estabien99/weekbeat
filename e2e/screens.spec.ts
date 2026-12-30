@@ -5005,6 +5005,7 @@ for (const lang of ['de', 'en'] as const) {
     // Changed on the stage, saved at once; out, and undo brings it back as it was.
     await lcd.getByRole('radio', { name: t.mix.less, exact: true }).click();
     await expect(lcd.getByRole('radio', { name: t.mix.less, exact: true })).toBeChecked();
+    await spot(page, 'melody').click();
     await lcd.getByRole('button', { name: t.mixer.unplug }).click();
     await expect(lcd).toContainText(c.off.replace('{{name}}', yoga));
     await expect(spot(page, 'melody')).toContainText(t.stage.free);
@@ -5148,6 +5149,86 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.getByText(t.journey.resting)).toBeVisible();
     await page.getByRole('button', { name: t.journey.goOn.replace('{{name}}', push!) }).click();
     await expect(page.getByText(t.journey.resting)).toHaveCount(0);
+  });
+
+  test(`breaks and sports in the week: picked days, one tap for done, and undo (${lang})`, async ({ page }, info) => {
+    test.setTimeout(60_000);
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    const [m, w, b] = [t.mixer, t.when, t.breakCard];
+    const crate = crateOf(page, lang);
+    const lcd = display(page);
+    const breaks = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
+    const stretch = lang === 'de' ? 'Im Stehen dehnen' : 'Stretch standing';
+    const planned = async () =>
+      (await rows<{ on: string; routineId?: string }>(page, 'plannedSnacks'))
+        .map((s) => `${s.routineId} ${s.on}`)
+        .sort();
+    await quickSetup(page, lang);
+    const sessions = await rows(page, 'plannedSessions');
+
+    // Which break, when: the routine's first step asks for three days, so three are suggested.
+    await page.goto('/#/pfad');
+    await pullRecord(page, lang, 'short', breaks);
+    const days = crate.getByRole('group', { name: w.title }).locator('.when-days');
+    await expect(days.getByRole('button', { pressed: true })).toHaveCount(3);
+    await crate.getByRole('radio', { name: stretch }).check();
+    await days.getByRole('button').nth(4).click();
+    await crate.getByLabel(w.part).selectOption('noon');
+    await check('42a-breaks-when');
+    await crate.getByRole('button', { name: m.plugIn }).click();
+    await expect(lcd).toContainText(w.planned.split('{{')[0]!);
+    expect(await planned()).toEqual(['stretch-standing 2026-11-18', 'stretch-standing 2026-11-20']);
+    // More days later on, or one less.
+    await lcd.getByRole('button', { name: w.more }).click();
+    await lcd.locator('.when-days').getByRole('button').nth(1).click();
+    await lcd.getByRole('button', { name: t.snack.confirm }).click();
+    await expect(lcd.locator('.break-days li')).toHaveCount(4);
+    await check('42b-breaks-stage');
+    await lcd.locator('.break-days').getByRole('button').last().click();
+    await expect(lcd.locator('.break-days li')).toHaveCount(3);
+
+    // In the week and on "Heute", done with one tap; it stays a break, not a session.
+    await tab(page, t.nav.week).click();
+    const inWeek = page.locator('.day .snack-days');
+    await expect(inWeek).toContainText(b.short.replace('{{name}}', stretch));
+    await check('42c-breaks-week');
+    await inWeek.getByRole('button').click();
+    await expect(inWeek).toContainText(t.today.dayState.done);
+    await tab(page, t.nav.today).click();
+    const card = page.locator('.break-card');
+    await expect(card.getByRole('status')).toHaveText(b.done);
+    await card.getByLabel(b.minutes).selectOption('5');
+    await expect
+      .poll(async () => (await rows<{ durationMin: number }>(page, 'loggedActivities')).map((l) => l.durationMin))
+      .toEqual([5]);
+    await check('42d-break-done');
+    await card.getByRole('button', { name: t.practice.undo }).click();
+    await expect(card.getByRole('button', { name: b.set.split(' ·')[0]! })).toBeVisible();
+    await check('42e-break-today');
+    expect(await rows(page, 'plannedSessions')).toEqual(sessions);
+
+    // A sport: no day is picked beforehand, a picked one says when.
+    await tab(page, t.nav.path).click();
+    await crate.getByRole('button', { name: t.crate.moods.sport, exact: true }).click();
+    await crate.getByLabel(t.crate.sport.all).selectOption('yoga');
+    await crate.getByRole('button', { name: t.crate.look.replace('{{name}}', 'Yoga') }).click();
+    const when = crate.getByRole('group', { name: w.title });
+    await expect(when.getByRole('button', { pressed: true })).toHaveCount(0);
+    await when.getByRole('button').nth(3).click();
+    await expect(when.getByRole('status')).toContainText(lang === 'de' ? 'Samstag um' : 'Saturday at');
+    await check('42f-sport-when');
+    await crate.getByRole('button', { name: m.plugIn }).click();
+    await expect(lcd).toContainText(w.planned.replace('{{days}}', lang === 'de' ? 'Samstag' : 'Saturday'));
+    expect(await rows(page, 'plannedSessions')).toHaveLength(sessions.length + 1);
+    await lcd.getByRole('button', { name: m.undo }).click();
+    await expect(crate.locator('h3')).toBeFocused();
+    expect(await rows(page, 'plannedSessions')).toEqual(sessions);
   });
 
   test(`skill that moves on: a set, how many, and more on another day opens the next step (${lang})`, async ({

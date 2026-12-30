@@ -119,6 +119,23 @@
   background: var(--lcd-ink);
   color: var(--lcd);
 }
+.break-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.break-days li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.break-days li button {
+  flex: none;
+}
+.when .field {
+  margin-top: 8px;
+}
 .when-dot {
   width: 10px;
   height: 10px;

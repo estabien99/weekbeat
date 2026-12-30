@@ -30,6 +30,7 @@ import {
   type Lang,
   type LoggedActivity,
   type PlannedSession,
+  type PlannedSnack,
   type Profile,
   type ReplanOffer,
   type SnackProposal,
@@ -69,7 +70,8 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
-import { snackName } from '../snackName.ts';
+import { SnackDays } from '../components/SnackDays.tsx';
+import { snackDone, snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
@@ -156,6 +158,7 @@ export function WeekView({
       ),
     [profile.id, weekStart, weekEnd, today],
   );
+  const sets = useLiveQuery(() => db.practiceSets.where('profileId').equals(profile.id).toArray(), [profile.id]);
   // The open step of the person's journey (#177).
   const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
   const snacksOn = (iso: string) => (snacks ?? []).filter((s) => s.on === iso);
@@ -252,13 +255,21 @@ export function WeekView({
     sessions: PlannedSession[];
     logs: ReturnType<typeof unplannedOn>;
     proposals: PlannedSession[];
-    snacks: number;
+    snacks: readonly PlannedSnack[];
+    snackProposals: readonly SnackProposal[];
     rest: boolean;
     windows: TimeWindow[];
     past: boolean;
   }): DayLine[] => {
     const info = (s: PlannedSession) => `${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
     const line = (s: PlannedSession) => `${sessionName(s, lang)}, ${info(s)}`;
+    /** Exercise snacks and breaks share a row: they are small next to the sessions. */
+    const short = (list: readonly (PlannedSnack | SnackProposal)[], look: 'done' | 'planned' | 'possible'): DayLine => {
+      const names = list.map((s) => snackName(s, lang)).join(', ');
+      const says =
+        look === 'planned' ? names : `${look === 'done' ? t('today.dayState.done') : t('plan.proposed')}: ${names}`;
+      return { name: t('week.short'), info: says, text: `${t('week.short')}: ${says}`, look };
+    };
     const lines: DayLine[] = [
       ...x.sessions.map((s) =>
         s.status === 'done'
@@ -284,7 +295,10 @@ export function WeekView({
         text: `${t('plan.proposed')}: ${line(s)}`,
         look: 'possible' as const,
       })),
-      ...(x.snacks > 0 ? [{ text: t('week.exercise', { count: x.snacks }), look: 'none' as const }] : []),
+      ...(x.snacks.length > 0
+        ? [short(x.snacks, x.snacks.every((s) => snackDone(s, logs ?? [], sets ?? [])) ? 'done' : 'planned')]
+        : []),
+      ...(x.snackProposals.length > 0 ? [short(x.snackProposals, 'possible')] : []),
     ];
     if (lines.length > 0) return lines;
     if (x.rest) return [{ text: t('rest.is'), look: 'none' }];
@@ -435,7 +449,8 @@ export function WeekView({
       sessions: daySessions,
       logs: dayLogs,
       proposals: dayProposals.map((p) => p.session),
-      snacks: snacksOn(iso).length + daySnackProposals.length,
+      snacks: snacksOn(iso),
+      snackProposals: daySnackProposals,
       rest: restDays.has(iso),
       windows,
       past: iso < today,
@@ -474,17 +489,7 @@ export function WeekView({
             {t(restDays.has(iso) ? 'rest.remove' : 'rest.plan')}
           </button>
         )}
-        {snacksOn(iso).length > 0 && (
-          <ul className="snack-days" aria-label={t('snack.list')}>
-            {snacksOn(iso).map((s) => (
-              <li key={s.id}>
-                {t('snack.inWeek', {
-                  name: snackName(s, lang),
-                })}
-              </li>
-            ))}
-          </ul>
-        )}
+        <SnackDays profile={profile} today={today} snacks={snacksOn(iso)} logs={logs ?? []} sets={sets ?? []} />
         {daySessions.length + dayProposals.length + daySnackProposals.length + dayLogs.length === 0 ? (
           !restDays.has(iso) &&
           snacksOn(iso).length === 0 && <p className="muted empty">{t(iso < today ? 'week.nothing' : 'week.empty')}</p>

@@ -29,9 +29,13 @@ import { isPlain } from '../plain.ts';
 import { plugNotes, pluggable, type Pluggable, type Practice } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
 import type { SportAmount } from '../sport.ts';
+import type { SportDay } from '../sportDays.ts';
 import { useRecordDrag } from '../useRecordDrag.ts';
-import { whenDays } from '../whenDays.ts';
+import { whenBreaks, whenDays } from '../whenDays.ts';
+import { useBreakDays } from '../useBreakDays.ts';
+import { BreakDays } from './BreakDays.tsx';
 import { AskedSport, SportPicker } from './SportRecord.tsx';
+import { WhenDays } from './WhenDays.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 
 /** Covers shown at once: fewer for those who like it simple. */
@@ -62,7 +66,7 @@ export function Crate({
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
   onPlug: (record: Pluggable, when?: Practice) => void;
-  onSport: (activity: ActivityType, amount: SportAmount) => void;
+  onSport: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   /** A record is in the hand, maybe over the stage already. */
   onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
 }) {
@@ -231,8 +235,10 @@ function Asked({
     plug && snacks ? plugNotes(plug, { t, lang, profile, world, runs: data.runs, learning, snacks, today }) : [];
   const when =
     plug?.kind === 'journey' && snacks ? whenDays(plug.journey, profile, today, { ...data, snacks }) : undefined;
+  // Breaks from before make room, so every day is free.
+  const breaks = plug?.kind === 'routine' ? whenBreaks(plug.path, profile, today, []) : undefined;
+  const breakState = useBreakDays(breaks);
   const on = chosen ?? when?.suggested ?? [];
-  const short = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'short' });
   const goal = goalOffers(profile, today).some((r) => r.id === record.id);
   const askLabel = ({ session }: CrateRecord & { kind: 'meet' }) =>
     session
@@ -263,30 +269,17 @@ function Asked({
         </p>
       )}
       {when && (
-        <div className="when" role="group" aria-labelledby="when-title" aria-describedby="when-text">
-          <h5 id="when-title">{t('when.title')}</h5>
-          <p id="when-text">{t('when.text', { name: when.exercise.name[lang] })}</p>
-          <div className="when-days">
-            {when.days.map((d) => {
-              const has = when.has.includes(d);
-              const date = new Date(`${d}T12:00`);
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={has || on.includes(d)}
-                  disabled={has || isPaused(profile, d)}
-                  onClick={() => setChosen(on.includes(d) ? on.filter((x) => x !== d) : [...on, d])}
-                >
-                  <span>{short.format(date)}</span> <span>{date.getDate()}</span>
-                  <span className="when-dot" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-          {!chosen && when.suggested.length > 0 && <p className="small">{t('when.suggested')}</p>}
-        </div>
+        <WhenDays
+          profile={profile}
+          days={when.days}
+          has={when.has}
+          on={on}
+          onChange={setChosen}
+          text={t('when.text', { name: when.exercise.name[lang] })}
+          suggested={!chosen && when.suggested.length > 0}
+        />
       )}
+      {breaks && <BreakDays profile={profile} when={breaks} state={breakState} />}
       {notes.map((n) => (
         <p key={n}>{n}</p>
       ))}
@@ -296,7 +289,7 @@ function Asked({
           <button
             type="button"
             className="main"
-            onClick={() => onPlug(plug, when && { exerciseId: when.exercise.id, on: [...on].sort() })}
+            onClick={() => onPlug(plug, when ? { exerciseId: when.exercise.id, on: [...on].sort() } : breakState.value)}
           >
             {t('mixer.plugIn')}
           </button>

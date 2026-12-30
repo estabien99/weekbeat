@@ -65,6 +65,17 @@ describe('weekTrack', () => {
     expect(notes[1]!.instrument).toBe('percussion');
   });
 
+  it('plays a planned break softly until it is done, whatever else was practised (#288)', () => {
+    const walk = { id: 'b', profileId: 'p', routineId: 'brisk-walk', on: '2026-11-18' };
+    const soft = track({ snacks: [walk], sets: [set('2026-11-18T08:00')] }).notes;
+    expect(soft.map((x) => [x.kind, x.done])).toEqual([
+      ['sets', true],
+      ['sets', false],
+    ]);
+    const done = log('2026-11-18T12:00', { activityTypeId: 'brisk-walking', micro: true });
+    expect(track({ snacks: [walk], logs: [done] }).notes.map((x) => [x.kind, x.done])).toEqual([['micro', true]]);
+  });
+
   it('is empty and slow for a week with nothing in it', () => {
     expect(track()).toEqual({ weekStart: MONDAY, notes: [], bpm: 72 });
   });
