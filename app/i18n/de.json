@@ -1374,14 +1374,41 @@
     "runTitle": "{{name}}: Übung {{n}} von {{total}}",
     "elapsed": "{{elapsed}} von {{total}} Min.",
     "setOf": "Satz {{set}} ({{min}}–{{max}} Sätze)",
-    "setPlain": "Satz",
     "setDone": "Satz geschafft",
     "nextExercise": "Nächste Übung",
     "finish": "Fertig",
     "stop": "Für heute aufhören",
     "finishedTitle": "Geschafft",
     "finishedText": "{{name}} ist durch. Gut gemacht.",
-    "log": "Als erledigt eintragen"
+    "log": "Als erledigt eintragen",
+    "setNumber": "Satz {{set}}",
+    "how": "So geht die Übung",
+    "setBack": "Einen Satz zurück",
+    "resume": "Workout fortsetzen",
+    "backToSets": "Zurück zu den Sätzen",
+    "reps": "Wiederholungen",
+    "repsSide": "Wiederholungen pro Seite",
+    "seconds": "Sekunden gehalten",
+    "secondsSide": "Sekunden gehalten pro Seite",
+    "numberHint": "Beim nächsten Mal siehst du die Zahl hier wieder. Du kannst das Feld auch leer lassen.",
+    "numberFromLast": "Vom letzten Mal übernommen. Ändere die Zahl, wenn es heute anders war.",
+    "lastTime": "Letztes Mal ({{date}}): {{numbers}}",
+    "today": "Heute: {{numbers}}",
+    "managed": "Geschafft: {{numbers}}",
+    "numbersTitle": "Deine Zahlen",
+    "numbers": {
+      "reps": "{{list}} Wdh.",
+      "seconds": "{{list}} Sek."
+    },
+    "easyStart": "In deinen ersten zwei Wochen Krafttraining reicht ein Satz pro Übung. Mehr geht, wenn es sich gut anfühlt.",
+    "easyStartSource": "Quelle: US-Bewegungsleitlinien (2018, Englisch)",
+    "restClock": {
+      "title": "Pause",
+      "length": "Pausenuhr",
+      "free": "Nach Gefühl",
+      "minutes": "{{time}} Min.",
+      "over": "Pause vorbei. Mach weiter, wenn du so weit bist."
+    }
   },
   "intervals": {
     "planTitle": "So läuft es ab",

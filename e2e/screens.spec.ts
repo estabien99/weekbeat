@@ -2199,7 +2199,9 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('heading', { name: fullBody, level: 2 })).toBeFocused();
       await expect(page).toHaveTitle(title(fullBody));
       await expect(tab(page, t.nav.today)).toHaveAttribute('aria-current', 'page');
-      await expect(page.getByText(w.sets.replace('{{min}}', '2').replace('{{max}}', '3'))).toBeVisible();
+      await expect(page.getByText(w.sets.replace('{{min}}', '1').replace('{{max}}', '3'))).toBeVisible();
+      // New to exercise: one set is enough in the first two weeks (#230).
+      await expect(page.getByText(w.easyStart)).toBeVisible();
       await expect(page.getByText(w.stopOnPain)).toBeVisible();
       await expect(page.locator('.workout-list > li')).toHaveCount(7);
 
@@ -2221,24 +2223,100 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '12-workout', project, lang);
 
-      // Guided run-through: sets within the sourced 2–3, then on to the next exercise.
-      await page.getByRole('button', { name: w.start }).click();
+      // Guided run-through: own numbers, the rest in between, then on to the next exercise after one set.
+      const at = (min: number, sec: number) => page.clock.setFixedTime(new Date(2026, 10, 18, 10, min, sec));
       const run = (n: number) =>
         w.runTitle.replace('{{name}}', fullBody).replace('{{n}}', String(n)).replace('{{total}}', '7');
+      const number = page.locator('#workout-number');
+      const reps = (list: string) => w.numbers.reps.replace('{{list}}', list);
+      await page.getByRole('button', { name: w.start }).click();
       await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
       await expect(page.getByRole('button', { name: w.nextExercise })).toHaveCount(0);
+      await expect(page.getByRole('timer')).toHaveCount(0);
+      await number.fill('0');
       await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.reps);
+      await number.fill('10');
       await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10')))).toBeVisible();
+      await expect(number).toHaveValue('10');
+      await at(0, 42);
+      await expect(page.getByRole('timer')).toHaveText('0:42');
+      await page.getByRole('button', { name: t.setDone.less }).click();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
       await shot(page, '12b-workout-run', project, lang);
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10, 9')))).toBeVisible();
+
+      // A rest of one minute, if the person wants one: it counts down, says so at the end and moves nothing on.
+      await page.getByLabel(w.restClock.length).selectOption('60');
+      await at(1, 0);
+      await expect(page.getByRole('timer')).toHaveText('0:42');
+      await at(2, 0);
+      await expect(page.getByText(w.restClock.over)).toBeVisible();
+      await expect(page.getByRole('timer')).toHaveText('0:00');
+
+      // Back to a set and correct it.
+      await page.getByRole('button', { name: w.setBack }).click();
+      await expect(number).toHaveValue('9');
+      await number.fill('8');
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10, 8')))).toBeVisible();
       await page.getByRole('button', { name: w.nextExercise }).click();
       await expect(page.getByRole('heading', { name: run(2) })).toBeFocused();
+      await expect(number).toHaveValue('');
+
+      // Interrupted: the page goes on after the last set with a number.
+      await page.reload();
+      await page.getByRole('button', { name: w.resume }).click();
+      await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
+      await expect(page.getByRole('heading', { name: /3 \(1–3/ })).toBeVisible();
       await page.getByRole('button', { name: w.stop }).click();
       await expect(page.getByRole('heading', { name: w.finishedTitle })).toBeFocused();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 8'));
       await page.getByRole('button', { name: w.log }).click();
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.locator('.hero p.ok', { hasText: t.plan.statusDone })).toHaveCount(1);
+
+      // The next workout with the same exercise shows them, and starts from them.
+      const first = await firstRow<{ id: string; workout: object; start: string }>(page, 'plannedSessions');
+      await seed(page, {
+        plannedSessions: [{ ...first, id: 'next-one', start: '2026-12-04T18:00', status: 'accepted' }],
+      });
+      await page.clock.setFixedTime(new Date(2026, 11, 4, 18, 0));
+      await page.goto('/#/workout/next-one');
+      const lastTime = page.getByText(reps('10, 8'));
+      await expect(lastTime).toBeVisible();
+      // More than two weeks later the usual two sets are back.
+      await expect(page.getByText(w.easyStart)).toHaveCount(0);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12c-workout-last-time', project, lang);
+      await page.getByRole('button', { name: w.start }).click();
+      await expect(lastTime).toBeVisible();
+      await expect(number).toHaveValue('10');
+      await expect(page.getByText(w.numberFromLast)).toBeVisible();
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(number).toHaveValue('8');
+      // Stopping keeps a number typed just before, never one that was only filled in.
+      await expect(page.getByText(w.today.replace('{{numbers}}', reps('10')))).toBeVisible();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12d-workout-run-again', project, lang);
+      await page.getByRole('button', { name: w.stop }).click();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 8'));
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await shot(page, '12e-workout-numbers', project, lang);
+      await expect(page.locator('.workout-numbers')).toContainText(new RegExp(`(^|\\D)${reps('10')}`));
+      await page.getByRole('button', { name: w.backToSets }).click();
+      await expect(page.getByRole('heading', { name: run(1) })).toBeFocused();
+      await number.fill('12');
+      await page.getByRole('button', { name: w.stop }).click();
+      await expect(page.locator('.workout-numbers')).toContainText(reps('10, 12'));
     });
   });
 }

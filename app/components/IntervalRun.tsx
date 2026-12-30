@@ -2,9 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, type Exercise, type Id, type IntervalPhase, type Lang } from '../../core/index.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
-import { keepScreenOn, tone } from '../intervalClock.ts';
-
-const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+import { clock, keepScreenOn, tone } from '../intervalClock.ts';
 
 /** A timed workout as it runs (#230): the clock moves on by itself, the person can pause it or stop. */
 export function IntervalRun({

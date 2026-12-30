@@ -1374,14 +1374,41 @@
     "runTitle": "{{name}}: exercise {{n}} of {{total}}",
     "elapsed": "{{elapsed}} of {{total}} min",
     "setOf": "Set {{set}} ({{min}}–{{max}} sets)",
-    "setPlain": "Set",
     "setDone": "Set done",
     "nextExercise": "Next exercise",
     "finish": "Finish",
     "stop": "Stop for today",
     "finishedTitle": "Done",
     "finishedText": "{{name}} is done. Well done.",
-    "log": "Log as done"
+    "log": "Log as done",
+    "setNumber": "Set {{set}}",
+    "how": "How to do it",
+    "setBack": "Back one set",
+    "resume": "Continue workout",
+    "backToSets": "Back to the sets",
+    "reps": "Repetitions",
+    "repsSide": "Repetitions per side",
+    "seconds": "Seconds held",
+    "secondsSide": "Seconds held per side",
+    "numberHint": "Next time you will see this number here. You can also leave it empty.",
+    "numberFromLast": "Taken from last time. Change the number if today was different.",
+    "lastTime": "Last time ({{date}}): {{numbers}}",
+    "today": "Today: {{numbers}}",
+    "managed": "Done: {{numbers}}",
+    "numbersTitle": "Your numbers",
+    "numbers": {
+      "reps": "{{list}} reps",
+      "seconds": "{{list}} s"
+    },
+    "easyStart": "In your first two weeks of strength training, one set per exercise is enough. Do more if it feels good.",
+    "easyStartSource": "Source: US Physical Activity Guidelines (2018)",
+    "restClock": {
+      "title": "Rest",
+      "length": "Rest clock",
+      "free": "As it feels",
+      "minutes": "{{time}} min",
+      "over": "Rest is over. Go on when you are ready."
+    }
   },
   "intervals": {
     "planTitle": "How it goes",
