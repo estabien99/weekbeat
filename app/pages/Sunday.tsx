@@ -45,6 +45,7 @@ import { meHash } from '../mePages.ts';
 import { useFreshWeather } from '../storms.ts';
 import { mondayIso } from '../trackData.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
+import { reasonText } from '../reasonText.ts';
 
 type Step = 'open' | 'song' | 'question' | 'next' | 'end';
 type Question = { kind: 'remix' } | { kind: 'pattern'; pattern: Pattern };
@@ -514,7 +515,7 @@ function NextWeek({
       ]
         .filter(Boolean)
         .join(' · '),
-      why: standing.includes(s) ? t('sunday.next.standing') : s.why[lang],
+      why: standing.includes(s) ? t('sunday.next.standing') : reasonText(s.why, lang),
       usual: usualOf.get(s.id)?.durationMin,
       short: proposals.find((p) => p.session.id === s.id)?.session.durationMin,
     })),

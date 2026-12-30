@@ -2,8 +2,9 @@ import { openComplements, type OpenComplement } from '../knowledge.ts';
 import { goalAmount, goalCovers, isMix, isNamed, roundAmount, sessionsAsked } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
 import type { ActivityType, KnowledgeRule, MixAmount, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
+import { aimParts, openParts, partStates, servesPart, type AimPartState } from './aimParts.ts';
 import { addsFocusDay, focusDays } from './path.ts';
-import { DAY_MIN, dayIndexOf } from './time.ts';
+import { DAY_MIN, WEEK_MIN, dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
 import { travelTo } from './workBreak.ts';
 import type { Done, ProfileWeek } from './week.ts';
@@ -37,6 +38,35 @@ export function openNeeds(ctx: ScoreContext): OpenComplement[] {
   const ids = [...ctx.week.profile.hobbies, ...ctx.week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
   return openComplements(ids, ctx.catalogue, ctx.rules);
 }
+
+/** Parts of the goal in front (#320) this week still has too few sessions for. */
+export const openAim = ({
+  week,
+  catalogue,
+  rules,
+}: Pick<ScoreContext, 'week' | 'catalogue' | 'rules'>): AimPartState[] =>
+  openParts(
+    partStates(
+      aimParts(week.profile, catalogue, rules),
+      week.done.map((d) => ({ activity: d.activity, done: false })),
+      rules,
+    ),
+  );
+export const fillsAim = (a: ActivityType, ctx: ScoreContext): AimPartState | undefined =>
+  openAim(ctx).find((p) => servesPart(p, a, ctx.rules));
+
+const weekdayOf = (minute: number): number => ((dayIndexOf(minute) % 7) + 7) % 7;
+
+/** Weeks back that make a weekday the usual one (a product choice). */
+const HABIT_WEEKS = 2;
+
+const lately = (week: ProfileWeek, activityId: string): number[] =>
+  week.past
+    .filter((d) => d.activity?.id === activityId && d.start >= -HABIT_WEEKS * WEEK_MIN)
+    .map((d) => weekdayOf(d.start));
+/** Whether the person did this on the same weekday lately. */
+export const isHabit = (week: ProfileWeek, activityId: string, start: number): boolean =>
+  lately(week, activityId).includes(weekdayOf(start));
 
 /** How much one session of an activity weighs against the others, from the person's own "more" and "less". */
 const MIX_SHARE = { more: 2, less: 0.5, off: 1 } as const;
@@ -94,13 +124,15 @@ function chosen(profile: Profile, activityId: string | undefined, programmeId: s
  * run that balances it, and three sessions are two rides and one other, not one ride and two others. While something
  * they chose has not come up this week and still fits, that goes first (#230): six sports of their own need no seventh.
  */
-function ownTurn(c: Candidate, week: ProfileWeek, rivals: readonly ActivityType[]): boolean {
+function ownTurn(c: Candidate, ctx: ScoreContext): boolean {
+  const { week, rivals = [] } = ctx;
   if (chosen(week.profile, c.activity.id, c.programme?.id)) return true;
   // A goal of its own (#210) is the person's choice too.
   if (week.profile.goals.some((g) => isNamed(g) && counts(g, c.activity))) return true;
   const waits = (a: ActivityType) =>
     chosen(week.profile, a.id, undefined) && !week.done.some((d) => d.activity?.id === a.id);
-  if (rivals.some(waits)) return false;
+  // What the goal in front still lacks need not wait for the last of six sports (#320).
+  if (rivals.some(waits) && !fillsAim(c.activity, ctx)) return false;
   const own = week.done.filter((d) => chosen(week.profile, d.activity?.id, d.programmeId)).length;
   return week.done.length - own < own;
 }
@@ -138,6 +170,14 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   },
   /** Covers a complement need from the knowledge base (e.g. strength next to MTB). */
   complement: (c, ctx) => (openNeeds(ctx).some((n) => n.candidates.some((a) => a.id === c.activity.id)) ? 1 : 0),
+  /** Something the goal in front still lacks this week (#320). */
+  aim: (c, ctx) => (fillsAim(c.activity, ctx) ? 1 : 0),
+  /**
+   * The weekday it was on lately, so weeks look alike. It only steers the day: what had none lately scores the same, or
+   * the things of last week would come up again and again.
+   */
+  habit: (c, ctx) =>
+    lately(ctx.week, c.activity.id).length === 0 || isHabit(ctx.week, c.activity.id, c.start) ? 1 : 0,
   /** A category the week does not have yet. */
   variety: (c, ctx) => (ctx.week.done.some((d) => d.activity?.category === c.activity.category) ? 0 : 1),
   /** Shares the week between the person's activities; their own programme's sessions are never held back. */
@@ -145,7 +185,7 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
   /** The place is covered by one of the person's memberships. */
   membership: (c, ctx) => (c.place?.membershipIds.some((id) => ctx.week.membershipIds.has(id)) ? 1 : 0),
   /** The person's own activities first; what Weekbeat adds never outnumbers them. A step of their path is their choice. */
-  own: (c, ctx) => (ownTurn(c, ctx.week, ctx.rivals ?? []) || TERM_FNS.path(c, ctx) > 0 ? 1 : 0),
+  own: (c, ctx) => (ownTurn(c, ctx) || TERM_FNS.path(c, ctx) > 0 ? 1 : 0),
   /** Days to the nearest other session of the week, up to an even spread; a soft preference, not a recovery rule. */
   spread: (c, ctx) => {
     const day = dayIndexOf(c.start);

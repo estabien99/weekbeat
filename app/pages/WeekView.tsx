@@ -1,4 +1,5 @@
 import { AimLine } from '../components/AimLine.tsx';
+import { reasonText } from '../reasonText.ts';
 import { localIso } from '../otherWeek.ts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -801,7 +802,7 @@ export function WeekView({
         </div>
       </div>
 
-      <AimLine profile={profile} />
+      <AimLine profile={profile} weekStart={weekStart} />
 
       {sum && <p className="week-sum">{sum}</p>}
 
@@ -1095,7 +1096,7 @@ function SessionText({ s, name, place, lang }: { s: PlannedSession; name: string
         </span>
       </p>
       {s.planDay?.note && <p className="plan-note">{s.planDay.note}</p>}
-      <p className="why">{s.why[lang]}</p>
+      {reasonText(s.why, lang) && <p className="why">{reasonText(s.why, lang)}</p>}
     </>
   );
 }

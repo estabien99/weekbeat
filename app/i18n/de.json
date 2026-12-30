@@ -192,7 +192,6 @@
       "possible": "möglich",
       "none": "nichts geplant"
     },
-    "why": "Warum das?",
     "km": "Wie viele Kilometer waren es?"
   },
   "news": {
@@ -2368,57 +2367,110 @@
   },
   "jokes": {
     "slot-good": {
-      "light": ["Der {{day}} hat keine Ahnung, wie gut er ist.", "Der {{day}} und du, das ist ein eingespieltes Duo."],
+      "light": [
+        "Der {{day}} hat keine Ahnung, wie gut er ist.",
+        "Der {{day}} und du, das ist ein eingespieltes Duo."
+      ],
       "cheeky": [
         "Der {{day}} liefert. Die anderen Tage machen sich Notizen.",
         "Der {{day}} will jetzt eine Gehaltserhöhung."
       ]
     },
     "slot-bad": {
-      "light": ["Der {{day}} und du: Es ist kompliziert.", "Der {{day}} hat offenbar eigene Pläne."],
-      "cheeky": ["Das Sofa hat hier ältere Rechte.", "Der {{day}} hat sich krankgemeldet. Wieder."]
+      "light": [
+        "Der {{day}} und du: Es ist kompliziert.",
+        "Der {{day}} hat offenbar eigene Pläne."
+      ],
+      "cheeky": [
+        "Das Sofa hat hier ältere Rechte.",
+        "Der {{day}} hat sich krankgemeldet. Wieder."
+      ]
     },
     "length": {
-      "light": ["Kurz und gut ist auch gut.", "Kleine Lieder werden auch Hits."],
-      "cheeky": ["Niemand hat je gesagt: Zum Glück war das Workout länger.", "Fertig, bevor die Ausrede geladen hat."]
+      "light": [
+        "Kurz und gut ist auch gut.",
+        "Kleine Lieder werden auch Hits."
+      ],
+      "cheeky": [
+        "Niemand hat je gesagt: Zum Glück war das Workout länger.",
+        "Fertig, bevor die Ausrede geladen hat."
+      ]
     },
     "activity": {
-      "light": ["Da muss dich niemand überreden.", "Das läuft bei dir auf Dauerschleife."],
-      "cheeky": ["Andere Leute haben einen Lieblingspulli.", "Fast schon verdächtig, wie gern du das machst."]
+      "light": [
+        "Da muss dich niemand überreden.",
+        "Das läuft bei dir auf Dauerschleife."
+      ],
+      "cheeky": [
+        "Andere Leute haben einen Lieblingspulli.",
+        "Fast schon verdächtig, wie gern du das machst."
+      ]
     },
     "together": {
-      "light": ["Zu zweit klingt es einfach voller.", "Duett schlägt Solo."],
-      "cheeky": ["Absagen ist schwer, wenn die Begleitung schon in der Tür steht.", "Gruppenzwang, aber der nette."]
+      "light": [
+        "Zu zweit klingt es einfach voller.",
+        "Duett schlägt Solo."
+      ],
+      "cheeky": [
+        "Absagen ist schwer, wenn die Begleitung schon in der Tür steht.",
+        "Gruppenzwang, aber der nette."
+      ]
     },
     "keep": {
-      "light": ["Never change a running Beat."],
-      "cheeky": ["Mutig ist auch, einfach nichts umzubauen."]
+      "light": [
+        "Never change a running Beat."
+      ],
+      "cheeky": [
+        "Mutig ist auch, einfach nichts umzubauen."
+      ]
     },
     "new": {
-      "light": ["Am Anfang klingt jedes Instrument ein bisschen schief."],
-      "cheeky": ["Die Nachbarn werden nichts merken. Vermutlich."]
+      "light": [
+        "Am Anfang klingt jedes Instrument ein bisschen schief."
+      ],
+      "cheeky": [
+        "Die Nachbarn werden nichts merken. Vermutlich."
+      ]
     },
     "quieter": {
-      "light": ["Auch die besten Songs haben eine leise Stelle."],
-      "cheeky": ["Offiziell genehmigtes Rumliegen."]
+      "light": [
+        "Auch die besten Songs haben eine leise Stelle."
+      ],
+      "cheeky": [
+        "Offiziell genehmigtes Rumliegen."
+      ]
     },
     "louder": {
-      "light": ["Der Regler gehört dir."],
-      "cheeky": ["Bitte den Regler danach wiederfinden."]
+      "light": [
+        "Der Regler gehört dir."
+      ],
+      "cheeky": [
+        "Bitte den Regler danach wiederfinden."
+      ]
     },
     "pause": {
-      "light": ["Pause gehört zum Groove."],
-      "cheeky": ["Ohne Pause wäre es nur Lärm."]
+      "light": [
+        "Pause gehört zum Groove."
+      ],
+      "cheeky": [
+        "Ohne Pause wäre es nur Lärm."
+      ]
     },
     "rest": {
-      "light": ["Heute spielt das Sofa die Hauptrolle.", "Stille ist auch ein Takt."],
+      "light": [
+        "Heute spielt das Sofa die Hauptrolle.",
+        "Stille ist auch ein Takt."
+      ],
       "cheeky": [
         "Heutiges Workout: Fernbedienung, drei Sätze.",
         "Bitte nicht stören, hier wird professionell nichts getan."
       ]
     },
     "sunday": {
-      "light": ["Woche im Kasten, Füße hoch.", "Eine Minute. Der Kaffee ist noch warm."],
+      "light": [
+        "Woche im Kasten, Füße hoch.",
+        "Eine Minute. Der Kaffee ist noch warm."
+      ],
       "cheeky": [
         "Mehr Verwaltung gibt es hier nicht. Raus mit dir, oder aufs Sofa.",
         "Schneller fertig als jedes Montagsmeeting."
@@ -2500,7 +2552,7 @@
     "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
     "simple": {
       "name": "Einfach",
-      "text": "Ein Wochenziel und nur das, was du dir aussuchst."
+      "text": "Ein Wochenziel und das, was du dir aussuchst. Fehlt deinem Ziel „Fitter werden“ Ausdauer oder Kraft, kommt sie dazu."
     },
     "adventure": {
       "name": "Mit Geschichte",
@@ -2901,7 +2953,8 @@
       "outside": "Draußen",
       "big": "Etwas Großes",
       "together": "Zu zweit",
-      "music": "Musik"
+      "music": "Musik",
+      "goal": "Für dein Ziel"
     },
     "journey": {
       "pool": "{{count}} Schritte im Schwimmbad, am besten mit jemandem, der gut schwimmt",
@@ -2993,7 +3046,15 @@
       "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
     },
     "tried": "Schon ausprobiert",
-    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast."
+    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast.",
+    "why": {
+      "title": "Warum",
+      "open": "{{part}} ist diese Woche noch offen",
+      "part": "bringt {{part}} für dein Ziel",
+      "trains": "übt {{part}} für dein Ziel",
+      "aim": "passt zu deinem Ziel: {{name}}",
+      "planned": "passt zu {{name}} am {{day}}"
+    }
   },
   "stage": {
     "goal": "Dein Ziel",
@@ -3079,7 +3140,7 @@
     "kinds": {
       "fitter": {
         "name": "Fitter werden",
-        "text": "Regelmäßig und gut gemischt"
+        "text": "Ausdauer und Kraft, gut gemischt"
       },
       "sport": {
         "name": "In einem Sport besser werden",
@@ -3127,8 +3188,8 @@
     "withLabel": "Mit wem? (optional)",
     "lookLabel": "Wann willst du noch einmal hinsehen? (optional)",
     "does": {
-      "fitter": "Weekbeat mischt deine Vorschläge wie bisher aus allem, was du magst.",
-      "sport": "Dieser Sport kommt in neuen Vorschlägen etwas öfter dran, solange das Ziel vorn steht.",
+      "fitter": "Dazu gehören Ausdauer und Kraft. Neue Vorschläge bringen beides in deine Woche, zuerst mit dem, was du magst. Mehr Einheiten werden es dadurch nicht.",
+      "sport": "Dieser Sport bekommt in neuen Vorschlägen etwa die Hälfte deiner Einheiten, solange das Ziel vorn steht.",
       "day": "Der Tag steht oben, mit der Zeit bis dahin. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
       "skill": "Die Schritte dafür stehen unter „Heute“ und „Entdecken“. Was du bisher gelernt hast, macht Platz und bleibt gespeichert.",
       "number": "Ab heute zählt mit, was du einträgst und abhakst.",
@@ -3153,6 +3214,23 @@
     "ended": "Beendet. Alles Erledigte bleibt.",
     "waiting": "Diese Ziele warten",
     "past": "Frühere Ziele",
-    "questions": "Alle Fragen noch einmal beantworten"
+    "questions": "Alle Fragen noch einmal beantworten",
+    "week": "Dein Ziel in dieser Woche",
+    "part": {
+      "endurance": "Ausdauer",
+      "strength": "Kraft",
+      "open": "noch offen",
+      "on": "{{name}} ({{day}})",
+      "did": "{{name}} (geschafft)",
+      "more": "noch etwas offen"
+    },
+    "number": "{{done}} von {{target}}",
+    "skill": {
+      "done_one": "Diese Woche {{count}} Übungstag",
+      "done_other": "Diese Woche {{count}} Übungstage",
+      "ahead_one": "{{count}} geplant",
+      "ahead_other": "{{count}} geplant",
+      "none": "Diese Woche noch kein Übungstag"
+    }
   }
 }

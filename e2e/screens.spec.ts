@@ -4150,12 +4150,12 @@ for (const lang of ['de', 'en'] as const) {
       const count = (done: string) => t.week.sum.done_other.replace('{{count}}', done);
       await expect(week.locator('.week-sum')).toContainText(count('1'));
 
-      // Nobody set a time for the run: "abends", and the reason only on request.
+      // Nobody set a time for the run: "abends", and the reason is right there (#320).
       const hero = page.locator('.hero');
       await expect(hero.locator('.eyebrow')).toHaveText(t.today.at.replace('{{time}}', t.setup.times.parts.evening), {
         ignoreCase: true,
       });
-      await hero.getByText(t.today.why).click();
+      await expect(hero.locator('.why')).toBeVisible();
       await check('16b-today-calm');
 
       // It is the only time there is: a short one is offered besides letting it go.

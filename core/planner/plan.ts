@@ -526,13 +526,15 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     }
     for (const [id, r] of reasons) {
       if (r.has(null) || !r.has('dark')) continue;
-      const name = input.catalogue.find((a) => a.id === id)!.name;
+      const activity = input.catalogue.find((a) => a.id === id)!;
+      const { name } = activity;
+      const rides = activity.category === 'cycling';
       plan.notes.push({
         kind: 'dark',
         profileId: profile.id,
         text: {
-          de: `${name.de}: Zu deinen freien Zeiten ist es diese Woche dunkel. Wenn du mit Licht fährst, stell das unter „Ich“ ein.`,
-          en: `${name.en}: it is dark at your free times this week. If you ride with lights, set that under “Me”.`,
+          de: `${name.de}: Zu deinen freien Zeiten ist es diese Woche dunkel.${rides ? ' Wenn du mit Licht fährst, stell das unter „Ich“ ein.' : ''}`,
+          en: `${name.en}: it is dark at your free times this week.${rides ? ' If you ride with lights, set that under “Me”.' : ''}`,
         },
       });
     }

@@ -18,8 +18,8 @@ describe('planWeek', () => {
     const [first] = plan.proposals;
     expect(first!.session).toMatchObject({ status: 'proposed', placeId: 'gym', programmeId: 'prog-fl' });
     expect(first!.session.why).toEqual({
-      de: 'Körpergewichtstraining, intensiv am Montag: zählt für dein Wochenziel (1 von 3), Tag 1 von 2 in „Freeletics Coach“.',
-      en: 'Bodyweight training, vigorous on Monday: counts toward your weekly goal (1 of 3), day 1 of 2 in "Freeletics Coach".',
+      de: 'Körpergewichtstraining, intensiv am Montag: Tag 1 von 2 in „Freeletics Coach“, Ausgleich zu Mountainbiken für Nacken, Hände und Handgelenke, unteren Rücken und Knie.',
+      en: 'Bodyweight training, vigorous on Monday: day 1 of 2 in "Freeletics Coach", balances Mountain biking for neck, hands and wrists, lower back and knees.',
     });
     expect(plan.notes).toEqual([]);
   });

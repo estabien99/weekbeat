@@ -151,9 +151,6 @@
   min-height: 52px;
   margin-bottom: 4px;
 }
-:root[data-theme='mixtape'] .session-hero .actions > .card-why :is(summary, p) {
-  color: var(--hero-text);
-}
 /* The signs on the keys: play, and on to the next one. */
 :root[data-theme='mixtape'] .session-hero .actions > button::before {
   content: '';

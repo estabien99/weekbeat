@@ -51,12 +51,15 @@ export function AskedSport({
   activity,
   profile,
   today,
+  why,
   onPlug,
   onBack,
 }: {
   activity: ActivityType;
   profile: Profile;
   today: string;
+  /** Why it is worth a look right now. */
+  why?: string;
   onPlug: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   onBack: () => void;
 }) {
@@ -91,6 +94,12 @@ export function AskedSport({
         {rests ? shown.title : t('crate.with', { name: shown.title })}
       </h4>
       <dl>
+        {why && (
+          <div>
+            <dt>{t('crate.why.title')}</dt>
+            <dd>{why[0]!.toLocaleUpperCase(lang) + why.slice(1)}</dd>
+          </div>
+        )}
         {(['does', 'feeds', 'opens'] as const).map((k) => (
           <div key={k}>
             <dt>{t(`crate.${k}`)}</dt>

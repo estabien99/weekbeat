@@ -3,7 +3,7 @@ import { DAY_MIN, type Interval, hhmmToMin, dateOfDay } from './time.ts';
 import type { Daylight } from './types.ts';
 import { needsOutdoors } from './weather.ts';
 
-/** Daylight in the planner (#134): new outdoor rides stay between sunrise and sunset. */
+/** Daylight in the planner (#134): new outdoor rides and hikes stay between sunrise and sunset. */
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const DAY_MS = 86_400_000;
@@ -35,9 +35,13 @@ export function sunTimes(
   return { sunrise: at(transit - half), sunset: at(transit + half) };
 }
 
-/** Outdoor cycling: walking and running go on lit streets, a trail doesn't (a product choice). */
+/** On foot, but on a trail. */
+const TRAILS: ReadonlySet<string> = new Set(['hiking', 'day-hike', 'trekking', 'trail-running']);
+
+/** Rides, hikes and trail runs: walking and running go on lit streets, a trail doesn't (a product choice). */
 export function needsDaylight(activity: ActivityType, place: Place | undefined, profile: Profile): boolean {
-  return !profile.ridesInDark && activity.category === 'cycling' && needsOutdoors(activity, place);
+  const ride = !profile.ridesInDark && activity.category === 'cycling';
+  return (ride || TRAILS.has(activity.id)) && needsOutdoors(activity, place);
 }
 
 /** Light hours of day `day` (0 = Monday) in week minutes; undefined when unknown. */

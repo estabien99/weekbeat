@@ -192,7 +192,6 @@
       "possible": "possible",
       "none": "nothing planned"
     },
-    "why": "Why this?",
     "km": "How many kilometres was it?"
   },
   "news": {
@@ -2368,51 +2367,110 @@
   },
   "jokes": {
     "slot-good": {
-      "light": ["{{day}} has no idea how good it is.", "{{day}} and you make a well-rehearsed duo."],
-      "cheeky": ["{{day}} delivers. The other days are taking notes.", "{{day}} would like a pay rise now."]
+      "light": [
+        "{{day}} has no idea how good it is.",
+        "{{day}} and you make a well-rehearsed duo."
+      ],
+      "cheeky": [
+        "{{day}} delivers. The other days are taking notes.",
+        "{{day}} would like a pay rise now."
+      ]
     },
     "slot-bad": {
-      "light": ["{{day}} and you: it's complicated.", "{{day}} seems to have plans of its own."],
-      "cheeky": ["The sofa was here first.", "{{day}} has called in sick. Again."]
+      "light": [
+        "{{day}} and you: it's complicated.",
+        "{{day}} seems to have plans of its own."
+      ],
+      "cheeky": [
+        "The sofa was here first.",
+        "{{day}} has called in sick. Again."
+      ]
     },
     "length": {
-      "light": ["Short and sweet is still sweet.", "Short songs become hits too."],
-      "cheeky": ["Nobody ever said: luckily the workout was longer.", "Done before the excuse has loaded."]
+      "light": [
+        "Short and sweet is still sweet.",
+        "Short songs become hits too."
+      ],
+      "cheeky": [
+        "Nobody ever said: luckily the workout was longer.",
+        "Done before the excuse has loaded."
+      ]
     },
     "activity": {
-      "light": ["Nobody has to talk you into this one.", "You have this one on repeat."],
-      "cheeky": ["Other people have a favourite jumper.", "Almost suspicious how much you like this."]
+      "light": [
+        "Nobody has to talk you into this one.",
+        "You have this one on repeat."
+      ],
+      "cheeky": [
+        "Other people have a favourite jumper.",
+        "Almost suspicious how much you like this."
+      ]
     },
     "together": {
-      "light": ["It simply sounds fuller with two.", "Duet beats solo."],
-      "cheeky": ["Hard to cancel when your company is already at the door.", "Peer pressure, but the nice kind."]
+      "light": [
+        "It simply sounds fuller with two.",
+        "Duet beats solo."
+      ],
+      "cheeky": [
+        "Hard to cancel when your company is already at the door.",
+        "Peer pressure, but the nice kind."
+      ]
     },
     "keep": {
-      "light": ["Never change a running beat."],
-      "cheeky": ["Rebuilding nothing takes courage too."]
+      "light": [
+        "Never change a running beat."
+      ],
+      "cheeky": [
+        "Rebuilding nothing takes courage too."
+      ]
     },
     "new": {
-      "light": ["Every instrument sounds a little off at first."],
-      "cheeky": ["The neighbours won't notice. Probably."]
+      "light": [
+        "Every instrument sounds a little off at first."
+      ],
+      "cheeky": [
+        "The neighbours won't notice. Probably."
+      ]
     },
     "quieter": {
-      "light": ["Even the best songs have a quiet part."],
-      "cheeky": ["Officially approved lounging."]
+      "light": [
+        "Even the best songs have a quiet part."
+      ],
+      "cheeky": [
+        "Officially approved lounging."
+      ]
     },
     "louder": {
-      "light": ["The dial is yours."],
-      "cheeky": ["Please remember where you left the dial."]
+      "light": [
+        "The dial is yours."
+      ],
+      "cheeky": [
+        "Please remember where you left the dial."
+      ]
     },
     "pause": {
-      "light": ["The pause is part of the groove."],
-      "cheeky": ["Without the pause it would just be noise."]
+      "light": [
+        "The pause is part of the groove."
+      ],
+      "cheeky": [
+        "Without the pause it would just be noise."
+      ]
     },
     "rest": {
-      "light": ["Today the sofa has the lead.", "Silence is a beat too."],
-      "cheeky": ["Today's workout: remote control, three sets.", "Do not disturb: professional nothing in progress."]
+      "light": [
+        "Today the sofa has the lead.",
+        "Silence is a beat too."
+      ],
+      "cheeky": [
+        "Today's workout: remote control, three sets.",
+        "Do not disturb: professional nothing in progress."
+      ]
     },
     "sunday": {
-      "light": ["That’s a wrap, feet up.", "One minute. The coffee is still warm."],
+      "light": [
+        "That’s a wrap, feet up.",
+        "One minute. The coffee is still warm."
+      ],
       "cheeky": [
         "That is all the paperwork there is. Off you go, or off to the sofa.",
         "Done faster than any Monday meeting."
@@ -2494,7 +2552,7 @@
     "keeps": "Change it any time. Your goals and entries stay.",
     "simple": {
       "name": "Simple",
-      "text": "One weekly goal and only what you choose."
+      "text": "One weekly goal and what you pick yourself. If your goal “Get fitter” lacks endurance or strength, it is added."
     },
     "adventure": {
       "name": "With a story",
@@ -2895,7 +2953,8 @@
       "outside": "Outside",
       "big": "Something big",
       "together": "With someone",
-      "music": "Music"
+      "music": "Music",
+      "goal": "For your goal"
     },
     "journey": {
       "pool": "{{count}} steps at the pool, best with someone who swims well",
@@ -2987,7 +3046,15 @@
       "off": "“{{name}}” is unplugged. What is already in your week stays."
     },
     "tried": "Tried already",
-    "triedText": "Sports, exercises and routines you have done."
+    "triedText": "Sports, exercises and routines you have done.",
+    "why": {
+      "title": "Why",
+      "open": "{{part}} is still open this week",
+      "part": "brings {{part}} for your goal",
+      "trains": "practises {{part}} for your goal",
+      "aim": "goes with your goal: {{name}}",
+      "planned": "goes with {{name}} on {{day}}"
+    }
   },
   "stage": {
     "goal": "Your goal",
@@ -3073,7 +3140,7 @@
     "kinds": {
       "fitter": {
         "name": "Get fitter",
-        "text": "Regular and well mixed"
+        "text": "Endurance and strength, well mixed"
       },
       "sport": {
         "name": "Get better at a sport",
@@ -3121,8 +3188,8 @@
     "withLabel": "With whom? (optional)",
     "lookLabel": "When do you want to look at it again? (optional)",
     "does": {
-      "fitter": "Weekbeat keeps mixing your suggestions from everything you like.",
-      "sport": "This sport comes up a little more often in new suggestions while the goal is in front.",
+      "fitter": "That takes endurance and strength. New suggestions bring both into your week, starting with what you like. It does not add sessions.",
+      "sport": "This sport gets about half of your sessions in new suggestions while the goal is in front.",
       "day": "The day stands on top, with the time until then. With a distance, Weekbeat also plans the way there.",
       "skill": "The steps for it are on “Today” and “Discover”. What you were learning makes room and stays saved.",
       "number": "From today on, what you log and tick off is counted.",
@@ -3147,6 +3214,23 @@
     "ended": "Ended. Everything you did stays.",
     "waiting": "These goals wait",
     "past": "Earlier goals",
-    "questions": "Answer all questions once more"
+    "questions": "Answer all questions once more",
+    "week": "Your goal this week",
+    "part": {
+      "endurance": "Endurance",
+      "strength": "Strength",
+      "open": "still open",
+      "on": "{{name}} ({{day}})",
+      "did": "{{name}} (done)",
+      "more": "room for more"
+    },
+    "number": "{{done}} of {{target}}",
+    "skill": {
+      "done_one": "{{count}} practice day this week",
+      "done_other": "{{count}} practice days this week",
+      "ahead_one": "{{count}} planned",
+      "ahead_other": "{{count}} planned",
+      "none": "No practice day this week yet"
+    }
   }
 }

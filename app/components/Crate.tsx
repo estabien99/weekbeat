@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { focusRun, isPaused, type ActivityType, type Instrument, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
+import { leadingAim } from '../aim.ts';
 import {
   MOODS,
   crateFor,
@@ -19,6 +20,7 @@ import {
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
+import { crateWhy, forYou, whyText } from '../crateWhy.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import type { loadJourneyData } from '../journeyData.ts';
@@ -82,7 +84,8 @@ export function Crate({
   useEffect(() => onDrag(drag), [drag, onDrag]);
   const plain = isPlain(profile);
   const input = { profile, today, world, ...data, now: localIso(new Date()) };
-  const crate = crateOf(input);
+  const crate = { ...crateOf(input), you: forYou(input) };
+  const goal = leadingAim(profile);
   const moods = MOODS.filter((m) => crate[m].length > 0);
   const now = moods.includes(mood) ? mood : 'you';
   const records = place ? crateFor(place, input) : crate[now];
@@ -122,7 +125,7 @@ export function Crate({
       <div className="crate-moods" role="group" aria-labelledby={`${id}-mood`}>
         {moods.map((m) => (
           <button key={m} type="button" aria-pressed={!place && m === now} className="ghost" onClick={() => turn(m)}>
-            {t(`crate.moods.${m}`)}
+            {t(`crate.moods.${m === 'you' && goal && goal.kind !== 'open' ? 'goal' : m}`)}
           </button>
         ))}
       </div>
@@ -132,6 +135,7 @@ export function Crate({
           activity={asked.activity}
           profile={profile}
           today={today}
+          why={whyText(crateWhy(asked, input), t, lang)}
           onPlug={onSport}
           onBack={() => onAsk(undefined)}
         />
@@ -147,7 +151,10 @@ export function Crate({
           {covers.length > 0 ? (
             <ul className="crate-covers" ref={area}>
               {covers.map((r) => {
-                const small = recordHint(r, profile, t, lang);
+                const hint = recordHint(r, profile, t, lang);
+                const why = whyText(crateWhy(r, input), t, lang);
+                const lacks = r.kind === 'journey' && r.missing && hint?.text;
+                const small = [why, why && !lacks ? '' : hint?.text].filter(Boolean).join(' · ');
                 return (
                   <li key={r.id}>
                     <button
@@ -160,7 +167,7 @@ export function Crate({
                         <RecordCover record={r} />
                       </span>
                       <span>{recordText(r, t, lang).title}</span>
-                      {small && <span className={small.star ? 'crate-hint star' : 'crate-hint'}>{small.text}</span>}
+                      {small && <span className={why ? 'crate-hint star' : 'crate-hint'}>{small}</span>}
                     </button>
                   </li>
                 );
@@ -245,6 +252,7 @@ function Asked({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const shown = recordText(record, t, lang);
+  const why = whyText(crateWhy(record, { profile, today, world }), t, lang);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const rests = isPaused(profile, today);
   const snacks = useLiveQuery(() => db.plannedSnacks.where('profileId').equals(profile.id).toArray(), [profile.id]);
@@ -275,6 +283,12 @@ function Asked({
         {plug ? t('crate.with', { name: shown.title }) : shown.title}
       </h4>
       <dl>
+        {why && (
+          <div>
+            <dt>{t('crate.why.title')}</dt>
+            <dd>{why[0]!.toLocaleUpperCase(lang) + why.slice(1)}</dd>
+          </div>
+        )}
         {(['does', 'feeds', 'opens'] as const).map((k) => (
           <div key={k}>
             <dt>{t(`crate.${k}`)}</dt>

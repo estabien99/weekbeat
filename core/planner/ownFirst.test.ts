@@ -81,7 +81,8 @@ describe('sessions spread over the week', () => {
 
   it('counts through the week in the order of the days', () => {
     // Four sessions are picked Monday, Wednesday, Friday, then Tuesday.
-    const why = plan({ hobbies: ['cycling'] }, 4).map((s) => /\((\d) von 4\)/.exec(s.why.de)?.[1]);
+    const goals = [{ kind: 'sessions' as const, target: 4, categories: ['cycling' as const] }];
+    const why = plan({ hobbies: ['cycling'], goals }, 4).map((s) => /(\d) von 4\)/.exec(s.why.de)?.[1]);
     expect(why).toEqual(['1', '2', '3', '4']);
   });
 });

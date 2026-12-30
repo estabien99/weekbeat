@@ -75,6 +75,7 @@ import {
 } from '../setupPlan.ts';
 import { meHash } from '../mePages.ts';
 import { sessionName } from '../sessionName.ts';
+import { reasonText } from '../reasonText.ts';
 
 type Stage = 'welcome' | 'aim' | 'likes' | 'times' | 'wishes' | 'health' | 'week';
 const STEPS: Stage[] = ['aim', 'likes', 'times', 'wishes', 'health', 'week'];
@@ -1127,13 +1128,13 @@ function SessionPanel({
   if (isFixed(s))
     return (
       <div className="session-panel">
-        <p className="why">{s.why[lang]}</p>
+        {reasonText(s.why, lang) && <p className="why">{reasonText(s.why, lang)}</p>}
         <p className="why">{t('fixed.stays')}</p>
       </div>
     );
   return (
     <div className="session-panel">
-      <p className="why">{s.why[lang]}</p>
+      {reasonText(s.why, lang) && <p className="why">{reasonText(s.why, lang)}</p>}
       <div role="group" aria-labelledby="setup-move">
         <strong id="setup-move">{t('setup.week.moveTo')}</strong>
         {options.length === 0 ? (
