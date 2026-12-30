@@ -6,10 +6,13 @@ import {
   chooseMeans,
   completeSession,
   doseFor,
+  inEasyStart,
   intervalMinutes,
   intervalPhases,
   intervalsOf,
   setSessionLength,
+  setsOf,
+  startSets,
   type Exercise,
   type Id,
   type IntervalsData,
@@ -17,9 +20,10 @@ import {
   type WorkoutSuggestion,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, meansOf } from '../../connectors/freeletics-coach/coach.ts';
-import { knowledgeRules } from '../../knowledge/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { IntervalPlan, IntervalRun } from '../components/IntervalRun.tsx';
 import { FreeleticsSteps, FreshGroups, SwapExercise, WorkoutChoices } from '../components/SessionMeans.tsx';
+import { LastTime, WorkoutRun, type RunStep } from '../components/WorkoutRun.tsx';
 import { Chips } from '../components/ui/Chips.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
@@ -28,6 +32,7 @@ import { readySound } from '../intervalClock.ts';
 import { OWN_PLAN_HASH, dayTemplate } from '../ownPlan.ts';
 import { sessionName } from '../sessionName.ts';
 import { LENGTH_CHOICES } from '../workout.ts';
+import { numbersText } from '../workoutNumbers.ts';
 import { useWorkoutSuggestions } from '../workoutSuggestions.ts';
 
 type Mode = 'overview' | 'run' | 'finished';
@@ -44,14 +49,26 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const exercises = useExercises(lang);
   const heading = useRef<HTMLHeadingElement>(null);
   const [mode, setMode] = useState<Mode>('overview');
-  const [step, setStep] = useState({ index: 0, set: 1 });
+  const [step, setStep] = useState<RunStep>({ index: 0, set: 1 });
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [ownLength, setOwnLength] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
-  const loaded = session !== undefined && exercises !== undefined;
+  const profileId = session?.profileId;
+  const own = useLiveQuery(async () => {
+    if (!profileId) return undefined;
+    const [profile, sets, planned, logs] = await Promise.all([
+      db.profiles.get(profileId),
+      db.workoutSets.where('profileId').equals(profileId).toArray(),
+      db.plannedSessions.where('profileId').equals(profileId).toArray(),
+      db.loggedActivities.where('profileId').equals(profileId).toArray(),
+    ]);
+    return { profile, sets, history: { planned, logs } };
+  }, [profileId]);
+
+  const loaded = session !== undefined && exercises !== undefined && (!session || own !== undefined);
   // Each view starts at its heading (useLiveQuery data is undefined on the first render).
   useEffect(() => {
     if (loaded) heading.current?.focus();
@@ -80,7 +97,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       <a href="#/">‹ {t('workout.back')}</a>
     </p>
   );
-  if (!session || !means || (means === 'workout' && !template)) {
+  const profile = own?.profile;
+  if (!session || !own || !profile || !means || (means === 'workout' && !template)) {
     return (
       <section aria-labelledby="workout-title" className="stack">
         {back}
@@ -96,19 +114,37 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const exerciseIds = session.workout?.exerciseIds ?? [];
   const list = exerciseIds.flatMap((id) => byId.get(id) ?? []);
   const name = pageName;
+  const done = session.status === 'done';
   // An own day may mix kinds of exercises, so each has its own dose; holds have none, and the person's note goes first.
   const dosed = ownDay && mode === 'run' ? list[step.index] : list[0];
   const ownNote = ownDay && session.planDay?.note;
-  const dose = dosed && !ownNote && !(ownDay && dosed.hold) ? doseFor(dosed.category, knowledgeRules) : undefined;
-  const sets = dose?.sets;
+  const doseOf = (e: Exercise | undefined) =>
+    e && !ownNote && !(ownDay && e.hold) ? doseFor(e.category, knowledgeRules) : undefined;
+  const dose = doseOf(dosed);
+  // Beginners: one set is enough in the first two weeks (#230). An own plan stays as the person wrote it.
+  const fewSets =
+    !ownDay && !done && inEasyStart(profile, session, own.history, activityCatalogue)
+      ? startSets(knowledgeRules)
+      : undefined;
+  const setsFrom = (d: typeof dose) => d?.sets && { ...d.sets, min: Math.min(d.sets.min, fewSets ?? d.sets.min) };
+  const sets = setsFrom(dose);
+  const workoutSets = own.sets;
   const reserve = dose?.repsInReserve;
   const sourceRule = knowledgeRules.find((r) => r.id === dose?.ruleIds[0]);
   const equipment = [...new Set(list.flatMap((e) => e.equipment))].filter((q) => q !== 'none');
-  const done = session.status === 'done';
-
+  const easyRule = knowledgeRules.find((r) => r.part === 'start-sets');
+  const easyNote = fewSets !== undefined && sets && easyRule && (
+    <p>
+      {t('workout.easyStart')}{' '}
+      <a href={easyRule.source.url} target="_blank" rel="noopener noreferrer">
+        {t('workout.easyStartSource')}
+      </a>
+    </p>
+  );
   const doseLine = (
     <>
       {sets && <p>{t('workout.sets', { min: sets.min, max: sets.max })}</p>}
+      {easyNote}
       {reserve && <p>{t('workout.effort', { min: reserve.min, max: reserve.max })}</p>}
     </>
   );
@@ -134,6 +170,19 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     }
   };
 
+  const withNumbers = list.filter((e) => setsOf(workoutSets, session.id, e.id).length > 0);
+  // Interrupted before: go on after the last set with a number.
+  const lastWith = withNumbers.at(-1);
+  const started = !!lastWith && !done;
+  const resumeAt = ((): RunStep => {
+    if (!lastWith) return { index: 0, set: 1 };
+    const index = list.indexOf(lastWith);
+    const set = setsOf(workoutSets, session.id, lastWith.id).at(-1)!.set;
+    const max = setsFrom(doseOf(lastWith))?.max;
+    if (max === undefined || set < max) return { index, set: set + 1 };
+    return index < list.length - 1 ? { index: index + 1, set: 1 } : { index, set };
+  })();
+
   const intervals = template && intervalsOf(template, knowledgeRules);
   const phases =
     intervals &&
@@ -148,55 +197,25 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   }
 
   if (mode === 'run') {
-    const current = list[step.index]!;
-    const last = step.index === list.length - 1;
-    const next = () => (last ? setMode('finished') : setStep({ index: step.index + 1, set: 1 }));
-    const elapsed = Math.floor((now - startedAt) / 60_000);
     return (
-      <section aria-labelledby="workout-title" className="stack workout">
-        <h2 id="workout-title" ref={heading} tabIndex={-1}>
-          {t('workout.runTitle', { name, n: step.index + 1, total: list.length })}
-        </h2>
-        {ownNote && <p className="plan-note">{ownNote}</p>}
-        <p className="muted">{t('workout.elapsed', { elapsed, total: session.durationMin })}</p>
-        <section className="card stack" aria-labelledby="workout-current">
-          <h3 id="workout-current">{current.name[lang]}</h3>
-          {current.sides && <p className="muted">{t(`exercises.sides.${current.sides}`)}</p>}
-          <ol className="steps">
-            {current.steps[lang].map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ol>
-          {easierOf(current)}
-        </section>
-        <section className="card stack" aria-labelledby="workout-set">
-          <h3 id="workout-set">
-            {sets ? t('workout.setOf', { set: step.set, min: sets.min, max: sets.max }) : t('workout.setPlain')}
-          </h3>
-          {reserve && <p>{t('workout.effort', { min: reserve.min, max: reserve.max })}</p>}
-          {!ownNote && <p className="muted">{t('workout.rest')}</p>}
-          <div className="actions">
-            <button
-              type="button"
-              className="cta"
-              onClick={() =>
-                sets && step.set >= sets.max ? next() : setStep({ index: step.index, set: step.set + 1 })
-              }
-            >
-              {t('workout.setDone')}
-            </button>
-            {(!sets || step.set > sets.min) && (
-              <button type="button" onClick={next}>
-                {last ? t('workout.finish') : t('workout.nextExercise')}
-              </button>
-            )}
-            <button type="button" className="ghost" onClick={() => setMode('finished')}>
-              {t('workout.stop')}
-            </button>
-          </div>
-        </section>
-        {stopNote}
-      </section>
+      <WorkoutRun
+        name={name}
+        session={session}
+        profile={profile}
+        list={list}
+        sets={workoutSets}
+        setsFor={(e) => setsFrom(doseOf(e))}
+        step={step}
+        onStep={setStep}
+        onEnd={finish}
+        easyStart={easyNote}
+        effort={reserve && t('workout.effort', { min: reserve.min, max: reserve.max })}
+        ownNote={ownNote}
+        elapsed={Math.floor((now - startedAt) / 60_000)}
+        easierOf={easierOf}
+        stopNote={stopNote}
+        heading={heading}
+      />
     );
   }
 
@@ -207,6 +226,20 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           {t('workout.finishedTitle')}
         </h2>
         <p>{t('workout.finishedText', { name })}</p>
+        {withNumbers.length > 0 && (
+          <section className="card stack" aria-labelledby="workout-numbers">
+            <h3 id="workout-numbers">{t('workout.numbersTitle')}</h3>
+            <ul className="workout-numbers">
+              {withNumbers.map((e) => (
+                <li key={e.id}>
+                  <strong>{e.name[lang]}</strong>
+                  <p>{numbersText(t, setsOf(workoutSets, session.id, e.id))}</p>
+                  <LastTime sets={workoutSets} session={session} exercise={e} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="actions">
           {!done && (
             <button
@@ -218,6 +251,11 @@ export function Workout({ sessionId }: { sessionId: Id }) {
               }}
             >
               {t('workout.log')}
+            </button>
+          )}
+          {!done && !phases && (
+            <button type="button" className="ghost" onClick={() => setMode('run')}>
+              {t('workout.backToSets')}
             </button>
           )}
           <a className="btn" href="#/">
@@ -424,6 +462,12 @@ export function Workout({ sessionId }: { sessionId: Id }) {
                   <a href={exerciseHash(e.id)}>{e.name[lang]}</a>
                   {e.sides && <span className="muted small">{t(`exercises.sides.${e.sides}`)}</span>}
                   <Chips items={e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) }))} />
+                  {done && setsOf(workoutSets, session.id, e.id).length > 0 && (
+                    <p className="small">
+                      {t('workout.managed', { numbers: numbersText(t, setsOf(workoutSets, session.id, e.id)) })}
+                    </p>
+                  )}
+                  <LastTime sets={workoutSets} session={session} exercise={e} />
                   {easierOf(e)}
                   {editable && !ownDay && (
                     <SwapExercise
@@ -461,14 +505,15 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           className="cta"
           onClick={() => {
             const start = Date.now();
-            if (phases) readySound();
+            // Sound needs a tap; the clock of the rest may use it later.
+            readySound();
             setStartedAt(start);
             setNow(start);
-            setStep({ index: 0, set: 1 });
+            setStep(resumeAt);
             setMode('run');
           }}
         >
-          {t('workout.start')}
+          {t(started ? 'workout.resume' : 'workout.start')}
         </button>
       ) : null}
     </article>
