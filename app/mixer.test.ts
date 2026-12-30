@@ -249,16 +249,17 @@ describe('the mixer on "Entdecken"', () => {
     expect(ids(mixer({ hobbies: ['jogging'] }, facts)).filter((id) => id.startsWith('pair'))).toEqual([]);
   });
 
-  it('shows a pair that has just opened for a week, then no longer', () => {
+  it('keeps a pair that has opened: the two still go together', () => {
     const logs = ['2026-10-20', '2026-10-27', '2026-11-03'].map((d) => ({
       ...log('mtb', '01'),
       id: d,
       start: `${d}T18:00`,
     }));
-    const pads = (last: string) =>
-      ids(mixer({}, { runs: [run('trunk', ['reverse-crunch', 'superman'])], logs: [...logs, log('mtb', last)] }));
-    expect(pads('17')).toContain('pair:trunk-wheels');
-    expect(pads('10')).not.toContain('pair:trunk-wheels');
+    for (const last of ['17', '10']) {
+      const facts = { runs: [run('trunk', ['reverse-crunch', 'superman'])], logs: [...logs, log('mtb', last)] };
+      const pair = mixer({}, facts).pads.find((p) => p.id === 'pair:trunk-wheels');
+      expect(pair).toMatchObject({ state: { openedOn: `2026-11-${last}` } });
+    }
   });
 
   it('joins only pads that are there', () => {

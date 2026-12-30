@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  focusRun,
   getHousehold,
   isPaused,
   weekTrack,
@@ -10,9 +11,20 @@ import {
   type Profile,
   type Track,
 } from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
+import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
-import { cablePath, type Box } from '../cables.ts';
-import { crateOf, skillAtHand, goalOffers, recordHint, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
+import { cablePath, tiePath, type Box } from '../cables.ts';
+import {
+  crateOf,
+  goalOffers,
+  matesOf,
+  recordHint,
+  recordText,
+  skillAtHand,
+  stagePlaces,
+  type CrateRecord,
+} from '../crate.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
@@ -121,6 +133,7 @@ export function Desk({
   if (!world || !data || !track) return null;
 
   const plain = isPlain(profile);
+  const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const mixer = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets, gear: data.gear });
   const { pads, wires } = mixer;
   const week = weekTrack({
@@ -322,6 +335,20 @@ export function Desk({
   };
 
   const goalFrom = from(goal);
+  const ties = pads.filter((p) => p.kind === 'pair');
+  /** The two places a pair joins; none where both halves play at the same one. */
+  const tieOf = (p: Pad) => {
+    const [a, b] = [...new Set(from(p).flatMap((x) => x.place ?? []))];
+    return a && b ? [`${a}${p.kind === 'pair' && p.state.openedOn ? '=' : '~'}${b}`] : undefined;
+  };
+  const mates = shown ? matesOf(shown, pads, { profile, today, world, ...data }, learning) : [];
+  const ask = (r: CrateRecord | undefined) => {
+    clear();
+    setPlace(place);
+    setLead(undefined);
+    setAsked(r);
+    next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
+  };
   const learn = pads.find((p) => p.kind === 'learn');
   // Something to try in the first look, before the week and the stage (#288).
   const pick =
@@ -434,7 +461,11 @@ export function Desk({
             })}
           </ol>
         </section>
-        <Cables ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))} lit={lit} />
+        <Cables
+          ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))}
+          ties={ties.flatMap((p) => tieOf(p) ?? [])}
+          lit={lit}
+        />
         <section
           className={['stage', plain ? 'plain' : '', drag ? (drag.over ? 'target over' : 'target') : '']
             .filter(Boolean)
@@ -469,6 +500,29 @@ export function Desk({
               );
             })}
           </ul>
+          {ties.length > 0 && (
+            <div role="group" aria-label={t('stage.pairs')} className="stage-ties">
+              {ties.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={p.kind === 'pair' && p.state.openedOn ? 'open' : undefined}
+                  aria-pressed={shown === p}
+                  onClick={() => {
+                    show(p.id);
+                    look.current = '.stage-display';
+                  }}
+                >
+                  <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+                    <path d="M4 8Q11 -2 18 8" />
+                    <circle cx="4" cy="8" r="3" />
+                    <circle cx="18" cy="8" r="3" />
+                  </svg>
+                  {title(p)}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       </div>
 
@@ -526,6 +580,23 @@ export function Desk({
                     />
                   </>
                 )}
+                {mates.length > 0 && (
+                  <div role="group" aria-label={t('stage.mates')} className="mixer-others">
+                    <span aria-hidden="true">{t('stage.mates')}</span>
+                    {mates.map((r) => (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => {
+                          setShownId(undefined);
+                          ask(r);
+                        }}
+                      >
+                        {recordText(r, t, lang).title}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="mixer-acts">{backButton()}</div>
               </>
             ))}
@@ -542,13 +613,7 @@ export function Desk({
           place={place}
           onPlace={setPlace}
           asked={asked}
-          onAsk={(r) => {
-            clear();
-            setPlace(place);
-            setLead(undefined);
-            setAsked(r);
-            next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
-          }}
+          onAsk={ask}
           onPlug={(r, when) => void plug(r, when)}
           onSport={(activity, amount) =>
             void save(async () => {
@@ -717,10 +782,21 @@ function Aim({
 }
 
 /** The cables from the stage up to the days it plays on, drawn where both really are: they grow with the text. */
-function Cables({ ends, lit }: { ends: readonly string[]; lit: (place: Instrument) => boolean }) {
+function Cables({
+  ends,
+  ties,
+  lit,
+}: {
+  ends: readonly string[];
+  /** Two places that go together: `a~b`, or `a=b` once they opened something. */
+  ties: readonly string[];
+  lit: (place: Instrument) => boolean;
+}) {
   const svg = useRef<SVGSVGElement>(null);
   const [cables, setCables] = useState<{ place: Instrument; key: string; d: string }[]>([]);
+  const [joins, setJoins] = useState<{ key: string; d: string }[]>([]);
   const key = ends.join(' ');
+  const tied = ties.join(' ');
   useLayoutEffect(() => {
     const desk = svg.current?.parentElement;
     if (!desk) return undefined;
@@ -744,17 +820,26 @@ function Cables({ ends, lit }: { ends: readonly string[]; lit: (place: Instrumen
             : [];
         }),
       );
+      setJoins(
+        tied.split(' ').flatMap((k) => {
+          const [a, b] = k.split(/[~=]/).map((p) => places.get(p));
+          return a && b ? [{ key: k, d: tiePath(a, b, [...places.values()]) }] : [];
+        }),
+      );
     };
     const watch = new ResizeObserver(draw);
     watch.observe(desk);
     for (const e of desk.querySelectorAll('[data-day], [data-place]')) watch.observe(e);
     return () => watch.disconnect();
-  }, [key]);
+  }, [key, tied]);
   const sorted = [...cables].sort((a, b) => Number(lit(a.place)) - Number(lit(b.place)));
   return (
     <svg ref={svg} className="stage-cables" aria-hidden="true">
       {sorted.map((c) => (
         <path key={c.key} d={c.d} className={lit(c.place) ? 'lit' : undefined} />
+      ))}
+      {joins.map((j) => (
+        <path key={j.key} d={j.d} className={j.key.includes('=') ? 'tie open' : 'tie'} />
       ))}
     </svg>
   );

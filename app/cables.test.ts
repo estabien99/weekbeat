@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cablePath, type Box } from './cables.ts';
+import { cablePath, tiePath, type Box } from './cables.ts';
 
 /** Three columns of 100 with gaps of 12, lines of 60 with gaps of 40. */
 const pad = (column: number, line: number): Box => ({
@@ -34,5 +34,15 @@ describe('the way of a cable', () => {
         expect(at).toHaveLength(2);
         for (const x of at) for (const p of all) expect(x > p.left - 6 && x < p.right + 6).toBe(false);
       }
+  });
+});
+
+describe('the line between two places that go together', () => {
+  it('swings above places side by side, and goes down between the rows where they wrap', () => {
+    const [a, b, below] = [pad(0, 0), pad(2, 0), pad(0, 1)];
+    const all = [a, b, below];
+    expect(tiePath(a, b, all)).toMatch(/^M50 0C50 -28 /);
+    expect(tiePath(below, b, all)).toBe(cablePath(b, below, all));
+    expect(tiePath(b, below, all)).toBe(cablePath(b, below, all));
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '../core/index.ts';
 import { profile } from '../core/planner/fixtures.ts';
+import type { Pad } from './mixer.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
@@ -11,6 +12,7 @@ import {
   crateFor,
   goalOffers,
   goesWith,
+  matesOf,
   recordText,
   skillAtHand,
   stagePlaces,
@@ -109,6 +111,30 @@ describe('the record crate', () => {
     expect(crateFor('percussion', input()).some((r) => r.kind === 'sport')).toBe(false);
     const never = crate().sport.filter((r) => r.kind === 'sport' && r.activity.suggest === 'never');
     expect(surpriseRecord(never)).toBeUndefined();
+  });
+
+  it('knows what goes with a sport or a skill, until the two are there', () => {
+    const sport = (id: string): Pad => ({
+      id: `sport:${id}`,
+      row: 'does',
+      kind: 'sport',
+      done: 0,
+      planned: 0,
+      activityIds: [id],
+    });
+    const skill = { id: 'skill', row: 'grows', kind: 'skill', name: { de: '', en: '' }, of: 1 } as Pad;
+    const [ride, yoga] = [sport('mtb'), sport('yoga')];
+    const likes = input({ hobbies: ['mtb'] });
+    const mates = matesOf(ride, [ride], likes);
+    expect(mates).toHaveLength(2);
+    for (const r of mates) expect(['journey:trunk', 'journey:plank', 'journey:out-of-the-saddle']).toContain(r.id);
+    expect(matesOf(ride, [ride, skill], likes, { id: 'plank' })).toEqual([]);
+    // The skill has its ride, or asks for something calm.
+    expect(matesOf(skill, [ride, skill], likes, { id: 'plank' })).toEqual([]);
+    const calm = matesOf(skill, [ride, skill], likes, { id: 'push-up' });
+    expect(calm.map((r) => r.kind === 'sport' && r.activity.category)).toEqual(['mobility', 'mobility']);
+    expect(matesOf(skill, [ride, yoga, skill], likes, { id: 'push-up' })).toEqual([]);
+    expect(matesOf(ride, [ride], input({ hobbies: ['mtb'], game: { enabled: false } }))).toEqual([]);
   });
 
   it('names an activity of the person that goes with a skill, never in the plain mode', () => {

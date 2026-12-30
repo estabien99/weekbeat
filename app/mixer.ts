@@ -369,13 +369,12 @@ export function mixerOf(input: MixerInput): Mixer {
         // Workouts count as days of practice, but their repetitions are not added up.
         wires.push([unit === 'days' ? 'skill' : 'mini', 'find']);
       }
-      // Only what this skill and an activity on the desk really open together; a new one stays for a week.
+      // Only what this skill and an activity on the desk really open together, and what they opened already.
       const feeds = (p: Pair) => sports.filter((s) => s.activities.some((a) => pairHas(p, a)));
       const pairs = pairsOf(profile, today, world, { runs, sets }).filter(
         (s) => s.pair.journeyIds.includes(journey.id) && feeds(s.pair).length > 0,
       );
-      const fresh = pairs.filter((s) => s.openedOn && s.openedOn > plus(today, -7));
-      for (const state of [...fresh, ...nextPairs(pairs, profile)]) {
+      for (const state of [...pairs.filter((s) => s.openedOn), ...nextPairs(pairs, profile)]) {
         const id = `pair:${state.pair.id}`;
         const from = journeys.find((j) => j.id === state.journeyId) ?? journey;
         opens.push({ id, row: 'opens', kind: 'pair', state, skill: from.name });
