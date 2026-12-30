@@ -1,12 +1,14 @@
 import type { TFunction } from 'i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  pairHas,
   pairStates,
   type IsoDate,
   type JourneyRun,
   type PairState,
   type PracticeSet,
   type Profile,
+  type TrackNote,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
@@ -58,3 +60,12 @@ export const pairHalves = (t: TFunction, { pair, skill, weeks }: PairState, skil
   skill: t('pairs.skill', { name: skillName, ...skill }),
   weeks: t('pairs.weeks', { what: t(`pairs.with.${pair.id}`), ...weeks }),
 });
+
+/** Whether a note of the track belongs to a pair the person opened: a bell rings on its day. */
+export function useTrackBell(profile: Profile, today: IsoDate): (note: TrackNote) => boolean {
+  const opened = (usePairs(profile, today) ?? []).filter((s) => s.openedOn);
+  return (n) => {
+    const activity = activityCatalogue.find((a) => a.id === n.activityTypeId);
+    return !!activity && opened.some((s) => pairHas(s.pair, activity));
+  };
+}

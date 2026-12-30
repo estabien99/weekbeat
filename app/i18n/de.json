@@ -2864,7 +2864,9 @@
     "goesWith": "passt zu {{name}}",
     "skill": "zum Lernen",
     "with": "Mit „{{name}}“?",
-    "putBack": "Zurücklegen"
+    "putBack": "Zurücklegen",
+    "drag": "Tipp eine Platte an. Oder halt sie fest und zieh sie auf die Bühne.",
+    "surprise": "Überrasch mich"
   },
   "stage": {
     "goal": "Dein Ziel",
@@ -2890,7 +2892,9 @@
     "opens": "Das öffnet sich",
     "needs": "Das gehört dazu",
     "toCrate": "Zurück zur Plattenkiste",
-    "toCratePlain": "Zurück zur Auswahl"
+    "toCratePlain": "Zurück zur Auswahl",
+    "listen": "Anhören",
+    "stop": "Anhalten"
   },
   "pairs": {
     "title": "Zwei Dinge zusammen",

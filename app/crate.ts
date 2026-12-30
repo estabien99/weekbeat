@@ -191,6 +191,18 @@ export function crateFor(place: Instrument, input: CrateInput): CrateRecord[] {
     .sort((a, b) => rank(a) - rank(b));
 }
 
+/** "Surprise me": something at home that goes onto the stage, never the one just shown. */
+export function surpriseRecord(
+  records: readonly CrateRecord[],
+  shown?: string,
+  random: () => number = Math.random,
+): CrateRecord | undefined {
+  const open = [...new Map(records.map((r) => [r.id, r])).values()].filter(
+    (r) => r.id !== shown && (r.kind === 'routine' || (r.kind === 'journey' && !poolJourney(r.journey))),
+  );
+  return open[Math.floor(random() * open.length)];
+}
+
 /** An activity the person likes that goes with a skill: the two open an extra together (a game idea, see PAIRS). */
 export function goesWith(record: CrateRecord, profile: Profile): ActivityType | undefined {
   if (record.kind !== 'journey' || isPlain(profile)) return undefined;

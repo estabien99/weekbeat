@@ -4,7 +4,17 @@ import { profile } from '../core/planner/fixtures.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import { MOODS, crateOf, crateFor, goalOffers, goesWith, recordText, stagePlaces, type CrateInput } from './crate.ts';
+import {
+  MOODS,
+  crateOf,
+  crateFor,
+  goalOffers,
+  goesWith,
+  recordText,
+  stagePlaces,
+  surpriseRecord,
+  type CrateInput,
+} from './crate.ts';
 
 const input = (
   over: Partial<Profile> = {},
@@ -64,6 +74,15 @@ describe('the record crate', () => {
     expect(crateFor('drums', walking).every((r) => r.kind === 'routine')).toBe(true);
     expect(ids(crateFor('bass', input()))).toContain('routine:active-150');
     expect(ids(crateFor('synth', input()))).toContain('journey:swimming');
+  });
+
+  it('surprises with a skill or a routine for at home, never twice the same', () => {
+    const all = MOODS.flatMap((m) => crate()[m]);
+    const picks = Array.from({ length: 200 }, (_, i) => surpriseRecord(all, 'journey:push-up', () => i / 200)!);
+    expect(new Set(picks.map((r) => r.kind))).toEqual(new Set(['journey', 'routine']));
+    expect(ids(picks)).not.toContain('journey:push-up');
+    expect(ids(picks)).not.toContain('journey:swimming');
+    expect(surpriseRecord([])).toBeUndefined();
   });
 
   it('names an activity of the person that goes with a skill, never in the plain mode', () => {

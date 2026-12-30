@@ -6,6 +6,7 @@ import { playTrack, type TrackPlayer, type TrackSoundOptions } from './trackSoun
 export function useTrackPlayer() {
   const [playing, setPlaying] = useState(false);
   const player = useRef<TrackPlayer | null>(null);
+  const latest = useRef<{ track: Track; options: TrackSoundOptions }>(undefined);
   const stop = useCallback(() => {
     player.current?.stop();
     player.current = null;
@@ -20,10 +21,15 @@ export function useTrackPlayer() {
       player.current = null;
     };
   }, [stop]);
-  const play = (track: Track, options: TrackSoundOptions) => {
+  const play = (track: Track, options: TrackSoundOptions, onStep?: (step: number) => void) => {
     stop();
-    player.current = playTrack(() => ({ track, options }));
+    latest.current = { track, options };
+    player.current = playTrack(() => latest.current!, onStep);
     setPlaying(true);
   };
-  return { playing, play, stop };
+  /** What changes while it plays is heard from the next step on. */
+  const update = useCallback((track: Track, options: TrackSoundOptions) => {
+    latest.current = { track, options };
+  }, []);
+  return { playing, play, stop, update };
 }

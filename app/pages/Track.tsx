@@ -5,7 +5,6 @@ import {
   INSTRUMENTS,
   isoWeek,
   isoWeekday,
-  pairHas,
   sharedDays,
   toIsoDate,
   weekTrack,
@@ -16,7 +15,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { RemixCard } from '../components/RemixCard.tsx';
-import { usePairs } from '../pairs.ts';
+import { useTrackBell } from '../pairs.ts';
 import { Joke } from '../components/ui/Joke.tsx';
 import { TrackAlbums } from '../components/TrackAlbums.tsx';
 import { TrackRings } from '../components/ui/TrackRings.tsx';
@@ -57,11 +56,7 @@ export function Track({ profile }: { profile: Profile }) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   const fanfare = useChallengeDays(profile, toIsoDate(now)).length;
-  const opened = (usePairs(profile, toIsoDate(now)) ?? []).filter((s) => s.openedOn);
-  const bell = (n: TrackNote) => {
-    const activity = activityCatalogue.find((a) => a.id === n.activityTypeId);
-    return !!activity && opened.some((s) => pairHas(s.pair, activity));
-  };
+  const bell = useTrackBell(profile, toIsoDate(now));
   const partners = data?.partners ?? [];
   const whole = weekTrack({
     weekStart,

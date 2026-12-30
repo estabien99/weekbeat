@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusRun, isPaused, type Instrument, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
@@ -10,6 +10,7 @@ import {
   goalOffers,
   goesWith,
   recordText,
+  surpriseRecord,
   type CrateInput,
   type CrateRecord,
   type Mood,
@@ -20,6 +21,7 @@ import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
 import { plugNotes, pluggable, type Pluggable } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
+import { useRecordDrag } from '../useRecordDrag.ts';
 import { RecordCover } from './ui/RecordCover.tsx';
 
 /** Covers shown at once: fewer for those who like it simple. */
@@ -36,6 +38,7 @@ export function Crate({
   asked,
   onAsk,
   onPlug,
+  onDrag,
 }: {
   profile: Profile;
   today: string;
@@ -48,12 +51,18 @@ export function Crate({
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
   onPlug: (record: Pluggable) => void;
+  /** A record is in the hand, maybe over the stage already. */
+  onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
   const [mood, setMood] = useState<Mood>('you');
   const [page, setPage] = useState(0);
+  /** The last surprise, so the next one is another. */
+  const [last, setLast] = useState<string>();
+  const { drag, ghost, area, onPointerDown, isTap } = useRecordDrag<CrateRecord>('.stage', onAsk);
+  useEffect(() => onDrag(drag), [drag, onDrag]);
   const plain = isPlain(profile);
   const input = { profile, today, world, ...data };
   const crate = crateOf(input);
@@ -75,6 +84,13 @@ export function Crate({
     setSeen(place);
     setPage(0);
   }
+  const pool = place ? records : MOODS.flatMap((m) => crate[m]);
+  const surprise = () => {
+    const pick = surpriseRecord(pool, last) ?? surpriseRecord(pool);
+    if (!pick) return;
+    setLast(pick.id);
+    onAsk(pick);
+  };
   const hint = (r: CrateRecord) => {
     const sport = goesWith(r, profile);
     if (sport) return { text: t('crate.goesWith', { name: sport.name[lang] }), star: true };
@@ -102,12 +118,17 @@ export function Crate({
       ) : (
         <>
           {covers.length > 0 ? (
-            <ul className="crate-covers">
+            <ul className="crate-covers" ref={area}>
               {covers.map((r) => {
                 const small = hint(r);
                 return (
                   <li key={r.id}>
-                    <button type="button" className="crate-cover" onClick={() => onAsk(r)}>
+                    <button
+                      type="button"
+                      className={drag?.item.id === r.id ? 'crate-cover out' : 'crate-cover'}
+                      onPointerDown={(e) => onPointerDown(e, r)}
+                      onClick={(e) => isTap(e) && onAsk(r)}
+                    >
                       <span className="sleeve" aria-hidden="true">
                         <RecordCover record={r} />
                       </span>
@@ -121,7 +142,18 @@ export function Crate({
           ) : (
             <p>{t('crate.none')}</p>
           )}
+          {!plain && covers.length > 0 && <p className="muted">{t('crate.drag')}</p>}
+          {drag && (
+            <div ref={ghost} className="crate-ghost" aria-hidden="true">
+              <RecordCover record={drag.item} />
+            </div>
+          )}
           <div className="actions">
+            {!isPaused(profile, today) && surpriseRecord(pool) && (
+              <button type="button" className="ghost" onClick={surprise}>
+                {t('crate.surprise')}
+              </button>
+            )}
             {pages > 1 && (
               <button type="button" className="ghost" onClick={() => setPage(page + 1)}>
                 {t('crate.more')}
