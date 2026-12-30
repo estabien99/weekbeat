@@ -742,7 +742,9 @@ function TimesStep({
           ? ''
           : days > goal.sessions
             ? t('setup.times.tellRoom', { days, count: goal.sessions })
-            : days > 0 && t('setup.times.tellFull', { count: days })}
+            : days === 1 && goal.sessions > 1
+              ? t('setup.times.tellOne', { count: goal.sessions })
+              : days > 0 && t('setup.times.tellFull', { count: days })}
       </p>
       {error && (
         <p className="error" role="alert">

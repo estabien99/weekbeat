@@ -221,7 +221,12 @@ for (const lang of ['de', 'en'] as const) {
       await next.click();
       await expect(page.getByRole('alert')).toHaveText(t.setup.times.tellNone);
       await slot(page, lang, 'monday', 'evening').click();
+      await expect(setupStatus(page)).toHaveText(t.setup.times.tellOne.replace('{{count}}', '2'));
+      await check('2-times-one-day');
+      const once = page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '1') });
+      await once.click();
       await expect(setupStatus(page)).toHaveText(t.setup.times.tellFull_one);
+      await page.getByRole('button', { name: t.setup.times.auto }).first().click();
       await slot(page, lang, 'friday', 'evening').click();
       await slot(page, lang, 'saturday', 'morning').click();
       await expect(slot(page, lang, 'monday', 'evening')).toHaveAttribute('aria-pressed', 'true');
@@ -229,7 +234,7 @@ for (const lang of ['de', 'en'] as const) {
       const twice = page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '2') });
       await twice.click();
       await expect(setupStatus(page)).toHaveText(
-        t.setup.times.tellRoom.replace('{{days}}', '3').replace('{{count}}', '2'),
+        t.setup.times.tellRoom_other.replace('{{days}}', '3').replace('{{count}}', '2'),
       );
       await check('2-times');
       await page.getByRole('button', { name: t.setup.times.perWeek.replace('{{count}}', '3') }).click();
@@ -4171,6 +4176,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(usual).toContainText(new RegExp(t.sunday.next.short.replace('{{count}}', '\\d+')));
       await expect(row).not.toContainText(lang === 'de' ? 'Darum diesmal' : 'this time');
       await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/personen');
+      await expect(main.getByRole('link', { name: t.sunday.note.goal })).toHaveAttribute('href', '#/ich/band');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);

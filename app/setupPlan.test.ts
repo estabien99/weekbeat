@@ -22,6 +22,7 @@ import {
   partOf,
   saveSetup,
   setupGoal,
+  simpleGoal,
   starterPlaces,
   startsOf,
   updateSetup,
@@ -76,6 +77,19 @@ describe('setup choices', () => {
     expect(goalOf(2, [], knowledgeRules)).toEqual({ sessions: 2, sessionMin: 75 });
     expect(goalOf(3, [], knowledgeRules)).toEqual({ sessions: 3, sessionMin: 50 });
     expect(goalOf(4, [], knowledgeRules)).toEqual({ sessions: 4, sessionMin: 38 });
+    // One session alone is as long as one of two, not as long as the whole week.
+    expect(goalOf(1, [], knowledgeRules)).toEqual({ sessions: 1, sessionMin: 75 });
+    expect(setupGoal(choices({ frequency: 1, regular: false }), knowledgeRules)).toEqual({
+      sessions: 1,
+      sessionMin: 30,
+    });
+  });
+
+  it('keeps a goal of two with one free day, and one when the person picks it', () => {
+    const one = { slots: ['1-evening' as const] };
+    expect(setupGoal(choices({ ...one, frequency: 'auto' }), knowledgeRules).sessions).toBe(2);
+    expect(setupGoal(choices({ ...one, frequency: 1 }), knowledgeRules).sessions).toBe(1);
+    expect(simpleGoal([{ kind: 'sessions', target: 1 }])).toBe(true);
   });
 
   it('"Weekbeat wählt" takes one session per free day, 2 or 3, so other days stay free', () => {

@@ -67,9 +67,11 @@ function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): numbe
  */
 export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
   const { goals } = week.profile;
-  const whole = startingTarget(week, rules, minutesTarget(week.profile, rules));
+  const full = minutesTarget(week.profile, rules);
   // An own minutes goal is halved already in a quiet week; the general minimum follows, or fewer sessions get longer.
   const own = goals.some((g) => g.kind === 'minutes' && !g.categories && !g.activityTypeIds);
+  const part = own ? 1 : weekPart(week.profile, rules);
+  const whole = startingTarget(week, rules, full === undefined ? undefined : full * part, part);
   const target = whole !== undefined && week.quiet && !own ? whole / 2 : whole;
   if (isMix(goals)) return target === undefined ? undefined : mixLength(goals, target);
   const sessions = goals.find((g) => g.kind === 'sessions' && !g.categories);
@@ -80,9 +82,16 @@ export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): 
   const openMinutes = target - known.reduce((sum, d) => sum + d.durationMin, 0);
   const minutes = Math.round(openMinutes > 0 ? openMinutes / openSessions : target / sessions.target);
   // A small start shared over many sessions would leave less than the shortest one there is.
-  return validLength(
-    target < (minutesTarget(week.profile, rules) ?? 0) ? Math.max(SHORT_VARIANT_MIN, minutes) : minutes,
-  );
+  return validLength(target < (full ?? 0) * part ? Math.max(SHORT_VARIANT_MIN, minutes) : minutes);
+}
+
+/**
+ * How much of the general weekly minimum the sessions carry: all of it, unless somebody wants fewer sessions than the
+ * minimum has training days. One session a week would otherwise have to be as long as the whole week.
+ */
+function weekPart({ goals }: Profile, rules: readonly KnowledgeRule[]): number {
+  const days = adultWeeklyTarget(rules)?.strengthDaysMin ?? 1;
+  return isMix(goals) ? 1 : Math.min(1, sessionsAsked(goals) / days);
 }
 
 /** Whether the lengths start small and grow (#288): somebody new to exercise who set no minutes of their own. */
@@ -101,6 +110,7 @@ function startingTarget(
   week: ProfileWeek,
   rules: readonly KnowledgeRule[],
   whole: number | undefined,
+  part: number,
 ): number | undefined {
   const start = startRule(rules);
   if (whole === undefined || !start || !isStarting(week.profile)) return whole;
@@ -112,7 +122,7 @@ function startingTarget(
   const last = [...sums].sort(([a], [b]) => a - b).slice(0, GROW_WEEKS);
   const usual = last.length > 0 ? last.reduce((sum, [, min]) => sum + min, 0) / last.length : 0;
   const step = start.stepMinutes * Math.min(start.stepSessions, sessionsAsked(week.profile.goals));
-  return Math.min(whole, Math.max(start.weeklyMinutes, usual + step));
+  return Math.min(whole, Math.max(start.weeklyMinutes * part, usual + step));
 }
 
 /**
