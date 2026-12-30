@@ -27,6 +27,14 @@
     "more": "Mehr zur Woche",
     "fellOut": "ausgefallen",
     "short": "Kurz zwischendurch",
+    "sum": {
+      "done_one": "{{count}} geschafft",
+      "done_other": "{{count}} geschafft",
+      "planned_one": "{{count}} geplant",
+      "planned_other": "{{count}} geplant",
+      "goal_one": "Ziel {{count}}",
+      "goal_other": "Ziel {{count}}"
+    },
     "padsMore": "Weitere",
     "padsNone": "Noch leer"
   },
@@ -176,13 +184,6 @@
     "toPath": "Zu „Entdecken“",
     "more": "Mehr für heute",
     "storm": "Gewitter vorhergesagt. Lieber drinnen oder an einem anderen Tag.",
-    "weekDone": "{{done}} von {{count}} geschafft",
-    "weekGoal_one": "Geplant ist diese Woche eine Einheit, dein Wochenziel: {{goal}}.",
-    "weekGoal_other": "Geplant sind diese Woche {{count}} Einheiten, dein Wochenziel: {{goal}}.",
-    "weekFree_one": "{{count}} Einheit gemacht",
-    "weekFree_other": "{{count}} Einheiten gemacht",
-    "weekExtra_one": "Und eine dazu, die nicht geplant war.",
-    "weekExtra_other": "Und {{count}} dazu, die nicht geplant waren.",
     "dayState": {
       "done": "geschafft",
       "planned": "geplant",

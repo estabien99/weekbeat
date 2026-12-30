@@ -3046,25 +3046,15 @@ button.fork-choice[aria-pressed='true'] {
   color: inherit;
 }
 
-/* Heute (#220): the week in seven marks, the same three looks as in the setup. */
+/* The week in one line and seven days (#288), the same on every page. */
+.week-card {
+  container-type: inline-size;
+}
 .week-card h3 {
   font-size: 1.25rem;
 }
-.week-dots {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(2em, 1fr));
-  gap: 4px;
-}
-.week-dots li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  font-size: 0.875rem;
-}
-.week-dots .now {
+.week-sum {
+  margin-block: 4px 8px;
   font-weight: 700;
 }
 .day-mark {

@@ -233,7 +233,10 @@
   align-items: center;
   min-height: 44px;
 }
-.stage-week ol {
+.desk .week-sum {
+  margin-bottom: 8px;
+}
+.week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
@@ -241,7 +244,21 @@
   padding: 0;
   list-style: none;
 }
-.stage-week li {
+.week-strip a {
+  color: inherit;
+  text-decoration: none;
+}
+.week-strip .now {
+  font-weight: 700;
+}
+.week-strip a > :first-child {
+  justify-self: center;
+  border-bottom: 3px solid transparent;
+}
+.week-strip .now a > :first-child {
+  border-color: var(--mark);
+}
+.week-strip a {
   display: grid;
   gap: 3px;
   min-width: 0;
@@ -251,7 +268,7 @@
 }
 /* With very large letters the names of the days need two rows. */
 @container (max-width: 13rem) {
-  .stage-week ol {
+  .week-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
@@ -271,17 +288,17 @@
   height: 32px;
   max-width: 100%;
 }
-.stage-week .plan .stage-day {
+.week-strip .plan .stage-day {
   border-color: var(--field-line);
   background: var(--pad-plan, var(--surface-2));
   color: var(--on-plan, var(--text));
 }
-.stage-week .done .stage-day {
+.week-strip .done .stage-day {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
-.stage-week .lit .stage-day {
+.week-strip .lit .stage-day {
   outline: 3px solid var(--mark);
   outline-offset: 1px;
 }
@@ -317,10 +334,10 @@
   fill: none;
   stroke: var(--icon-hole);
 }
-.stage-week {
+.week-strip {
   --icon-hole: var(--pad-plan, var(--surface-2));
 }
-.stage-week .done {
+.week-strip .done {
   --icon-hole: var(--accent);
 }
 

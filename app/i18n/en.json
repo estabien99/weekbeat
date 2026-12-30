@@ -27,6 +27,14 @@
     "more": "More about the week",
     "fellOut": "fell through",
     "short": "Short in between",
+    "sum": {
+      "done_one": "{{count}} done",
+      "done_other": "{{count}} done",
+      "planned_one": "{{count}} planned",
+      "planned_other": "{{count}} planned",
+      "goal_one": "Goal {{count}}",
+      "goal_other": "Goal {{count}}"
+    },
     "padsMore": "Others",
     "padsNone": "Still empty"
   },
@@ -176,13 +184,6 @@
     "toPath": "Go to “Discover”",
     "more": "More for today",
     "storm": "Thunderstorms forecast. Better indoors or on another day.",
-    "weekDone": "{{done}} of {{count}} done",
-    "weekGoal_one": "One session is planned this week, your weekly goal is {{goal}}.",
-    "weekGoal_other": "{{count}} sessions are planned this week, your weekly goal is {{goal}}.",
-    "weekFree_one": "{{count}} session done",
-    "weekFree_other": "{{count}} sessions done",
-    "weekExtra_one": "Plus one that wasn’t planned.",
-    "weekExtra_other": "Plus {{count}} that weren’t planned.",
     "dayState": {
       "done": "done",
       "planned": "planned",
