@@ -42,3 +42,14 @@ export function cablePath(from: Box, to: Box, pads: readonly Box[]): string {
   go(middle(to), to.top);
   return parts.join('');
 }
+
+/** How high the line between two places of the stage swings above them. */
+const SWING = 28;
+
+/** The line that joins two places: in a swing above them, or from the upper to the lower one where they wrap. */
+export function tiePath(a: Box, b: Box, all: readonly Box[]): string {
+  if (a.bottom <= b.top) return cablePath(a, b, all);
+  if (b.bottom <= a.top) return cablePath(b, a, all);
+  const y = Math.min(a.top, b.top);
+  return `M${middle(a)} ${y}C${middle(a)} ${y - SWING} ${middle(b)} ${y - SWING} ${middle(b)} ${y}`;
+}

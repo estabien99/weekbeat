@@ -413,6 +413,58 @@
   font-weight: 600;
 }
 
+/* Two things that go together: a line between their places, and their name below. */
+.stage-cables path.tie {
+  stroke: #ff9a80;
+  stroke-width: 3;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  opacity: 1;
+  filter: none;
+}
+.stage-cables path.tie.open {
+  stroke-dasharray: none;
+}
+.stage-ties {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px 0;
+}
+:root[data-theme] .stage-ties button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px dashed #ff9a80;
+  border-radius: var(--r-md);
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root[data-theme] .stage-ties button.open {
+  border-style: solid;
+}
+:root[data-theme] .stage-ties button[aria-pressed='true'] {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.16);
+}
+:root[data-theme] .stage-ties button:focus-visible {
+  outline-color: #fff;
+}
+.stage-ties path {
+  fill: none;
+  stroke: #ff9a80;
+  stroke-width: 2;
+}
+.stage-ties circle {
+  fill: #ff9a80;
+}
+
 /* Something plays: a spot of light falls on it. */
 .stage-spot.plays .instrument-icon,
 .stage-spot.maybe .instrument-icon {
