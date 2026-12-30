@@ -189,8 +189,7 @@
       "none": "nothing planned"
     },
     "why": "Why this?",
-    "km": "How many kilometres was it?",
-    "moreExercise": "More for today, your exercise too"
+    "km": "How many kilometres was it?"
   },
   "path": {
     "title": "Discover",
@@ -1516,8 +1515,7 @@
     "noPath": "You have no routine for short breaks right now.",
     "choosePath": "Choose a routine for breaks",
     "needs": "You need: {{list}}.",
-    "how": "How to do it",
-    "or": "Or just move for a bit"
+    "how": "How to do it"
   },
   "counter": {
     "eyebrow": "Variant of the day",
@@ -1996,6 +1994,18 @@
     "list": "Quick practice",
     "weekIntro": "Pick what fits your week.",
     "suggested": "Because you are learning “{{journey}}”."
+  },
+  "daySnack": {
+    "eyebrow": "Always possible",
+    "other": "Another idea",
+    "place": {
+      "sitting": "Sitting down.",
+      "standing": "Standing.",
+      "floor": "On the floor."
+    },
+    "doneTitle": "Done for today",
+    "done": "{{name}}: set logged. That is plenty.",
+    "again": "One more idea"
   },
   "song": {
     "title": "Your song",

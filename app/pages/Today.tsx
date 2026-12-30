@@ -42,6 +42,7 @@ import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
 import { ComingBackCard } from '../components/ComingBackCard.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
+import { DaySnack } from '../components/DaySnack.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
@@ -59,7 +60,6 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
-import { loadJourneyFocus } from '../journeyData.ts';
 import { isPlain } from '../plain.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { sessionName } from '../sessionName.ts';
@@ -136,17 +136,6 @@ export function Today({ profile }: { profile: Profile }) {
     [profile.id, today],
   );
   const availability = useLiveQuery(async () => (await getAvailability(db, profile.id)) ?? null, [profile.id]);
-  const snacksToday = useLiveQuery(
-    () =>
-      db.plannedSnacks
-        .where('on')
-        .equals(today)
-        .filter((s) => s.profileId === profile.id)
-        .count(),
-    [profile.id, today],
-  );
-  // The open step of the person's journey (#177): the short break below offers it when no snack is planned.
-  const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
   if (
     saved === undefined ||
     sessions === undefined ||
@@ -317,14 +306,8 @@ export function Today({ profile }: { profile: Profile }) {
   const active = !held && !pausedUntil;
   const track = household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />;
   // One next step: an exercise to learn comes into sight once no session is left today.
-  const practice = (
-    <>
-      {active && <SnackCard profile={profile} today={today} />}
-      <TodayPractice profile={profile} today={today} />
-    </>
-  );
+  const practice = <TodayPractice profile={profile} today={today} />;
   const sessionOpen = todays.some((s) => s.status === 'accepted');
-  const exerciseInside = active && (snacksToday ? sessionOpen : !!journey);
 
   return (
     <section aria-labelledby="today-title" className="stack">
@@ -419,6 +402,14 @@ export function Today({ profile }: { profile: Profile }) {
         </ComingBackCard>
       )}
 
+      {/* Always something short that works: the practice planned for today, or the idea of the day. */}
+      {active && (
+        <>
+          <SnackCard profile={profile} today={today} />
+          <DaySnack key={`${profile.id} ${today}`} profile={profile} today={today} />
+        </>
+      )}
+
       {next &&
         card(
           next,
@@ -465,7 +456,7 @@ export function Today({ profile }: { profile: Profile }) {
 
       {(active || track) && (
         <details className="today-more">
-          <summary>{t(exerciseInside ? 'today.moreExercise' : 'today.more')}</summary>
+          <summary>{t('today.more')}</summary>
           <div className="stack">
             {sessionOpen && practice}
             {active && <MicroCard profile={profile} today={today} logs={logs} />}
