@@ -6,6 +6,7 @@ import {
   distanceOf,
   entryCounts,
   furthest,
+  getAvailability,
   leadsTo,
   setBigGoal,
   toIsoDate,
@@ -15,6 +16,7 @@ import {
   type LoggedActivity,
   type PlannedSession,
   type Profile,
+  type TimeWindow,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
@@ -30,6 +32,7 @@ import { useDateText } from '../useDateText.ts';
 interface Known {
   logs: LoggedActivity[];
   sessions: PlannedSession[];
+  windows: TimeWindow[];
 }
 
 /** "Großes Ziel" (#230): set a distance and a day, then see the way there, worked out anew from what really happened. */
@@ -45,6 +48,7 @@ export function BigGoal({ profile }: { profile: Profile }) {
     async (): Promise<Known> => ({
       logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
       sessions: await db.plannedSessions.where('profileId').equals(profile.id).toArray(),
+      windows: (await getAvailability(db, profile.id))?.windows ?? [],
     }),
     [profile.id],
   );
@@ -192,6 +196,13 @@ function Afterwards({ goal, logs }: { goal: Goal } & Known) {
   );
 }
 
+/** How far the longest free time of the week reaches, at the pace of their longest outing; unknown without free times. */
+function kmInOneGo(from: Goal['from'], windows: readonly TimeWindow[]): number | undefined {
+  const minutes = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+  const longest = Math.max(0, ...windows.map((w) => minutes(w.to) - minutes(w.from)));
+  return longest > 0 && from.durationMin > 0 ? Math.floor((longest / from.durationMin) * from.distanceKm) : undefined;
+}
+
 /** The longest outing of the sport in the logs of late, as the start of the form. */
 function longestKnown(activityTypeId: string, { logs }: Known): { km: number; min: number } | undefined {
   const since = new Date();
@@ -236,14 +247,17 @@ function GoalForm({
     const l = longestKnown(activityTypeId, known);
     return l ? { fromKm: kmText(l.km, lang), fromMin: String(l.min) } : { fromKm: '', fromMin: '' };
   };
+  // The day in front already says what, when and how it is called (#288).
+  const day = goal || profile.aim?.kind !== 'day' ? undefined : profile.aim;
   const [f, setF] = useState(() => {
-    const first = goal?.activityTypeId ?? activities.find((a) => profile.hobbies.includes(a.id))?.id ?? '';
+    const planned = activities.find((a) => a.id === day?.activityTypeId)?.id;
+    const first = goal?.activityTypeId ?? planned ?? activities.find((a) => profile.hobbies.includes(a.id))?.id ?? '';
     const own = startOf(first);
     return {
       activityTypeId: first,
       km: goal ? kmText(goal.distanceKm, lang) : '',
-      date: goal?.date ?? '',
-      name: goal?.name ?? '',
+      date: goal?.date ?? day?.until ?? '',
+      name: goal?.name ?? day?.name ?? '',
       ...(goal && !old && !own.fromKm
         ? { fromKm: kmText(goal.from.distanceKm, lang), fromMin: String(goal.from.durationMin) }
         : own),
@@ -270,6 +284,7 @@ function GoalForm({
   };
   const ready = !empty && draft.distanceKm > 0 && draft.from.distanceKm > 0 && draft.date > today;
   const far = ready ? furthest(wayTo(draft, draft.from.distanceKm, today, knowledgeRules)) : 0;
+  const inOneGo = ready ? kmInOneGo(draft.from, known.windows) : undefined;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -355,6 +370,7 @@ function GoalForm({
         />
       </div>
       {far > 0 && <p>{farText(t, far, draft.distanceKm, lang)}</p>}
+      {inOneGo !== undefined && inOneGo < far && <p>{t('bigGoal.freeTime', { km: kmText(inOneGo, lang) })}</p>}
       {error && (
         <p className="error" role="alert" id={`${id}-error`}>
           {error.text}

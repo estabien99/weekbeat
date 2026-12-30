@@ -3222,6 +3222,50 @@ button.fork-choice[aria-pressed='true'] {
   text-decoration: none;
 }
 
+/* The goal in front, on top of the three main pages (#288). */
+.aim-line {
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.aim-line p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.aim-line a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+}
+.aim-about {
+  padding: 12px 0 4px;
+}
+.aim-number {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 12px;
+}
+.aim-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aim-list > li {
+  display: grid;
+  gap: 8px;
+}
+
 /* An own training plan (#230). */
 .plan-days {
   list-style: none;

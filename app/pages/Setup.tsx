@@ -15,6 +15,9 @@ import {
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
+import { missingIn, type AimDraft } from '../aim.ts';
+import { errorText } from '../errorText.ts';
+import { AimFields } from '../components/AimFields.tsx';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
 import { Check } from '../components/ui/Check.tsx';
 import { SlotRow } from '../components/SlotRow.tsx';
@@ -31,6 +34,11 @@ import {
   FREQUENCIES,
   LENGTHS,
   MOOD_IDS,
+  choicesOf,
+  simpleGoal,
+  updateSetup,
+  withAimSport,
+  type Answered,
   MORE_SPORTS,
   PART_IDS,
   TILES,
@@ -68,8 +76,10 @@ import {
 import { meHash } from '../mePages.ts';
 import { sessionName } from '../sessionName.ts';
 
-type Stage = 'welcome' | 'likes' | 'times' | 'wishes' | 'health' | 'week';
-const STEPS: Stage[] = ['likes', 'times', 'wishes', 'health', 'week'];
+type Stage = 'welcome' | 'aim' | 'likes' | 'times' | 'wishes' | 'health' | 'week';
+const STEPS: Stage[] = ['aim', 'likes', 'times', 'wishes', 'health', 'week'];
+/** Answering again: the self-check has its own page, and the week stays. */
+const AGAIN: Stage[] = ['aim', 'likes', 'times', 'wishes'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -86,25 +96,39 @@ interface Week {
  * First run (#61, #220): three pictures of how a week works, then what the person likes, when they could, how Weekbeat
  * should work for them, the health self-check, and the first week to look at and change. Nothing is stored before the end; a yes in the self-check
  * ends the setup there, and the plan rests.
+ *
+ * `again` (#288): the same questions with the person's answers filled in. Only what they change is saved.
  */
-export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profileId: Id, hash?: string) => void }) {
+export function Setup({
+  onStart,
+  onDone,
+  again,
+}: {
+  onStart: () => void;
+  onDone: (profileId: Id, hash?: string) => void;
+  again?: Answered & { aim?: AimDraft; onBack: () => void };
+}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const [stage, setStage] = useState<Stage>('welcome');
-  const [tiles, setTiles] = useState<TileId[]>([]);
-  const [sports, setSports] = useState<Id[]>([]);
-  const [fixedDates, setFixedDates] = useState<FixedDate[]>([]);
-  const [hours, setHours] = useState<Hours>({});
-  const [length, setLength] = useState<Length>('auto');
+  /** The answers from before, as they were when the questions opened. */
+  const [was] = useState(() => again && choicesOf(again));
+  const [stage, setStage] = useState<Stage>(again ? 'aim' : 'welcome');
+  const [aim, setAim] = useState<AimDraft | undefined>(again?.aim);
+  const [aimError, setAimError] = useState('');
+  const [tiles, setTiles] = useState<TileId[]>(was?.tiles ?? []);
+  const [sports, setSports] = useState<Id[]>(was?.sports ?? []);
+  const [fixedDates, setFixedDates] = useState<FixedDate[]>(was?.fixedDates ?? []);
+  const [hours, setHours] = useState<Hours>(was?.hours ?? {});
+  const [length, setLength] = useState<Length>(was?.length ?? 'auto');
   const [coachDays, setCoachDays] = useState<Weekday[]>([]);
   const [coachError, setCoachError] = useState(false);
-  const [slots, setSlots] = useState<Slot[]>([]);
-  const [frequency, setFrequency] = useState<Frequency>('auto');
-  const [workBreak, setWorkBreak] = useState(false);
+  const [slots, setSlots] = useState<Slot[]>(was?.slots ?? []);
+  const [frequency, setFrequency] = useState<Frequency>(was?.frequency ?? 'auto');
+  const [workBreak, setWorkBreak] = useState(was?.workBreak ?? false);
   const [slotsError, setSlotsError] = useState(false);
-  const [regular, setRegular] = useState(false);
-  const [autoPlan, setAutoPlan] = useState(false);
-  const [mood, setMood] = useState<Mood>('play');
+  const [regular, setRegular] = useState(was?.regular ?? false);
+  const [autoPlan, setAutoPlan] = useState(was?.autoPlan ?? false);
+  const [mood, setMood] = useState<Mood>(was?.mood ?? 'play');
   /** Only opens the page to connect at the end; the consent is asked there. */
   const [garmin, setGarmin] = useState(false);
   /** The self-check was answered with no throughout. */
@@ -128,6 +152,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
   const choices = useMemo<SetupChoices>(
     () => ({
       lang,
+      ...(aim ? { aim } : {}),
       tiles,
       sports,
       fixedDates,
@@ -141,7 +166,22 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
       autoPlan,
       mood,
     }),
-    [lang, tiles, sports, fixedDates, coachDays, slots, hours, frequency, length, workBreak, regular, autoPlan, mood],
+    [
+      lang,
+      aim,
+      tiles,
+      sports,
+      fixedDates,
+      coachDays,
+      slots,
+      hours,
+      frequency,
+      length,
+      workBreak,
+      regular,
+      autoPlan,
+      mood,
+    ],
   );
 
   const showWeek = () => {
@@ -178,13 +218,63 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
     }
   };
 
-  const step = STEPS.indexOf(stage);
+  /** Saves the changed answers; the goal only when it was touched. */
+  const saveAgain = async () => {
+    if (!again || !was || saving) return;
+    setSaving(true);
+    const { aim: draft, ...rest } = choices;
+    try {
+      const changed = draft && draft !== again.aim ? { aim: draft } : {};
+      await updateSetup(db, again, was, { ...rest, ...changed }, knowledgeRules, toIsoDate(new Date()));
+      onDone(again.profile.id);
+    } catch (err) {
+      setSaveError(errorText(t, err));
+      setSaving(false);
+    }
+  };
+
+  const steps = again ? AGAIN : STEPS;
+  const step = steps.indexOf(stage);
   return (
     <section className="setup" aria-labelledby="setup-h">
       {step >= 0 && (
-        <StepBars n={step + 1} of={STEPS.length} label={t('setup.step', { n: step + 1, of: STEPS.length })} visible />
+        <StepBars n={step + 1} of={steps.length} label={t('setup.step', { n: step + 1, of: steps.length })} visible />
       )}
-      {stage === 'welcome' && <Welcome heading={heading} onNext={() => setStage('likes')} />}
+      {stage === 'welcome' && <Welcome heading={heading} onNext={() => setStage('aim')} />}
+      {stage === 'aim' && (
+        <div className="setup-body">
+          <h2 id="setup-h" ref={heading} tabIndex={-1}>
+            {t('aim.ask.first')}
+          </h2>
+          <p className="lead">{t(again ? 'setup.again.intro' : 'aim.ask.intro')}</p>
+          <AimFields
+            value={aim}
+            onChange={(d) => {
+              setAim(d);
+              setAimError('');
+            }}
+            likes={hobbiesOf(tiles, [], sports)}
+            today={toIsoDate(new Date())}
+            label="setup-h"
+            error={aimError}
+          />
+          <Actions
+            onBack={again ? again.onBack : () => setStage('welcome')}
+            onNext={() => {
+              const missing = aim && missingIn(aim);
+              if (missing) {
+                setAimError(t(`errors.${missing}`));
+                return;
+              }
+              const joined = withAimSport(aim, tiles, sports);
+              setTiles(joined.tiles);
+              setSports(joined.sports);
+              setStage('likes');
+            }}
+            nextLabel={t('common.next')}
+          />
+        </div>
+      )}
       {stage === 'likes' && (
         <LikesStep
           heading={heading}
@@ -192,13 +282,16 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           onChange={setTiles}
           sports={sports}
           onSports={setSports}
+          fixedDates={fixedDates}
+          onFixedDates={setFixedDates}
+          coached={again?.coached ?? false}
           coachDays={coachDays}
           coachError={coachError}
           onCoachDays={(d) => {
             setCoachDays(d);
             setCoachError(false);
           }}
-          onBack={() => setStage('welcome')}
+          onBack={() => setStage('aim')}
           onNext={() => {
             const days = coachDaysOf(choices);
             if (!coachDaysFit(days)) {
@@ -222,6 +315,7 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           hours={hours}
           onHours={setHours}
           frequency={frequency}
+          ownGoal={again !== undefined && !simpleGoal(again.profile.goals)}
           goal={setupGoal(choices, knowledgeRules)}
           length={length}
           onLength={setLength}
@@ -252,7 +346,9 @@ export function Setup({ onStart, onDone }: { onStart: () => void; onDone: (profi
           garmin={garmin}
           onGarmin={setGarmin}
           onBack={() => setStage('times')}
-          onNext={() => setStage('health')}
+          again={again !== undefined}
+          error={saveError}
+          onNext={() => (again ? void saveAgain() : setStage('health'))}
         />
       )}
       {stage === 'health' && (
@@ -366,6 +462,9 @@ function LikesStep({
   onChange,
   sports,
   onSports,
+  fixedDates,
+  onFixedDates,
+  coached,
   coachDays,
   coachError,
   onCoachDays,
@@ -377,6 +476,10 @@ function LikesStep({
   onChange: (t: TileId[]) => void;
   sports: Id[];
   onSports: (ids: Id[]) => void;
+  fixedDates: FixedDate[];
+  onFixedDates: (f: FixedDate[]) => void;
+  /** A Freeletics plan is stored; its days are changed on its own page. */
+  coached: boolean;
   coachDays: Weekday[];
   coachError: boolean;
   onCoachDays: (d: Weekday[]) => void;
@@ -480,8 +583,14 @@ function LikesStep({
           ? t('setup.likes.tell', { count: planned.length, sports: list.format(planned) })
           : t('setup.likes.none')}
       </p>
-      {own.length > 0 && <p>{t('setup.likes.own', { sports: list.format(own.map((a) => a.name[lang])) })}</p>}
-      {tiles.includes('freeletics') && (
+      {own.length > 0 && (
+        <div className="setup-panel stack">
+          <p>{t('setup.likes.own', { sports: list.format(own.map((a) => a.name[lang])) })}</p>
+          <FixedDates value={fixedDates} likes={own.map((a) => a.id)} onChange={onFixedDates} />
+        </div>
+      )}
+      {coached && tiles.includes('freeletics') && <p className="small">{t('setup.again.coach')}</p>}
+      {!coached && tiles.includes('freeletics') && (
         <fieldset className="freq">
           <legend>{t('setup.coach.days')}</legend>
           <div className="freq-options">
@@ -521,6 +630,7 @@ function TimesStep({
   slots,
   hours,
   frequency,
+  ownGoal,
   goal,
   length,
   workBreak,
@@ -542,6 +652,8 @@ function TimesStep({
   slots: Slot[];
   hours: Hours;
   frequency: Frequency;
+  /** The weekly goal has several parts, so it is not asked here. */
+  ownGoal: boolean;
   /** What Weekbeat would plan in a full week. */
   goal: { sessions: number; sessionMin: number };
   length: Length;
@@ -559,10 +671,8 @@ function TimesStep({
   const long = weekdayNames(i18n.resolvedLanguage);
   const short = weekdayNames(i18n.resolvedLanguage, 'short');
   const days = daysOf(slots, fixedDates);
-  // Open from the start for a sport that only has dates of its own, and when coming back.
-  const [ownDates] = useState(
-    () => fixedDates.length > 0 || activityCatalogue.some((a) => a.suggest === 'never' && likes.includes(a.id)),
-  );
+  // Open from the start when there are some already.
+  const [ownDates] = useState(() => fixedDates.length > 0);
   const toggle = (s: Slot) => onSlots(slots.includes(s) ? slots.filter((x) => x !== s) : [...slots, s]);
   return (
     <div className="setup-body">
@@ -570,7 +680,6 @@ function TimesStep({
         {t('setup.times.title')}
       </h2>
       <p className="lead">{t('setup.times.intro')}</p>
-      <p className="small">{t('setup.times.changing')}</p>
       {coached && <p>{t('setup.coach.times')}</p>}
       <div className="slot-grid" role="group" aria-labelledby="setup-h">
         <span aria-hidden="true" />
@@ -595,16 +704,20 @@ function TimesStep({
         <FixedDates value={fixedDates} likes={likes} onChange={onFixedDates} />
       </details>
       <HoursFields slots={slots} hours={hours} onChange={onHours} />
-      <fieldset className="freq">
-        <legend>{t('setup.times.howOften')}</legend>
-        <div className="freq-options">
-          {FREQUENCIES.map((f) => (
-            <button key={f} type="button" aria-pressed={frequency === f} onClick={() => onFrequency(f)}>
-              {f === 'auto' ? t('setup.times.auto') : t('setup.times.perWeek', { count: f })}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {ownGoal ? (
+        <p className="small">{t('setup.again.goal')}</p>
+      ) : (
+        <fieldset className="freq">
+          <legend>{t('setup.times.howOften')}</legend>
+          <div className="freq-options">
+            {FREQUENCIES.map((f) => (
+              <button key={f} type="button" aria-pressed={frequency === f} onClick={() => onFrequency(f)}>
+                {f === 'auto' ? t('setup.times.auto') : t('setup.times.perWeek', { count: f })}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <fieldset className="freq">
         <legend>{t('setup.times.howLong')}</legend>
         <div className="freq-options">
@@ -618,9 +731,11 @@ function TimesStep({
         </div>
       </fieldset>
       <p className="setup-tell" role="status">
-        {days > goal.sessions
-          ? t('setup.times.tellRoom', { days, count: goal.sessions })
-          : days > 0 && t('setup.times.tellFull', { count: days })}
+        {ownGoal
+          ? ''
+          : days > goal.sessions
+            ? t('setup.times.tellRoom', { days, count: goal.sessions })
+            : days > 0 && t('setup.times.tellFull', { count: days })}
       </p>
       {error && (
         <p className="error" role="alert">
@@ -643,10 +758,15 @@ function WishesStep({
   onAutoPlan,
   onMood,
   onGarmin,
+  again,
+  error,
   onBack,
   onNext,
 }: {
   heading: Heading;
+  /** The last step when the questions are answered again. */
+  again: boolean;
+  error: string;
   regular: boolean;
   autoPlan: boolean;
   mood: Mood;
@@ -696,7 +816,7 @@ function WishesStep({
           value={mood}
           onChange={onMood}
         />
-        {CLIENT_ID && (
+        {CLIENT_ID && !again && (
           <div className="stack">
             <strong aria-hidden="true">{t('setup.wishes.garmin.title')}</strong>
             <Segmented
@@ -711,7 +831,12 @@ function WishesStep({
           </div>
         )}
       </div>
-      <Actions onBack={onBack} onNext={onNext} nextLabel={t('common.next')} />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <Actions onBack={onBack} onNext={onNext} nextLabel={t(again ? 'setup.again.save' : 'common.next')} />
     </div>
   );
 }

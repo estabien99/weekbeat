@@ -1,7 +1,7 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
 import { goalAmount, goalCovers, isMix, isNamed, roundAmount, sessionsAsked } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
-import type { ActivityType, KnowledgeRule, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
+import type { ActivityType, KnowledgeRule, MixAmount, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
 import { addsFocusDay, focusDays } from './path.ts';
 import { DAY_MIN, dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
@@ -51,6 +51,11 @@ function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
     .length;
 }
 
+/** What the person chose for an activity; the sport of the goal in front counts as "more" unless they said otherwise (#288). */
+const amountOf = (profile: Profile, activityId: string): MixAmount | undefined =>
+  profile.activityMix?.find((m) => m.activityTypeId === activityId)?.amount ??
+  (profile.aim?.kind === 'sport' && profile.aim.activityTypeId === activityId ? 'more' : undefined);
+
 /**
  * How far an activity is ahead of the others (#134): 1 for the one whose turn it is, less the more sessions it already
  * has beyond its share, so the person's activities share the week instead of one filling it. "More" gives an activity
@@ -58,10 +63,9 @@ function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
  * activities than sessions every one of them comes up (owner decision 28.12.2026).
  */
 export function balance(week: ProfileWeek, activity: ActivityType, rivals: readonly ActivityType[]): number {
-  const mix = new Map((week.profile.activityMix ?? []).map((m) => [m.activityTypeId, m.amount]));
   const liked = (a: ActivityType) => week.profile.hobbies.includes(a.id);
   const turn = (a: ActivityType, earlier: number) => {
-    const amount = mix.get(a.id);
+    const amount = amountOf(week.profile, a.id);
     return (alreadyThere(week, a) + 1 + earlier) / (amount ? MIX_SHARE[amount] : 1);
   };
   // Earlier weeks only count among the person's own activities; what Weekbeat adds is weighed by this week alone.
@@ -79,7 +83,7 @@ export function balance(week: ProfileWeek, activity: ActivityType, rivals: reado
  */
 function chosen(profile: Profile, activityId: string | undefined, programmeId: string | undefined): boolean {
   if (programmeId) return true;
-  const amount = profile.activityMix?.find((m) => m.activityTypeId === activityId)?.amount;
+  const amount = activityId === undefined ? undefined : amountOf(profile, activityId);
   if (amount) return amount === 'more';
   return activityId !== undefined && profile.hobbies.includes(activityId);
 }

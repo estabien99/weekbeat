@@ -41,6 +41,9 @@ import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { PATH_HASH, isBlockHash, isJourneyHash, isPathHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
+import { AIM_HASH, QUESTIONS_HASH } from './aim.ts';
+import { AimPage } from './pages/AimPage.tsx';
+import { Questions } from './pages/Questions.tsx';
 import { askFromHash } from './askHash.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
@@ -76,7 +79,9 @@ type Page =
   | 'collect'
   | 'adventure'
   | 'mix'
-  | 'season';
+  | 'season'
+  | 'aim'
+  | 'questions';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -111,6 +116,8 @@ function pageFromHash(hash: string): Page {
   if (isJourneyHash(hash)) return 'journey';
   if (isRhythmHash(hash)) return 'rhythm';
   if (isPathHash(hash)) return 'path';
+  if (hash === AIM_HASH) return 'aim';
+  if (hash === QUESTIONS_HASH) return 'questions';
   if (askFromHash(hash)) return 'week';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
@@ -224,6 +231,8 @@ export function App() {
       journey: t('journey.title'),
       rhythm: t('path.rhythm.title'),
       block: t('practice.title'),
+      aim: t('aim.page'),
+      questions: t('setup.again.title'),
     };
     // Detail pages name the tab after their own content.
     if ((page === 'exercise' || page === 'workout') && !inSetup) return;
@@ -293,6 +302,10 @@ export function App() {
             <OwnPlan key={active.id} profile={active} />
           ) : page === 'weeks' && active ? (
             <Weeks key={active.id} profile={active} />
+          ) : page === 'aim' && active ? (
+            <AimPage key={active.id} profile={active} />
+          ) : page === 'questions' && active ? (
+            <Questions key={active.id} profile={active} />
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (

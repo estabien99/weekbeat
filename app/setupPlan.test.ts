@@ -6,6 +6,8 @@ import { planWeek, type Weekday } from '../core/index.ts';
 import { humourOf } from './humour.ts';
 import {
   DRAFT_ID,
+  changedWindows,
+  choicesOf,
   coachDaysFit,
   draftInput,
   firstWeek,
@@ -22,6 +24,8 @@ import {
   setupGoal,
   starterPlaces,
   startsOf,
+  updateSetup,
+  withAimSport,
   weekSummary,
   windowsOf,
   withCoachDays,
@@ -476,5 +480,108 @@ describe('saveSetup', () => {
     await expect(saveSetup(db, choices(), knowledgeRules, sessions, { today: MON, flagged: false })).rejects.toThrow();
     expect(await db.households.count()).toBe(0);
     expect(await db.profiles.count()).toBe(0);
+  });
+});
+
+describe('the questions once more (#288)', () => {
+  let db: WeekbeatDB;
+  let n = 0;
+  beforeEach(() => {
+    db = new WeekbeatDB(`again-${n++}`);
+  });
+  const first = choices({ tiles: ['mtb', 'run'], sports: ['handball'], length: 45, workBreak: false });
+  const known = async (id: string) => ({
+    profile: (await db.profiles.get(id))!,
+    windows: (await db.availability.toArray())[0]!.windows,
+    places: await db.places.toArray(),
+    coached: false,
+  });
+  const start = () => saveSetup(db, first, knowledgeRules, [], { today: MON, flagged: false });
+  const everything = () => Promise.all(db.tables.map((t) => t.toArray()));
+
+  it('starts from the answers of today', async () => {
+    const c = choicesOf(await known(await start()));
+    expect(c).toMatchObject({ tiles: ['mtb', 'run'], sports: ['handball'], length: 45, frequency: 3, mood: 'play' });
+    expect([...c.slots].sort()).toEqual([...first.slots].sort());
+    expect(c.hours).toEqual({});
+  });
+
+  it('writes nothing when nothing changed, whatever the person set elsewhere', async () => {
+    const id = await start();
+    await db.profiles.update(id, {
+      goals: [
+        { kind: 'sessions', target: 2, activityTypeIds: ['mtb'] },
+        { kind: 'minutes', target: 60, categories: ['strength'] },
+      ],
+      preferredSessionMin: 50,
+      level: 'advanced',
+      humour: 'off',
+    });
+    const [a] = await db.availability.toArray();
+    await db.availability.update(a!.id, { windows: [{ day: 1, from: '18:10', to: '21:40' }, ...a!.windows.slice(1)] });
+    const k = await known(id);
+    const was = choicesOf(k);
+    const before = await everything();
+    await updateSetup(db, k, was, was, knowledgeRules, MON);
+    expect(await everything()).toEqual(before);
+  });
+
+  it('saves only what changed', async () => {
+    const id = await start();
+    const k = await known(id);
+    const was = choicesOf(k);
+    await updateSetup(
+      db,
+      k,
+      was,
+      {
+        ...was,
+        tiles: ['run', 'boulder'],
+        frequency: 4,
+        regular: true,
+        mood: 'plain',
+        aim: { kind: 'sport', activityTypeId: 'bouldering' },
+      },
+      knowledgeRules,
+      MON,
+    );
+    const p = (await db.profiles.get(id))!;
+    expect(p.hobbies).toEqual(['bouldering', 'handball', 'jogging']);
+    expect(p).toMatchObject({
+      goals: [{ kind: 'sessions', target: 4 }],
+      level: 'intermediate',
+      preferredSessionMin: 45,
+      game: { enabled: false },
+      aim: { kind: 'sport', activityTypeId: 'bouldering' },
+    });
+    expect((await db.places.toArray()).map((x) => x.categories)).toEqual([['climbing']]);
+    expect((await known(id)).windows).toEqual(k.windows);
+  });
+
+  it('keeps the exact hours of every time the person leaves as it is', () => {
+    const own = [
+      { day: 1 as const, from: '18:10', to: '20:40' },
+      { day: 6 as const, from: '08:00', to: '14:00' },
+    ];
+    const was = choices({ slots: ['1-evening', '6-morning', '6-noon'] });
+    expect(changedWindows(own, was, was)).toBeUndefined();
+    expect(changedWindows(own, was, { ...was, slots: ['1-evening', '6-morning', '2-noon'] })).toEqual([
+      own[0],
+      { day: 2, from: '11:30', to: '14:00' },
+      { day: 6, from: '08:00', to: '12:00' },
+    ]);
+    const later = { ...was, hours: { evening: { from: '19:00', to: '22:00' } } };
+    expect(changedWindows(own, was, later)).toEqual([{ day: 1, from: '19:00', to: '22:00' }, own[1]]);
+  });
+
+  it('takes the sport of the goal along to what the person likes', () => {
+    const none = { tiles: [], sports: [] };
+    expect(withAimSport({ kind: 'sport', activityTypeId: 'mtb' }, [], [])).toEqual({ ...none, tiles: ['mtb'] });
+    expect(withAimSport({ kind: 'day', activityTypeId: 'handball' }, [], [])).toEqual({
+      ...none,
+      sports: ['handball'],
+    });
+    expect(withAimSport({ kind: 'sport', activityTypeId: 'mtb' }, ['mtb'], [])).toEqual({ ...none, tiles: ['mtb'] });
+    expect(withAimSport({ kind: 'fitter', activityTypeId: 'mtb' }, [], [])).toEqual(none);
   });
 });

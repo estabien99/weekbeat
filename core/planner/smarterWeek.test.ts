@@ -35,6 +35,13 @@ describe('more, less and not right now', () => {
     expect(count(more, 'bodyweight-moderate')).toBe(3);
   });
 
+  it('gives the sport of the goal in front a little more, unless the person chose an amount (#288)', () => {
+    const aim = { id: 'a', kind: 'sport' as const, since: '2026-11-01', activityTypeId: 'mtb' };
+    expect(count(ids(plan({ hobbies, aim })), 'mtb')).toBe(3);
+    expect(count(ids(plan({ hobbies, aim, activityMix: [mix('mtb', 'less')] })), 'mtb')).toBe(1);
+    expect(count(ids(plan({ hobbies, aim: { ...aim, kind: 'day' } })), 'mtb')).toBe(2);
+  });
+
   it('suggests nothing of what rests, not even as a complement', () => {
     expect(ids(plan({ hobbies, activityMix: [mix('mtb', 'off')] }))).not.toContain('mtb');
     const cyclist = plan({ hobbies: ['mtb'], activityMix: [mix('bodyweight-moderate', 'off')] });

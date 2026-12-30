@@ -17,6 +17,8 @@ import {
   setHumour,
   setStyle,
   setWindows,
+  updateProfile,
+  isMix,
   type ActivityType,
   type Daylight,
   type FixedDate,
@@ -35,8 +37,10 @@ import {
   type Programme,
   type TimeWindow,
   type Weekday,
+  type WeeklyGoal,
   type WeeklyTargetData,
 } from '../core/index.ts';
+import { saveAim, type AimDraft } from './aim.ts';
 import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
 import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
@@ -127,6 +131,8 @@ const MOODS: Record<Mood, { game: boolean; humour?: Humour }> = {
 
 export interface SetupChoices {
   lang: Lang;
+  /** "Was willst du?" (#288); without an answer the goal stays open. */
+  aim?: AimDraft;
   tiles: TileId[];
   /** Activities picked from the catalogue besides the tiles. */
   sports?: Id[];
@@ -350,7 +356,25 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     game: { enabled: mood.game },
     ...(mood.humour ? { humour: mood.humour } : {}),
     autoPlan: c.autoPlan ?? false,
+    // The sport in front comes up a little more often from the first week on (#288).
+    ...(c.aim?.kind === 'sport'
+      ? { aim: { id: DRAFT_ID, kind: 'sport', since: '', activityTypeId: c.aim.activityTypeId } }
+      : {}),
   };
+}
+
+/** The sport the goal is about joins the picked ones: its tile, or one from the catalogue. */
+export function withAimSport(
+  aim: AimDraft | undefined,
+  tiles: readonly TileId[],
+  sports: readonly Id[],
+): { tiles: TileId[]; sports: Id[] } {
+  const id = aim?.kind === 'sport' || aim?.kind === 'day' ? aim.activityTypeId : undefined;
+  const same = { tiles: [...tiles], sports: [...sports] };
+  if (!id) return same;
+  const tile = TILES.find((t) => (t.activities as readonly string[]).includes(id))?.id;
+  if (tile) return tiles.includes(tile) ? same : { ...same, tiles: [...tiles, tile] };
+  return sports.includes(id) ? same : { ...same, sports: [...sports, id] };
 }
 
 /** Planner input for the first week: only what the setup knows (starter places and Coach days, no memberships yet). */
@@ -586,7 +610,10 @@ export async function saveSetup(
   const draft = draftProfile(c, rules);
   return db.transaction(
     'rw',
-    [db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships, db.programmes],
+    [
+      ...[db.households, db.profiles, db.availability, db.plannedSessions, db.places, db.memberships, db.programmes],
+      ...[db.journeyRuns, db.pathEnrollments],
+    ],
     async () => {
       // Nobody is asked for a name yet (#220); a second person brings the question.
       const { profile } = await createHousehold(db, draft.name, {
@@ -623,7 +650,161 @@ export async function saveSetup(
         );
       }
       await setStyle(db, profile.id, 'simple', health.today);
+      await saveAim(db, profile.id, c.aim ?? { kind: 'open' }, health.today);
       return profile.id;
+    },
+  );
+}
+
+/** What the questions need to know about a person who answers them again (#288). */
+export interface Answered {
+  profile: Profile;
+  windows: readonly TimeWindow[];
+  places: readonly Pick<Place, 'categories'>[];
+  /** Whether a Freeletics plan is stored: its days are changed on its own page. */
+  coached: boolean;
+}
+
+const slotsOfWindow = (w: TimeWindow): Slot[] => partsOfWindow(w).map((p) => slotOf(w.day, p));
+
+/** Hours of the person's own, where all windows of a kind agree on them. */
+function hoursOf(windows: readonly TimeWindow[]): Hours {
+  const found = new Map<HourKey, Set<string>>();
+  for (const w of windows)
+    for (const p of partsOfWindow(w)) {
+      const { from, to } = pieceOf(w, p);
+      const key = hourKey(w.day, p);
+      if (!w.workBreak) found.set(key, (found.get(key) ?? new Set()).add(`${from}-${to}`));
+    }
+  return Object.fromEntries(
+    [...found].flatMap(([key, times]) => {
+      const [from, to] = [...times][0]!.split('-') as [string, string];
+      const usual = usualHours(key);
+      const fits = startsOf(key).includes(from) && endsAfter(from).includes(to);
+      return times.size > 1 || !fits || (from === usual.from && to === usual.to) ? [] : [[key, { from, to }]];
+    }),
+  );
+}
+
+/** Whether the weekly goal is one the setup can ask for: so many sessions, of any kind. */
+export const simpleGoal = (goals: readonly WeeklyGoal[]): boolean =>
+  !isMix(goals) && goals[0]?.kind === 'sessions' && (FREQUENCIES as readonly unknown[]).includes(goals[0].target);
+
+/** The person's answers as they are today, to start from. What the questions can't show is left out and stays. */
+export function choicesOf({ profile, windows, coached }: Answered): SetupChoices {
+  const tiles = TILES.filter(
+    (x) => x.activities.length > 0 && x.activities.every((a) => profile.hobbies.includes(a)),
+  ).map((x) => x.id);
+  const slots = [...new Set(windows.flatMap(slotsOfWindow))];
+  const goal = profile.goals[0];
+  const length = profile.preferredSessionMin;
+  return {
+    lang: profile.lang,
+    tiles: coached ? [...tiles, 'freeletics'] : tiles,
+    sports: MORE_SPORTS.filter((a) => profile.hobbies.includes(a.id)).map((a) => a.id),
+    fixedDates: profile.fixedDates ?? [],
+    slots,
+    hours: hoursOf(windows),
+    length: LENGTHS.find((l) => l === length) ?? 'auto',
+    frequency: goal && simpleGoal(profile.goals) ? (goal.target as Frequency) : 'auto',
+    workBreak: windows.some((w) => w.workBreak),
+    autoPlan: profile.autoPlan ?? false,
+    regular: profile.level !== 'beginner',
+    mood: !profile.game.enabled ? 'plain' : profile.humour === 'cheeky' ? 'cheeky' : 'play',
+  };
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The windows after the change: a time the person did not touch keeps its own hours, to the minute. */
+export function changedWindows(
+  windows: readonly TimeWindow[],
+  before: SetupChoices,
+  after: SetupChoices,
+): TimeWindow[] | undefined {
+  const touched = (s: Slot) => {
+    const [day, part] = [Number(s[0]) as Weekday, s.slice(2) as Part];
+    const key = hourKey(day, part);
+    return (
+      !same(before.hours?.[key], after.hours?.[key]) ||
+      (part === 'noon' && day <= 5 && !!before.workBreak !== !!after.workBreak)
+    );
+  };
+  const kept = after.slots.filter((s) => before.slots.includes(s) && !touched(s));
+  if (kept.length === before.slots.length && kept.length === after.slots.length) return undefined;
+  const added = after.slots.filter((s) => !kept.includes(s));
+  return normalizeWindows([
+    ...windows.flatMap((w) => {
+      const own = slotsOfWindow(w);
+      if (own.every((s) => kept.includes(s))) return [w];
+      return own.filter((s) => kept.includes(s)).map((s) => pieceOf(w, s.slice(2) as Part));
+    }),
+    ...windowsOf(added, after.workBreak, after.hours),
+  ]);
+}
+
+/**
+ * Stores what changed in the answers, and only that (#288): nothing is deleted, no session moves, and what the questions
+ * don't ask about stays as it is.
+ */
+export async function updateSetup(
+  db: WeekbeatDB,
+  known: Answered,
+  before: SetupChoices,
+  after: SetupChoices,
+  rules: readonly KnowledgeRule[],
+  today: IsoDate,
+): Promise<void> {
+  const { id } = known.profile;
+  await db.transaction(
+    'rw',
+    [
+      ...[db.households, db.profiles, db.availability, db.places, db.memberships, db.programmes],
+      ...[db.journeyRuns, db.pathEnrollments],
+    ],
+    async () => {
+      const profile = (await db.profiles.get(id))!;
+      const windows = changedWindows(known.windows, before, after);
+      if (windows) await setWindows(db, id, windows);
+      const [had, has] = [before, after].map((c) => new Set(hobbiesOf(c.tiles, [], c.sports))) as [Set<Id>, Set<Id>];
+      const liked = [
+        ...profile.hobbies.filter((h) => !had.has(h) || has.has(h)),
+        ...[...has].filter((h) => !had.has(h)),
+      ];
+      const resized = before.length !== after.length;
+      const sessionMin = resized ? lengthOf(after) : profile.preferredSessionMin;
+      if (resized || !same([...had].sort(), [...has].sort()) || before.autoPlan !== after.autoPlan)
+        await savePreferences(db, id, { hobbies: liked, sessionMin, autoPlan: after.autoPlan ?? false });
+      const often = simpleGoal(profile.goals) && before.frequency !== after.frequency;
+      const level = before.regular !== after.regular;
+      if (often || level)
+        await updateProfile(
+          db,
+          id,
+          {
+            name: profile.name,
+            lang: profile.lang,
+            level: level ? (after.regular ? 'intermediate' : 'beginner') : profile.level,
+            goal: often ? { kind: 'sessions', target: setupGoal(after, rules).sessions } : profile.goals[0]!,
+            ...(sessionMin === undefined ? {} : { sessionMin }),
+          },
+          today,
+        );
+      if (before.mood !== after.mood) {
+        const mood = MOODS[after.mood ?? 'play'];
+        await setGameEnabled(db, id, mood.game);
+        if (mood.humour) await setHumour(db, id, mood.humour);
+        else if (profile.humour === 'cheeky' && mood.game) await setHumour(db, id, 'light');
+      }
+      if (!same(before.fixedDates, after.fixedDates)) await setFixedDates(db, id, after.fixedDates ?? []);
+      // A new sport that needs a place gets one to start with, unless there is one already.
+      const covered = new Set(known.places.flatMap((p) => p.categories));
+      const old = new Set(starterPlaces(before.tiles, after.lang, before.sports).map((p) => p.id));
+      for (const { id: draft, ...place } of starterPlaces(after.tiles, after.lang, after.sports))
+        if (!old.has(draft) && place.categories.some((c) => !covered.has(c))) await addPlace(db, place);
+      const coach = known.coached ? undefined : setupCoach(after, id, rules);
+      if (coach) await saveProgramme(db, coach);
+      if (after.aim) await saveAim(db, id, after.aim, today);
     },
   );
 }
