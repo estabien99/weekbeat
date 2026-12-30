@@ -1,5 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
-import { addLog, overlapMin } from './merge.ts';
+import { addLog, overlapMin, partOf } from './merge.ts';
 import { validDistance } from './goals.ts';
 import { ValidationError } from './repo.ts';
 import type { Id, LoggedActivity, PlannedSession } from './types.ts';
@@ -114,12 +114,14 @@ export const sameOuting = (a: Id, b: Id): boolean => OUTINGS.some((o) => o.inclu
  * The accepted session without a place that the recording clearly is: a coach session (for a recording of one of the
  * `coachTypes`) or a ride, run or walk recorded as one. It covers most of the planned time, and no other session or
  * log of the person shares as much time with it. A recording can't be corrected in the app, so an unclear one
- * completes nothing; the person is asked instead.
+ * completes nothing; the person is asked instead. So is one of several parts of a ride, run or walk (#303): `batch`
+ * is what came with it.
  */
 async function plannedSessionOf(
   db: WeekbeatDB,
   l: LoggedActivity,
   coachTypes: ReadonlySet<Id>,
+  batch: readonly LoggedActivity[],
 ): Promise<PlannedSession | undefined> {
   if (l.micro || l.plannedSessionId) return undefined;
   const planned = (await db.plannedSessions.where('profileId').equals(l.profileId).toArray()).filter(
@@ -132,15 +134,35 @@ async function plannedSessionOf(
     const strength = s.planDay ? coachTypes.has(s.activityTypeId) : !!(s.programmeId || s.coachId);
     const coached = strength && coachTypes.has(l.activityTypeId);
     if (!coached && !sameOuting(s.activityTypeId, l.activityTypeId)) return false;
+    const otherPart = (o: LoggedActivity) =>
+      o.profileId === l.profileId &&
+      sameOuting(o.activityTypeId, s.activityTypeId) &&
+      overlapMin(o, s) > 0 &&
+      o.id !== l.id &&
+      overlapMin(o, l) === 0;
+    if (batch.some(otherPart)) return false;
     const shared = overlapMin(s, l);
     return shared * 2 > s.durationMin && [...planned, ...logs].every((o) => o.id === s.id || overlapMin(o, l) < shared);
   });
 }
 
 /**
+ * A recording that stands alone although it is a part of a session the person logged (left alone before #303) joins
+ * it. Everything else stays as it is.
+ */
+async function joinIfPart(db: WeekbeatDB, id: Id): Promise<void> {
+  const l = await db.loggedActivities.get(id);
+  if (!l || l.mergedIntoId || l.micro || correctable(l)) return;
+  const own = await db.loggedActivities.where('profileId').equals(l.profileId).toArray();
+  if (own.some((o) => o.mergedIntoId === l.id) || !own.some((o) => partOf(l, o))) return;
+  await db.loggedActivities.delete(l.id);
+  await addLog(db, l);
+}
+
+/**
  * Adds logs recorded by a device or app (Garmin via intervals.icu, #128) and merges each with the person's log of the
  * same session. A recording already logged for the person (same `sourceRef`) is skipped, so syncing twice logs it
- * once; it only gets its kilometres when it had none yet (#210). Returns how many were added.
+ * once; it only gets its kilometres when it had none yet (#210) and joins the session it is a part of (#303). Returns how many were added.
  *
  * A recording that clearly is an accepted coach session (#198) or a planned ride, run or walk (#230) completes it
  * (`plannedSessionOf`): it is done, without asking, and counts as the planned activity, as when tapped (a watch often
@@ -168,10 +190,11 @@ export async function addRecordedLogs(
       if (before) {
         if (before.distanceKm === undefined && l.distanceKm !== undefined)
           await db.loggedActivities.update(before.id, { distanceKm: l.distanceKm });
+        await joinIfPart(db, before.id);
         continue;
       }
       if (key) known.set(key, l);
-      const session = await plannedSessionOf(db, l, coachTypes);
+      const session = await plannedSessionOf(db, l, coachTypes, logs);
       await addLog(db, {
         ...l,
         mergedIntoId: undefined,

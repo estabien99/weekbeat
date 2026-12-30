@@ -71,7 +71,7 @@ import { sessionName } from '../sessionName.ts';
 import { snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
-import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
+import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
 import { WeekPads, type DayLine } from '../components/WeekPads.tsx';
@@ -936,8 +936,8 @@ export function WeekView({
           question={maybePlanned}
           onYes={() => setMessage(t('coachDone.saved'))}
           onNo={() => {
-            rememberNo(answerKey(maybePlanned));
-            setJustLogged(new Set([...(justLogged ?? []), answerKey(maybePlanned)]));
+            rememberNo(answerKeys(maybePlanned));
+            setJustLogged(new Set([...(justLogged ?? []), ...answerKeys(maybePlanned)]));
           }}
         />
       )}

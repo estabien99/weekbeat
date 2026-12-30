@@ -26,40 +26,86 @@ export function overlapMin(
  * never merges with a session (#107): it would vanish into it or turn it into a micro session.
  */
 export function sameSession(a: LoggedActivity, b: LoggedActivity): boolean {
+  if (!compatible(a, b)) return false;
+  const [as, bs] = [minutes(a.start), minutes(b.start)];
+  return as < bs + Math.max(b.durationMin, 1) && bs < as + Math.max(a.durationMin, 1);
+}
+
+/** Nothing but the time could keep the two apart. */
+function compatible(a: LoggedActivity, b: LoggedActivity): boolean {
   if (a.profileId !== b.profileId) return false;
   if (!!a.micro !== !!b.micro) return false;
   if (a.placeId && b.placeId && a.placeId !== b.placeId) return false;
   if (a.plannedSessionId && b.plannedSessionId && a.plannedSessionId !== b.plannedSessionId) return false;
-  const [as, bs] = [minutes(a.start), minutes(b.start)];
-  return as < bs + Math.max(b.durationMin, 1) && bs < as + Math.max(a.durationMin, 1);
+  return true;
+}
+
+/** Recorded by a device or app (Garmin, Health Connect, …), not a tap in Weekbeat. */
+const recorded = (source: string) => source !== 'manual' && !source.startsWith('checkin');
+
+/**
+ * The recording is a part of the session the person logged (#303), not a neighbour that only touches it: a run right
+ * after the gym may overlap the ticked hour by minutes. The same activity, or at least half of it within the session.
+ */
+export function partOf(recording: LoggedActivity, own: LoggedActivity): boolean {
+  if (!recorded(recording.source) || recorded(own.source) || !sameSession(recording, own)) return false;
+  return recording.activityTypeId === own.activityTypeId || overlapMin(recording, own) * 2 >= recording.durationMin;
 }
 
 const byStart = (a: LoggedActivity, b: LoggedActivity) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id);
 
 /**
  * The visit (a log at a place) counts the session, so check-in limits and the value meter see it; else the earliest,
- * and of two that start together the one of a planned session, which knows best what was done.
+ * and of two that start together the one of a planned session, which knows best what was done. A watch may have
+ * recorded the session in parts (#303): then no part is the whole, and what the person logged counts.
  */
 function primaryOf(group: readonly LoggedActivity[]): LoggedActivity {
   const sorted = [...group].sort(
     (a, b) =>
       a.start.localeCompare(b.start) || Number(!!b.plannedSessionId) - Number(!!a.plannedSessionId) || byStart(a, b),
   );
-  return sorted.find((l) => l.placeId) ?? sorted[0]!;
+  const watch = group.filter((l) => recorded(l.source));
+  const inParts = watch.some((a) => watch.some((b) => a.id < b.id && !sameSession(a, b)));
+  return sorted.find((l) => l.placeId) ?? (inParts ? sorted.find((l) => !recorded(l.source)) : undefined) ?? sorted[0]!;
 }
 
 /**
- * Saves a log and merges it with the person's log of the same session, if there is one. Call inside a
+ * The logs of the person that are the same session as `log`: those of the session it shares the most time with, where
+ * overlapping any of its logs is enough. What the person logged also collects every recording that is a part of it
+ * (#303). Two sessions the person logged are never joined through a recording that touches both.
+ */
+function groupFor(own: readonly LoggedActivity[], log: LoggedActivity): LoggedActivity[] {
+  const candidates = own
+    .filter((l) => !l.mergedIntoId)
+    .sort(byStart)
+    .map((primary) => [primary, ...own.filter((l) => l.mergedIntoId === primary.id)])
+    .filter((g) => g.some((l) => sameSession(l, log)) && g.every((l) => compatible(l, log)))
+    .map((logs) => ({ logs, shared: Math.max(...logs.map((l) => overlapMin(l, log))) }))
+    // Stable: of equals the earliest.
+    .sort((a, b) => b.shared - a.shared)
+    .map((c) => c.logs);
+  if (recorded(log.source)) return candidates[0] ?? [];
+  const onlyRecorded = (g: readonly LoggedActivity[]) => g.every((l) => recorded(l.source));
+  const group = [...(candidates.find((g) => !onlyRecorded(g)) ?? candidates[0] ?? [])];
+  for (const g of candidates) {
+    if (group.includes(g[0]!) || !onlyRecorded(g) || !g.some((l) => partOf(l, log))) continue;
+    if (g.every((l) => group.every((o) => compatible(l, o)))) group.push(...g);
+  }
+  return group;
+}
+
+/**
+ * Saves a log and merges it with the person's logs of the same session, if there are any. Call inside a
  * read-write transaction on `loggedActivities`. Returns the log as saved.
  */
 export async function addLog(db: WeekbeatDB, log: LoggedActivity): Promise<LoggedActivity> {
   const own = await db.loggedActivities.where('profileId').equals(log.profileId).toArray();
-  const target = own.filter((l) => !l.mergedIntoId && sameSession(l, log)).sort(byStart)[0];
-  if (!target) {
+  const same = groupFor(own, log);
+  if (same.length === 0) {
     await db.loggedActivities.add(log);
     return log;
   }
-  const group = [target, ...own.filter((l) => l.mergedIntoId === target.id), log];
+  const group = [...same, log];
   const primary = primaryOf(group);
   const plannedSessionId = group.find((l) => l.plannedSessionId)?.plannedSessionId;
   for (const l of group) {
@@ -86,9 +132,6 @@ export interface MergedSession {
   /** Visit and workout in one session (e.g. Wellpass check-in + Freeletics workout): the game's combo. */
   combo: boolean;
 }
-
-/** Recorded by a device or app (Garmin, Health Connect, …), not a tap in Weekbeat. */
-const recorded = (source: string) => source !== 'manual' && !source.startsWith('checkin');
 
 /**
  * Sessions as the game will count them: one per primary log, with its merged logs. Derived, never stored.
@@ -120,10 +163,24 @@ export function mergedSessions(
     });
 }
 
-/** Kilometres of a session: its logs are the same outing, so the longest distance one of them knows. */
-export function distanceOf(logs: readonly Pick<LoggedActivity, 'distanceKm'>[]): number | undefined {
-  const known = logs.flatMap((l) => (l.distanceKm === undefined ? [] : [l.distanceKm]));
-  return known.length > 0 ? Math.max(...known) : undefined;
+/**
+ * Kilometres of a session: its logs are the same outing, so the longest distance one of them knows. Parts that one
+ * source recorded one after the other (#303) add up; two devices recording at the same time don't.
+ */
+export function distanceOf(
+  logs: readonly Pick<LoggedActivity, 'distanceKm' | 'start' | 'durationMin' | 'source'>[],
+): number | undefined {
+  const known = logs
+    .filter((l) => l.distanceKm !== undefined)
+    .map((l) => ({ source: l.source, from: minutes(l.start), to: minutes(l.start) + l.durationMin, km: l.distanceKm! }))
+    .sort((a, b) => a.from - b.from);
+  // The farthest way through parts that don't overlap, ending with each log.
+  const upTo: number[] = [];
+  known.forEach((l, i) => {
+    const before = known.slice(0, i).map((o, j) => (o.source === l.source && o.to <= l.from ? upTo[j]! : 0));
+    upTo.push(l.km + Math.max(0, ...before));
+  });
+  return known.length > 0 ? Math.round(Math.max(...upTo) * 100) / 100 : undefined;
 }
 
 /** The merged session a planned session was logged as, if any. */

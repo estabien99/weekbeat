@@ -88,6 +88,20 @@ describe('kilometres in stored data', () => {
     expect(distanceOf(session!.logs)).toBe(17.4);
   });
 
+  it('adds up parts recorded one after the other, not two devices at the same time (#303)', () => {
+    const part = (start: string, km: number) => ({ ...recorded(km), start: `2026-11-16T${start}` });
+    expect(distanceOf([part('09:00', 10.1), part('10:15', 8.2)])).toBe(18.3);
+    expect(distanceOf([part('09:00', 10.1), part('09:05', 10.3)])).toBe(10.3);
+    expect(
+      distanceOf([
+        { ...entry(20), source: 'manual', start: '2026-11-16T09:00' },
+        part('09:00', 10.1),
+        part('10:15', 8.2),
+      ]),
+    ).toBe(20);
+    expect(distanceOf([])).toBeUndefined();
+  });
+
   it('adds missing kilometres to a recording it already has, once', async () => {
     expect(await addRecordedLogs(db, [recorded()])).toBe(1);
     expect(await addRecordedLogs(db, [recorded(17.4)])).toBe(0);

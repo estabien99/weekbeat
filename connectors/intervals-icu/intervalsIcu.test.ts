@@ -268,6 +268,15 @@ describe('activity types', () => {
     expect(ride(['cycling', 'e-bike'])).toBe('e-bike');
   });
 
+  it('calls climbing bouldering for people who list only that (#303)', () => {
+    const climb = (likes: string[]) =>
+      toLogs(parseActivities([activity({ type: 'RockClimbing' })]).activities, 'p1', types, () => 'l', likes).logs[0]!
+        .activityTypeId;
+    expect(climb(['bouldering'])).toBe('bouldering');
+    expect(climb([])).toBe('sport-climbing');
+    expect(climb(['bouldering', 'sport-climbing'])).toBe('sport-climbing');
+  });
+
   it('files a match under the wheelchair sport the person plays', () => {
     const match = (likes: string[]) =>
       matchActivityType({ sport: 'basketball', subSport: 'generic' }, types, likes)?.id;

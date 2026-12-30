@@ -4,12 +4,12 @@ import type { Lang } from '../../core/index.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
-import { takeRecording, type RecordedQuestion } from '../recordedQuestion.ts';
+import { spanOf, takeRecording, type RecordedQuestion } from '../recordedQuestion.ts';
 import { sessionName } from '../sessionName.ts';
 
 /** One question when a recording or an own entry may be the planned session (#230, #288); leaving it unanswered costs nothing. */
 export function RecordedCard({
-  question: { session, recording },
+  question: { session, recording, parts },
   onYes,
   onNo,
 }: {
@@ -23,10 +23,13 @@ export function RecordedCard({
   const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' }).format(
     new Date(`${session.start.slice(0, 10)}T12:00`),
   );
+  const device = recording.source === GARMIN_SOURCE ? garminAttribution(recording.device) : recording.source;
+  const activity = sessionName(recording, lang);
+  const span = spanOf(parts);
   const yes = async () => {
     setBusy(true);
     try {
-      await takeRecording(db, { session, recording });
+      await takeRecording(db, { session, parts });
       onYes();
     } finally {
       setBusy(false);
@@ -36,12 +39,14 @@ export function RecordedCard({
     <section className="card" aria-labelledby="recorded-question">
       <h3 id="recorded-question">{t('recorded.title')}</h3>
       <p>
-        {t(recording.source === 'manual' ? 'recorded.own' : 'recorded.text', {
-          device: recording.source === GARMIN_SOURCE ? garminAttribution(recording.device) : recording.source,
-          activity: sessionName(recording, lang),
-          time: recording.start.slice(11, 16),
-          count: recording.durationMin,
-        })}
+        {parts.length > 1
+          ? t('recorded.parts', { device, activity, parts: parts.length, from: span.start.slice(11), to: span.end })
+          : t(recording.source === 'manual' ? 'recorded.own' : 'recorded.text', {
+              device,
+              activity,
+              time: recording.start.slice(11, 16),
+              count: recording.durationMin,
+            })}
       </p>
       <p className="muted">{t('recorded.planned', { activity: sessionName(session, lang), day })}</p>
       <div className="actions">

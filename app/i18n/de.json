@@ -2492,6 +2492,7 @@
     "title": "War das deine Einheit?",
     "text_one": "{{device}} hat um {{time}} {{count}} Minute aufgezeichnet: {{activity}}.",
     "text_other": "{{device}} hat um {{time}} {{count}} Minuten aufgezeichnet: {{activity}}.",
+    "parts": "{{device}} hat von {{from}} bis {{to}} in {{parts}} Teilen aufgezeichnet: {{activity}}.",
     "own_one": "Du hast um {{time}} {{count}} Minute eingetragen: {{activity}}.",
     "own_other": "Du hast um {{time}} {{count}} Minuten eingetragen: {{activity}}.",
     "planned": "Geplant war am {{day}}: {{activity}}.",
