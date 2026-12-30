@@ -74,6 +74,8 @@ jobs:
             'app/invite.ts' 'app/shareText.ts' 'app/components/AskAlong.tsx' 'app/components/PasteInvite.tsx'
             'app/pages/Invitation.tsx' 'app/components/AddToCalendar.tsx' 'app/components/ExercisePackImport.tsx'
             'app/startOver.ts' 'app/components/StartOverCard.tsx'
+            # Google Calendar (#317): consent, access key, and what is sent to Google.
+            'app/googleCalendar.ts' 'app/components/GoogleCalendarCard.tsx' 'app/components/GoogleCalendarNote.tsx'
             # Checks the calls below against the code; its list of harmless names must not grow unseen (#285).
             'app/ownerGate.test.ts'
           )
@@ -85,6 +87,8 @@ jobs:
           calls+='|shareText|saveTextFile|inviteLink|saveBackup|exportAll|importAll|parseExportFile|importExercisePack'
           calls+='|clearAll|clearHistory|deleteEverything|deleteHistory|deleteGarminActivities|forgetRecordings'
           calls+='|disconnectGarmin|revokeAll|dropReplacedConnections|removeCalendar|disableWeather'
+          calls+='|startGoogle|finishGoogle|syncGoogle|autoSyncGoogle|watchGoogle|sendOrSignIn'
+          calls+='|newGoogleCalendar|disconnectGoogle|googleChanges'
           calls+='|fetch\(|sendBeacon|navigator\.share|navigator\.clipboard'
           export SENSITIVE="\b($calls)|@capacitor/"
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".

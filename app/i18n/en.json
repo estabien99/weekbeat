@@ -139,7 +139,7 @@
     "close": "Close"
   },
   "footer": {
-    "disclaimer": "Fitness and wellness, not a medical device and not medical advice. Your data stays on this device."
+    "disclaimer": "Fitness and wellness, not a medical device and not medical advice. Your data stays on this device unless you connect a service."
   },
   "common": {
     "next": "Next",
@@ -1129,7 +1129,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "intro": "Weekbeat has no server and no account. What you enter stays on this device.",
+    "intro": "Weekbeat has no server and no account. What you enter stays on this device unless you connect a service (see below).",
     "controller": {
       "title": "Who is responsible",
       "text": "The controller for this website under the GDPR is:"
@@ -1154,7 +1154,7 @@
     },
     "rights": {
       "title": "Your rights",
-      "text": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection, and the right to lodge a complaint with a data protection supervisory authority. Your planning data is only on your device; we can neither see nor delete it. For GitHub's logs, contact GitHub (see the GitHub Privacy Statement). Questions go to the e-mail address above."
+      "text": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection, and the right to lodge a complaint with a data protection supervisory authority. Your planning data is on your device and, if you connect it, in your Google Calendar; we can neither see nor delete it. For GitHub's logs, contact GitHub (see the GitHub Privacy Statement). Questions go to the e-mail address above."
     },
     "connectors": {
       "title": "Connections to other services",
@@ -1180,6 +1180,11 @@
       "title": "Garmin activities (intervals.icu)",
       "text": "If you connect your intervals.icu account (Intervals.icu Ltd, London, United Kingdom) under “Me” → “Garmin, calendar and weather”, you sign in there and intervals.icu gives the app a key to read your activities only. It fetches when you tap “Fetch now”, and by itself when you open the app or come back to it, every 15 minutes at most; you can switch that off there. When fetching, the app asks intervals.icu directly from your device and sends that key and the date range; as with any request, intervals.icu sees your IP address. What comes back is the type, start, length, distance, source and device of your activities of this week and the four weeks before; no maps or places, no heart rate, sleep or other body data. This is health data. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”, which also withdraws the access at intervals.icu. The key stays on this device and is not in the export. The activities taken over are part of your export; “Delete activities taken over” removes them. Weekbeat uploads nothing to intervals.icu.",
       "policy": "intervals.icu: privacy policy"
+    },
+    "google": {
+      "title": "Google Calendar",
+      "text": "If you connect your Google account (Google Ireland Limited, Dublin, Ireland) under “Me” → “Garmin, calendar and weather”, you sign in at Google and Google gives the app an access key that works for about an hour. With it the app makes a calendar of its own called “Weekbeat”, directly from your device; it can neither read nor change your other calendars. It sends the name, start, length and place of your planned sessions and short breaks and the reminder you chose, when you tap “Send now” and by itself when your plan changes while the key works. It does not send reasons, friends' names, finished training, the health self-check or body data. As with any request, Google sees your IP address. Google processes the events under its own privacy policy, also outside the EU. Planned sport can say something about health. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”. The access key and a list of what was last sent stay on this device and are not in the export; during the sign-in the app remembers in this tab whom it is for. The “Weekbeat” calendar stays at Google until you delete it, here with “Disconnect and delete calendar” or in Google Calendar, also when you delete everything on this device.",
+      "policy": "Google: privacy policy"
     }
   },
   "imprint": {
@@ -3148,5 +3153,43 @@
     "waiting": "These goals wait",
     "past": "Earlier goals",
     "questions": "Answer all questions once more"
+  },
+  "google": {
+    "title": "Google Calendar",
+    "intro": "Connect your Google account and your planned sessions appear in your Google Calendar. When you move something here, the event moves too. Off until you connect.",
+    "person": "Google Calendar of",
+    "howTitle": "How does it work?",
+    "how": "Weekbeat makes a calendar of its own at Google, called “Weekbeat”, and writes only there. While you are signed in, for about an hour, changes go over by themselves when the app is open. After that the app shows how many changes are waiting, and you tap once. If you change an event in Google Calendar, your plan here stays as it is.",
+    "sendsTitle": "What is transferred:",
+    "consent": "I agree that Weekbeat sends {{name}}'s planned sessions and short breaks to Google with name, time, place and reminder, also by itself when they change. They can say something about health (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
+    "consent_self": "I agree that Weekbeat sends my planned sessions and short breaks to Google with name, time, place and reminder, also by itself when they change. They can say something about health (Art. 9 GDPR). I can withdraw this at any time with “Disconnect”.",
+    "connect": "Connect with Google",
+    "upToDate": "Your Google Calendar is up to date.",
+    "waiting_one": "One change is not in your Google Calendar yet.",
+    "waiting_other": "{{count}} changes are not in your Google Calendar yet.",
+    "send": "Send now",
+    "sending": "Sending …",
+    "signIn": "Google may briefly ask for your account.",
+    "gone": "Weekbeat can't find its calendar at Google. It may have been deleted there, or you are signed in with another account.",
+    "newCalendar": "Make a new calendar",
+    "otherAccount": "Choose another account",
+    "settings": "Settings for this",
+    "offer": "Rather by itself? Connect Google Calendar",
+    "disconnect": "Disconnect",
+    "disconnectAll": "Disconnect and delete calendar",
+    "deleteConfirm": "Delete the “Weekbeat” calendar at Google with every event in it, and disconnect? Your plan here stays.",
+    "disconnected": "Disconnected, and the access at Google is withdrawn. The “Weekbeat” calendar stays there until you delete it.",
+    "disconnectedLocal": "Disconnected on this device. Weekbeat can't send anything any more. In your Google account you can remove Weekbeat's access under the connected apps. The “Weekbeat” calendar stays until you delete it.",
+    "disconnectedAll": "Disconnected. The “Weekbeat” calendar at Google is deleted.",
+    "kept": "The access key stays on this device and is not in the export.",
+    "errors": {
+      "denied": "The connection was declined or cancelled at Google.",
+      "state": "The sign-in could not be matched to a connection. Please start it here again.",
+      "expired": "The sign-in at Google has run out. Tap “Send now”.",
+      "calendar-gone": "Weekbeat can't find its calendar at Google.",
+      "rate-limit": "Google is not taking more right now. Please try again later.",
+      "network": "Google can't be reached right now. The changes wait until it works again.",
+      "bad-response": "Google did not accept the changes. Please try again later."
+    }
   }
 }
