@@ -1,5 +1,6 @@
 import { NAME_MAX, WHERE_MAX, type Id, type IsoDateTime } from '../core/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
+import { TIMES_MAX } from './meetTimes.ts';
 
 /**
  * An invitation (#230) travels in a link and nowhere else: everything stands after the `#`, which browsers never send
@@ -7,8 +8,8 @@ import { activityCatalogue } from '../knowledge/index.ts';
  */
 export interface Invite {
   activityTypeId: Id;
-  /** Local time, YYYY-MM-DDTHH:mm. */
-  start: IsoDateTime;
+  /** Local times to choose from, YYYY-MM-DDTHH:mm: one, or a few. */
+  starts: IsoDateTime[];
   durationMin: number;
   where?: string;
   /** First name of the one who asks, if they want. */
@@ -25,7 +26,12 @@ const appUrl = () =>
   import.meta.env.VITE_NATIVE === '1' ? WEB_APP : `${window.location.origin}${window.location.pathname}`;
 
 export function inviteLink(i: Invite, base = appUrl()): string {
-  const q = new URLSearchParams({ a: i.activityTypeId, t: i.start.slice(0, 16), d: String(i.durationMin) });
+  // Older versions of the app read the first time only.
+  const q = new URLSearchParams([
+    ['a', i.activityTypeId],
+    ...i.starts.map((s) => ['t', s.slice(0, 16)]),
+    ['d', String(i.durationMin)],
+  ]);
   if (i.where) q.set('o', i.where);
   if (i.from) q.set('n', i.from);
   return `${base}${INVITE_HASH}?${q.toString()}`;
@@ -51,13 +57,15 @@ const isDate = (s: string): boolean => {
 export function inviteFromHash(hash: string): Invite | undefined {
   if (!hash.startsWith(`${INVITE_HASH}?`)) return undefined;
   const q = new URLSearchParams(hash.slice(INVITE_HASH.length + 1));
-  const [activityTypeId, start, d] = [q.get('a'), q.get('t'), q.get('d')];
+  const [activityTypeId, d] = [q.get('a'), q.get('d')];
+  const starts = [...new Set(q.getAll('t'))].sort();
   if (!activityTypeId || !activityCatalogue.some((a) => a.id === activityTypeId)) return undefined;
-  if (!start || !isDate(start) || !d || !/^\d{1,4}$/.test(d)) return undefined;
+  if (starts.length < 1 || starts.length > TIMES_MAX || !starts.every(isDate)) return undefined;
+  if (!d || !/^\d{1,4}$/.test(d)) return undefined;
   const durationMin = Number(d);
   if (durationMin < 1 || durationMin > LONGEST_MIN) return undefined;
   const [where, from] = [line(q.get('o'), WHERE_MAX), line(q.get('n'), NAME_MAX)];
-  return { activityTypeId, start, durationMin, ...(where ? { where } : {}), ...(from ? { from } : {}) };
+  return { activityTypeId, starts, durationMin, ...(where ? { where } : {}), ...(from ? { from } : {}) };
 }
 
 /** The invitation in a pasted message, as the hash of its page; undefined without one. */
