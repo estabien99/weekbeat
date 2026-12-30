@@ -492,10 +492,30 @@ for (const lang of ['de', 'en'] as const) {
       // One number (#220); the WHO minutes are under "Ich" now.
       await expect(page.locator('.week-dots > li')).toHaveCount(7);
       await expect(page.locator('.ring')).toHaveCount(0);
+      // Something short that always works stands open, also on the rest day right after the setup (#288).
+      const snack = page.locator('.day-snack');
+      await expect(snack).toContainText(t.daySnack.eyebrow);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '4d-today', project, lang);
+      // Another idea, one tap for done; it is calm then, and undo takes it back.
+      const idea = snack.getByRole('heading');
+      const firstIdea = await idea.innerText();
+      await snack.getByRole('button', { name: t.daySnack.other }).click();
+      await expect(idea).not.toHaveText(firstIdea);
+      const second = await idea.innerText();
+      await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', second) }).click();
+      await expect(snack.getByRole('status')).toHaveText(t.daySnack.done.replace('{{name}}', second));
+      await expectAccessible(page);
+      await snack.scrollIntoViewIfNeeded();
+      await shot(page, '4d-today-snack-done', project, lang);
+      await snack.getByRole('button', { name: t.daySnack.again }).click();
+      await expect(snack.getByRole('button', { name: t.daySnack.other })).toBeVisible();
+      await page.reload();
+      await expect(snack.getByRole('status')).toHaveText(t.daySnack.done.replace('{{name}}', second));
+      await snack.getByRole('button', { name: t.practice.undo }).click();
+      await expect(idea).toHaveText(firstIdea);
 
       // Mikro card (#107): one tap logs a short break; undo takes it back.
       // "Einfach" keeps it behind one line (#210).
@@ -1152,6 +1172,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(today).toHaveCount(0);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
+      await expect(page.locator('.day-snack')).toHaveCount(0);
       await shot(page, '14b-today-paused', info.project.name, lang);
       await tab(page, t.nav.week).click();
       await expect(banner).toBeVisible();
@@ -5284,22 +5305,20 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13k-path-journey-rhythm', project, lang);
 
-    // The micro break on Heute offers one set of the step first; it counts for the journey and can be taken back.
+    // Heute offers one set of the step in the open; it counts for the journey and can be taken back.
     await tab(page, t.nav.today).click();
-    await expect(page.locator('section > .today-more > summary')).toHaveText(t.today.moreExercise);
-    await openMore(page, lang);
-    const micro = page.locator('.micro-journey');
+    const micro = page.locator('.day-snack');
     await expect(micro).toContainText(squat.name[lang]);
     await micro.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', squat.name[lang]) }).click();
-    await expect(micro).toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+    await expect(micro).toContainText(t.daySnack.doneTitle);
     expect(await firstRow(page, 'practiceSets')).toMatchObject({ exerciseId: squat.id });
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
     await micro.scrollIntoViewIfNeeded();
-    await shot(page, '13j-micro-journey', project, lang);
+    await shot(page, '13j-today-own-step', project, lang);
     await micro.getByRole('button', { name: t.practice.undo }).click();
-    await expect(micro).not.toContainText(t.journey.setsToday_one.replace('{{count}}', '1'));
+    await expect(micro).not.toContainText(t.daySnack.doneTitle);
 
     await tab(page, t.nav.week).click();
     const line = page.getByRole('region', { name: squat.name[lang], exact: true });
@@ -5380,10 +5399,8 @@ for (const lang of ['de', 'en'] as const) {
     await tab(page, t.nav.today).click();
     const snack = page.getByRole('region', { name: catPlank });
     await expect(snack).toContainText(plank);
-    // The snack is the step already, so the micro break does not repeat it.
-    await openMore(page, lang);
-    await expect(page.locator('.micro-card')).toBeVisible();
-    await expect(page.locator('.micro-journey')).toHaveCount(0);
+    // It stands where the idea of the day stands on other days.
+    await expect(page.locator('.day-snack')).toHaveCount(0);
     await snack.scrollIntoViewIfNeeded();
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
@@ -5391,6 +5408,7 @@ for (const lang of ['de', 'en'] as const) {
     await shot(page, '13c-today-snack', project, lang);
     await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', catPlank) }).click();
     await expect(snack).toContainText(t.snack.done);
+    await openMore(page, lang);
     await expect(page.getByRole('region', { name: t.track.title })).toContainText(
       t.track.played.replace('{{done}}', '1').replace('{{count}}', '3'),
     );
