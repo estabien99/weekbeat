@@ -8,9 +8,12 @@ import { sessionName } from './sessionName.ts';
 /** The reason in a few words. */
 export function whyText(why: CrateWhy | undefined, t: TFunction, lang: Lang): string | undefined {
   if (!why) return undefined;
-  if (why.kind === 'part')
-    return t(why.open ? 'crate.why.open' : 'crate.why.part', { part: t(`aim.part.${why.part as 'strength'}`) });
-  if (why.kind === 'trains') return t('crate.why.trains', { part: t(`aim.part.${why.part as 'strength'}`) });
+  if (why.kind !== 'goes') {
+    const name = t(`aim.part.${why.part as 'strength'}`);
+    // English writes it small within a sentence, German never does.
+    const part = lang === 'en' && !(why.kind === 'part' && why.open) ? name.toLowerCase() : name;
+    return t(`crate.why.${why.kind === 'trains' ? 'trains' : why.open ? 'open' : 'part'}`, { part });
+  }
   const name = why.session ? shortName(sessionName(why.session, lang)) : shortName(why.activity.name[lang]);
   if (!why.session) return t(why.aim ? 'crate.why.aim' : 'crate.goesWith', { name });
   const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });

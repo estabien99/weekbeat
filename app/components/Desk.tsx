@@ -169,10 +169,10 @@ export function Desk({
   const goals = pads.filter((p) => p.row === 'goals');
   // One goal in front (#320): the others show when somebody asks for them. What counts for it is no goal of its own.
   const front = leadingAim(profile);
-  const goal = goals.find((p) => p.id === goalId);
-  const beside = goals.filter(
-    (p) => p !== goal && p.id !== `collect:${front?.collectId}` && !(p.kind === 'big' && front?.kind === 'day'),
-  );
+  // A big day with kilometres to it leads by itself, with its lamps, unless another goal is in front.
+  const big = !front || front.kind === 'open' || front.kind === 'day' ? goals.find((p) => p.kind === 'big') : undefined;
+  const goal = goals.find((p) => p.id === goalId) ?? big;
+  const beside = goals.filter((p) => p !== goal && p.id !== `collect:${front?.collectId}`);
   const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;

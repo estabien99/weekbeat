@@ -69,7 +69,9 @@ export function AimParts({
                     {t('aim.part.place')}
                   </a>,
                 ]
-              : [t(p.full ? 'aim.part.full' : p.by.length > 0 ? 'aim.part.more' : 'aim.part.open')]),
+              : p.full && p.by.length > 0
+                ? []
+                : [t(p.full ? 'aim.part.full' : p.by.length > 0 ? 'aim.part.more' : 'aim.part.open')]),
         ]);
       })}
       {beside.length > 0 &&

@@ -3006,7 +3006,7 @@
   },
   "stage": {
     "goal": "Your goal",
-    "other": "Also there",
+    "other": "Other goals",
     "bigNow": "now {{km}} km",
     "bigThen": "then {{km}} km",
     "week": "Your week",

@@ -228,8 +228,11 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       .flatMap((p) => p.typicalSessions.flatMap((x) => byId.get(x.activityTypeId) ?? [])),
   ];
   const unserved = profile.goals.filter((g) => !chosen.some((a) => goalCovers(g, a)));
+  // Riding a horse or a sport without a place never gets planned, so it can't be what brings the endurance.
+  const plannable = (a: ActivityType) =>
+    a.suggest !== 'never' && [undefined, ...input.places].some((place) => placeFits(a, place));
   const lacks = openAim({ week, catalogue: input.catalogue, rules: input.rules }).filter(
-    (p) => !hobbies.some((h) => servesPart(p, h, input.rules)),
+    (p) => !hobbies.some((h) => plannable(h) && servesPart(p, h, input.rules)),
   );
   const welcome = (a: ActivityType) =>
     profile.style !== 'simple' ||

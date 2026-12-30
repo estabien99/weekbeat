@@ -91,6 +91,11 @@ describe('a week for the goal in front (#320)', () => {
     expect(two.map((s) => s.activityTypeId).sort()).toEqual(['brisk-walking', 'pilates']);
   });
 
+  it('brings a walk also when the only endurance they like is never planned', () => {
+    const two = plan({ hobbies: ['horse-riding', 'yoga'], goals: [{ kind: 'sessions', target: 2 }] });
+    expect(two.map((s) => s.activityTypeId).sort()).toEqual(['brisk-walking', 'yoga']);
+  });
+
   it('never makes the week bigger', () => {
     for (const target of [1, 2, 3, 5])
       expect(plan({ goals: [{ kind: 'sessions', target }] }).length).toBeLessThanOrEqual(target);
