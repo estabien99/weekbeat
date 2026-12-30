@@ -8,7 +8,7 @@ import workflow from '../.github/workflows/owner-ok.yml?raw';
  */
 const MODULES = import.meta.glob<string>(
   [
-    './{calendar,garmin,googleCalendar,invite,saveFile,shareText,startOver,weather}.ts',
+    './{calendar,garmin,googleCalendar,homeAssistant,invite,saveFile,shareText,startOver,weather}.ts',
     '../core/model/{db,health,startOver}.ts',
   ],
   { query: '?raw', import: 'default', eager: true },
@@ -16,11 +16,29 @@ const MODULES = import.meta.glob<string>(
 
 const HARMLESS = [
   // Fixed values, names and types of errors.
-  ...['CLIENT_ID', 'WEEKS_BACK', 'WEEKS_AHEAD', 'FRESH_MS', 'INVITE_HASH', 'HISTORY_TABLES', 'KEPT_TABLES'],
+  ...[
+    'CLIENT_ID',
+    'WEEKS_BACK',
+    'WEEKS_AHEAD',
+    'DAYS_AHEAD',
+    'FRESH_MS',
+    'INVITE_HASH',
+    'HISTORY_TABLES',
+    'KEPT_TABLES',
+  ],
   ...['EXPORT_FORMAT', 'EXPORT_VERSION', 'EXPORT_TABLES', 'exportFileName', 'summarizeExport', 'ImportError'],
-  ...['garminStateId', 'calendarStateId', 'redirectUri', 'weekStartOf', 'WeekbeatDB'],
+  ...['garminStateId', 'calendarStateId', 'haStateId', 'redirectUri', 'weekStartOf', 'WeekbeatDB'],
   // Only read what is there.
-  ...['peekRedirect', 'garminNews', 'garminStatus', 'calendarStatus', 'storedWeather', 'useUnrevoked'],
+  ...[
+    'peekRedirect',
+    'garminNews',
+    'garminStatus',
+    'calendarStatus',
+    'storedWeather',
+    'remindersOf',
+    'haPlans',
+    'useUnrevoked',
+  ],
   ...['inviteFromHash', 'inviteInText', 'healthHold', 'isPaused'],
   // The person's own pause, rest days and answers to "what was this?"; none of them ends a health hold.
   ...['pauseUntil', 'pauseEnded', 'setPause', 'endPause', 'restDayToggled', 'toggleRestDay', 'sortRecording'],
@@ -40,7 +58,7 @@ const exported = Object.values(MODULES).flatMap((code) =>
 
 describe('owner approval gate', () => {
   it('knows every sensitive call', () => {
-    expect(Object.keys(MODULES)).toHaveLength(11);
+    expect(Object.keys(MODULES)).toHaveLength(12);
     // Other ways to export would be missed here.
     expect(Object.values(MODULES).join('\n')).not.toMatch(/^export (default|[{*])/m);
     expect(calls).toContain('clearHealthHold');

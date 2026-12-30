@@ -57,6 +57,7 @@ import { WEEKS_HASH } from './weeksPage.ts';
 import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
 import { useKeepFocus } from './keepFocus.ts';
+import { useHomeAssistant } from './useHomeAssistant.ts';
 
 type Page =
   | Tab
@@ -254,6 +255,7 @@ export function App() {
   }, [t, page, inSetup]);
 
   useKeepFocus();
+  useHomeAssistant();
 
   const showNav = Boolean(household) && !setupActive;
 

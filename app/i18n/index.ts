@@ -28,7 +28,8 @@ export function setLang(lang: Lang): void {
 }
 
 i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng;
+  // Unit tests have no page.
+  if (typeof document !== 'undefined') document.documentElement.lang = lng;
 });
 
 void i18n.use(initReactI18next).init({

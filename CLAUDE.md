@@ -13,7 +13,8 @@ English second**. Code, comments, commits, issues and PRs are in English.
 1. `git pull --rebase` on the working branch; read this file and only the doc sections the task needs.
 2. `npm ci` if `node_modules` is missing; `npm run check` must be green before you change anything.
 3. This repo is separate from the Home Assistant maintenance setup ("Unser Nest"). Don't change HA from here;
-   the HA connector (v0.3) talks to HA only through its documented REST API with the user's own token.
+   the HA connector (v0.3) reaches HA only through one webhook of the user's own automation (blueprints in
+   `home-assistant/`), never with an access token, which would open the whole home (owner decision 30.12.2026).
 4. Check open issues labelled `audit`, open Dependabot PRs and `npm audit` (see "Audit and review" and
    "Dependency security" below) before starting feature work. Security fixes come before feature work.
 5. **Scope:** this project uses only the `weekbeat` repo. Ignore `ha-assistant` and `nest-themes` and their
@@ -46,6 +47,7 @@ English second**. Code, comments, commits, issues and PRs are in English.
   - `knowledge/` — `rules.json` (+ later more files), each entry a `KnowledgeRule`; `rules.test.ts` enforces
     sources and review dates. Licensed CC BY 4.0.
   - `connectors/<id>/` — one folder per connector, implementing `connectors/types.ts`; may import `core/`.
+  - `home-assistant/` — the automation blueprints people import (German and English, same logic; a test compares them).
   - `app/` — React UI, i18n (`app/i18n/de.json`, `en.json`, keys must match).
 - Stack: Node 22 (`.nvmrc`, CI and `@types/node` move together), Vite 8, React 19, TypeScript 6.0
   (typescript-eslint does not support 7.x yet; stay on `~6.0` until it does), vite-plugin-pwa (installable, update only after the user taps "Neu laden"), Dexie 4, i18next, Vitest,

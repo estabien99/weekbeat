@@ -3165,6 +3165,88 @@ test('has a Content-Security-Policy and no violations', async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
+/** Answers as a person's Home Assistant and keeps what it got; `up` false: out of reach. */
+async function fakeHomeAssistant(page: Page) {
+  const ha = { up: true, got: [] as { url: string; body: Record<string, unknown> }[] };
+  await page.route('https://ha.example.org/**', async (r) => {
+    if (!ha.up) return r.abort();
+    if (r.request().method() === 'POST')
+      ha.got.push({ url: r.request().url(), body: r.request().postDataJSON() as Record<string, unknown> });
+    await r.fulfill({ status: 200, body: '', headers: { 'access-control-allow-origin': '*' } });
+  });
+  return ha;
+}
+
+for (const lang of ['de', 'en'] as const) {
+  const t = T[lang];
+  const h = t.homeAssistant;
+
+  test.describe(`${lang} home assistant`, () => {
+    test.use({ locale: lang === 'de' ? 'de-DE' : 'en-GB' });
+
+    test(`reminders through Home Assistant: address, steps, test, changes, disconnect (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const violations: string[] = [];
+      page.on('console', (m) => {
+        if (/content security policy/i.test(m.text())) violations.push(m.text());
+      });
+      const ha = await fakeHomeAssistant(page);
+      // Friday is still ahead of the fixed Wednesday.
+      await runSetup(page, lang, [['friday', 'evening']]);
+      await openMe(page, lang, 'verbindungen');
+      const card = page.locator('.ha-card');
+      await card.getByRole('textbox').fill('http://ha.example.org');
+      await card.getByRole('button', { name: h.next }).click();
+      await expect(card.getByRole('alert')).toHaveText(h.errors.insecure);
+      await expectAccessible(page);
+      await shot(page, '47a-home-assistant-address', project, lang);
+
+      await card.getByRole('textbox').fill('https://ha.example.org/lovelace/0');
+      await card.getByRole('button', { name: h.next }).click();
+      const key = await card.getByLabel(h.stepKey).inputValue();
+      expect(key).toMatch(/^weekbeat-[0-9a-f]{32}$/);
+      expect(await card.getByRole('link', { name: h.stepImport }).getAttribute('href')).toContain('blueprint_import');
+
+      // Out of reach, then a test that the person did not get.
+      ha.up = false;
+      await card.getByRole('button', { name: h.test }).click();
+      await expect(card.getByRole('alert')).toHaveText(h.errors.unreachable);
+      ha.up = true;
+      await card.getByRole('button', { name: h.test }).click();
+      await expect(card.getByText(h.testSent)).toBeVisible();
+      expect(ha.got).toHaveLength(1);
+      expect(ha.got[0]).toMatchObject({
+        url: `https://ha.example.org/api/webhook/${key}`,
+        body: { test: true, text: h.testMessage },
+      });
+      await card.getByRole('button', { name: h.notArrived, exact: true }).click();
+      await expect(card.getByText(h.help)).toBeVisible();
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await expectAccessible(page);
+      await shot(page, '47b-home-assistant-steps', project, lang);
+
+      await card.getByRole('button', { name: h.test }).click();
+      await card.getByRole('button', { name: h.arrived }).click();
+      await expect(card.getByText(h.on)).toBeVisible();
+      const sessions = ha.got.at(-1)!.body.sessions as { title: string; text: string; start: string }[];
+      expect(sessions.length).toBeGreaterThan(0);
+      expect(Object.keys(sessions[0]!).sort()).toEqual(['start', 'text', 'title']);
+      await expectAccessible(page);
+      await shot(page, '47c-home-assistant-connected', project, lang);
+
+      await card.getByRole('button', { name: h.disconnect }).click();
+      await expect(card.getByText(h.disconnected)).toBeVisible();
+      expect(ha.got.at(-1)!.body).toEqual({ sessions: [] });
+      await expect(card.getByRole('textbox')).toBeVisible();
+      // The app's own policy still names no such host; only the unseen page reached it.
+      expect(violations).toEqual([]);
+    });
+  });
+}
+
 test('is installable: manifest is linked and valid', async ({ page, request }) => {
   await page.goto('/');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');

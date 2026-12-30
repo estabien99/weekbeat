@@ -1298,4 +1298,12 @@ export interface ConnectorState {
   calendarId?: string;
   remindMin?: number;
   sent?: Record<Id, { start: IsoDateTime; sum: string }>;
+  /**
+   * Reminders through Home Assistant (#318): the address of the person's own Home Assistant and the webhook that only
+   * takes their sessions, kept like an access token; what was sent last; whether the last try did not get through.
+   */
+  address?: string;
+  hookId?: string;
+  sentList?: string;
+  sendFailed?: boolean;
 }

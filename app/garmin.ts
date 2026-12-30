@@ -22,6 +22,7 @@ import { COACH_RECORDING } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { weekStartOf } from './calendar.ts';
 import { db } from './db.ts';
+import { emptyHaLists } from './homeAssistant.ts';
 import { meHash } from './mePages.ts';
 
 /**
@@ -314,6 +315,7 @@ export async function dropReplacedConnections(fetchFn: typeof fetch = fetch): Pr
   const gone = (await db.connectors.toArray()).filter((c) => c.profileId && !people.has(c.profileId));
   // Off the device first: closing the app while intervals.icu is slow must not leave a token behind.
   await db.connectors.bulkDelete(gone.map((c) => c.id));
+  void emptyHaLists(gone);
   return { unrevoked: await revokeAll(gone, fetchFn) };
 }
 

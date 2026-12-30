@@ -4,7 +4,7 @@ One folder per connector (`connectors/<id>/`), each exporting a `Connector` (`co
 Every connector is optional; the app works with manual entries alone.
 
 Planned (concept doc → "Connectors"): `wellpass` and `freeletics-coach` (0.1, manual / steered),
-`intervals-icu` (Garmin), `ical` (0.2, below), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3, below),
+`intervals-icu` (Garmin), `ical` (0.2, below), `open-meteo` (0.2, below), `home-assistant` (0.3, below), `google-calendar` (0.3, below),
 `health-connect`, `apple-health` (0.4), later `urban-sports-club`, `wellhub`, `strava`.
 
 Rules:
@@ -141,3 +141,27 @@ changes nothing here.
 - **The calendar is gone** (deleted at Google, or another account): nothing is made unasked; the app says so.
 - **Disconnect** withdraws the access and forgets everything here. The calendar stays unless the person has it deleted.
 - **Import:** events carry `#weekbeat`, which the iCal import skips, so they never block the plan's own times.
+
+## Reminders: Home Assistant (`home-assistant/`, #318)
+
+The next sessions in a to-do list at home and one message on the phone before each, for people who use Home Assistant.
+Weekbeat can't remind while it is closed, so an automation in the person's own Home Assistant does; they import it from
+`/home-assistant/` (one blueprint per language). Off until the person says that a test message arrived.
+
+- **Way in** (owner decision 30.12.2026): a webhook with 128 random bits in its name, not an access token. A long-lived
+  token opens the whole home; the webhook only changes these reminders. Checked with Home Assistant 2026.2.3: webhooks
+  answer every website (CORS), the REST API only origins the person adds to `cors_allowed_origins`.
+- **Sent** (declared in `permissions`): title, start and place of the accepted sessions of the next 14 days, as the
+  whole list each time; after a change, when the app opens (at most every 12 hours without a change) and on "Jetzt
+  senden". Nothing at all during a health hold; in a pause only booked classes and dates with friends.
+- **No receipt:** Home Assistant answers 200 for unknown or refused webhooks too. That is why there is a test message.
+- **Addresses:** https everywhere; http only for hosts of the home network, where Chromium asks for access to the local
+  network. Firefox, Safari and the Android app need https.
+- **CSP:** the app's `connect-src` stays a fixed list. `relay.html` (`app/haRelay.ts`), an unseen page of its own without
+  data, has a wide `connect-src` and takes only Weekbeat webhook addresses.
+- **Stored:** address, webhook name and the last list sent, per person in `connectors` (`home-assistant:<profileId>`),
+  never exported. Disconnecting, deleting everything or replacing the people by an import empties the list in Home
+  Assistant when it can be reached.
+- **Blueprint:** looks every five minutes for sessions that start in "minutes before"; touches only list entries that
+  carry its own mark. To try a change, import it into a test installation (`pip install homeassistant`) and post to
+  the webhook.

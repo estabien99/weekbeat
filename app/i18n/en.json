@@ -298,7 +298,7 @@
       "placesText": "Gyms, travel and memberships",
       "exercisesText": "Instructions to look things up",
       "connect": "Garmin, calendar and weather",
-      "connectText": "Optional, for suggestions that fit better",
+      "connectText": "Optional: better suggestions and reminders",
       "game": "Game and humour",
       "gameText": "With the game or plain, playing together, jokes",
       "data": "Language and data",
@@ -1185,6 +1185,10 @@
       "title": "Google Calendar",
       "text": "If you connect your Google account (Google Ireland Limited, Dublin, Ireland) under “Me” → “Garmin, calendar and weather”, you sign in at Google and Google gives the app an access key that works for about an hour. With it the app makes a calendar of its own called “Weekbeat”, directly from your device; it can neither read nor change your other calendars. It sends the name, start, length and place of your planned sessions and short breaks and the reminder you chose, when you tap “Send now” and by itself when your plan changes while the key works. It does not send reasons, friends' names, finished training, the health self-check or body data. As with any request, Google sees your IP address. Google processes the events under its own privacy policy, also outside the EU. Planned sport can say something about health. The legal basis is your explicit consent (Art. 9(2)(a) and Art. 6(1)(a) GDPR), which you give before connecting; you withdraw it with “Disconnect”. The access key and a list of what was last sent stay on this device and are not in the export; during the sign-in the app remembers in this tab whom it is for. The “Weekbeat” calendar stays at Google until you delete it, here with “Disconnect and delete calendar” or in Google Calendar, also when you delete everything on this device.",
       "policy": "Google: privacy policy"
+    },
+    "homeAssistant": {
+      "title": "Reminders (Home Assistant)",
+      "text": "If you set up reminders through Home Assistant under “Me” → “Garmin, calendar and weather”, the app sends the name, start and place of your planned sessions for the next 14 days straight from your device to the address of your own Home Assistant that you enter: when your plan changes, when you open the app, and when you tap “Send now” or “Send test message”. Weekbeat itself receives none of it. The sessions are then in a list in your Home Assistant; anyone with access there can read them. Your Home Assistant sends the message to your phone through its app, and so through the notification services of Home Assistant and of Google or Apple; their privacy terms apply. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by setting it up; you withdraw it with “Disconnect”. The app then empties the list if it can reach Home Assistant; otherwise you delete the entries there yourself. The address and key stay on this device and are not in the export."
     }
   },
   "imprint": {
@@ -3234,6 +3238,48 @@
       "rate-limit": "Google is not taking more right now. Please try again later.",
       "network": "Google can't be reached right now. The changes wait until it works again.",
       "bad-response": "Google did not accept the changes. Please try again later."
+    }
+  },
+  "homeAssistant": {
+    "title": "Reminders through Home Assistant",
+    "intro": "For people who use Home Assistant: your next sessions appear in a list at home, and your phone reminds you beforehand. Even while Weekbeat is closed.",
+    "person": "For whom?",
+    "sendsTitle": "Your Home Assistant gets:",
+    "sendsMore": "Weekbeat sends this straight there whenever your plan changes.",
+    "addressHint": "The way you open it in the browser, for example https://my-home.example or homeassistant.local:8123.",
+    "next": "Next",
+    "steps": "Three steps in Home Assistant, just once:",
+    "stepList": "Create a local to-do list",
+    "stepListHint": "Call it “Weekbeat”, for example. You can put it on your dashboard.",
+    "stepImport": "Import the Weekbeat blueprint",
+    "stepImportHint": "Then choose “Create automation” and pick the list and your phone. The reminder comes 60 minutes before; you can change that there.",
+    "stepKey": "Paste this key there and save",
+    "copy": "Copy key",
+    "copied": "Key copied.",
+    "homeOnly": "This address only works in your home network and in browsers like Chrome or Edge. If the browser asks for access to your local network, allow it.",
+    "test": "Send test message",
+    "testMessage": "It works! This is where Weekbeat reminds you of your sessions.",
+    "testSent": "Sent. Did it arrive on your phone?",
+    "arrived": "Yes, it arrived",
+    "notArrived": "No",
+    "help": "Check in Home Assistant: is the automation saved and turned on? Is the key exactly the same? If you are out or use an internet address, turn off “Only accept from the home network” there. Then send another test.",
+    "on": "Done. From now on Weekbeat keeps the list up to date when you open the app or change something.",
+    "lastSent": "Connected to {{address}}. Last sent: {{when}}.",
+    "notYet": "Connected to {{address}}. Nothing sent yet.",
+    "failed": "Home Assistant could not be reached last time. Weekbeat tries again the next time you open it.",
+    "sendNow": "Send now",
+    "disconnect": "Disconnect",
+    "cancel": "Cancel",
+    "disconnected": "Disconnected, and the list is empty. You can delete the automation in Home Assistant.",
+    "disconnectedLocal": "Disconnected. Home Assistant could not be reached: delete the automation there, or it still reminds you of the sessions sent last.",
+    "kept": "During a break you are only reminded of booked classes and dates with friends, and while your plan rests after the health check there are no reminders at all. The address and key stay on this device and are not in the export.",
+    "errors": {
+      "invalid": "Weekbeat can't read this address. It is easiest to copy it from the browser.",
+      "insecure": "Outside your home network the address has to start with https://, otherwise others could read along.",
+      "app": "The Android app only works with an address that starts with https://.",
+      "copy": "Copying didn't work. Select the key and copy it by hand.",
+      "unreachable": "Home Assistant could not be reached at this address. Is it right, and are you online?",
+      "unreachableHome": "Home Assistant could not be reached. Are you in your home network, and may the browser access your local network? Otherwise an address with https:// helps."
     }
   }
 }

@@ -27,6 +27,7 @@ const SECTIONS = [
   'calendar',
   'invite',
   'garmin',
+  'homeAssistant',
   'google',
 ] as const;
 
