@@ -6,7 +6,6 @@ import {
   addMicroSet,
   journeyProgress,
   removePracticeSet,
-  removeSnack,
   type Lang,
   type PlannedSet,
   type Profile,
@@ -22,6 +21,7 @@ import { isPlain } from '../plain.ts';
 import { quickSet } from '../quickSet.ts';
 import { lastSetToday } from '../setDone.ts';
 import { useDateText } from '../useDateText.ts';
+import { MoveSnack } from './MoveSnack.tsx';
 import { SetDone } from './SetDone.tsx';
 
 /** Heute: today's exercise snacks (#139), each with what was picked, why, and what to do. Nothing when there is none. */
@@ -105,14 +105,7 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
                   {t('snack.set')}
                   {quick.suffix}
                 </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={t('snack.notTodayLabel', { name })}
-                  onClick={() => void removeSnack(db, s.id)}
-                >
-                  {t('snack.notToday')}
-                </button>
+                <MoveSnack profile={profile} snack={s} today={today} />
               </div>
             )}
           </section>

@@ -2722,6 +2722,9 @@ button.journey-node[aria-pressed='true'] {
   border-left: 4px solid var(--warm);
   margin-bottom: 6px;
 }
+.move-snack {
+  flex: 1 1 100%;
+}
 
 .journey-week,
 .journey-week > form:not(.subcard),
@@ -3130,6 +3133,10 @@ button.fork-choice[aria-pressed='true'] {
 }
 .day-mark.possible {
   border: 2px dashed var(--muted);
+}
+.day-mark.open {
+  border: 2px solid var(--muted);
+  font-weight: 700;
 }
 .hero .actions > .ask-km {
   flex: 1 1 100%;
@@ -3578,4 +3585,9 @@ button.fork-choice[aria-pressed='true'] {
 }
 .history-facts li + li {
   border-top: 1px solid var(--line);
+}
+
+/* A long name with its time breaks instead of running out of its card at 200 % text. */
+.session-title {
+  overflow-wrap: anywhere;
 }

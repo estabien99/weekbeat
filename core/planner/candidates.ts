@@ -162,7 +162,11 @@ export interface Options {
   missingLength: boolean;
 }
 
-export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
+/**
+ * `spare`: the length when none is known, for a session the person asks for. In auto mode a reached weekly goal leaves
+ * no minutes to share, and what they never logged would have no length at all (#332).
+ */
+export function optionsFor(week: ProfileWeek, input: PlanInput, spare?: number): Options {
   const { profile } = week;
   const byId = new Map(input.catalogue.map((a) => [a.id, a]));
   const options: Option[] = [];
@@ -202,7 +206,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   const lengthOf = (a: ActivityType) =>
     profile.preferredSessionMin !== undefined
       ? fixed
-      : (own(a) ?? (auto !== undefined ? validLength(Math.min(auto, longest || auto)) : undefined) ?? fixed);
+      : (own(a) ?? (auto !== undefined ? validLength(Math.min(auto, longest || auto)) : undefined) ?? fixed ?? spare);
   // With several goals (#210) a ride follows the open kilometres, and minutes end where their goal does.
   const mix = isMix(profile.goals);
   const open = mix ? unmetGoals(week) : [];

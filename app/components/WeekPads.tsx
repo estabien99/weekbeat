@@ -14,7 +14,7 @@ export interface DayLine {
 const MAX_ROWS = 6;
 /** Below the days, every activity has a line for its name and one for its pads. */
 const padRow = (row: number) => row * 2 + 3;
-const ORDER: DayLook[] = ['none', 'possible', 'planned', 'done'];
+const ORDER: DayLook[] = ['none', 'possible', 'planned', 'open', 'done'];
 
 /**
  * The week as a drum pattern: a row of pads for every activity, a column for every day. A day is one button, and says

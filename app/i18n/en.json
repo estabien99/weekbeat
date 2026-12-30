@@ -36,7 +36,8 @@
       "goal_other": "Goal {{count}}"
     },
     "padsMore": "Others",
-    "padsNone": "Still empty"
+    "padsNone": "Still empty",
+    "open": "no answer yet"
   },
   "other": {
     "title": "This week is different",
@@ -782,7 +783,12 @@
     "tenMinutes": "Just {{count}} minutes, {{activity}}: {{day}}, from {{from}}",
     "otherDay": "On another day",
     "rightNow": "Right now: {{from}}–{{to}}",
-    "slot": "{{day}}, {{from}}–{{to}}"
+    "slot": "{{day}}, {{from}}–{{to}}",
+    "ideas": "Nothing more fits your usual times. On free days there is still room for:",
+    "ideasFull": "What is planned already reaches your weekly goal. If you have more time, this would be a bonus, not a must:",
+    "idea": "{{day}}: {{name}}, {{count}} min.",
+    "full": "What is planned reaches your weekly goal, and nothing fits the other days right now.",
+    "ideasOpen": "A past day (?) is still waiting for your answer on whether it happened. On free days there is also room for:"
   },
   "membership": {
     "title": "Memberships",
@@ -2073,12 +2079,14 @@
     "done": "Set logged. Your track has one more beat.",
     "set": "Set done",
     "setLabel": "Set done: {{name}}",
-    "notTodayLabel": "Not today: {{name}}",
     "inWeek": "Quick practice: {{name}}",
-    "notToday": "Not today",
     "weekIntro": "Pick what fits your week.",
     "suggested": "Because you are learning “{{journey}}”.",
-    "donePlain": "Set logged."
+    "donePlain": "Set logged.",
+    "move": "Move",
+    "moveTo": "To which day?",
+    "tomorrow": "Tomorrow",
+    "skip": "Skip it this time"
   },
   "daySnack": {
     "eyebrow": "Always possible",
@@ -2120,7 +2128,7 @@
     "offLabel": "Remove: {{name}}",
     "choose": "Choose days",
     "more": "More days",
-    "sport": "With a day right away, if you like. Without one your week stays as it is.",
+    "sport": "Tap the days that suit you. Without one your week stays as it is.",
     "sportDay_one": "{{day}} at {{time}}, {{count}} min",
     "sportDay_other": "{{day}} at {{time}}, {{count}} min"
   },

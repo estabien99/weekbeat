@@ -7,7 +7,6 @@ import {
   breakDone,
   logMicro,
   removeLog,
-  removeSnack,
   type Lang,
   type LoggedActivity,
   type Profile,
@@ -16,6 +15,7 @@ import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
 import { localDateTime } from '../format.ts';
 import { comingBreaks } from '../whenDays.ts';
+import { MoveSnack } from './MoveSnack.tsx';
 
 const MINUTES = Array.from({ length: MICRO_MINUTES.max - MICRO_MINUTES.min + 1 }, (_, i) => MICRO_MINUTES.min + i);
 
@@ -98,14 +98,7 @@ export function BreakCard({ profile, today, logs }: { profile: Profile; today: s
                 >
                   {t('breakCard.set', { count: MICRO_MINUTES.min })}
                 </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={t('snack.notTodayLabel', { name })}
-                  onClick={() => void run(() => removeSnack(db, s.id))}
-                >
-                  {t('snack.notToday')}
-                </button>
+                <MoveSnack profile={profile} snack={s} today={today} />
               </div>
             )}
           </section>

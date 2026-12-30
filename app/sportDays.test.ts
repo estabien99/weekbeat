@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createHousehold, type Profile } from '../core/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { db } from './db.ts';
-import { plugSportOn, sportDay } from './sportDays.ts';
+import { plugSportOn, sportDay, suggestSportDay } from './sportDays.ts';
 
 let id: string;
 const now = '2026-11-18T10:00';
@@ -50,5 +50,17 @@ describe('a sport on days the person picks (#288)', () => {
     expect(await db.plannedSessions.count()).toBe(0);
     const after = await me();
     expect([after.hobbies, after.activityMix ?? []]).toEqual([before.hobbies, before.activityMix ?? []]);
+  });
+
+  it('suggests the first free day that suits it, and none when it is planned already (#332)', async () => {
+    const days = ['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21'];
+    const suggest = async (activityId: string) => suggestSportDay(await me(), activityId, days, now);
+    expect((await suggest('yoga'))?.on).toBe('2026-11-18');
+    await plugSportOn(sport('yoga'), 'normal', await me(), [(await suggest('yoga'))!]);
+    expect(await suggest('yoga')).toBeUndefined();
+    await db.profiles.update(id, { restDays: ['2026-11-19'] });
+    expect((await suggest('stretching'))?.on).toBe('2026-11-20');
+    // Never suggested by Weekbeat: the person picks its day.
+    expect(await suggest('football')).toBeUndefined();
   });
 });

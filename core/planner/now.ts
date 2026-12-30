@@ -31,6 +31,9 @@ const ENOUGH_OF_IT = 0.5;
 /** What works in every living room, when there is hardly anything of their own to offer. */
 const AT_HOME: Id = 'bodyweight-moderate';
 
+/** Length of a session without a known one (a product choice, not a training rule). */
+const ASKED_MIN = 30;
+
 /** The person decides these by asking: a second session, a day they wanted off, something they let go earlier. */
 const WAIVED: ReadonlySet<Rejection> = new Set(['day-taken', 'rest-day', 'declined', 'programme-day']);
 
@@ -165,13 +168,14 @@ export function timeNow(
   // Half the list at most, so there is a choice besides what is planned anyway.
   if (!only)
     for (const { r, s } of moved.filter((m) => !done.has(m.s.activityTypeId)).slice(0, MAX_OFFERS / 2)) add(r, s);
-  const { options } = optionsFor(week, input);
+  const { options } = optionsFor(week, input, ASKED_MIN);
   const wanted = only ? options.filter((o) => o.activity.id === only) : options;
   for (const r of best(wanted, () => NOW_MIN)) add(r);
   if (offers.length < 2 && !only) {
     const activity = input.catalogue.find((a) => a.id === AT_HOME);
     if (activity)
-      for (const r of best([{ activity, durationMin: 30, equipment: [], origin: 'hobby' }], () => NOW_MIN)) add(r);
+      for (const r of best([{ activity, durationMin: ASKED_MIN, equipment: [], origin: 'hobby' }], () => NOW_MIN))
+        add(r);
   }
   // Whether the goal is reached without anything still planned; when planning, what is planned counts too.
   const counted = req.plan ? buildWeek(own, input0) : week;
