@@ -345,6 +345,7 @@ export function Setup({
       {stage === 'wishes' && (
         <WishesStep
           heading={heading}
+          startsShort={length === 'auto'}
           regular={regular}
           onRegular={setRegular}
           autoPlan={autoPlan}
@@ -731,9 +732,7 @@ function TimesStep({
         <div className="freq-options">
           {LENGTHS.map((l) => (
             <button key={l} type="button" aria-pressed={length === l} onClick={() => onLength(l)}>
-              {l === 'auto'
-                ? t('setup.times.autoLength', { count: goal.sessionMin })
-                : t('setup.week.minutes', { count: l })}
+              {l === 'auto' ? t('setup.times.autoLength') : t('setup.week.minutes', { count: l })}
             </button>
           ))}
         </div>
@@ -758,6 +757,7 @@ function TimesStep({
 /** How Weekbeat should work for the person (#230): each answer says what it brings, and all have a usual one. */
 function WishesStep({
   heading,
+  startsShort,
   regular,
   autoPlan,
   mood,
@@ -772,6 +772,8 @@ function WishesStep({
   onNext,
 }: {
   heading: Heading;
+  /** Weekbeat picks the length: short at first for those who are new to it (#288). */
+  startsShort: boolean;
   /** The last step when the questions are answered again. */
   again: boolean;
   error: string;
@@ -799,7 +801,7 @@ function WishesStep({
           options={(['new', 'regular'] as const).map((id) => ({
             id,
             name: t(`setup.wishes.level.${id}.name`),
-            text: t(`setup.wishes.level.${id}.text`),
+            text: t(id === 'new' && startsShort ? 'setup.wishes.level.new.short' : `setup.wishes.level.${id}.text`),
           }))}
           value={regular ? 'regular' : 'new'}
           onChange={(v) => onRegular(v === 'regular')}

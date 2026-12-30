@@ -135,7 +135,11 @@ describe('more of the person in the setup', () => {
   });
 
   it('takes the usual length, and up to six sessions', () => {
-    expect(setupGoal(choices({ frequency: 6 }), knowledgeRules)).toEqual({ sessions: 6, sessionMin: 25 });
+    const six = { frequency: 6 as const };
+    expect(setupGoal(choices({ ...six, regular: true }), knowledgeRules)).toEqual({ sessions: 6, sessionMin: 25 });
+    // New to exercise: 60 minutes a week to begin with, but no session shorter than 15 (#288).
+    expect(setupGoal(choices(six), knowledgeRules)).toEqual({ sessions: 6, sessionMin: 15 });
+    expect(setupGoal(choices({ frequency: 2 }), knowledgeRules)).toEqual({ sessions: 2, sessionMin: 30 });
     expect(setupGoal(choices({ frequency: 5, length: 60 }), knowledgeRules)).toEqual({ sessions: 5, sessionMin: 60 });
     const five = week({
       tiles: ['home', 'run'],
@@ -253,7 +257,7 @@ describe('first week', () => {
   it('plans up to the goal inside the chosen windows, from the hobbies', () => {
     const { sessions } = firstWeek(input);
     expect(sessions).toHaveLength(3);
-    expect(sessions.every((s) => s.profileId === DRAFT_ID && s.durationMin === 50)).toBe(true);
+    expect(sessions.every((s) => s.profileId === DRAFT_ID && s.durationMin === 20)).toBe(true);
     expect([...sessions].sort((a, b) => a.start.localeCompare(b.start))).toEqual(sessions);
     expect(sessions.every((s) => s.why.de.length > 0)).toBe(true);
   });

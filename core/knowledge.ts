@@ -12,6 +12,7 @@ import type {
   Intensity,
   IntensityThresholdsData,
   KnowledgeRule,
+  StartData,
   WeeklyTargetData,
 } from './model/types.ts';
 
@@ -55,6 +56,10 @@ export function adultWeeklyTarget(rules: readonly KnowledgeRule[]): WeeklyTarget
   const rule = rules.find((r) => r.id === 'who-weekly-targets-adults');
   return rule?.part === 'weekly-targets' ? rule.data : undefined;
 }
+
+/** How somebody who is not active yet may start and grow (#288). */
+export const startRule = (rules: readonly KnowledgeRule[]): StartData | undefined =>
+  rules.flatMap((r) => (r.part === 'start' ? [r.data] : []))[0];
 
 /**
  * Converts vigorous minutes to moderate-equivalent minutes using the ratio implied by the target's own ranges
