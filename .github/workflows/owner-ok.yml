@@ -74,12 +74,17 @@ jobs:
             'app/invite.ts' 'app/shareText.ts' 'app/components/AskAlong.tsx' 'app/components/PasteInvite.tsx'
             'app/pages/Invitation.tsx' 'app/components/AddToCalendar.tsx' 'app/components/ExercisePackImport.tsx'
             'app/startOver.ts' 'app/components/StartOverCard.tsx'
+            # Checks the calls below against the code; its list of harmless names must not grow unseen (#285).
+            'app/ownerGate.test.ts'
           )
           # New files with such a job are not on the list yet (#260), so a changed line that names one of these waits too.
+          # app/ownerGate.test.ts fails when a module with such a job exports a name that is not covered (#285).
           calls='clearHealthHold|healthCleared|saveHealthCheck|healthChecked'
-          calls+='|startConnect|setAutoSync|allowDistance|enableWeather|importCalendar'
-          calls+='|shareText|saveTextFile|inviteLink|exportAll|importAll|importExercisePack'
-          calls+='|clearAll|clearHistory|deleteEverything|deleteHistory'
+          calls+='|startConnect|finishConnect|setAutoSync|allowDistance|enableWeather|importCalendar'
+          calls+='|syncGarmin|autoSyncGarmin|refreshWeather'
+          calls+='|shareText|saveTextFile|inviteLink|saveBackup|exportAll|importAll|parseExportFile|importExercisePack'
+          calls+='|clearAll|clearHistory|deleteEverything|deleteHistory|deleteGarminActivities|forgetRecordings'
+          calls+='|disconnectGarmin|revokeAll|dropReplacedConnections|removeCalendar|disableWeather'
           calls+='|fetch\(|sendBeacon|navigator\.share|navigator\.clipboard'
           export SENSITIVE="\b($calls)|@capacitor/"
           # Low-risk: UI, UI text, styles, planner and game logic, tests. In [[ == ]] patterns, * also matches "/".
