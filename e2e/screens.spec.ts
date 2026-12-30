@@ -3219,6 +3219,35 @@ for (const lang of ['de', 'en'] as const) {
       await expect(day.locator('.session.accepted').getByRole('button', { name: t.plan.done })).toBeVisible();
     });
 
+    test(`a session moved from next week stays when that week is planned again (${lang})`, async ({ page }) => {
+      await runSetup(page, lang, [['friday', 'evening']], ['run']);
+      const day = page.locator('.day');
+      const accepted = day.locator('.session.accepted');
+      const take = day.locator('.session.proposed').getByText(t.plan.accept, { exact: true });
+      await tab(page, t.nav.week).click();
+      await page.getByRole('button', { name: t.plan.nextWeek }).click();
+      await page.getByRole('button', { name: t.plan.make }).click();
+      await page.locator('.strip-day').nth(4).click();
+      await take.click();
+      await expect(accepted).toHaveCount(1);
+      // Into this week, on Thursday.
+      await accepted.getByText(t.editor.edit, { exact: true }).click();
+      await page.getByLabel(t.manualLog.day, { exact: true }).selectOption('2026-11-19');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(accepted).toHaveCount(0);
+      // The freed slot is proposed and accepted again: now there are both.
+      await page
+        .getByRole('button', { name: t.plan.remake })
+        .or(page.getByRole('button', { name: t.plan.make }))
+        .click();
+      await page.locator('.strip-day').nth(4).click();
+      await take.click();
+      await expect(accepted).toHaveCount(1);
+      await page.getByRole('button', { name: t.plan.thisWeek }).click();
+      await page.locator('.strip-day').nth(3).click();
+      await expect(accepted).toHaveCount(1);
+    });
+
     test(`friends: ask along, note the answer, open an invitation (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const m = t.meet;
