@@ -17,7 +17,8 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { aimTitle, leadingAim } from '../aim.ts';
 import { cablePath, tiePath, type Box } from '../cables.ts';
 import { crateOf, goalOffers, matesOf, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
-import { crateWhy, pickOfWeek, whyText } from '../crateWhy.ts';
+import { crateWhy, pickOfWeek } from '../crateWhy.ts';
+import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
@@ -45,6 +46,7 @@ import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
+import { ChallengeLine } from './WeekChallenges.tsx';
 import { WeekStrip } from './WeekStrip.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
@@ -443,6 +445,8 @@ export function Desk({
           </span>
         </button>
       )}
+
+      <ChallengeLine profile={profile} today={today} />
 
       <div className="stage-desk">
         <section className="stage-week" aria-labelledby={`${id}-week`}>

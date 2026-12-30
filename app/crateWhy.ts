@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import {
   PAIRS,
   isoWeek,
@@ -11,13 +10,11 @@ import {
   type AimPart,
   type IsoDate,
   type Journey,
-  type Lang,
   type PlannedSession,
 } from '../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { aimWeek } from './aimWeek.ts';
 import { crateOf, type CrateInput, type CrateRecord } from './crate.ts';
-import { localeOf } from './format.ts';
 import { isPlain } from './plain.ts';
 import { journeysFor } from './surpriseJourney.ts';
 
@@ -37,6 +34,8 @@ type WhyInput = Pick<CrateInput, 'profile' | 'today' | 'world'>;
 const SCORE = { open: 5, aim: 4, planned: 3, part: 2, trains: 2, goes: 1 } as const;
 /** Records close to the best one take turns as the pick, week by week. */
 const NEAR = 1;
+/** Something for it is missing at home: others come first where they fit about as well. */
+const LACKS = 2;
 const TURNS = 4;
 /** So many of a kind at most in front, so it never is all about one. */
 const FRONT = { journey: 3, routine: 1, sport: 1 } as const;
@@ -110,7 +109,9 @@ function judge({ profile, today, world }: WhyInput): (record: CrateRecord) => { 
     const best = [...found].sort((a, b) => b.score - a.score)[0];
     // What needs something that is not at home goes last, unless it goes with a sport.
     const lacks = record.kind === 'journey' && record.missing && best?.why.kind !== 'goes';
-    return { ...(best ? { why: best.why } : {}), score: lacks ? 0 : found.reduce((sum, f) => sum + f.score, 0) };
+    const sum = found.reduce((n, f) => n + f.score, 0);
+    const less = record.kind === 'journey' && record.missing ? LACKS : 0;
+    return { ...(best ? { why: best.why } : {}), score: lacks ? 0 : Math.max(Math.min(sum, 1), sum - less) };
   };
 }
 
@@ -131,8 +132,10 @@ export function forYou(input: CrateInput): CrateRecord[] {
   const { you, short, big, sport } = crateOf(input);
   const tell = judge(input);
   const left: Record<string, number> = { ...FRONT };
+  // The pick stands above the crate already.
+  const pick = pickOfWeek(input);
   const front = byWhy([...new Map([...you, ...short, ...big, ...sport].map((r) => [r.id, r])).values()], input).filter(
-    (r) => tell(r).score > 0 && (left[r.kind] = (left[r.kind] ?? 0) - 1) >= 0,
+    (r) => r.id !== pick?.id && tell(r).score > 0 && (left[r.kind] = (left[r.kind] ?? 0) - 1) >= 0,
   );
   // Who likes adventures finds a story right away.
   const story = input.profile.style === 'adventure' ? you.filter((r) => r.kind === 'story').slice(0, 1) : [];
@@ -150,16 +153,4 @@ export function pickOfWeek(input: CrateInput): CrateRecord | undefined {
   const best = open[0]?.score ?? 0;
   const turns = open.filter((r) => r.score >= Math.max(best - NEAR, Math.min(best, 1))).slice(0, TURNS);
   return turns[isoWeek(new Date(`${input.today}T12:00`)).week % turns.length]?.record;
-}
-
-/** The reason in a few words. */
-export function whyText(why: CrateWhy | undefined, t: TFunction, lang: Lang): string | undefined {
-  if (!why) return undefined;
-  if (why.kind === 'part')
-    return t(why.open ? 'crate.why.open' : 'crate.why.part', { part: t(`aim.part.${why.part as 'strength'}`) });
-  if (why.kind === 'trains') return t('crate.why.trains', { part: t(`aim.part.${why.part as 'strength'}`) });
-  const name = why.activity.name[lang];
-  if (!why.session) return t(why.aim ? 'crate.why.aim' : 'crate.goesWith', { name });
-  const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
-  return t('crate.why.planned', { name, day: day.format(new Date(`${why.session.start.slice(0, 10)}T12:00`)) });
 }

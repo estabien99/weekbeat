@@ -16,5 +16,6 @@ export * from './remix.ts';
 export * from './rhythm.ts';
 export * from './milestones.ts';
 export * from './challenges.ts';
+export * from './weekChallenges.ts';
 export * from './pairs.ts';
 export * from './weeks.ts';

@@ -275,10 +275,6 @@ export function crateOf({
   };
 }
 
-/** One skill to try right away: what fits best of those that need nothing that is missing at home. */
-export const skillAtHand = ({ you, short }: Record<Mood, CrateRecord[]>): CrateRecord | undefined =>
-  [...you, ...short].find((r) => r.kind === 'journey' && !r.missing);
-
 /** The instruments a record makes play. A skill brings the routine of its kind along where none is running. */
 const placesOf = (r: CrateRecord, alone: (journey: Journey) => boolean): Instrument[] => {
   if (r.kind === 'routine') return [placeOfPath(r.path)];

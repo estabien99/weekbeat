@@ -80,6 +80,9 @@
 .mixer-lcd :is(a, button):focus-visible {
   outline-color: var(--lcd-ink);
 }
+.mixer-lcd :is(.muted, .small) {
+  color: inherit;
+}
 .mixer-lcd dl,
 .mixer-lcd dd {
   margin: 0;

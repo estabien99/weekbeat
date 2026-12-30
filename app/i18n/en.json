@@ -995,7 +995,9 @@
       "path-finished": "Routine finished: {{name}}",
       "variants-tried": "Tried every variant: {{name}}",
       "challenge": "{{name}}: {{what}}",
-      "pair": "Opened together: {{name}}"
+      "pair": "Opened together: {{name}}",
+      "stars": "{{count}} stars",
+      "stars-week": "All three challenges in one week"
     },
     "questsTitle": "Quests in {{month}}",
     "quests": {
@@ -2367,110 +2369,51 @@
   },
   "jokes": {
     "slot-good": {
-      "light": [
-        "{{day}} has no idea how good it is.",
-        "{{day}} and you make a well-rehearsed duo."
-      ],
-      "cheeky": [
-        "{{day}} delivers. The other days are taking notes.",
-        "{{day}} would like a pay rise now."
-      ]
+      "light": ["{{day}} has no idea how good it is.", "{{day}} and you make a well-rehearsed duo."],
+      "cheeky": ["{{day}} delivers. The other days are taking notes.", "{{day}} would like a pay rise now."]
     },
     "slot-bad": {
-      "light": [
-        "{{day}} and you: it's complicated.",
-        "{{day}} seems to have plans of its own."
-      ],
-      "cheeky": [
-        "The sofa was here first.",
-        "{{day}} has called in sick. Again."
-      ]
+      "light": ["{{day}} and you: it's complicated.", "{{day}} seems to have plans of its own."],
+      "cheeky": ["The sofa was here first.", "{{day}} has called in sick. Again."]
     },
     "length": {
-      "light": [
-        "Short and sweet is still sweet.",
-        "Short songs become hits too."
-      ],
-      "cheeky": [
-        "Nobody ever said: luckily the workout was longer.",
-        "Done before the excuse has loaded."
-      ]
+      "light": ["Short and sweet is still sweet.", "Short songs become hits too."],
+      "cheeky": ["Nobody ever said: luckily the workout was longer.", "Done before the excuse has loaded."]
     },
     "activity": {
-      "light": [
-        "Nobody has to talk you into this one.",
-        "You have this one on repeat."
-      ],
-      "cheeky": [
-        "Other people have a favourite jumper.",
-        "Almost suspicious how much you like this."
-      ]
+      "light": ["Nobody has to talk you into this one.", "You have this one on repeat."],
+      "cheeky": ["Other people have a favourite jumper.", "Almost suspicious how much you like this."]
     },
     "together": {
-      "light": [
-        "It simply sounds fuller with two.",
-        "Duet beats solo."
-      ],
-      "cheeky": [
-        "Hard to cancel when your company is already at the door.",
-        "Peer pressure, but the nice kind."
-      ]
+      "light": ["It simply sounds fuller with two.", "Duet beats solo."],
+      "cheeky": ["Hard to cancel when your company is already at the door.", "Peer pressure, but the nice kind."]
     },
     "keep": {
-      "light": [
-        "Never change a running beat."
-      ],
-      "cheeky": [
-        "Rebuilding nothing takes courage too."
-      ]
+      "light": ["Never change a running beat."],
+      "cheeky": ["Rebuilding nothing takes courage too."]
     },
     "new": {
-      "light": [
-        "Every instrument sounds a little off at first."
-      ],
-      "cheeky": [
-        "The neighbours won't notice. Probably."
-      ]
+      "light": ["Every instrument sounds a little off at first."],
+      "cheeky": ["The neighbours won't notice. Probably."]
     },
     "quieter": {
-      "light": [
-        "Even the best songs have a quiet part."
-      ],
-      "cheeky": [
-        "Officially approved lounging."
-      ]
+      "light": ["Even the best songs have a quiet part."],
+      "cheeky": ["Officially approved lounging."]
     },
     "louder": {
-      "light": [
-        "The dial is yours."
-      ],
-      "cheeky": [
-        "Please remember where you left the dial."
-      ]
+      "light": ["The dial is yours."],
+      "cheeky": ["Please remember where you left the dial."]
     },
     "pause": {
-      "light": [
-        "The pause is part of the groove."
-      ],
-      "cheeky": [
-        "Without the pause it would just be noise."
-      ]
+      "light": ["The pause is part of the groove."],
+      "cheeky": ["Without the pause it would just be noise."]
     },
     "rest": {
-      "light": [
-        "Today the sofa has the lead.",
-        "Silence is a beat too."
-      ],
-      "cheeky": [
-        "Today's workout: remote control, three sets.",
-        "Do not disturb: professional nothing in progress."
-      ]
+      "light": ["Today the sofa has the lead.", "Silence is a beat too."],
+      "cheeky": ["Today's workout: remote control, three sets.", "Do not disturb: professional nothing in progress."]
     },
     "sunday": {
-      "light": [
-        "That’s a wrap, feet up.",
-        "One minute. The coffee is still warm."
-      ],
+      "light": ["That’s a wrap, feet up.", "One minute. The coffee is still warm."],
       "cheeky": [
         "That is all the paperwork there is. Off you go, or off to the sofa.",
         "Done faster than any Monday meeting."
@@ -3231,6 +3174,44 @@
       "ahead_one": "{{count}} planned",
       "ahead_other": "{{count}} planned",
       "none": "No practice day this week yet"
+    }
+  },
+  "challenges": {
+    "title": "Three challenges for this week",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "done": "done",
+    "fresh": "Done today, a star for you!",
+    "rests": "Your weekly goal is full. This one can wait.",
+    "so": "{{done}} of {{target}}",
+    "coming": "already in your week",
+    "free": "Optional. Three new ones come on Monday, your stars stay.",
+    "all": "All three done. New ones come on Monday.",
+    "line": "This week’s challenges: {{done}} of {{target}}",
+    "what": {
+      "parts": "Endurance and strength in one week",
+      "outside": "One session outdoors",
+      "kinds": "Two kinds of movement",
+      "asPlanned_one": "One session on its planned day",
+      "asPlanned_other": "{{count}} sessions on their planned day",
+      "moves": "Three different short exercises",
+      "days": "A short exercise on three days",
+      "newMove": "A short exercise that is new to you",
+      "restDay": "Keep a planned rest day",
+      "stretch": "Something for mobility",
+      "again": "An old friend: a sport from before"
+    },
+    "how": {
+      "parts": "One session of each is enough.",
+      "outside": "For example cycling, hiking or running.",
+      "kinds": "For example endurance once and yoga once.",
+      "asPlanned": "If you move it, the new day counts.",
+      "moves": "One set per exercise is enough.",
+      "days": "One set a day is enough.",
+      "newMove": "You find ideas here under “Always possible” and in “Discover”.",
+      "restDay": "In “Week”, tap a day, then “Plan a rest day”.",
+      "stretch": "A short stretch or a session like yoga.",
+      "again": "Something you have not done for a while."
     }
   }
 }

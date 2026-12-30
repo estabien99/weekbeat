@@ -116,7 +116,7 @@ function likedPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined {
   const others = profile.hobbies.some((h) => h !== c.activity.id && (turns.get(h) ?? 0) > 0);
   return others && !turns.get(c.activity.id)
     ? { de: 'war zuletzt nicht dran', en: 'has not had its turn lately' }
-    : { de: 'weil du es magst', en: 'because you like it' };
+    : { de: 'gehört zu deinen Lieblingen', en: 'one of your favourites' };
 }
 
 function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWeek): I18nText | undefined {

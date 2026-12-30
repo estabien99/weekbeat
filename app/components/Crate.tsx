@@ -20,7 +20,8 @@ import {
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
-import { crateWhy, forYou, whyText } from '../crateWhy.ts';
+import { crateWhy, forYou } from '../crateWhy.ts';
+import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import type { loadJourneyData } from '../journeyData.ts';
