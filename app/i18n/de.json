@@ -413,7 +413,7 @@
       "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr verschiebst du leichter.",
       "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr verschiebst du leichter.",
       "howLong": "Wie lange meistens?",
-      "autoLength": "Weekbeat wählt (rund {{count}} Min.)"
+      "autoLength": "Weekbeat wählt"
     },
     "week": {
       "title": "Deine erste Woche",
@@ -479,7 +479,8 @@
         "title": "Wie viel Übung hast du?",
         "new": {
           "name": "Ich fange an, oder wieder an",
-          "text": "Ohne flotte Einlagen beim Fahren und Laufen"
+          "text": "Ohne flotte Einlagen beim Fahren und Laufen",
+          "short": "Weekbeat fängt kurz an und schlägt nach und nach etwas mehr vor. Ohne flotte Einlagen beim Fahren und Laufen"
         },
         "regular": {
           "name": "Ich trainiere schon regelmäßig",

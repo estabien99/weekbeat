@@ -1,7 +1,7 @@
-import { adultWeeklyTarget, openComplements } from '../knowledge.ts';
+import { adultWeeklyTarget, openComplements, startRule } from '../knowledge.ts';
 import { WORKOUT_TEMPLATES, buildWorkout, gearOf, recentWorkouts, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
-import { goalCovers, isMix, kmAt } from '../model/goals.ts';
+import { goalCovers, isMix, kmAt, sessionsAsked } from '../model/goals.ts';
 import { dayOf, nextDay } from './ownPlan.ts';
 import { isOwnPlan } from '../model/programmes.ts';
 import { placeFits } from './constraints.ts';
@@ -9,11 +9,11 @@ import { mixLength, nextRound, usualRound } from './mix.ts';
 import { matchesFocus, openFocus } from './path.ts';
 import { journeyFocusOf } from './journey.ts';
 import { progress, unmetGoals } from './score.ts';
-import { DAY_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
+import { DAY_MIN, WEEK_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, Daylight, PlanInput, SharedSession } from './types.ts';
 import { lightHours, needsDaylight } from './daylight.ts';
 import { SHORT_VARIANT_MIN } from './skips.ts';
-import { type ProfileWeek, type Stretch, occupied } from './week.ts';
+import { TURN_WEEKS, type ProfileWeek, type Stretch, occupied } from './week.ts';
 import { fitsWorkBreak, travelTo } from './workBreak.ts';
 
 /** Step 1, collect inputs: what the person could do this week, and where and when it would fit. */
@@ -67,7 +67,7 @@ function minutesTarget(profile: Profile, rules: readonly KnowledgeRule[]): numbe
  */
 export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): number | undefined {
   const { goals } = week.profile;
-  const whole = minutesTarget(week.profile, rules);
+  const whole = startingTarget(week, rules, minutesTarget(week.profile, rules));
   // An own minutes goal is halved already in a quiet week; the general minimum follows, or fewer sessions get longer.
   const own = goals.some((g) => g.kind === 'minutes' && !g.categories && !g.activityTypeIds);
   const target = whole !== undefined && week.quiet && !own ? whole / 2 : whole;
@@ -78,15 +78,59 @@ export function autoLength(week: ProfileWeek, rules: readonly KnowledgeRule[]): 
   const known = week.done.filter((d) => !d.picked);
   const openSessions = sessions.target - progress(sessions, known);
   const openMinutes = target - known.reduce((sum, d) => sum + d.durationMin, 0);
-  return validLength(Math.round(openMinutes > 0 ? openMinutes / openSessions : target / sessions.target));
+  const minutes = Math.round(openMinutes > 0 ? openMinutes / openSessions : target / sessions.target);
+  // A small start shared over many sessions would leave less than the shortest one there is.
+  return validLength(
+    target < (minutesTarget(week.profile, rules) ?? 0) ? Math.max(SHORT_VARIANT_MIN, minutes) : minutes,
+  );
 }
 
-/** The person's own usual length for an activity: the median of their logs of it (undefined without logs). */
-export function ownLength(profileId: string, activityId: string, logs: readonly LoggedActivity[]): number | undefined {
+/** Whether the lengths start small and grow (#288): somebody new to exercise who set no minutes of their own. */
+const isStarting = ({ goals, level }: Profile): boolean =>
+  level === 'beginner' && !goals.some((g) => g.kind === 'minutes' && !g.categories && !g.activityTypeIds);
+
+/** What counts as "lately" while somebody grows: with more, each step would mostly look back at the smaller ones. */
+const GROW_WEEKS = 2;
+const GROW_LOGS = 3;
+
+/**
+ * The week's minutes for somebody new to exercise (#288): a small first week, then a little more than their usual week
+ * lately, up to `whole`. Weeks without anything are left out, so a break never makes the next step bigger or smaller.
+ */
+function startingTarget(
+  week: ProfileWeek,
+  rules: readonly KnowledgeRule[],
+  whole: number | undefined,
+): number | undefined {
+  const start = startRule(rules);
+  if (whole === undefined || !start || !isStarting(week.profile)) return whole;
+  const sums = new Map<number, number>();
+  for (const d of week.past) {
+    const ago = Math.ceil(-d.start / WEEK_MIN);
+    if (ago <= TURN_WEEKS) sums.set(ago, (sums.get(ago) ?? 0) + d.durationMin);
+  }
+  const last = [...sums].sort(([a], [b]) => a - b).slice(0, GROW_WEEKS);
+  const usual = last.length > 0 ? last.reduce((sum, [, min]) => sum + min, 0) / last.length : 0;
+  const step = start.stepMinutes * Math.min(start.stepSessions, sessionsAsked(week.profile.goals));
+  return Math.min(whole, Math.max(start.weeklyMinutes, usual + step));
+}
+
+/**
+ * The person's own usual length for an activity: the median of their logs of it (undefined without logs), or of the
+ * `latest` ones only.
+ */
+export function ownLength(
+  profileId: string,
+  activityId: string,
+  logs: readonly LoggedActivity[],
+  latest = Infinity,
+): number | undefined {
   const mins = logs
     .filter((l) => l.profileId === profileId && l.activityTypeId === activityId && !l.mergedIntoId)
+    .filter((l) => validLength(l.durationMin) !== undefined)
+    .sort((a, b) => b.start.localeCompare(a.start))
+    .slice(0, latest)
     .map((l) => l.durationMin)
-    .filter((m) => validLength(m) !== undefined)
     .sort((a, b) => a - b);
   if (mins.length === 0) return undefined;
   const mid = Math.floor(mins.length / 2);
@@ -138,12 +182,16 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   const fixed = sessionLength(profile);
   const longest = Math.max(0, ...freeStretches(week).map((f) => f.end - f.start));
   const auto = profile.preferredSessionMin === undefined ? autoLength(week, input.rules) : undefined;
+  // Who is new to exercise grows from there in small steps (#288).
+  const step = isStarting(profile) ? (startRule(input.rules)?.stepMinutes ?? 0) : 0;
+  const own = (a: ActivityType) => {
+    const min = ownLength(profile.id, a.id, input.logs, step > 0 ? GROW_LOGS : undefined);
+    return min === undefined || auto === undefined || auto <= min ? min : Math.min(auto, min + step, longest || auto);
+  };
   const lengthOf = (a: ActivityType) =>
     profile.preferredSessionMin !== undefined
       ? fixed
-      : (ownLength(profile.id, a.id, input.logs) ??
-        (auto !== undefined ? validLength(Math.min(auto, longest || auto)) : undefined) ??
-        fixed);
+      : (own(a) ?? (auto !== undefined ? validLength(Math.min(auto, longest || auto)) : undefined) ?? fixed);
   // With several goals (#210) a ride follows the open kilometres, and minutes end where their goal does.
   const mix = isMix(profile.goals);
   const open = mix ? unmetGoals(week) : [];

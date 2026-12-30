@@ -115,6 +115,26 @@
     "lastReviewed": "2026-11-22"
   },
   {
+    "id": "pag-gradual-start",
+    "part": "start",
+    "summary": {
+      "de": "Wer noch nicht aktiv ist, fängt klein an: Schon rund 60 Minuten in der Woche bringen am meisten, danach über Wochen bis Monate nach und nach etwas mehr. 5 Minuten mehr je Einheit, zwei- bis dreimal in der Woche, sind das untere Ende dessen, was als risikoarm gilt.",
+      "en": "If you are not active yet, start small: the first 60 minutes or so a week bring the most, then add a little over weeks to months. 5 more minutes per session, two or three times a week, is the lower end of what is seen as low-risk."
+    },
+    "data": {
+      "weeklyMinutes": 60,
+      "stepMinutes": 5,
+      "stepSessions": 3
+    },
+    "source": {
+      "title": "U.S. Department of Health and Human Services. Physical Activity Guidelines for Americans, 2nd edition. 2018, pp. 62 and 90",
+      "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf"
+    },
+    "quote": "The biggest gain in benefits occurs when going from no physical activity to being active for just 60 minutes a week. To reduce risk of injury, it is important to increase the amount of physical activity gradually over a period of weeks to months. […] adding a small and comfortable amount of light- to moderate-intensity activity, such as walking 5 to 15 minutes per session, 2 to 3 times a week, to one’s usual activities results in a low risk of musculoskeletal injury and no known risk of severe cardiac events.",
+    "confidence": "medium",
+    "lastReviewed": "2026-12-30"
+  },
+  {
     "id": "who-any-bout-counts",
     "part": "principle",
     "summary": {

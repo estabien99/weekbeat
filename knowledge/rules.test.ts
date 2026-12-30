@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TAPER_WEEKS } from '../core/model/bigGoal.ts';
-import { matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
+import { adultWeeklyTarget, matchesSuggestion, screeningQuestions } from '../core/knowledge.ts';
 import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from '../core/model/types.ts';
 import { validateRows } from '../core/model/validate.ts';
 import { activityCatalogue, knowledgeRules } from './index.ts';
@@ -18,6 +18,7 @@ const PARTS = [
   'stretch',
   'weather',
   'long-session',
+  'start',
   'taper',
   'hard-sessions',
   'intervals',
@@ -232,6 +233,15 @@ describe('rules for a big goal', () => {
     expect(min).toBeLessThanOrEqual(max);
     expect(max).toBeLessThan(100);
     expect(TAPER_WEEKS * 7).toBeLessThanOrEqual(taper[0]!.maxDays);
+  });
+});
+
+describe('a start for people who are not active yet', () => {
+  it('is one rule, below the weekly minimum, with small steps', () => {
+    const start = knowledgeRules.flatMap((r) => (r.part === 'start' ? [r.data] : []));
+    expect(start).toHaveLength(1);
+    expect(start[0]!.weeklyMinutes).toBeLessThan(adultWeeklyTarget(knowledgeRules)!.moderateMinutes!.min);
+    expect(start[0]!.stepMinutes * start[0]!.stepSessions).toBeLessThan(start[0]!.weeklyMinutes / 2);
   });
 });
 

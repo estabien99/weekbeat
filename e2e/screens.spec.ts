@@ -4904,7 +4904,7 @@ for (const lang of ['de', 'en'] as const) {
     await next.click();
     await expect(slot(page, lang, 'monday', 'evening')).toHaveAttribute('aria-pressed', 'true');
     await next.click();
-    await page.getByRole('radio', { name: t.setup.wishes.plan.auto.name }).check();
+    await page.getByRole('radio', { name: new RegExp(`^${t.setup.wishes.plan.auto.name}`) }).check();
     await check('41f-questions-again');
     await page.getByRole('button', { name: t.setup.again.save, exact: true }).click();
     await expect(page).toHaveTitle(title(t.aim.page));

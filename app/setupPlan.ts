@@ -18,6 +18,8 @@ import {
   setHumour,
   setStyle,
   setWindows,
+  SHORT_VARIANT_MIN,
+  startRule,
   updateProfile,
   isMix,
   type ActivityType,
@@ -295,7 +297,13 @@ export const daysOf = (slots: readonly Slot[], fixed: readonly FixedDate[] = [])
 export function setupGoal(c: SetupChoices, rules: readonly KnowledgeRule[]): { sessions: number; sessionMin: number } {
   const days = coachDaysOf(c);
   const goal = goalOf(c.frequency, c.slots, rules, c.fixedDates);
-  const length = (sessions: number) => lengthOf(c) ?? Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions);
+  // Who is new to exercise starts small (#288), as the planner does.
+  const start = c.regular ? undefined : startRule(rules);
+  const length = (sessions: number) =>
+    lengthOf(c) ??
+    (start
+      ? Math.max(SHORT_VARIANT_MIN, Math.round(start.weeklyMinutes / sessions))
+      : Math.round(weeklyTarget(rules).moderateMinutes!.min / sessions));
   if (c.frequency !== 'auto' || days.length === 0) return { ...goal, sessionMin: length(goal.sessions) };
   const onlyCoach = hobbiesOf(c.tiles, days, c.sports).length === 0;
   const sessions = onlyCoach ? days.length : Math.max(goal.sessions, days.length);

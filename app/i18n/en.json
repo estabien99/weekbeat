@@ -413,7 +413,7 @@
       "tellFull_one": "One day, one session: one more day makes moving things easier.",
       "tellFull_other": "{{count}} days, {{count}} sessions: one more day makes moving things easier.",
       "howLong": "How long, mostly?",
-      "autoLength": "Weekbeat picks (about {{count}} min)"
+      "autoLength": "Weekbeat picks"
     },
     "week": {
       "title": "Your first week",
@@ -479,7 +479,8 @@
         "title": "How much practice do you have?",
         "new": {
           "name": "I’m starting, or starting again",
-          "text": "No brisk parts in rides and runs"
+          "text": "No brisk parts in rides and runs",
+          "short": "Weekbeat starts short and suggests a little more bit by bit. No brisk parts in rides and runs"
         },
         "regular": {
           "name": "I already train regularly",
