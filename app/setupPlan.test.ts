@@ -472,6 +472,23 @@ describe('saveSetup', () => {
     expect(windows.filter((w) => w.workBreak)).toEqual([{ day: 1, from: '12:00', to: '13:00', workBreak: true }]);
   });
 
+  it('lets a second person join with the same questions and shares the places (#288)', async () => {
+    const gym = choices({ tiles: ['gym'] });
+    const one = await saveSetup(db, gym, knowledgeRules, [], { today: MON, flagged: false });
+    const c = choices({ tiles: ['gym', 'swim'], name: 'Sam', aim: { kind: 'fitter' } });
+    const { sessions } = firstWeek(draftInput(c, base));
+    const two = await saveSetup(db, c, knowledgeRules, sessions, { today: MON, flagged: false });
+    expect(await db.households.count()).toBe(1);
+    expect((await db.households.toCollection().first())!.memberIds).toEqual([one, two]);
+    expect(await db.profiles.get(two)).toMatchObject({ name: 'Sam', aim: { kind: 'fitter' } });
+    expect((await db.places.toArray()).map((p) => p.categories.join()).sort()).toEqual(['strength', 'swimming']);
+    const planned = await db.plannedSessions.toArray();
+    expect(planned.length).toBe(sessions.length);
+    expect(planned.every((p) => p.profileId === two)).toBe(true);
+    const known = new Set((await db.places.toArray()).map((p) => p.id));
+    expect(planned.every((p) => !p.placeId || known.has(p.placeId))).toBe(true);
+  });
+
   it('writes nothing when a step fails', async () => {
     const { sessions } = firstWeek(draftInput(choices(), base));
     db.plannedSessions.hook('creating', () => {

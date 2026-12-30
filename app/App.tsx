@@ -293,7 +293,7 @@ export function App() {
           ) : page === 'me' ? (
             <Me profiles={profiles} active={active} />
           ) : page === 'settings' && active ? (
-            <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} active={active} />
+            <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} active={active} onSelect={select} />
           ) : page === 'exercises' ? (
             <Exercises activeId={active?.id} />
           ) : page === 'exercise' ? (

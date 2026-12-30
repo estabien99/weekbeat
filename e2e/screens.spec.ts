@@ -572,20 +572,30 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByLabel(t.settings.ownName.label).fill('Alex');
       await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await page.getByLabel(t.profile.name).fill('Sam');
-      await page.getByLabel(t.profile.sessionMin).fill('0');
-      await page.getByRole('button', { name: t.common.save }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.sessionMin);
-      await page.getByLabel(t.profile.sessionMin).fill('45');
-      await page.getByRole('button', { name: t.common.save }).click();
-      // A new person answers the health check first.
-      await expect(page.getByRole('heading', { name: t.health.start.replace('{{name}}', 'Sam') })).toBeVisible();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      // Sam gets the same questions as the first person (#288), and a first week.
+      await expect(page.getByRole('heading', { name: t.aim.ask.first })).toBeFocused();
+      await expect(page.getByText(t.setup.person.replace('{{name}}', 'Sam'))).toBeVisible();
+      await check('4g-second-person');
+      await page.locator('.aim-kinds').getByText(t.aim.kinds.fitter.name, { exact: true }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await expect(page.locator('.tile').first()).toBeVisible();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      const saturday = t.setup.times.slot
+        .replace('{{day}}', lang === 'de' ? 'Samstag' : 'Saturday')
+        .replace('{{part}}', t.setup.times.parts.morning);
+      await page.getByRole('button', { name: saturday, exact: true }).click();
+      await page
+        .getByRole('button', { name: t.setup.week.minutes_other.replace('{{count}}', '45'), exact: true })
+        .click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await page.getByRole('button', { name: t.common.next, exact: true }).click();
       await answerHealth(page, lang, 'no');
-      await page.getByRole('button', { name: t.common.save }).click(); // times step, none added
-      // A new person is offered the interview too; Sam leaves it for later.
-      await expect(
-        page.getByRole('heading', { name: t.interview.hobbies.title.replace('{{name}}', 'Sam') }),
-      ).toBeFocused();
-      await page.getByRole('button', { name: t.common.cancel }).click();
+      await page.getByRole('button', { name: t.setup.week.accept }).click();
+      // It ends on Sam's own "Heute"; the switch on top goes back to Alex.
+      await expect(page.locator('#today-title')).toContainText('Sam');
+      await page.locator('.switcher select').selectOption({ label: 'Alex' });
+      await openMe(page, lang, 'personen');
       await expect(page.locator('.people li')).toHaveCount(2);
       await expect(page.locator('.people li').nth(0)).toContainText(t.profile.autoPlanOn);
       await expect(page.locator('.people li').nth(1)).toContainText(
@@ -601,7 +611,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.strip-day')).toHaveCount(7);
       await page.getByRole('button', { name: t.household.all }).click();
       await expect(page.getByRole('list', { name: t.household.title })).toBeVisible();
-      await expect(page.locator('.household .session')).toHaveCount(1);
+      await expect(page.locator('.household .session')).toHaveCount(2);
       await expectAccessible(page);
       await shot(page, '5b-household', project, lang);
       await openMe(page, lang, 'daten');
@@ -976,9 +986,9 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.week).click();
       await page.locator('.strip-day').nth(0).click();
       await expect(page.locator('.day')).not.toContainText('17:30');
-      // Sam skipped the interview: no automatic proposal; planning by hand explains what is missing.
+      // Sam's own week: one session on Saturday; asking for more explains what is missing.
       await expect(page.locator('.session')).toHaveCount(0);
-      await page.getByRole('button', { name: t.plan.make }).click();
+      await page.getByRole('button', { name: t.plan.more, exact: true }).click();
       await expect(page.locator('.notes')).toBeVisible();
       await expect(page.getByRole('button', { name: t.plan.remake })).toBeVisible();
 
