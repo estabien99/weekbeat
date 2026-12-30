@@ -10,7 +10,6 @@ import {
   distanceOf,
   gameEnabled,
   getAvailability,
-  windowsOfWeek,
   healthHold,
   mergedSessions,
   otherDays,
@@ -27,8 +26,10 @@ import {
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
+import { besides } from '../aim.ts';
+import { AimLine } from '../components/AimLine.tsx';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
-import { StoryCard } from '../components/StoryCard.tsx';
+import { NewsCard } from '../components/NewsCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
 import { AskKm } from '../components/AskKm.tsx';
 import { RecordedCard } from '../components/RecordedCard.tsx';
@@ -40,6 +41,7 @@ import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
+import { BreakCard } from '../components/BreakCard.tsx';
 import { ComingBackCard } from '../components/ComingBackCard.tsx';
 import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { DaySnack } from '../components/DaySnack.tsx';
@@ -58,10 +60,8 @@ import { coachQuestion, localDaysBack, USUAL_DAYS } from '../coachDone.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
-import { sessionsGoalOf } from '../goalLine.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
-import { isPlain } from '../plain.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -317,6 +317,8 @@ export function Today({ profile }: { profile: Profile }) {
         <h2 id="today-title">{t('today.hello', who(profile))}</h2>
       </div>
 
+      <AimLine profile={profile} />
+
       <RestBanner profile={profile} now={now} resting={resting} />
 
       <BookingDeadlines
@@ -407,6 +409,7 @@ export function Today({ profile }: { profile: Profile }) {
       {active && (
         <>
           <SnackCard profile={profile} today={today} />
+          <BreakCard profile={profile} today={today} logs={logs} />
           <DaySnack key={`${profile.id} ${today}`} profile={profile} today={today} />
         </>
       )}
@@ -437,24 +440,13 @@ export function Today({ profile }: { profile: Profile }) {
 
       {!held && !pausedUntil && <WeekChangeCard profile={profile} now={now} />}
 
-      {(planned.length > 0 || logs.length > 0) && (
-        <WeekCard
-          days={days}
-          today={today}
-          planned={planned}
-          done={mergedSessions(logs, sessions)}
-          windows={windowsOfWeek(profile, availability?.windows ?? [], weekStart)}
-          restDays={profile.restDays ?? []}
-          goal={sessionsGoalOf(profile, weekStart)}
-          different={!held && !pausedUntil}
-        />
-      )}
+      {active && <NewsCard key={`news ${profile.id}`} profile={profile} today={today} />}
 
-      <BigGoalLine profile={profile} />
+      <WeekCard profile={profile} today={today} weekStart={weekStart} different={!held && !pausedUntil} />
+
+      {besides(profile) && <BigGoalLine profile={profile} />}
 
       {!sessionOpen && practice}
-
-      {!isPlain(profile) && <StoryCard profile={profile} />}
 
       {(active || track) && (
         <details className="today-more">

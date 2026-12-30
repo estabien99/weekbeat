@@ -17,6 +17,7 @@ import {
   skillAtHand,
   stagePlaces,
   surpriseRecord,
+  triedOf,
   type CrateInput,
 } from './crate.ts';
 
@@ -249,4 +250,30 @@ describe('the record crate', () => {
       for (const r of all[m])
         for (const line of Object.values(recordText(r, t, lang))) expect(line).not.toMatch(/undefined|^$/);
   });
+});
+
+it('keeps what the person tried, once each, newest first', () => {
+  const log = (start: string, activityTypeId: string, over = {}) => ({
+    id: start,
+    profileId: 'p-a',
+    activityTypeId,
+    start,
+    durationMin: 30,
+    source: 'manual',
+    ...over,
+  });
+  const { profile, world } = input(
+    {},
+    {
+      logs: [
+        log('2026-11-01T10:00', 'yoga'),
+        log('2026-11-05T10:00', 'mtb'),
+        log('2026-11-09T10:00', 'yoga'),
+        log('2026-11-10T10:00', 'jogging', { micro: true }),
+        log('2026-11-10T10:00', 'jogging', { profileId: 'p-b' }),
+      ],
+    },
+  );
+  const runs = [{ journeyId: 'push-up', startedOn: '2026-11-03' }];
+  expect(ids(triedOf({ profile, world, runs }))).toEqual(['record:mtb', 'journey:push-up', 'record:yoga']);
 });

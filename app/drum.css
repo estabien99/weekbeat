@@ -155,15 +155,13 @@
 :root[data-theme='drum'] .day-mark.possible {
   border-color: var(--field-line);
 }
-:root[data-theme='drum'] .day-mark.free,
-:root[data-theme='drum'] .week-dots .day-mark:is(.possible, .none) {
+:root[data-theme='drum'] .day-mark.free {
   border: 0;
   background: var(--pad-free);
   box-shadow:
     inset 0 0 0 2px var(--pad-edge),
     0 4px 0 var(--pad-shade);
 }
-:root[data-theme='drum'] .week-dots .day-mark.none,
 :root[data-theme='drum'] .day-mark.off {
   border: 0;
   background: var(--pad-off);
@@ -172,17 +170,6 @@
 :root[data-theme='drum'] .now .day-mark.planned {
   background: radial-gradient(circle, var(--on-today) 5px, var(--pad-today) 6px);
   box-shadow: 0 4px 0 var(--pad-today-shade);
-}
-:root[data-theme='drum'] .week-dots {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-:root[data-theme='drum'] .week-dots li {
-  font-size: min(1rem, 6vw);
-}
-:root[data-theme='drum'] .week-dots .day-mark {
-  width: 100%;
-  height: 46px;
 }
 
 /* Woche: a row of pads for every activity, a column for every day. */

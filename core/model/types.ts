@@ -1132,6 +1132,14 @@ export interface LongSessionData {
   studiedActivityIds: Id[];
 }
 
+/** A start for people who are not active yet (#288): minutes in the first week, and how a week may grow from there. */
+export interface StartData {
+  weeklyMinutes: number;
+  /** Minutes a session may get longer, on up to `stepSessions` sessions a week. */
+  stepMinutes: number;
+  stepSessions: number;
+}
+
 /** Less volume before a big day (#230), as often and as hard as before. */
 export interface TaperData {
   maxDays: number;
@@ -1176,6 +1184,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'screening'; data: ScreeningData })
   | (RuleBase & { part: 'weather'; data: WeatherRuleData })
   | (RuleBase & { part: 'long-session'; data: LongSessionData })
+  | (RuleBase & { part: 'start'; data: StartData })
   | (RuleBase & { part: 'taper'; data: TaperData })
   | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
   | (RuleBase & { part: 'intervals'; data: IntervalsData })

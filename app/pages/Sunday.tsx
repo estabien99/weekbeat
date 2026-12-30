@@ -26,6 +26,7 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
+import { snackEntries } from '../snackEntries.ts';
 import { PatternCard } from '../components/PatternCard.tsx';
 import { RemixChoices } from '../components/RemixChoices.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
@@ -99,15 +100,23 @@ function Steps({ profile, now, weeks }: { profile: Profile; now: Date; weeks: We
   // Asked now, so the proposal two steps later knows the forecast.
   useFreshWeather(weeks.coming, nextDay(weeks.coming, 6), toIsoDate(now));
   const data = useLiveQuery(async () => {
-    const [household, logs, planned, sets, places] = await Promise.all([
+    const [household, logs, planned, sets, places, snacks] = await Promise.all([
       db.households.get(profile.householdId),
       db.loggedActivities.where('profileId').equals(profile.id).toArray(),
       db.plannedSessions.where('profileId').equals(profile.id).toArray(),
       db.practiceSets.where('profileId').equals(profile.id).toArray(),
       db.places.toArray(),
+      db.plannedSnacks.where('on').aboveOrEqual(weeks.coming).toArray(),
     ]);
-    return { game: Boolean(household && gameEnabled(profile, household.gameMode)), logs, planned, sets, places };
-  }, [profile]);
+    return {
+      game: Boolean(household && gameEnabled(profile, household.gameMode)),
+      logs,
+      planned,
+      sets,
+      places,
+      snacks,
+    };
+  }, [profile, weeks.coming]);
 
   // The steps are settled once, as soon as everything is loaded: answering must not make the current one vanish.
   if (!walk && data && remix) {
@@ -263,6 +272,12 @@ function Steps({ profile, now, weeks }: { profile: Profile; now: Date; weeks: We
                 s.start >= weeks.coming &&
                 s.start < nextDay(weeks.coming, 7) &&
                 s.start > nowIso,
+            )}
+            short={snackEntries(
+              data.snacks,
+              profile.id,
+              { from: weeks.coming, last: nextDay(weeks.coming, 6), nowIso },
+              lang,
             )}
             placeName={(id) => data.places.find((p) => p.id === id)?.name}
           />

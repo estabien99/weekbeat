@@ -166,9 +166,6 @@
   border-width: 3px;
   background: transparent;
 }
-:root[data-theme='poster'] .week-dots .now .day-mark {
-  background: var(--text);
-}
 
 /* Woche is the line-up: one act per line. */
 :root[data-theme='poster'] .week-rows {

@@ -26,8 +26,15 @@
     "journeySuggested_other": "{{count}} Tage vorgeschlagen.",
     "more": "Mehr zur Woche",
     "fellOut": "ausgefallen",
-    "exercise_one": "Übung für zwischendurch",
-    "exercise_other": "{{count}} Übungen für zwischendurch",
+    "short": "Kurz zwischendurch",
+    "sum": {
+      "done_one": "{{count}} geschafft",
+      "done_other": "{{count}} geschafft",
+      "planned_one": "{{count}} geplant",
+      "planned_other": "{{count}} geplant",
+      "goal_one": "Ziel {{count}}",
+      "goal_other": "Ziel {{count}}"
+    },
     "padsMore": "Weitere",
     "padsNone": "Noch leer"
   },
@@ -70,7 +77,8 @@
     "hardReady": "Dein kurzes, hartes Training steht bereit. Die Uhr führt dich durch.",
     "friend": "Mit jemandem verabreden",
     "no": "Brauche ich nicht",
-    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig."
+    "ready": "Dein kurzes Training steht bereit: drei Übungen, dann bist du fertig.",
+    "goal": "Passt dein Ziel noch?"
   },
   "restart": {
     "title": "Klein wieder anfangen?",
@@ -121,7 +129,8 @@
       "title": "Zu zweit braucht ihr Namen",
       "why": "Dann seht ihr, wessen Woche gerade zu sehen ist.",
       "label": "Wie heißt du?"
-    }
+    },
+    "newPerson": "Danach kommen dieselben Fragen wie am Anfang. Am besten antwortet die Person selbst."
   },
   "pwa": {
     "update": "Eine neue Version ist da.",
@@ -177,13 +186,6 @@
     "toPath": "Zu „Entdecken“",
     "more": "Mehr für heute",
     "storm": "Gewitter vorhergesagt. Lieber drinnen oder an einem anderen Tag.",
-    "weekDone": "{{done}} von {{count}} geschafft",
-    "weekGoal_one": "Geplant ist diese Woche eine Einheit, dein Wochenziel: {{goal}}.",
-    "weekGoal_other": "Geplant sind diese Woche {{count}} Einheiten, dein Wochenziel: {{goal}}.",
-    "weekFree_one": "{{count}} Einheit gemacht",
-    "weekFree_other": "{{count}} Einheiten gemacht",
-    "weekExtra_one": "Und eine dazu, die nicht geplant war.",
-    "weekExtra_other": "Und {{count}} dazu, die nicht geplant waren.",
     "dayState": {
       "done": "geschafft",
       "planned": "geplant",
@@ -192,6 +194,26 @@
     },
     "why": "Warum das?",
     "km": "Wie viele Kilometer waren es?"
+  },
+  "news": {
+    "close": "Nicht jetzt",
+    "away": "Alles klar. Mehr gibt es unter „Entdecken“.",
+    "level": {
+      "eyebrow": "Neu diese Woche",
+      "title": "Level {{level}} erreicht",
+      "text": "Das kam durch das, was du gemacht hast. Ein Level geht nie verloren.",
+      "open": "Fortschritt ansehen"
+    },
+    "record": {
+      "eyebrow": "Deine letzte Woche als Platte",
+      "title": "„{{name}}“ ist fertig",
+      "text": "Alles, was du letzte Woche gemacht hast, spielt darauf.",
+      "open": "Anhören"
+    },
+    "try": {
+      "eyebrow": "Diese Woche mal etwas Neues?",
+      "open": "Ansehen"
+    }
   },
   "path": {
     "title": "Entdecken",
@@ -313,7 +335,7 @@
     "title": "Deine Woche mit Bewegung, ohne Grübeln",
     "likes": {
       "title": "Was machst du gern?",
-      "intro": "Daraus wird deine erste Woche. Geplant wird nur, was du antippst.",
+      "intro": "Geplant wird nur, was du antippst.",
       "none": "Nichts dabei? Dann bekommst du Einheiten für zu Hause.",
       "more": "Mehr Sportarten zeigen",
       "tell_one": "Das kommt in deine Woche: {{sports}}.",
@@ -321,7 +343,7 @@
       "other": "Noch etwas anderes? Zum Beispiel Radfahren, Spinning, Handball oder Wandern",
       "choose": "Sportart wählen",
       "add": "Hinzufügen",
-      "own": "{{sports}}: meist mit eigenen Terminen. Trag sie im nächsten Schritt ein, der Rest wird darum herum geplant."
+      "own": "{{sports}}: Wann ist es? Der Rest wird darum herum geplant."
     },
     "tiles": {
       "mtb": {
@@ -375,7 +397,7 @@
     },
     "times": {
       "title": "Wann hättest du Zeit?",
-      "intro": "Möglichkeiten, noch keine Termine. Lieber eine zu viel.",
+      "intro": "Möglichkeiten, noch keine Termine. Jede Woche anders? Wähl alles, was öfter geht.",
       "parts": {
         "morning": "morgens",
         "noon": "mittags",
@@ -390,9 +412,8 @@
       "tellRoom": "{{days}} Tage gehen, {{count}} werden geplant. Der Rest bleibt frei zum Verschieben.",
       "tellFull_one": "Ein Tag, ein Termin: Mit einem Tag mehr verschiebst du leichter.",
       "tellFull_other": "{{count}} Tage, {{count}} Termine: Mit einem Tag mehr verschiebst du leichter.",
-      "changing": "Jede Woche anders? Wähl alles, was öfter geht.",
       "howLong": "Wie lange meistens?",
-      "autoLength": "Weekbeat wählt (rund {{count}} Min.)"
+      "autoLength": "Weekbeat wählt"
     },
     "week": {
       "title": "Deine erste Woche",
@@ -453,42 +474,43 @@
     },
     "wishes": {
       "title": "Wie soll Weekbeat für dich sein?",
-      "intro": "Es ist schon etwas angekreuzt. Passt es, geh einfach weiter. Unter „Ich“ änderst du es jederzeit.",
+      "intro": "Passt es, geh einfach weiter.",
       "level": {
         "title": "Wie viel Übung hast du?",
         "new": {
           "name": "Ich fange an, oder wieder an",
-          "text": "Fahrten und Läufe werden ohne flotte Einlagen geplant."
+          "text": "Ohne flotte Einlagen beim Fahren und Laufen",
+          "short": "Weekbeat fängt kurz an und schlägt nach und nach etwas mehr vor. Ohne flotte Einlagen beim Fahren und Laufen"
         },
         "regular": {
           "name": "Ich trainiere schon regelmäßig",
-          "text": "Ab und zu ist etwas Flottes dabei: beim Radfahren und auf dem Weg zu einem großen Ziel."
+          "text": "Ab und zu etwas Flottes, beim Radfahren und für ein großes Ziel"
         }
       },
       "plan": {
         "title": "Wer macht jede Woche den Anfang?",
         "self": {
           "name": "Ich",
-          "text": "Du tippst auf „Woche planen“, wenn du planen möchtest."
+          "text": "Du tippst auf „Woche planen“."
         },
         "auto": {
           "name": "Weekbeat",
-          "text": "Der Vorschlag steht schon da, wenn du deine Woche öffnest. Geplant ist nur, was du bestätigst."
+          "text": "Der Vorschlag steht schon da. Geplant ist nur, was du bestätigst."
         }
       },
       "mood": {
         "title": "Wie verspielt darf es sein?",
         "plain": {
           "name": "Schlicht",
-          "text": "Dein Plan, dein Wochenziel und wie die letzten Wochen liefen. Sonst nichts."
+          "text": "Dein Plan und dein Wochenziel, sonst nichts"
         },
         "play": {
           "name": "Mit Spiel",
-          "text": "Dazu Punkte, Abzeichen, Geschichten und Musik, ab und zu ein kleiner Scherz."
+          "text": "Dazu Punkte, Geschichten, Musik und mal ein Scherz"
         },
         "cheeky": {
           "name": "Mit Spiel und frech",
-          "text": "Wie „Mit Spiel“, nur mit frecheren Sprüchen. Nie über deinen Körper."
+          "text": "Dazu freche Sprüche, nie über deinen Körper"
         }
       },
       "garmin": {
@@ -496,7 +518,18 @@
         "yes": "Am Ende geht es direkt zum Verbinden. Dann zählen aufgezeichnete Einheiten, ohne dass du sie eintippst. Abgerufen wird erst etwas, wenn du dort zustimmst.",
         "no": "Kein Problem: Du hakst deine Einheiten einfach ab."
       }
-    }
+    },
+    "again": {
+      "title": "Deine Antworten",
+      "intro": "Ändere nur, was nicht mehr passt.",
+      "save": "Speichern",
+      "goal": "Dein Wochenziel hat mehrere Teile. Du änderst es unter „Ich“.",
+      "saved": "Gespeichert. Geplantes bleibt, neue Vorschläge richten sich danach.",
+      "row": "Ändern, was nicht mehr passt. Nichts wird gelöscht.",
+      "rowTitle": "Fragen vom Anfang",
+      "coach": "Deine Freeletics-Tage änderst du unter „Eigener Plan“."
+    },
+    "person": "Fragen an {{name}}. Tipp an, was am besten passt."
   },
   "fixed": {
     "title": "Feste Termine, z. B. Training oder Kurs",
@@ -606,7 +639,10 @@
     "collectTarget": "Das Ziel muss eine ganze Zahl von 1 bis 100000 sein.",
     "collectYear": "Bitte dieses oder das nächste Jahr wählen.",
     "collectDays": "Mehr Tage hat das Jahr nicht.",
-    "collectMany": "Mehr Sammelziele gehen nicht gleichzeitig. Beende zuerst eines."
+    "collectMany": "Mehr Sammelziele gehen nicht gleichzeitig. Beende zuerst eines.",
+    "aimDay": "Bitte einen Tag wählen, der noch kommt.",
+    "aimMany": "Es können höchstens sechs Ziele warten. Beende zuerst eines.",
+    "journey": "Bitte etwas zum Lernen wählen."
   },
   "data": {
     "title": "Deine Daten",
@@ -1097,7 +1133,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum), welche Neuigkeiten auf „Heute“ du schon geöffnet oder weggelegt hast (mit der Woche) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -1126,7 +1162,7 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 28. Dezember 2026",
+    "updated": "Stand: 30. Dezember 2026",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {
@@ -1996,7 +2032,6 @@
     "notTodayLabel": "Heute nicht: {{name}}",
     "inWeek": "Kurz üben: {{name}}",
     "notToday": "Heute nicht",
-    "list": "Kurz üben",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
     "suggested": "Weil du gerade „{{journey}}“ lernst.",
     "donePlain": "Satz drin."
@@ -2026,7 +2061,31 @@
     "title": "Wann?",
     "text": "Ein sauberer Satz, zum Beispiel an diesen Tagen: {{name}}.",
     "suggested": "Das ist nur ein Vorschlag. Tipp die Tage an, die dir passen.",
-    "planned": "Eingesteckt. In deiner Woche: {{days}}."
+    "planned": "Eingesteckt. In deiner Woche: {{days}}.",
+    "break": "Eine kurze Pause, {{min}} bis {{max}} Minuten. Sie zählt nicht als Einheit.",
+    "which": "Welche Pause?",
+    "part": "Wann am Tag?",
+    "any": "Egal",
+    "inWeek": "In deiner Woche",
+    "on": "{{day}}: {{name}}",
+    "onPart": {
+      "morning": "{{day}}, morgens: {{name}}",
+      "noon": "{{day}}, mittags: {{name}}",
+      "evening": "{{day}}, abends: {{name}}"
+    },
+    "offLabel": "Entfernen: {{name}}",
+    "choose": "Tage wählen",
+    "more": "Weitere Tage",
+    "sport": "Wenn du magst, gleich mit Termin. Ohne Tag bleibt deine Woche, wie sie ist.",
+    "sportDay_one": "{{day}} um {{time}} Uhr, {{count}} Min.",
+    "sportDay_other": "{{day}} um {{time}} Uhr, {{count}} Min."
+  },
+  "breakCard": {
+    "set": "Pause gemacht · {{count}} Min.",
+    "setLabel": "Pause gemacht · {{count}} Min.: {{name}}",
+    "done": "Pause drin.",
+    "minutes": "Wie lang war sie?",
+    "short": "Kurze Pause: {{name}}"
   },
   "song": {
     "title": "Dein Song",
@@ -2558,7 +2617,8 @@
       "long": "lang",
       "easy": "locker",
       "brisk": "flott"
-    }
+    },
+    "freeTime": "Deine freien Zeiten reichen für etwa {{km}} km am Stück. Weiter geht es, wenn du irgendwo länger Zeit hast."
   },
   "collect": {
     "title": "Sammelziele",
@@ -2812,8 +2872,9 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
-    "restsDays": "Geplante Übungstage dafür werden frei.",
-    "freed": "Die geplanten Übungstage sind wieder frei."
+    "restsGoal": "„{{name}}“ ist dein Ziel. Es ruht dann, bis du es wieder einsteckst.",
+    "restsDays": "Was dafür geplant war, wird frei.",
+    "freed": "Was dafür geplant war, ist wieder frei."
   },
   "crate": {
     "title": "Plattenkiste",
@@ -2922,7 +2983,9 @@
       "tag": "Sport",
       "rests": "ruht gerade",
       "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
-    }
+    },
+    "tried": "Schon ausprobiert",
+    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast."
   },
   "stage": {
     "goal": "Dein Ziel",
@@ -2981,5 +3044,107 @@
       "strong-calm": "Yoga oder Beweglichkeit",
       "stretch-lift": "Krafttraining"
     }
+  },
+  "aim": {
+    "yours": "Dein Ziel",
+    "open": "Noch offen",
+    "choose": "Ziel wählen",
+    "chooseLabel": "Ziel wählen",
+    "change": "Ändern",
+    "changeLabel": "Ziel: Ändern",
+    "until": "bis {{date}}",
+    "with": "mit {{who}}",
+    "due": {
+      "over": "Der Tag ist vorbei. Wie weiter?",
+      "reached": "Geschafft! Wie weiter?",
+      "look": "Passt es noch?"
+    },
+    "page": "Dein Ziel",
+    "intro": "Eins führt, die anderen warten. Dein Wochenziel bleibt, wie es ist.",
+    "ask": {
+      "first": "Was willst du?",
+      "intro": "Tipp an, was am besten passt. Ändern geht jederzeit.",
+      "over": "Der Tag ist vorbei. Such dir etwas Neues aus, oder lass es erst mal offen.",
+      "reached": "Geschafft! Such dir etwas Neues aus, oder mach einfach weiter.",
+      "look": "Heute wolltest du noch einmal hinsehen. Passt es, bleibt alles so."
+    },
+    "kinds": {
+      "fitter": {
+        "name": "Fitter werden",
+        "text": "Regelmäßig und gut gemischt"
+      },
+      "sport": {
+        "name": "In einem Sport besser werden",
+        "text": "Er kommt etwas öfter dran"
+      },
+      "day": {
+        "name": "Einen großen Tag schaffen",
+        "text": "Ein Lauf, eine Tour, ein Turnier"
+      },
+      "skill": {
+        "name": "Etwas Neues können",
+        "text": "Zum Beispiel einen Liegestütz"
+      },
+      "number": {
+        "name": "Eine Zahl schaffen",
+        "text": "Zum Beispiel 50 Einheiten"
+      },
+      "week": {
+        "name": "Einfach meine Woche",
+        "text": "Ein Plan, kein großes Ziel"
+      },
+      "open": {
+        "name": "Weiß ich noch nicht",
+        "text": "Das Ziel kann warten"
+      }
+    },
+    "title": {
+      "sport": "Besser werden: {{what}}",
+      "day": "Großer Tag: {{what}}",
+      "skill": "Können: {{what}}"
+    },
+    "which": {
+      "sport": "Welcher Sport?",
+      "day": "Welcher Tag?",
+      "name": "Wie heißt er? (optional)",
+      "dayWith": "Welcher Sport? (optional)",
+      "skill": "Was möchtest du können?",
+      "target": "Wie viel?",
+      "counts": "Wovon?"
+    },
+    "pick": "Bitte wählen",
+    "noSport": "Keiner davon",
+    "more": "Bis wann, mit wem?",
+    "untilLabel": "Bis wann? (optional)",
+    "withLabel": "Mit wem? (optional)",
+    "lookLabel": "Wann willst du noch einmal hinsehen? (optional)",
+    "does": {
+      "fitter": "Weekbeat mischt deine Vorschläge wie bisher aus allem, was du magst.",
+      "sport": "Dieser Sport kommt in neuen Vorschlägen etwas öfter dran, solange das Ziel vorn steht.",
+      "day": "Der Tag steht oben, mit der Zeit bis dahin. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
+      "skill": "Die Schritte dafür stehen unter „Heute“ und „Entdecken“. Was du bisher gelernt hast, macht Platz und bleibt gespeichert.",
+      "number": "Ab heute zählt mit, was du einträgst und abhakst.",
+      "week": "Weekbeat schlägt dir jede Woche passende Einheiten vor, mehr nicht.",
+      "open": "Du planst einfach deine Woche. Wenn dir etwas einfällt, tippst du oben auf „Ziel wählen“."
+    },
+    "stays": "Geplante Einheiten, dein Wochenziel und alles Erledigte bleiben. Nur neue Vorschläge richten sich danach.",
+    "addDistance": "Strecke eintragen und den Weg dorthin planen",
+    "toWay": "Den Weg dorthin ansehen",
+    "other": "Etwas anderes nach vorn",
+    "adjust": "Ziel anpassen",
+    "end": "Beenden",
+    "endLabel": "{{name}}: Beenden",
+    "front": "Nach vorn",
+    "frontLabel": "{{name}}: Nach vorn",
+    "before": {
+      "title": "Und „{{name}}“?",
+      "waits": "Wartet",
+      "over": "Ist vorbei"
+    },
+    "saved": "Gespeichert. An deiner Woche ändert sich nichts von selbst.",
+    "ended": "Beendet. Alles Erledigte bleibt.",
+    "waiting": "Diese Ziele warten",
+    "past": "Frühere Ziele",
+    "questions": "Alle Fragen noch einmal beantworten"
   }
 }

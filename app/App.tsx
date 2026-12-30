@@ -41,7 +41,10 @@ import { ME_HASH, mePartFromHash } from './mePages.ts';
 import { PATH_HASH, isBlockHash, isJourneyHash, isPathHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
-import { askFromHash } from './askHash.ts';
+import { AIM_HASH, QUESTIONS_HASH } from './aim.ts';
+import { AimPage } from './pages/AimPage.tsx';
+import { Questions } from './pages/Questions.tsx';
+import { askFromHash, dayFromHash } from './askHash.ts';
 import { OTHER_HASH, SUGGEST_HASH, SUNDAY_HASH } from './sunday.ts';
 import { TRACK_HASH } from './trackData.ts';
 import { workoutIdFromHash } from './workout.ts';
@@ -52,6 +55,7 @@ import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { WEEKS_HASH } from './weeksPage.ts';
 import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
+import { useKeepFocus } from './keepFocus.ts';
 
 type Page =
   | Tab
@@ -76,7 +80,9 @@ type Page =
   | 'collect'
   | 'adventure'
   | 'mix'
-  | 'season';
+  | 'season'
+  | 'aim'
+  | 'questions';
 
 const PAGES: Record<string, Page> = {
   '#/woche': 'week',
@@ -111,10 +117,13 @@ function pageFromHash(hash: string): Page {
   if (isJourneyHash(hash)) return 'journey';
   if (isRhythmHash(hash)) return 'rhythm';
   if (isPathHash(hash)) return 'path';
+  if (hash === AIM_HASH) return 'aim';
+  if (hash === QUESTIONS_HASH) return 'questions';
   if (askFromHash(hash)) return 'week';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
   if (mePartFromHash(hash)) return 'settings';
+  if (dayFromHash(hash)) return 'week';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
 }
 
@@ -224,6 +233,8 @@ export function App() {
       journey: t('journey.title'),
       rhythm: t('path.rhythm.title'),
       block: t('practice.title'),
+      aim: t('aim.page'),
+      questions: t('setup.again.title'),
     };
     // Detail pages name the tab after their own content.
     if ((page === 'exercise' || page === 'workout') && !inSetup) return;
@@ -232,6 +243,8 @@ export function App() {
         ? t('setup.title')
         : t('app.pageTitle', { page: name[page] });
   }, [t, page, inSetup]);
+
+  useKeepFocus();
 
   const showNav = Boolean(household) && !setupActive;
 
@@ -280,7 +293,7 @@ export function App() {
           ) : page === 'me' ? (
             <Me profiles={profiles} active={active} />
           ) : page === 'settings' && active ? (
-            <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} active={active} />
+            <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} active={active} onSelect={select} />
           ) : page === 'exercises' ? (
             <Exercises activeId={active?.id} />
           ) : page === 'exercise' ? (
@@ -293,15 +306,20 @@ export function App() {
             <OwnPlan key={active.id} profile={active} />
           ) : page === 'weeks' && active ? (
             <Weeks key={active.id} profile={active} />
+          ) : page === 'aim' && active ? (
+            <AimPage key={active.id} profile={active} />
+          ) : page === 'questions' && active ? (
+            <Questions key={active.id} profile={active} />
           ) : page === 'places' && active ? (
             <Places profiles={profiles} activeId={active.id} />
           ) : !active ? null : page === 'week' ? (
             <WeekView
-              key={askFromHash(hash) ? hash : 'week'}
+              key={askFromHash(hash) || dayFromHash(hash) ? hash : 'week'}
               profile={active}
               suggest={hash === SUGGEST_HASH}
               different={hash === OTHER_HASH}
               ask={askFromHash(hash)}
+              day={dayFromHash(hash)}
             />
           ) : page === 'sunday' ? (
             <Sunday key={active.id} profile={active} />

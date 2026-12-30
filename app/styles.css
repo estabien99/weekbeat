@@ -2658,6 +2658,10 @@ button.journey-node[aria-pressed='true'] {
   padding: 0;
 }
 .snack-days li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   padding: 4px 0 4px 12px;
   border-left: 4px solid var(--warm);
   margin-bottom: 6px;
@@ -3042,25 +3046,15 @@ button.fork-choice[aria-pressed='true'] {
   color: inherit;
 }
 
-/* Heute (#220): the week in seven marks, the same three looks as in the setup. */
+/* The week in one line and seven days (#288), the same on every page. */
+.week-card {
+  container-type: inline-size;
+}
 .week-card h3 {
   font-size: 1.25rem;
 }
-.week-dots {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(2em, 1fr));
-  gap: 4px;
-}
-.week-dots li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  font-size: 0.875rem;
-}
-.week-dots .now {
+.week-sum {
+  margin-block: 4px 8px;
   font-weight: 700;
 }
 .day-mark {
@@ -3220,6 +3214,50 @@ button.fork-choice[aria-pressed='true'] {
   gap: 4px 12px;
   color: inherit;
   text-decoration: none;
+}
+
+/* The goal in front, on top of the three main pages (#288). */
+.aim-line {
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.aim-line p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.aim-line a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+}
+.aim-about {
+  padding: 12px 0 4px;
+}
+.aim-number {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 12px;
+}
+.aim-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aim-list > li {
+  display: grid;
+  gap: 8px;
 }
 
 /* An own training plan (#230). */

@@ -6,6 +6,7 @@ import { journeys } from '../exercises/journeys/index.ts';
 import { db } from './db.ts';
 import { loadJourneyData } from './journeyData.ts';
 import { mixerOf } from './mixer.ts';
+import { saveAim } from './aim.ts';
 import { plugIn, plugNotes, unplugOf, type Pluggable } from './plugIn.ts';
 
 const today = '2026-11-18';
@@ -68,6 +69,11 @@ describe('plugging into the mixer (#230)', () => {
     expect((await desk()).notes(skill('push-up'))).toEqual(['mixer.resumes', 'mixer.rests Bridge']);
   });
 
+  it('says so when the skill that makes room is the goal (#288)', async () => {
+    await saveAim(db, id, { kind: 'skill', journeyId: 'push-up' }, today);
+    expect((await desk()).notes(skill('bridge'))).toEqual(['mixer.restsGoal Push-up']);
+  });
+
   const days = async () => (await db.plannedSnacks.toArray()).map((s) => `${s.exerciseId} ${s.on}`).sort();
   const push = { exerciseId: 'incline-push-up', on: ['2026-11-18', '2026-11-20'] };
   const bridge = { exerciseId: 'glute-bridge', on: ['2026-11-19'] };
@@ -108,6 +114,27 @@ describe('plugging into the mixer (#230)', () => {
     expect((await plugIn(routine('strength-basics'), id, today)).pad).toBe('rhythm');
     expect((await plugIn(routine('active-breaks'), id, today)).pad).toBe('breaks');
     expect((await desk()).ids).toEqual(expect.arrayContaining(['rhythm', 'breaks']));
+  });
+
+  it('puts breaks on the chosen days, frees them with the routine, and takes it back (#288)', async () => {
+    const on = ['2026-11-18', '2026-11-20'];
+    const breaks = async () => (await db.plannedSnacks.toArray()).map((s) => `${s.routineId} ${s.on} ${s.part}`).sort();
+    const walks = ['brisk-walk 2026-11-18 noon', 'brisk-walk 2026-11-20 noon'];
+    await plugIn(routine('active-breaks'), id, today, { routineId: 'brisk-walk', on, part: 'noon' });
+    expect(await breaks()).toEqual(walks);
+    // Another routine for breaks makes room for its own days.
+    expect((await desk()).notes(routine('stair-snacks'))).toEqual(['mixer.ends Active breaks', 'mixer.restsDays']);
+    const { undo } = await plugIn(routine('stair-snacks'), id, today, { routineId: 'stairs', on: ['2026-11-18'] });
+    expect(await breaks()).toEqual(['stairs 2026-11-18 undefined']);
+    await undo();
+    expect(await breaks()).toEqual(walks);
+    // A skill on the same days leaves them alone.
+    await plugIn(skill('push-up'), id, today, push);
+    const { pad, profile } = await desk();
+    const out = await unplugOf(pad('breaks'), profile, '2026-11-19')!();
+    expect([out.freed, (await db.plannedSnacks.toArray()).length]).toEqual([1, 3]);
+    await out.undo();
+    expect((await db.plannedSnacks.toArray()).length).toBe(4);
   });
 
   it('takes each pad off and brings the very same back', async () => {

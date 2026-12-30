@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { healthHold, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
+import { AIM_HASH, QUESTIONS_HASH } from '../aim.ts';
 import { EXERCISES_HASH } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { meHash } from '../mePages.ts';
@@ -30,6 +31,8 @@ export function MeLinks({ profiles }: { profiles: Profile[] }) {
       title: t('me.links.people'),
       text: new Intl.ListFormat(locale, { type: 'conjunction' }).format(profiles.map((p) => p.name)),
     },
+    { href: AIM_HASH, title: t('aim.page'), text: t('aim.intro') },
+    { href: QUESTIONS_HASH, title: t('setup.again.rowTitle'), text: t('setup.again.row') },
     { href: meHash('mix'), title: t('band.title'), text: t('me.links.mixText') },
     { href: OWN_PLAN_HASH, title: t('ownPlan.title'), text: t('ownPlan.linkText') },
     { href: '#/orte', title: t('nav.places'), text: t('me.links.placesText') },

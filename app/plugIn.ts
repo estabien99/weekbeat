@@ -21,29 +21,51 @@ import {
   type Lang,
   type PlannedSnack,
   type Profile,
+  type SnackPart,
 } from '../core/index.ts';
 import type { CrateRecord } from './crate.ts';
 import { db } from './db.ts';
 import type { Pad } from './mixer.ts';
 import type { PathWorld } from './practiceData.ts';
-import { comingSnacks } from './whenDays.ts';
+import { comingBreaks, comingSnacks } from './whenDays.ts';
 
 /** Records that go onto the mixer with one tap; goals need numbers first, the rest has a page of its own. */
 export type Pluggable = CrateRecord & { kind: 'journey' | 'routine' };
 export const pluggable = (r: CrateRecord): r is Pluggable => r.kind === 'journey' || r.kind === 'routine';
 
-/** The answer to "When?": days for the skill's open step. */
-export interface Practice {
-  exerciseId: Id;
-  on: IsoDate[];
-}
+/** The answer to "When?": days for the skill's open step, or for short breaks. */
+export type Practice = { on: IsoDate[]; part?: SnackPart } & (
+  { exerciseId: Id; routineId?: undefined } | { routineId: Id; exerciseId?: undefined }
+);
 
-/** Takes the coming practice days of skills off the week and returns them. */
-async function freeDays(profileId: Id, journeyIds: readonly Id[], today: IsoDate): Promise<PlannedSnack[]> {
-  const all = await db.plannedSnacks.where('profileId').equals(profileId).toArray();
-  const gone = journeyIds.flatMap((id) => comingSnacks(all, id, today));
+const snacksOf = (profileId: Id) => db.plannedSnacks.where('profileId').equals(profileId).toArray();
+
+/** Takes coming practice or breaks off the week and returns them. */
+async function freeDays(
+  profileId: Id,
+  which: (all: readonly PlannedSnack[]) => PlannedSnack[],
+): Promise<PlannedSnack[]> {
+  const gone = which(await snacksOf(profileId));
   for (const s of gone) await removeSnack(db, s.id);
   return gone;
+}
+
+/** Puts practice or breaks on their days and returns what is new there. */
+export async function putOnDays(profileId: Id, when: Practice, journeyId?: Id): Promise<Id[]> {
+  const before = new Set((await snacksOf(profileId)).map((s) => s.id));
+  const { on: days, part } = when;
+  await planSnacks(
+    db,
+    profileId,
+    days.map((on) => ({
+      on,
+      ...(part ? { part } : {}),
+      ...(when.routineId !== undefined
+        ? { routineId: when.routineId }
+        : { exerciseId: when.exerciseId, ...(journeyId ? { journeyId } : {}) }),
+    })),
+  );
+  return (await snacksOf(profileId)).map((s) => s.id).filter((id) => !before.has(id));
 }
 const tables = [db.profiles, db.journeyRuns, db.pathEnrollments, db.plannedSnacks];
 const awake = async (profileId: Id) =>
@@ -70,26 +92,16 @@ export async function plugIn(
     if (record.kind === 'journey') {
       const journeyId = record.journey.id;
       await plugInJourney(db, profileId, journeyId, today, rhythmPathOf(record.journey));
-      freed = await freeDays(
-        profileId,
-        runs.map((r) => r.journeyId).filter((id) => id !== journeyId),
-        today,
-      );
-      if (when) {
-        const ids = async () =>
-          (await db.plannedSnacks.where('profileId').equals(profileId).toArray()).map((s) => s.id);
-        const before = new Set(await ids());
-        await planSnacks(
-          db,
-          profileId,
-          when.on.map((on) => ({ exerciseId: when.exerciseId, on, journeyId })),
-        );
-        added = (await ids()).filter((id) => !before.has(id));
-      }
+      const others = runs.map((r) => r.journeyId).filter((id) => id !== journeyId);
+      freed = await freeDays(profileId, (all) => others.flatMap((id) => comingSnacks(all, id, today)));
+      if (when) added = await putOnDays(profileId, when, journeyId);
       pad = 'skill';
     } else {
       await enrollPath(db, profileId, record.path.id, today);
-      pad = record.path.kind === 'micro' ? 'breaks' : 'rhythm';
+      const breaks = record.path.kind === 'micro';
+      if (breaks) freed = await freeDays(profileId, (all) => comingBreaks(all, today));
+      if (when) added = await putOnDays(profileId, when);
+      pad = breaks ? 'breaks' : 'rhythm';
     }
     const undo = () =>
       db.transaction('rw', tables, async () => {
@@ -100,8 +112,8 @@ export async function plugIn(
             db,
             runs.map((r) => r.id),
           );
-          await planSnacks(db, profileId, freed);
         }
+        await planSnacks(db, profileId, freed);
         for (const id of await walking(profileId)) if (!paths.includes(id)) await leavePath(db, id, today);
         for (const id of paths) await rejoinPath(db, id);
       });
@@ -131,7 +143,8 @@ export function plugNotes(
     pathById(activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind, kind)?.pathId ?? '');
   if (record.kind === 'routine') {
     const now = running(record.path.kind === 'micro' ? 'micro' : undefined);
-    return now ? [t('mixer.ends', { name: now.name[lang] })] : [];
+    const frees = record.path.kind === 'micro' && comingBreaks(snacks, today).length > 0;
+    return [...(now ? [t('mixer.ends', { name: now.name[lang] })] : []), ...(frees ? [t('mixer.restsDays')] : [])];
   }
   const known = runs.some((r) => r.journeyId === record.journey.id);
   const brings = !known && !running() && pathById(rhythmPathOf(record.journey));
@@ -139,7 +152,9 @@ export function plugNotes(
   return [
     ...(known ? [t('mixer.resumes')] : []),
     ...(brings ? [t('journey.withRhythm', { name: brings.name[lang] })] : []),
-    ...(rests ? [t('mixer.rests', { name: rests.name[lang] })] : []),
+    ...(rests
+      ? [t(rests.id === profile.aim?.journeyId ? 'mixer.restsGoal' : 'mixer.rests', { name: rests.name[lang] })]
+      : []),
     ...(rests && comingSnacks(snacks, rests.id, today).length > 0 ? [t('mixer.restsDays')] : []),
   ];
 }
@@ -158,11 +173,7 @@ export function unplugOf(pad: Pad, profile: Profile, today: string): (() => Prom
         db.transaction('rw', tables, async () => {
           const runs = await awake(profile.id);
           const ids = await restJourneys(db, profile.id);
-          const freed = await freeDays(
-            profile.id,
-            runs.map((r) => r.journeyId),
-            today,
-          );
+          const freed = await freeDays(profile.id, (all) => runs.flatMap((r) => comingSnacks(all, r.journeyId, today)));
           return {
             freed: freed.length,
             undo: () =>
@@ -173,10 +184,20 @@ export function unplugOf(pad: Pad, profile: Profile, today: string): (() => Prom
           };
         });
     case 'rhythm':
-      return async () => {
-        await leavePath(db, pad.enrollment.id, today);
-        return { undo: () => rejoinPath(db, pad.enrollment.id) };
-      };
+      return () =>
+        db.transaction('rw', tables, async () => {
+          await leavePath(db, pad.enrollment.id, today);
+          const breaks = pathById(pad.enrollment.pathId)?.kind === 'micro';
+          const freed = breaks ? await freeDays(profile.id, (all) => comingBreaks(all, today)) : [];
+          return {
+            freed: freed.length,
+            undo: () =>
+              db.transaction('rw', tables, async () => {
+                await rejoinPath(db, pad.enrollment.id);
+                await planSnacks(db, profile.id, freed);
+              }),
+          };
+        });
     case 'big':
       // On the day itself it could not be set again.
       return pad.goal.date > today

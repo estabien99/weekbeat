@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
-  addProfile,
   getAvailability,
   getHousehold,
   isMix,
@@ -17,7 +16,6 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { DataCard } from '../components/DataCard.tsx';
-import { HealthCheck } from '../components/HealthCheck.tsx';
 import { HealthPauseCard } from '../components/HealthPauseCard.tsx';
 import { StartOverCard } from '../components/StartOverCard.tsx';
 import { WeatherCard } from '../components/WeatherCard.tsx';
@@ -31,9 +29,9 @@ import { GearCard } from '../components/GearCard.tsx';
 import { Interview } from '../components/Interview.tsx';
 import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { Band } from './Band.tsx';
+import { Setup } from './Setup.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
 import { ME_HASH, type MePart } from '../mePages.ts';
-import { emptyProfile } from '../profileDefaults.ts';
 import { db } from '../db.ts';
 import { LANGS, setLang } from '../i18n/index.ts';
 import { isUnnamed, who } from '../person.ts';
@@ -42,19 +40,41 @@ type Editing =
   | { kind: 'new' }
   | { kind: 'ownName' }
   | { kind: 'edit'; id: Id }
-  | { kind: 'health'; id: Id }
-  | { kind: 'times'; id: Id; next?: 'prefs' }
+  | { kind: 'times'; id: Id }
   | { kind: 'prefs'; id: Id }
   | null;
 
 /** One page behind "Ich" (#190). Cards with a title of their own need no second one on the page. */
-export function Settings({ part, profiles, active }: { part: MePart; profiles: Profile[]; active: Profile }) {
+export function Settings({
+  part,
+  profiles,
+  active,
+  onSelect,
+}: {
+  part: MePart;
+  profiles: Profile[];
+  active: Profile;
+  onSelect: (id: Id) => void;
+}) {
   const { t } = useTranslation();
   const household = useLiveQuery(() => getHousehold(db), []);
   // Opened from further down another page: start at the top (braces: see PathDetail).
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [part]);
+  /** Somebody who joins answers the same questions as the first person (#288). */
+  const [joining, setJoining] = useState<string>();
+  if (joining)
+    return (
+      <Setup
+        person={{ name: joining, onBack: () => setJoining(undefined) }}
+        onStart={() => undefined}
+        onDone={(id, target = '#/') => {
+          onSelect(id);
+          location.hash = target;
+        }}
+      />
+    );
   const own = part === 'health' ? 'health.title' : part === 'gear' ? 'gear.title' : undefined;
   return (
     <section aria-labelledby="settings-title" className="stack">
@@ -67,7 +87,7 @@ export function Settings({ part, profiles, active }: { part: MePart; profiles: P
       {part === 'health' ? (
         <HealthPauseCard profiles={profiles} />
       ) : part === 'people' ? (
-        <PeopleCard profiles={profiles} />
+        <PeopleCard profiles={profiles} onJoin={setJoining} />
       ) : part === 'mix' ? (
         <Band key={active.id} profile={active} />
       ) : part === 'gear' ? (
@@ -116,9 +136,8 @@ function LanguageCard() {
   );
 }
 
-function PeopleCard({ profiles }: { profiles: Profile[] }) {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+function PeopleCard({ profiles, onJoin }: { profiles: Profile[]; onJoin: (name: string) => void }) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState<Editing>(null);
   const unnamed = profiles.find(isUnnamed);
   return (
@@ -179,34 +198,30 @@ function PeopleCard({ profiles }: { profiles: Profile[] }) {
         </button>
       )}
       {editing?.kind === 'ownName' && unnamed && (
-        <OwnName profile={unnamed} onDone={() => setEditing({ kind: 'new' })} onCancel={() => setEditing(null)} />
-      )}
-      {editing?.kind === 'new' && (
-        <PersonForm
-          title={t('settings.addPerson')}
-          initial={emptyProfile(lang)}
+        <NameForm
+          key="own"
+          title={t('settings.ownName.title')}
+          why={t('settings.ownName.why')}
+          label={t('settings.ownName.label')}
           onCancel={() => setEditing(null)}
-          onSubmit={async (v) => {
-            const p = await addProfile(db, v);
-            setEditing({ kind: 'health', id: p.id });
+          onSubmit={async (name) => {
+            await updateProfile(db, unnamed.id, { ...editable(unnamed), name }, toIsoDate(new Date()));
+            setEditing({ kind: 'new' });
           }}
         />
       )}
+      {editing?.kind === 'new' && (
+        <NameForm
+          key="new"
+          title={t('settings.addPerson')}
+          why={t('settings.newPerson')}
+          label={t('profile.name')}
+          onCancel={() => setEditing(null)}
+          onSubmit={onJoin}
+        />
+      )}
       {editing?.kind === 'edit' && <PersonEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
-      {editing?.kind === 'health' && (
-        <NewPersonHealth
-          id={editing.id}
-          profiles={profiles}
-          onDone={() => setEditing({ kind: 'times', id: editing.id, next: 'prefs' })}
-        />
-      )}
-      {editing?.kind === 'times' && (
-        <TimesEdit
-          id={editing.id}
-          profiles={profiles}
-          onClose={() => setEditing(editing.next === 'prefs' ? { kind: 'prefs', id: editing.id } : null)}
-        />
-      )}
+      {editing?.kind === 'times' && <TimesEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
       {editing?.kind === 'prefs' && <PrefsEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -220,8 +235,20 @@ const editable = (p: Profile): NewProfile => ({
   sessionMin: p.preferredSessionMin,
 });
 
-/** The setup asked no name (#220); with a second person both need one, so the first is asked here. */
-function OwnName({ profile, onDone, onCancel }: { profile: Profile; onDone: () => void; onCancel: () => void }) {
+/** The setup asked no name (#220); with a second person both need one, so the first is asked here too. */
+function NameForm({
+  title,
+  why,
+  label,
+  onSubmit,
+  onCancel,
+}: {
+  title: string;
+  why: string;
+  label: string;
+  onSubmit: (name: string) => void | Promise<void>;
+  onCancel: () => void;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const [name, setName] = useState('');
@@ -234,15 +261,14 @@ function OwnName({ profile, onDone, onCancel }: { profile: Profile; onDone: () =
       setError(true);
       return;
     }
-    await updateProfile(db, profile.id, { ...editable(profile), name }, toIsoDate(new Date()));
-    onDone();
+    await onSubmit(name.trim());
   };
   return (
     <form className="subcard" onSubmit={(e) => void submit(e)} noValidate>
-      <h4>{t('settings.ownName.title')}</h4>
-      <p className="muted">{t('settings.ownName.why')}</p>
+      <h4>{title}</h4>
+      <p className="muted">{why}</p>
       <div className="field">
-        <label htmlFor={`${id}-name`}>{t('settings.ownName.label')}</label>
+        <label htmlFor={`${id}-name`}>{label}</label>
         <input
           id={`${id}-name`}
           ref={field}
@@ -287,19 +313,6 @@ function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; on
         onClose();
       }}
     />
-  );
-}
-
-/** A new person answers the health self-check before their times and preferences. */
-function NewPersonHealth({ id, profiles, onDone }: { id: Id; profiles: Profile[]; onDone: () => void }) {
-  const { t } = useTranslation();
-  const p = profiles.find((x) => x.id === id);
-  if (!p) return null;
-  return (
-    <div className="subcard">
-      <h4>{t('health.start', who(p))}</h4>
-      <HealthCheck profile={p} onDone={onDone} />
-    </div>
   );
 }
 

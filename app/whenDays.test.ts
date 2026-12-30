@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PlannedSnack, Profile } from '../core/index.ts';
+import { pathById, type PlannedSnack, type Profile } from '../core/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import type { JourneyData } from './journeyData.ts';
-import { whenDays } from './whenDays.ts';
+import { comingBreaks, whenBreaks, whenDays } from './whenDays.ts';
 
 const today = '2026-11-20';
 const profile = { id: 'p', restDays: [] as string[] } as unknown as Profile;
@@ -37,5 +37,28 @@ describe('when a skill goes into the week (#288)', () => {
     };
     expect(whenDays(journey('push-up'), profile, today, { ...none, runs: [run] })!.exercise.id).toBe('knee-push-up');
     expect(whenDays(journey('swimming'), profile, today, none)).toBeUndefined();
+  });
+});
+
+describe('when short breaks go into the week (#288)', () => {
+  const path = (id: string) => pathById(id)!;
+  const pause = (on: string): PlannedSnack => ({ id: on, profileId: 'p', routineId: 'brisk-walk', on });
+
+  it('suggests as many days as the step asks for, spread out', () => {
+    const when = whenBreaks(path('active-breaks'), profile, today, [])!;
+    expect(when.breaks.map((b) => b.id)).toEqual(['brisk-walk', 'stretch-standing', 'stairs']);
+    expect(when.suggested).toEqual(['2026-11-20', '2026-11-22', '2026-11-24']);
+    expect(whenBreaks(path('active-breaks'), profile, today, [], 1)!.suggested).toHaveLength(5);
+    const stairs = whenBreaks(path('stair-snacks'), profile, today, [])!;
+    expect([stairs.breaks.map((b) => b.id), stairs.suggested.length]).toEqual([['stairs'], 2]);
+    expect(whenBreaks(path('strength-basics'), profile, today, [])).toBeUndefined();
+  });
+
+  it('leaves out rest days, a pause and what is there already', () => {
+    const off = { ...profile, restDays: ['2026-11-22'], pausedUntil: '2026-11-20' } as Profile;
+    const when = whenBreaks(path('active-breaks'), off, today, [pause('2026-11-24')])!;
+    expect([when.has, when.suggested]).toEqual([['2026-11-24'], ['2026-11-21', '2026-11-26']]);
+    const all = [pause('2026-11-19'), pause('2026-11-21')];
+    expect(comingBreaks(all, today).map((s) => s.on)).toEqual(['2026-11-21']);
   });
 });

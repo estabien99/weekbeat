@@ -1,11 +1,23 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PAIRS, isPaused, pairHas, type ActivityType, type Lang, type Profile } from '../../core/index.ts';
+import {
+  PAIRS,
+  isPaused,
+  pairHas,
+  type ActivityType,
+  type IsoDate,
+  type Lang,
+  type Profile,
+} from '../../core/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { recordText, sportRecord } from '../crate.ts';
 import { isPlain } from '../plain.ts';
 import { SPORT_AMOUNTS, amountOf, type SportAmount } from '../sport.ts';
+import { localDateTime, localeOf } from '../format.ts';
+import { sportDay, type SportDay } from '../sportDays.ts';
+import { nextDays } from '../whenDays.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { WhenDays } from './WhenDays.tsx';
 
 /** Less, normal or more of a sport. */
 export function Amount({
@@ -45,12 +57,28 @@ export function AskedSport({
   activity: ActivityType;
   profile: Profile;
   today: string;
-  onPlug: (activity: ActivityType, amount: SportAmount) => void;
+  onPlug: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   onBack: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [amount, setAmount] = useState(amountOf(profile, activity.id));
+  /** No day is picked beforehand: what comes on top of the plan is the person's own idea. */
+  const [on, setOn] = useState<readonly IsoDate[]>([]);
+  const [found, setFound] = useState<readonly SportDay[]>([]);
+  const missing = on.find((d) => !found.some((f) => f.on === d));
+  useEffect(() => {
+    if (!missing) return undefined;
+    let open = true;
+    void sportDay(profile, activity.id, missing, localDateTime(new Date())).then(
+      (d) => open && setFound((f) => [...f, d]),
+    );
+    return () => {
+      open = false;
+    };
+  }, [missing, profile, activity.id]);
+  const days = found.filter((f) => on.includes(f.on)).sort((a, b) => a.on.localeCompare(b.on));
+  const long = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const record = sportRecord(activity);
   const shown = recordText(record, t, lang);
   const rests = isPaused(profile, today);
@@ -76,12 +104,31 @@ export function AskedSport({
       ) : (
         <>
           {!never && <Amount label={t('crate.sport.amount')} value={amount} onChange={setAmount} />}
-          <p>{t(never ? 'crate.sport.never' : 'crate.sport.hint')}</p>
+          <WhenDays profile={profile} days={nextDays(today)} on={on} onChange={setOn} text={t('when.sport')}>
+            <div role="status">
+              {days.map((d) => (
+                <p key={d.on}>
+                  {t('when.sportDay', {
+                    day: long.format(new Date(`${d.on}T12:00`)),
+                    time: d.time,
+                    count: d.durationMin,
+                  })}
+                </p>
+              ))}
+              {days.some((d) => d.goalMet) && <p className="small">{t('now.goalMetDay')}</p>}
+            </div>
+          </WhenDays>
+          {on.length === 0 && <p>{t(never ? 'crate.sport.never' : 'crate.sport.hint')}</p>}
         </>
       )}
       <div className="mixer-acts">
         {!rests && (
-          <button type="button" className="main" onClick={() => onPlug(activity, never ? 'normal' : amount)}>
+          <button
+            type="button"
+            className="main"
+            disabled={missing !== undefined}
+            onClick={() => onPlug(activity, never ? 'normal' : amount, days)}
+          >
             {t('mixer.plugIn')}
           </button>
         )}

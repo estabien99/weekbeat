@@ -119,6 +119,23 @@
   background: var(--lcd-ink);
   color: var(--lcd);
 }
+.break-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.break-days li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.break-days li button {
+  flex: none;
+}
+.when .field {
+  margin-top: 8px;
+}
 .when-dot {
   width: 10px;
   height: 10px;
@@ -216,7 +233,10 @@
   align-items: center;
   min-height: 44px;
 }
-.stage-week ol {
+.desk .week-sum {
+  margin-bottom: 8px;
+}
+.week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
@@ -224,7 +244,21 @@
   padding: 0;
   list-style: none;
 }
-.stage-week li {
+.week-strip a {
+  color: inherit;
+  text-decoration: none;
+}
+.week-strip .now {
+  font-weight: 700;
+}
+.week-strip a > :first-child {
+  justify-self: center;
+  border-bottom: 3px solid transparent;
+}
+.week-strip .now a > :first-child {
+  border-color: var(--mark);
+}
+.week-strip a {
   display: grid;
   gap: 3px;
   min-width: 0;
@@ -234,7 +268,7 @@
 }
 /* With very large letters the names of the days need two rows. */
 @container (max-width: 13rem) {
-  .stage-week ol {
+  .week-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
@@ -254,17 +288,17 @@
   height: 32px;
   max-width: 100%;
 }
-.stage-week .plan .stage-day {
+.week-strip .plan .stage-day {
   border-color: var(--field-line);
   background: var(--pad-plan, var(--surface-2));
   color: var(--on-plan, var(--text));
 }
-.stage-week .done .stage-day {
+.week-strip .done .stage-day {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
-.stage-week .lit .stage-day {
+.week-strip .lit .stage-day {
   outline: 3px solid var(--mark);
   outline-offset: 1px;
 }
@@ -300,10 +334,10 @@
   fill: none;
   stroke: var(--icon-hole);
 }
-.stage-week {
+.week-strip {
   --icon-hole: var(--pad-plan, var(--surface-2));
 }
-.stage-week .done {
+.week-strip .done {
   --icon-hole: var(--accent);
 }
 
@@ -551,8 +585,6 @@
 
 /* One record that fits, in the first look */
 :root[data-theme] button.desk-pick {
-  --sleeve-ink: #14235c;
-  --sleeve-light: #ffffff;
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
@@ -590,8 +622,6 @@
   box-shadow: 0 4px 0 var(--accent-shade);
 }
 .crate-covers {
-  --sleeve-ink: #14235c;
-  --sleeve-light: #ffffff;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 14px;
@@ -684,6 +714,8 @@
   }
 }
 .record-cover {
+  --sleeve-ink: #14235c;
+  --sleeve-light: #ffffff;
   display: block;
   width: 100%;
   border: 2px solid var(--sleeve-ink);
@@ -781,4 +813,60 @@
 }
 .sport-picker select {
   max-width: 100%;
+}
+
+/* What the person tried (#288): a shelf below the crate. */
+.crate-tried summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.crate-tried ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 8px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.crate-tried li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.crate-tried a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.crate-tried .record-cover {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* Something new on "Heute" (#288). */
+.news-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+.news-card > div:not(.actions) {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.news-card > .actions {
+  flex: 1 1 100%;
+}
+.news-card :is(h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.news-card :is(.record-cover, .track-cover) {
+  flex: none;
+  width: 72px;
+  height: 72px;
 }

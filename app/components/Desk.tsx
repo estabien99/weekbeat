@@ -28,7 +28,7 @@ import {
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
-import { localeOf, weekdayNames } from '../format.ts';
+import { localeOf } from '../format.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
 import { padText } from '../mixerText.ts';
@@ -39,14 +39,19 @@ import { usePathWorld } from '../practiceData.ts';
 import { meterOf, stageOf } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { STEPS_PER_DAY } from '../trackSound.ts';
-import { amountOf, ownSports, plugSport, restSport, setAmount } from '../sport.ts';
+import { amountOf, ownSports, restSport, setAmount } from '../sport.ts';
+import { plugSportOn } from '../sportDays.ts';
 import { useDateText } from '../useDateText.ts';
+import { localIso } from '../otherWeek.ts';
+import { restingCheck } from '../resting.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
+import { stripNotes, weekSum, weekSumText } from '../weekSum.ts';
+import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
-import { Check } from './ui/Check.tsx';
+import { WeekStrip } from './WeekStrip.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
 
@@ -67,9 +72,6 @@ interface Plugged {
   undo?: () => Promise<void>;
 }
 
-/** Sessions of a day drawn side by side; more are named, not drawn. */
-const DAY_ICONS = 2;
-
 /**
  * "Entdecken" (#282) reads from the bottom up: a record from the crate goes onto the stage, the stage plays in the
  * week, and the week leads to the goal. While the person looks at something, a display takes the place of the crate.
@@ -78,11 +80,14 @@ export function Desk({
   profile,
   today,
   startWith,
+  record,
 }: {
   profile: Profile;
   today: string;
   /** A pad to go to: something was just plugged in elsewhere. */
   startWith?: string;
+  /** A record of the crate to pull out (#288). */
+  record?: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -97,6 +102,7 @@ export function Desk({
   const [place, setPlace] = useState<Instrument>();
   /** The record the person looks at in the crate. */
   const [asked, setAsked] = useState<CrateRecord>();
+  const [pulled, setPulled] = useState(record === undefined);
   /** The goal the person looks at in the goal's display. */
   const [offer, setOffer] = useState<string>();
   const [plugged, setPlugged] = useState<Plugged | undefined>(startWith === undefined ? undefined : { pad: startWith });
@@ -115,7 +121,8 @@ export function Desk({
   const track = useTrackData(profile, monday);
   const root = useRef<HTMLDivElement>(null);
   // The button that was used is gone or its effect is out of view: go on there, once it is drawn.
-  const next = useRef(startWith === undefined ? undefined : { to: `[data-shown="${CSS.escape(startWith)}"]` });
+  const first = startWith ?? record;
+  const next = useRef(first === undefined ? undefined : { to: `[data-shown="${CSS.escape(first)}"]` });
   const look = useRef<string>(undefined);
   useEffect(() => {
     const target = next.current && root.current?.querySelector<HTMLElement>(next.current.to);
@@ -131,21 +138,31 @@ export function Desk({
     }
   });
   if (!world || !data || !track) return null;
+  if (!pulled) {
+    setPulled(true);
+    setAsked(
+      Object.values(crateOf({ profile, today, world, ...data, now: localIso(new Date()) }))
+        .flat()
+        .find((r) => r.id === record),
+    );
+  }
 
   const plain = isPlain(profile);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const mixer = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets, gear: data.gear });
   const { pads, wires } = mixer;
+  const rests = restingCheck(profile, today);
   const week = weekTrack({
     weekStart: monday,
     profileIds: [profile.id],
     logs: track.logs,
-    planned: track.planned,
+    planned: track.planned.filter((s) => !rests(s)),
     sets: track.sets,
     snacks: track.snacks,
     catalogue: activityCatalogue,
   });
-  const { notes } = week;
+  const notes = stripNotes(week, today);
+  const sum = weekSumText(t, weekSum(profile, monday, today, track.logs, track.planned));
   const heard = new Set(notes.filter((n) => n.day === beat).map((n) => n.instrument));
   const stage = stageOf(mixer, notes);
   const text = (p: Pad) => padText(p, { t, lang, dateText, profile, world, today });
@@ -154,7 +171,10 @@ export function Desk({
   const placeName = (p: Instrument) => t(`stage.places.${p}`);
 
   const goals = pads.filter((p) => p.row === 'goals');
-  const goal = goals.find((p) => p.id === goalId) ?? goals.find((p) => p.kind === 'big') ?? goals[0]!;
+  const goal =
+    goals.find((p) => p.id === (goalId ?? (profile.aim?.collectId && `collect:${profile.aim.collectId}`))) ??
+    goals.find((p) => p.kind === 'big') ??
+    goals[0]!;
   const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
@@ -212,16 +232,19 @@ export function Desk({
     else show(padId);
     next.current = { to: `[data-shown="${CSS.escape(padId)}"]` };
   };
+  const daysText = (on: readonly string[]) => {
+    const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
+    const names = on.map((d) => day.format(new Date(`${d}T12:00`)));
+    return names.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(names) } : {};
+  };
   const plug = (record: Pluggable, when?: Practice) =>
     save(async () => {
       const { pad, undo } = await plugIn(record, profile.id, today, when);
-      const day = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
-      const days = when?.on.map((d) => day.format(new Date(`${d}T12:00`))) ?? [];
       land(pad);
       setPlugged({
         pad,
         undo,
-        ...(days.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(days) } : {}),
+        ...daysText(when?.on ?? []),
       });
     });
   const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
@@ -421,45 +444,14 @@ export function Desk({
             {!plain && notes.length > 0 && <Listen profile={profile} today={today} track={week} onBeat={setBeat} />}
             <a href="#/woche">{t('stage.openWeek')}</a>
           </div>
-          <ol>
-            {weekdayNames(lang, 'short').map((name, day) => {
-              const own = notes.filter((n) => n.day === day);
-              const sessions = own.filter((n) => n.kind === 'session');
-              const short = own.some((n) => n.kind !== 'session');
-              const says = [
-                ...sessions.map((n) => {
-                  const what = activityCatalogue.find((a) => a.id === n.activityTypeId)?.name[lang] ?? t('mixer.any');
-                  return n.done ? t('stage.dayDone', { name: what }) : what;
-                }),
-                ...(short ? [t('stage.daySnack')] : []),
-              ];
-              const done = sessions.length > 0 && sessions.every((n) => n.done);
-              return (
-                <li
-                  key={name}
-                  data-day={day}
-                  className={[
-                    sessions.length > 0 ? (done ? 'done' : 'plan') : '',
-                    own.some((n) => lit(n.instrument)) || day === beat ? 'lit' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <span aria-hidden="true">{name}</span>
-                  <span className="stage-day" aria-hidden="true">
-                    {[...new Set(sessions.map((n) => n.instrument))].slice(0, DAY_ICONS).map((p) => (
-                      <InstrumentIcon key={p} place={p} plain={plain} />
-                    ))}
-                    {done && <Check />}
-                    {short && <span className="stage-snack" />}
-                  </span>
-                  <span className="sr-only">
-                    {weekdayNames(lang)[day]}: {says.join(', ') || t('stage.dayFree')}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          {sum && <p className="week-sum">{sum}</p>}
+          <WeekStrip
+            weekStart={monday}
+            today={today}
+            notes={notes}
+            plain={plain}
+            isLit={(day, own) => own.some((n) => lit(n.instrument)) || day === beat}
+          />
         </section>
         <Cables
           ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))}
@@ -543,6 +535,9 @@ export function Desk({
                       onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
                     />
                   ))}
+                {shown.kind === 'rhythm' && shown.id === 'breaks' && !isPaused(profile, today) && (
+                  <BreakPlan profile={profile} today={today} world={world} enrollment={shown.enrollment} />
+                )}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>
                     {backOut(shown)}
@@ -615,11 +610,11 @@ export function Desk({
           asked={asked}
           onAsk={ask}
           onPlug={(r, when) => void plug(r, when)}
-          onSport={(activity, amount) =>
+          onSport={(activity, amount, days) =>
             void save(async () => {
-              const padId = await plugSport(activity, amount, profile);
-              land(padId);
-              setPlugged({ pad: padId });
+              const { pad, undo } = await plugSportOn(activity, amount, profile, days);
+              land(pad);
+              setPlugged({ pad, undo, ...daysText(days.map((d) => d.on)) });
             })
           }
           onDrag={setDrag}
