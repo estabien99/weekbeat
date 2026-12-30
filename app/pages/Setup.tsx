@@ -859,18 +859,10 @@ function Choices<T extends string>({
       <legend>{legend}</legend>
       {options.map((o) => (
         <label key={o.id} className="choice">
-          <input
-            type="radio"
-            name={id}
-            checked={value === o.id}
-            onChange={() => onChange(o.id)}
-            aria-describedby={`${id}-${o.id}`}
-          />
+          <input type="radio" name={id} checked={value === o.id} onChange={() => onChange(o.id)} />
           <span>
             <strong>{o.name}</strong>
-            <span className="style-text" id={`${id}-${o.id}`}>
-              {o.text}
-            </span>
+            <span className="style-text">{o.text}</span>
           </span>
         </label>
       ))}

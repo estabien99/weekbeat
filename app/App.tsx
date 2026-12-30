@@ -55,6 +55,7 @@ import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { WEEKS_HASH } from './weeksPage.ts';
 import { COLLECT_HASH, NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { applyLook } from './look.ts';
+import { useKeepFocus } from './keepFocus.ts';
 
 type Page =
   | Tab
@@ -242,6 +243,8 @@ export function App() {
         ? t('setup.title')
         : t('app.pageTitle', { page: name[page] });
   }, [t, page, inSetup]);
+
+  useKeepFocus();
 
   const showNav = Boolean(household) && !setupActive;
 

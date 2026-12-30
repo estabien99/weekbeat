@@ -3,6 +3,7 @@ import type { IsoDate, Lang, TrackNote } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { dayHash } from '../askHash.ts';
 import { weekdayNames } from '../format.ts';
+import { sessionName } from '../sessionName.ts';
 import { stripDays } from '../weekSum.ts';
 import { Check } from './ui/Check.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
@@ -35,7 +36,9 @@ export function WeekStrip({
         const brief = own.filter((n) => n.kind !== 'session');
         const says = [
           ...sessions.map((n) => {
-            const what = activityCatalogue.find((a) => a.id === n.activityTypeId)?.name[lang] ?? t('mixer.any');
+            const what = n.planned
+              ? sessionName(n.planned, lang)
+              : (activityCatalogue.find((a) => a.id === n.activityTypeId)?.name[lang] ?? t('mixer.any'));
             return n.done ? t('stage.dayDone', { name: what }) : what;
           }),
           ...(brief.length > 0 ? [t('stage.daySnack')] : []),
