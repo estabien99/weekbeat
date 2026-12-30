@@ -3587,7 +3587,8 @@ button.fork-choice[aria-pressed='true'] {
   border-top: 1px solid var(--line);
 }
 
-/* A long name with its time breaks instead of running out of its card at 200 % text. */
-.session-title {
+/* A long name breaks instead of running out of its card at 200 % text. */
+.session-title,
+.notes li {
   overflow-wrap: anywhere;
 }
