@@ -2870,6 +2870,7 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
+    "restsGoal": "„{{name}}“ ist dein Ziel. Es ruht dann, bis du es wieder einsteckst.",
     "restsDays": "Was dafür geplant war, wird frei.",
     "freed": "Was dafür geplant war, ist wieder frei."
   },

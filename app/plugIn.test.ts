@@ -6,6 +6,7 @@ import { journeys } from '../exercises/journeys/index.ts';
 import { db } from './db.ts';
 import { loadJourneyData } from './journeyData.ts';
 import { mixerOf } from './mixer.ts';
+import { saveAim } from './aim.ts';
 import { plugIn, plugNotes, unplugOf, type Pluggable } from './plugIn.ts';
 
 const today = '2026-11-18';
@@ -66,6 +67,11 @@ describe('plugging into the mixer (#230)', () => {
     expect(now.notes(routine('mtb-balance'))).toEqual(['mixer.ends Strength basics']);
     await plugIn(skill('bridge'), id, today);
     expect((await desk()).notes(skill('push-up'))).toEqual(['mixer.resumes', 'mixer.rests Bridge']);
+  });
+
+  it('says so when the skill that makes room is the goal (#288)', async () => {
+    await saveAim(db, id, { kind: 'skill', journeyId: 'push-up' }, today);
+    expect((await desk()).notes(skill('bridge'))).toEqual(['mixer.restsGoal Push-up']);
   });
 
   const days = async () => (await db.plannedSnacks.toArray()).map((s) => `${s.exerciseId} ${s.on}`).sort();
