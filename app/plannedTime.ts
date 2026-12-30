@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { PlannedSession } from '../core/index.ts';
+import { correctable, type MergedSession, type PlannedSession, sessionOfPlanned } from '../core/index.ts';
 import { partOf } from './setupPlan.ts';
 
 /**
@@ -17,4 +17,28 @@ export function hasSetTime(s: Pick<PlannedSession, 'id' | 'start' | 'booking' | 
 export function timeText(s: Parameters<typeof hasSetTime>[0], t: TFunction): string {
   const time = s.start.slice(11, 16);
   return hasSetTime(s) ? time : t(`setup.times.parts.${partOf(time)}`);
+}
+
+/**
+ * A done session as it really happened: day, time, length and activity of the log made in Weekbeat, so that a
+ * correction shows (#314). The saved plan stays. A device recording changes nothing here.
+ */
+export function asDone(s: PlannedSession, logged: readonly MergedSession[]): PlannedSession {
+  if (s.status !== 'done') return s;
+  const log = sessionOfPlanned(logged, s.id)?.logs.find((l) => correctable(l) && l.plannedSessionId === s.id);
+  if (!log) return s;
+  const real = { ...s, start: log.start, durationMin: log.durationMin };
+  if (log.activityTypeId === s.activityTypeId) return real;
+  // Another activity: what named the planned one no longer fits.
+  return {
+    ...real,
+    activityTypeId: log.activityTypeId,
+    distanceKm: undefined,
+    effort: undefined,
+    workout: undefined,
+    planDay: undefined,
+    programmeId: undefined,
+    coachId: undefined,
+    booking: undefined,
+  };
 }

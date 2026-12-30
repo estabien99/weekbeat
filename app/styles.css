@@ -467,6 +467,28 @@ select {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* What the entry is about, with its button beside it; the button drops below when the text is large. */
+.log-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.log-what p,
+.log-length {
+  margin: 0;
+}
+/* A rare or risky action that should not stand beside "Speichern": looks like a link, keeps the 44 px target. */
+button.quiet {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline;
+}
 .availability {
   display: grid;
   gap: 12px;

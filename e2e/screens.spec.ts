@@ -482,10 +482,23 @@ for (const lang of ['de', 'en'] as const) {
       await expect(entry).toContainText('18:00–18:30');
       await entry.getByRole('button', { name: t.logEditor.open }).click();
       await expect(page.getByRole('heading', { name: t.logEditor.title })).toBeFocused();
-      await page.getByLabel(t.manualLog.duration).fill('45');
+      const start = page.getByLabel(t.logEditor.start, { exact: true });
+      const end = page.getByLabel(t.logEditor.end, { exact: true });
+      await start.fill('18:10'); // the end moves along
+      await expect(end).toHaveValue('18:40');
+      await end.fill('18:00');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.endBeforeStart);
+      await start.fill('18:00');
+      await end.fill('18:45');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
       await shot(page, '4g-correct-log', project, lang);
+      await page.getByRole('button', { name: t.logEditor.otherLabel }).click();
+      await expect(page.getByLabel(t.manualLog.activity)).toBeFocused();
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
       await expect(page.getByRole('status').filter({ hasText: t.logEditor.changed })).toBeVisible();
       await expect(entry).toContainText('18:00–18:45');
