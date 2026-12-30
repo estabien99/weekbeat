@@ -12,7 +12,7 @@ import type {
   Profile,
 } from '../model/types.ts';
 import { distanceOf } from '../model/merge.ts';
-import { DAY_MIN, type Interval, hhmmToMin, minuteOfWeek } from './time.ts';
+import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, minuteOfWeek } from './time.ts';
 import { travelTo } from './workBreak.ts';
 import type { Candidate, PlanInput } from './types.ts';
 
@@ -58,6 +58,8 @@ export interface ProfileWeek {
   done: Done[];
   /** Logs before this week (recovery gaps, deload). */
   past: Done[];
+  /** Sessions and logs on the day before and the day after this week: they keep hard days apart, nothing else. */
+  nextDoor: Done[];
   /** How often each activity had its turn in the last `TURN_WEEKS` weeks: done, or planned and not done. */
   turns: Map<Id, number>;
   membershipIds: Set<Id>;
@@ -107,9 +109,8 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     const m = minuteOfWeek(iso, weekStart);
     return m >= 0 && m < 7 * DAY_MIN;
   };
-  const anchors = input.anchors.filter(
-    (s) => s.profileId === profile.id && COUNTING.has(s.status) && thisWeek(s.start),
-  );
+  const counting = input.anchors.filter((s) => s.profileId === profile.id && COUNTING.has(s.status));
+  const anchors = counting.filter((s) => thisWeek(s.start));
   const anchorIds = new Set(anchors.map((s) => s.id));
   const exercises = new Map((input.exercises ?? []).map((e) => [e.id, e]));
   const workedBy = (s: Pick<PlannedSession, 'activityTypeId' | 'workout'>): MuscleGroup[] =>
@@ -124,7 +125,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     const log = input.logs.find((l) => l.plannedSessionId === plannedId);
     return log && groupKm(log.mergedIntoId ?? log.id);
   };
-  const fromAnchors: Done[] = anchors.map((s) => ({
+  const fromAnchor = (s: PlannedSession): Done => ({
     activity: byId.get(s.activityTypeId),
     worked: workedBy(s),
     start: minuteOfWeek(s.start, weekStart),
@@ -135,7 +136,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     programmeId: s.programmeId,
     planDay: s.planDay?.name,
     placeId: s.placeId,
-  }));
+  });
   // A log of a planned anchor is the same session; merged logs count through the session they were merged into.
   const logs: Done[] = input.logs
     .filter((l) => l.profileId === profile.id && !l.mergedIntoId)
@@ -150,8 +151,13 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
       placeId: l.placeId,
     }));
   const inWeek = (d: Done) => d.start >= 0 && d.start < 7 * DAY_MIN;
-  const done = [...fromAnchors, ...logs.filter(inWeek)].sort((a, b) => a.start - b.start);
+  const done = [...anchors.map(fromAnchor), ...logs.filter(inWeek)].sort((a, b) => a.start - b.start);
   const past = logs.filter((d) => d.start < 0).sort((a, b) => a.start - b.start);
+  // A log does not say how hard a ride was, its planned session does: so both are in here (#284).
+  const nextDoor = [
+    ...counting.filter((s) => !thisWeek(s.start)).map(fromAnchor),
+    ...logs.filter((d) => !inWeek(d)),
+  ].filter((d) => [-1, 7].includes(dayIndexOf(d.start)));
 
   const recently = (start: number) => start < 0 && start >= -TURN_WEEKS * 7 * DAY_MIN;
   const turns = new Map<Id, number>();
@@ -173,7 +179,21 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     .map((s) => ({ activityId: s.activityTypeId, start: minuteOfWeek(s.start, weekStart) }));
   const away = new Set([...awayDays(profile, weekStart)].map((d) => d - 1));
   const quiet = !!lighterWeek(profile, weekStart);
-  return { profile, windows, away, quiet, busy, done, past, turns, membershipIds, memberships, places, declined };
+  return {
+    profile,
+    windows,
+    away,
+    quiet,
+    busy,
+    done,
+    past,
+    nextDoor,
+    turns,
+    membershipIds,
+    memberships,
+    places,
+    declined,
+  };
 }
 
 export function addPick(week: ProfileWeek, c: Candidate): Done {

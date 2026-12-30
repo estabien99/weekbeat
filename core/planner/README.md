@@ -34,9 +34,10 @@ Rules:
 - **Kinds of rides** (#230, `rides.ts`): when a week has several rides, the ones picked in this run get a kind once the
   week is picked. The rides of one activity share the same total between a `long` one (up to 1.3 times the average, never
   beyond the `long-session` rule) and `easy` ones; one longer ride may be `brisk`. Hard sessions stay within the
-  `hard-sessions` rule, with a day in between. No brisk one for beginners, in a quieter week or without rides in the
-  last four weeks, and with two rides only every other week. A length the person set stays. Not in the first week or
-  on the way to a big ride. All numbers but the two rules are product choices.
+  `hard-sessions` rule, with a day in between, also to the Sunday before and the Monday after (#284). No brisk one for
+  beginners, in a quieter week or without rides in the last four weeks, and with two rides only every other week. A
+  length the person set stays. Not in the first week or on the way to a big ride. All numbers but the two rules are
+  product choices.
 - **Big goal** (#230, `bigGoal.ts`, `core/model/bigGoal.ts`): one long session a week toward a distance on a day the person
   chose. It grows evenly over the weeks left, never by more than the `long-session` rule's step over the longest one of
   its last days, and stops at the goal; a week that fell through just moves the way. With no outing and no entry in those
