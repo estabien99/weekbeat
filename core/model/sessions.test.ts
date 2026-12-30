@@ -53,6 +53,27 @@ describe('planned sessions', () => {
     ]);
   });
 
+  it('keeps a session that was moved away when its old slot is accepted again', async () => {
+    const slot = session({ id: 'plan:p:2026-11-23T18:00:yoga' });
+    await acceptSessions(db, [slot]);
+    await editSession(db, slot.id, { activityTypeId: 'yoga', start: '2026-11-20T18:00', durationMin: 45 });
+    await acceptSessions(db, [slot]);
+    await acceptSessions(db, [slot]);
+    const starts = async () => (await db.plannedSessions.orderBy('id').toArray()).map((s) => [s.id, s.start]);
+    expect(await starts()).toEqual([
+      [slot.id, '2026-11-20T18:00'],
+      [`${slot.id}:2`, '2026-11-23T18:00'],
+    ]);
+    // And once more, when the second one was moved too.
+    await editSession(db, `${slot.id}:2`, { activityTypeId: 'yoga', start: '2026-11-21T18:00', durationMin: 45 });
+    await acceptSessions(db, [slot]);
+    expect((await starts()).map(([, start]) => start)).toEqual([
+      '2026-11-20T18:00',
+      '2026-11-21T18:00',
+      '2026-11-23T18:00',
+    ]);
+  });
+
   it('marks sessions done or missed', async () => {
     await acceptSessions(db, [session()]);
     await setSessionStatus(db, 's1', 'done');
