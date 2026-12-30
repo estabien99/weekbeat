@@ -27,6 +27,8 @@ import {
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
+import { besides } from '../aim.ts';
+import { AimLine } from '../components/AimLine.tsx';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
 import { StoryCard } from '../components/StoryCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
@@ -317,6 +319,8 @@ export function Today({ profile }: { profile: Profile }) {
         <h2 id="today-title">{t('today.hello', who(profile))}</h2>
       </div>
 
+      <AimLine profile={profile} />
+
       <RestBanner profile={profile} now={now} resting={resting} />
 
       <BookingDeadlines
@@ -450,7 +454,7 @@ export function Today({ profile }: { profile: Profile }) {
         />
       )}
 
-      <BigGoalLine profile={profile} />
+      {besides(profile) && <BigGoalLine profile={profile} />}
 
       {!sessionOpen && practice}
 

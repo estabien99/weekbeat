@@ -313,7 +313,7 @@
     "title": "Your week of movement, no overthinking",
     "likes": {
       "title": "What do you like doing?",
-      "intro": "This becomes your first week. Only what you tap is planned.",
+      "intro": "Only what you tap is planned.",
       "none": "Nothing for you? Then you get sessions for at home.",
       "more": "Show more sports",
       "tell_one": "This goes into your week: {{sports}}.",
@@ -321,7 +321,7 @@
       "other": "Something else? For example cycling, spinning, handball or hiking",
       "choose": "Choose a sport",
       "add": "Add",
-      "own": "{{sports}}: usually with its own dates. Enter them in the next step, and the rest is planned around them."
+      "own": "{{sports}}: when is it? The rest is planned around it."
     },
     "tiles": {
       "mtb": {
@@ -375,7 +375,7 @@
     },
     "times": {
       "title": "When could you make time?",
-      "intro": "Options, not appointments yet. Better one too many.",
+      "intro": "Options, not appointments yet. Different every week? Pick everything that often works.",
       "parts": {
         "morning": "morning",
         "noon": "midday",
@@ -390,7 +390,6 @@
       "tellRoom": "{{days}} days work, {{count}} get planned. The rest stays free for moving things.",
       "tellFull_one": "One day, one session: one more day makes moving things easier.",
       "tellFull_other": "{{count}} days, {{count}} sessions: one more day makes moving things easier.",
-      "changing": "Different every week? Pick everything that often works.",
       "howLong": "How long, mostly?",
       "autoLength": "Weekbeat picks (about {{count}} min)"
     },
@@ -453,42 +452,42 @@
     },
     "wishes": {
       "title": "How should Weekbeat work for you?",
-      "intro": "Something is picked already. If it fits, just go on. You can change it any time under “Me”.",
+      "intro": "If it fits, just go on.",
       "level": {
         "title": "How much practice do you have?",
         "new": {
           "name": "I’m starting, or starting again",
-          "text": "Rides and runs are planned without brisk parts."
+          "text": "No brisk parts in rides and runs"
         },
         "regular": {
           "name": "I already train regularly",
-          "text": "Now and then something brisk is in the mix: when cycling and on the way to a big goal."
+          "text": "Something brisk now and then, when cycling and for a big goal"
         }
       },
       "plan": {
         "title": "Who gets each week started?",
         "self": {
           "name": "I do",
-          "text": "You tap “Plan my week” when you want to."
+          "text": "You tap “Plan my week”."
         },
         "auto": {
           "name": "Weekbeat",
-          "text": "The suggestion is there when you open your week. Only what you confirm is planned."
+          "text": "The suggestion is there already. Only what you confirm is planned."
         }
       },
       "mood": {
         "title": "How playful may it be?",
         "plain": {
           "name": "Plain",
-          "text": "Your plan, your weekly goal and how the last weeks went. Nothing else."
+          "text": "Your plan and your weekly goal, nothing else"
         },
         "play": {
           "name": "With the game",
-          "text": "Plus points, badges, stories and music, and a little joke now and then."
+          "text": "Plus points, stories, music and a joke now and then"
         },
         "cheeky": {
           "name": "With the game, and cheeky",
-          "text": "Like “With the game”, but with cheekier lines. Never about your body."
+          "text": "Plus cheeky lines, never about your body"
         }
       },
       "garmin": {
@@ -496,6 +495,16 @@
         "yes": "At the end you go straight to connecting it. Recorded sessions then count without typing. Nothing is fetched until you agree there.",
         "no": "No problem: you simply tick off your sessions."
       }
+    },
+    "again": {
+      "title": "Your answers",
+      "intro": "Change only what no longer fits.",
+      "save": "Save",
+      "goal": "Your weekly goal has several parts. You change it under “Me”.",
+      "saved": "Saved. What is planned stays, and new suggestions follow your answers.",
+      "row": "Change what no longer fits. Nothing is deleted.",
+      "rowTitle": "Questions from the start",
+      "coach": "You change your Freeletics days under “Own plan”."
     }
   },
   "fixed": {
@@ -606,7 +615,10 @@
     "collectTarget": "The goal must be a whole number from 1 to 100000.",
     "collectYear": "Please choose this year or the next.",
     "collectDays": "The year does not have that many days.",
-    "collectMany": "You cannot have more of these goals at once. End one first."
+    "collectMany": "You cannot have more of these goals at once. End one first.",
+    "aimDay": "Please choose a day that is still to come.",
+    "aimMany": "At most six goals can wait. End one first.",
+    "journey": "Please choose something to learn."
   },
   "data": {
     "title": "Your data",
@@ -2551,7 +2563,8 @@
       "long": "long",
       "easy": "easy",
       "brisk": "brisk"
-    }
+    },
+    "freeTime": "Your free times are long enough for about {{km}} km in one go. It goes further once you have more time somewhere."
   },
   "collect": {
     "title": "Goals that add up",
@@ -2974,5 +2987,107 @@
       "strong-calm": "yoga or mobility",
       "stretch-lift": "strength training"
     }
+  },
+  "aim": {
+    "yours": "Your goal",
+    "open": "Still open",
+    "choose": "Pick a goal",
+    "chooseLabel": "Pick a goal",
+    "change": "Change",
+    "changeLabel": "Goal: Change",
+    "until": "until {{date}}",
+    "with": "with {{who}}",
+    "due": {
+      "over": "The day is over. What’s next?",
+      "reached": "Done! What’s next?",
+      "look": "Does it still fit?"
+    },
+    "page": "Your goal",
+    "intro": "One leads, the others wait. Your weekly goal stays as it is.",
+    "ask": {
+      "first": "What do you want?",
+      "intro": "Tap what fits best. You can change it any time.",
+      "over": "The day is over. Pick something new, or leave it open for now.",
+      "reached": "Done! Pick something new, or simply go on.",
+      "look": "You wanted to look at it again today. If it fits, everything stays."
+    },
+    "kinds": {
+      "fitter": {
+        "name": "Get fitter",
+        "text": "Regular and well mixed"
+      },
+      "sport": {
+        "name": "Get better at a sport",
+        "text": "It comes up a little more often"
+      },
+      "day": {
+        "name": "Make it through a big day",
+        "text": "A run, a tour, a tournament"
+      },
+      "skill": {
+        "name": "Learn something new",
+        "text": "A push-up, for example"
+      },
+      "number": {
+        "name": "Reach a number",
+        "text": "50 sessions, for example"
+      },
+      "week": {
+        "name": "Just my week",
+        "text": "A plan, no big goal"
+      },
+      "open": {
+        "name": "I don’t know yet",
+        "text": "The goal can wait"
+      }
+    },
+    "title": {
+      "sport": "Get better: {{what}}",
+      "day": "Big day: {{what}}",
+      "skill": "Learn: {{what}}"
+    },
+    "which": {
+      "sport": "Which sport?",
+      "day": "Which day?",
+      "name": "What is it called? (optional)",
+      "dayWith": "Which sport? (optional)",
+      "skill": "What would you like to be able to do?",
+      "target": "How much?",
+      "counts": "Of what?"
+    },
+    "pick": "Please choose",
+    "noSport": "None of these",
+    "more": "Until when, with whom?",
+    "untilLabel": "Until when? (optional)",
+    "withLabel": "With whom? (optional)",
+    "lookLabel": "When do you want to look at it again? (optional)",
+    "does": {
+      "fitter": "Weekbeat keeps mixing your suggestions from everything you like.",
+      "sport": "This sport comes up a little more often in new suggestions while the goal is in front.",
+      "day": "The day stands on top, with the time until then. With a distance, Weekbeat also plans the way there.",
+      "skill": "The steps for it are on “Today” and “Discover”. What you were learning makes room and stays saved.",
+      "number": "From today on, what you log and tick off is counted.",
+      "week": "Weekbeat suggests sessions that fit each week, nothing more.",
+      "open": "You simply plan your week. When something comes to mind, tap “Pick a goal” at the top."
+    },
+    "stays": "Planned sessions, your weekly goal and everything you did stay. Only new suggestions follow it.",
+    "addDistance": "Enter a distance and plan the way there",
+    "toWay": "See the way there",
+    "other": "Put something else in front",
+    "adjust": "Adjust the goal",
+    "end": "End it",
+    "endLabel": "{{name}}: End it",
+    "front": "To the front",
+    "frontLabel": "{{name}}: To the front",
+    "before": {
+      "title": "And “{{name}}”?",
+      "waits": "Waits",
+      "over": "Is over"
+    },
+    "saved": "Saved. Nothing in your week changes by itself.",
+    "ended": "Ended. Everything you did stays.",
+    "waiting": "These goals wait",
+    "past": "Earlier goals",
+    "questions": "Answer all questions once more"
   }
 }

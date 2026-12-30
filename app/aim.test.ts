@@ -1,0 +1,145 @@
+import 'fake-indexeddb/auto';
+import type { TFunction } from 'i18next';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { AIM_KINDS, createHousehold, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
+import { WeekbeatDB } from '../core/model/db.ts';
+import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim } from './aim.ts';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+
+const TODAY = '2026-12-30';
+const SOON = '2027-01-09';
+let db: WeekbeatDB;
+let id: string;
+let n = 0;
+beforeEach(async () => {
+  db = new WeekbeatDB(`aim-${n++}`);
+  const goal = { kind: 'sessions' as const, target: 3 };
+  id = (await createHousehold(db, 'Home', { name: 'A', lang: 'de', level: 'beginner', goal })).profile.id;
+});
+const me = async () => (await db.profiles.get(id))!;
+const lake: BigGoal = {
+  activityTypeId: 'cycling',
+  distanceKm: 100,
+  date: '2027-06-12',
+  from: { distanceKm: 40, durationMin: 120 },
+  since: '2026-12-01',
+};
+const none = { logs: [], sets: [] };
+const t = ((key: string, o: Record<string, unknown> = {}) => {
+  const find = (k: string) => k.split('.').reduce<unknown>((at, p) => (at as Record<string, unknown>)?.[p], de);
+  return String(find(key) ?? find(`${key}_other`)).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(o[k]));
+}) as unknown as TFunction;
+
+describe('the goal in front', () => {
+  it('starts what it is about, and leaves the weekly goal alone', async () => {
+    await saveAim(db, id, { kind: 'sport', activityTypeId: 'tennis' }, TODAY);
+    expect(await me()).toMatchObject({ aim: { kind: 'sport', activityTypeId: 'tennis' }, hobbies: ['tennis'] });
+    await saveAim(db, id, { kind: 'skill', journeyId: 'handstand' }, TODAY);
+    expect(await db.journeyRuns.toArray()).toMatchObject([{ journeyId: 'handstand' }]);
+    await saveAim(db, id, { kind: 'number', counts: 'sessions', target: '50', with: 'Kim' }, TODAY, { before: 'over' });
+    const p = await me();
+    expect(p.collectGoals).toMatchObject([{ kind: 'total', unit: 'sessions', target: 50, since: TODAY }]);
+    expect(p.aim).toMatchObject({ kind: 'number', collectId: p.collectGoals![0]!.id, with: 'Kim' });
+    expect([p.waitingAims?.map((a) => a.kind), p.pastAims?.map((a) => a.kind)]).toEqual([['sport'], ['skill']]);
+    expect(p.goals).toEqual([{ kind: 'sessions', target: 3 }]);
+  });
+
+  it('changes one in place: a number keeps what it counted, another kind of number starts anew', async () => {
+    await saveAim(db, id, { kind: 'number', counts: 'exercise:push-up', target: '500' }, TODAY);
+    const first = (await me()).aim!;
+    const draft = draftOf(first, await me());
+    expect(draft).toMatchObject({ counts: 'exercise:push-up', target: '500' });
+    await saveAim(db, id, { ...draft, target: '800' }, SOON, { old: first });
+    let p = await me();
+    expect(p.aim).toMatchObject({ id: first.id, collectId: first.collectId });
+    expect(p.collectGoals).toMatchObject([{ target: 800, since: TODAY }]);
+    await saveAim(db, id, { ...draft, counts: 'days', target: '30' }, SOON, { old: p.aim });
+    p = await me();
+    expect(p.collectGoals).toHaveLength(2);
+    expect(p.collectGoals![1]).toMatchObject({ unit: 'days', since: SOON });
+    expect(p.waitingAims).toBeUndefined();
+  });
+
+  it('takes a big goal from before as the one in front, and lets it wait with its distance', async () => {
+    await setBigGoal(db, id, lake, TODAY);
+    expect(leadingAim(await me())).toMatchObject({ kind: 'day', until: lake.date });
+    await saveAim(db, id, { kind: 'fitter' }, TODAY);
+    const p = await me();
+    expect(p).toMatchObject({ aim: { kind: 'fitter' }, waitingAims: [{ kind: 'day', bigGoal: lake }] });
+    expect(p.bigGoal).toBeUndefined();
+    expect(besides(p)).toBeUndefined();
+  });
+
+  it('lets a big goal from its own page lead while nothing else does', async () => {
+    await saveAim(db, id, { kind: 'open' }, TODAY);
+    await setBigGoal(db, id, lake, TODAY);
+    expect(leadingAim(await me())).toMatchObject({ kind: 'day', bigGoal: lake });
+    expect(besides(await me())).toBeUndefined();
+    await saveAim(db, id, { kind: 'fitter' }, TODAY);
+    const p = await me();
+    expect([p.aim?.kind, p.waitingAims?.map((a) => a.kind)]).toEqual(['fitter', ['day']]);
+  });
+
+  it('asks about a big day from before that has passed, and lets it go', async () => {
+    await setBigGoal(db, id, { ...lake, date: SOON }, TODAY);
+    const front = leadingAim(await me())!;
+    expect(aimDue(front, await me(), '2027-01-10', none)).toBe('over');
+    await saveAim(db, id, { kind: 'fitter' }, '2027-01-10', { before: 'over' });
+    const p = await me();
+    expect([p.aim?.kind, p.bigGoal, p.pastAims?.map((a) => a.kind)]).toEqual(['fitter', undefined, ['day']]);
+  });
+
+  it('moves the day with its distance, and drops the distance with the sport', async () => {
+    await setBigGoal(db, id, lake, TODAY);
+    const old = leadingAim(await me())!;
+    await saveAim(db, id, { ...draftOf(old, await me()), until: '2027-07-03' }, TODAY, { old });
+    let p = await me();
+    expect(p).toMatchObject({ aim: { until: '2027-07-03' }, bigGoal: { date: '2027-07-03', distanceKm: 100 } });
+    expect(p.waitingAims).toBeUndefined();
+    await saveAim(db, id, { ...draftOf(p.aim!, p), activityTypeId: 'jogging' }, TODAY, { old: p.aim });
+    p = await me();
+    expect(p.bigGoal).toBeUndefined();
+  });
+
+  it('knows what is still missing', () => {
+    expect(AIM_KINDS.map((kind) => missingIn({ kind }))).toEqual([
+      undefined,
+      'activity',
+      'aimDay',
+      'journey',
+      'collectTarget',
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('asks again only when there is a reason', async () => {
+    const p = await me();
+    const aim = (over: Partial<Aim>): Aim => ({ id: 'a', kind: 'fitter', since: '2026-12-01', ...over });
+    const due = (over: Partial<Aim>, profile = p) => aimDue(aim(over), profile, TODAY, none);
+    expect(due({})).toBeUndefined();
+    expect(due({ until: TODAY, lookAgainOn: SOON })).toBeUndefined();
+    expect(due({ until: '2026-12-29' })).toBe('over');
+    expect(due({ lookAgainOn: TODAY })).toBe('look');
+    const goal = { id: 'n', kind: 'total' as const, unit: 'sessions' as const, target: 1, since: '2026-12-01' };
+    const counted = { ...p, collectGoals: [goal] };
+    expect(due({ kind: 'number', collectId: 'n' }, counted)).toBeUndefined();
+    const run = { id: 'r', profileId: id, activityTypeId: 'jogging', start: '2026-12-10T08:00', durationMin: 30 };
+    const facts = { ...none, logs: [{ ...run, source: 'manual' as const }] };
+    expect(aimDue(aim({ kind: 'number', collectId: 'n' }), counted, TODAY, facts)).toBe('reached');
+  });
+
+  it('says itself in a few words', async () => {
+    const p = await me();
+    const aim = (over: Partial<Aim>): Aim => ({ id: 'a', kind: 'fitter', since: TODAY, ...over });
+    expect(aimTitle(aim({}), p, t, 'de')).toBe('Fitter werden');
+    expect(aimTitle(aim({ kind: 'sport', activityTypeId: 'tennis' }), p, t, 'de')).toBe('Besser werden: Tennis');
+    expect(aimTitle(aim({ kind: 'day', name: 'Prüfung' }), p, t, 'de')).toBe('Prüfung');
+    const when = (over: Partial<Aim>) => aimWhen(aim(over), t, TODAY, (d) => d);
+    expect(when({ until: SOON, with: 'Kim' })).toEqual([`bis ${SOON}`, 'mit Kim']);
+    expect(when({ kind: 'day', until: TODAY })).toEqual([de.bigGoal.line.today]);
+    expect(when({ until: '2026-12-01' })).toEqual([]);
+    expect(Object.keys(en.aim.kinds)).toEqual([...AIM_KINDS]);
+  });
+});

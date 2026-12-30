@@ -154,7 +154,10 @@ export function Desk({
   const placeName = (p: Instrument) => t(`stage.places.${p}`);
 
   const goals = pads.filter((p) => p.row === 'goals');
-  const goal = goals.find((p) => p.id === goalId) ?? goals.find((p) => p.kind === 'big') ?? goals[0]!;
+  const goal =
+    goals.find((p) => p.id === (goalId ?? (profile.aim?.collectId && `collect:${profile.aim.collectId}`))) ??
+    goals.find((p) => p.kind === 'big') ??
+    goals[0]!;
   const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;

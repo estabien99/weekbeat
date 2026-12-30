@@ -1,3 +1,4 @@
+import { AimLine } from '../components/AimLine.tsx';
 import { localIso } from '../otherWeek.ts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -783,6 +784,8 @@ export function WeekView({
           </button>
         </div>
       </div>
+
+      <AimLine profile={profile} />
 
       {past ? (
         <p className="muted">{t('week.past')}</p>
