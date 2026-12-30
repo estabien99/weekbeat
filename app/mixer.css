@@ -497,6 +497,26 @@
   background: none;
 }
 
+/* One record that fits, in the first look */
+:root[data-theme] button.desk-pick {
+  --sleeve-ink: #14235c;
+  --sleeve-light: #ffffff;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px 8px 8px;
+  text-align: left;
+}
+.desk-pick > span {
+  display: grid;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 /* The record crate */
 .crate {
   display: grid;

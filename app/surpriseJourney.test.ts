@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { journeys } from '../exercises/journeys/index.ts';
-import { FIRST_JOURNEY, gearFits, suggestJourneys, surpriseJourney } from './surpriseJourney.ts';
+import { activityCatalogue } from '../knowledge/index.ts';
+import {
+  FIRST_JOURNEY,
+  gearFits,
+  journeysFor,
+  missingGear,
+  suggestJourneys,
+  surpriseJourney,
+} from './surpriseJourney.ts';
 
 const by = (id: string) => journeys.find((j) => j.id === id)!;
 
@@ -40,10 +48,10 @@ describe('the few journeys shown first', () => {
     ).map((j) => j.id);
 
   it('starts with what goes with the sports, each once', () => {
-    expect(ids(['mtb', 'cycling', 'day-hike'])).toEqual(['out-of-the-saddle', 'sure-footed', 'push-up']);
+    expect(ids(['mtb', 'cycling', 'day-hike'])).toEqual(['out-of-the-saddle', 'sure-footed', 'evening']);
     expect(ids(['swimming-laps'])[0]).toBe('swimming');
     expect(ids(['yoga'])).not.toContain('swimming');
-    expect(ids(['day-hike', 'boxing'])).toEqual(['sure-footed', 'round-one', 'push-up']);
+    expect(ids(['day-hike', 'boxing'])).toEqual(['sure-footed', 'round-one', 'evening']);
   });
 
   it('never runs dry before three for a new person without equipment', () => {
@@ -52,7 +60,23 @@ describe('the few journeys shown first', () => {
   });
 
   it('leaves out what is started or needs equipment that is missing', () => {
-    expect(ids(['bouldering', 'yoga'])).toEqual(['push-up', 'evening', 'sure-footed']);
-    expect(ids(['mtb'], ['out-of-the-saddle', 'push-up'])).toEqual(['evening', 'sure-footed', 'bridge']);
+    expect(ids(['bouldering'])).not.toContain('climbing-grip');
+    expect(ids(['mtb'], ['out-of-the-saddle', 'push-up'])).toEqual(['trunk', 'plank', 'evening']);
+  });
+
+  it('goes with every kind of sport, and not with the push-up for nearly everyone (#288)', () => {
+    const firsts = activityCatalogue.map((a) => ids([a.id])[0]);
+    expect(firsts).not.toContain('push-up');
+    expect(ids(['jogging'])[0]).toBe('sure-footed');
+    expect(ids(['dancing'])[0]).toBe('deep-squat');
+    for (const a of activityCatalogue)
+      for (const id of journeysFor([a.id])) expect(by(id), `${a.id}: ${id}`).toBeDefined();
+    // Standing on one leg is no idea for a wheelchair sport.
+    expect(journeysFor(['wheelchair-tennis'])).toEqual([]);
+  });
+
+  it('says what is missing at home', () => {
+    expect(missingGear(by('kettlebell'), [])).toEqual(['kettlebell']);
+    expect(missingGear(by('kettlebell'), ['kettlebell'])).toEqual([]);
   });
 });

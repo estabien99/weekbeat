@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import {
   GAME_TUNING,
+  HOME_GEAR,
   MAX_COLLECT_GOALS,
   PAIRS,
   PATHS,
@@ -19,6 +20,7 @@ import {
   type JourneyRun,
   type Lang,
   type Path,
+  type PlannedSession,
   type Profile,
   type Story,
 } from '../core/index.ts';
@@ -35,7 +37,8 @@ import type { PathWorld } from './practiceData.ts';
 import { playsSport } from './sport.ts';
 import { STORIES } from './stories/index.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
-import { poolJourney, suggestJourneys } from './surpriseJourney.ts';
+import { askHash } from './askHash.ts';
+import { journeysFor, missingGear, poolJourney, seated, suggestJourneys } from './surpriseJourney.ts';
 import { TRACK_HASH } from './trackData.ts';
 
 /** The record crate on "Entdecken": what else there is, sorted by what the person feels like. */
@@ -43,16 +46,19 @@ export const MOODS = ['you', 'sport', 'short', 'outside', 'big', 'together', 'mu
 export type Mood = (typeof MOODS)[number];
 
 export type CrateRecord = { id: string; href: string } & (
-  | { kind: 'journey'; journey: Journey }
+  | { kind: 'journey'; journey: Journey; /** What it uses and is not at home. */ missing?: readonly Equipment[] }
   | { kind: 'routine'; path: Path }
   | { kind: 'story'; story: Story }
   | { kind: 'sport'; activity: ActivityType }
-  | { kind: 'big' | 'year' | 'number' | 'block' | 'meet' | 'track' | 'song' }
+  | { kind: 'meet'; /** The next one somebody could come along to. */ session?: PlannedSession }
+  | { kind: 'big' | 'year' | 'number' | 'block' | 'track' | 'song' }
 );
 
 /** Journeys made for a sport outside; their own texts name it. */
 const OUTSIDE = new Set(['out-of-the-saddle', 'sure-footed', 'mountain-legs', 'climbing-grip']);
 const OUTSIDE_ROUTINES = new Set(['mtb-balance', 'big-tour']);
+/** Made for a bike: nothing for people without one (#288). */
+const BIKE = new Set(['out-of-the-saddle', 'mtb-balance']);
 
 export interface CrateInput {
   profile: Profile;
@@ -60,14 +66,28 @@ export interface CrateInput {
   world: PathWorld;
   runs: readonly Pick<JourneyRun, 'journeyId' | 'resting'>[];
   gear?: readonly Equipment[];
+  /** The local time: what began earlier today is no session to ask someone to. */
+  now?: string;
 }
 
-const journeyRecord = (journey: Journey): CrateRecord & { kind: 'journey' } => ({
-  id: `journey:${journey.id}`,
-  href: journeyHash(journey.id),
-  kind: 'journey',
-  journey,
-});
+const journeyRecord = (journey: Journey, gear: readonly Equipment[]): CrateRecord & { kind: 'journey' } => {
+  const missing = missingGear(journey, gear);
+  return {
+    id: `journey:${journey.id}`,
+    href: journeyHash(journey.id),
+    kind: 'journey',
+    journey,
+    ...(missing.length > 0 ? { missing } : {}),
+  };
+};
+
+/** The next session somebody could be asked to: from tomorrow on, else today's. */
+function nextToShare(planned: readonly PlannedSession[], profile: Profile, today: IsoDate, now: string) {
+  const open = planned
+    .filter((s) => s.profileId === profile.id && s.status === 'accepted' && !s.meet && s.start > now)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  return open.find((s) => s.start.slice(0, 10) > today) ?? open[0];
+}
 
 /** Its id differs from the pad's (`sport:…`): the page finds what to focus by it. */
 export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'sport' } => ({
@@ -77,9 +97,6 @@ export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'spor
   activity,
 });
 
-/** Done sitting in a wheelchair. */
-const seated = (a: ActivityType) => /wheel(chair|ing)|handbike/.test(a.id);
-
 /**
  * The sports the person has not picked: what rests first, then one of each kind in turn, new kinds before those they
  * know. Who does a wheelchair sport sees those first.
@@ -87,7 +104,7 @@ const seated = (a: ActivityType) => /wheel(chair|ing)|handbike/.test(a.id);
 export function sportRecords(profile: Profile): (CrateRecord & { kind: 'sport' })[] {
   const own = activityCatalogue.filter((a) => profile.hobbies.includes(a.id));
   const known = new Set(own.map((a) => a.category));
-  const sits = own.some(seated);
+  const sits = own.some((a) => seated(a.id));
   const turns = new Map<string, number>();
   const ranked = activityCatalogue
     .filter((a) => !playsSport(profile, a.id))
@@ -97,7 +114,7 @@ export function sportRecords(profile: Profile): (CrateRecord & { kind: 'sport' }
       const rests = own.includes(activity);
       return {
         activity,
-        rank: [rests ? 0 : 1, sits && !seated(activity) ? 1 : 0, turn, Number(known.has(activity.category))],
+        rank: [rests ? 0 : 1, sits && !seated(activity.id) ? 1 : 0, turn, Number(known.has(activity.category))],
       };
     });
   const by = (a: number[], b: number[]) => a.map((x, i) => x - b[i]!).find((d) => d !== 0) ?? 0;
@@ -119,19 +136,30 @@ export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
 }
 
 /** The records of a mood, best fit first; what is already on the mixer is left out. */
-export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput): Record<Mood, CrateRecord[]> {
+export function crateOf({
+  profile,
+  today,
+  world,
+  runs,
+  gear = [],
+  now = today,
+}: CrateInput): Record<Mood, CrateRecord[]> {
   const mine = world.enrollments.filter((e) => e.profileId === profile.id);
   const running = new Set(mine.filter((e) => !e.endedOn).map((e) => e.pathId));
   // What rests was unplugged and may come back.
   const plugged = runs.filter((r) => !r.resting);
-  const journeyRecords: CrateRecord[] = suggestJourneys(
-    journeys,
-    plugged,
-    gear,
-    profile.hobbies,
-    journeys.length,
-    true,
-  ).map(journeyRecord);
+  const isBike = (id: string) => activityCatalogue.find((a) => a.id === id)?.category === 'cycling';
+  const rides =
+    profile.hobbies.some(isBike) || world.logs.some((l) => l.profileId === profile.id && isBike(l.activityTypeId));
+  const forBike = (id: string) => BIKE.has(id) && !rides;
+  // What goes with a sport stays in front also when something for it is missing at home, the rest of those go last.
+  const goes = new Set(journeysFor(profile.hobbies));
+  const everything = [...HOME_GEAR, 'jumpRope' as const];
+  const skills = suggestJourneys(journeys, plugged, everything, profile.hobbies, journeys.length, true)
+    .filter((j) => !forBike(j.id))
+    .map((j) => journeyRecord(j, gear));
+  const last = (r: (typeof skills)[number]) => !!r.missing && !goes.has(r.journey.id);
+  const journeyRecords: CrateRecord[] = [...skills.filter((r) => !last(r)), ...skills.filter(last)];
   const suggested = suggestPaths({
     profile,
     paths: PATHS,
@@ -143,7 +171,7 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
     walkedPathIds: mine.map((e) => e.pathId),
   }).map((s) => s.pathId);
   const place = (p: Path) => (suggested.includes(p.id) ? suggested.indexOf(p.id) : suggested.length);
-  const routines = PATHS.filter((p) => !running.has(p.id))
+  const routines = PATHS.filter((p) => !running.has(p.id) && !forBike(p.id))
     .sort((a, b) => place(a) - place(b))
     .map((path): CrateRecord & { kind: 'routine' } => ({
       id: `routine:${path.id}`,
@@ -170,7 +198,13 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
   const block: CrateRecord[] = world.blocks.some((b) => b.profileId === profile.id && blockActive(b, today))
     ? []
     : [{ id: 'block', href: BLOCK_HASH, kind: 'block' }];
-  const meet: CrateRecord = { id: 'meet', href: '#/woche', kind: 'meet' };
+  const session = nextToShare(world.planned, profile, today, now);
+  const meet: CrateRecord = {
+    id: 'meet',
+    href: session ? askHash(session) : '#/woche',
+    kind: 'meet',
+    ...(session ? { session } : {}),
+  };
   const pool = (r: CrateRecord) => r.kind === 'journey' && poolJourney(r.journey);
   const long = routines.filter((r) => r.path.kind !== 'micro');
   const breaks = routines.filter((r) => r.path.kind === 'micro');
@@ -205,6 +239,10 @@ export function crateOf({ profile, today, world, runs, gear = [] }: CrateInput):
         ],
   };
 }
+
+/** One skill to try right away: what fits best of those that need nothing that is missing at home. */
+export const skillAtHand = ({ you, short }: Record<Mood, CrateRecord[]>): CrateRecord | undefined =>
+  [...you, ...short].find((r) => r.kind === 'journey' && !r.missing);
 
 /** The instruments a record makes play. A skill brings the routine of its kind along where none is running. */
 const placesOf = (r: CrateRecord, alone: (journey: Journey) => boolean): Instrument[] => {
@@ -243,7 +281,7 @@ export function surpriseRecord(
     (r) =>
       r.id !== shown &&
       (r.kind === 'routine' ||
-        (r.kind === 'journey' && !poolJourney(r.journey)) ||
+        (r.kind === 'journey' && !poolJourney(r.journey) && !r.missing) ||
         (r.kind === 'sport' && r.activity.suggest !== 'never')),
   );
   return open[Math.floor(random() * open.length)];
@@ -255,6 +293,25 @@ export function goesWith(record: CrateRecord, profile: Profile): ActivityType | 
   const pairs = PAIRS.filter((p) => p.journeyIds.includes(record.journey.id));
   return activityCatalogue.find((a) => profile.hobbies.includes(a.id) && pairs.some((p) => pairHas(p, a)));
 }
+
+/** The small line below a title: what it goes with, what is missing, or what kind of thing it is. */
+export function recordHint(
+  r: CrateRecord,
+  profile: Profile,
+  t: TFunction,
+  lang: Lang,
+): { text: string; star?: true } | undefined {
+  if (r.kind === 'journey' && r.missing) return { text: t('crate.needs', { gear: gearText(r.missing, t, lang) }) };
+  const sport = goesWith(r, profile);
+  if (sport) return { text: t('crate.goesWith', { name: sport.name[lang] }), star: true };
+  if (r.kind === 'journey') return { text: t('crate.skill') };
+  if (r.kind === 'sport')
+    return { text: t(profile.hobbies.includes(r.activity.id) ? 'crate.sport.rests' : 'crate.sport.tag') };
+  return r.kind === 'routine' ? { text: t('mixer.routine') } : undefined;
+}
+
+export const gearText = (gear: readonly Equipment[], t: TFunction, lang: Lang): string =>
+  new Intl.ListFormat(lang).format(gear.map((g) => t(`equipment.${g}`)));
 
 export interface RecordText {
   title: string;
