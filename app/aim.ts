@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import {
   addHobby,
   collectProgress,
+  journeyProgress,
   plugInJourney,
   rhythmPathOf,
   saveCollectGoal,
@@ -14,14 +15,15 @@ import {
   type IsoDate,
   type Lang,
   type LoggedActivity,
-  type PracticeSet,
   type Profile,
   type YearUnit,
 } from '../core/index.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
+import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { goalActivities, goalName } from './bigGoal.ts';
+import type { JourneyData } from './journeyData.ts';
 import { collectInput, collectName, typedAmount } from './collect.ts';
 
 /** The page of the goal in front (#288), and the questions of the setup once more. */
@@ -102,12 +104,20 @@ export function aimWhen(aim: Aim, t: TFunction, today: IsoDate, date: (iso: IsoD
   ];
 }
 
-export interface AimFacts {
+export interface AimFacts extends JourneyData {
   logs: readonly LoggedActivity[];
-  sets: readonly PracticeSet[];
 }
 
-/** Why to look at the goal again: its day is over, its number is reached, or the agreed day has come. Else nothing. */
+/** Whether the skill can be done: all its steps, or those before it splits into directions. */
+function isLearned(aim: Aim, facts: AimFacts): boolean {
+  const journey = aim.kind === 'skill' ? journeys.find((j) => j.id === aim.journeyId) : undefined;
+  const run = journey && facts.runs.find((r) => r.journeyId === journey.id);
+  if (!journey || !run) return false;
+  const { finished, atFork } = journeyProgress({ ...facts, journey, run, exercises: exerciseLibrary });
+  return finished || !!atFork;
+}
+
+/** Why to look at the goal again: its day is over, its number is reached or its skill learned, or the agreed day has come. Else nothing. */
 export function aimDue(
   aim: Aim,
   profile: Profile,
@@ -117,6 +127,7 @@ export function aimDue(
   const number = aim.collectId && profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (number && collectProgress(number, collectInput(profile, today, { ...facts, blocks: [] })).reached)
     return 'reached';
+  if (isLearned(aim, facts)) return 'reached';
   if (aim.until && aim.until < today) return 'over';
   return aim.lookAgainOn && aim.lookAgainOn <= today ? 'look' : undefined;
 }
