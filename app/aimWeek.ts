@@ -6,6 +6,8 @@ import {
   remixed,
   servesPart,
   sessionOfPlanned,
+  sessionsAsked,
+  type AimPart,
   type AimPartState,
   type Id,
   type IsoDate,
@@ -21,24 +23,34 @@ import { collectInput } from './collect.ts';
 import { restingCheck } from './resting.ts';
 import { stripDays } from './weekSum.ts';
 
+/** A session of the week, done or still planned. */
+export interface WeekEntry {
+  on: IsoDate;
+  activityTypeId: Id;
+  done: boolean;
+  session?: PlannedSession;
+}
+
 /** A part of the goal in front with the sessions that bring it, in the order of the week. */
 export interface AimPartWeek extends AimPartState {
-  by: { on: IsoDate; activityTypeId: Id; done: boolean; session?: PlannedSession }[];
+  by: WeekEntry[];
+  /** Too few, but the week has all the sessions the person wants: nothing to add. */
+  full: boolean;
 }
+
+type Rest = [today: IsoDate, logs: readonly LoggedActivity[], planned: readonly PlannedSession[]];
 
 const activityOf = (id: string) => activityCatalogue.find((a) => a.id === id);
 
-/** What the goal in front asks of the week and how it stands (#320), counted the way the planner counts. */
-export function aimWeek(
+/** What is done and what is still ahead in a week, one entry per session. */
+function entriesOf(
   profile: Profile,
   weekStart: IsoDate,
   today: IsoDate,
   logs: readonly LoggedActivity[],
   planned: readonly PlannedSession[],
-): AimPartWeek[] {
+): WeekEntry[] {
   const week = new Set(stripDays(weekStart));
-  const parts = aimParts(remixed(profile, weekStart), activityCatalogue, knowledgeRules);
-  if (parts.length === 0) return [];
   const own = planned.filter((s) => s.profileId === profile.id);
   const merged = mergedSessions(
     logs.filter((l) => l.profileId === profile.id && !l.micro),
@@ -51,45 +63,63 @@ export function aimWeek(
       return s.status === 'accepted' && week.has(on) && on >= today && !rests(s) && !sessionOfPlanned(merged, s.id);
     })
     .sort((a, b) => a.start.localeCompare(b.start));
-  const sessions = [
+  return [
     ...merged
       .filter((m) => week.has(m.primary.start.slice(0, 10)))
-      .map((m) => ({
-        on: m.primary.start.slice(0, 10),
-        activityTypeId: m.primary.activityTypeId,
-        activity: activityOf(m.primary.activityTypeId),
-        done: true,
-        session: undefined,
-      })),
+      .map((m) => {
+        const session = own.find((s) => m.logs.some((l) => l.plannedSessionId === s.id));
+        const { start, activityTypeId } = m.primary;
+        return { on: start.slice(0, 10), activityTypeId, done: true, ...(session ? { session } : {}) };
+      }),
     ...ahead.map((s) => ({
       on: s.start.slice(0, 10),
       activityTypeId: s.activityTypeId,
-      activity: activityOf(s.activityTypeId),
       done: false,
       session: s,
     })),
   ].sort((a, b) => a.on.localeCompare(b.on));
-  return partStates(parts, sessions, knowledgeRules).map((p) => ({
+}
+
+const serves = (p: AimPart) => (e: WeekEntry) => {
+  const a = activityOf(e.activityTypeId);
+  return !!a && servesPart(p, a, knowledgeRules);
+};
+
+/** What the goal in front asks of the week and how it stands (#320), counted the way the planner counts. */
+export function aimWeek(profile: Profile, weekStart: IsoDate, ...rest: Rest): AimPartWeek[] {
+  const parts = aimParts(remixed(profile, weekStart), activityCatalogue, knowledgeRules);
+  if (parts.length === 0) return [];
+  const entries = entriesOf(profile, weekStart, ...rest);
+  const known = entries.map((e) => ({ activity: activityOf(e.activityTypeId), done: e.done }));
+  const full = entries.length >= sessionsAsked(remixed(profile, weekStart).goals);
+  return partStates(parts, known, knowledgeRules).map((p) => ({
     ...p,
-    by: sessions
-      .filter((s) => s.activity && servesPart(p, s.activity, knowledgeRules))
-      .map(({ on, activityTypeId, done, session }) => ({
-        on,
-        activityTypeId,
-        done,
-        ...(session ? { session } : {}),
-      })),
+    by: entries.filter(serves(p)),
+    full: full && p.done + p.planned < p.target,
   }));
 }
 
+/** What else is in the week next to the parts of the goal: there because the person likes it. */
+export function besideAim(
+  parts: readonly AimPartWeek[],
+  profile: Profile,
+  weekStart: IsoDate,
+  ...rest: Rest
+): WeekEntry[] {
+  if (parts.length === 0) return [];
+  return entriesOf(profile, weekStart, ...rest).filter((e) => !parts.some((p) => serves(p)(e)));
+}
+
 /** What counts for a goal without parts: this week's practice days of a skill, or how far a number is. */
-export type AimNow = { kind: 'skill'; done: number; ahead: number } | { kind: 'number'; done: number; target: number };
+export type AimNow =
+  | { kind: 'skill'; done: number; ahead: number; /** Taken out for now. */ rests: boolean }
+  | { kind: 'number'; done: number; target: number };
 
 export function aimNow(
   profile: Profile,
   weekStart: IsoDate,
   today: IsoDate,
-  { sets, sessions, snacks, logs }: Omit<AimFacts, 'runs'> & { snacks: readonly PlannedSnack[] },
+  { sets, sessions, snacks, logs, runs }: AimFacts & { snacks: readonly PlannedSnack[] },
 ): AimNow | undefined {
   const { aim } = profile;
   if (aim?.kind === 'skill') {
@@ -104,7 +134,13 @@ export function aimNow(
       ...inWeek(sessions.filter((s) => s.status === 'done' && s.workout?.exerciseIds.some(has)).map((s) => s.start)),
     ]);
     const ahead = new Set(inWeek(snacks.filter((s) => has(s.exerciseId)).map((s) => s.on)));
-    return { kind: 'skill', done: done.size, ahead: [...ahead].filter((d) => d >= today && !done.has(d)).length };
+    const rests = !!runs.find((r) => r.journeyId === journey.id)?.resting;
+    return {
+      kind: 'skill',
+      rests,
+      done: done.size,
+      ahead: [...ahead].filter((d) => d >= today && !done.has(d)).length,
+    };
   }
   const goal = aim?.collectId && profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (!goal) return undefined;

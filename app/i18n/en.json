@@ -3163,9 +3163,12 @@
       "endurance": "Endurance",
       "strength": "Strength",
       "open": "still open",
-      "on": "{{name}} ({{day}})",
-      "did": "{{name}} (done)",
-      "more": "room for more"
+      "more": "room for more",
+      "beside": "Also",
+      "did_one": "done",
+      "did_other": "done {{count}} times",
+      "full": "not this time, your week is full",
+      "place": "needs a place first"
     },
     "number": "{{done}} of {{target}}",
     "skill": {
@@ -3173,7 +3176,8 @@
       "done_other": "{{count}} practice days this week",
       "ahead_one": "{{count}} planned",
       "ahead_other": "{{count}} planned",
-      "none": "No practice day this week yet"
+      "none": "No practice day this week yet",
+      "rests": "Resting right now. Plug it back in under “Discover”."
     }
   },
   "challenges": {
@@ -3199,7 +3203,8 @@
       "newMove": "A short exercise that is new to you",
       "restDay": "Keep a planned rest day",
       "stretch": "Something for mobility",
-      "again": "An old friend: a sport from before"
+      "again": "An old friend: a sport from before",
+      "sameDay": "A session and a short exercise on the same day"
     },
     "how": {
       "parts": "One session of each is enough.",
@@ -3211,7 +3216,8 @@
       "newMove": "You find ideas here under “Always possible” and in “Discover”.",
       "restDay": "In “Week”, tap a day, then “Plan a rest day”.",
       "stretch": "A short stretch or a session like yoga.",
-      "again": "Something you have not done for a while."
+      "again": "Something you have not done for a while.",
+      "sameDay": "One set before or after is enough."
     }
   }
 }

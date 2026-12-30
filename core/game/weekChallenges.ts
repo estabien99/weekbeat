@@ -14,7 +14,7 @@ import { WEEK_CHALLENGE_TUNING } from './tuning.ts';
  * a week without one is never mentioned.
  */
 export const WEEK_CHALLENGES = {
-  session: ['parts', 'outside', 'kinds', 'asPlanned'],
+  session: ['asPlanned', 'parts', 'sameDay', 'outside', 'kinds'],
   short: ['moves', 'days', 'newMove'],
   other: ['restDay', 'stretch', 'again'],
 } as const;
@@ -89,7 +89,8 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
 
   // Weeks with short exercises only have their stars too.
   const from = sets[0] && dayOf(sets[0].at);
-  return weekHistory({ ...input, ...(from ? { from } : {}) }).weeks.flatMap((week): ChallengeWeek[] => {
+  const { weeks } = weekHistory({ ...input, ...(from ? { from } : {}) });
+  return weeks.flatMap((week): ChallengeWeek[] => {
     const { weekStart, counted } = week;
     const end = plus(weekStart, 7);
     if (week.status === 'paused') return [];
@@ -108,9 +109,14 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
     const since = plus(weekStart, -7 * WEEK_CHALLENGE_TUNING.againWeeks);
     const resting = new Set([...last].filter(([, d]) => d < since).map(([id]) => id));
 
+    // What the last weeks had anyway: somebody who only rows is not asked for a second sport or for going out.
+    const recent = weeks.filter((w) => w.weekStart < weekStart).slice(-WEEK_CHALLENGE_TUNING.recentWeeks);
+    const known = recent.flatMap((w) => w.counted).flatMap((s) => activityOf(s) ?? []);
+    const did = (id: 'endurance' | 'strength') => known.some((a) => servesPart({ id, target: 1 }, a, rules));
     const fits: Partial<Record<WeekChallengeKey, boolean>> = {
-      parts: asked >= 2 && !seated,
-      kinds: asked >= 2,
+      parts: asked >= 2 && !seated && did('endurance') && did('strength'),
+      kinds: asked >= 2 && new Set(known.map((a) => a.category)).size >= 2,
+      outside: known.some((a) => a.setting === 'outdoor'),
       again: resting.size > 0,
       stretch: !seated,
     };
@@ -135,6 +141,13 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
             firsts(counted, (s) => activityOf(s)?.category, on),
             2,
           );
+        case 'sameDay': {
+          const active = new Set(own.map((s) => dayOf(s.at)));
+          return count(
+            counted.map(on).filter((d) => active.has(d)),
+            1,
+          );
+        }
         case 'asPlanned':
           return count(
             counted

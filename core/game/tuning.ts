@@ -119,5 +119,7 @@ export const REMIX_TUNING = {
 export const WEEK_CHALLENGE_TUNING = {
   targets: { moves: 3, days: 3 },
   againWeeks: 12,
+  /** Weeks that show what somebody does anyway. */
+  recentWeeks: 4,
   badges: [5, 15, 40, 100],
 } as const;

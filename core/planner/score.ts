@@ -1,7 +1,7 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
 import { goalAmount, goalCovers, isMix, isNamed, roundAmount, sessionsAsked } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
-import type { ActivityType, KnowledgeRule, MixAmount, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
+import type { ActivityType, Id, KnowledgeRule, MixAmount, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
 import { aimParts, openParts, partStates, servesPart, type AimPartState } from './aimParts.ts';
 import { addsFocusDay, focusDays } from './path.ts';
 import { DAY_MIN, WEEK_MIN, dayIndexOf } from './time.ts';
@@ -31,6 +31,15 @@ export interface ScoreContext {
   pathFocus?: PathFocus;
   /** Activities that can still be planned in this round (`rank` sets them); `balance` compares with these. */
   rivals?: readonly ActivityType[];
+  /** The days each of them can still be on in this round (`rank` sets them too). */
+  daysOf?: ReadonlyMap<Id, ReadonlySet<number>>;
+}
+
+/** The days every activity can still be on. */
+export function daysByActivity(possible: readonly Candidate[]): Map<Id, Set<number>> {
+  const days = new Map<Id, Set<number>>();
+  for (const c of possible) days.set(c.activity.id, (days.get(c.activity.id) ?? new Set()).add(dayIndexOf(c.start)));
+  return days;
 }
 
 /** Complement needs this week still leaves open (hobbies count as done regularly). */
@@ -67,6 +76,9 @@ const lately = (week: ProfileWeek, activityId: string): number[] =>
 /** Whether the person did this on the same weekday lately. */
 export const isHabit = (week: ProfileWeek, activityId: string, start: number): boolean =>
   lately(week, activityId).includes(weekdayOf(start));
+
+/** So few days make a sport hard to place (a product choice). */
+const FEW_DAYS = 2;
 
 /** How much one session of an activity weighs against the others, from the person's own "more" and "less". */
 const MIX_SHARE = { more: 2, less: 0.5, off: 1 } as const;
@@ -178,6 +190,20 @@ const TERM_FNS: Record<Term, (c: Candidate, ctx: ScoreContext) => number> = {
    */
   habit: (c, ctx) =>
     lately(ctx.week, c.activity.id).length === 0 || isHabit(ctx.week, c.activity.id, c.start) ? 1 : 0,
+  /**
+   * Leaves the one or two days something else they like can be on (#320): bouldering goes into the dark evening, so the ride
+   * gets the Saturday with daylight.
+   */
+  room: (c, ctx) => {
+    const day = dayIndexOf(c.start);
+    const elsewhere = [...(ctx.daysOf?.get(c.activity.id) ?? [])].some((d) => d !== day);
+    const waits = (id: Id) =>
+      id !== c.activity.id &&
+      ctx.week.profile.hobbies.includes(id) &&
+      !ctx.week.done.some((d) => d.activity?.id === id);
+    const scarce = [...(ctx.daysOf ?? [])].some(([id, days]) => days.size <= FEW_DAYS && days.has(day) && waits(id));
+    return elsewhere && scarce ? -1 : 0;
+  },
   /** A category the week does not have yet. */
   variety: (c, ctx) => (ctx.week.done.some((d) => d.activity?.category === c.activity.category) ? 0 : 1),
   /** Shares the week between the person's activities; their own programme's sessions are never held back. */

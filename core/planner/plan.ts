@@ -32,7 +32,7 @@ import { fixedSessions } from './fixed.ts';
 import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, placeFits, recoveryContext, rejectionOf, usage } from './constraints.ts';
-import { type ScoreContext, progress, scoreTerms, total, unmetGoals } from './score.ts';
+import { type ScoreContext, progress, scoreTerms, total, unmetGoals, daysByActivity } from './score.ts';
 import { type SkipPattern, shortVariant, skipPatterns, skipText } from './skips.ts';
 import { WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
 import {
@@ -91,7 +91,7 @@ export function rank(
   waived?: ReadonlySet<Rejection>,
 ): Ranked[] {
   const possible = candidates.filter((c) => rejectionOf(c, cctx, waived) === null);
-  const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))] };
+  const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))], daysOf: daysByActivity(possible) };
   return possible
     .map((c) => {
       const terms = scoreTerms(c, ctx, weights);

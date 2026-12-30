@@ -37,15 +37,17 @@ const weeks = (
     exercises: exerciseLibrary,
     today,
   });
+/** The week before: a run and strength, so a week with both, or with something outside, is nothing new. */
+const usual = (w: number) => [log(w - 7, 'jogging'), log(w - 5, 'weight-training')];
 /** The week in which a challenge has its turn, counted from the 2nd of November. */
-function turn(key: WeekChallengeKey, from: Parameters<typeof weeks>[1] = {}) {
-  const w = Array.from({ length: 12 }, (_, i) => i).find((i) =>
-    weeks(day(7 * i), from)
+function turn(key: WeekChallengeKey, logs: (w: number) => LoggedActivity[] = () => []) {
+  const w = Array.from({ length: 24 }, (_, i) => 7 * i).find((i) =>
+    weeks(day(i), { logs: logs(i) })
       .at(-1)!
       .challenges.some((c) => c.key === key),
   );
   expect(w, key).toBeDefined();
-  return 7 * w!;
+  return w!;
 }
 const get = (list: ChallengeWeek[], key: WeekChallengeKey) => list.at(-1)!.challenges.find((c) => c.key === key)!;
 
@@ -65,17 +67,21 @@ describe('three small challenges a week (#320)', () => {
   });
 
   it('counts endurance and strength once each', () => {
-    const w = turn('parts');
-    expect(get(weeks(day(w + 1), { logs: [log(w, 'jogging'), log(w + 1, 'mtb')] }), 'parts')).toMatchObject({
+    const w = turn('parts', usual);
+    const before = usual(w);
+    expect(get(weeks(day(w + 1), { logs: [...before, log(w, 'jogging'), log(w + 1, 'mtb')] }), 'parts')).toMatchObject({
       done: 1,
     });
-    const both = get(weeks(day(w + 2), { logs: [log(w, 'jogging'), log(w + 2, 'weight-training')] }), 'parts');
+    const both = get(
+      weeks(day(w + 2), { logs: [...before, log(w, 'jogging'), log(w + 2, 'weight-training')] }),
+      'parts',
+    );
     expect(both).toMatchObject({ done: 2, target: 2, on: day(w + 2) });
   });
 
   it('never asks for more than the own weekly goal', () => {
-    const w = turn('outside');
-    const logs = [0, 1, 2].map((i) => log(w + i, 'weight-training'));
+    const w = turn('outside', usual);
+    const logs = [...usual(w), ...[0, 1, 2].map((i) => log(w + i, 'weight-training'))];
     expect(get(weeks(day(w + 3), { logs }), 'outside')).toMatchObject({ done: 0, rests: true });
     // One more than the goal brings nothing.
     expect(get(weeks(day(w + 4), { logs: [...logs, log(w + 3, 'mtb')] }), 'outside')).not.toHaveProperty('on');
@@ -84,6 +90,18 @@ describe('three small challenges a week (#320)', () => {
       const one = weeks(day(7 * i), { p: { goals: [{ kind: 'sessions', target: 1 }] } }).at(-1)!.challenges[0]!;
       expect(one.target).toBe(1);
     }
+  });
+
+  it('asks who only rows for nothing but rowing', () => {
+    const keys = [0, 1, 2, 3, 4, 5].flatMap((i) =>
+      weeks(day(7 * i), { logs: [log(7 * i - 7, 'rowing-machine')] })
+        .at(-1)!
+        .challenges.map((c) => c.key),
+    );
+    for (const key of ['parts', 'kinds', 'outside']) expect(keys).not.toContain(key);
+    const w = turn('sameDay');
+    const same = { logs: [log(w, 'rowing-machine')], sets: [set(w, 'plank')] };
+    expect(get(weeks(day(w), same), 'sameDay').on).toBe(day(w));
   });
 
   it('counts short exercises by kind, by day and as new ones, tests left out', () => {
@@ -112,7 +130,7 @@ describe('three small challenges a week (#320)', () => {
   it('asks for a sport from before only where there is one', () => {
     for (let i = 0; i < 6; i++) expect(weeks(day(7 * i)).at(-1)!.challenges[2]!.key).not.toBe('again');
     const old = [log(-120, 'bouldering')];
-    const w = turn('again', { logs: old });
+    const w = turn('again', () => old);
     expect(get(weeks(day(w), { logs: [...old, log(w, 'bouldering')] }), 'again').on).toBe(day(w));
   });
 

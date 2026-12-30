@@ -143,3 +143,30 @@ it('keeps hikes in daylight and says so (#320)', () => {
   const weekend = planWeek({ ...over, availability: [{ id: 'av', profileId: 'p-a', windows: WINDOWS, busy: [] }] });
   expect(weekend.proposals.find((p) => p.session.activityTypeId === 'hiking')?.session.start).toBe('2026-11-28T09:00');
 });
+
+it('leaves the weekend with daylight to the ride and takes a dark evening for the hall (#320)', () => {
+  const daylight = Array.from({ length: 7 }, (_, i) => ({
+    date: `2026-11-${23 + i}`,
+    sunrise: '07:50',
+    sunset: '16:20',
+  }));
+  const week = planWeek(
+    input({
+      profiles: [profile({ hobbies: ['bouldering', 'mtb'], goals: [{ kind: 'sessions', target: 2 }] })],
+      programmes: [],
+      anchors: [],
+      places: [HALL],
+      daylight,
+      availability: [
+        {
+          id: 'av',
+          profileId: 'p-a',
+          windows: [weekday(2, '18:00', '20:00'), weekday(4, '18:00', '20:00'), weekday(6, '09:00', '12:00')],
+          busy: [],
+        },
+      ],
+    }),
+  ).proposals.map((p) => p.session);
+  expect(week.map((s) => s.activityTypeId).sort()).toEqual(['bouldering', 'mtb']);
+  expect(week.find((s) => s.activityTypeId === 'mtb')!.start.slice(0, 10)).toBe('2026-11-28');
+});

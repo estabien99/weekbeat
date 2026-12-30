@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { isPaused, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
-import { aimNow, aimWeek } from '../aimWeek.ts';
+import { isPaused, placeFits, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
+import { aimNow, aimWeek, besideAim } from '../aimWeek.ts';
 import { AIM_HASH, aimDue, aimTitle, aimWhen, leadingAim } from '../aim.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { mondayIso } from '../trackData.ts';
@@ -20,6 +21,7 @@ export function AimLine({ profile, weekStart = mondayIso(new Date()) }: { profil
       logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
       ...(await loadJourneyData(profile.id)),
       snacks: await db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
+      places: await db.places.toArray(),
     }),
     [profile.id],
   );
@@ -29,6 +31,9 @@ export function AimLine({ profile, weekStart = mondayIso(new Date()) }: { profil
   const when = aim ? aimWhen(aim, t, today, date).join(' · ') : '';
   const resting = isPaused(profile, today);
   const parts = facts && !resting ? aimWeek(profile, weekStart, today, facts.logs, facts.sessions) : [];
+  const beside = facts ? besideAim(parts, profile, weekStart, today, facts.logs, facts.sessions) : [];
+  const sport = activityCatalogue.find((a) => a.id === aim?.activityTypeId);
+  const homeless = !!sport && !!facts && ![undefined, ...facts.places].some((p) => placeFits(sport, p));
   const now = facts && !resting ? aimNow(profile, weekStart, today, facts) : undefined;
   const stands =
     now?.kind === 'number'
@@ -37,7 +42,7 @@ export function AimLine({ profile, weekStart = mondayIso(new Date()) }: { profil
         ? [
             ...(now.done > 0 ? [t('aim.skill.done', { count: now.done })] : []),
             ...(now.ahead > 0 ? [t('aim.skill.ahead', { count: now.ahead })] : []),
-          ].join(' · ') || t('aim.skill.none')
+          ].join(' · ') || t(now.rests ? 'aim.skill.rests' : 'aim.skill.none')
         : '';
   return (
     <div className="aim-box">
@@ -56,7 +61,7 @@ export function AimLine({ profile, weekStart = mondayIso(new Date()) }: { profil
         </a>
       </div>
       {!due && stands && <p className="small aim-stands">{stands}</p>}
-      <AimParts parts={parts} profile={profile} />
+      <AimParts parts={parts} beside={beside} homeless={homeless} profile={profile} />
     </div>
   );
 }

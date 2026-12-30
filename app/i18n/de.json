@@ -3007,7 +3007,7 @@
   },
   "stage": {
     "goal": "Dein Ziel",
-    "other": "Außerdem",
+    "other": "Weitere Ziele",
     "bigNow": "jetzt {{km}} km",
     "bigThen": "dann {{km}} km",
     "week": "Deine Woche",
@@ -3169,9 +3169,12 @@
       "endurance": "Ausdauer",
       "strength": "Kraft",
       "open": "noch offen",
-      "on": "{{name}} ({{day}})",
-      "did": "{{name}} (geschafft)",
-      "more": "noch etwas offen"
+      "more": "noch etwas offen",
+      "beside": "Außerdem",
+      "did_one": "geschafft",
+      "did_other": "{{count}}-mal geschafft",
+      "full": "diesmal nicht, deine Woche ist voll",
+      "place": "braucht noch einen Ort"
     },
     "number": "{{done}} von {{target}}",
     "skill": {
@@ -3179,7 +3182,8 @@
       "done_other": "Diese Woche {{count}} Übungstage",
       "ahead_one": "{{count}} geplant",
       "ahead_other": "{{count}} geplant",
-      "none": "Diese Woche noch kein Übungstag"
+      "none": "Diese Woche noch kein Übungstag",
+      "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein."
     }
   },
   "challenges": {
@@ -3205,7 +3209,8 @@
       "newMove": "Eine kurze Übung, die neu für dich ist",
       "restDay": "Einen geplanten Ruhetag halten",
       "stretch": "Etwas für die Beweglichkeit",
-      "again": "Einen alten Bekannten: Sport von früher"
+      "again": "Einen alten Bekannten: Sport von früher",
+      "sameDay": "Eine Einheit und eine kurze Übung am selben Tag"
     },
     "how": {
       "parts": "Je eine Einheit reicht.",
@@ -3217,7 +3222,8 @@
       "newMove": "Ideen stehen hier unter „Geht immer“ und in „Entdecken“.",
       "restDay": "Tipp in „Woche“ auf einen Tag und auf „Ruhetag planen“.",
       "stretch": "Eine kurze Dehnübung oder eine Einheit wie Yoga.",
-      "again": "Etwas, das du länger nicht gemacht hast."
+      "again": "Etwas, das du länger nicht gemacht hast.",
+      "sameDay": "Ein Satz davor oder danach reicht."
     }
   }
 }

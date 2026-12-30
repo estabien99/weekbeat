@@ -307,6 +307,10 @@ export function Setup({
               setCoachError(true);
               return;
             }
+            // A goal sport taken off by mistake comes back, with its place: without one it never gets planned (#320).
+            const joined = withAimSport(aim, tiles, sports);
+            setTiles(joined.tiles);
+            setSports(joined.sports);
             setSlots(withCoachDays(slots, days));
             setSlotsError(false);
             setStage('times');

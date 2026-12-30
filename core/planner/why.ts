@@ -93,14 +93,14 @@ function complementPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined
 }
 
 /** What the session does for the goal in front (#320), in the words of the page about it. */
-function aimPhrase(part: AimPart, c: Candidate, ctx: ScoreContext): I18nText {
+function aimPhrase(part: AimPart, ctx: ScoreContext): I18nText {
   const own = ctx.week.profile.aim?.name;
   if (part.id === 'sport')
     return own
       ? { de: `für dein Ziel „${own}“`, en: `for your goal "${own}"` }
       : {
-          de: `dein Ziel ist, in ${c.activity.name.de} besser zu werden`,
-          en: `your goal is to get better at ${c.activity.name.en}`,
+          de: 'bringt dich deinem Ziel näher',
+          en: 'brings you closer to your goal',
         };
   const what = { endurance: { de: 'Ausdauer', en: 'endurance' }, strength: { de: 'Kraft', en: 'strength' } }[part.id];
   return {
@@ -143,7 +143,7 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
       return complementPhrase(c, ctx);
     case 'aim': {
       const part = fillsAim(c.activity, ctx);
-      return part && aimPhrase(part, c, ctx);
+      return part && aimPhrase(part, ctx);
     }
     case 'habit': {
       const day = WEEKDAYS[dayIndexOf(c.start)]!;
@@ -160,6 +160,7 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
     case 'variety':
       return { de: 'bringt Abwechslung in die Woche', en: 'adds variety to your week' };
     case 'balance':
+    case 'room':
       // Only ranks activities against each other; the other terms say what the session is good for.
       return undefined;
     case 'own':
