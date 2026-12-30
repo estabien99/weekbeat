@@ -69,7 +69,7 @@ export type Row = 'does' | 'grows' | 'goals' | 'opens';
 
 type Kinds =
   /** An activity, or all strength training as one; without any, sessions of every kind. */
-  | { kind: 'sport'; name?: I18nText; strength?: true; done: number; planned: number }
+  | { kind: 'sport'; name?: I18nText; strength?: true; done: number; planned: number; activityIds?: Id[] }
   | { kind: 'mini'; days: number }
   | { kind: 'long'; way?: WayWeek }
   | { kind: 'skill'; name: I18nText; step?: number; of: number; fork?: true }
@@ -243,6 +243,7 @@ export function mixerOf(input: MixerInput): Mixer {
       ...(s.id === 'strength' ? { strength: true as const } : { name: s.activities[0]!.name }),
       done: s.done,
       planned: s.planned,
+      activityIds: s.activities.map((a) => a.id),
     });
   }
   if (sports.length === 0) pads.push({ id: 'sport:any', row: 'does', kind: 'sport', done: 0, planned: 0 });

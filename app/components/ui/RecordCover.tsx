@@ -106,11 +106,62 @@ const ART: Record<string, ReactNode> = {
       <circle className="ink" cx="78" cy="80" r="12" />
     </>
   ),
+  // Sports, one drawing for each kind.
+  cycling: (
+    <>
+      <circle className="thin" cx="32" cy="78" r="20" />
+      <circle className="thin" cx="88" cy="78" r="20" />
+      <path className="thin" d="M32 78L48 48H78L60 78H32M48 48L60 78M88 78L76 38H88M42 48H54" />
+    </>
+  ),
+  hiit: <path className="ink" d="M68 10L28 68H56L46 110 92 48H62Z" />,
+  swimming: (
+    <>
+      <circle className="ink" cx="86" cy="46" r="11" />
+      <path className="line" d="M22 62L48 38 72 62" />
+      <path className="thin" d="M8 82Q22 70 34 82T60 82 86 82 112 82M8 100Q22 88 34 100T60 100 86 100 112 100" />
+    </>
+  ),
+  climbing: (
+    <>
+      <path className="ink" d="M84 0H120V120H72L80 84 66 60 86 30Z" />
+      <circle className="ink" cx="46" cy="38" r="10" />
+      <path className="line" d="M46 52L44 78M46 54L74 34M44 78L68 72M44 78L36 104" />
+    </>
+  ),
+  combat: (
+    <>
+      <path className="ink" d="M34 44Q34 20 60 20T88 46V76H42V66Q26 66 26 54T34 44Z" />
+      <path className="light-fill" d="M42 82H88V100H42Z" />
+    </>
+  ),
+  dance: (
+    <>
+      <circle className="ink" cx="62" cy="22" r="10" />
+      <path className="line" d="M62 36L58 66M30 30L60 44 92 54M58 66L34 82 40 104M58 66L84 80 94 104" />
+    </>
+  ),
+  ball: (
+    <>
+      <circle className="ink" cx="60" cy="60" r="40" />
+      <path className="thin light" d="M60 20V100M20 60H100M32 32Q60 60 32 88M88 32Q60 60 88 88" />
+    </>
+  ),
+  snow: <path className="thin" d="M60 14V106M20 37L100 83M20 83L100 37M48 22L60 34 72 22M48 98L60 86 72 98" />,
+  water: (
+    <>
+      <path className="ink" d="M56 14V74H20Z" />
+      <path className="light-fill" d="M64 26V74H92Z" />
+      <path className="ink" d="M16 80H104L90 100H30Z" />
+    </>
+  ),
+  other: <path className="ink" d="M60 14L73 46 108 48 81 70 90 104 60 85 30 104 39 70 12 48 47 46Z" />,
 };
 const GROUNDS = 3;
 
 export function RecordCover({ record }: { record: CrateRecord }) {
-  const art = record.kind === 'journey' ? record.journey.area : record.kind;
+  const art =
+    record.kind === 'journey' ? record.journey.area : record.kind === 'sport' ? record.activity.category : record.kind;
   // Always the same ground for the same record.
   const ground = [...record.id].reduce((n, c) => n + c.charCodeAt(0), 0) % GROUNDS;
   return (

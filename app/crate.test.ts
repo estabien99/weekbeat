@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '../core/index.ts';
 import { profile } from '../core/planner/fixtures.ts';
+import { activityCatalogue } from '../knowledge/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -71,18 +72,42 @@ describe('the record crate', () => {
     expect(stagePlaces({ id: 'big', href: '', kind: 'big' }, input())).toEqual([]);
     // Routines first; without a routine to bring along, only they make the place play.
     expect(ids(crateFor('drums', input()))[0]).toBe('routine:strength-basics');
-    expect(crateFor('drums', walking).every((r) => r.kind === 'routine')).toBe(true);
+    expect(crateFor('drums', walking).some((r) => r.kind === 'journey')).toBe(false);
     expect(ids(crateFor('bass', input()))).toContain('routine:active-150');
     expect(ids(crateFor('synth', input()))).toContain('journey:swimming');
   });
 
   it('surprises with a skill or a routine for at home, never twice the same', () => {
-    const all = MOODS.flatMap((m) => crate()[m]);
+    const all = MOODS.filter((m) => m !== 'sport').flatMap((m) => crate()[m]);
     const picks = Array.from({ length: 200 }, (_, i) => surpriseRecord(all, 'journey:push-up', () => i / 200)!);
     expect(new Set(picks.map((r) => r.kind))).toEqual(new Set(['journey', 'routine']));
     expect(ids(picks)).not.toContain('journey:push-up');
     expect(ids(picks)).not.toContain('journey:swimming');
     expect(surpriseRecord([])).toBeUndefined();
+  });
+
+  it('has every sport the person has not picked: what rests first, then kinds they do not know yet', () => {
+    const { sport } = crate({
+      hobbies: ['mtb', 'yoga'],
+      activityMix: [{ activityTypeId: 'yoga', amount: 'off' }],
+    });
+    expect(sport).toHaveLength(activityCatalogue.length - 1);
+    expect(ids(sport)[0]).toBe('record:yoga');
+    expect(ids(sport)).not.toContain('record:mtb');
+    const first = sport.slice(1, 9).map((r) => (r.kind === 'sport' ? r.activity.category : ''));
+    expect(new Set(first).size).toBe(8);
+    expect(first).not.toContain('cycling');
+    // Whoever does a wheelchair sport finds those first.
+    expect(ids(crate({ hobbies: ['handbike'] }).sport.slice(0, 6)).every((id) => id.includes('wheel'))).toBe(true);
+  });
+
+  it('offers the sports that play at a place, after everything else', () => {
+    const offers = crateFor('bass', input());
+    expect(ids(offers)).toContain('record:jogging');
+    expect(offers.findIndex((r) => r.kind === 'sport')).toBeGreaterThan(0);
+    expect(crateFor('percussion', input()).some((r) => r.kind === 'sport')).toBe(false);
+    const never = crate().sport.filter((r) => r.kind === 'sport' && r.activity.suggest === 'never');
+    expect(surpriseRecord(never)).toBeUndefined();
   });
 
   it('names an activity of the person that goes with a skill, never in the plain mode', () => {

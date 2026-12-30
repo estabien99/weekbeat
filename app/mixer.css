@@ -614,3 +614,63 @@
 .record-cover.ground-2 rect {
   fill: #8be0f5;
 }
+
+/* Less, normal or more of a sport: three keys side by side. */
+.sport-amount {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sport-amount legend {
+  padding: 0 0 6px;
+}
+.sport-amount > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sport-amount label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 14px 4px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+:root .sport-amount input[type='radio'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  appearance: none;
+}
+:root .sport-amount input[type='radio']:checked {
+  border-width: 5px;
+}
+.sport-amount label:has(:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.sport-amount label:has(:checked) {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-weight: 700;
+}
+.sport-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sport-picker select {
+  max-width: 100%;
+}

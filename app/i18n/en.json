@@ -2781,8 +2781,7 @@
       "aim": "Which goal?",
       "aimText": "It sits next to your week and does not make it bigger.",
       "rest": "Your plan is resting. After that you can plug something in here."
-    },
-    "toSports": "Choose a sport"
+    }
   },
   "crate": {
     "title": "Record crate",
@@ -2796,6 +2795,7 @@
     "allRoutines": "Show all routines",
     "moods": {
       "you": "For you",
+      "sport": "Sports",
       "short": "Short",
       "outside": "Outside",
       "big": "Something big",
@@ -2870,7 +2870,22 @@
     "with": "With “{{name}}”?",
     "putBack": "Put it back",
     "drag": "Tap a record. Or hold it and pull it onto the stage.",
-    "surprise": "Surprise me"
+    "surprise": "Surprise me",
+    "sport": {
+      "does": "Sessions of the kind “{{kind}}”, as often as you like",
+      "feeds": "“{{place}}”",
+      "opens": "More choice for your week",
+      "amount": "How much of it?",
+      "amountOf": "How much “{{name}}”?",
+      "hint": "Weekbeat can plan it from the next suggestion on. Your week stays as it is.",
+      "never": "Weekbeat does not suggest this by itself. You add it to your week, and it counts like everything else.",
+      "pair": "Together with “{{name}}” it opens an extra.",
+      "all": "All sports",
+      "choose": "Please choose",
+      "tag": "sport",
+      "rests": "resting right now",
+      "off": "“{{name}}” is unplugged. What is already in your week stays."
+    }
   },
   "stage": {
     "goal": "Your goal",

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { focusRun, isPaused, type Instrument, type Lang, type Profile } from '../../core/index.ts';
+import { focusRun, isPaused, type ActivityType, type Instrument, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import {
@@ -10,18 +10,20 @@ import {
   goalOffers,
   goesWith,
   recordText,
+  sportRecord,
   surpriseRecord,
   type CrateInput,
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
 import type { loadJourneyData } from '../journeyData.ts';
-import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
 import { plugNotes, pluggable, type Pluggable } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
+import type { SportAmount } from '../sport.ts';
 import { useRecordDrag } from '../useRecordDrag.ts';
+import { AskedSport, SportPicker } from './SportRecord.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 
 /** Covers shown at once: fewer for those who like it simple. */
@@ -38,6 +40,7 @@ export function Crate({
   asked,
   onAsk,
   onPlug,
+  onSport,
   onDrag,
 }: {
   profile: Profile;
@@ -51,6 +54,7 @@ export function Crate({
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
   onPlug: (record: Pluggable) => void;
+  onSport: (activity: ActivityType, amount: SportAmount) => void;
   /** A record is in the hand, maybe over the stage already. */
   onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
 }) {
@@ -84,7 +88,8 @@ export function Crate({
     setSeen(place);
     setPage(0);
   }
-  const pool = place ? records : MOODS.flatMap((m) => crate[m]);
+  // So many sports would drown the rest: they surprise on their own page.
+  const pool = place || now === 'sport' ? records : MOODS.flatMap((m) => (m === 'sport' ? [] : crate[m]));
   const surprise = () => {
     const pick = surpriseRecord(pool, last) ?? surpriseRecord(pool);
     if (!pick) return;
@@ -95,6 +100,8 @@ export function Crate({
     const sport = goesWith(r, profile);
     if (sport) return { text: t('crate.goesWith', { name: sport.name[lang] }), star: true };
     if (r.kind === 'journey') return { text: t('crate.skill') };
+    if (r.kind === 'sport')
+      return { text: t(profile.hobbies.includes(r.activity.id) ? 'crate.sport.rests' : 'crate.sport.tag') };
     return r.kind === 'routine' ? { text: t('mixer.routine') } : undefined;
   };
 
@@ -113,7 +120,16 @@ export function Crate({
           </button>
         ))}
       </div>
-      {asked ? (
+      {asked?.kind === 'sport' ? (
+        <AskedSport
+          key={asked.id}
+          activity={asked.activity}
+          profile={profile}
+          today={today}
+          onPlug={onSport}
+          onBack={() => onAsk(undefined)}
+        />
+      ) : asked ? (
         <Asked record={asked} {...{ profile, today, world, data, onPlug }} onBack={() => onAsk(undefined)} />
       ) : (
         <>
@@ -159,12 +175,13 @@ export function Crate({
                 {t('crate.more')}
               </button>
             )}
-            {place && place !== 'percussion' && (
-              <a className="btn" href={meHash('mix')}>
-                {t('mixer.toSports')}
-              </a>
-            )}
           </div>
+          {(place ? place !== 'percussion' : now === 'sport') && (
+            <SportPicker
+              sports={(place ? records : crate.sport).flatMap((r) => (r.kind === 'sport' ? [r.activity] : []))}
+              onPick={(a) => onAsk(sportRecord(a))}
+            />
+          )}
           {!place && (now === 'short' || now === 'big') && (
             <p>
               <a href={now === 'short' ? JOURNEY_HASH : RHYTHM_HASH}>
