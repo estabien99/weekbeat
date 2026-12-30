@@ -4,9 +4,10 @@ import type { Id, Lang, PlannedSession } from '../../core/index.ts';
 import { writeCalendar, type CalendarEntry } from '../../connectors/ical/icalWrite.ts';
 import { saveTextFile } from '../saveFile.ts';
 import { sessionName } from '../sessionName.ts';
+import { REMIND } from '../remind.ts';
+import { GOOGLE_CLIENT_ID } from '../googleCalendar.ts';
+import { meHash } from '../mePages.ts';
 
-/** When the calendar reminds, in minutes before the start; 0 stands for no reminder. */
-const REMIND = [15, 30, 60, 120, 0] as const;
 const KEY = 'weekbeat.remind';
 
 function storedRemind(): number {
@@ -92,6 +93,11 @@ export function AddToCalendar({
         {status?.text}
       </p>
       <p className="muted small">{t('toCalendar.hint')}</p>
+      {GOOGLE_CLIENT_ID && (
+        <p className="small">
+          <a href={meHash('connect')}>{t('google.offer')}</a>
+        </p>
+      )}
     </section>
   );
 }

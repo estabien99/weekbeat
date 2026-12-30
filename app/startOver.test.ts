@@ -81,6 +81,7 @@ describe('what the app keeps beside the database', () => {
     expect(others.map(([name]) => name)).toEqual([]);
     expect(keys.filter((k) => k.startsWith('weekbeat.')).sort()).toEqual([
       'weekbeat.activeProfile',
+      'weekbeat.google.pending',
       'weekbeat.intervals.pending',
       'weekbeat.lang',
       'weekbeat.look',

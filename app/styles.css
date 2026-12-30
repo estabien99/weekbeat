@@ -476,7 +476,7 @@ select {
   gap: 8px;
 }
 .log-what p,
-.log-length {
+.session-length {
   margin: 0;
 }
 /* A rare or risky action that should not stand beside "Speichern": looks like a link, keeps the 44 px target. */

@@ -4,7 +4,7 @@ One folder per connector (`connectors/<id>/`), each exporting a `Connector` (`co
 Every connector is optional; the app works with manual entries alone.
 
 Planned (concept doc → "Connectors"): `wellpass` and `freeletics-coach` (0.1, manual / steered),
-`intervals-icu` (Garmin), `ical` (0.2, below), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3),
+`intervals-icu` (Garmin), `ical` (0.2, below), `open-meteo` (0.2, below), `home-assistant`, `google-calendar` (0.3, below),
 `health-connect`, `apple-health` (0.4), later `urban-sports-club`, `wellhub`, `strava`.
 
 Rules:
@@ -116,3 +116,28 @@ health-data processing (GDPR Art. 9) and connects their own intervals.icu accoun
 - **Attribution:** "Garmin [device model]" under every session with Garmin data (Garmin API Brand Guidelines); no logo.
 - **Disconnect** withdraws the access at intervals.icu (`DELETE /api/v1/disconnect-app`) and deletes the token; synced
   activities stay until the person deletes them.
+
+## Google Calendar (`google-calendar/`, #317)
+
+Planned sessions and short breaks in the person's own Google Calendar, following every change in Weekbeat. Off until a
+person agrees and connects their Google account in Settings. One way: the plan is the source, a change made at Google
+changes nothing here.
+
+- **Sign-in** (owner decision 30.12.2026: no server): straight from the browser with an access token in the return
+  address (Google's flow for client-side web apps). Google's token endpoint wants a client secret from web apps even
+  with PKCE, so there is no refresh token: the token works for about an hour, then changes wait and the app offers one
+  tap. No Google script is loaded. The public client id comes from the build (`VITE_GOOGLE_CLIENT_ID`); without it
+  nothing of this shows. The Android app is built without it, because Google refuses to sign people in inside an app's
+  web view; the calendar file stays there.
+- **Scope** `calendar.app.created` only: Weekbeat makes a calendar called "Weekbeat" and can't see or change others.
+- **Sent** (declared in `permissions`): name, start, length, place and reminder to `www.googleapis.com`; the token to
+  `oauth2.googleapis.com` when disconnecting. No reasons, friends' names, logs, health or body data. Both hosts are in
+  the CSP `connect-src`. Checked 30.12.2026: both answer CORS.
+- **What changes:** the app compares the plan with what it last sent (`ConnectorState.sent`) and sends the difference.
+  Days the plan rests are taken out and come back afterwards. What lies in the past stays, except a session that was
+  moved or let go before it was due. Event ids derive from session ids, so nothing doubles.
+- **Kept:** token, its end, calendar id, reminder and what was sent, per person in `connectors`
+  (`google-calendar:<profileId>`), never exported. After a restore the person connects again and gets a new calendar.
+- **The calendar is gone** (deleted at Google, or another account): nothing is made unasked; the app says so.
+- **Disconnect** withdraws the access and forgets everything here. The calendar stays unless the person has it deleted.
+- **Import:** events carry `#weekbeat`, which the iCal import skips, so they never block the plan's own times.

@@ -13,6 +13,8 @@ const OPEN_METEO_TERMS = 'https://open-meteo.com/en/terms';
 /** intervals.icu's own privacy policy and API terms (read 09.12.2026, #128). */
 const INTERVALS_PRIVACY = 'https://www.intervals.icu/privacy-policy/';
 
+const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
+
 const SECTIONS = [
   'controller',
   'device',
@@ -25,6 +27,7 @@ const SECTIONS = [
   'calendar',
   'invite',
   'garmin',
+  'google',
 ] as const;
 
 export function Privacy() {
@@ -79,6 +82,15 @@ export function Privacy() {
               <li>
                 <a href={INTERVALS_PRIVACY} target="_blank" rel="noopener noreferrer">
                   {t('privacy.garmin.policy')}
+                </a>
+              </li>
+            </ul>
+          )}
+          {s === 'google' && (
+            <ul className="links">
+              <li>
+                <a href={GOOGLE_PRIVACY} target="_blank" rel="noopener noreferrer">
+                  {t('privacy.google.policy')}
                 </a>
               </li>
             </ul>

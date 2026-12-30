@@ -17,6 +17,7 @@ import {
   revoke,
   toLogs,
 } from '../connectors/intervals-icu/intervalsIcu.ts';
+import { GOOGLE_CALENDAR_ID, revoke as revokeGoogle } from '../connectors/google-calendar/googleCalendar.ts';
 import { COACH_RECORDING } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { weekStartOf } from './calendar.ts';
@@ -316,8 +317,18 @@ export async function dropReplacedConnections(fetchFn: typeof fetch = fetch): Pr
   return { unrevoked: await revokeAll(gone, fetchFn) };
 }
 
-/** Withdraws the access of connections that are off the device already; returns how many it could not reach. */
+/**
+ * Withdraws the access of connections that are off the device already; returns how many it could not reach at
+ * intervals.icu. Google's keys (#317) go to Google only, and end by themselves within the hour, so they don't count.
+ */
 export async function revokeAll(states: readonly ConnectorState[], fetchFn: typeof fetch = fetch): Promise<number> {
-  const revoked = await Promise.all(states.flatMap((c) => (c.accessToken ? [revoke(c.accessToken, fetchFn)] : [])));
+  const revoked = await Promise.all(
+    states.map(async (c) => {
+      if (!c.accessToken) return true;
+      if (c.id.startsWith(`${INTERVALS_ID}:`)) return revoke(c.accessToken, fetchFn);
+      if (c.id.startsWith(`${GOOGLE_CALENDAR_ID}:`)) await revokeGoogle(c.accessToken, fetchFn);
+      return true;
+    }),
+  );
   return revoked.filter((ok) => !ok).length;
 }
