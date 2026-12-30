@@ -76,6 +76,84 @@ describe('a session recorded in several parts (#303)', () => {
     await one();
   });
 
+  describe('short parts beside the logged time, as on 30 December', () => {
+    const at = (n: number, time: string, durationMin: number, activityTypeId = 'sport-climbing') =>
+      part(n, time, durationMin, { activityTypeId });
+    const climbs = [at(1, '10:34', 14), at(2, '11:05', 3), at(3, '11:17', 1)];
+    const planned = { ...boulder, start: '2026-11-16T10:30', durationMin: 45, why: { de: '', en: '' } };
+    const gym = at(4, '11:31', 28, 'bodyweight-vigorous');
+    const groups = async () => (await sessions()).map((m) => m.logs.map((l) => l.id.slice(0, 2)).sort());
+
+    // The old "Was that your session?" took the time of the longest recording: the log covers only that one.
+    it.each([
+      ['the planned time', '10:30', 45],
+      ['the time of one part', '10:34', 14],
+    ])('heals a session logged with %s', async (_, time, durationMin) => {
+      await db.plannedSessions.add({ ...planned, status: 'done' });
+      const own = { ...boulder, id: 'ow', start: `2026-11-16T${time}`, durationMin, plannedSessionId: 's' };
+      await db.loggedActivities.bulkAdd([
+        log(own),
+        { ...climbs[0]!, mergedIntoId: 'ow' },
+        climbs[1]!,
+        climbs[2]!,
+        gym,
+        log({
+          ...boulder,
+          id: 'fr',
+          activityTypeId: 'bodyweight-vigorous',
+          start: '2026-11-16T11:30',
+          durationMin: 30,
+        }),
+      ]);
+      expect(await addRecordedLogs(db, [...climbs, gym])).toBe(0);
+      expect(await groups()).toEqual([
+        ['g1', 'g2', 'g3', 'ow'],
+        ['fr', 'g4'],
+      ]);
+      expect((await sessions())[0]!.primary).toMatchObject({ id: 'ow', activityTypeId: 'bouldering' });
+      await addRecordedLogs(db, [...climbs, gym]);
+      expect(await sessions()).toHaveLength(2);
+      // Correcting the session keeps its parts.
+      await correctLog(db, 'ow', { activityTypeId: 'bouldering', start: '2026-11-16T10:30', durationMin: 50 });
+      expect((await sessions())[0]!.logs).toHaveLength(4);
+    });
+
+    it('takes them when it is ticked off after the recordings came', async () => {
+      await acceptSessions(db, [{ ...planned, status: 'proposed' }]);
+      await addRecordedLogs(db, climbs);
+      await completeSession(db, 's');
+      expect(await sessions()).toHaveLength(1);
+    });
+
+    it('leaves long, later and other recordings, and rides, on their own', async () => {
+      await addLog(db, log({ ...boulder, id: 'ow', start: '2026-11-16T10:30', durationMin: 45 }));
+      await addLog(db, log({ id: 'ri', activityTypeId: 'mtb', start: '2026-11-16T14:00', durationMin: 90 }));
+      await addRecordedLogs(db, [
+        at(1, '11:20', 40),
+        at(2, '12:30', 3),
+        at(3, '11:16', 3, 'yoga'),
+        at(4, '15:35', 20, 'mtb'),
+      ]);
+      expect(await sessions()).toHaveLength(6);
+    });
+  });
+
+  it('leaves a short recording made during another planned session to that one', async () => {
+    await acceptSessions(db, [
+      {
+        ...boulder,
+        id: 'next',
+        start: '2026-11-16T19:40',
+        durationMin: 30,
+        why: { de: '', en: '' },
+        status: 'proposed',
+      },
+    ]);
+    await addLog(db, log({ ...boulder, id: 'own' }));
+    await addRecordedLogs(db, [part(1, '19:42', 10)]);
+    expect(await sessions()).toHaveLength(2);
+  });
+
   it('comes apart again when the own log goes', async () => {
     const own = await addLog(db, log({ ...boulder, id: 'own' }));
     await addRecordedLogs(db, parts);
