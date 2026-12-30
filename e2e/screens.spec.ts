@@ -254,9 +254,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.setup-week > li').last()).toContainText(t.setup.week.noTime);
       // No exact time that nobody has set.
       await expect(page.locator('.setup-week')).not.toContainText(/\d:\d\d/);
-      await expect(page.locator('.setup-notes').first()).toContainText(
-        lang === 'de' ? 'gilt ab Montag' : 'starts on Monday',
-      );
+      await expect(page.locator('.setup-body')).toContainText(lang === 'de' ? 'gilt ab Montag' : 'starts on Monday');
       // Back shows the check as it was answered; no need to do it again.
       await page.getByRole('button', { name: t.common.back }).click();
       await expect(page.locator('.yes-no input:checked')).toHaveCount(5);
@@ -3977,7 +3975,46 @@ for (const lang of ['de', 'en'] as const) {
         }
       });
 
-    test(`Heute: the week in one number, kilometres, ten minutes, a recorded ride (${lang})`, async ({
+    test(`a run logged by hand ticks the planned one off (#288) (${lang})`, async ({ page }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const ask = page.getByRole('region', { name: t.recorded.title });
+      const log = async () => {
+        await page.getByRole('button', { name: t.manualLog.open }).click();
+        await page.getByLabel(t.manualLog.activity).selectOption('jogging');
+        await page.getByLabel(t.manualLog.duration).fill('25');
+        await page.getByRole('button', { name: t.manualLog.save }).click();
+      };
+      await page.goto('/#/woche');
+      await log();
+      await expect(ask).toContainText('25');
+      await check('16e-week-was-that-it');
+      // No: both stay, and it is not asked again on Heute.
+      await ask.getByRole('button', { name: t.recorded.no }).click();
+      await expect(ask).toHaveCount(0);
+      await page.goto('/#/');
+      await expect(page.locator('.week-card')).toBeVisible();
+      await expect(ask).toHaveCount(0);
+      // Another one, answered on Heute.
+      await page.goto('/#/woche');
+      await log();
+      await expect(ask).toBeVisible();
+      await page.goto('/#/');
+      await ask.getByRole('button', { name: t.recorded.yes }).click();
+      await expect(ask).toHaveCount(0);
+      await expect(page.locator('.week-card').getByRole('heading')).toHaveText(
+        t.today.weekDone.replace('{{done}}', '1').replace('{{count}}', '1'),
+      );
+      await check('16f-today-ticked-off');
+    });
+
+    test(`Heute: the week in one number, kilometres, a short run, a recorded ride (${lang})`, async ({
       page,
     }, info) => {
       const project = info.project.name;
@@ -4034,13 +4071,14 @@ for (const lang of ['de', 'en'] as const) {
       await hero.getByText(t.today.why).click();
       await check('16b-today-calm');
 
-      // It is the only time there is: ten minutes are offered besides letting it go.
+      // It is the only time there is: a short one is offered besides letting it go.
       await hero.getByRole('button', { name: t.today.notToday }).click();
       await expect(page.locator('.replan > .offers li')).toHaveCount(2);
+      // The own sport, from the front door (#288).
       await expect(page.locator('.replan > .offers li').first()).toContainText(
-        t.plan.tenMinutes.split('{{day}}')[0]!.replace('{{count}}', '10'),
+        t.plan.fallbackTitle.split(',')[0]!.replace('{{activity}}', lang === 'de' ? 'Joggen' : 'Jogging'),
       );
-      await check('16c-today-ten-minutes');
+      await check('16c-today-short');
       await page.getByRole('button', { name: t.common.cancel }).click();
 
       // Done at once; then its kilometres, filled in with the planned ones.

@@ -32,6 +32,9 @@ const STEP_MIN = 15;
 /** The day starts in the morning until the person says otherwise, and ends before midnight. */
 const DAY_FROM = 9 * 60;
 const DAY_LONGEST = 14 * 60;
+/** So far back an outing still explains why the long session is shorter now, and so much shorter it has to be. */
+const EARLIER_DAYS = 120;
+const CLEARLY_LESS = 0.75;
 
 export interface Way {
   goal: BigGoal;
@@ -39,11 +42,27 @@ export interface Way {
   activity: ActivityType;
   weeks: number;
   lately: Lately;
+  /** The furthest outing of the last months, when it was clearly further than of late (after a break). */
+  earlier?: number;
   /** Kilometres of this week's long session; none in the week of the day itself, or while nobody knows where to start. */
   km?: number;
 }
 
 const upTo5 = (min: number) => Math.max(5, Math.ceil(min / 5 - 1e-6) * 5);
+
+/** How far they got in one go over the last months, from their outings and what they entered with the goal; 0 when unknown. */
+function furthestBefore(goal: BigGoal, week: ProfileWeek, input: PlanInput, lately: Lately): number {
+  const counts = (start: number) => start < 0 && start >= -EARLIER_DAYS * DAY_MIN;
+  return roundKm(
+    Math.max(
+      0,
+      ...week.past
+        .filter((d) => leadsTo(goal, d.activity?.id) && counts(d.start))
+        .map((d) => d.distanceKm ?? d.durationMin / lately.pace),
+      ...(counts(minuteOfWeek(goal.since, input.weekStart)) ? [goal.from.distanceKm] : []),
+    ),
+  );
+}
 
 /** Undefined without a big goal, once its day is over, and while the person rests that sport. */
 export function wayOf(week: ProfileWeek, input: PlanInput): Way | undefined {
@@ -60,7 +79,15 @@ export function wayOf(week: ProfileWeek, input: PlanInput): Way | undefined {
     input.rules,
   );
   const km = lately.km === undefined ? undefined : longKm(goal, lately.km, weeks, input.rules);
-  return { goal, activity, weeks, lately, ...(km !== undefined ? { km } : {}) };
+  const earlier = furthestBefore(goal, week, input, lately);
+  return {
+    goal,
+    activity,
+    weeks,
+    lately,
+    ...(km !== undefined ? { km } : {}),
+    ...(km !== undefined && km < earlier * CLEARLY_LESS ? { earlier } : {}),
+  };
 }
 
 /** The day itself, as a session of its own; not when it was answered already, was logged, or lies in a pause. */
@@ -169,9 +196,14 @@ export function longWhy(way: Way, c: Candidate): I18nText {
       ? { de: 'So weit, wie deine freie Zeit reicht.', en: 'As far as your free time goes.' }
       : way.weeks === 1
         ? { de: 'Kürzer als zuletzt, dein großer Tag ist nah.', en: 'Shorter than lately, your big day is close.' }
-        : way.km! > lately
-          ? { de: `Zuletzt waren es ${before.de}.`, en: `Lately it was ${before.en}.` }
-          : { de: 'So weit wie zuletzt.', en: 'As far as lately.' };
+        : way.earlier !== undefined
+          ? {
+              de: `Früher waren es ${amountText(way.earlier).de}, zuletzt ${before.de}. Darum geht es kürzer wieder los.`,
+              en: `Earlier it was ${amountText(way.earlier).en}, lately ${before.en}. So it starts shorter again.`,
+            }
+          : way.km! > lately
+            ? { de: `Zuletzt waren es ${before.de}.`, en: `Lately it was ${before.en}.` }
+            : { de: 'So weit wie zuletzt.', en: 'As far as lately.' };
   return {
     de: `${way.activity.name.de} am ${day.de}: deine lange Einheit, ${km.de} km. ${why.de} In ruhigem Tempo.`,
     en: `${way.activity.name.en} on ${day.en}: your long session, ${km.en} km. ${why.en} At an easy pace.`,

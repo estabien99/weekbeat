@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LAST_RESORT_MIN, type Lang, type ReplanOffer } from '../../core/index.ts';
 import { endTime, localeOf } from '../format.ts';
+import { sessionName } from '../sessionName.ts';
 
 /**
  * The replan offers for a missed or moved session (week view and Heute): a new slot, a short fallback or letting it
@@ -41,6 +42,7 @@ export function ReplanPanel({
       count: o.session.durationMin,
       from: o.session.start.slice(11, 16),
       to: endTime(o.session.start, o.session.durationMin),
+      activity: sessionName(o.session, lang),
     };
     return {
       title: t(
@@ -53,7 +55,7 @@ export function ReplanPanel({
             : 'plan.fallbackTitle',
         when,
       ),
-      // The fallback's why line says the same as its title.
+      // The title of a short one says it all already.
       detail: o.kind === 'new-slot' ? o.session.why[lang] : undefined,
     };
   };

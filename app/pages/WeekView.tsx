@@ -37,6 +37,7 @@ import {
 import { COACH_ACTIVITY, COACH_ID, COACH_NAME, coachChecklist } from '../../connectors/freeletics-coach/coach.ts';
 import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { OtherWeekCard } from '../components/OtherWeekCard.tsx';
+import { RecordedCard } from '../components/RecordedCard.tsx';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { AddToCalendar } from '../components/AddToCalendar.tsx';
 import { BandWeek } from '../components/BandWeek.tsx';
@@ -68,6 +69,7 @@ import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
+import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
 import { WeekPads, type DayLine } from '../components/WeekPads.tsx';
@@ -177,6 +179,8 @@ export function WeekView({
   const [askDifferent, setAskDifferent] = useState(different);
   const [replanning, setReplanning] = useState<Replanning | null>(null);
   const [logging, setLogging] = useState(false);
+  // Something was just logged by hand: it may be a planned session (#288). Holds the pairs answered with no.
+  const [justLogged, setJustLogged] = useState<ReadonlySet<string> | null>(null);
   // The session being changed, or 'new' for an own session on the picked day.
   const [asking, setAsking] = useState<string | null>(null);
   const [editing, setEditing] = useState<PlannedSession | 'new' | null>(null);
@@ -284,6 +288,9 @@ export function WeekView({
     return [{ text: t('setup.week.free', { parts: names }), look: 'possible' }];
   };
 
+  const maybePlanned =
+    justLogged && !held && !pausedUntil ? recordedQuestion(sessions ?? [], logs ?? [], now, justLogged) : undefined;
+
   const planLabel = t(shown ? 'plan.remake' : planned.length > 0 ? 'plan.more' : 'plan.make');
   const showPlan = () => {
     setShownFor(key);
@@ -316,11 +323,13 @@ export function WeekView({
   // it again and it doesn't stay on screen next to the new form (WCAG 4.1.3).
   const openLog = () => {
     setMessage('');
+    setJustLogged(null);
     setLogging(true);
   };
   const switchWeek = (o: number) => {
     setAskDifferent(false);
     setMessage('');
+    setJustLogged(null);
     setReplanning(null);
     setEditing(null);
     setCorrecting(null);
@@ -913,6 +922,17 @@ export function WeekView({
         />
       )}
 
+      {maybePlanned && (
+        <RecordedCard
+          key={answerKey(maybePlanned)}
+          question={maybePlanned}
+          onYes={() => setMessage(t('coachDone.saved'))}
+          onNo={() => {
+            rememberNo(answerKey(maybePlanned));
+            setJustLogged(new Set([...(justLogged ?? []), answerKey(maybePlanned)]));
+          }}
+        />
+      )}
       {!logging && (
         <div className="plan-bar">
           <button type="button" className="ghost" onClick={openLog}>
@@ -929,6 +949,7 @@ export function WeekView({
           onDone={(text) => {
             setLogging(false);
             setMessage(text);
+            setJustLogged(new Set(readAnswers()));
           }}
         />
       )}

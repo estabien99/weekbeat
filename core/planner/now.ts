@@ -63,6 +63,14 @@ export function timeNow(
   const day = dayIndexOf(minuteOfWeek(req.now, input0.weekStart));
   const weekday = (day + 1) as Weekday;
 
+  // What was done that day already is left out (#288): not the same thing twice.
+  const onDay = (start: IsoDateTime) => dayIndexOf(minuteOfWeek(start, input0.weekStart)) === day;
+  const done = new Set<Id>(
+    [...input0.anchors.filter((s) => s.status === 'done'), ...input0.logs.filter((l) => !l.mergedIntoId && !l.micro)]
+      .filter((x) => x.profileId === own.id && onDay(x.start))
+      .map((x) => x.activityTypeId),
+  );
+
   // Sessions still to come can be brought forward; a class or a date with somebody stays where it is.
   const coming = input0.anchors.filter(
     (s) =>
@@ -134,7 +142,7 @@ export function timeNow(
   const taken = new Set<string>();
   const add = ({ c }: Ranked, s?: PlannedSession) => {
     const key = c.activity.id + (c.planDay ? `|${c.planDay.name}` : '');
-    if (taken.has(key) || offers.length === MAX_OFFERS) return;
+    if (taken.has(key) || done.has(c.activity.id) || offers.length === MAX_OFFERS) return;
     taken.add(key);
     const start = isoAt(input.weekStart, c.start);
     const was = s && WEEKDAYS[dayIndexOf(minuteOfWeek(s.start, input.weekStart))]!;
@@ -150,7 +158,7 @@ export function timeNow(
     });
   };
   // Half the list at most, so there is a choice besides what is planned anyway.
-  for (const { r, s } of moved.slice(0, MAX_OFFERS / 2)) add(r, s);
+  for (const { r, s } of moved.filter((m) => !done.has(m.s.activityTypeId)).slice(0, MAX_OFFERS / 2)) add(r, s);
   const { options } = optionsFor(week, input);
   for (const r of best(options, () => NOW_MIN)) add(r);
   if (offers.length < 2) {

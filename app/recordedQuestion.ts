@@ -1,14 +1,22 @@
-import { mergedSessions, type Id, type LoggedActivity, type PlannedSession } from '../core/index.ts';
+import {
+  completeSession,
+  mergedSessions,
+  type Id,
+  type LoggedActivity,
+  type PlannedSession,
+  type WeekbeatDB,
+} from '../core/index.ts';
 import { meansOf } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
-import { DAYS_BACK, isRecording, localDaysBack } from './coachDone.ts';
+import { DAYS_BACK, localDaysBack } from './coachDone.ts';
 
 /**
- * "War das deine Einheit?" (#230): a watch recorded something like the planned session on the same day, but not
- * clearly it (another time, or at a place), so the person says. Freeletics sessions have their own question.
+ * "War das deine Einheit?" (#230, #288): a watch recorded something like the planned session on the same day, or the
+ * person logged it by hand, but not clearly it (another time, or at a place), so the person says. Freeletics sessions have their own question.
  */
 export interface RecordedQuestion {
   session: PlannedSession;
+  /** Recorded by a watch or an app, or logged by hand. */
   recording: LoggedActivity;
 }
 
@@ -28,7 +36,9 @@ export function recordedQuestion(
   const since = localDaysBack(now, DAYS_BACK);
   const free = mergedSessions(logs)
     .filter((m) => !m.logs.some((l) => l.plannedSessionId))
-    .flatMap((m) => m.logs.filter(isRecording));
+    .flatMap((m) => m.logs)
+    // A check-in at a place has its own way to the plan.
+    .filter((l) => !l.source.startsWith('checkin'));
   const open = planned
     .filter((s) => s.status === 'accepted' && meansOf(s) !== 'coach' && s.start.slice(0, 10) >= since)
     .sort((a, b) => b.start.localeCompare(a.start));
@@ -44,6 +54,17 @@ export function recordedQuestion(
     if (recording) return { session, recording };
   }
   return undefined;
+}
+
+/** Yes: the session is done the way it was recorded, with the kilometres that were really covered. */
+export async function takeRecording(db: WeekbeatDB, { session, recording }: RecordedQuestion): Promise<void> {
+  await completeSession(db, session.id, {
+    start: recording.start.slice(0, 16),
+    durationMin: recording.durationMin,
+  });
+  const { distanceKm } = recording;
+  if (distanceKm !== undefined)
+    await db.loggedActivities.where('plannedSessionId').equals(session.id).modify({ distanceKm });
 }
 
 const KEY = 'weekbeat.notThatSession';

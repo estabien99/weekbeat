@@ -58,6 +58,7 @@ import { coachQuestion, localDaysBack, USUAL_DAYS } from '../coachDone.ts';
 import { db } from '../db.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
+import { sessionsGoalOf } from '../goalLine.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { isPlain } from '../plain.ts';
@@ -444,6 +445,7 @@ export function Today({ profile }: { profile: Profile }) {
           done={mergedSessions(logs, sessions)}
           windows={windowsOfWeek(profile, availability?.windows ?? [], weekStart)}
           restDays={profile.restDays ?? []}
+          goal={sessionsGoalOf(profile, weekStart)}
           different={!held && !pausedUntil}
         />
       )}

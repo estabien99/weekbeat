@@ -61,6 +61,28 @@ describe('time now', () => {
     expect(short.offers.some((o) => o.moves)).toBe(false);
   });
 
+  it('leaves out what was done that day (#288)', () => {
+    const log = (activityTypeId: string, day: string, over: object = {}) => ({
+      id: `${activityTypeId}${day}`,
+      profileId: 'p-a',
+      activityTypeId,
+      start: `${day}T07:00`,
+      durationMin: 30,
+      source: 'manual',
+      ...over,
+    });
+    const has = (over: Partial<PlanInput>, id = 'jogging') =>
+      ask(30, { places: [home], ...over }).offers.some((o) => o.session.activityTypeId === id);
+    expect(has({ logs: [log('jogging', '2026-11-23')] })).toBe(true);
+    expect(has({ logs: [log('jogging', TUE)] })).toBe(false);
+    expect(has({ logs: [log('jogging', TUE, { micro: true })] })).toBe(true);
+    expect(has({ anchors: [planned('today', { start: `${TUE}T07:00`, status: 'done' })] })).toBe(false);
+    // Friday's run stays on Friday, and there is still something to pick.
+    const r = ask(30, { places: [home], anchors: [planned('run')], logs: [log('jogging', TUE)] });
+    expect(r.offers.some((o) => o.moves)).toBe(false);
+    expect(r.offers.length).toBeGreaterThan(0);
+  });
+
   it('leaves classes, dates with a friend, what is over and other weeks alone', () => {
     const anchors = [
       planned('class', { booking: {} }),
