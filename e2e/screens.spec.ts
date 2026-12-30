@@ -434,11 +434,11 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '4f-ride-kind', project, lang);
       await page.getByLabel(t.editor.what).selectOption({ label: 'Yoga' });
       await expect(page.getByLabel(t.editor.ride)).toHaveCount(0);
-      await page.getByLabel(t.manualLog.time).fill('19:00');
-      await page.getByLabel(t.manualLog.duration).fill('0');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('19:00');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:00');
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.durationMin);
-      await page.getByLabel(t.manualLog.duration).fill('20');
+      await expect(page.getByRole('alert')).toHaveText(t.errors.endBeforeStart);
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:20');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await shot(page, '4f-own-session', project, lang);
@@ -449,7 +449,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(own).toContainText(lang === 'de' ? 'Deine eigene Einheit' : 'Your own session');
       await own.getByRole('button', { name: t.editor.edit }).click();
       await expect(page.getByRole('heading', { name: t.editor.editTitle })).toBeFocused();
-      await page.getByLabel(t.manualLog.duration).fill('30');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:30');
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
       await expect(page.getByRole('status').filter({ hasText: t.editor.changed })).toBeVisible();
       await expect(own).toContainText('19:00–19:30');
@@ -1346,7 +1346,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.reload();
       await friend.click();
       await expect(page.getByRole('heading', { name: t.editor.addTitle })).toBeFocused();
-      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('45');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('18:45');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await page.getByRole('button', { name: t.common.save, exact: true }).click();
@@ -2269,8 +2270,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.editor.add }).click();
       await page.getByLabel(t.booking.is).check();
       await page.getByLabel(t.editor.what, { exact: true }).selectOption({ label: 'Yoga' });
-      await page.getByLabel(t.manualLog.time, { exact: true }).fill('18:30');
-      await page.getByLabel(t.manualLog.duration, { exact: true }).fill('60');
+      await page.getByLabel(t.logEditor.start, { exact: true }).fill('18:30');
+      await page.getByLabel(t.logEditor.end, { exact: true }).fill('19:30');
       await page.getByLabel(t.booking.name, { exact: true }).fill('Yoga Flow');
       await page.getByLabel(t.booking.place, { exact: true }).selectOption({ label: 'Studio am Park' });
       await page.getByLabel(t.booking.cancelBy, { exact: true }).fill('2026-11-18T19:30');
@@ -3195,7 +3196,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.locator('.strip-day').nth(3).click();
       // An own session has a time from the start there, too.
       await day.getByRole('button', { name: t.editor.add }).click();
-      await expect(day.getByLabel(t.manualLog.time)).toHaveValue('18:00');
+      await expect(day.getByLabel(t.logEditor.start, { exact: true })).toHaveValue('18:00');
       await page.getByRole('button', { name: t.common.cancel, exact: true }).click();
 
       // A session of next week comes forward into this one, done right now.
@@ -5841,7 +5842,8 @@ for (const lang of ['de', 'en'] as const) {
     // A swim is a normal session, with swimming already chosen.
     await card.getByRole('button', { name: p.plan }).click();
     await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('activity:swimming-laps');
-    await card.getByLabel(t.manualLog.duration).fill('40');
+    await card.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+    await card.getByLabel(t.logEditor.end, { exact: true }).fill('18:40');
     await expectAccessible(page);
     await shot(page, '35b-swimming-plan', project, lang);
     await card.getByRole('button', { name: t.common.save, exact: true }).click();
@@ -5959,7 +5961,8 @@ for (const lang of ['de', 'en'] as const) {
     // One full workout, chosen for the step; the person picks day and time.
     await button(t.snack.workout).click();
     await expect(card.getByLabel(t.editor.what, { exact: true })).toHaveValue('workout:core-round');
-    await card.getByLabel(t.manualLog.duration).fill('25');
+    await card.getByLabel(t.logEditor.start, { exact: true }).fill('18:00');
+    await card.getByLabel(t.logEditor.end, { exact: true }).fill('18:25');
     await button(t.common.save).click();
     await expect(card.getByText(t.editor.added)).toBeVisible();
     await expectAccessible(page);
