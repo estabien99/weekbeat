@@ -68,6 +68,7 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { sessionName } from '../sessionName.ts';
+import { snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
@@ -477,7 +478,7 @@ export function WeekView({
             {snacksOn(iso).map((s) => (
               <li key={s.id}>
                 {t('snack.inWeek', {
-                  name: exerciseLibrary.find((e) => e.id === s.exerciseId)?.name[lang],
+                  name: snackName(s, lang),
                 })}
               </li>
             ))}

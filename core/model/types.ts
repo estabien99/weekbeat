@@ -88,6 +88,14 @@ export interface Profile {
   bigGoal?: BigGoal;
   /** Goals that only add up what was done, for a year or a number of repetitions (#230); the planner never reads them. */
   collectGoals?: CollectGoal[];
+  /** The goal in front (#288); without one the weeks simply go by the weekly goal. See `core/model/aims.ts`. */
+  aim?: Aim;
+  /** Goals that wait until the person puts one in front again. */
+  waitingAims?: Aim[];
+  /** Goals that are over, oldest first, with the day they ended. */
+  pastAims?: PastAim[];
+  /** What the person does anyway (#288). Never planned, never counted by itself. */
+  regulars?: RegularActivity[];
   /** Weeks that are different from the usual ones (#230), oldest first; past ones stay, the game reads them. */
   otherWeeks?: OtherWeek[];
   /** Free text the person enters; the planner only reads structured limitations. */
@@ -164,7 +172,56 @@ export interface NumberGoal {
   since: IsoDate;
 }
 
-export type CollectGoal = YearGoal | NumberGoal;
+/** So many kilometres, active days or sessions from `since` on (#288), e.g. for a bet; it ends when it is reached. */
+export interface TotalGoal extends Omit<YearGoal, 'kind' | 'year'> {
+  kind: 'total';
+  since: IsoDate;
+}
+
+export type CollectGoal = YearGoal | NumberGoal | TotalGoal;
+
+/**
+ * What a person wants (#288): fitter all round, better at a sport, a day that matters, a skill, a number, just their
+ * week, or not sure yet.
+ */
+export const AIM_KINDS = ['fitter', 'sport', 'day', 'skill', 'number', 'week', 'open'] as const;
+export type AimKind = (typeof AIM_KINDS)[number];
+
+/** A goal in the person's own terms. It says what leads; it plans nothing and raises nothing by itself. */
+export interface Aim {
+  id: Id;
+  kind: AimKind;
+  /** Day it was set. */
+  since: IsoDate;
+  /** What the person calls it. */
+  name?: string;
+  /** "until …"; without one there is no day yet. */
+  until?: IsoDate;
+  /** "with …", as the person typed it. */
+  with?: string;
+  /** Day the person wants to look at it again. */
+  lookAgainOn?: IsoDate;
+  /** `sport`: the sport to get better at; `day`: what happens on it. */
+  activityTypeId?: Id;
+  /** `skill`: the journey. */
+  journeyId?: Id;
+  /** `number`: which of `collectGoals`. */
+  collectId?: Id;
+  /** `day`, only while it waits: its distance. The one in front stands in `Profile.bigGoal`, which steers the weeks. */
+  bigGoal?: BigGoal;
+}
+
+export interface PastAim extends Aim {
+  endedOn: IsoDate;
+}
+
+/** Something a person does anyway, e.g. walking the dog (#288). */
+export interface RegularActivity {
+  id: Id;
+  activityTypeId: Id;
+  days: Weekday[];
+  durationMin: number;
+}
 
 /**
  * What a session is for (#230): on the way to a big goal `long` grows and `easy` and `brisk` are the others; several
@@ -897,13 +954,32 @@ export interface StepPicture {
  * PlannedSession on purpose: a snack is no session, so the planner, the session goal and replanning never see it.
  * Whether it is done is derived from the day's sets of the exercise, never stored.
  */
-export interface PlannedSnack {
+export type PlannedSnack = PlannedSet | PlannedBreak;
+
+export const SNACK_PARTS = ['morning', 'noon', 'evening'] as const;
+export type SnackPart = (typeof SNACK_PARTS)[number];
+
+interface PlannedShort {
   id: Id;
   profileId: Id;
-  exerciseId: Id;
   on: IsoDate;
+  /** When in the day, if the person said so (#288). */
+  part?: SnackPart;
+}
+
+/** An exercise snack. */
+export interface PlannedSet extends PlannedShort {
+  exerciseId: Id;
   /** The journey it was planned from. */
   journeyId?: Id;
+  routineId?: undefined;
+}
+
+/** A short break without an exercise to learn (#288), one of `MICRO_ROUTINES`. */
+export interface PlannedBreak extends PlannedShort {
+  routineId: Id;
+  exerciseId?: undefined;
+  journeyId?: undefined;
 }
 
 /** Game state: derived from logs, never edited by hand. */

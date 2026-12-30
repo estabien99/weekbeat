@@ -70,6 +70,18 @@ const number = (over: Partial<NumberGoal> = {}): NumberGoal => ({
   ...over,
 });
 
+describe('so much from a day on (#288)', () => {
+  it('counts from its first day, across the turn of the year', () => {
+    const logs = [ride('2026-11-01'), ride('2026-11-02'), ride('2026-12-31'), ride('2027-01-02')];
+    const goal = { id: 't', kind: 'total' as const, unit: 'km' as const, target: 500, since: '2026-11-02' };
+    expect(collectProgress(goal, input({ logs, today: '2027-01-05' }))).toMatchObject({ done: 60, state: 'running' });
+    expect(collectProgress({ ...goal, target: 50 }, input({ logs, today: '2027-01-05' }))).toMatchObject({
+      done: 50,
+      reached: true,
+    });
+  });
+});
+
 describe('a goal for a year', () => {
   it('adds up the whole year, the time before it was set too, and no other year', () => {
     const logs = [ride('2025-12-31'), ride('2026-01-01'), ride('2026-11-18', { distanceKm: 12.3 }), ride('2026-11-19')];

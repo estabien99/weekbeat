@@ -175,7 +175,7 @@ function GoalCard({
           <strong>{collectSo(t, lang, goal, done)}</strong>
         </p>
         <p className="muted small">
-          {goal.kind === 'number'
+          {goal.kind !== 'year'
             ? t('collect.since', { date: date(goal.since) })
             : t(state === 'running' ? 'collect.inYear' : `collect.${state}`, { year: goal.year })}
         </p>

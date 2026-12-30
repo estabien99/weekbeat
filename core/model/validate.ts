@@ -5,6 +5,8 @@
  */
 
 import {
+  AIM_KINDS,
+  SNACK_PARTS,
   EFFORTS,
   ACTIVITY_CATEGORIES,
   PLAN_STYLES,
@@ -185,11 +187,42 @@ const collectGoals: Record<string, Check> = {
     activityTypeIds: opt(arr(nonEmpty)),
   }),
   number: obj({ id: nonEmpty, kind: str, exerciseId: nonEmpty, target: wholeFrom1, since: isoDate }),
+  total: obj({
+    id: nonEmpty,
+    kind: str,
+    unit: oneOf(...YEAR_UNITS),
+    target: wholeFrom1,
+    since: isoDate,
+    categories: opt(arr(nonEmpty)),
+    activityTypeIds: opt(arr(nonEmpty)),
+  }),
 };
 const collectGoal: Check = (v, p) => {
   const kind = v && typeof v === 'object' ? (v as Record<string, unknown>).kind : undefined;
   const check = typeof kind === 'string' && Object.hasOwn(collectGoals, kind) ? collectGoals[kind] : undefined;
-  return check ? check(v, p) : fail(`${p}.kind`, 'expected one of year, number');
+  return check ? check(v, p) : fail(`${p}.kind`, 'expected one of year, number, total');
+};
+
+const bigGoal = obj({
+  name: opt(nonEmpty),
+  activityTypeId: nonEmpty,
+  distanceKm: positive,
+  date: isoDate,
+  from: obj({ distanceKm: positive, durationMin: positive }),
+  since: isoDate,
+});
+const aimShape = {
+  id: nonEmpty,
+  kind: oneOf(...AIM_KINDS),
+  since: isoDate,
+  name: opt(nonEmpty),
+  until: opt(isoDate),
+  with: opt(nonEmpty),
+  lookAgainOn: opt(isoDate),
+  activityTypeId: opt(nonEmpty),
+  journeyId: opt(nonEmpty),
+  collectId: opt(nonEmpty),
+  bigGoal: opt(bigGoal),
 };
 
 const windows = arr(obj({ day: weekday, from: hhmm, to: hhmm, workBreak: opt(isTrue) }));
@@ -242,17 +275,12 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
         }),
       ),
     ),
-    bigGoal: opt(
-      obj({
-        name: opt(nonEmpty),
-        activityTypeId: nonEmpty,
-        distanceKm: positive,
-        date: isoDate,
-        from: obj({ distanceKm: positive, durationMin: positive }),
-        since: isoDate,
-      }),
-    ),
+    bigGoal: opt(bigGoal),
     collectGoals: opt(arr(collectGoal)),
+    aim: opt(obj(aimShape)),
+    waitingAims: opt(arr(obj(aimShape))),
+    pastAims: opt(arr(obj({ ...aimShape, endedOn: isoDate }))),
+    regulars: opt(arr(obj({ id: nonEmpty, activityTypeId: nonEmpty, days: arr(weekday), durationMin: positive }))),
     otherWeeks: opt(
       arr(
         obj({
@@ -440,13 +468,22 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     branchId: opt(nonEmpty),
     resting: opt(bool),
   }),
-  plannedSnacks: obj({
-    id: nonEmpty,
-    profileId: nonEmpty,
-    exerciseId: nonEmpty,
-    on: isoDate,
-    journeyId: opt(nonEmpty),
-  }),
+  plannedSnacks: (v, p) => {
+    const e = obj({
+      id: nonEmpty,
+      profileId: nonEmpty,
+      exerciseId: opt(nonEmpty),
+      routineId: opt(nonEmpty),
+      on: isoDate,
+      journeyId: opt(nonEmpty),
+      part: opt(oneOf(...SNACK_PARTS)),
+    })(v, p);
+    if (e) return e;
+    const r = v as Record<string, unknown>;
+    if ((r.exerciseId === undefined) === (r.routineId === undefined))
+      return fail(p, 'expected an exerciseId or a routineId');
+    return r.routineId !== undefined && r.journeyId !== undefined ? fail(p, 'a break has no journey') : ok;
+  },
   xpEvents: obj({
     id: nonEmpty,
     profileId: nonEmpty,

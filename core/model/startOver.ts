@@ -32,13 +32,18 @@ export const KEPT_TABLES = [
 
 /**
  * Deletes one person's history and leaves their settings, the health self-check included: a plan that rests keeps
- * resting. Stories, directions and answers to patterns go too, they are about the weeks that are gone.
+ * resting. Stories, directions, goals that are over and answers to patterns go too, they are about the weeks that are gone.
  */
 export async function clearHistory(db: WeekbeatDB, profileId: Id): Promise<void> {
   const tables = HISTORY_TABLES.map((name) => db.table(name));
   await db.transaction('rw', [...tables, db.profiles], async () => {
     for (const table of tables) await table.where('profileId').equals(profileId).delete();
-    await db.profiles.update(profileId, { adventures: undefined, remixes: undefined, patternAnswers: undefined });
+    await db.profiles.update(profileId, {
+      adventures: undefined,
+      remixes: undefined,
+      patternAnswers: undefined,
+      pastAims: undefined,
+    });
   });
 }
 

@@ -14,6 +14,7 @@ import {
   type PracticeBlock,
   type PracticeSet,
   type Profile,
+  type TotalGoal,
   type YearGoal,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
@@ -46,7 +47,7 @@ export const yearFilter = (about: string): Pick<YearGoal, 'categories' | 'activi
 };
 
 /** Whether an activity adds something to a year goal. */
-export const addsTo = (goal: YearGoal, a: ActivityType): boolean =>
+export const addsTo = (goal: YearGoal | TotalGoal, a: ActivityType): boolean =>
   goalCovers(goal, a) && (goal.unit !== 'km' || hasDistance(a.id));
 
 /** Exercises for a number: repetitions with a sourced dose, no variants (they count along) and nothing for the pool. */
