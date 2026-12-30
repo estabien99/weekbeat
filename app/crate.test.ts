@@ -14,6 +14,7 @@ import {
   goesWith,
   matesOf,
   recordText,
+  skillAtHand,
   stagePlaces,
   surpriseRecord,
   type CrateInput,
@@ -23,13 +24,13 @@ const input = (
   over: Partial<Profile> = {},
   rest: Partial<Omit<CrateInput, 'world'>> & Partial<CrateInput['world']> = {},
 ) => {
-  const { enrollments = [], blocks = [], coop = false, ...more } = rest;
+  const { enrollments = [], blocks = [], coop = false, logs = [], planned = [], ...more } = rest;
   const p = profile(over);
   return {
     profile: p,
     today: '2026-11-18',
     runs: [],
-    world: { logs: [], planned: [], blocks, enrollments, profiles: [p], coop },
+    world: { logs, planned, blocks, enrollments, profiles: [p], coop },
     ...more,
   };
 };
@@ -175,14 +176,59 @@ describe('the record crate', () => {
     expect(MOODS.flatMap((m) => plain[m]).some((r) => r.kind === 'story')).toBe(false);
   });
 
-  it('has every skill the equipment at home allows, and routines to walk together in a cooperative household', () => {
+  it('has nothing made for a bike for people without one', () => {
+    const every = (...args: Parameters<typeof input>) => {
+      const all = crate(...args);
+      return MOODS.flatMap((m) => ids(all[m]));
+    };
+    const walker = { hobbies: ['brisk-walking'] };
+    for (const id of ['journey:out-of-the-saddle', 'routine:mtb-balance']) {
+      expect(every(walker)).not.toContain(id);
+      expect(every({ hobbies: ['mtb'] })).toContain(id);
+      const ride = { id: 'l', profileId: 'p-a', activityTypeId: 'cycling-easy', start: '2026-11-10T08:00' };
+      expect(every(walker, { logs: [{ ...ride, durationMin: 30, source: 'manual' }] })).toContain(id);
+    }
+  });
+
+  it('asks along to the next session that is still to come', () => {
+    const s = (id: string, start: string, over: object = {}) => ({
+      ...{ id, profileId: 'p-a', activityTypeId: 'jogging', start, durationMin: 30 },
+      ...{ source: 'planner' as const, status: 'accepted' as const, why: { de: '', en: '' } },
+      ...over,
+    });
+    const meet = (planned: ReturnType<typeof s>[], now = '2026-11-18T12:00') =>
+      crate({}, { planned, now }).together.find((r) => r.kind === 'meet')!;
+    expect(meet([]).href).toBe('#/woche');
+    const early = s('early', '2026-11-18T07:00');
+    const tonight = s('tonight', '2026-11-18T18:00');
+    const friday = s('friday', '2026-11-20T18:00');
+    expect(meet([early])).not.toHaveProperty('session');
+    expect(meet([early, tonight])).toHaveProperty('session', tonight);
+    expect(meet([friday, tonight]).href).toBe('#/woche/fragen/2026-11-20/friday');
+    expect(meet([s('x', '2026-11-19T18:00', { profileId: 'p-b' }), friday])).toHaveProperty('session', friday);
+    expect(meet([s('x', '2026-11-19T18:00', { meet: { asked: true } }), friday])).toHaveProperty('session', friday);
+  });
+
+  it('keeps a skill in sight whose equipment is missing, the ones for the own sports in front', () => {
+    const { short, you } = crate({ hobbies: ['bouldering'] });
+    expect(short[0]).toMatchObject({ id: 'journey:climbing-grip' });
+    expect(short[0]).toHaveProperty('missing');
+    expect(you[0]!.id).toBe('journey:climbing-grip');
+    expect(skillAtHand(crate({ hobbies: ['bouldering', 'jogging'] }))?.id).toBe('journey:sure-footed');
+    const kettlebell = short.findIndex((r) => r.id === 'journey:kettlebell');
+    expect(kettlebell).toBeGreaterThan(short.findIndex((r) => r.id === 'journey:push-up'));
+    expect(crate({}, { gear: ['kettlebell'] }).short.find((r) => r.id === 'journey:kettlebell')).not.toHaveProperty(
+      'missing',
+    );
+    for (let i = 0; i < 100; i++) expect(surpriseRecord(short, undefined, () => i / 100)).not.toHaveProperty('missing');
+  });
+
+  it('has every skill, and routines to walk together in a cooperative household', () => {
     const { short, together } = crate();
     expect(short.length).toBeGreaterThan(journeys.length / 2);
-    expect(ids(short)).not.toContain('journey:kettlebell');
     // Learned at the pool, and best with someone.
     expect(ids(short)).not.toContain('journey:swimming');
     expect(ids(together)).toContain('journey:swimming');
-    expect(ids(crate({}, { gear: ['kettlebell'] }).short)).toContain('journey:kettlebell');
     expect(together.map((r) => r.kind)).toEqual(['meet', 'journey']);
     expect(crate({}, { coop: true }).together.length).toBeGreaterThan(2);
   });

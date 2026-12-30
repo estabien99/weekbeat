@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   focusRun,
   getHousehold,
+  isPaused,
   weekTrack,
   type Instrument,
   type Lang,
@@ -14,7 +15,16 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { cablePath, tiePath, type Box } from '../cables.ts';
-import { goalOffers, matesOf, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
+import {
+  crateOf,
+  goalOffers,
+  matesOf,
+  recordHint,
+  recordText,
+  skillAtHand,
+  stagePlaces,
+  type CrateRecord,
+} from '../crate.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
@@ -37,6 +47,7 @@ import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
 import { Check } from './ui/Check.tsx';
+import { RecordCover } from './ui/RecordCover.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
 
 /** Something was just taken out, until the person goes on. */
@@ -339,6 +350,12 @@ export function Desk({
     next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
   };
   const learn = pads.find((p) => p.kind === 'learn');
+  // Something to try in the first look, before the week and the stage (#288).
+  const pick =
+    shown || asked || place || unplugged || isPaused(profile, today)
+      ? undefined
+      : skillAtHand(crateOf({ profile, today, world, ...data }));
+  const pickHint = pick && recordHint(pick, profile, t, lang)?.text;
   const covered = !!shown || (!!unplugged && !unplugged.goal);
   return (
     <div className="desk" ref={root}>
@@ -377,6 +394,25 @@ export function Desk({
         )}
         {error && !covered && <p role="alert">{error}</p>}
       </section>
+
+      {pick && (
+        <button
+          type="button"
+          className="desk-pick"
+          onClick={() => {
+            clear();
+            setAsked(pick);
+            next.current = { to: '.crate-asked [data-shown]' };
+          }}
+        >
+          <RecordCover record={pick} />
+          <span>
+            <span className="small">{t('crate.pick')}</span>
+            <strong>{recordText(pick, t, lang).title}</strong>
+            {pickHint && <span className="small">{pickHint}</span>}
+          </span>
+        </button>
+      )}
 
       <div className="stage-desk">
         <section className="stage-week" aria-labelledby={`${id}-week`}>

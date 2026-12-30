@@ -6,6 +6,8 @@ import en from '../app/i18n/en.json' with { type: 'json' };
 import library from '../exercises/exercises.json' with { type: 'json' };
 import toesFile from '../exercises/journeys/forward-fold.json' with { type: 'json' };
 import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
+import gripFile from '../exercises/journeys/climbing-grip.json' with { type: 'json' };
+import surefootedFile from '../exercises/journeys/sure-footed.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
 import journeyDip from '../exercises/journeys/dip.json' with { type: 'json' };
 import squatFile from '../exercises/journeys/squat.json' with { type: 'json' };
@@ -4797,6 +4799,68 @@ for (const lang of ['de', 'en'] as const) {
     await stop.click();
     await expect(listen).toBeVisible();
     await expect(page.locator('.stage-week .lit')).toHaveCount(0);
+  });
+
+  test(`records that fit: one in the first look, what is missing, and someone to ask (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const next = { ...{ id: 'next', profileId: alex.id, activityTypeId: 'bouldering' }, start: '2026-11-24T18:00' };
+    const why = { de: 'Deine Wahl.', en: 'Your choice.' };
+    await seed(page, {
+      profiles: [{ ...alex, style: 'personal', hobbies: ['bouldering', 'jogging'] }],
+      plannedSessions: [{ ...next, durationMin: 60, source: 'manual', status: 'accepted', why }],
+    });
+    await page.goto('/#/pfad');
+    const crate = crateOf(page, lang);
+    const asked = crate.locator('.crate-asked');
+
+    // In sight without scrolling: something that goes with a sport and works with what is at home.
+    const pick = page.locator('.desk-pick');
+    const surefooted = surefootedFile.name[lang];
+    await expect(pick).toContainText(t.crate.pick);
+    await expect(pick).toContainText(surefooted);
+    const box = (await pick.boundingBox())!;
+    const bar = (await tab(page, t.nav.path).boundingBox())!;
+    if (project === 'phone') expect(box.y + box.height).toBeLessThan(bar.y);
+    await check('40a-first-look');
+    await pick.click();
+    await expect(asked.locator('h4')).toBeFocused();
+    await expect(pick).toHaveCount(0);
+    await crate.getByRole('button', { name: t.crate.putBack }).click();
+    await expect(pick).toBeVisible();
+
+    // The one for climbing stays in front and says what is missing.
+    const grip = gripFile.name[lang];
+    const needs = t.crate.needs.replace('{{gear}}', t.equipment.pullUpBar);
+    const first = crate.locator('.crate-cover').first();
+    await expect(first).toContainText(grip);
+    await expect(first).toContainText(needs);
+    await first.click();
+    await expect(asked).toContainText(t.crate.missing.replace('{{gear}}', t.equipment.pullUpBar));
+    await check('40b-missing-gear');
+    await asked.getByRole('link', { name: t.gear.link }).click();
+    await expect(page.locator('main')).toContainText(t.gear.intro);
+    await page.goBack();
+    await pullRecord(page, lang, 'short', surefooted);
+
+    // "Jemanden fragen" goes straight to the session, also in another week.
+    await crate.getByRole('button', { name: t.crate.moods.together, exact: true }).click();
+    await crate.locator('.crate-cover').first().click();
+    await asked.getByRole('link').click();
+    await expect(page.getByRole('heading', { name: t.meet.ask })).toBeFocused();
+    await expect(page.locator('main')).toContainText('Boulder');
+    await check('40c-ask-someone');
+    await page.getByRole('button', { name: t.meet.close, exact: true }).click();
+    await expect(page.getByRole('heading', { name: t.meet.ask })).toHaveCount(0);
   });
 
   test(`sports in the crate: less, normal or more, and out again (${lang})`, async ({ page }, info) => {

@@ -1,3 +1,4 @@
+import { localIso } from '../otherWeek.ts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -77,9 +78,10 @@ import { useTheme } from '../look.ts';
 import { DayMark } from '../components/ui/DayMark.tsx';
 
 const HIDDEN = new Set(['moved', 'skipped']);
-const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const localIso = (d: Date) => `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** How many weeks a day is away, by its week's Monday. */
+const weeksUntil = (from: Date, day: string) =>
+  Math.round((weekOf(new Date(`${day}T12:00`))[0]!.getTime() - weekOf(from)[0]!.getTime()) / (7 * 86_400_000));
 
 interface Replanning {
   session: PlannedSession;
@@ -97,11 +99,14 @@ export function WeekView({
   profile,
   suggest = false,
   different = false,
+  ask,
 }: {
   profile: Profile;
   suggest?: boolean;
   /** Opens with "This week is different" (#230). */
   different?: boolean;
+  /** Opens the week of this planned session with "Jemanden fragen" (#288). */
+  ask?: { day: string; id: string };
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -111,7 +116,9 @@ export function WeekView({
   const today = toIsoDate(now);
   // On Sundays the automatic proposal is about the coming week.
   // Weeks from this one: negative looks back, positive ahead.
-  const [offset, setOffset] = useState(() => (isoWeekday(now) === 7 && (profile.autoPlan || suggest) ? 1 : 0));
+  const [offset, setOffset] = useState(() =>
+    ask ? weeksUntil(now, ask.day) : isoWeekday(now) === 7 && (profile.autoPlan || suggest) ? 1 : 0,
+  );
   const days = weekOf(addDays(now, 7 * offset));
   const weekStart = toIsoDate(days[0]!);
   const weekEnd = toIsoDate(addDays(days[6]!, 1));
@@ -120,7 +127,7 @@ export function WeekView({
   // A week that is over: nothing to plan any more, only to look back at.
   const past = weekEnd <= today;
   // The day shown under the strip: the one picked in this week, else today, else Monday.
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(ask?.day ?? null);
   const dayIsos = days.map(toIsoDate);
   const selected = picked && dayIsos.includes(picked) ? picked : dayIsos.includes(today) ? today : weekStart;
 
@@ -182,7 +189,7 @@ export function WeekView({
   // Something was just logged by hand: it may be a planned session (#288). Holds the pairs answered with no.
   const [justLogged, setJustLogged] = useState<ReadonlySet<string> | null>(null);
   // The session being changed, or 'new' for an own session on the picked day.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(ask?.id ?? null);
   const [editing, setEditing] = useState<PlannedSession | 'new' | null>(null);
   // The log being corrected (looking back).
   const [correcting, setCorrecting] = useState<string | null>(null);

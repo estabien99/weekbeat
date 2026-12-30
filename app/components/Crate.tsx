@@ -9,7 +9,8 @@ import {
   crateFor,
   crateOf,
   goalOffers,
-  goesWith,
+  gearText,
+  recordHint,
   recordText,
   sportRecord,
   surpriseRecord,
@@ -17,9 +18,12 @@ import {
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import type { loadJourneyData } from '../journeyData.ts';
+import { localIso } from '../otherWeek.ts';
+import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
 import { plugNotes, pluggable, type Pluggable, type Practice } from '../plugIn.ts';
@@ -72,7 +76,7 @@ export function Crate({
   const { drag, ghost, area, onPointerDown, isTap } = useRecordDrag<CrateRecord>('.stage', onAsk);
   useEffect(() => onDrag(drag), [drag, onDrag]);
   const plain = isPlain(profile);
-  const input = { profile, today, world, ...data };
+  const input = { profile, today, world, ...data, now: localIso(new Date()) };
   const crate = crateOf(input);
   const moods = MOODS.filter((m) => crate[m].length > 0);
   const now = moods.includes(mood) ? mood : 'you';
@@ -99,14 +103,6 @@ export function Crate({
     if (!pick) return;
     setLast(pick.id);
     onAsk(pick);
-  };
-  const hint = (r: CrateRecord) => {
-    const sport = goesWith(r, profile);
-    if (sport) return { text: t('crate.goesWith', { name: sport.name[lang] }), star: true };
-    if (r.kind === 'journey') return { text: t('crate.skill') };
-    if (r.kind === 'sport')
-      return { text: t(profile.hobbies.includes(r.activity.id) ? 'crate.sport.rests' : 'crate.sport.tag') };
-    return r.kind === 'routine' ? { text: t('mixer.routine') } : undefined;
   };
 
   return (
@@ -145,7 +141,7 @@ export function Crate({
           {covers.length > 0 ? (
             <ul className="crate-covers" ref={area}>
               {covers.map((r) => {
-                const small = hint(r);
+                const small = recordHint(r, profile, t, lang);
                 return (
                   <li key={r.id}>
                     <button
@@ -238,6 +234,15 @@ function Asked({
   const on = chosen ?? when?.suggested ?? [];
   const short = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'short' });
   const goal = goalOffers(profile, today).some((r) => r.id === record.id);
+  const askLabel = ({ session }: CrateRecord & { kind: 'meet' }) =>
+    session
+      ? t('crate.askFor', {
+          name: activityCatalogue.find((a) => a.id === session.activityTypeId)?.name[lang],
+          day: new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long' }).format(
+            new Date(`${session.start.slice(0, 10)}T12:00`),
+          ),
+        })
+      : t('crate.planFirst');
   return (
     <div className="mixer-lcd crate-asked">
       <h4 className="mixer-name" tabIndex={-1} data-shown={record.id}>
@@ -251,6 +256,12 @@ function Asked({
           </div>
         ))}
       </dl>
+      {record.kind === 'journey' && record.missing && (
+        <p>
+          {t('crate.missing', { gear: gearText(record.missing, t, lang) })}{' '}
+          <a href={meHash('gear')}>{t('gear.link')}</a>
+        </p>
+      )}
       {when && (
         <div className="when" role="group" aria-labelledby="when-title" aria-describedby="when-text">
           <h5 id="when-title">{t('when.title')}</h5>
@@ -294,7 +305,7 @@ function Asked({
           {t('crate.putBack')}
         </button>
         <a className={plug ? undefined : 'main'} href={record.href}>
-          {goal ? t('mixer.setUp') : t('crate.look', { name: shown.title })}
+          {record.kind === 'meet' ? askLabel(record) : goal ? t('mixer.setUp') : t('crate.look', { name: shown.title })}
         </a>
       </div>
     </div>
