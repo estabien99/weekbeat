@@ -244,9 +244,10 @@ describe('Freeletics Coach days (#220)', () => {
     }
   });
 
-  it('counts through the whole week in the reasons', () => {
+  it('counts through the plan in the reasons, not through the weekly goal (#320)', () => {
     const whys = firstWeek(draftInput(coached({ coachDays: [2, 6], slots: all, frequency: 3 }), base)).sessions;
-    expect(whys.map((s) => /\((\d) von 3\)/.exec(s.why.de)?.[1])).toEqual(['1', '2', '3']);
+    expect(whys.flatMap((s) => /Tag (\d) von 2/.exec(s.why.de)?.[1] ?? [])).toEqual(['1', '2']);
+    expect(whys.some((s) => s.why.de.includes('Wochenziel'))).toBe(false);
   });
 
   it('does not make up Coach days already gone', () => {

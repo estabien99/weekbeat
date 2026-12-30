@@ -371,10 +371,12 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     game: { enabled: mood.game },
     ...(mood.humour ? { humour: mood.humour } : {}),
     autoPlan: c.autoPlan ?? false,
-    // The sport in front comes up a little more often from the first week on (#288).
+    // The goal in front shapes the first week already (#288, #320).
     ...(c.aim?.kind === 'sport'
       ? { aim: { id: DRAFT_ID, kind: 'sport', since: '', activityTypeId: c.aim.activityTypeId } }
-      : {}),
+      : c.aim?.kind === 'fitter'
+        ? { aim: { id: DRAFT_ID, kind: 'fitter', since: '' } }
+        : {}),
   };
 }
 

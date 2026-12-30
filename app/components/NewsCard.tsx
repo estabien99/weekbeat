@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Lang, Profile } from '../../core/index.ts';
 import { recordHint, recordText } from '../crate.ts';
+import { crateWhy } from '../crateWhy.ts';
+import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
 import { localIso } from '../otherWeek.ts';
 import { ME_HASH } from '../mePages.ts';
-import { usePathWorld } from '../practiceData.ts';
+import { usePathWorld, type PathWorld } from '../practiceData.ts';
 import { songName } from '../songName.ts';
 import { useStory } from '../storyData.ts';
 import { TRACK_HASH } from '../trackData.ts';
@@ -52,7 +54,9 @@ export function NewsCard({ profile, today }: { profile: Profile; today: string }
   return (
     <>
       {(!story || news?.kind === 'story') && profile.game.enabled && <StoryCard profile={profile} />}
-      {news && news.kind !== 'story' && <News news={news} profile={profile} onAway={() => put(news.key)} />}
+      {news && news.kind !== 'story' && (
+        <News news={news} profile={profile} today={today} world={world} onAway={() => put(news.key)} />
+      )}
     </>
   );
 }
@@ -60,15 +64,20 @@ export function NewsCard({ profile, today }: { profile: Profile; today: string }
 function News({
   news,
   profile,
+  today,
+  world,
   onAway,
 }: {
   news: Exclude<WeekNews, { kind: 'story' }>;
   profile: Profile;
+  today: string;
+  world: PathWorld;
   onAway: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const hint = news.kind === 'try' ? recordHint(news.record, profile, t, lang) : undefined;
+  const why = news.kind === 'try' && whyText(crateWhy(news.record, { profile, today, world }), t, lang);
   const shown =
     news.kind === 'level'
       ? {
@@ -85,7 +94,11 @@ function News({
           }
         : {
             title: recordText(news.record, t, lang).title,
-            text: hint?.star ? hint.text : recordText(news.record, t, lang).does,
+            text: why
+              ? `${why[0]!.toLocaleUpperCase(lang)}${why.slice(1)}.`
+              : hint?.star
+                ? hint.text
+                : recordText(news.record, t, lang).does,
             link: { href: recordHash(news.record), label: t('news.try.open') },
             cover: <RecordCover record={news.record} />,
           };

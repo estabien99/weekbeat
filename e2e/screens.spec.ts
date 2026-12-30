@@ -7,6 +7,7 @@ import library from '../exercises/exercises.json' with { type: 'json' };
 import toesFile from '../exercises/journeys/forward-fold.json' with { type: 'json' };
 import plankFile from '../exercises/journeys/plank.json' with { type: 'json' };
 import gripFile from '../exercises/journeys/climbing-grip.json' with { type: 'json' };
+import bridgeFile from '../exercises/journeys/bridge.json' with { type: 'json' };
 import surefootedFile from '../exercises/journeys/sure-footed.json' with { type: 'json' };
 import journeyFile from '../exercises/journeys/push-up.json' with { type: 'json' };
 import journeyDip from '../exercises/journeys/dip.json' with { type: 'json' };
@@ -4576,12 +4577,12 @@ for (const lang of ['de', 'en'] as const) {
       const count = (done: string) => t.week.sum.done_other.replace('{{count}}', done);
       await expect(week.locator('.week-sum')).toContainText(count('1'));
 
-      // Nobody set a time for the run: "abends", and the reason only on request.
+      // Nobody set a time for the run: "abends", and the reason is right there (#320).
       const hero = page.locator('.hero');
       await expect(hero.locator('.eyebrow')).toHaveText(t.today.at.replace('{{time}}', t.setup.times.parts.evening), {
         ignoreCase: true,
       });
-      await hero.getByText(t.today.why).click();
+      await expect(hero.locator('.why')).toBeVisible();
       await check('16b-today-calm');
 
       // It is the only time there is: a short one is offered besides letting it go.
@@ -5398,6 +5399,59 @@ for (const lang of ['de', 'en'] as const) {
     expect(await rows(page, 'plannedSessions')).toEqual(planned);
   });
 
+  test(`the goal leads the week: its parts, three challenges and records that say why (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const aim = { id: 'aim', kind: 'fitter', since: '2026-11-16' };
+    const me = { ...alex, hobbies: ['hiking', 'mtb'], goals: [{ kind: 'sessions', target: 3 }], aim };
+    const why = { de: 'Deine Wahl.', en: 'Your choice.' };
+    const log = { id: 'l', profileId: alex.id, activityTypeId: 'bodyweight-moderate', start: '2026-11-16T18:00' };
+    const hike = { id: 'h', profileId: alex.id, activityTypeId: 'hiking', start: '2026-11-21T10:00' };
+    await seed(page, {
+      profiles: [me],
+      loggedActivities: [{ ...log, durationMin: 30, source: 'manual' }],
+      plannedSessions: [{ ...hike, durationMin: 90, source: 'manual', status: 'accepted', why }],
+    });
+    await page.goto('/#/');
+    const parts = page.getByRole('list', { name: t.aim.week });
+    const endurance = parts.getByRole('listitem').filter({ hasText: t.aim.part.endurance });
+    await expect(endurance).toContainText(lang === 'de' ? 'Wandern (Sa' : 'Hiking (Sat');
+    const strength = parts.getByRole('listitem').filter({ hasText: t.aim.part.strength });
+    await expect(strength).toContainText(t.aim.part.did_one);
+
+    // Three for the week, with nothing to join and nothing to lose.
+    const challenges = page.getByRole('region', { name: t.challenges.title });
+    await expect(challenges.getByRole('listitem')).toHaveCount(3);
+    await check('41g-goal-fitter-today');
+
+    // Entdecken leads back to them, and every record in front says what it is good for.
+    await tab(page, t.nav.path).click();
+    await expect(page.locator('.challenge-line')).toHaveAttribute('href', '#/');
+    const crate = crateOf(page, lang);
+    await expect(crate.getByRole('button', { name: t.crate.moods.goal, exact: true })).toBeVisible();
+    const cover = crate.locator('.crate-cover').first();
+    await expect(cover.locator('.crate-hint.star')).not.toBeEmpty();
+    await check('41h-goal-fitter-discover');
+    await cover.click();
+    await expect(crate.locator('.crate-asked')).toContainText(t.crate.why.title);
+    await check('41i-record-why');
+
+    // A goal sport without a place can't be planned: the line says so and leads to the places.
+    await seed(page, { profiles: [{ ...me, aim: { ...aim, kind: 'sport', activityTypeId: 'bouldering' } }] });
+    await tab(page, t.nav.today).click();
+    await parts.getByRole('link', { name: t.aim.part.place }).click();
+    await expect(page).toHaveURL(/#\/orte$/);
+  });
+
   test(`records that fit: one in the first look, what is missing, and someone to ask (${lang})`, async ({
     page,
   }, info) => {
@@ -5424,7 +5478,9 @@ for (const lang of ['de', 'en'] as const) {
     const pick = page.locator('.desk-pick');
     const surefooted = surefootedFile.name[lang];
     await expect(pick).toContainText(t.crate.pick);
-    await expect(pick).toContainText(surefooted);
+    // The best ones take turns by week (#320); in this one it is the bridge, for the run.
+    await expect(pick).toContainText(bridgeFile.name[lang]);
+    await expect(pick).toContainText(lang === 'de' ? 'passt zu Joggen' : 'goes with Jogging');
     const box = (await pick.boundingBox())!;
     const bar = (await tab(page, t.nav.path).boundingBox())!;
     if (project === 'phone') expect(box.y + box.height).toBeLessThan(bar.y);

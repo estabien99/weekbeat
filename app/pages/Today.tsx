@@ -35,7 +35,7 @@ import { AskKm } from '../components/AskKm.tsx';
 import { RecordedCard } from '../components/RecordedCard.tsx';
 import { UnsortedCard } from '../components/UnsortedCard.tsx';
 import { WeekCard } from '../components/WeekCard.tsx';
-import { hasSetTime, timeText } from '../plannedTime.ts';
+import { timeText } from '../plannedTime.ts';
 import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
@@ -52,6 +52,7 @@ import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
 import { RestartCard } from '../components/RestartCard.tsx';
+import { WeekChallenges } from '../components/WeekChallenges.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TimeNowCard } from '../components/TimeNowCard.tsx';
@@ -64,6 +65,7 @@ import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadPlanInput } from '../planInput.ts';
+import { reasonText } from '../reasonText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
 import { who } from '../person.ts';
@@ -240,7 +242,7 @@ export function Today({ profile }: { profile: Profile }) {
           .filter(Boolean)}
         minutes={s.durationMin}
         kind={activityCatalogue.find((a) => a.id === s.activityTypeId)?.category}
-        why={hasSetTime(s) ? s.why[lang] : undefined}
+        why={s.status === 'done' ? undefined : reasonText(s.why, lang)}
       >
         <MeetLine s={s} />
         {/* With exercises the note stands on the session's own page. */}
@@ -294,12 +296,6 @@ export function Today({ profile }: { profile: Profile }) {
           <a className="btn" href="#/woche">
             {t('today.inWeek')}
           </a>
-        )}
-        {!hasSetTime(s) && s.status !== 'done' && s.why[lang] && (
-          <details className="card-why">
-            <summary>{t('today.why')}</summary>
-            <p>{s.why[lang]}</p>
-          </details>
         )}
       </SessionCard>
     );
@@ -425,6 +421,8 @@ export function Today({ profile }: { profile: Profile }) {
           }),
           false,
         )}
+
+      {active && <WeekChallenges profile={profile} today={today} />}
 
       <p role="status" className="ok">
         {message}

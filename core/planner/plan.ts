@@ -32,7 +32,7 @@ import { fixedSessions } from './fixed.ts';
 import { suggestSnacks } from './journey.ts';
 import { focusOf } from './path.ts';
 import { type ConstraintContext, monthlyLimit, placeFits, recoveryContext, rejectionOf, usage } from './constraints.ts';
-import { type ScoreContext, progress, scoreTerms, total, unmetGoals } from './score.ts';
+import { type ScoreContext, progress, scoreTerms, total, unmetGoals, daysByActivity } from './score.ts';
 import { type SkipPattern, shortVariant, skipPatterns, skipText } from './skips.ts';
 import { WEEK_MIN, dateOfDay, dayIndexOf, isoAt, minuteOfWeek } from './time.ts';
 import {
@@ -91,7 +91,7 @@ export function rank(
   waived?: ReadonlySet<Rejection>,
 ): Ranked[] {
   const possible = candidates.filter((c) => rejectionOf(c, cctx, waived) === null);
-  const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))] };
+  const ctx = { ...sctx, rivals: [...new Set(possible.map((c) => c.activity))], daysOf: daysByActivity(possible) };
   return possible
     .map((c) => {
       const terms = scoreTerms(c, ctx, weights);
@@ -526,13 +526,15 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     }
     for (const [id, r] of reasons) {
       if (r.has(null) || !r.has('dark')) continue;
-      const name = input.catalogue.find((a) => a.id === id)!.name;
+      const activity = input.catalogue.find((a) => a.id === id)!;
+      const { name } = activity;
+      const rides = activity.category === 'cycling';
       plan.notes.push({
         kind: 'dark',
         profileId: profile.id,
         text: {
-          de: `${name.de}: Zu deinen freien Zeiten ist es diese Woche dunkel. Wenn du mit Licht fährst, stell das unter „Ich“ ein.`,
-          en: `${name.en}: it is dark at your free times this week. If you ride with lights, set that under “Me”.`,
+          de: `${name.de}: Zu deinen freien Zeiten ist es diese Woche dunkel.${rides ? ' Wenn du mit Licht fährst, stell das unter „Ich“ ein.' : ''}`,
+          en: `${name.en}: it is dark at your free times this week.${rides ? ' If you ride with lights, set that under “Me”.' : ''}`,
         },
       });
     }

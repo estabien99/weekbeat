@@ -192,7 +192,6 @@
       "possible": "möglich",
       "none": "nichts geplant"
     },
-    "why": "Warum das?",
     "km": "Wie viele Kilometer waren es?"
   },
   "news": {
@@ -996,7 +995,9 @@
       "path-finished": "Routine geschafft: {{name}}",
       "variants-tried": "Alle Varianten probiert: {{name}}",
       "challenge": "{{name}}: {{what}}",
-      "pair": "Zusammen geöffnet: {{name}}"
+      "pair": "Zusammen geöffnet: {{name}}",
+      "stars": "{{count}} Sterne",
+      "stars-week": "Alle drei Challenges in einer Woche"
     },
     "questsTitle": "Aufgaben im {{month}}",
     "quests": {
@@ -2536,7 +2537,7 @@
     "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
     "simple": {
       "name": "Einfach",
-      "text": "Ein Wochenziel und nur das, was du dir aussuchst."
+      "text": "Ein Wochenziel und das, was du dir aussuchst. Fehlt deinem Ziel „Fitter werden“ Ausdauer oder Kraft, kommt sie dazu."
     },
     "adventure": {
       "name": "Mit Geschichte",
@@ -2954,7 +2955,8 @@
       "outside": "Draußen",
       "big": "Etwas Großes",
       "together": "Zu zweit",
-      "music": "Musik"
+      "music": "Musik",
+      "goal": "Für dein Ziel"
     },
     "journey": {
       "pool": "{{count}} Schritte im Schwimmbad, am besten mit jemandem, der gut schwimmt",
@@ -3046,11 +3048,19 @@
       "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
     },
     "tried": "Schon ausprobiert",
-    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast."
+    "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast.",
+    "why": {
+      "title": "Warum",
+      "open": "{{part}} ist diese Woche noch offen",
+      "part": "bringt {{part}} für dein Ziel",
+      "trains": "übt {{part}} für dein Ziel",
+      "aim": "passt zu deinem Ziel: {{name}}",
+      "planned": "passt zu {{name}} am {{day}}"
+    }
   },
   "stage": {
     "goal": "Dein Ziel",
-    "other": "Außerdem",
+    "other": "Weitere Ziele",
     "bigNow": "jetzt {{km}} km",
     "bigThen": "dann {{km}} km",
     "week": "Deine Woche",
@@ -3132,7 +3142,7 @@
     "kinds": {
       "fitter": {
         "name": "Fitter werden",
-        "text": "Regelmäßig und gut gemischt"
+        "text": "Ausdauer und Kraft, gut gemischt"
       },
       "sport": {
         "name": "In einem Sport besser werden",
@@ -3180,8 +3190,8 @@
     "withLabel": "Mit wem? (optional)",
     "lookLabel": "Wann willst du noch einmal hinsehen? (optional)",
     "does": {
-      "fitter": "Weekbeat mischt deine Vorschläge wie bisher aus allem, was du magst.",
-      "sport": "Dieser Sport kommt in neuen Vorschlägen etwas öfter dran, solange das Ziel vorn steht.",
+      "fitter": "Dazu gehören Ausdauer und Kraft. Neue Vorschläge bringen beides in deine Woche, zuerst mit dem, was du magst. Mehr Einheiten werden es dadurch nicht.",
+      "sport": "Dieser Sport bekommt in neuen Vorschlägen etwa die Hälfte deiner Einheiten, solange das Ziel vorn steht.",
       "day": "Der Tag steht oben, mit der Zeit bis dahin. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
       "skill": "Die Schritte dafür stehen unter „Heute“ und „Entdecken“. Was du bisher gelernt hast, macht Platz und bleibt gespeichert.",
       "number": "Ab heute zählt mit, was du einträgst und abhakst.",
@@ -3206,7 +3216,68 @@
     "ended": "Beendet. Alles Erledigte bleibt.",
     "waiting": "Diese Ziele warten",
     "past": "Frühere Ziele",
-    "questions": "Alle Fragen noch einmal beantworten"
+    "questions": "Alle Fragen noch einmal beantworten",
+    "week": "Dein Ziel in dieser Woche",
+    "part": {
+      "endurance": "Ausdauer",
+      "strength": "Kraft",
+      "open": "noch offen",
+      "more": "noch etwas offen",
+      "beside": "Außerdem",
+      "did_one": "geschafft",
+      "did_other": "{{count}}-mal geschafft",
+      "full": "diesmal nicht, deine Woche ist voll",
+      "place": "braucht noch einen Ort"
+    },
+    "number": "{{done}} von {{target}}",
+    "skill": {
+      "done_one": "Diese Woche {{count}} Übungstag",
+      "done_other": "Diese Woche {{count}} Übungstage",
+      "ahead_one": "{{count}} geplant",
+      "ahead_other": "{{count}} geplant",
+      "none": "Diese Woche noch kein Übungstag",
+      "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein."
+    }
+  },
+  "challenges": {
+    "title": "Drei Challenges für diese Woche",
+    "stars_one": "{{count}} Stern",
+    "stars_other": "{{count}} Sterne",
+    "done": "geschafft",
+    "fresh": "Heute geschafft, ein Stern für dich!",
+    "rests": "Dein Wochenziel ist voll. Das darf liegen bleiben.",
+    "so": "{{done}} von {{target}}",
+    "coming": "steckt schon in deiner Woche",
+    "free": "Freiwillig. Am Montag kommen drei neue, deine Sterne bleiben.",
+    "all": "Alle drei geschafft. Am Montag kommen neue.",
+    "line": "Challenges der Woche: {{done}} von {{target}}",
+    "what": {
+      "parts": "Ausdauer und Kraft in einer Woche",
+      "outside": "Eine Einheit draußen",
+      "kinds": "Zwei Arten von Bewegung",
+      "asPlanned_one": "Eine Einheit am geplanten Tag",
+      "asPlanned_other": "{{count}} Einheiten am geplanten Tag",
+      "moves": "Drei verschiedene kurze Übungen",
+      "days": "An drei Tagen eine kurze Übung",
+      "newMove": "Eine kurze Übung, die neu für dich ist",
+      "restDay": "Einen geplanten Ruhetag halten",
+      "stretch": "Etwas für die Beweglichkeit",
+      "again": "Einen alten Bekannten: Sport von früher",
+      "sameDay": "Eine Einheit und eine kurze Übung am selben Tag"
+    },
+    "how": {
+      "parts": "Je eine Einheit reicht.",
+      "outside": "Zum Beispiel Rad, Wandern oder Laufen.",
+      "kinds": "Zum Beispiel einmal Ausdauer und einmal Yoga.",
+      "asPlanned": "Verschiebst du sie, zählt der neue Tag.",
+      "moves": "Ein Satz pro Übung reicht.",
+      "days": "Ein Satz am Tag reicht.",
+      "newMove": "Ideen stehen hier unter „Geht immer“ und in „Entdecken“.",
+      "restDay": "Tipp in „Woche“ auf einen Tag und auf „Ruhetag planen“.",
+      "stretch": "Eine kurze Dehnübung oder eine Einheit wie Yoga.",
+      "again": "Etwas, das du länger nicht gemacht hast.",
+      "sameDay": "Ein Satz davor oder danach reicht."
+    }
   },
   "google": {
     "title": "Google Kalender",

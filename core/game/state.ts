@@ -32,6 +32,8 @@ export interface GameInput {
   rules: KnowledgeRule[];
   /** Today, local date: the week that contains it is still running. */
   today: IsoDate;
+  /** Starts with the week of this day, when that is before the first session. */
+  from?: IsoDate;
 }
 
 export interface GoalProgress {
@@ -203,6 +205,7 @@ function derive(input: GameInput) {
     ...byWeek.keys(),
     ...pauses.map((p) => mondayOf(p.from)),
     ...(profile.restDays ?? []).map(mondayOf),
+    ...(input.from ? [mondayOf(input.from)] : []),
     thisWeek,
   ].sort()[0]!;
 

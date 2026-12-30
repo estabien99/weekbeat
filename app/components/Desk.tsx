@@ -14,17 +14,11 @@ import {
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { aimTitle, leadingAim } from '../aim.ts';
 import { cablePath, tiePath, type Box } from '../cables.ts';
-import {
-  crateOf,
-  goalOffers,
-  matesOf,
-  recordHint,
-  recordText,
-  skillAtHand,
-  stagePlaces,
-  type CrateRecord,
-} from '../crate.ts';
+import { crateOf, goalOffers, matesOf, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
+import { crateWhy, pickOfWeek } from '../crateWhy.ts';
+import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
@@ -46,11 +40,13 @@ import { localIso } from '../otherWeek.ts';
 import { restingCheck } from '../resting.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
 import { stripNotes, weekSum, weekSumText } from '../weekSum.ts';
+import { AimLine } from './AimLine.tsx';
 import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
+import { ChallengeLine } from './WeekChallenges.tsx';
 import { WeekStrip } from './WeekStrip.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
@@ -171,10 +167,12 @@ export function Desk({
   const placeName = (p: Instrument) => t(`stage.places.${p}`);
 
   const goals = pads.filter((p) => p.row === 'goals');
-  const goal =
-    goals.find((p) => p.id === (goalId ?? (profile.aim?.collectId && `collect:${profile.aim.collectId}`))) ??
-    goals.find((p) => p.kind === 'big') ??
-    goals[0]!;
+  // One goal in front (#320): the others show when somebody asks for them. What counts for it is no goal of its own.
+  const front = leadingAim(profile);
+  // A big day with kilometres to it leads by itself, with its lamps, unless another goal is in front.
+  const big = !front || front.kind === 'open' || front.kind === 'day' ? goals.find((p) => p.kind === 'big') : undefined;
+  const goal = goals.find((p) => p.id === goalId) ?? big;
+  const beside = goals.filter((p) => p !== goal && p.id !== `collect:${front?.collectId}`);
   const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
@@ -357,7 +355,7 @@ export function Desk({
     return to && <a href={to.href}>{to.label}</a>;
   };
 
-  const goalFrom = from(goal);
+  const goalFrom = goal ? from(goal) : [];
   const ties = pads.filter((p) => p.kind === 'pair');
   /** The two places a pair joins; none where both halves play at the same one. */
   const tieOf = (p: Pad) => {
@@ -377,14 +375,16 @@ export function Desk({
   const pick =
     shown || asked || place || unplugged || isPaused(profile, today)
       ? undefined
-      : skillAtHand(crateOf({ profile, today, world, ...data }));
-  const pickHint = pick && recordHint(pick, profile, t, lang)?.text;
+      : pickOfWeek({ profile, today, world, ...data });
+  const pickHint = pick && whyText(crateWhy(pick, { profile, today, world }), t, lang);
   const covered = !!shown || (!!unplugged && !unplugged.goal);
   return (
     <div className="desk" ref={root}>
       <section className="mixer-lcd goal-display" aria-label={t('stage.goal')}>
         {unplugged?.goal ? (
           undone
+        ) : !goal ? (
+          <AimLine profile={profile} weekStart={monday} />
         ) : goal.kind === 'aim' ? (
           <Aim
             offers={goalOffers(profile, today)}
@@ -408,12 +408,21 @@ export function Desk({
           </>
         )}
         {!unplugged?.goal && (
-          <Others
-            label={t('stage.other')}
-            pads={goals.filter((g) => g !== goal)}
-            title={title}
-            onPick={(g) => showGoal(g.id)}
-          />
+          <Others label={t('stage.other')} pads={beside} title={title} onPick={(g) => showGoal(g.id)}>
+            {goal && !big && (
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  setGoalId(undefined);
+                  setLead(undefined);
+                  next.current = { to: '.goal-display a' };
+                }}
+              >
+                {front && front.kind !== 'open' ? aimTitle(front, profile, t, lang) : t('aim.yours')}
+              </button>
+            )}
+          </Others>
         )}
         {error && !covered && <p role="alert">{error}</p>}
       </section>
@@ -436,6 +445,8 @@ export function Desk({
           </span>
         </button>
       )}
+
+      <ChallengeLine profile={profile} today={today} />
 
       <div className="stage-desk">
         <section className="stage-week" aria-labelledby={`${id}-week`}>
@@ -666,16 +677,20 @@ function Others({
   pads,
   title,
   onPick,
+  children,
 }: {
   label: string;
   pads: readonly Pad[];
   title: (pad: Pad) => string;
   onPick: (pad: Pad) => void;
+  /** In front of the pads. */
+  children?: ReactNode;
 }) {
-  if (pads.length === 0) return null;
+  if (pads.length === 0 && !children) return null;
   return (
     <div role="group" aria-label={label} className="mixer-others">
       <span aria-hidden="true">{label}</span>
+      {children}
       {pads.map((p) => (
         <button key={p.id} type="button" onClick={() => onPick(p)}>
           {title(p)}

@@ -111,3 +111,15 @@ export const REMIX_TUNING = {
   /** Sessions an example aims for when the person has no sessions goal. */
   exampleSessions: 3,
 } as const;
+
+/**
+ * Three small challenges a week (#320): how much each asks, when a sport counts as "not for a while", and the stars
+ * that bring a badge. Game values, no training advice; all of them fit into the person's own weekly goal.
+ */
+export const WEEK_CHALLENGE_TUNING = {
+  targets: { moves: 3, days: 3 },
+  againWeeks: 12,
+  /** Weeks that show what somebody does anyway. */
+  recentWeeks: 4,
+  badges: [5, 15, 40, 100],
+} as const;

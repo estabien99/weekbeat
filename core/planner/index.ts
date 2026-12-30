@@ -27,3 +27,13 @@ export { startOn, timeNow, type NowOffer } from './now.ts';
 export { usualRound, type Round } from './mix.ts';
 export { hasRideKinds, isHard as isHardSession } from './rides.ts';
 export { sunTimes } from './daylight.ts';
+export {
+  aimParts,
+  isSeated,
+  openParts,
+  partStates,
+  servesPart,
+  type AimPart,
+  type AimPartId,
+  type AimPartState,
+} from './aimParts.ts';

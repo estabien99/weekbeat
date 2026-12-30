@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { toIsoDate, type Profile } from '../../core/index.ts';
-import { AimLine } from '../components/AimLine.tsx';
 import { Desk } from '../components/Desk.tsx';
 import { recordIdOf } from '../weekNews.ts';
 
@@ -17,7 +16,6 @@ export function Path({ profile, startWith }: { profile: Profile; startWith?: str
         <h2 id="path-title">{t('path.title')}</h2>
         <p className="muted">{t('path.intro')}</p>
       </div>
-      <AimLine profile={profile} />
       <Desk
         profile={profile}
         today={toIsoDate(new Date())}

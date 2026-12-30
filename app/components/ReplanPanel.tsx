@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LAST_RESORT_MIN, type Lang, type ReplanOffer } from '../../core/index.ts';
 import { endTime, localeOf } from '../format.ts';
 import { sessionName } from '../sessionName.ts';
+import { reasonText } from '../reasonText.ts';
 
 /**
  * The replan offers for a missed or moved session (week view and Heute): a new slot, a short fallback or letting it
@@ -56,7 +57,7 @@ export function ReplanPanel({
         when,
       ),
       // The title of a short one says it all already.
-      detail: o.kind === 'new-slot' ? o.session.why[lang] : undefined,
+      detail: o.kind === 'new-slot' ? reasonText(o.session.why, lang) : undefined,
     };
   };
   // Without room in the usual times the other days are the best offer, before a shorter session or none.

@@ -9,6 +9,7 @@ import {
   pathBadges,
   pathById,
   pathQuests,
+  starBadges,
   ALL_PATHS,
   type PathAwardInput,
   type PathQuest,
@@ -30,6 +31,7 @@ import { GoalFigures } from './GoalFigures.tsx';
 import { TourCard } from './TourCard.tsx';
 import { pairName } from '../pairs.ts';
 import { who } from '../person.ts';
+import { challengeWeeks } from '../weekChallengeData.ts';
 import { WEEKS_HASH } from '../weeksPage.ts';
 
 /** Badges shown at once. */
@@ -94,7 +96,11 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     restDays: profile.restDays,
   });
   const pairs = pairBadges({ ...awards, journeys, runs: data.runs, sessions: data.planned });
-  const badges = [...state.badges, ...pathBadges(awards), ...challenges, ...pairs].sort((a, b) =>
+  const stars = starBadges(
+    profile.id,
+    challengeWeeks(profile, today, { logs: data.logs, planned: data.planned, sets: data.sets }),
+  );
+  const badges = [...state.badges, ...pathBadges(awards), ...challenges, ...pairs, ...stars].sort((a, b) =>
     a.earnedAt.localeCompare(b.earnedAt),
   );
   // The newest come first; the rest waits behind a tap, so the page stays short.

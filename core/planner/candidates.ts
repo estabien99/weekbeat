@@ -8,7 +8,8 @@ import { placeFits } from './constraints.ts';
 import { mixLength, nextRound, usualRound } from './mix.ts';
 import { matchesFocus, openFocus } from './path.ts';
 import { journeyFocusOf } from './journey.ts';
-import { progress, unmetGoals } from './score.ts';
+import { openAim, progress, unmetGoals } from './score.ts';
+import { isSeated, servesPart } from './aimParts.ts';
 import { DAY_MIN, WEEK_MIN, dayIndexOf, hhmmToMin, subtract } from './time.ts';
 import type { Candidate, Daylight, PlanInput, SharedSession } from './types.ts';
 import { lightHours, needsDaylight } from './daylight.ts';
@@ -218,7 +219,8 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   };
   const hobbies = [...profile.hobbies].sort().flatMap((id) => byId.get(id) ?? []);
   const weekIds = [...profile.hobbies, ...week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
-  // "Simple" (#210): what the person chose and nothing on top, except where none of it can meet a goal of theirs.
+  // "Simple" (#210): what the person chose and nothing on top, except where none of it can meet a goal of theirs, the
+  // one in front included (#320).
   const chosen = [
     ...hobbies,
     ...input.programmes
@@ -226,11 +228,24 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       .flatMap((p) => p.typicalSessions.flatMap((x) => byId.get(x.activityTypeId) ?? [])),
   ];
   const unserved = profile.goals.filter((g) => !chosen.some((a) => goalCovers(g, a)));
-  const welcome = (a: ActivityType) => profile.style !== 'simple' || unserved.some((g) => goalCovers(g, a));
+  // Riding a horse or a sport without a place never gets planned, so it can't be what brings the endurance.
+  const plannable = (a: ActivityType) =>
+    a.suggest !== 'never' && [undefined, ...input.places].some((place) => placeFits(a, place));
+  const lacks = openAim({ week, catalogue: input.catalogue, rules: input.rules }).filter(
+    (p) => !hobbies.some((h) => plannable(h) && servesPart(p, h, input.rules)),
+  );
+  const welcome = (a: ActivityType) =>
+    profile.style !== 'simple' ||
+    unserved.some((g) => goalCovers(g, a)) ||
+    lacks.some((p) => servesPart(p, a, input.rules));
   const complements = openComplements(weekIds, input.catalogue, input.rules)
     .flatMap((o) => o.candidates)
     .filter(welcome)
     .sort((a, b) => a.id.localeCompare(b.id));
+  // Endurance for the goal in front (#320), when nothing they picked brings any: a brisk walk needs nothing but shoes.
+  const walk = input.catalogue.filter(
+    (a) => a.id === 'brisk-walking' && lacks.some((p) => p.id === 'endurance') && !hobbies.some((h) => isSeated(h.id)),
+  );
   // The open step of the person's path (#107): activities that match it, like complement options.
   const focus = openFocus(week, input);
   const pathActivities = focus
@@ -244,7 +259,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
   const extra: [ActivityType, Option['origin']][] = [
     ...hobbies.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
     ...asked.map((a) => [a, 'hobby'] as [ActivityType, Option['origin']]),
-    ...complements.map((a) => [a, 'complement'] as [ActivityType, Option['origin']]),
+    ...[...complements, ...walk].map((a) => [a, 'complement'] as [ActivityType, Option['origin']]),
     ...pathActivities.map((a) => [a, 'path'] as [ActivityType, Option['origin']]),
   ];
   let missingLength = false;
@@ -262,7 +277,8 @@ export function optionsFor(week: ProfileWeek, input: PlanInput): Options {
       o.candidates.some((a) => a.category === 'strength'),
     ) ||
     pathActivities.some((a) => a.category === 'strength') ||
-    open.some((g) => g.categories?.includes('strength'));
+    open.some((g) => g.categories?.includes('strength')) ||
+    lacks.some((p) => p.id === 'strength');
   const workout = workoutOption(week, input, strengthNeed);
   const wanted = (a: ActivityType) =>
     welcome(a) || [...hobbies, ...pathActivities, ...asked].some((x) => x.id === a.id);

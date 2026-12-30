@@ -192,7 +192,6 @@
       "possible": "possible",
       "none": "nothing planned"
     },
-    "why": "Why this?",
     "km": "How many kilometres was it?"
   },
   "news": {
@@ -996,7 +995,9 @@
       "path-finished": "Routine finished: {{name}}",
       "variants-tried": "Tried every variant: {{name}}",
       "challenge": "{{name}}: {{what}}",
-      "pair": "Opened together: {{name}}"
+      "pair": "Opened together: {{name}}",
+      "stars": "{{count}} stars",
+      "stars-week": "All three challenges in one week"
     },
     "questsTitle": "Quests in {{month}}",
     "quests": {
@@ -2530,7 +2531,7 @@
     "keeps": "Change it any time. Your goals and entries stay.",
     "simple": {
       "name": "Simple",
-      "text": "One weekly goal and only what you choose."
+      "text": "One weekly goal and what you pick yourself. If your goal “Get fitter” lacks endurance or strength, it is added."
     },
     "adventure": {
       "name": "With a story",
@@ -2948,7 +2949,8 @@
       "outside": "Outside",
       "big": "Something big",
       "together": "With someone",
-      "music": "Music"
+      "music": "Music",
+      "goal": "For your goal"
     },
     "journey": {
       "pool": "{{count}} steps at the pool, best with someone who swims well",
@@ -3040,11 +3042,19 @@
       "off": "“{{name}}” is unplugged. What is already in your week stays."
     },
     "tried": "Tried already",
-    "triedText": "Sports, exercises and routines you have done."
+    "triedText": "Sports, exercises and routines you have done.",
+    "why": {
+      "title": "Why",
+      "open": "{{part}} is still open this week",
+      "part": "brings {{part}} for your goal",
+      "trains": "practises {{part}} for your goal",
+      "aim": "goes with your goal: {{name}}",
+      "planned": "goes with {{name}} on {{day}}"
+    }
   },
   "stage": {
     "goal": "Your goal",
-    "other": "Also there",
+    "other": "Other goals",
     "bigNow": "now {{km}} km",
     "bigThen": "then {{km}} km",
     "week": "Your week",
@@ -3126,7 +3136,7 @@
     "kinds": {
       "fitter": {
         "name": "Get fitter",
-        "text": "Regular and well mixed"
+        "text": "Endurance and strength, well mixed"
       },
       "sport": {
         "name": "Get better at a sport",
@@ -3174,8 +3184,8 @@
     "withLabel": "With whom? (optional)",
     "lookLabel": "When do you want to look at it again? (optional)",
     "does": {
-      "fitter": "Weekbeat keeps mixing your suggestions from everything you like.",
-      "sport": "This sport comes up a little more often in new suggestions while the goal is in front.",
+      "fitter": "That takes endurance and strength. New suggestions bring both into your week, starting with what you like. It does not add sessions.",
+      "sport": "This sport gets about half of your sessions in new suggestions while the goal is in front.",
       "day": "The day stands on top, with the time until then. With a distance, Weekbeat also plans the way there.",
       "skill": "The steps for it are on “Today” and “Discover”. What you were learning makes room and stays saved.",
       "number": "From today on, what you log and tick off is counted.",
@@ -3200,7 +3210,68 @@
     "ended": "Ended. Everything you did stays.",
     "waiting": "These goals wait",
     "past": "Earlier goals",
-    "questions": "Answer all questions once more"
+    "questions": "Answer all questions once more",
+    "week": "Your goal this week",
+    "part": {
+      "endurance": "Endurance",
+      "strength": "Strength",
+      "open": "still open",
+      "more": "room for more",
+      "beside": "Also",
+      "did_one": "done",
+      "did_other": "done {{count}} times",
+      "full": "not this time, your week is full",
+      "place": "needs a place first"
+    },
+    "number": "{{done}} of {{target}}",
+    "skill": {
+      "done_one": "{{count}} practice day this week",
+      "done_other": "{{count}} practice days this week",
+      "ahead_one": "{{count}} planned",
+      "ahead_other": "{{count}} planned",
+      "none": "No practice day this week yet",
+      "rests": "Resting right now. Plug it back in under “Discover”."
+    }
+  },
+  "challenges": {
+    "title": "Three challenges for this week",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "done": "done",
+    "fresh": "Done today, a star for you!",
+    "rests": "Your weekly goal is full. This one can wait.",
+    "so": "{{done}} of {{target}}",
+    "coming": "already in your week",
+    "free": "Optional. Three new ones come on Monday, your stars stay.",
+    "all": "All three done. New ones come on Monday.",
+    "line": "This week’s challenges: {{done}} of {{target}}",
+    "what": {
+      "parts": "Endurance and strength in one week",
+      "outside": "One session outdoors",
+      "kinds": "Two kinds of movement",
+      "asPlanned_one": "One session on its planned day",
+      "asPlanned_other": "{{count}} sessions on their planned day",
+      "moves": "Three different short exercises",
+      "days": "A short exercise on three days",
+      "newMove": "A short exercise that is new to you",
+      "restDay": "Keep a planned rest day",
+      "stretch": "Something for mobility",
+      "again": "An old friend: a sport from before",
+      "sameDay": "A session and a short exercise on the same day"
+    },
+    "how": {
+      "parts": "One session of each is enough.",
+      "outside": "For example cycling, hiking or running.",
+      "kinds": "For example endurance once and yoga once.",
+      "asPlanned": "If you move it, the new day counts.",
+      "moves": "One set per exercise is enough.",
+      "days": "One set a day is enough.",
+      "newMove": "You find ideas here under “Always possible” and in “Discover”.",
+      "restDay": "In “Week”, tap a day, then “Plan a rest day”.",
+      "stretch": "A short stretch or a session like yoga.",
+      "again": "Something you have not done for a while.",
+      "sameDay": "One set before or after is enough."
+    }
   },
   "google": {
     "title": "Google Calendar",

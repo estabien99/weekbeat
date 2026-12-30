@@ -3131,18 +3131,8 @@ button.fork-choice[aria-pressed='true'] {
 .day-mark.possible {
   border: 2px dashed var(--muted);
 }
-.hero .actions > .card-why,
 .hero .actions > .ask-km {
   flex: 1 1 100%;
-}
-.card-why summary {
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
-  color: var(--hero-muted);
-}
-.card-why p {
-  margin: 0;
 }
 .ask-km {
   display: grid;
@@ -3272,7 +3262,111 @@ button.fork-choice[aria-pressed='true'] {
   text-decoration: none;
 }
 
+/* Three small challenges a week (#320). */
+.week-challenges {
+  display: grid;
+  gap: 8px;
+}
+.challenges-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.challenges-head :is(h3, p) {
+  margin: 0;
+}
+.stars-sum {
+  font-weight: 700;
+}
+.week-challenges ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week-challenges li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.week-challenges li > span {
+  display: grid;
+}
+.star {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.star.on {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star.fresh {
+    animation: star-pop 0.7s ease-out;
+  }
+}
+@keyframes star-pop {
+  0% {
+    transform: scale(0.3) rotate(-70deg);
+  }
+  60% {
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.challenge-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+}
+.stars-row {
+  display: inline-flex;
+  gap: 2px;
+}
+
 /* The goal in front, on top of the three main pages (#288). */
+.aim-box {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+}
+.aim-stands {
+  margin: 0;
+}
+/* What it asks of the week, and which sessions bring it (#320). */
+.aim-parts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aim-parts li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.aim-parts .instrument-icon {
+  width: 28px;
+  height: 28px;
+}
+.aim-parts strong::after {
+  content: ':';
+}
 .aim-line {
   max-width: 640px;
   display: flex;

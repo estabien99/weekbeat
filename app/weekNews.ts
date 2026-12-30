@@ -10,7 +10,8 @@ import {
   type StoryState,
 } from '../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
-import { crateOf, goesWith, type CrateInput, type CrateRecord } from './crate.ts';
+import { crateOf, type CrateInput, type CrateRecord } from './crate.ts';
+import { byWhy } from './crateWhy.ts';
 import { padHash } from './pathPages.ts';
 import { isPlain } from './plain.ts';
 import { mondayIso } from './trackData.ts';
@@ -68,13 +69,23 @@ export function toTry(input: CrateInput, week: number): CrateRecord | undefined 
   const skills = [...new Map([...you, ...short].map((r) => [r.id, r])).values()].filter(
     (r) => r.kind === 'journey' && !r.missing,
   );
-  const fits = skills.filter((r) => goesWith(r, profile));
   const of: Record<(typeof KINDS)[number], CrateRecord[]> = {
-    journey: learning ? [] : fits.length > 0 ? fits : skills,
+    journey: learning ? [] : byWhy(skills, input),
     meet: you.filter((r) => r.kind === 'meet' && r.session && r.session.start.slice(0, 10) > today),
     // Who likes it simple has their sport.
-    sport: profile.style === 'simple' ? [] : sport.filter((r) => r.kind === 'sport' && r.activity.suggest !== 'never'),
-    routine: walking ? [] : [...short, ...big].filter((r) => r.kind === 'routine'),
+    sport:
+      profile.style === 'simple'
+        ? []
+        : byWhy(
+            sport.filter((r) => r.kind === 'sport' && r.activity.suggest !== 'never'),
+            input,
+          ),
+    routine: walking
+      ? []
+      : byWhy(
+          [...short, ...big].filter((r) => r.kind === 'routine'),
+          input,
+        ),
   };
   const turn = KINDS.map((_, i) => KINDS[(week + i) % KINDS.length]!);
   const kind = turn.find((k) => of[k].length > 0);

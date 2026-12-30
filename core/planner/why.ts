@@ -1,13 +1,14 @@
 import type { ActivityCategory, ActivityType, BodyArea, I18nText, IsoDate, WeeklyGoal } from '../model/types.ts';
-import { goalAmount, roundAmount } from '../model/goals.ts';
+import { goalAmount, isNamed, roundAmount } from '../model/goals.ts';
 import { goalName } from './mix.ts';
 import { adultWeeklyTarget } from '../knowledge.ts';
 import { strengthDays } from './candidates.ts';
-import { counts, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
+import { counts, fillsAim, isHabit, openNeeds, progress, type ScoreContext, unmetGoals } from './score.ts';
+import type { AimPart } from './aimParts.ts';
 import { dayIndexOf } from './time.ts';
 import type { ProfileWeek } from './week.ts';
 import { travelTo } from './workBreak.ts';
-import { type Candidate, type ScoreTerm, TERMS } from './types.ts';
+import { type Candidate, type ScoreTerm, type Term, TERMS } from './types.ts';
 
 /**
  * Step 4, explain: one line per session, German and English, built from the two strongest scoring terms.
@@ -91,6 +92,33 @@ function complementPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined
   };
 }
 
+/** What the session does for the goal in front (#320), in the words of the page about it. */
+function aimPhrase(part: AimPart, ctx: ScoreContext): I18nText {
+  const own = ctx.week.profile.aim?.name;
+  if (part.id === 'sport')
+    return own
+      ? { de: `für dein Ziel „${own}“`, en: `for your goal "${own}"` }
+      : {
+          de: 'bringt dich deinem Ziel näher',
+          en: 'brings you closer to your goal',
+        };
+  const what = { endurance: { de: 'Ausdauer', en: 'endurance' }, strength: { de: 'Kraft', en: 'strength' } }[part.id];
+  return {
+    de: `bringt ${what.de} für dein Ziel „${own ?? 'Fitter werden'}“`,
+    en: `brings ${what.en} for your goal "${own ?? 'Get fitter'}"`,
+  };
+}
+
+/** Why this one of the things the person likes: it waited longest, or simply that they like it. */
+function likedPhrase(c: Candidate, ctx: ScoreContext): I18nText | undefined {
+  const { profile, turns } = ctx.week;
+  if (c.origin !== 'hobby' || !profile.hobbies.includes(c.activity.id)) return undefined;
+  const others = profile.hobbies.some((h) => h !== c.activity.id && (turns.get(h) ?? 0) > 0);
+  return others && !turns.get(c.activity.id)
+    ? { de: 'war zuletzt nicht dran', en: 'has not had its turn lately' }
+    : { de: 'gehört zu deinen Lieblingen', en: 'one of your favourites' };
+}
+
 function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWeek): I18nText | undefined {
   switch (t.term) {
     case 'programme': {
@@ -113,6 +141,16 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
     }
     case 'complement':
       return complementPhrase(c, ctx);
+    case 'aim': {
+      const part = fillsAim(c.activity, ctx);
+      return part && aimPhrase(part, ctx);
+    }
+    case 'habit': {
+      const day = WEEKDAYS[dayIndexOf(c.start)]!;
+      return isHabit(ctx.week, c.activity.id, c.start)
+        ? { de: `wie zuletzt am ${day.de}`, en: `on ${day.en} as before` }
+        : undefined;
+    }
     case 'goalFit': {
       const goal = unmetGoals(ctx.week).find((g) => counts(g, c.activity));
       if (!goal) return undefined;
@@ -122,13 +160,15 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
     case 'variety':
       return { de: 'bringt Abwechslung in die Woche', en: 'adds variety to your week' };
     case 'balance':
-    case 'own':
-      // Only rank activities against each other; the other terms say what the session is good for.
+    case 'room':
+      // Only ranks activities against each other; the other terms say what the session is good for.
       return undefined;
+    case 'own':
+      return likedPhrase(c, ctx);
     case 'membership':
       return { de: 'mit deiner Mitgliedschaft', en: 'covered by your membership' };
     case 'spread':
-      return { de: 'an einem sonst freien Tag', en: 'on an otherwise free day' };
+      return t.value === 1 ? { de: 'gut über die Woche verteilt', en: 'well spread over the week' } : undefined;
     case 'rhythm':
       // Only what suits the person is a reason; "not a bad time" is none.
       return t.value === 1 ? { de: 'klappt bei dir meistens', en: 'usually works for you' } : undefined;
@@ -148,6 +188,9 @@ function strengthPhrase(ctx: ScoreContext, before: ProfileWeek): I18nText | unde
   };
 }
 
+/** True, but they say little: only when nothing better is left, the first ones first. */
+const WEAK: readonly Term[] = ['own', 'variety', 'spread', 'membership', 'distance'];
+
 /**
  * The "why" line. The reasons come from the week as it was when the session was picked (`ctx`), the counts ("2 of 3")
  * from the sessions before it in the whole week (`all`), so they go up from Monday to Sunday.
@@ -159,9 +202,14 @@ export function explain(
   all: ProfileWeek = ctx.week,
 ): I18nText {
   const before = { ...all, done: all.done.filter((d) => d.start < c.start) };
+  // A goal in plain sessions stands on top of the week already, so counting toward it is the last thing worth saying.
+  const goal = unmetGoals(ctx.week).find((g) => counts(g, c.activity));
+  const plain = goal?.kind === 'sessions' && !isNamed(goal);
+  const rank = ({ term }: ScoreTerm) =>
+    term === 'aim' ? -2 : term === 'goalFit' ? (plain ? WEAK.length : -1) : WEAK.indexOf(term);
   const ranked = [...terms]
     .filter((t) => t.weighted > 0)
-    .sort((a, b) => b.weighted - a.weighted || TERMS.indexOf(a.term) - TERMS.indexOf(b.term));
+    .sort((a, b) => rank(a) - rank(b) || b.weighted - a.weighted || TERMS.indexOf(a.term) - TERMS.indexOf(b.term));
   const phrases: I18nText[] = [];
   for (const t of ranked) {
     const p = phrase(t, c, ctx, before);
@@ -170,7 +218,8 @@ export function explain(
   }
   // A built-in workout names its template and, while the week lacks strength days, says which one this is.
   const strength = c.workout ? strengthPhrase(ctx, before) : undefined;
-  if (strength) phrases.splice(0, phrases.length, ...[strength, ...phrases].slice(0, 2));
+  const forAim = ranked[0]?.term === 'aim';
+  if (strength) phrases.splice(forAim ? 1 : 0, phrases.length, ...[strength, ...phrases].slice(0, forAim ? 1 : 2));
   // In a work break, that it fits there says more than the second reason.
   if (c.workBreak) phrases.splice(1, 1, { de: 'passt in deine Arbeitspause', en: 'fits your work break' });
   const day = WEEKDAYS[dayIndexOf(c.start)]!;

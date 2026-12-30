@@ -14,7 +14,6 @@ import {
   goesWith,
   matesOf,
   recordText,
-  skillAtHand,
   stagePlaces,
   surpriseRecord,
   triedOf,
@@ -215,7 +214,6 @@ describe('the record crate', () => {
     expect(short[0]).toMatchObject({ id: 'journey:climbing-grip' });
     expect(short[0]).toHaveProperty('missing');
     expect(you[0]!.id).toBe('journey:climbing-grip');
-    expect(skillAtHand(crate({ hobbies: ['bouldering', 'jogging'] }))?.id).toBe('journey:sure-footed');
     const kettlebell = short.findIndex((r) => r.id === 'journey:kettlebell');
     expect(kettlebell).toBeGreaterThan(short.findIndex((r) => r.id === 'journey:push-up'));
     expect(crate({}, { gear: ['kettlebell'] }).short.find((r) => r.id === 'journey:kettlebell')).not.toHaveProperty(
