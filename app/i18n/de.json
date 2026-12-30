@@ -1606,6 +1606,8 @@
     "title": "In deinen Kalender",
     "text_one": "Eine Einheit liegt noch vor dir. Als Termin erinnert dich dein Handy daran.",
     "text_other": "{{count}} Einheiten liegen noch vor dir. Als Termine erinnert dich dein Handy daran.",
+    "short_one": "Dazu etwas Kurzes für zwischendurch.",
+    "short_other": "Dazu {{count}} kurze Sachen für zwischendurch.",
     "remind": "Erinnerung",
     "before": {
       "15": "15 Minuten vorher",

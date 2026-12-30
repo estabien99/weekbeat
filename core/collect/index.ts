@@ -20,7 +20,7 @@ import { practiceDose } from '../practice/index.ts';
 import { toIsoDate } from '../week.ts';
 
 /**
- * Goals that add up (#230): kilometres, active days or sessions in a year, or a number of repetitions. They only count
+ * Goals that add up (#230): kilometres, active days or sessions in a year or from a day on, or a number of repetitions. They only count
  * what was done. The planner never reads them, and they say where the person is, never that they are behind.
  */
 
@@ -113,6 +113,10 @@ export function collectProgress(goal: CollectGoal, input: CollectInput): Collect
       ...capped(roundKm(days.reduce((n, [, x]) => n + x, 0))),
       state: year > now ? 'ahead' : year < now ? 'over' : 'running',
     };
+  }
+  if (goal.kind === 'total') {
+    const days = [...yearDays(goal, input)].filter(([day]) => day >= goal.since && counts(day));
+    return { goal, ...capped(roundKm(days.reduce((n, [, x]) => n + x, 0))), state: 'running' };
   }
   const days = new Map(
     [...numberDays(goal.exerciseId, input)]

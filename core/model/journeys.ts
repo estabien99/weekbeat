@@ -2,7 +2,8 @@ import type { WeekbeatDB } from './db.ts';
 import { isPaused } from './health.ts';
 import { activePathOf, enrollPath } from './practice.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, IsoDate, PlannedSnack, StepPicture } from './types.ts';
+import type { Id, IsoDate, PlannedBreak, PlannedSet, StepPicture } from './types.ts';
+import { MICRO_ROUTINES } from '../micro/index.ts';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -87,17 +88,19 @@ export async function takeBranch(db: WeekbeatDB, runId: Id, branchId: Id): Promi
   });
 }
 
+export type SnackToPlan =
+  | Pick<PlannedSet, 'exerciseId' | 'on' | 'journeyId' | 'part' | 'routineId'>
+  | Pick<PlannedBreak, 'routineId' | 'on' | 'part' | 'exerciseId' | 'journeyId'>;
+
 /**
- * Puts exercise snacks on days the person confirmed; all or none. A day that already has a snack of the exercise
- * keeps it. Nothing is planned on days the plan rests.
+ * Puts exercise snacks and short breaks on days the person confirmed; all or none. A day that already has a snack of
+ * the exercise, or that break, keeps it. Nothing is planned on days the plan rests.
  */
-export async function planSnacks(
-  db: WeekbeatDB,
-  profileId: Id,
-  snacks: readonly Pick<PlannedSnack, 'exerciseId' | 'on' | 'journeyId'>[],
-): Promise<void> {
+export async function planSnacks(db: WeekbeatDB, profileId: Id, snacks: readonly SnackToPlan[]): Promise<void> {
   for (const s of snacks) {
-    if (!s.exerciseId) throw new ValidationError('exercise', 'Choose an exercise');
+    if (s.routineId !== undefined) {
+      if (!MICRO_ROUTINES.some((r) => r.id === s.routineId)) throw new ValidationError('routine', 'Unknown break');
+    } else if (!s.exerciseId) throw new ValidationError('exercise', 'Choose an exercise');
     if (!ISO.test(s.on)) throw new ValidationError('day', 'Day must be YYYY-MM-DD');
   }
   await db.transaction('rw', db.profiles, db.plannedSnacks, async () => {
@@ -106,19 +109,17 @@ export async function planSnacks(
     if (snacks.some((s) => isPaused(profile, s.on))) {
       throw new ValidationError('paused', 'Nothing to plan while the plan rests');
     }
-    const taken = new Set(
-      (await db.plannedSnacks.where('profileId').equals(profileId).toArray()).map((s) => `${s.on}|${s.exerciseId}`),
-    );
-    for (const { exerciseId, on, journeyId } of snacks) {
-      if (taken.has(`${on}|${exerciseId}`)) continue;
-      taken.add(`${on}|${exerciseId}`);
-      await db.plannedSnacks.add({
-        id: crypto.randomUUID(),
-        profileId,
-        exerciseId,
-        on,
-        ...(journeyId ? { journeyId } : {}),
-      });
+    const keyOf = (s: SnackToPlan) => `${s.on}|${s.exerciseId ?? `break:${s.routineId}`}`;
+    const taken = new Set((await db.plannedSnacks.where('profileId').equals(profileId).toArray()).map(keyOf));
+    for (const s of snacks) {
+      if (taken.has(keyOf(s))) continue;
+      taken.add(keyOf(s));
+      const own = { id: crypto.randomUUID(), profileId, on: s.on, ...(s.part ? { part: s.part } : {}) };
+      await db.plannedSnacks.add(
+        s.routineId !== undefined
+          ? { ...own, routineId: s.routineId }
+          : { ...own, exerciseId: s.exerciseId, ...(s.journeyId ? { journeyId: s.journeyId } : {}) },
+      );
     }
   });
 }

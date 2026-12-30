@@ -1606,6 +1606,8 @@
     "title": "Into your calendar",
     "text_one": "One session is still ahead. As an event, your phone reminds you of it.",
     "text_other": "{{count}} sessions are still ahead. As events, your phone reminds you of them.",
+    "short_one": "Plus something short in between.",
+    "short_other": "Plus {{count}} short things in between.",
     "remind": "Reminder",
     "before": {
       "15": "15 minutes before",

@@ -121,6 +121,24 @@ describe('planSnacks', () => {
     expect(await db.plannedSnacks.count()).toBe(2);
   });
 
+  it('puts short breaks on days too, with a part of the day (#288)', async () => {
+    const walk = { on: '2026-12-24', routineId: 'brisk-walk', part: 'noon' as const };
+    await planSnacks(db, profileId, [walk, walk, { ...snack('2026-12-24'), part: 'evening' }]);
+    const all = await db.plannedSnacks.toArray();
+    expect(all.map((s) => [s.routineId ?? s.exerciseId, s.part]).sort()).toEqual([
+      ['brisk-walk', 'noon'],
+      ['plank', 'evening'],
+    ]);
+    expect(validateRows('plannedSnacks', all)).toBeNull();
+    await expect(planSnacks(db, profileId, [{ on: '2026-12-25', routineId: 'nap' }])).rejects.toMatchObject({
+      field: 'routine',
+    });
+    const [one] = all;
+    expect(validateRows('plannedSnacks', [{ ...one, exerciseId: undefined, routineId: undefined }])).not.toBeNull();
+    expect(validateRows('plannedSnacks', [{ ...one, exerciseId: 'plank', routineId: 'stairs' }])).not.toBeNull();
+    expect(validateRows('plannedSnacks', [{ ...one, part: 'night' }])).toMatch(/part/);
+  });
+
   it('plans nothing at all when one day is not possible', async () => {
     await db.profiles.update(profileId, { pausedUntil: '2026-12-25' });
     await expect(planSnacks(db, profileId, [snack('2026-12-27'), snack('2026-12-24')])).rejects.toThrow(/rests/);

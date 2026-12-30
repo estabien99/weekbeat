@@ -235,7 +235,8 @@ export async function saveCollectGoal(db: WeekbeatDB, id: Id, goal: CollectGoal,
       if (!old && goal.year !== now && goal.year !== now + 1)
         throw new ValidationError('collectYear', 'The year must be this one or the next');
       if (goal.unit === 'days' && goal.target > 366) throw new ValidationError('collectDays', 'A year has 365 days');
-    } else if (!goal.exerciseId.trim()) throw new ValidationError('exercise', 'Choose an exercise');
+    } else if (goal.kind === 'number' && !goal.exerciseId.trim())
+      throw new ValidationError('exercise', 'Choose an exercise');
     if (!old && goals.length >= MAX_COLLECT_GOALS)
       throw new ValidationError('collectMany', `At most ${MAX_COLLECT_GOALS} goals at once`);
     await db.profiles.update(id, {
@@ -253,6 +254,17 @@ export async function endCollectGoal(db: WeekbeatDB, id: Id, goalId: Id): Promis
   });
 }
 
+/** A big goal that lies ahead and can be reached from somewhere; throws with the field that is wrong. */
+export function checkBigGoal(goal: Omit<BigGoal, 'since'>, today: IsoDate): void {
+  if (!goal.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
+  const km = (n: number) => Number.isFinite(n) && validDistance(n);
+  if (!km(goal.distanceKm)) throw new ValidationError('distanceKm', 'Distance must be above 0 km');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(goal.date) || goal.date <= today || weeksTo(goal, today) > MAX_WEEKS)
+    throw new ValidationError('bigGoalDate', 'The day must lie ahead, within two years');
+  if (!km(goal.from.distanceKm) || !Number.isInteger(goal.from.durationMin) || goal.from.durationMin < 1)
+    throw new ValidationError('bigGoalFrom', 'The longest outing needs kilometres and whole minutes');
+}
+
 /**
  * Sets the person's big goal (#230), or ends it; what was planned and done stays as it is. `since` keeps the day of a
  * longest outing that was not entered anew, so that changing the name does not make an old number recent (#258).
@@ -263,15 +275,7 @@ export async function setBigGoal(
   goal: (Omit<BigGoal, 'since'> & { since?: IsoDate }) | undefined,
   today: IsoDate,
 ): Promise<void> {
-  if (goal) {
-    if (!goal.activityTypeId.trim()) throw new ValidationError('activity', 'Choose an activity');
-    const km = (n: number) => Number.isFinite(n) && validDistance(n);
-    if (!km(goal.distanceKm)) throw new ValidationError('distanceKm', 'Distance must be above 0 km');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(goal.date) || goal.date <= today || weeksTo(goal, today) > MAX_WEEKS)
-      throw new ValidationError('bigGoalDate', 'The day must lie ahead, within two years');
-    if (!km(goal.from.distanceKm) || !Number.isInteger(goal.from.durationMin) || goal.from.durationMin < 1)
-      throw new ValidationError('bigGoalFrom', 'The longest outing needs kilometres and whole minutes');
-  }
+  if (goal) checkBigGoal(goal, today);
   const name = goal?.name?.trim();
   await db.transaction('rw', db.profiles, async () => {
     if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');

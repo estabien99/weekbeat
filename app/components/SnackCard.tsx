@@ -8,7 +8,7 @@ import {
   removePracticeSet,
   removeSnack,
   type Lang,
-  type PlannedSnack,
+  type PlannedSet,
   type Profile,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
@@ -35,11 +35,11 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
       db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
       loadJourneyData(profile.id),
     ]);
-    return { ...journey, snacks: snacks.filter((s) => s.on === today) };
+    return { ...journey, snacks: snacks.filter((s): s is PlannedSet => s.on === today && s.exerciseId !== undefined) };
   }, [profile.id, today]);
   if (!data || data.snacks.length === 0) return null;
 
-  const done = async (snack: PlannedSnack, amount: ReturnType<typeof quickSet>['amount']) => {
+  const done = async (snack: PlannedSet, amount: ReturnType<typeof quickSet>['amount']) => {
     setError('');
     try {
       await addMicroSet(db, {

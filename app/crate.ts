@@ -125,7 +125,7 @@ export function sportRecords(profile: Profile): (CrateRecord & { kind: 'sport' }
 /** The goals there is room for: one big goal, and one of each kind that only adds up. More are on their pages. */
 export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
   const all = profile.collectGoals ?? [];
-  const own = all.filter((g) => g.kind === 'number' || String(g.year) >= today.slice(0, 4));
+  const own = all.filter((g) => g.kind !== 'year' || String(g.year) >= today.slice(0, 4));
   const room = (kind: 'year' | 'number') => all.length < MAX_COLLECT_GOALS && !own.some((g) => g.kind === kind);
   return [
     ...(profile.bigGoal && profile.bigGoal.date >= today
