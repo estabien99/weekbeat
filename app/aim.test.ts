@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AIM_KINDS, createHousehold, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim } from './aim.ts';
+import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
@@ -25,7 +26,7 @@ const lake: BigGoal = {
   from: { distanceKm: 40, durationMin: 120 },
   since: '2026-12-01',
 };
-const none = { logs: [], sets: [] };
+const none = { logs: [], runs: [], sets: [], blocks: [], sessions: [] };
 const t = ((key: string, o: Record<string, unknown> = {}) => {
   const find = (k: string) => k.split('.').reduce<unknown>((at, p) => (at as Record<string, unknown>)?.[p], de);
   return String(find(key) ?? find(`${key}_other`)).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(o[k]));
@@ -128,6 +129,18 @@ describe('the goal in front', () => {
     const run = { id: 'r', profileId: id, activityTypeId: 'jogging', start: '2026-12-10T08:00', durationMin: 30 };
     const facts = { ...none, logs: [{ ...run, source: 'manual' as const }] };
     expect(aimDue(aim({ kind: 'number', collectId: 'n' }), counted, TODAY, facts)).toBe('reached');
+  });
+
+  it('is reached when the skill can be done', async () => {
+    await saveAim(db, id, { kind: 'skill', journeyId: 'push-up' }, TODAY);
+    const p = await me();
+    const journey = journeys.find((j) => j.id === 'push-up')!;
+    const runs = await db.journeyRuns.toArray();
+    const known = (count: number) =>
+      runs.map((r) => ({ ...r, knownStepIds: journey.steps.slice(0, count).map((s) => s.id) }));
+    const due = (count: number) => aimDue(p.aim!, p, TODAY, { ...none, runs: known(count) });
+    expect(due(journey.steps.length - 1)).toBeUndefined();
+    expect(due(journey.steps.length)).toBe('reached');
   });
 
   it('says itself in a few words', async () => {

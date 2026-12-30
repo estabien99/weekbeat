@@ -129,7 +129,8 @@
       "title": "Zu zweit braucht ihr Namen",
       "why": "Dann seht ihr, wessen Woche gerade zu sehen ist.",
       "label": "Wie heißt du?"
-    }
+    },
+    "newPerson": "Danach kommen dieselben Fragen wie am Anfang. Am besten antwortet die Person selbst."
   },
   "pwa": {
     "update": "Eine neue Version ist da.",
@@ -526,7 +527,8 @@
       "row": "Ändern, was nicht mehr passt. Nichts wird gelöscht.",
       "rowTitle": "Fragen vom Anfang",
       "coach": "Deine Freeletics-Tage änderst du unter „Eigener Plan“."
-    }
+    },
+    "person": "Fragen an {{name}}. Tipp an, was am besten passt."
   },
   "fixed": {
     "title": "Feste Termine, z. B. Training oder Kurs",
@@ -2868,6 +2870,7 @@
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
       "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
     },
+    "restsGoal": "„{{name}}“ ist dein Ziel. Es ruht dann, bis du es wieder einsteckst.",
     "restsDays": "Was dafür geplant war, wird frei.",
     "freed": "Was dafür geplant war, ist wieder frei."
   },

@@ -1,5 +1,6 @@
 import {
   acceptSessions,
+  addProfile,
   addPlace,
   createHousehold,
   intensityOf,
@@ -131,6 +132,8 @@ const MOODS: Record<Mood, { game: boolean; humour?: Humour }> = {
 
 export interface SetupChoices {
   lang: Lang;
+  /** Somebody who joins the household (#288); the first person is not asked for a name. */
+  name?: string;
   /** "Was willst du?" (#288); without an answer the goal stays open. */
   aim?: AimDraft;
   tiles: TileId[];
@@ -343,7 +346,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
-    name: UNNAMED[c.lang],
+    name: c.name ?? UNNAMED[c.lang],
     lang: c.lang,
     level: c.regular ? 'intermediate' : 'beginner',
     goals: [{ kind: 'sessions', target: sessions }],
@@ -616,12 +619,8 @@ export async function saveSetup(
     ],
     async () => {
       // Nobody is asked for a name yet (#220); a second person brings the question.
-      const { profile } = await createHousehold(db, draft.name, {
-        name: draft.name,
-        lang: draft.lang,
-        level: draft.level,
-        goal: draft.goals[0]!,
-      });
+      const person = { name: draft.name, lang: draft.lang, level: draft.level, goal: draft.goals[0]! };
+      const profile = c.name ? await addProfile(db, person) : (await createHousehold(db, draft.name, person)).profile;
       await setWindows(db, profile.id, windowsOf(c.slots, c.workBreak, c.hours));
       await savePreferences(db, profile.id, {
         hobbies: draft.hobbies,
@@ -632,8 +631,12 @@ export async function saveSetup(
       if (draft.humour) await setHumour(db, profile.id, draft.humour);
       if (c.fixedDates?.length) await setFixedDates(db, profile.id, c.fixedDates);
       const placeIds = new Map<Id, Id>();
-      for (const { id, ...place } of starterPlaces(c.tiles, c.lang, c.sports))
-        placeIds.set(id, (await addPlace(db, place)).id);
+      const shared = await db.places.toArray();
+      for (const { id, ...place } of starterPlaces(c.tiles, c.lang, c.sports)) {
+        // The household has one already: both use it.
+        const same = shared.find((p) => place.categories.every((k) => p.categories.includes(k)));
+        placeIds.set(id, (same ?? (await addPlace(db, place))).id);
+      }
       const coach = setupCoach(c, profile.id, rules);
       const programmeId = coach && (await saveProgramme(db, coach));
       await saveHealthCheck(db, profile.id, health.today, health.flagged);

@@ -20,6 +20,7 @@ import { AimFields } from '../components/AimFields.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
+import { loadJourneyData } from '../journeyData.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** "Dein Ziel" (#288): the one in front, those that wait, and those that are over. Changing it moves no session. */
@@ -36,7 +37,7 @@ export function AimPage({ profile }: { profile: Profile }) {
   const facts = useLiveQuery(
     async () => ({
       logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
-      sets: await db.practiceSets.where('profileId').equals(profile.id).toArray(),
+      ...(await loadJourneyData(profile.id)),
     }),
     [profile.id],
   );

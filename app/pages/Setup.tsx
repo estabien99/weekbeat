@@ -97,22 +97,25 @@ interface Week {
  * should work for them, the health self-check, and the first week to look at and change. Nothing is stored before the end; a yes in the self-check
  * ends the setup there, and the plan rests.
  *
+ * `person` (#288): the same questions for somebody who joins the household, with their name.
  * `again` (#288): the same questions with the person's answers filled in. Only what they change is saved.
  */
 export function Setup({
   onStart,
   onDone,
+  person,
   again,
 }: {
   onStart: () => void;
   onDone: (profileId: Id, hash?: string) => void;
+  person?: { name: string; onBack: () => void };
   again?: Answered & { aim?: AimDraft; onBack: () => void };
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   /** The answers from before, as they were when the questions opened. */
   const [was] = useState(() => again && choicesOf(again));
-  const [stage, setStage] = useState<Stage>(again ? 'aim' : 'welcome');
+  const [stage, setStage] = useState<Stage>(again || person ? 'aim' : 'welcome');
   const [aim, setAim] = useState<AimDraft | undefined>(again?.aim);
   const [aimError, setAimError] = useState('');
   const [tiles, setTiles] = useState<TileId[]>(was?.tiles ?? []);
@@ -138,9 +141,9 @@ export function Setup({
   const [saveError, setSaveError] = useState('');
   const savedId = useRef<Id | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
+  const first = useRef(!person);
 
-  // Move focus to each new step's heading so screen reader and keyboard users start there (not on first load).
+  // Move focus to each new step's heading so screen reader and keyboard users start there (not on first load, but when a person was just named).
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -149,9 +152,11 @@ export function Setup({
     heading.current?.focus();
   }, [stage]);
 
+  const name = person?.name;
   const choices = useMemo<SetupChoices>(
     () => ({
       lang,
+      ...(name ? { name } : {}),
       ...(aim ? { aim } : {}),
       tiles,
       sports,
@@ -168,6 +173,7 @@ export function Setup({
     }),
     [
       lang,
+      name,
       aim,
       tiles,
       sports,
@@ -246,7 +252,9 @@ export function Setup({
           <h2 id="setup-h" ref={heading} tabIndex={-1}>
             {t('aim.ask.first')}
           </h2>
-          <p className="lead">{t(again ? 'setup.again.intro' : 'aim.ask.intro')}</p>
+          <p className="lead">
+            {name ? t('setup.person', { name }) : t(again ? 'setup.again.intro' : 'aim.ask.intro')}
+          </p>
           <AimFields
             value={aim}
             onChange={(d) => {
@@ -259,7 +267,7 @@ export function Setup({
             error={aimError}
           />
           <Actions
-            onBack={again ? again.onBack : () => setStage('welcome')}
+            onBack={again?.onBack ?? person?.onBack ?? (() => setStage('welcome'))}
             onNext={() => {
               const missing = aim && missingIn(aim);
               if (missing) {
@@ -859,18 +867,10 @@ function Choices<T extends string>({
       <legend>{legend}</legend>
       {options.map((o) => (
         <label key={o.id} className="choice">
-          <input
-            type="radio"
-            name={id}
-            checked={value === o.id}
-            onChange={() => onChange(o.id)}
-            aria-describedby={`${id}-${o.id}`}
-          />
+          <input type="radio" name={id} checked={value === o.id} onChange={() => onChange(o.id)} />
           <span>
             <strong>{o.name}</strong>
-            <span className="style-text" id={`${id}-${o.id}`}>
-              {o.text}
-            </span>
+            <span className="style-text">{o.text}</span>
           </span>
         </label>
       ))}

@@ -42,18 +42,10 @@ export function AimFields({
         {AIM_KINDS.map((kind) => (
           <div key={kind}>
             <label className="choice">
-              <input
-                type="radio"
-                name={id}
-                checked={value?.kind === kind}
-                onChange={() => choose(kind)}
-                aria-describedby={`${id}-${kind}`}
-              />
+              <input type="radio" name={id} checked={value?.kind === kind} onChange={() => choose(kind)} />
               <span>
                 <strong>{t(`aim.kinds.${kind}.name`)}</strong>
-                <span className="style-text" id={`${id}-${kind}`}>
-                  {t(`aim.kinds.${kind}.text`)}
-                </span>
+                <span className="style-text">{t(`aim.kinds.${kind}.text`)}</span>
               </span>
             </label>
             {value?.kind === kind && (

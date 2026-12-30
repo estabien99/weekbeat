@@ -19,7 +19,6 @@ import {
   type CrateRecord,
   type Mood,
 } from '../crate.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
 import type { loadJourneyData } from '../journeyData.ts';
@@ -32,6 +31,7 @@ import type { PathWorld } from '../practiceData.ts';
 import type { SportAmount } from '../sport.ts';
 import type { SportDay } from '../sportDays.ts';
 import { useRecordDrag } from '../useRecordDrag.ts';
+import { sessionName } from '../sessionName.ts';
 import { whenBreaks, whenDays } from '../whenDays.ts';
 import { useBreakDays } from '../useBreakDays.ts';
 import { BreakDays } from './BreakDays.tsx';
@@ -263,7 +263,7 @@ function Asked({
   const askLabel = ({ session }: CrateRecord & { kind: 'meet' }) =>
     session
       ? t('crate.askFor', {
-          name: activityCatalogue.find((a) => a.id === session.activityTypeId)?.name[lang],
+          name: sessionName(session, lang),
           day: new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long' }).format(
             new Date(`${session.start.slice(0, 10)}T12:00`),
           ),

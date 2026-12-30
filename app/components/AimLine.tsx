@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toIsoDate, type Lang, type Profile } from '../../core/index.ts';
 import { AIM_HASH, aimDue, aimTitle, aimWhen, leadingAim } from '../aim.ts';
 import { db } from '../db.ts';
+import { loadJourneyData } from '../journeyData.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** The goal in front, on top of "Heute", "Woche" and "Entdecken" (#288): one line, one tap to change it. */
@@ -14,7 +15,7 @@ export function AimLine({ profile }: { profile: Profile }) {
   const facts = useLiveQuery(
     async () => ({
       logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
-      sets: await db.practiceSets.where('profileId').equals(profile.id).toArray(),
+      ...(await loadJourneyData(profile.id)),
     }),
     [profile.id],
   );

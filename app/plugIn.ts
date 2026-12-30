@@ -152,7 +152,9 @@ export function plugNotes(
   return [
     ...(known ? [t('mixer.resumes')] : []),
     ...(brings ? [t('journey.withRhythm', { name: brings.name[lang] })] : []),
-    ...(rests ? [t('mixer.rests', { name: rests.name[lang] })] : []),
+    ...(rests
+      ? [t(rests.id === profile.aim?.journeyId ? 'mixer.restsGoal' : 'mixer.rests', { name: rests.name[lang] })]
+      : []),
     ...(rests && comingSnacks(snacks, rests.id, today).length > 0 ? [t('mixer.restsDays')] : []),
   ];
 }

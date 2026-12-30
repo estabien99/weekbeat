@@ -129,7 +129,8 @@
       "title": "With two people you need names",
       "why": "Then you can see whose week you are looking at.",
       "label": "What’s your name?"
-    }
+    },
+    "newPerson": "Next come the same questions as at the start. It works best if they answer themselves."
   },
   "pwa": {
     "update": "A new version is available.",
@@ -526,7 +527,8 @@
       "row": "Change what no longer fits. Nothing is deleted.",
       "rowTitle": "Questions from the start",
       "coach": "You change your Freeletics days under “Own plan”."
-    }
+    },
+    "person": "Questions for {{name}}. Tap what fits best."
   },
   "fixed": {
     "title": "Fixed dates, e.g. training or a course",
@@ -2862,6 +2864,7 @@
       "aimText": "It sits next to your week and does not make it bigger.",
       "rest": "Your plan is resting. After that you can plug something in here."
     },
+    "restsGoal": "“{{name}}” is your goal. It then rests until you plug it in again.",
     "restsDays": "What was planned for it becomes free.",
     "freed": "What was planned for it is free again."
   },
