@@ -91,7 +91,7 @@ describe('the goal in front', () => {
   it('brings swimming along with a skill that is learned in the pool (#347)', async () => {
     const pool = journeys.find((j) => poolJourney(j))!;
     await saveAim(db, id, { kind: 'skill', journeyId: pool.id }, TODAY);
-    expect(await me()).toMatchObject({ aim: { activityTypeId: 'swimming' }, hobbies: ['swimming'] });
+    expect(await me()).toMatchObject({ aim: { activityTypeId: 'swimming-laps' }, hobbies: ['swimming-laps'] });
     expect(sportOf({ kind: 'skill', journeyId: 'handstand' })).toBeUndefined();
     expect(sportOf({ kind: 'number', counts: 'exercise:push-up', about: 'activity:jogging' })).toBeUndefined();
   });

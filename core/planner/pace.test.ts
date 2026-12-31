@@ -150,7 +150,11 @@ describe('goals about one sport (#347)', () => {
   it('asks a big day without a distance and a skill in the pool for one session a week', () => {
     expect(parts({ aim: about('day', 'padel') })).toMatchObject([{ id: 'sport', target: 1 }]);
     expect(parts({ aim: about('day') })).toEqual([]);
-    expect(parts({ aim: about('skill', 'swimming') })).toMatchObject([{ activityTypeId: 'swimming', target: 1 }]);
+    expect(parts({ aim: about('skill', 'swimming-laps') })).toMatchObject([
+      { activityTypeId: 'swimming-laps', target: 1 },
+    ]);
+    // An id the catalogue does not know, from a goal saved before: nothing to ask for, and nothing to name.
+    expect(parts({ aim: about('skill', 'swimming') })).toEqual([]);
     expect(parts({ aim: about('skill') })).toEqual([]);
   });
 

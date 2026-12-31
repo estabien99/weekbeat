@@ -152,13 +152,16 @@ export function aimDue(
 export const mayHaveDistance = (aim: Aim): boolean =>
   aim.kind === 'day' && goalActivities().some((a) => a.id === aim.activityTypeId);
 
+/** What a skill learned in the pool brings into the week. */
+const POOL_SPORT: Id = 'swimming-laps';
+
 /** The sport a draft is about: it joins what the person likes, or it could never be planned. Crawl needs swimming. */
 export function sportOf(d: AimDraft | undefined): Id | undefined {
   if (d?.kind === 'sport' || d?.kind === 'day') return d.activityTypeId;
   if (d?.kind === 'number' && !d.counts?.startsWith(EXERCISE) && d.about?.startsWith(ACTIVITY))
     return d.about.slice(ACTIVITY.length);
   const journey = d?.kind === 'skill' ? journeys.find((j) => j.id === d.journeyId) : undefined;
-  return journey && poolJourney(journey) ? 'swimming' : undefined;
+  return journey && poolJourney(journey) ? POOL_SPORT : undefined;
 }
 
 /** What a number counts, how much and how long, as the form holds it. */

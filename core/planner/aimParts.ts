@@ -82,13 +82,14 @@ export function aimParts(
     // Weekbeat never plans a handball training: only the person's own dates bring it, so it asks for no more of them.
     const own = profile.fixedDates?.filter((f) => f.activityTypeId === id).length ?? 0;
     const activity = catalogue.find((a) => a.id === id);
-    const most = activity?.suggest === 'never' ? Math.max(1, own) : sessions;
+    if (!activity) return [];
+    const most = activity.suggest === 'never' ? Math.max(1, own) : sessions;
     const itself: AimPart = {
       id: 'sport',
       target: Math.min(wants, most, Math.ceil(sessions / 2)),
       activityTypeId: id,
     };
-    if (!activity || aim.kind !== 'sport' || sessions < ROOM_FOR_SUPPORT || !strengthHelps(id, rules)) return [itself];
+    if (aim.kind !== 'sport' || sessions < ROOM_FOR_SUPPORT || !strengthHelps(id, rules)) return [itself];
     const next: AimPart = { id: 'strength', target: 1, besides: activity.category };
     return welcome(next) ? [itself, next] : [itself];
   }
