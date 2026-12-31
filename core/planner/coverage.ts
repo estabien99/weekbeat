@@ -1,3 +1,4 @@
+import { isStretching } from '../workouts/index.ts';
 import type {
   ActivityType,
   Exercise,
@@ -57,7 +58,9 @@ export function weekCoverage(input: CoverageInput, profileId: Id, weekStart: Iso
     if (day < weekStart || day >= end) continue;
     const workout = l.plannedSessionId ? bySession.get(l.plannedSessionId)?.workout : undefined;
     const groups = workout
-      ? workout.exerciseIds.flatMap((id) => byExercise.get(id)?.primary ?? [])
+      ? isStretching(workout)
+        ? []
+        : workout.exerciseIds.flatMap((id) => byExercise.get(id)?.primary ?? [])
       : ((byActivity.get(l.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]);
     for (const g of groups) daysOf.set(g, (daysOf.get(g) ?? new Set()).add(day));
   }

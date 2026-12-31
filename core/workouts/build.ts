@@ -1,6 +1,7 @@
 import { doseFor } from '../knowledge.ts';
 import { familyLevels } from '../micro/index.ts';
 import { intervalsOf } from './intervals.ts';
+import { goalCount, withGoal } from './goal.ts';
 import type { MixHistory } from './history.ts';
 import { mixExercises, mixReps, randomFrom, roundsOf, seedOf, shuffled } from './mix.ts';
 import {
@@ -29,6 +30,8 @@ export interface BuildOptions {
   owned?: readonly Equipment[] | undefined;
   /** What the person did before (#357). */
   history?: MixHistory | undefined;
+  /** Muscle groups for the person's goal, the most important first (#372). Workouts against the clock leave it out. */
+  goal?: readonly MuscleGroup[] | undefined;
 }
 
 export interface BuiltWorkout {
@@ -98,6 +101,29 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
     .flatMap((s) => (s.workout ? [s.workout.exerciseIds] : []));
 }
 
+/** A third of slow moves, then holds; the ones that were longest ago come first. */
+function stretchRound(
+  templateId: Id,
+  { ruleId, moves, holds, count }: NonNullable<WorkoutTemplate['stretches']>,
+  exercises: readonly Exercise[],
+  rules: readonly KnowledgeRule[],
+  recent: readonly (readonly Id[])[],
+  seed: number | undefined,
+): BuiltWorkout {
+  if (!rules.some((r) => r.id === ruleId && r.part === 'stretch')) return { templateId, exerciseIds: [], missing: [] };
+  const ago = (id: Id) => {
+    const i = recent.findIndex((ids) => ids.includes(id));
+    return i < 0 ? recent.length : i;
+  };
+  const turn = (ids: readonly Id[], n: number) => {
+    const known = ids.filter((id) => exercises.some((e) => e.id === id));
+    const mixed = seed === undefined ? [...known] : shuffled(known, randomFrom(seed));
+    return mixed.sort((a, b) => ago(b) - ago(a)).slice(0, n);
+  };
+  const first = turn(moves, Math.round(count / 3));
+  return { templateId, exerciseIds: [...first, ...turn(holds, count - first.length)], missing: [] };
+}
+
 /**
  * Fills the template's slots in order: each takes an exercise not yet in the workout that works the slot's group
  * as a primary muscle, ones with the template's own gear first, then the most focused (fewest primary groups), then by id. A slot nothing fills is
@@ -107,6 +133,8 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
  * A workout against the clock (timed or in rounds, #349) is mixed by the roles of its exercises, and there is none
  * without its sourced numbers. With a `seed` any workout is mixed anew: chance decides between the exercises that fit,
  * and the ones of the latest workout come last.
+ * With a `goal`, up to three exercises are for its muscle groups (`withGoal`). Beginners get the easier form, as in a
+ * workout against the clock.
  * Taking turns is a product choice, not a training rule. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
@@ -114,9 +142,10 @@ export function buildWorkout(
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
   recent: readonly (readonly Id[])[] = [],
-  { seed, level, owned, history }: BuildOptions = {},
+  { seed, level, owned, history, goal = [] }: BuildOptions = {},
 ): BuiltWorkout {
-  const { timed, rounds } = template;
+  const { timed, rounds, stretches } = template;
+  if (stretches) return stretchRound(template.id, stretches, exercises, rules, recent, seed);
   if (timed || rounds) {
     const known = new Set(exercises.map((e) => e.id));
     const numbers = rounds && roundsOf(template, rules);
@@ -190,10 +219,22 @@ export function buildWorkout(
       )
         picked[i] = e;
   });
-  const worked = new Set(picked.flatMap((e) => e.primary));
+  const order = turns.map(({ e }) => e).filter((e) => !off(e));
+  const list = withGoal(picked, template.slots, goal, {
+    // Longest ago first; with a seed, chance decides and the last workout's come last.
+    options: random
+      ? shuffled(order, random).sort((a, b) => inLast(a) - inLast(b))
+      : order.sort((a, b) => ago(b) - ago(a)),
+    withGear,
+  }).map((e, _, all) => {
+    const easier = level === 'beginner' ? exercises.find((x) => x.id === e.easierId) : undefined;
+    const fits = easier && usableExercises(template, [easier], rules).length > 0 && !all.includes(easier);
+    return fits ? easier : e;
+  });
+  const worked = new Set(list.flatMap((e) => e.primary));
   return {
     templateId: template.id,
-    exerciseIds: picked.map((e) => e.id),
+    exerciseIds: list.map((e) => e.id),
     missing: [...new Set(template.slots)].filter((g) => !worked.has(g)),
   };
 }
@@ -244,7 +285,7 @@ export interface WorkoutSuggestion {
 
 /**
  * Every workout the person can pick for a session (#155), best fit first: workouts that need gear the household does not have last, short
- * ones first when time is short (else after the others), the hard timed one after both, then the most muscle groups the week still lacks, then
+ * ones first when time is short (else after the others), the hard timed one after both,  then the ones with exercises for the goal, then the most muscle groups the week still lacks, then
  * template order. `worked`: groups the week's other sessions work. Deterministic: same inputs, same order.
  */
 export function suggestWorkouts(input: {
@@ -264,30 +305,44 @@ export function suggestWorkouts(input: {
   hardKind?: Id | undefined;
   /** What the person did before, for each workout (#357). */
   historyFor?: (template: WorkoutTemplate) => MixHistory | undefined;
+  /** The templates are in the order that suits the session: only missing gear changes it (#372). */
+  inOrder?: boolean;
+  /** Muscle groups for the goal: workouts with room for them come before the others (#372). */
+  goal?: readonly MuscleGroup[];
 }): WorkoutSuggestion[] {
-  const { exercises, rules, worked, step, littleTime = false, owned = [], recent, level, hardKind } = input;
+  const { exercises, rules, worked, step, littleTime = false, owned = [], recent, level, hardKind, goal = [] } = input;
   const againstClock = (t: WorkoutTemplate) => Number(!!t.timed || !!t.rounds);
   const ownKind = (t: WorkoutTemplate) => Number(t.activityTypeId === hardKind);
   const lacksGear = (t: WorkoutTemplate) => Number(t.gear !== undefined && !owned.includes(t.gear));
   const byId = new Map(exercises.map((e) => [e.id, e]));
+  const forGoal = ({ template, built }: WorkoutSuggestion) =>
+    againstClock(template) || template.stretches
+      ? 0
+      : goalCount(
+          built.exerciseIds.flatMap((id) => byId.get(id) ?? []),
+          goal,
+        );
   return input.templates
     .flatMap((template) => {
       const plain = buildWorkout(template, exercises, rules, recent, {
         level,
         owned,
         history: input.historyFor?.(template),
+        goal,
       });
       if (plain.exerciseIds.length === 0) return [];
       const built = step ? startWorkoutWith(plain, template, step, exercises, rules, owned) : plain;
       const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
-      return [{ template, built, fresh: groups.filter((g) => !worked.has(g)) }];
+      return [{ template, built, fresh: template.stretches ? [] : groups.filter((g) => !worked.has(g)) }];
     })
     .sort(
       (a, b) =>
         lacksGear(a.template) - lacksGear(b.template) ||
+        (input.inOrder ? input.templates.indexOf(a.template) - input.templates.indexOf(b.template) : 0) ||
         (hardKind === undefined ? 1 : -1) * (againstClock(a.template) - againstClock(b.template)) ||
         ownKind(b.template) - ownKind(a.template) ||
         Number(!!a.template.short !== littleTime) - Number(!!b.template.short !== littleTime) ||
+        forGoal(b) - forGoal(a) ||
         b.fresh.length - a.fresh.length,
     );
 }

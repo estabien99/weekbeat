@@ -242,7 +242,7 @@ export function Today({ profile }: { profile: Profile }) {
 
   const card = (s: PlannedSession, eyebrow: string) => {
     const name = sessionName(s, lang);
-    const link = pageLinkKey(s);
+    const link = pageLinkKey(s, places?.find((p) => p.id === s.placeId)?.kind);
     const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
     return (
       <SessionCard

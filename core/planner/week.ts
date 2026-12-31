@@ -14,6 +14,7 @@ import type {
 import { distanceOf } from '../model/merge.ts';
 import { forNumberIn } from './pace.ts';
 import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, minuteOfWeek } from './time.ts';
+import { isStretching } from '../workouts/index.ts';
 import { travelTo } from './workBreak.ts';
 import type { Candidate, PlanInput } from './types.ts';
 
@@ -117,7 +118,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
   const anchorIds = new Set(anchors.map((s) => s.id));
   const exercises = new Map((input.exercises ?? []).map((e) => [e.id, e]));
   const workedBy = (s: Pick<PlannedSession, 'activityTypeId' | 'workout'>): MuscleGroup[] =>
-    s.workout
+    s.workout && !isStretching(s.workout)
       ? [...new Set(s.workout.exerciseIds.flatMap((id) => exercises.get(id)?.primary ?? []))]
       : ((byId.get(s.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]);
   const inBreak = (m: number) => windows.some((w) => w.workBreak && w.start <= m && m < w.end);

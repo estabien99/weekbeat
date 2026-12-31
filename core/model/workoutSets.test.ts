@@ -52,6 +52,20 @@ describe('numbers of guided workouts', () => {
     await expect(saveWorkoutSet(db, { ...hold, seconds: 30, reps: 3 })).rejects.toThrow(ValidationError);
   });
 
+  it('keeps a weight next to the number, and refuses what is none (#353)', async () => {
+    const swing = { sessionId: 'one', exerciseId: 'kettlebell-swing', set: 1, at: '2026-12-01T18:05', reps: 12 };
+    await saveWorkoutSet(db, { ...swing, kg: 12.5 });
+    expect(await all()).toEqual([expect.objectContaining({ reps: 12, kg: 12.5 })]);
+    for (const kg of [0, -4, Number.NaN, 5000])
+      await expect(saveWorkoutSet(db, { ...swing, kg })).rejects.toThrow(ValidationError);
+    const file = await exportAll(db);
+    await db.workoutSets.clear();
+    await importAll(db, file);
+    expect(await all()).toEqual([expect.objectContaining({ kg: 12.5 })]);
+    const [row] = await all();
+    expect(validateRows('workoutSets', [{ ...row, kg: 0 }])).toContain('kg');
+  });
+
   it('finds the latest earlier workout with the exercise', async () => {
     await save('one', 2, 9, '2026-12-01T18:08');
     await save('one', 1, 10, '2026-12-01T18:05');

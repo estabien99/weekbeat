@@ -232,6 +232,11 @@ export function explain(
   const own = step
     ? { de: ` Beginnt mit deinem Schritt aus „${step.de}“.`, en: ` Starts with your step from "${step.en}".` }
     : { de: '', en: '' };
+  const forGoal = c.workout?.forGoal;
+  if (forGoal) {
+    own.de += forGoal === 1 ? ' Eine Übung ist für dein Ziel.' : ` ${forGoal} Übungen sind für dein Ziel.`;
+    own.en += forGoal === 1 ? ' One exercise is for your goal.' : ` ${forGoal} exercises are for your goal.`;
+  }
   return {
     de: (de ? `${name.de} am ${day.de}: ${de}.` : `${name.de} am ${day.de}.`) + own.de,
     en: (en ? `${name.en} on ${day.en}: ${en}.` : `${name.en} on ${day.en}.`) + own.en,

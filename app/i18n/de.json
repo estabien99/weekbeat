@@ -622,6 +622,7 @@
     "isWorkBreak": "Arbeitspause: nur was in der Nähe geht und kurz genug ist"
   },
   "errors": {
+    "kg": "Gib ein Gewicht über 0 kg ein oder lass das Feld leer.",
     "planDayName": "Jeder Tag braucht einen eigenen Namen.",
     "bigGoalDate": "Der Tag muss in der Zukunft liegen, höchstens zwei Jahre voraus.",
     "bigGoalFrom": "Deine längste Strecke braucht Kilometer und ganze Minuten.",
@@ -1390,6 +1391,11 @@
     "link": "Geräte zu Hause eintragen"
   },
   "workout": {
+    "holds": "Jede Dehnung {{min}}–{{max}} Sekunden halten, nur so weit, wie es angenehm ist.",
+    "stretchSets": "{{min}}–{{max}} Durchgänge pro Dehnung, bei Seiten jeweils beide.",
+    "stretchMoves": "Die Bewegungen am Anfang ein paarmal ruhig wiederholen.",
+    "stretchSource": "Empfehlungen von Fachleuten zum Dehnen (2025, Englisch)",
+    "kg": "Gewicht in kg (freiwillig)",
     "title": "Workout",
     "back": "Heute",
     "notFound": "Dieses Workout gibt es nicht (mehr).",
@@ -1469,6 +1475,14 @@
     "restHow": "Kurz durchatmen, gleich geht es weiter."
   },
   "means": {
+    "ideas": "Übungen dafür",
+    "freeIntro": "Du weißt schon, was du machst? Dann ist hier nichts zu tun. Sonst such dir etwas aus.",
+    "own": "Lieber ohne Vorgabe",
+    "chosenOwn": "Du machst dein eigenes Programm.",
+    "forGoal": "Für dein Ziel",
+    "goalCount_one": "{{count}} von {{total}} Übungen trainiert Muskeln, die du für dein Ziel brauchst.",
+    "goalCount_other": "{{count}} von {{total}} Übungen trainieren Muskeln, die du für dein Ziel brauchst.",
+    "stepNeeds": "Dein nächster Schritt „{{name}}“ passt hier noch nicht hinein. Dafür brauchst du: {{list}}.",
     "question": "Womit trainierst du?",
     "coach": "Freeletics",
     "suggest": "Vorschlag",

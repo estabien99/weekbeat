@@ -7,6 +7,7 @@ import {
   completeSession,
   doseFor,
   inEasyStart,
+  isForGoal,
   intervalMinutes,
   intervalPhases,
   gearOf,
@@ -18,6 +19,7 @@ import {
   setSessionLength,
   setsOf,
   startSets,
+  stretchDose,
   type Exercise,
   type Id,
   type Lang,
@@ -25,7 +27,7 @@ import {
   type WorkoutSuggestion,
   type WorkoutTemplate,
 } from '../../core/index.ts';
-import { COACH_ACTIVITY, COACH_ID, meansOf } from '../../connectors/freeletics-coach/coach.ts';
+import { COACH_ACTIVITY, COACH_ID } from '../../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { IntervalPlan, IntervalRun } from '../components/IntervalRun.tsx';
 import { RoundList, RoundsRun } from '../components/RoundsRun.tsx';
@@ -39,10 +41,10 @@ import { localeOf } from '../format.ts';
 import { readySound } from '../intervalClock.ts';
 import { OWN_PLAN_HASH, dayTemplate } from '../ownPlan.ts';
 import { sessionName } from '../sessionName.ts';
-import { LENGTH_CHOICES } from '../workout.ts';
+import { LENGTH_CHOICES, hasIdeas, sessionMeans } from '../workout.ts';
 import { numbersText } from '../workoutNumbers.ts';
 import { meHash } from '../mePages.ts';
-import { useWorkoutSuggestions } from '../workoutSuggestions.ts';
+import { useWorkoutSuggestions, type WorkoutOffers } from '../workoutSuggestions.ts';
 
 type Mode = 'overview' | 'run' | 'finished';
 
@@ -96,7 +98,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   // Counted here until the session ends, then kept with it.
   const [rounds, setRounds] = useState(0);
   const [turn, setTurn] = useState(1);
-  const means = session ? meansOf(session) : undefined;
+  const means = session ? sessionMeans(session) : undefined;
   const ownDay = session ? dayTemplate(session) : undefined;
   const template = ownDay ?? WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
   const pageName = session && means ? sessionName(session, lang) : t('workout.title');
@@ -125,14 +127,19 @@ export function Workout({ sessionId }: { sessionId: Id }) {
 
   const byId = new Map(exercises.map((e) => [e.id, e]));
   const exerciseIds = session.workout?.exerciseIds ?? [];
-  const list = exerciseIds.flatMap((id) => byId.get(id) ?? []);
+  const stretch = template?.stretches && stretchDose(template.stretches.ruleId, knowledgeRules);
+  const held = new Set(template?.stretches?.holds);
+  // A stretch is held, so its number is seconds.
+  const list = exerciseIds
+    .flatMap((id) => byId.get(id) ?? [])
+    .map((e) => (held.has(e.id) ? { ...e, hold: true as const } : e));
   const name = pageName;
   const done = session.status === 'done';
   // An own day may mix kinds of exercises, so each has its own dose; holds have none, and the person's note goes first.
   const dosed = ownDay && mode === 'run' ? list[step.index] : list[0];
   const ownNote = ownDay && session.planDay?.note;
   const doseOf = (e: Exercise | undefined) =>
-    e && !ownNote && !(ownDay && e.hold) ? doseFor(e.category, knowledgeRules) : undefined;
+    e && !stretch && !ownNote && !(ownDay && e.hold) ? doseFor(e.category, knowledgeRules) : undefined;
   const dose = doseOf(dosed);
   // Beginners: one set is enough in the first two weeks (#230). An own plan stays as the person wrote it.
   const fewSets =
@@ -140,6 +147,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       ? startSets(knowledgeRules)
       : undefined;
   const setsFrom = (d: typeof dose) => d?.sets && { ...d.sets, min: Math.min(d.sets.min, fewSets ?? d.sets.min) };
+  const setsFor = (e: Exercise) =>
+    stretch ? (held.has(e.id) ? { max: stretch.sets.min, ...stretch.sets } : undefined) : setsFrom(doseOf(e));
   const sets = setsFrom(dose);
   const workoutSets = own.sets;
   const reserve = dose?.repsInReserve;
@@ -161,6 +170,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       {reserve && <p>{t('workout.effort', { min: reserve.min, max: reserve.max })}</p>}
     </>
   );
+  const holdText = stretch && t('workout.holds', { ...stretch.holdSeconds });
   const stopNote = <p className="notice">{t('workout.stopOnPain')}</p>;
   const easierOf = (e: Exercise) => {
     const easier = e.easierId ? byId.get(e.easierId) : undefined;
@@ -191,7 +201,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     if (!lastWith) return { index: 0, set: 1 };
     const index = list.indexOf(lastWith);
     const set = setsOf(workoutSets, session.id, lastWith.id).at(-1)!.set;
-    const max = setsFrom(doseOf(lastWith))?.max;
+    const max = setsFor(lastWith)?.max;
     if (max === undefined || set < max) return { index, set: set + 1 };
     return index < list.length - 1 ? { index: index + 1, set: 1 } : { index, set };
   })();
@@ -241,12 +251,12 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         profile={profile}
         list={list}
         sets={workoutSets}
-        setsFor={(e) => setsFrom(doseOf(e))}
+        setsFor={setsFor}
         step={step}
         onStep={setStep}
         onEnd={finish}
         easyStart={easyNote}
-        effort={reserve && t('workout.effort', { min: reserve.min, max: reserve.max })}
+        effort={stretch ? holdText : reserve && t('workout.effort', { min: reserve.min, max: reserve.max })}
         ownNote={ownNote}
         elapsed={Math.floor((now - startedAt) / 60_000)}
         easierOf={easierOf}
@@ -308,7 +318,11 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   // Freeletics or a built-in workout: for bodyweight sessions, until they are done (#155).
   const editable = session.status === 'accepted';
   // A day of the own plan is what it is; the plan is where to change it.
-  const choosable = editable && !ownDay && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
+  const choosable =
+    editable &&
+    !ownDay &&
+    means !== 'free' &&
+    (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
   // The clock decides how long a timed workout takes, a workout in rounds has its usual length unless the planned one
   // fits; anything else gets the planned length back.
   const fitLength = async (tpl?: WorkoutTemplate) => {
@@ -322,7 +336,11 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   };
   const take = async (s: WorkoutSuggestion) => {
     const { template: tpl, built } = s;
-    await chooseMeans(db, session.id, { activityTypeId: tpl.activityTypeId, workout: workoutOf(built) });
+    // A yoga session stays one, whatever its exercises; so does a gym session that had none so far.
+    const stays =
+      hasIdeas(session.activityTypeId) && (means === 'free' || session.activityTypeId !== 'weight-training');
+    const activityTypeId = stays ? session.activityTypeId : tpl.activityTypeId;
+    await chooseMeans(db, session.id, { activityTypeId, workout: workoutOf(built) });
     await fitLength(tpl);
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
   };
@@ -350,29 +368,47 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     });
     setStatus(t('means.swapped', { from: from.name[lang], to: to.name[lang] }));
   };
-  const chooser = choosable && (
-    <section className="stack" aria-labelledby="means-title">
-      <h3 id="means-title">{t('means.question')}</h3>
-      {means === 'open' && <p>{t('means.openIntro')}</p>}
-      <Segmented
-        label={t('means.question')}
-        options={[
-          { value: 'coach', text: t('means.coach') },
-          { value: 'workout', text: t('means.suggest') },
-        ]}
-        value={means}
-        onChange={(v) => {
-          if (v === means) return;
-          if (v === 'workout') {
-            if (suggestions?.[0]) void take(suggestions[0]);
-            return;
-          }
-          void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID })
-            .then(() => fitLength())
-            .then(() => setStatus(t('means.chosenCoach')));
-        }}
-      />
-    </section>
+  /** Yoga, Pilates and kettlebell sessions with exercises from Weekbeat can go back to being the person's own. */
+  const ownContent = choosable && hasIdeas(session.activityTypeId) && session.activityTypeId !== 'weight-training';
+  const chooser = ownContent ? (
+    <p>
+      <button
+        type="button"
+        className="ghost"
+        onClick={() =>
+          void chooseMeans(db, session.id, { activityTypeId: session.activityTypeId }).then(() =>
+            setStatus(t('means.chosenOwn')),
+          )
+        }
+      >
+        {t('means.own')}
+      </button>
+    </p>
+  ) : (
+    choosable && (
+      <section className="stack" aria-labelledby="means-title">
+        <h3 id="means-title">{t('means.question')}</h3>
+        {means === 'open' && <p>{t('means.openIntro')}</p>}
+        <Segmented
+          label={t('means.question')}
+          options={[
+            { value: 'coach', text: t('means.coach') },
+            { value: 'workout', text: t('means.suggest') },
+          ]}
+          value={means}
+          onChange={(v) => {
+            if (v === means) return;
+            if (v === 'workout') {
+              if (suggestions?.[0]) void take(suggestions[0]);
+              return;
+            }
+            void chooseMeans(db, session.id, { activityTypeId: COACH_ACTIVITY.bodyweight, coachId: COACH_ID })
+              .then(() => fitLength())
+              .then(() => setStatus(t('means.chosenCoach')));
+          }}
+        />
+      </section>
+    )
   );
   const suggestion = suggestions?.find((s) => s.template.id === template?.id);
   const shortRule = template?.short && knowledgeRules.find((r) => r.id === 'time-efficient-three-movements');
@@ -410,7 +446,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         {status}
       </p>
       {chooser}
-      {means === 'open' && suggestions && (
+      {means === 'free' && editable && <p>{t('means.freeIntro')}</p>}
+      {(means === 'open' || (means === 'free' && editable)) && suggestions && (
         <WorkoutChoices suggestions={suggestions} exercises={exercises} onTake={(s) => void take(s)} />
       )}
       {means === 'coach' && <FreeleticsSteps minutes={session.durationMin} />}
@@ -523,8 +560,24 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           {!ownDay && (
             <section className="card stack" aria-labelledby="workout-dose">
               <h3 id="workout-dose">{t('workout.doseTitle')}</h3>
-              {doseLine}
-              <p>{t('workout.rest')}</p>
+              {stretch ? (
+                <>
+                  <p>{t('workout.stretchSets', { ...stretch.sets })}</p>
+                  <p>{holdText}</p>
+                  <p>{t('workout.stretchMoves')}</p>
+                  <p className="muted small">
+                    {t('workout.source')}{' '}
+                    <a href={stretch.source.url} target="_blank" rel="noopener noreferrer">
+                      {t('workout.stretchSource')}
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <>
+                  {doseLine}
+                  <p>{t('workout.rest')}</p>
+                </>
+              )}
               {sourceRule && (
                 <p className="muted small">
                   {t('workout.source')}{' '}
@@ -539,13 +592,21 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           <section className="card stack" aria-labelledby="workout-exercises">
             <h3 id="workout-exercises">{t('workout.exercises')}</h3>
             {editable && !ownDay && <p className="muted small">{t('workout.turns')}</p>}
+            {offers && !ownDay && !stretch && <ForGoal list={list} offers={offers} open={editable} />}
             {why}
             <ol className="workout-list">
               {list.map((e) => (
                 <li key={e.id}>
                   <a href={exerciseHash(e.id)}>{e.name[lang]}</a>
                   {e.sides && <span className="muted small">{t(`exercises.sides.${e.sides}`)}</span>}
-                  <Chips items={e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) }))} />
+                  <Chips
+                    items={[
+                      ...(offers && !ownDay && !stretch && isForGoal(e, offers.goal)
+                        ? [{ text: t('means.forGoal') }]
+                        : []),
+                      ...e.primary.map((m) => ({ text: t(`muscleGroups.${m}`) })),
+                    ]}
+                  />
                   {done && setsOf(workoutSets, session.id, e.id).length > 0 && (
                     <p className="small">
                       {t('workout.managed', { numbers: numbersText(t, setsOf(workoutSets, session.id, e.id)) })}
@@ -640,6 +701,28 @@ function WhyMix({
         </p>
       ))}
     </div>
+  );
+}
+
+/** What of a workout is for the goal in front, and what its open step would need (#372). */
+function ForGoal({ list, offers, open }: { list: readonly Exercise[]; offers: WorkoutOffers; open: boolean }) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const count = list.filter((e) => isForGoal(e, offers.goal)).length;
+  const needs = open ? offers.stepNeeds : undefined;
+  return (
+    <>
+      {count > 0 && <p>{t('means.goalCount', { count, total: list.length })}</p>}
+      {needs && (
+        <p className="small">
+          {t('means.stepNeeds', {
+            name: needs.step.name[lang],
+            list: needs.gear.map((q) => t(`equipment.${q}`)).join(', '),
+          })}{' '}
+          <a href={meHash('gear')}>{t('gear.link')}</a>
+        </p>
+      )}
+    </>
   );
 }
 

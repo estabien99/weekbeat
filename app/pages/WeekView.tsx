@@ -590,7 +590,7 @@ export function WeekView({
           <ul className="sessions" aria-label={t('plan.sessions')}>
             {daySessions.map((s) => {
               const label = { activity: sessionName(s, lang), day: dayName(s.start) };
-              const link = pageLinkKey(s);
+              const link = pageLinkKey(s, places?.find((p) => p.id === s.placeId)?.kind);
               const due = s.start <= nowIso;
               return (
                 <li key={s.id} className={`session ${s.status}`}>

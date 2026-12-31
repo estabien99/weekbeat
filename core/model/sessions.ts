@@ -62,8 +62,10 @@ export async function setSessionLength(db: WeekbeatDB, id: Id, durationMin: numb
   await db.plannedSessions.update(id, { durationMin, ...kmAt(s, durationMin) });
 }
 
-/** What a planned session is done with: a built-in workout, or a coach app by its connector id. */
-export type SessionMeans = { workout: SessionWorkout; activityTypeId: Id } | { coachId: Id; activityTypeId: Id };
+/** What a planned session is done with: a built-in workout, a coach app by its connector id, or neither. */
+export type SessionMeans = { activityTypeId: Id } & (
+  { workout: SessionWorkout } | { coachId: Id } | { workout?: never; coachId?: never }
+);
 
 /**
  * Chooses what a planned session is done with (#155), as often as the person likes until it is done. Day, time,

@@ -754,6 +754,8 @@ export interface WorkoutTemplate {
   timed?: { ruleId: Id; exerciseIds?: readonly Id[]; mixes: readonly (readonly MoveRole[])[] };
   /** Rounds with counted repetitions (#349): one exercise per role, the lengths and repetitions of the rule `ruleId`. */
   rounds?: { ruleId: Id; mixes: readonly (readonly MoveRole[])[] };
+  /** Holds and slow moves for flexibility instead of sets for the muscles (#372), with the times of the rule `ruleId`. */
+  stretches?: { ruleId: Id; moves: readonly Id[]; holds: readonly Id[]; count: number };
   /** Only the person picks it, unless it is built around gear the household has (`Household.gear`). */
   byChoice?: true;
 }
@@ -785,6 +787,8 @@ export interface WorkoutSet {
   reps?: number;
   /** For a hold, instead of `reps`. */
   seconds?: number;
+  /** The weight in kilograms, if the person entered one (#353). */
+  kg?: number;
 }
 
 export interface LoggedActivity {
@@ -1160,6 +1164,12 @@ export interface SupportData {
   by: 'strength';
 }
 
+/** Focus: the muscle groups to train for these sports, the most important first. Workouts pick exercises for them. */
+export interface FocusData {
+  forActivityIds: Id[];
+  muscles: MuscleGroup[];
+}
+
 /** Deload: a period of reduced training volume after a block of training in these categories. */
 export interface DeloadData {
   forCategories: ActivityCategory[];
@@ -1288,6 +1298,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'complement'; data: ComplementData })
   | (RuleBase & { part: 'strengthening'; data: StrengtheningData })
   | (RuleBase & { part: 'support'; data: SupportData })
+  | (RuleBase & { part: 'focus'; data: FocusData })
   | (RuleBase & { part: 'deload'; data: DeloadData })
   | (RuleBase & { part: 'recovery'; data: RecoveryData })
   | (RuleBase & { part: 'dose'; data: DoseData })

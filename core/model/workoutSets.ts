@@ -1,3 +1,4 @@
+import { isStretching } from '../workouts/templates.ts';
 import type { WeekbeatDB } from './db.ts';
 import { ValidationError } from './repo.ts';
 import type {
@@ -17,6 +18,8 @@ import type {
  * number at all, to see what somebody keeps leaving out (#357).
  */
 
+/** Anything heavier is a typing mistake. */
+const MOST_KG = 1000;
 const wholeFrom1 = (n: number) => Number.isInteger(n) && n >= 1;
 
 export interface NewWorkoutSet {
@@ -28,6 +31,8 @@ export interface NewWorkoutSet {
   /** Repetitions, or seconds for a hold; without either the set is not kept (or no longer). */
   reps?: number;
   seconds?: number;
+  /** The weight in kilograms, next to repetitions or seconds. */
+  kg?: number;
 }
 
 /** Keeps one set. The same set of the same workout again replaces it, so a number can be corrected. */
@@ -39,6 +44,8 @@ export async function saveWorkoutSet(db: WeekbeatDB, s: NewWorkoutSet): Promise<
     throw new ValidationError('seconds', 'Seconds must be a positive whole number');
   if (s.reps !== undefined && s.seconds !== undefined)
     throw new ValidationError('seconds', 'A set has repetitions or seconds, not both');
+  if (s.kg !== undefined && !(Number.isFinite(s.kg) && s.kg > 0 && s.kg <= MOST_KG))
+    throw new ValidationError('kg', 'A weight must be more than 0 kg');
   const id = `${s.sessionId}:${s.exerciseId}:${s.set}`;
   await db.transaction('rw', db.plannedSessions, db.workoutSets, async () => {
     const session = await db.plannedSessions.get(s.sessionId);
@@ -57,6 +64,7 @@ export async function saveWorkoutSet(db: WeekbeatDB, s: NewWorkoutSet): Promise<
       set: s.set,
       at,
       ...(s.reps !== undefined ? { reps: s.reps } : { seconds: s.seconds }),
+      ...(s.kg !== undefined ? { kg: s.kg } : {}),
     });
   });
 }
@@ -111,7 +119,12 @@ export function inEasyStart(
   const strength = new Set(activities.filter((a) => a.category === 'strength').map((a) => a.id));
   const starts = [
     ...history.planned.filter(
-      (s) => s.profileId === profile.id && s.id !== session.id && s.status === 'done' && s.workout,
+      (s) =>
+        s.profileId === profile.id &&
+        s.id !== session.id &&
+        s.status === 'done' &&
+        s.workout &&
+        !isStretching(s.workout),
     ),
     ...history.logs.filter((l) => l.profileId === profile.id && strength.has(l.activityTypeId)),
   ].map((x) => x.start.slice(0, 10));

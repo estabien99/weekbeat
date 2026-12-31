@@ -12,6 +12,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
 import { loadDaylight } from './daylight.ts';
 import { withProviderLimits } from './memberships.ts';
+import { goalFocus } from './goalFocus.ts';
 import { loadJourneyFocus } from './journeyData.ts';
 import { pathFocusFor } from './pathFocus.ts';
 import { storedWeather } from './weather.ts';
@@ -70,6 +71,7 @@ export async function loadPlanInput(weekStart: IsoDate, notBefore: IsoDateTime):
     weather: weather.map(({ date, condition }) => ({ date, condition })),
     // Built-in workouts use the library plus the household's own and imported exercises.
     exercises: allExercises(exerciseLibrary, custom),
+    goalFocus: profiles.map((p) => ({ profileId: p.id, muscles: goalFocus(p) })),
     putOff: profiles.map((p) => ({ profileId: p.id, exerciseIds: putOffBy(p.id, anchors, sets) })),
     ...(household?.gear ? { gear: household.gear } : {}),
     // The current step of each person's active path is a soft preference (#107).

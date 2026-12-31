@@ -17,6 +17,7 @@ import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { AIM_HASH } from '../aim.ts';
 import { comingBack, hardFits } from '../comingBack.ts';
 import { db } from '../db.ts';
+import { goalFocus } from '../goalFocus.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localIso } from '../otherWeek.ts';
 import { declineRestart, restartDeclined } from '../restart.ts';
@@ -80,7 +81,10 @@ export function ComingBackCard({
   };
   const start = async (template: typeof SHORT, durationMin: number, ready: string) => {
     const recent = recentWorkouts(await db.plannedSessions.toArray(), profile.id);
-    const { exerciseIds } = buildWorkout(template, exercises, knowledgeRules, recent);
+    const { exerciseIds } = buildWorkout(template, exercises, knowledgeRules, recent, {
+      level: profile.level,
+      goal: goalFocus(profile),
+    });
     await addOwnSession(db, profile.id, {
       activityTypeId: template.activityTypeId,
       start: nowIso,

@@ -622,6 +622,7 @@
     "isWorkBreak": "Work break: only what is nearby and short enough"
   },
   "errors": {
+    "kg": "Enter a weight above 0 kg or leave the field empty.",
     "planDayName": "Every day needs a name of its own.",
     "bigGoalDate": "The day must lie ahead, within two years.",
     "bigGoalFrom": "Your longest distance needs kilometres and whole minutes.",
@@ -1390,6 +1391,11 @@
     "link": "Enter your gear at home"
   },
   "workout": {
+    "holds": "Hold each stretch for {{min}}–{{max}} seconds, only as far as it feels good.",
+    "stretchSets": "{{min}}–{{max}} rounds per stretch, on both sides where there are two.",
+    "stretchMoves": "Repeat the moves at the start a few times, slowly.",
+    "stretchSource": "Recommendations on stretching by experts (2025)",
+    "kg": "Weight in kg (optional)",
     "title": "Workout",
     "back": "Today",
     "notFound": "This workout doesn't exist (any more).",
@@ -1469,6 +1475,14 @@
     "restHow": "Catch your breath, it goes on in a moment."
   },
   "means": {
+    "ideas": "Exercises for it",
+    "freeIntro": "You know what you will do? Then there is nothing to do here. If not, pick something.",
+    "own": "I do my own thing",
+    "chosenOwn": "You do your own programme.",
+    "forGoal": "For your goal",
+    "goalCount_one": "{{count}} of {{total}} exercises trains muscles you need for your goal.",
+    "goalCount_other": "{{count}} of {{total}} exercises train muscles you need for your goal.",
+    "stepNeeds": "Your next step, \"{{name}}\", does not fit in here yet. For it you need: {{list}}.",
     "question": "What are you training with?",
     "coach": "Freeletics",
     "suggest": "Suggest one",

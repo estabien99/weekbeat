@@ -1,4 +1,4 @@
-import type { WorkoutTemplate } from '../model/types.ts';
+import type { SessionWorkout, WorkoutTemplate } from '../model/types.ts';
 
 /**
  * Built-in workouts (issues #64, #155). A template names only what a workout should cover; the exercises come from the
@@ -214,4 +214,36 @@ export const WORKOUT_TEMPLATES: readonly WorkoutTemplate[] = [
     },
     byChoice: true,
   },
+  {
+    // Slow moves first, then holds (stretch-flexibility-dose). Which ones and how many is our choice; it trains no
+    // muscle group, so it never counts as a day of strength.
+    id: 'mobility-round',
+    name: { de: 'Beweglichkeits-Runde', en: 'Mobility round' },
+    summary: {
+      de: 'Langsam in Bewegung kommen, dann dehnen. Keine Yogastunde, dafür brauchst du nur etwas Platz.',
+      en: 'Slow moves first, then stretches. Not a yoga class, but all you need is some space.',
+    },
+    slots: [],
+    categories: [],
+    equipment: ['mat', 'wall'],
+    activityTypeId: 'stretching',
+    stretches: {
+      ruleId: 'stretch-flexibility-dose',
+      moves: ['cat-cow', 'torso-rotation', 'cobra'],
+      holds: [
+        'childs-pose',
+        'hip-flexor-stretch',
+        'hamstring-stretch',
+        'figure-four',
+        'doorway-chest-stretch',
+        'knee-to-chest',
+      ],
+      count: 6,
+    },
+    byChoice: true,
+  },
 ];
+
+const STRETCHING = new Set(WORKOUT_TEMPLATES.filter((t) => t.stretches).map((t) => t.id));
+/** Stretches work on flexibility, so their muscle groups count for no day of strength and tire nobody. */
+export const isStretching = (w: Pick<SessionWorkout, 'templateId'>): boolean => STRETCHING.has(w.templateId);

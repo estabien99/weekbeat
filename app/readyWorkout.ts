@@ -15,6 +15,7 @@ import {
   type WorkoutTemplate,
 } from '../core/index.ts';
 import { roomForHard } from './comingBack.ts';
+import { goalFocus } from './goalFocus.ts';
 import { gearAt } from './gearAt.ts';
 import { historyFor } from './workoutHistory.ts';
 
@@ -78,6 +79,7 @@ export function readyWorkout(
       level: profile.level,
       owned: gear,
       history: history(template),
+      goal: goalFocus(profile),
     });
     if (built.exerciseIds.length === 0) continue;
     return {

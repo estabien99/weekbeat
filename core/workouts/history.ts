@@ -1,3 +1,4 @@
+import { isStretching } from './templates.ts';
 import { intensityOf, intensityThresholds } from '../knowledge.ts';
 import type {
   ActivityType,
@@ -85,6 +86,7 @@ export function tiredFor(
   return new Set(
     did.flatMap((s) => {
       if ('workout' in s && s.workout) {
+        if (isStretching(s.workout)) return [];
         const ids = s.workout.exerciseIds;
         return exercises.filter((e) => ids.includes(e.id)).flatMap((e) => e.primary);
       }

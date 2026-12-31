@@ -4803,6 +4803,67 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.week-card .week-sum')).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
     });
 
+    test(`exercises for the goal, in a kettlebell session and for yoga (#372) (${lang})`, async ({ page }, info) => {
+      test.setTimeout(90_000);
+      const [m, w] = [t.means, t.workout];
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['monday', 'evening']], ['run']);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      const why = { de: 'Deine eigene Einheit', en: 'Your own session' };
+      const own = { profileId: me.id, durationMin: 25, status: 'accepted', why };
+      await seed(page, {
+        profiles: [{ ...me, aim: { id: 'run', kind: 'sport', activityTypeId: 'jogging', since: '2026-11-18' } }],
+        plannedSessions: [
+          { ...own, id: 'kb', activityTypeId: 'kettlebell', start: '2026-11-18T12:00' },
+          { ...own, id: 'yo', activityTypeId: 'yoga', start: '2026-11-18T18:00' },
+        ],
+      });
+      // An own kettlebell session: nobody has to pick anything, but there are exercises for it.
+      const main = page.getByRole('main');
+      await page.goto('/#/workout/kb');
+      await expect(page.getByText(m.freeIntro)).toBeVisible();
+      const swing = lang === 'de' ? 'Ganzkörper mit Kettlebell' : 'Full body with a kettlebell';
+      await expect(page.locator('.workout-choices > li').first()).toContainText(swing);
+      await check('12f-means-own');
+      await page.getByRole('button', { name: m.takeLabel.replace('{{name}}', swing) }).click();
+      await expect(page.getByRole('heading', { name: swing, level: 2 })).toBeVisible();
+      await expect(page.locator('.workout-list').locator('..')).toContainText(
+        m.goalCount_other.split('{{total}} ')[1]!,
+      );
+      await expect(page.locator('.workout-list').getByText(m.forGoal).first()).toBeVisible();
+      await check('12g-workout-for-goal');
+
+      // The weight is the person's own number and goes on to the next set.
+      await page.getByRole('button', { name: w.start }).click();
+      await page.locator('#workout-number').fill('12');
+      await page.getByLabel(w.kg).fill('0');
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.kg);
+      await page.getByLabel(w.kg).fill('12,5');
+      await page.getByRole('button', { name: w.setDone }).click();
+      await expect(page.getByText(lang === 'de' ? '× 12,5 kg' : '× 12.5 kg')).toBeVisible();
+      await expect(page.getByLabel(w.kg)).toHaveValue(lang === 'de' ? '12,5' : '12.5');
+      await check('12h-workout-weight');
+
+      // Yoga stays yoga: a round of stretches with its times, and back to one's own programme.
+      await page.goto('/#/workout/yo');
+      const round = lang === 'de' ? 'Beweglichkeits-Runde' : 'Mobility round';
+      await page.getByRole('button', { name: m.takeLabel.replace('{{name}}', round) }).click();
+      await expect(page.locator('.workout-list > li')).toHaveCount(6);
+      await expect(page.getByText(w.holds.replace('{{min}}', '30').replace('{{max}}', '120'))).toBeVisible();
+      // Stretching trains no muscles, so nothing here claims to be for the running goal.
+      await expect(page.locator('.workout-list').getByText(m.forGoal)).toHaveCount(0);
+      await check('12i-mobility-round');
+      await page.getByRole('button', { name: m.own }).click();
+      await expect(main.getByRole('status')).toHaveText(m.chosenOwn);
+      await expect(page.getByRole('heading', { name: 'Yoga', level: 2 })).toBeVisible();
+    });
+
     test(`a ticked workout recorded later counts once, and a bouldering goal wants strength (#365) (${lang})`, async ({
       page,
     }, info) => {

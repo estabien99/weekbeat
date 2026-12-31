@@ -15,6 +15,7 @@ const PARTS = [
   'principle',
   'strengthening',
   'support',
+  'focus',
   'screening',
   'dose',
   'stretch',
@@ -297,6 +298,17 @@ describe('impact, complement and deload rules', () => {
     }
     for (const r of knowledgeRules)
       if (r.part === 'support') for (const id of r.data.forActivityIds) expect(catalogueIds).toContain(id);
+  });
+
+  it('name each sport once with known muscle groups in focus rules, which stay at low confidence', () => {
+    const rules = knowledgeRules.flatMap((r) => (r.part === 'focus' ? [r] : []));
+    const ids = rules.flatMap((r) => r.data.forActivityIds);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(catalogueIds).toContain(id);
+    for (const r of rules) {
+      for (const g of r.data.muscles) expect(MUSCLE_GROUPS).toContain(g);
+      expect(r.confidence).toBe('low'); // studied in trained athletes, mostly with heavy weights
+    }
   });
 
   it('have complement suggestions some catalogue activity can meet', () => {
