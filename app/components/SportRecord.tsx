@@ -14,7 +14,7 @@ import { recordText, sportRecord } from '../crate.ts';
 import { isPlain } from '../plain.ts';
 import { SPORT_AMOUNTS, amountOf, type SportAmount } from '../sport.ts';
 import { localDateTime, localeOf } from '../format.ts';
-import { sportDay, type SportDay } from '../sportDays.ts';
+import { sportDay, suggestSportDay, type SportDay } from '../sportDays.ts';
 import { nextDays } from '../whenDays.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
 import { WhenDays } from './WhenDays.tsx';
@@ -66,8 +66,11 @@ export function AskedSport({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [amount, setAmount] = useState(amountOf(profile, activity.id));
-  /** No day is picked beforehand: what comes on top of the plan is the person's own idea. */
   const [on, setOn] = useState<readonly IsoDate[]>([]);
+  /** The picked day is the app's idea so far (#332); one tap takes it off again. */
+  const [touched, setTouched] = useState(false);
+  const suggest = activity.suggest !== 'never' && !isPaused(profile, today);
+  const [looking, setLooking] = useState(suggest);
   const [found, setFound] = useState<readonly SportDay[]>([]);
   const missing = on.find((d) => !found.some((f) => f.on === d));
   useEffect(() => {
@@ -80,6 +83,22 @@ export function AskedSport({
       open = false;
     };
   }, [missing, profile, activity.id]);
+  useEffect(() => {
+    if (!suggest) return undefined;
+    let open = true;
+    void suggestSportDay(profile, activity.id, nextDays(today), localDateTime(new Date()))
+      .then((d) => {
+        if (!open || !d) return;
+        setFound((f) => [...f.filter((x) => x.on !== d.on), d]);
+        setOn((days) => (days.length > 0 ? days : [d.on]));
+      })
+      .finally(() => open && setLooking(false));
+    return () => {
+      open = false;
+    };
+    // Once when the record is pulled out: a later change of the profile must not pick days again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const days = found.filter((f) => on.includes(f.on)).sort((a, b) => a.on.localeCompare(b.on));
   const long = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const record = sportRecord(activity);
@@ -113,7 +132,17 @@ export function AskedSport({
       ) : (
         <>
           {!never && <Amount label={t('crate.sport.amount')} value={amount} onChange={setAmount} />}
-          <WhenDays profile={profile} days={nextDays(today)} on={on} onChange={setOn} text={t('when.sport')}>
+          <WhenDays
+            profile={profile}
+            days={nextDays(today)}
+            on={on}
+            onChange={(d) => {
+              setTouched(true);
+              setOn(d);
+            }}
+            text={t('when.sport')}
+            suggested={!touched && on.length > 0}
+          >
             <div role="status">
               {days.map((d) => (
                 <p key={d.on}>
@@ -135,7 +164,7 @@ export function AskedSport({
           <button
             type="button"
             className="main"
-            disabled={missing !== undefined}
+            disabled={looking || missing !== undefined}
             onClick={() => onPlug(activity, never ? 'normal' : amount, days)}
           >
             {t('mixer.plugIn')}

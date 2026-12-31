@@ -129,6 +129,18 @@ export async function removeSnack(db: WeekbeatDB, id: Id): Promise<void> {
   await db.plannedSnacks.delete(id);
 }
 
+/** Moves a planned snack or break to another day; a day that has it already keeps the one. */
+export async function moveSnack(db: WeekbeatDB, id: Id, on: IsoDate): Promise<void> {
+  if (!ISO.test(on)) throw new ValidationError('day', 'Day must be YYYY-MM-DD');
+  await db.transaction('rw', db.profiles, db.plannedSnacks, async () => {
+    const snack = await db.plannedSnacks.get(id);
+    if (!snack) throw new ValidationError('exercise', 'Unknown practice');
+    if (snack.on === on) return;
+    await db.plannedSnacks.delete(id);
+    await planSnacks(db, snack.profileId, [{ ...snack, on }]);
+  });
+}
+
 /** Longest embedded picture, in characters; the app shrinks pictures far below it before saving. */
 const MAX_PICTURE = 2_000_000;
 

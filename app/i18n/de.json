@@ -36,7 +36,8 @@
       "goal_other": "Ziel {{count}}"
     },
     "padsMore": "Weitere",
-    "padsNone": "Noch leer"
+    "padsNone": "Noch leer",
+    "open": "noch ohne Antwort"
   },
   "other": {
     "title": "Diese Woche ist anders",
@@ -782,7 +783,12 @@
     "tenMinutes": "Nur {{count}} Minuten, {{activity}}: {{day}}, ab {{from}}",
     "otherDay": "An einem anderen Tag",
     "rightNow": "Jetzt gleich: {{from}}–{{to}}",
-    "slot": "{{day}}, {{from}}–{{to}}"
+    "slot": "{{day}}, {{from}}–{{to}}",
+    "ideas": "In deine üblichen Zeiten passt nichts mehr. An freien Tagen ginge noch:",
+    "ideasFull": "Dein Wochenziel ist mit dem Geplanten schon erreicht. Wenn du mehr Zeit hast, wäre das eine Zugabe, kein Muss:",
+    "idea": "{{day}}: {{name}}, {{count}} Min.",
+    "full": "Dein Wochenziel ist mit dem Geplanten erreicht, und für die übrigen Tage passt gerade nichts dazu.",
+    "ideasOpen": "Bei einem vergangenen Tag (?) fehlt noch die Antwort, ob es geklappt hat. An freien Tagen ginge auch:"
   },
   "membership": {
     "title": "Mitgliedschaften",
@@ -2073,12 +2079,14 @@
     "done": "Satz drin. Dein Track hat einen Beat mehr.",
     "set": "Satz gemacht",
     "setLabel": "Satz gemacht: {{name}}",
-    "notTodayLabel": "Heute nicht: {{name}}",
     "inWeek": "Kurz üben: {{name}}",
-    "notToday": "Heute nicht",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
     "suggested": "Weil du gerade „{{journey}}“ lernst.",
-    "donePlain": "Satz drin."
+    "donePlain": "Satz drin.",
+    "move": "Verschieben",
+    "moveTo": "Auf welchen Tag?",
+    "tomorrow": "Morgen",
+    "skip": "Diesmal auslassen"
   },
   "daySnack": {
     "eyebrow": "Geht immer",
@@ -2120,7 +2128,7 @@
     "offLabel": "Entfernen: {{name}}",
     "choose": "Tage wählen",
     "more": "Weitere Tage",
-    "sport": "Wenn du magst, gleich mit Termin. Ohne Tag bleibt deine Woche, wie sie ist.",
+    "sport": "Tipp die Tage an, die dir passen. Ohne Tag bleibt deine Woche, wie sie ist.",
     "sportDay_one": "{{day}} um {{time}} Uhr, {{count}} Min.",
     "sportDay_other": "{{day}} um {{time}} Uhr, {{count}} Min."
   },

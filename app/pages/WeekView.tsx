@@ -10,6 +10,7 @@ import {
   completeSession,
   correctable,
   dropBooked,
+  extraIdeas,
   getAvailability,
   healthHold,
   isoWeek,
@@ -210,6 +211,8 @@ export function WeekView({
   // Which week the proposal is shown for. Automatic (interview setting) when the week has nothing planned yet;
   // set while rendering, React's pattern for state derived from props (no effect, no extra render pass).
   const [shownFor, setShownFor] = useState<string | null>(suggest ? key : null);
+  /** Asked for more although the plan has nothing (#332): ideas for free days, until the person takes or drops them. */
+  const [extras, setExtras] = useState<{ key: string; sessions: PlannedSession[] }>();
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const planned = sessions?.filter((s) => s.status === 'accepted' || s.status === 'done') ?? [];
   if (profile.autoPlan && !past && sessions !== undefined && planned.length === 0 && shownFor !== key) {
@@ -245,9 +248,22 @@ export function WeekView({
   };
 
   const savedIds = new Set(saved?.map((s) => s.id));
-  const proposals = (plan?.proposals ?? []).filter(
+  const fromPlan = (plan?.proposals ?? []).filter(
     (p) => p.session.profileId === profile.id && !savedIds.has(p.session.id) && !dismissed.has(p.session.id),
   );
+  // An idea goes when its day has got a session some other way.
+  const dayTaken = (iso: string) =>
+    [...planned, ...logged.map((m) => m.primary)].some((s) => s.start.slice(0, 10) === iso.slice(0, 10));
+  const ideas =
+    extras?.key === key && plan && fromPlan.length === 0 && !held && !pausedUntil
+      ? extras.sessions.filter((s) => !savedIds.has(s.id) && !dismissed.has(s.id) && !dayTaken(s.start))
+      : [];
+  // The plan counts these as done until the person says otherwise.
+  const unanswered = (sessions ?? []).some(
+    (s) => asDone(s, logged).status === 'accepted' && s.start.slice(0, 10) < today,
+  );
+  const proposals: { session: PlannedSession }[] =
+    fromPlan.length > 0 ? fromPlan : ideas.map((session) => ({ session }));
   const snackProposals = (plan?.snacks ?? []).filter((s) => s.profileId === profile.id && !dismissed.has(s.id));
   const proposed = proposals.length + snackProposals.length;
   const notes = (plan?.notes ?? []).filter((n) => n.profileId === profile.id);
@@ -288,7 +304,14 @@ export function WeekView({
             }
           : s.status === 'missed'
             ? { text: `${sessionName(s, lang)}: ${t('week.fellOut')}`, look: 'none' as const }
-            : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const },
+            : x.past
+              ? {
+                  name: sessionName(s, lang),
+                  info: t('week.open'),
+                  text: `${sessionName(s, lang)}: ${t('week.open')}`,
+                  look: 'open' as const,
+                }
+              : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const },
       ),
       ...x.logs.map((m) => ({
         name: sessionName(m.primary, lang),
@@ -322,10 +345,19 @@ export function WeekView({
     justLogged && !held && !pausedUntil ? recordedQuestion(sessions ?? [], logs ?? [], now, justLogged) : undefined;
 
   const planLabel = t(shown ? 'plan.remake' : planned.length > 0 ? 'plan.more' : 'plan.make');
-  const showPlan = () => {
+  const showPlan = async () => {
     setShownFor(key);
     setDismissed(new Set());
     setMessage('');
+    setExtras(undefined);
+    const input = await loadPlanInput(weekStart, nowIso);
+    const { proposals: planned, snacks } = planWeek(input);
+    if (planned.some((p) => p.session.profileId === profile.id)) return;
+    // Days for the step being learned are suggested already; a workout idea would only repeat it.
+    const { journeyFocus, ...rest } = input;
+    const learning = snacks.some((s) => s.profileId === profile.id);
+    const free = learning ? rest : { ...rest, journeyFocus };
+    setExtras({ key, sessions: extraIdeas(free, { profileId: profile.id, now: nowIso }) });
   };
   const accept = async (list: PlannedSession[]) => {
     await acceptSessions(db, list);
@@ -813,7 +845,11 @@ export function WeekView({
       ) : (
         <div className="plan-bar">
           {/* Planning is the main action only while the week is empty; with open proposals, accepting them is (#220). */}
-          <button type="button" className={proposed > 1 || planned.length > 0 ? 'ghost' : undefined} onClick={showPlan}>
+          <button
+            type="button"
+            className={proposed > 1 || planned.length > 0 ? 'ghost' : undefined}
+            onClick={() => void showPlan()}
+          >
             {planLabel}
           </button>
           {proposed > 1 && (
@@ -847,7 +883,7 @@ export function WeekView({
           now={now}
           startOpen={askDifferent}
           onSaved={(text) => {
-            showPlan();
+            void showPlan();
             setMessage(text);
           }}
         />
@@ -859,7 +895,7 @@ export function WeekView({
         {message}
       </p>
 
-      {plan && (notes.length > 0 || offers.length > 0 || proposed === 0) && (
+      {plan && (notes.length > 0 || offers.length > 0 || proposed === 0 || ideas.length > 0) && (
         <div className="card notes">
           <h3>{t('plan.notesTitle')}</h3>
           <ul>
@@ -872,7 +908,27 @@ export function WeekView({
             {offers.map((o) => (
               <li key={o.ruleId}>{o.text[lang]}</li>
             ))}
-            {proposed === 0 && notes.length === 0 && <li>{t('plan.nothing')}</li>}
+            {ideas.length > 0 && (
+              <li>
+                {t(
+                  unanswered
+                    ? 'plan.ideasOpen'
+                    : notes.some((n) => n.kind === 'goal-short')
+                      ? 'plan.ideas'
+                      : 'plan.ideasFull',
+                )}{' '}
+                {ideas
+                  .map((s) =>
+                    t('plan.idea', { day: dayName(s.start), name: sessionName(s, lang), count: s.durationMin }),
+                  )
+                  .join(' ')}
+              </li>
+            )}
+            {proposed === 0 && notes.length === 0 && (
+              <li>
+                {t(extras?.key === key && profile.game.weeklyMaxSessions === undefined ? 'plan.full' : 'plan.nothing')}
+              </li>
+            )}
           </ul>
         </div>
       )}

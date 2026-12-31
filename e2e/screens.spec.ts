@@ -5554,8 +5554,13 @@ for (const lang of ['de', 'en'] as const) {
     await expect(crate.getByRole('radio')).toHaveCount(0);
     await crate.getByRole('button', { name: t.crate.putBack }).click();
 
-    // How much of it, then in; nothing is saved before that, and the week stays.
+    // How much of it, then in; nothing is saved before that, and without a day the week stays.
     await pick(yoga);
+    const idea = crate.getByRole('group', { name: t.when.title }).getByRole('button', { pressed: true });
+    await expect(idea).toHaveCount(1);
+    await expect(crate).toContainText(t.when.suggested);
+    await idea.click();
+    await expect(crate).toContainText(c.hint);
     await expect(spot(page, 'melody')).toHaveClass(/ maybe/);
     await expect(crate.getByRole('radio', { name: t.mix.normal, exact: true })).toBeChecked();
     await crate.getByRole('radio', { name: t.mix.more, exact: true }).check();
@@ -5821,7 +5826,7 @@ for (const lang of ['de', 'en'] as const) {
     const inWeek = page.locator('.day .snack-days');
     await expect(inWeek).toContainText(b.short.replace('{{name}}', stretch));
     await check('42c-breaks-week');
-    await inWeek.getByRole('button').click();
+    await inWeek.getByRole('button').first().click();
     await expect(inWeek).toContainText(t.today.dayState.done);
     await tab(page, t.nav.today).click();
     const card = page.locator('.break-card');
@@ -5836,13 +5841,14 @@ for (const lang of ['de', 'en'] as const) {
     await check('42e-break-today');
     expect(await rows(page, 'plannedSessions')).toEqual(sessions);
 
-    // A sport: no day is picked beforehand, a picked one says when.
+    // A sport comes with a free day (#332); it can be another one, and a picked one says when.
     await tab(page, t.nav.path).click();
     await crate.getByRole('button', { name: t.crate.moods.sport, exact: true }).click();
     await crate.getByLabel(t.crate.sport.all).selectOption('yoga');
     await crate.getByRole('button', { name: t.crate.look.replace('{{name}}', 'Yoga') }).click();
     const when = crate.getByRole('group', { name: w.title });
-    await expect(when.getByRole('button', { pressed: true })).toHaveCount(0);
+    await expect(when.getByRole('button', { pressed: true })).toHaveCount(1);
+    await when.getByRole('button', { pressed: true }).click();
     await when.getByRole('button').nth(3).click();
     await expect(when.getByRole('status')).toContainText(lang === 'de' ? 'Samstag um' : 'Saturday at');
     await check('42f-sport-when');
@@ -5852,6 +5858,63 @@ for (const lang of ['de', 'en'] as const) {
     await lcd.getByRole('button', { name: m.undo }).click();
     await expect(crate.locator('h3')).toBeFocused();
     expect(await rows(page, 'plannedSessions')).toEqual(sessions);
+  });
+
+  test(`a full week: a short exercise moves, and asking brings ideas for free days (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const me = await firstRow<{ id: string }>(page, 'profiles');
+    const session = (id: string, activityTypeId: string, start: string, status: string) => ({
+      ...{ id, profileId: me.id, activityTypeId, start, durationMin: 45, status },
+      why: { de: 'Eigene Einheit', en: 'Your own session' },
+    });
+    await seed(page, {
+      profiles: [
+        {
+          ...me,
+          goals: [{ kind: 'sessions', target: 3 }],
+          hobbies: ['bouldering', 'bodyweight-vigorous', 'stretching'],
+        },
+      ],
+      plannedSessions: [
+        session('a', 'brisk-walking', '2026-11-16T18:00', 'accepted'),
+        session('b', 'bouldering', '2026-11-18T07:00', 'done'),
+        session('c', 'bodyweight-vigorous', '2026-11-18T08:30', 'done'),
+        session('d', 'bodyweight-vigorous', '2026-11-19T18:00', 'accepted'),
+      ],
+      plannedSnacks: [{ id: 'k', profileId: me.id, exerciseId: 'plank', on: '2026-11-18' }],
+    });
+    await page.goto('/#/woche');
+    const day = page.locator('.day');
+
+    // The short exercise goes to tomorrow, and nothing is lost.
+    await day.getByRole('button', { name: t.snack.move }).click();
+    await expect(day.getByRole('group', { name: t.snack.moveTo })).toBeVisible();
+    await check('43a-move-snack');
+    await day.getByRole('button', { name: t.snack.tomorrow, exact: true }).click();
+    await expect(day.locator('.snack-days')).toHaveCount(0);
+    expect(await rows(page, 'plannedSnacks')).toMatchObject([{ exerciseId: 'plank', on: '2026-11-19' }]);
+
+    // The goal is planned, so ideas come only when asked, first what is on the list and not in the week.
+    const stretching = lang === 'de' ? 'Dehnen und Mobilität' : 'Stretching and mobility';
+    await expect(page.locator('.notes')).toHaveCount(0);
+    await page.getByRole('button', { name: t.plan.more, exact: true }).click();
+    await expect(page.locator('.notes')).toContainText(t.plan.ideasOpen);
+    await expect(page.locator('.notes')).toContainText(stretching);
+    expect(await rows(page, 'plannedSessions')).toHaveLength(4);
+    await check('43b-ideas');
+    await page.getByRole('button', { name: new RegExp(lang === 'de' ? '^Freitag' : '^Friday') }).click();
+    await day.getByRole('button', { name: t.plan.accept, exact: false }).first().click();
+    await expect(weekStatus(page)).toContainText(t.plan.accepted_one);
+    expect(await rows(page, 'plannedSessions')).toHaveLength(5);
   });
 
   test(`skill that moves on: a set, how many, and more on another day opens the next step (${lang})`, async ({

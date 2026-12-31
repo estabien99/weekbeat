@@ -16,6 +16,7 @@ import { errorText } from '../errorText.ts';
 import { localDateTime } from '../format.ts';
 import { quickSet } from '../quickSet.ts';
 import { snackDone, snackName } from '../snackName.ts';
+import { MoveSnack } from './MoveSnack.tsx';
 
 /** Woche: a day's exercise snacks and short breaks (#139, #288); today's are done with one tap. */
 export function SnackDays({
@@ -81,6 +82,7 @@ export function SnackDays({
                   {act.text}
                 </button>
               )}
+              {!done && s.on >= today && <MoveSnack profile={profile} snack={s} today={today} />}
             </li>
           );
         })}

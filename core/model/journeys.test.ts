@@ -5,6 +5,7 @@ import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import {
   planSnacks,
   plugInJourney,
+  moveSnack,
   removeSnack,
   restJourneys,
   setStepKnown,
@@ -119,6 +120,22 @@ describe('planSnacks', () => {
     ]);
     await removeSnack(db, all[0]!.id);
     expect(await db.plannedSnacks.count()).toBe(2);
+  });
+
+  it('moves one to another day with all it carries, and keeps one a day (#332)', async () => {
+    await planSnacks(db, profileId, [{ ...snack('2026-12-24'), part: 'noon' }, snack('2026-12-26')]);
+    const on = async (day: string) => (await db.plannedSnacks.toArray()).filter((s) => s.on === day);
+    await moveSnack(db, (await on('2026-12-24'))[0]!.id, '2026-12-25');
+    expect(await on('2026-12-24')).toEqual([]);
+    expect(await on('2026-12-25')).toMatchObject([{ exerciseId: 'plank', journeyId: 'plank', part: 'noon' }]);
+    await moveSnack(db, (await on('2026-12-25'))[0]!.id, '2026-12-26');
+    expect(await db.plannedSnacks.count()).toBe(1);
+    const [left] = await on('2026-12-26');
+    await expect(moveSnack(db, left!.id, 'tomorrow')).rejects.toThrow();
+    await expect(moveSnack(db, 'none', '2026-12-27')).rejects.toThrow();
+    await db.profiles.update(profileId, { pausedUntil: '2026-12-31' });
+    await expect(moveSnack(db, left!.id, '2026-12-28')).rejects.toThrow();
+    expect(await on('2026-12-26')).toHaveLength(1);
   });
 
   it('puts short breaks on days too, with a part of the day (#288)', async () => {

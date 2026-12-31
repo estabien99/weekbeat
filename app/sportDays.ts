@@ -1,8 +1,9 @@
 import {
   addOwnSession,
   removeSession,
+  isPaused,
   saveActivityMix,
-  startOn,
+  startsOn,
   takeNow,
   timeNow,
   toIsoDate,
@@ -37,18 +38,50 @@ export interface SportDay {
 /** A time and length for the sport on that day, whatever the usual times are: they only steer the automatic plan. */
 export async function sportDay(profile: Profile, activityTypeId: Id, on: IsoDate, now: string): Promise<SportDay> {
   const input = await loadPlanInput(toIsoDate(weekOf(new Date(`${on}T12:00`))[0]!), now);
-  const time = startOn(input, { profileId: profile.id, date: on, now });
-  const { offers, goalMet } = timeNow(input, {
-    profileId: profile.id,
-    now: `${on}T${time}`,
-    minutes: ROOM_MIN,
-    plan: true,
-    activityTypeId,
-  });
-  const offer = offers[0];
+  const times = startsOn(input, { profileId: profile.id, date: on, now });
+  const found = times.map((time) =>
+    timeNow(input, { profileId: profile.id, now: `${on}T${time}`, minutes: ROOM_MIN, plan: true, activityTypeId }),
+  );
+  const [time, { goalMet }] = [times[0]!, found[0]!];
+  const offer = found.find((f) => f.offers.length > 0)?.offers[0];
   return offer
     ? { on, time: offer.session.start.slice(11, 16), durationMin: offer.session.durationMin, goalMet, offer }
     : { on, time, durationMin: profile.preferredSessionMin ?? OWN_MIN, goalMet };
+}
+
+/**
+ * The first of the coming days that is free and suits the sport (#332), so that what is plugged in ends in the week.
+ * Nothing when the sport stands in one of them already, or when none suits.
+ */
+export async function suggestSportDay(
+  profile: Profile,
+  activityTypeId: Id,
+  days: readonly IsoDate[],
+  now: string,
+): Promise<SportDay | undefined> {
+  const between = [
+    [profile.id, days[0]!],
+    [profile.id, `${days.at(-1)!}T99`],
+  ] as const;
+  const [planned, logs] = await Promise.all([
+    db.plannedSessions
+      .where('[profileId+start]')
+      .between(...between)
+      .toArray(),
+    db.loggedActivities
+      .where('[profileId+start]')
+      .between(...between)
+      .toArray(),
+  ]);
+  const there = planned.filter((s) => s.status === 'accepted' || s.status === 'done');
+  if (there.some((s) => s.activityTypeId === activityTypeId && s.start >= now.slice(0, 10))) return undefined;
+  const taken = new Set([...there, ...logs.filter((l) => !l.micro)].map((s) => s.start.slice(0, 10)));
+  for (const on of days) {
+    if (taken.has(on) || profile.restDays?.includes(on) || isPaused(profile, on)) continue;
+    const day = await sportDay(profile, activityTypeId, on, now);
+    if (day.offer) return day;
+  }
+  return undefined;
 }
 
 /** Puts a sport on the stage and on the picked days, all or nothing; undo leaves everything as it was. */
