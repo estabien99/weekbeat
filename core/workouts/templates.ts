@@ -139,6 +139,78 @@ export const WORKOUT_TEMPLATES: readonly WorkoutTemplate[] = [
     timed: {
       ruleId: 'short-hard-bodyweight',
       exerciseIds: ['burpee', 'high-knees', 'split-squat-jump', 'mountain-climber', 'squat-jump'],
+      mixes: [
+        ['power', 'light', 'power', 'light', 'legs'],
+        ['light', 'legs', 'power', 'core', 'light'],
+        ['power', 'core', 'light', 'legs', 'light'],
+      ],
+    },
+    byChoice: true,
+  },
+  {
+    // As many rounds as the time allows (amrap-bodyweight).
+    id: 'amrap',
+    name: { de: 'AMRAP', en: 'AMRAP' },
+    summary: {
+      de: 'So viele Runden, wie in die Zeit passen. In deinem Tempo.',
+      en: 'As many rounds as the time allows. At your own pace.',
+    },
+    slots: [],
+    categories: [],
+    equipment: [],
+    activityTypeId: 'amrap',
+    rounds: {
+      ruleId: 'amrap-bodyweight',
+      mixes: [
+        ['power', 'upper', 'legs'],
+        ['power', 'upper', 'core'],
+        ['upper', 'core', 'legs'],
+        ['power', 'core', 'legs'],
+      ],
+    },
+    byChoice: true,
+  },
+  {
+    // A new exercise every minute, the rest of the minute is the break (emom-four-exercises).
+    id: 'emom',
+    name: { de: 'EMOM', en: 'EMOM' },
+    summary: {
+      de: 'Jede Minute eine neue Übung. Was von der Minute übrig ist, ist Pause.',
+      en: 'A new exercise every minute. Whatever is left of the minute is your break.',
+    },
+    slots: [],
+    categories: [],
+    equipment: [],
+    activityTypeId: 'emom',
+    rounds: {
+      ruleId: 'emom-four-exercises',
+      mixes: [
+        ['power', 'upper', 'core', 'legs'],
+        ['power', 'legs', 'core', 'legs'],
+        ['upper', 'core', 'legs', 'legs'],
+      ],
+    },
+    byChoice: true,
+  },
+  {
+    // Eight short bouts (tabata-bodyweight). The study did one exercise a day; taking turns is ours.
+    id: 'tabata',
+    name: { de: 'Tabata', en: 'Tabata' },
+    summary: {
+      de: 'Achtmal 20 Sekunden kräftig, dazwischen 10 Sekunden Pause.',
+      en: 'Eight times 20 seconds hard, with 10 seconds of rest in between.',
+    },
+    slots: [],
+    categories: [],
+    equipment: [],
+    activityTypeId: 'tabata',
+    timed: {
+      ruleId: 'tabata-bodyweight',
+      mixes: [
+        ['power', 'light', 'legs', 'light'],
+        ['light', 'power', 'light', 'core'],
+        ['power', 'core', 'light', 'legs'],
+      ],
     },
     byChoice: true,
   },

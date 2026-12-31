@@ -1455,9 +1455,11 @@
     "hardHow": "Challenging, but at your own pace: so that you only manage a few words.",
     "warmUpHow": "Jumping jacks, or walk briskly on the spot.",
     "easyHow": "Walk on the spot and get your breath back.",
-    "source": "Source: study with 19 people (2021)",
+    "source": "See the source",
     "pause": "Pause",
-    "resume": "Continue"
+    "resume": "Continue",
+    "rest": "Rest",
+    "restHow": "Catch your breath, it goes on in a moment."
   },
   "means": {
     "question": "What are you training with?",
@@ -1487,7 +1489,9 @@
     "swapLabel": "Swap {{name}}",
     "swapped": "{{to}} instead of {{from}}.",
     "shortSource": "Source: review of strength training with little time (2021)",
-    "shortNote": "Without a bar or a band, the pull becomes a back exercise on the floor."
+    "shortNote": "Without a bar or a band, the pull becomes a back exercise on the floor.",
+    "mix": "Mix again",
+    "mixed": "Mixed again."
   },
   "coachDone": {
     "title": "Freeletics: done?",
@@ -3460,5 +3464,20 @@
     "doneLabel": "{{activity}} on {{day}}: it worked out, done",
     "missed": "No",
     "missedLabel": "{{activity}} on {{day}}: no, what else could work?"
+  },
+  "rounds": {
+    "one": "One round",
+    "times": "{{count}} ×",
+    "bothSides": "both sides together",
+    "move": "{{count}} × {{name}}",
+    "minute": "Minute {{n}} of {{total}}",
+    "how": "Start over again and again until the time is up. Take breaks whenever you like.",
+    "minuteHow": "The next exercise starts with each new minute. If you finish early, you rest. Too much? Do fewer repetitions.",
+    "warmUp": "Warm up briefly first: jumping jacks or brisk walking on the spot.",
+    "done": "Round done",
+    "back": "One round back",
+    "count_one": "{{count}} round",
+    "count_other": "{{count}} rounds",
+    "steps": "How the exercises work"
   }
 }

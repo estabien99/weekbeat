@@ -998,6 +998,73 @@
     "lastReviewed": "2026-12-29"
   },
   {
+    "id": "amrap-bodyweight",
+    "part": "rounds",
+    "summary": {
+      "de": "So viele Runden wie möglich, ohne Geräte: Studien nutzen 5 bis 20 Minuten. Menschen ohne Training machten 10 Minuten lang Runden aus 3, 4 und 5 Wiederholungen, die bekannte Variante „Cindy“ hat 5, 10 und 15.",
+      "en": "As many rounds as possible, without gear: studies use 5 to 20 minutes. People who did not train did rounds of 3, 4 and 5 repetitions for 10 minutes; the well-known \"Cindy\" has 5, 10 and 15."
+    },
+    "data": {
+      "clock": "free",
+      "lengths": [5, 10, 20],
+      "usual": 10,
+      "reps": [
+        [3, 4, 5],
+        [5, 10, 15]
+      ]
+    },
+    "source": {
+      "title": "McDougle JM, Mangine GT, Townsend JR, Jajtner AR, Feito Y. Acute physiological outcomes of high-intensity functional training: a scoping review. PeerJ 2023;11:e14493. doi:10.7717/peerj.14493",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9817969/"
+    },
+    "quote": "“Cindy” is a 20-min AMRAP of five pull-ups, 10 push-ups, and 15 air squats. […] While Shaw et al. (2015) did not report performance scores, the assigned triplet of three burpees, four push-ups, and five body squats would have also led to more frequent transitions and less fatigue on any set.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "emom-four-exercises",
+    "part": "rounds",
+    "summary": {
+      "de": "Jede Minute eine neue Übung: Vier Übungen mit 4, 6, 8 und 10 Wiederholungen, 20 Minuten lang, war für zwölf Trainierte weniger anstrengend als dieselbe Arbeit ohne feste Pausen (eine kleine Studie, teils mit Gewichten).",
+      "en": "A new exercise every minute: four exercises with 4, 6, 8 and 10 repetitions for 20 minutes felt less hard to twelve trained people than the same work without set breaks (one small study, partly with weights)."
+    },
+    "data": {
+      "clock": "minute",
+      "lengths": [8, 12, 20],
+      "usual": 12,
+      "reps": [[4, 6, 8, 10]]
+    },
+    "source": {
+      "title": "Smith JS, Bellissimo GF, Amorim FT. The physiological responses to volume-matched high-intensity functional training protocols with varied time domains. Front Physiol 2024;15. doi:10.3389/fphys.2024.1511961",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11850382/"
+    },
+    "quote": "In the EMOM trial, participants performed the following sequence of exercises: four barbell power cleans (minute 1), eight kipping pull-ups (minute 2), six dumbbell thrusters (minute 3), and ten burpees (minute 4). This sequence was repeated for a total of 20 min (five rounds).",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "tabata-bodyweight",
+    "part": "intervals",
+    "summary": {
+      "de": "Achtmal 20 Sekunden kräftig mit je 10 Sekunden Pause, viermal pro Woche: Nach sechs Wochen war die Ausdauer ähnlich wie nach längeren Einheiten mit dem eigenen Körpergewicht (eine Studie mit 58 jungen, gesunden Erwachsenen).",
+      "en": "Eight times 20 seconds hard with 10 seconds of rest, four times a week: after six weeks, endurance was similar to that after longer bodyweight sessions (one study with 58 young, healthy adults)."
+    },
+    "data": {
+      "warmUpSec": 60,
+      "hardSec": 20,
+      "easySec": 10,
+      "bouts": 8,
+      "coolDownSec": 60
+    },
+    "source": {
+      "title": "Aube JJ, Mendolia PJ, Storoschuk KL, et al. How Much Is Enough: A Randomized Non-Inferiority Trial Comparing Three Bodyweight Training Protocols. J Funct Morphol Kinesiol 2026;11(2):240. doi:10.3390/jfmk11020240",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13301418/"
+    },
+    "quote": "On each training day participants performed 8 intervals of 20 s all-out intensity interspersed with 10 s of rest of one of four exercises; burpees, mountain climbers, jumping jacks, or squat thrust to shoulder press.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
     "id": "bodyweight-intervals-fitness",
     "part": "principle",
     "summary": {

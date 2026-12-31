@@ -1417,6 +1417,81 @@ for (const lang of ['de', 'en'] as const) {
       const log = await firstRow<{ id: string }>(page, 'loggedActivities');
       expect(log).toBeDefined();
     });
+    test(`an AMRAP is mixed anew, counted in rounds and kept (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['yoga']);
+      await expect(page.locator('#today-title')).toBeVisible();
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      const planned = (activityTypeId: string, start: string) => ({
+        id: activityTypeId,
+        profileId: id,
+        start,
+        activityTypeId,
+        durationMin: 45,
+        status: 'accepted',
+        why: { de: 'Deine eigene Einheit', en: 'Your own session' },
+      });
+      await seed(page, { plannedSessions: [planned('amrap', '2026-11-18T12:00')] });
+
+      // The session asks what to train with, and an AMRAP fits it best.
+      await page.getByRole('link', { name: t.means.question }).click();
+      const main = page.getByRole('main');
+      await expect(page.locator('.workout-choices > li').first()).toContainText('AMRAP');
+      await page.getByRole('button', { name: t.means.takeLabel.replace('{{name}}', 'AMRAP') }).click();
+      await expect(page.getByRole('heading', { name: 'AMRAP', level: 2 })).toBeVisible();
+      await expect(main.locator('.muted').first()).toContainText(t.today.minutes.replace('{{count}}', '10'));
+      const moves = page.locator('.round-list > li');
+      await expect(moves).toHaveCount(3);
+      const seen = new Set([await page.locator('.round-list').innerText()]);
+      for (let i = 0; i < 4; i++) {
+        const before = await page.locator('.round-list').innerText();
+        await page.getByRole('button', { name: t.means.mix }).click();
+        await expect(page.locator('.round-list')).not.toHaveText(before, { useInnerText: true });
+        seen.add(await page.locator('.round-list').innerText());
+      }
+      expect(seen.size).toBeGreaterThan(3);
+      await expect(main.getByRole('status')).toHaveText(t.means.mixed);
+      await check('43a-amrap');
+
+      const at = (sec: number) => page.clock.setFixedTime(new Date(2026, 10, 18, 10, 0, sec));
+      const clock = page.getByRole('timer');
+      await page.getByRole('button', { name: t.workout.start }).click();
+      await expect(clock).toHaveText('10:00');
+      const round = page.getByRole('button', { name: t.rounds.done });
+      for (let i = 0; i < 3; i++) await round.click();
+      await page.getByRole('button', { name: t.rounds.back }).click();
+      await expect(main.getByRole('status')).toHaveText(t.rounds.count_other.replace('{{count}}', '2'));
+      await at(75);
+      await expect(clock).toHaveText('8:45');
+      await check('43b-amrap-run');
+      await at(601);
+      await expect(page.getByRole('heading', { name: t.workout.finishedTitle })).toBeFocused();
+      await check('43c-amrap-finished');
+      await page.getByRole('button', { name: t.workout.log }).click();
+      await expect(page.locator('#today-title')).toBeVisible();
+      const kept = await firstRow<{ status: string; workout: { rounds: number; reps: number[] } }>(
+        page,
+        'plannedSessions',
+      );
+      expect(kept).toMatchObject({ status: 'done', workout: { rounds: 2 } });
+      expect(kept.workout.reps).toHaveLength(3);
+
+      // An EMOM has a number for each minute.
+      await seed(page, { plannedSessions: [planned('emom', '2026-11-18T13:00')] });
+      await page.goto('./#/workout/emom');
+      await page.getByRole('button', { name: t.means.takeLabel.replace('{{name}}', 'EMOM') }).click();
+      await expect(moves).toHaveCount(4);
+      await check('43d-emom');
+      await page.getByRole('button', { name: t.workout.start }).click();
+      await expect(page.getByText(t.rounds.minute.replace('{{n}}', '1').replace('{{total}}', '12'))).toBeVisible();
+      await expect(clock).toHaveText('1:00');
+      await check('43e-emom-run');
+    });
     test(`plain mode: numbers without the game, a partly done week (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {
         await expectAccessible(page);
@@ -2445,7 +2520,7 @@ for (const lang of ['de', 'en'] as const) {
       const suggest = pick.getByRole('button', { name: m.suggest });
       await expect(freeletics).toHaveAttribute('aria-pressed', 'false');
       await expect(suggest).toHaveAttribute('aria-pressed', 'false');
-      await expect(page.locator('.workout-choices > li')).toHaveCount(10);
+      await expect(page.locator('.workout-choices > li')).toHaveCount(13);
       await expect(page.locator('.workout-choices > li:visible')).toHaveCount(1);
       const short = lang === 'de' ? 'Kurz und rund' : 'Short and complete';
       await expect(page.locator('.workout-choices > li').first()).toContainText(short);

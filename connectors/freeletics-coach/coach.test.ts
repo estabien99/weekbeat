@@ -85,6 +85,9 @@ describe('Freeletics or a built-in workout (#155)', () => {
     expect(meansOf(session('2026-12-21T18:00', own))).toBe('open');
     expect(meansOf(session('2026-12-21T18:00', { ...own, coachId: COACH_ID }))).toBe('coach');
     expect(meansOf(session('2026-12-21T18:00', { ...own, activityTypeId: 'yoga' }))).toBeUndefined();
+    // A workout against the clock asks too (#349).
+    for (const activityTypeId of ['amrap', 'hiit', 'emom', 'tabata'])
+      expect(meansOf(session('2026-12-21T18:00', { ...own, activityTypeId }))).toBe('open');
   });
 
   it('asks for no Coach day for one done with a built-in workout', () => {

@@ -11,6 +11,8 @@ export interface IntervalPhase {
   seconds: number;
   /** The exercise of a hard bout; for an easy one the exercise that comes next. */
   exerciseId?: Id;
+  /** How many of it, when the minute has a number (#349). */
+  reps?: number;
 }
 
 /** The timed workout from start to end. With fewer exercises than bouts they start over. */
@@ -25,6 +27,15 @@ export function intervalPhases(d: IntervalsData, exerciseIds: readonly Id[]): In
     ]),
     { kind: 'coolDown', seconds: d.coolDownSec },
   ];
+}
+
+/** A new exercise every minute (#349), as many whole rounds as fit, at least one. */
+export function minutePhases(exerciseIds: readonly Id[], reps: readonly number[], minutes: number): IntervalPhase[] {
+  if (exerciseIds.length === 0) return [];
+  const rounds = Math.max(1, Math.floor(minutes / exerciseIds.length));
+  return Array.from({ length: rounds }, () =>
+    exerciseIds.map((exerciseId, i): IntervalPhase => ({ kind: 'hard', seconds: 60, exerciseId, reps: reps[i] ?? 1 })),
+  ).flat();
 }
 
 /** Whole minutes from the warm-up to the end. */

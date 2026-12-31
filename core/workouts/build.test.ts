@@ -10,7 +10,8 @@ import {
   type WorkoutTemplate,
 } from '../model/types.ts';
 import { buildWorkout, recentWorkouts, suggestWorkouts, swapOptions, usableExercises } from './build.ts';
-import { intervalMinutes, intervalPhases, intervalsOf, phaseAt } from './intervals.ts';
+import { intervalMinutes, intervalPhases, intervalsOf, minutePhases, phaseAt } from './intervals.ts';
+import { roleOf, roundsOf } from './mix.ts';
 import { WORKOUT_TEMPLATES } from './templates.ts';
 
 const byId = (id: string) => WORKOUT_TEMPLATES.find((t) => t.id === id)!;
@@ -264,7 +265,10 @@ describe('taking turns (#230)', () => {
       new Set(series(id, 6).map((ids) => ids[byId(id).slots.indexOf(group)])).size;
     for (const g of ['chest', 'upperBack', 'shoulders', 'arms'] as const)
       expect(at('full-body', g), g).toBeGreaterThanOrEqual(3);
-    const lengths = WORKOUT_TEMPLATES.filter((t) => !t.gear && !t.timed).map((t) => [t.id, series(t.id, 1)[0]!.length]);
+    const lengths = WORKOUT_TEMPLATES.filter((t) => !t.gear && !t.timed && !t.rounds).map((t) => [
+      t.id,
+      series(t.id, 1)[0]!.length,
+    ]);
     expect(Object.fromEntries(lengths)).toEqual({
       'core-round': 5,
       'full-body': 7,
@@ -360,5 +364,101 @@ describe('the short, hard workout (#230)', () => {
       expect(all[0]!.template.id).not.toBe('short-hard');
       expect(all.some((s) => s.template.id === 'short-hard')).toBe(true);
     }
+  });
+});
+
+describe('mixed workouts (#349)', () => {
+  const lib = new Map(exerciseLibrary.map((e) => [e.id, e]));
+  const mix = (id: string, seed: number, level?: 'beginner' | 'advanced', recent: string[][] = []) =>
+    buildWorkout(byId(id), exerciseLibrary, knowledgeRules, recent, { seed, level });
+  const seeds = Array.from({ length: 400 }, (_, i) => i);
+  const kinds = (id: string, level?: 'beginner') =>
+    new Set(seeds.map((s) => [...mix(id, s, level).exerciseIds].sort().join())).size;
+
+  it('make far more than fifty different ones, for beginners too', () => {
+    for (const id of ['amrap', 'emom']) {
+      expect(kinds(id)).toBeGreaterThan(150);
+      expect(kinds(id, 'beginner')).toBeGreaterThan(50);
+    }
+    for (const id of ['tabata', 'short-hard']) expect(kinds(id)).toBeGreaterThan(50);
+    for (const id of ['full-body', 'no-equipment', 'upper-core', 'legs-glutes', 'core-round'])
+      expect(kinds(id)).toBeGreaterThan(20);
+  });
+
+  it('are the same for the same seed', () => {
+    for (const t of WORKOUT_TEMPLATES) expect(mix(t.id, 7)).toEqual(mix(t.id, 7));
+  });
+
+  it('have one exercise per role that suits the clock, none twice and nothing to fetch', () => {
+    for (const t of WORKOUT_TEMPLATES.filter((x) => x.rounds ?? x.timed))
+      for (const seed of seeds) {
+        const list = mix(t.id, seed).exerciseIds.map((id) => lib.get(id)!);
+        const mixes = (t.rounds ?? t.timed)!.mixes.map((m) => m.join());
+        expect(mixes).toContain(list.map(roleOf).join());
+        expect(new Set(list.map((e) => e.variantOf ?? e.id)).size).toBe(list.length);
+        for (const e of list) {
+          expect(e.hold ?? e.journeyOnly ?? e.sides === 'each').toBe(false);
+          expect(e.equipment.every((q) => q === 'none' || q === 'mat')).toBe(true);
+        }
+      }
+  });
+
+  it('take their repetitions from the sourced rule, the gentlest set for beginners', () => {
+    const rule = roundsOf(byId('amrap'), knowledgeRules)!;
+    const sets = new Set(seeds.map((s) => mix('amrap', s).reps!.join()));
+    expect(sets).toEqual(new Set(rule.reps.map((r) => r.join())));
+    for (const seed of seeds) {
+      const easy = mix('amrap', seed, 'beginner');
+      expect(easy.reps).toEqual(rule.reps[0]);
+      for (const id of easy.exerciseIds) expect(lib.get(id)!.easierId).toBeUndefined();
+    }
+    expect(buildWorkout(byId('amrap'), exerciseLibrary, []).exerciseIds).toEqual([]);
+  });
+
+  it('leave out what was in the latest workout where something else fits', () => {
+    for (const id of ['full-body', 'amrap'])
+      for (const seed of seeds.slice(0, 60)) {
+        const last = mix(id, seed);
+        const next = mix(id, seed + 1, undefined, [last.exerciseIds]);
+        expect(next.exerciseIds.join()).not.toBe(last.exerciseIds.join());
+        const kept = next.exerciseIds.filter((x) => last.exerciseIds.includes(x));
+        expect(kept.length).toBeLessThan(last.exerciseIds.length / 2);
+      }
+  });
+
+  it('change by themselves after each workout', () => {
+    const first = buildWorkout(byId('amrap'), exerciseLibrary, knowledgeRules).exerciseIds;
+    const second = buildWorkout(byId('amrap'), exerciseLibrary, knowledgeRules, [first]).exerciseIds;
+    expect(second).not.toEqual(first);
+  });
+
+  it('keep the muscle groups of a strength workout', () => {
+    for (const seed of seeds.slice(0, 60)) {
+      const { exerciseIds, missing } = mix('full-body', seed);
+      expect(exerciseIds).toHaveLength(7);
+      expect(missing).toEqual([]);
+    }
+  });
+
+  it('give an EMOM a minute per exercise, in whole rounds', () => {
+    const phases = minutePhases(['a', 'b', 'c', 'd'], [4, 6, 8, 10], 13);
+    expect(phases).toHaveLength(12);
+    expect(phases[5]).toEqual({ kind: 'hard', seconds: 60, exerciseId: 'b', reps: 6 });
+    expect(minutePhases(['a', 'b'], [4, 6], 1)).toHaveLength(2);
+    expect(minutePhases([], [], 10)).toEqual([]);
+  });
+
+  it('come first for a session against the clock, its own kind before', () => {
+    const first = (hardKind?: string) =>
+      suggestWorkouts({
+        templates: WORKOUT_TEMPLATES,
+        exercises: exerciseLibrary,
+        rules: knowledgeRules,
+        worked: new Set(),
+        hardKind,
+      })[0]!.template;
+    for (const id of ['amrap', 'emom', 'tabata']) expect(first(id).id).toBe(id);
+    expect(first('hiit').timed ?? first('hiit').rounds).toBeDefined();
+    expect(first().timed ?? first().rounds).toBeUndefined();
   });
 });

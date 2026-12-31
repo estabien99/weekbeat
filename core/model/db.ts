@@ -177,9 +177,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 29: adds workoutSets, profiles may carry `restSec` (#230).
  * 30: a `meet` may carry `times`, the ones a friend can choose from (#230).
  * 31: goals that are over may carry `collectGoal`, the number they counted (#322).
+ * 32: workouts of planned sessions may carry `reps` and `rounds` (#349).
  * Older files still import.
  */
-export const EXPORT_VERSION = 31;
+export const EXPORT_VERSION = 32;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

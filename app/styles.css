@@ -3801,3 +3801,33 @@ button.fork-choice[aria-pressed='true'] {
 .time-now {
   max-width: 640px;
 }
+
+/* Workouts in rounds (#349) */
+.round-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.round-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.round-reps {
+  min-width: 2.2em;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.round-count {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}

@@ -1,3 +1,4 @@
+import { workoutOf } from '../workouts/index.ts';
 import { awayDays } from '../model/otherWeek.ts';
 import { deloadOffered } from '../knowledge.ts';
 import { healthHold } from '../model/health.ts';
@@ -146,7 +147,7 @@ export function toSession(c: Candidate, weekStart: IsoDate, id: string, why: I18
     status: 'proposed',
     ...(c.withProfileIds ? { withProfileIds: c.withProfileIds } : {}),
     ...(c.planDay ? sessionDay(c.planDay) : {}),
-    ...(c.workout ? { workout: { templateId: c.workout.templateId, exerciseIds: c.workout.exerciseIds } } : {}),
+    ...(c.workout ? { workout: workoutOf(c.workout) } : {}),
   };
 }
 
