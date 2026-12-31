@@ -21,7 +21,7 @@ import type {
  * so a reviewed change to the data changes the behaviour without code changes.
  */
 
-export function intensityThresholds(rules: KnowledgeRule[]): IntensityThresholdsData {
+export function intensityThresholds(rules: readonly KnowledgeRule[]): IntensityThresholdsData {
   const rule = rules.find((r) => r.part === 'intensity');
   if (!rule || rule.part !== 'intensity') throw new Error('Knowledge base has no intensity rule');
   return rule.data;

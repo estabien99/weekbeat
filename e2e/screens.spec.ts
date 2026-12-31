@@ -1549,6 +1549,30 @@ for (const lang of ['de', 'en'] as const) {
       await expect(main.getByRole('status')).toHaveText(t.means.mixed);
       await check('43a-amrap');
 
+      // Past the first steps, a kettlebell at home comes into some mixes, and one tap goes without (#357).
+      const askGear = page.getByRole('link', { name: t.means.askGear });
+      await expect(askGear).toHaveCount(0);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      await seed(page, { profiles: [{ ...me, level: 'intermediate' }] });
+      await page.reload();
+      await expect(askGear).toHaveAttribute('href', '#/ich/geraete');
+      const home = await firstRow<{ id: string }>(page, 'households');
+      await seed(page, { households: [{ ...home, gear: ['kettlebell'] }] });
+      await page.reload();
+      await expect(moves).toHaveCount(3);
+      await expect(askGear).toHaveCount(0);
+      const bare = page.getByRole('button', { name: t.means.mixBare });
+      for (let i = 0; i < 12 && (await bare.count()) === 0; i++) {
+        const before = await page.locator('.round-list').innerText();
+        await page.getByRole('button', { name: t.means.mix, exact: true }).click();
+        await expect(page.locator('.round-list')).not.toHaveText(before, { useInnerText: true });
+      }
+      await expect(main.locator('.muted').first()).toContainText(t.equipment.kettlebell);
+      await check('46a-amrap-kettlebell');
+      await bare.click();
+      await expect(bare).toHaveCount(0);
+      await expect(main.locator('.muted').first()).not.toContainText(t.equipment.kettlebell);
+
       const at = (sec: number) => page.clock.setFixedTime(new Date(2026, 10, 18, 10, 0, sec));
       const clock = page.getByRole('timer');
       await page.getByRole('button', { name: t.workout.start }).click();
@@ -3629,6 +3653,60 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByText(t.plan.statusDone).first()).toBeVisible();
       await expect(page.getByText(n.taken.split('{{name}}')[0]!.trim())).toHaveCount(0);
       await shot(page, '5v-time-now-done', info.project.name, lang);
+    });
+
+    test(`ten minutes now: a workout is ready and says why it looks like this (${lang})`, async ({ page }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      const n = t.now;
+      await runSetup(page, lang, [['saturday', 'morning']], ['yoga']);
+      await expect(page.locator('#today-title')).toBeVisible();
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      // Last week an AMRAP with two rounds, squats swapped twice, and a run yesterday.
+      const did = (day: string, workout: object) => ({
+        id: day,
+        profileId: id,
+        start: `${day}T18:00`,
+        activityTypeId: 'amrap',
+        durationMin: 10,
+        status: 'done',
+        why: { de: 'Deine eigene Einheit', en: 'Your own session' },
+        workout: { templateId: 'amrap', exerciseIds: ['push-up', 'superman'], swapped: ['prisoner-squat'], ...workout },
+      });
+      await seed(page, {
+        plannedSessions: [did('2026-11-10', {}), did('2026-11-12', { rounds: 2 })],
+        loggedActivities: [
+          {
+            id: 'run',
+            profileId: id,
+            activityTypeId: 'jogging',
+            start: '2026-11-17T18:00',
+            durationMin: 30,
+            source: 'manual',
+          },
+        ],
+      });
+      await page.reload();
+      await page.getByRole('button', { name: n.open }).click();
+      await page.getByRole('button', { name: n.min.replace('{{count}}', '15'), exact: true }).click();
+      const list = page.locator('section[aria-labelledby="now-title"] .offers');
+      const ready = list.getByRole('button', { name: n.ready.split('{{name}}')[0]!.trim() });
+      await expect(ready).toHaveCount(1);
+      await page.locator('#now-title').scrollIntoViewIfNeeded();
+      await check('46b-ready-workout');
+      await page.getByRole('button', { name: n.min.replace('{{count}}', '10'), exact: true }).click();
+      await ready.click();
+      await expect(page.locator('#workout-title')).toBeFocused();
+      const why = page.locator('.mix-why');
+      const squat = library.find((e) => e.id === 'prisoner-squat')!.name[lang];
+      await expect(why).toContainText(squat);
+      await check('46c-ready-why');
+      await page.getByRole('button', { name: t.workout.start }).click();
+      await expect(page.getByRole('timer').or(page.locator('#workout-current'))).toBeVisible();
     });
 
     test(`plan a day without usual times: suggested, picked, in the week (${lang})`, async ({ page }, info) => {

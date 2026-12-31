@@ -362,12 +362,13 @@ export function workoutOption(
     ...week.done.flatMap((d) => (d.exerciseIds ? [d.exerciseIds] : [])).reverse(),
     ...recentWorkouts(input.anchors, week.profile.id),
   ];
+  const putOff = input.putOff?.find((p) => p.profileId === week.profile.id)?.exerciseIds;
   let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number; own: number } | undefined;
   for (const template of WORKOUT_TEMPLATES) {
     const own = Number(template.gear !== undefined && owned.includes(template.gear));
     if ((template.byChoice && !own) || resting.has(template.activityTypeId)) continue;
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
-    const plain = buildWorkout(template, exercises, input.rules, recent);
+    const plain = buildWorkout(template, exercises, input.rules, recent, { history: { putOff } });
     // Starts with the open step of the person's journey where it fits (#177).
     const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules, owned) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;

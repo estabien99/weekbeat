@@ -65,12 +65,8 @@ export function comingBack(
   return isHabit(days) && last <= addDays(today, -GAP_DAYS) ? `gap:${last}` : undefined;
 }
 
-/**
- * Whether a short, hard workout fits today as the first one back: for someone who trained often before (the level says
- * little, everyone starts as a beginner), not in a lighter week, not the day before or after another hard session, and
- * only while the week has room for one (`hard-sessions` rule). The gentle first step is offered either way.
- */
-export function hardFits(input: {
+/** What decides whether the week has room for a hard session today. */
+export interface HardInput {
   profile: Profile;
   logs: readonly Pick<LoggedActivity, 'activityTypeId' | 'start' | 'micro' | 'mergedIntoId' | 'plannedSessionId'>[];
   /** The person's sessions, also the done ones: they know which kind of ride a log was. */
@@ -78,14 +74,16 @@ export function hardFits(input: {
   catalogue: readonly ActivityType[];
   rules: readonly KnowledgeRule[];
   today: IsoDate;
-}): boolean {
-  const { profile, logs, sessions, catalogue, rules, today } = input;
+}
+
+/**
+ * Whether a hard session fits today: not in a lighter week, not the day before or after another one, and only while the
+ * week has room for one (`hard-sessions` rule).
+ */
+export function roomForHard({ profile, logs, sessions, catalogue, rules, today }: HardInput): boolean {
   const monday = toIsoDate(weekOf(new Date(`${today}T12:00`))[0]!);
   const most = rules.find((r) => r.part === 'hard-sessions')?.data.maxPerWeek ?? 0;
-  const trained = [...new Set(logs.filter((l) => !l.micro).map((l) => l.start.slice(0, 10)))]
-    .filter((d) => d <= today)
-    .sort();
-  if (trained.length === 0 || !isHabit(trained) || lighterWeek(profile, monday)) return false;
+  if (lighterWeek(profile, monday)) return false;
   const effortOf = new Map(sessions.map((s) => [s.id, s.effort]));
   const hard = (id: Id, effort: PlannedSession['effort']) =>
     isHardSession({ activity: catalogue.find((a) => a.id === id), effort });
@@ -99,4 +97,16 @@ export function hardFits(input: {
   ].map((x) => x.start.slice(0, 10));
   if (days.some((d) => d >= addDays(today, -1) && d <= addDays(today, 1))) return false;
   return days.filter((d) => d >= monday && d < addDays(monday, 7)).length < most;
+}
+
+/**
+ * Whether a short, hard workout fits today as the first one back: for someone who trained often before (the level says
+ * little, everyone starts as a beginner), and only where a hard session fits at all. The gentle first step is offered
+ * either way.
+ */
+export function hardFits(input: HardInput): boolean {
+  const trained = [...new Set(input.logs.filter((l) => !l.micro).map((l) => l.start.slice(0, 10)))]
+    .filter((d) => d <= input.today)
+    .sort();
+  return trained.length > 0 && isHabit(trained) && roomForHard(input);
 }

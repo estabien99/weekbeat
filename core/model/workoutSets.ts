@@ -12,8 +12,9 @@ import type {
 } from './types.ts';
 
 /**
- * What a person managed in guided workouts (#230). Only shown to them: the planner, the game and the skills read none of
- * it, so a smaller number than last time has no effect anywhere.
+ * What a person managed in guided workouts (#230). Shown to them again next time. The game and the skills read none
+ * of it, and a smaller number than last time has no effect anywhere. The next mix only looks at which exercises have a
+ * number at all, to see what somebody keeps leaving out (#357).
  */
 
 const wholeFrom1 = (n: number) => Number.isInteger(n) && n >= 1;

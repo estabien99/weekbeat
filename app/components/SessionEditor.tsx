@@ -13,6 +13,7 @@ import {
   addOwnSession,
   buildWorkout,
   editSession,
+  putOffBy,
   recentWorkouts,
   removeSession,
   startWorkoutWith,
@@ -28,6 +29,8 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { gearAt } from '../gearAt.ts';
+import { historyFor } from '../workoutHistory.ts';
 import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
@@ -83,10 +86,15 @@ export function SessionEditor({
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const exercises = useExercises(lang);
-  const recent = useLiveQuery(
-    async () => recentWorkouts(await db.plannedSessions.toArray(), profile.id, session?.id),
-    [profile.id, session?.id],
-  );
+  const past = useLiveQuery(async () => {
+    const [sessions, logs, sets] = await Promise.all([
+      db.plannedSessions.toArray(),
+      db.loggedActivities.where('profileId').equals(profile.id).toArray(),
+      db.workoutSets.where('profileId').equals(profile.id).toArray(),
+    ]);
+    return { sessions, logs, putOff: putOffBy(profile.id, sessions, sets) };
+  }, [profile.id]);
+  const recent = past && recentWorkouts(past.sessions, profile.id, session?.id);
   const gear = useLiveQuery(async () => (await getHousehold(db))?.gear, []);
   const dayFmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'short' });
   const activities = [...activityCatalogue].sort(
@@ -123,11 +131,21 @@ export function SessionEditor({
 
   useEffect(() => heading.current?.focus(), []);
 
+  const owned = gearAt({ start: date, placeId }, gear, places ?? [], profile);
   // Built-in workouts with at least one usable exercise (the library always has some; own packs may add more).
   const build = (tpl: WorkoutTemplate) => {
-    if (!exercises || !recent) return undefined;
-    const plain = buildWorkout(tpl, exercises, knowledgeRules, recent, { level: profile.level });
-    return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, gear) : plain;
+    if (!exercises || !past || !recent) return undefined;
+    const start = `${date}T${times.time}`;
+    const plain = buildWorkout(tpl, exercises, knowledgeRules, recent, {
+      level: profile.level,
+      owned,
+      history: historyFor(
+        { ...(session ? { id: session.id } : {}), profileId: profile.id, start },
+        past,
+        exercises,
+      )(tpl),
+    });
+    return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, owned) : plain;
   };
   const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
     tpl,

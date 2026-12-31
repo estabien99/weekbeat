@@ -9,6 +9,7 @@ import {
   inEasyStart,
   intervalMinutes,
   intervalPhases,
+  gearOf,
   intervalsOf,
   minutePhases,
   roundsOf,
@@ -20,6 +21,7 @@ import {
   type Exercise,
   type Id,
   type Lang,
+  type MixHistory,
   type WorkoutSuggestion,
   type WorkoutTemplate,
 } from '../../core/index.ts';
@@ -33,11 +35,13 @@ import { Chips } from '../components/ui/Chips.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { exerciseHash, useExercises } from '../exerciseLibrary.ts';
+import { localeOf } from '../format.ts';
 import { readySound } from '../intervalClock.ts';
 import { OWN_PLAN_HASH, dayTemplate } from '../ownPlan.ts';
 import { sessionName } from '../sessionName.ts';
 import { LENGTH_CHOICES } from '../workout.ts';
 import { numbersText } from '../workoutNumbers.ts';
+import { meHash } from '../mePages.ts';
 import { useWorkoutSuggestions } from '../workoutSuggestions.ts';
 
 type Mode = 'overview' | 'run' | 'finished';
@@ -322,11 +326,14 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     await fitLength(tpl);
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
   };
-  const mixAgain = async () => {
+  const mixAgain = async (bare?: boolean) => {
     if (!offers || !template) return;
     await chooseMeans(db, session.id, {
       activityTypeId: session.activityTypeId,
-      workout: workoutOf(offers.mix(template, exerciseIds, turn)),
+      workout: {
+        ...workoutOf(offers.mix(template, exerciseIds, turn, bare)),
+        ...(session.workout?.swapped ? { swapped: session.workout.swapped } : {}),
+      },
     });
     setTurn(turn + 1);
     setStatus(t('means.mixed'));
@@ -334,7 +341,12 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const swap = async (from: Exercise, to: Exercise) => {
     await chooseMeans(db, session.id, {
       activityTypeId: session.activityTypeId,
-      workout: { templateId: template!.id, exerciseIds: exerciseIds.map((x) => (x === from.id ? to.id : x)) },
+      workout: {
+        templateId: template!.id,
+        exerciseIds: exerciseIds.map((x) => (x === from.id ? to.id : x)),
+        // What was swapped twice in a row comes last from then on; choosing it again takes that back (#357).
+        swapped: [...(session.workout?.swapped ?? []).filter((x) => x !== to.id), from.id],
+      },
     });
     setStatus(t('means.swapped', { from: from.name[lang], to: to.name[lang] }));
   };
@@ -364,6 +376,16 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   );
   const suggestion = suggestions?.find((s) => s.template.id === template?.id);
   const shortRule = template?.short && knowledgeRules.find((r) => r.id === 'time-efficient-three-movements');
+
+  const why = editable && !ownDay && template && offers && (
+    <WhyMix
+      history={offers.history(template)}
+      list={list}
+      exercises={exercises}
+      clock={againstClock}
+      small={!!inRounds && reps[0] === inRounds.reps[0]?.[0] && inRounds.reps.length > 1}
+    />
+  );
 
   const lengths = inRounds?.lengths ?? LENGTH_CHOICES;
   const preset = lengths.find((c) => c === session.durationMin);
@@ -470,11 +492,23 @@ export function Workout({ sessionId }: { sessionId: Id }) {
             {done && session.workout?.rounds !== undefined && (
               <p className="round-count">{t('rounds.count', { count: session.workout.rounds })}</p>
             )}
+            {why}
             {inRounds && !done && <p>{t('rounds.warmUp')}</p>}
-            {editable && offers && <MixAgain onMix={() => void mixAgain()} />}
+            {editable && offers && (
+              <MixAgain
+                onMix={() => void mixAgain()}
+                onBare={gearOf(ids, exercises).length > 0 ? () => void mixAgain(true) : undefined}
+              />
+            )}
+            {editable && inRounds && offers?.asksGear && (
+              <p className="small">
+                <a href={meHash('gear')}>{t('means.askGear')}</a>
+              </p>
+            )}
             {clockRule && (
               <p className="muted small">
                 {clockRule.summary[lang]}{' '}
+                {inRounds?.clock === 'free' && gearOf(ids, exercises).length > 0 && `${t('means.gearNote')} `}
                 <a href={clockRule.source.url} target="_blank" rel="noopener noreferrer">
                   {t('intervals.source')}
                 </a>
@@ -505,6 +539,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           <section className="card stack" aria-labelledby="workout-exercises">
             <h3 id="workout-exercises">{t('workout.exercises')}</h3>
             {editable && !ownDay && <p className="muted small">{t('workout.turns')}</p>}
+            {why}
             <ol className="workout-list">
               {list.map((e) => (
                 <li key={e.id}>
@@ -570,14 +605,57 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   );
 }
 
+/** What in this mix comes from the person's own history (#357), said only where it is true of this workout. */
+function WhyMix({
+  history: { tired = new Set(), putOff = new Set(), small },
+  list,
+  exercises,
+  clock,
+  small: smallNow,
+}: {
+  history: MixHistory;
+  list: readonly Exercise[];
+  exercises: readonly Exercise[];
+  clock: boolean;
+  small: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const names = new Intl.ListFormat(localeOf(lang), { type: 'conjunction' });
+  const left = exercises.filter((e) => putOff.has(e.id) && !list.includes(e));
+  const lines = [
+    clock && tired.size > 0 && !list.some((e) => e.primary.some((g) => tired.has(g)))
+      ? t('means.why.tired', { list: names.format([...tired].map((g) => t(`muscleGroups.${g}`))) })
+      : '',
+    small && smallNow ? t('means.why.small') : '',
+    left.length > 0 ? t('means.why.putOff', { list: names.format(left.map((e) => e.name[lang])) }) : '',
+  ].filter(Boolean);
+  if (lines.length === 0) return null;
+  return (
+    <div className="mix-why">
+      {lines.map((line, i) => (
+        <p key={line}>
+          {i === 0 && <strong>{t('means.why.title')} </strong>}
+          {line}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 /** The same kind of workout with other exercises (#349), as often as the person likes. */
-function MixAgain({ onMix }: { onMix: () => void }) {
+function MixAgain({ onMix, onBare }: { onMix: () => void; onBare?: (() => void) | undefined }) {
   const { t } = useTranslation();
   return (
     <div className="actions">
       <button type="button" onClick={onMix}>
         {t('means.mix')}
       </button>
+      {onBare && (
+        <button type="button" className="ghost" onClick={onBare}>
+          {t('means.mixBare')}
+        </button>
+      )}
     </div>
   );
 }

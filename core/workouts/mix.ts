@@ -1,13 +1,16 @@
-import type {
-  Exercise,
-  Id,
-  KnowledgeRule,
-  Level,
-  MoveRole,
-  RoundsData,
-  SessionWorkout,
-  WorkoutTemplate,
+import {
+  HOME_GEAR,
+  type Equipment,
+  type Exercise,
+  type Id,
+  type KnowledgeRule,
+  type Level,
+  type MoveRole,
+  type RoundsData,
+  type SessionWorkout,
+  type WorkoutTemplate,
 } from '../model/types.ts';
+import type { MixHistory } from './history.ts';
 
 /**
  * Mixes workouts from the exercise library (#349): a template says which kinds of exercises it wants, the numbers come
@@ -85,13 +88,34 @@ export interface MixOptions {
   /** The person's workouts, latest first: what was in the last one waits where something else fits. */
   recent?: readonly (readonly Id[])[];
   level?: Level | undefined;
+  /** What is at home (#357): some of the workouts then use one kind of it. Nothing to fetch without it. */
+  owned?: readonly Equipment[] | undefined;
+  history?: MixHistory | undefined;
 }
 
-/** Exercises for one of the template's mixes, one per role and never two of the same family. */
-export function mixExercises(
+/** So many tries to find a mix that leaves the muscle groups of the day before alone. */
+const TRIES = 8;
+
+/**
+ * Exercises for one of the template's mixes, one per role and never two of the same family. With muscle groups at work
+ * the day before, the first of a few mixes that uses them least.
+ */
+export function mixExercises(mixes: readonly (readonly MoveRole[])[], options: MixOptions): Id[] {
+  const tired = options.history?.tired;
+  const strain = (list: readonly Exercise[]) => list.filter((e) => e.primary.some((g) => tired?.has(g))).length;
+  let best = draw(mixes, options, options.seed);
+  for (let i = 1; i < TRIES && strain(best) > 0; i++) {
+    const next = draw(mixes, options, options.seed + i * 7919);
+    if (next.length >= best.length && strain(next) < strain(best)) best = next;
+  }
+  return best.map((e) => e.id);
+}
+
+function draw(
   mixes: readonly (readonly MoveRole[])[],
-  { exercises, seed, recent = [], level }: MixOptions,
-): Id[] {
+  { exercises, recent = [], level, owned = [], history }: MixOptions,
+  seed: number,
+): Exercise[] {
   const random = randomFrom(seed);
   const beginner = level === 'beginner';
   const byId = new Map(exercises.map((e) => [e.id, e]));
@@ -99,28 +123,50 @@ export function mixExercises(
     exercises.flatMap((e) => (e.easierId && byId.get(e.easierId)?.variantOf === e.id ? [e.easierId] : [])),
   );
   // Beginners get the easier form of an exercise, everyone else the exercise itself (the page names the easier one).
-  const pool = exercises.filter(
+  const suits = exercises.filter(
     (e) =>
-      e.equipment.every((q) => q === 'none' || q === 'mat') &&
       // A harder form is a step the person takes themselves, never a surprise (#105).
       !(e.variantOf && e.easierId === e.variantOf) &&
       (beginner ? !(e.easierId && byId.has(e.easierId)) : !easierForms.has(e.id)),
   );
+  const bare = (e: Exercise) => e.equipment.every((q) => q === 'none' || q === 'mat');
+  const uses = (e: Exercise, gear: Equipment) =>
+    e.equipment.includes(gear) && e.equipment.every((q) => q === 'none' || q === 'mat' || q === gear);
+  const roles = shuffled(mixes, random)[0] ?? [];
+  // One kind of gear at most, so nobody changes it while the clock runs. Beginners learn moves with weights in sets
+  // first, without a clock (a product choice).
+  const kinds = beginner
+    ? []
+    : HOME_GEAR.filter((g) => owned.includes(g) && suits.some((e) => uses(e, g) && roles.includes(roleOf(e)!)));
+  // Without gear there is nothing to draw, so those mixes stay what they were.
+  const gear = kinds.length > 0 ? kinds[Math.floor(random() * (kinds.length + 1))] : undefined;
+  const pool = suits.filter((e) => bare(e) || (gear !== undefined && uses(e, gear)));
   const last = new Set(recent[0] ?? []);
   const family = (e: Exercise) => e.variantOf ?? e.id;
   const picked: Exercise[] = [];
-  for (const role of shuffled(mixes, random)[0] ?? []) {
+  let geared = gear === undefined;
+  for (const role of roles) {
     const fits = shuffled(pool, random).filter(
       (e) => roleOf(e) === role && !picked.some((p) => family(p) === family(e)),
     );
-    const next = fits.find((e) => !last.has(e.id)) ?? fits[0];
-    if (next) picked.push(next);
+    // The gear is used at least once; after that it is one of many.
+    const first = geared ? [] : fits.filter((e) => uses(e, gear!) && !history?.putOff?.has(e.id));
+    const choice = first.length > 0 ? first : fits;
+    // Last in line: what the person keeps leaving out, then tired muscles, then the exercises of the last workout.
+    const wait = (e: Exercise) =>
+      (history?.putOff?.has(e.id) ? 4 : 0) +
+      (e.primary.some((g) => history?.tired?.has(g)) ? 2 : 0) +
+      (last.has(e.id) ? 1 : 0);
+    const [next] = [...choice].sort((a, b) => wait(a) - wait(b));
+    if (!next) continue;
+    picked.push(next);
+    geared ||= uses(next, gear!);
   }
-  return picked.map((e) => e.id);
+  return picked;
 }
 
-/** The repetitions of a round: beginners get the gentlest set of the rule, others one of its sets. */
-export function mixReps(data: RoundsData, count: number, seed: number, level?: Level): number[] {
-  const set = level === 'beginner' ? 0 : Math.floor(randomFrom(seed ^ 0x5bd1e995)() * data.reps.length);
+/** The repetitions of a round: beginners get the gentlest set of the rule, others one of its sets. `small`: the gentlest too. */
+export function mixReps(data: RoundsData, count: number, seed: number, level?: Level, small?: boolean): number[] {
+  const set = level === 'beginner' || small ? 0 : Math.floor(randomFrom(seed ^ 0x5bd1e995)() * data.reps.length);
   return data.reps[set]!.slice(0, count);
 }
