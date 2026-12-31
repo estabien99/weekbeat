@@ -3,6 +3,8 @@ import type { IsoDate, Lang, Profile } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { localeOf } from '../format.ts';
 import { shortName } from '../shortName.ts';
+import { templateOf } from '../planTurn.ts';
+import type { SportDay } from '../sportDays.ts';
 import type { RoutineDays } from '../useRoutineDays.ts';
 import { nextDays } from '../whenDays.ts';
 import { WhenDays } from './WhenDays.tsx';
@@ -15,6 +17,8 @@ export function RoutineSessions({ profile, today, state }: { profile: Profile; t
   const activity = activityCatalogue.find((a) => a.id === state.activityTypeId);
   if (!activity) return null;
   const name = shortName(activity.name[lang]);
+  // A plan says which workout it is (#351).
+  const nameOf = (d: SportDay) => templateOf(d.plan?.workout.templateId)?.name[lang] ?? name;
   return (
     <WhenDays
       profile={profile}
@@ -28,7 +32,7 @@ export function RoutineSessions({ profile, today, state }: { profile: Profile; t
         {state.days.map((d) => (
           <p key={d.on}>
             {t('routine.day', {
-              name,
+              name: nameOf(d),
               day: day.format(new Date(`${d.on}T12:00`)),
               time: d.time,
               count: d.durationMin,

@@ -1627,7 +1627,7 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.path).click();
       await expect(goalOf(page).getByRole('button', { name: t.mixer.aim })).toBeVisible();
       await expect(page.locator('.stage.plain')).toBeVisible();
-      await expect(page.locator('.shelf')).toHaveCount(2);
+      await expect(page.locator('.shelf')).toHaveCount(3);
       await expect(page.getByRole('link', { name: t.crate.track.title })).toHaveCount(0);
       await check('5z-plain-discover');
 
@@ -5341,7 +5341,7 @@ for (const lang of ['de', 'en'] as const) {
 
     // The shelves: one for each place, each record once. A bar of the week puts what brings it in front.
     const crate = crateOf(page);
-    await expect(crate.locator('.shelf')).toHaveCount(5);
+    await expect(crate.locator('.shelf')).toHaveCount(6);
     const names = await crate.locator('.crate-cover strong').allInnerTexts();
     expect(new Set(names).size).toBe(names.length);
     await expect(crate.locator('.crate-cover.hit')).toHaveCount(0);
@@ -6984,6 +6984,86 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.getByRole('status').filter({ hasText: flexible })).toBeVisible();
     await page.reload();
     await expect(page.locator('.week-pads')).toBeVisible();
+    await expect(waits).toHaveCount(0);
+  });
+
+  test(`a workout plan goes from its shelf into the week, brings its workouts and ends (${lang})`, async ({
+    page,
+  }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    const plan = lang === 'de' ? 'Sechs Wochen stärker' : 'Six weeks stronger';
+    const short = lang === 'de' ? 'Kurz und rund' : 'Short and complete';
+    const crate = crateOf(page);
+    await runSetup(page, lang, [['monday', 'evening']], ['run']);
+    await clear(page, 'plannedSessions');
+    await page.goto('/#/pfad');
+    await page.reload();
+    await expect(page.locator('[data-shelf="plan"] .crate-cover')).toHaveCount(2);
+    await pullRecord(page, plan);
+    // All of its weeks, and this week's days with their workout, before anything is saved.
+    await expect(crate.locator('.plan-weeks > li')).toHaveCount(4);
+    await expect(crate.locator('.when [role="status"]')).toContainText(short);
+    const plug = crate.getByRole('button', { name: t.mixer.plugIn });
+    await expect(plug).toBeEnabled();
+    expect((await rows<object>(page, 'plannedSessions')).length).toBe(0);
+    await check('45a-plan-out');
+    await plug.click();
+    await expect(display(page)).toContainText(t.plans.week.replace('{{n}}', '1').replace('{{count}}', '6'));
+    await check('45b-plan-on-stage');
+    const planned = await rows<{ start: string; durationMin: number; workout?: { exerciseIds: string[] } }>(
+      page,
+      'plannedSessions',
+    );
+    expect(planned.map((s) => [s.durationMin, s.workout?.exerciseIds.length])).toEqual([
+      [15, 3],
+      [15, 3],
+    ]);
+    expect(planned.every((s) => s.start < '2026-11-23')).toBe(true);
+    await tab(page, t.nav.week).click();
+    await expect(page.locator('.lane-routine')).toHaveText(t.routine.of.replace('{{name}}', plan));
+    await expect(page.locator('.lane-kinds')).toContainText(short);
+    await check('45c-plan-week');
+
+    // The first week is done: the next one waits for its days, with other workouts.
+    const { id } = await firstRow<{ id: string }>(page, 'profiles');
+    const log = (day: string) => ({
+      id: `log-${day}`,
+      profileId: id,
+      activityTypeId: 'bodyweight-moderate',
+      start: `${day}T18:00`,
+      durationMin: 20,
+      source: 'manual',
+    });
+    await clear(page, 'plannedSessions');
+    await seed(page, { loggedActivities: ['2026-11-18', '2026-11-20'].map(log) });
+    await page.clock.setFixedTime(new Date(2026, 10, 23, 9, 0));
+    await page.reload();
+    const waits = page.locator('.routine-waits');
+    await expect(waits).toContainText(
+      t.plans.next.split('{{title}}')[0]!.replace('{{n}}', '2').replace('{{count}}', '6'),
+    );
+    await expect(waits.getByRole('status')).toContainText(lang === 'de' ? 'Ganzkörper ohne alles' : 'nothing needed');
+    await check('45d-plan-next-week');
+    await waits.getByRole('button', { name: t.week.lane.takeLabel.replace('{{name}}', plan) }).click();
+    await expect(waits).toHaveCount(0);
+
+    // After the last week it says that it is over and is put away.
+    await clear(page, 'plannedSessions');
+    await seed(page, {
+      loggedActivities: ['11-24', '11-26', '12-01', '12-03', '12-08', '12-10', '12-15', '12-17', '12-22', '12-24'].map(
+        (d) => log(`2026-${d}`),
+      ),
+    });
+    await page.clock.setFixedTime(new Date(2026, 11, 28, 9, 0));
+    await page.reload();
+    await expect(waits).toContainText(t.plans.overTitle.replace('{{name}}', plan));
+    await check('45e-plan-over');
+    await waits.getByRole('button', { name: t.plans.away }).click();
     await expect(waits).toHaveCount(0);
   });
 }

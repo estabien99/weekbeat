@@ -1,4 +1,5 @@
 import type { Path } from '../model/types.ts';
+import { PLANS } from './plans.ts';
 
 /**
  * Paths that ship with the app (#66, #107). Every step names the knowledge rules it is built on (paths.test.ts
@@ -271,6 +272,7 @@ export const PATHS: readonly Path[] = [
       },
     ],
   },
+  ...PLANS,
 ];
 
 /**

@@ -31,6 +31,7 @@ import type { Pad } from './mixer.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
 import { meHash } from './mePages.ts';
 import { isPlain } from './plain.ts';
+import { planLength } from './planTurn.ts';
 import type { PathWorld } from './practiceData.ts';
 import { playsSport } from './sport.ts';
 import { STORIES } from './stories/index.ts';
@@ -247,7 +248,8 @@ export function crateOf({
     ...(session ? { session } : {}),
   };
   const pool = (r: CrateRecord) => r.kind === 'journey' && poolJourney(r.journey);
-  const long = routines.filter((r) => r.path.kind !== 'micro');
+  const long = routines.filter((r) => (r.path.kind ?? 'long') === 'long');
+  const plans = routines.filter((r) => r.path.kind === 'plan' && !sits);
   const breaks = routines.filter((r) => r.path.kind === 'micro');
   const first = <T>(list: readonly T[]) => list.slice(0, 1);
   return {
@@ -270,7 +272,7 @@ export function crateOf({
       ...big,
       ...long.filter((r) => OUTSIDE_ROUTINES.has(r.path.id)),
     ],
-    big: [...big, ...year, ...number, ...stories, ...journeyRecords.filter(pool), ...long, ...block],
+    big: [...big, ...year, ...number, ...stories, ...journeyRecords.filter(pool), ...plans, ...long, ...block],
     together: [meet, ...journeyRecords.filter(pool), ...(world.coop ? long : [])],
     music: plain
       ? []
@@ -317,7 +319,10 @@ export function recordHint(
   if (r.kind === 'journey') return { text: t('crate.skill') };
   if (r.kind === 'sport')
     return { text: t(profile.hobbies.includes(r.activity.id) ? 'crate.sport.rests' : 'crate.sport.tag') };
-  return r.kind === 'routine' ? { text: t('mixer.routine') } : undefined;
+  if (r.kind !== 'routine') return undefined;
+  return {
+    text: r.path.kind === 'plan' ? t('plans.length', { count: planLength(r.path) }) : t('mixer.routine'),
+  };
 }
 
 export const gearText = (gear: readonly Equipment[], t: TFunction, lang: Lang): string =>
@@ -381,11 +386,11 @@ export function recordText(record: CrateRecord, t: TFunction, lang: Lang): Recor
       return {
         title: record.path.name[lang],
         does: record.path.summary[lang],
-        feeds: t(record.path.kind === 'micro' ? 'crate.routine.breaks' : 'crate.routine.feeds'),
+        feeds: t(`crate.routine.${{ micro: 'breaks', long: 'feeds', plan: 'plan' }[record.path.kind ?? 'long']}`),
         opens:
           forks.length > 0
             ? t('crate.routine.fork', { names: forks.map((j) => j.name[lang]).join(', ') })
-            : t('crate.routine.opens'),
+            : t(record.path.kind === 'plan' ? 'crate.routine.planOpens' : 'crate.routine.opens'),
       };
     }
     case 'sport':

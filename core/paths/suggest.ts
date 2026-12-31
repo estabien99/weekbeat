@@ -62,7 +62,8 @@ const BOUT_RULE = 'who-any-bout-counts';
 export function suggestPaths(input: SuggestInput): PathSuggestion[] {
   const { profile, paths, catalogue, rules, today } = input;
   if (isPaused(profile, today)) return [];
-  const free = paths.filter((p) => !input.walkedPathIds.includes(p.id));
+  // A plan is picked, never suggested: it asks for more than one step (#351).
+  const free = paths.filter((p) => p.kind !== 'plan' && !input.walkedPathIds.includes(p.id));
   const activities = new Map(catalogue.map((a) => [a.id, a]));
   const own = input.logs.filter((l) => l.profileId === profile.id);
   const sessions = mergedSessions(own, input.planned ?? []).flatMap((s) => {

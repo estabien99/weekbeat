@@ -56,6 +56,7 @@ import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
 import { recordName } from './families.ts';
 import { padOfSport } from './sport.ts';
+import { planLength, planWeek } from './planTurn.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
 
@@ -72,7 +73,13 @@ type Kinds =
   | { kind: 'long'; way?: WayWeek }
   | { kind: 'skill'; name: I18nText; step?: number; of: number; fork?: true }
   | { kind: 'block'; name?: I18nText }
-  | { kind: 'rhythm'; enrollment: PathEnrollment; name: I18nText }
+  | {
+      kind: 'rhythm';
+      enrollment: PathEnrollment;
+      name: I18nText;
+      /** A plan over a few weeks (#351): which week it is; none once it is done. */
+      weeks?: { n: number | undefined; of: number };
+    }
   | { kind: 'goal'; progress: GoalProgress; several: boolean; paused: boolean }
   | { kind: 'big'; goal: BigGoal; way: WayWeek[] }
   /** So much in a year or so many repetitions; only counted, never planned. */
@@ -268,6 +275,7 @@ export function mixerOf(input: MixerInput): Mixer {
   });
   const long = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind);
   const micro = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind, 'micro');
+  const plan = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind, 'plan');
   if (focus) {
     const { journey, run, progress } = focus;
     const at = progress.current;
@@ -384,13 +392,21 @@ export function mixerOf(input: MixerInput): Mixer {
     wires.push(['mini', 'block']);
   }
   for (const [id, enrollment] of [
+    ['plan', plan],
     ['rhythm', long],
     ['breaks', micro],
   ] as const) {
     const path = enrollment && pathById(enrollment.pathId);
     if (!path) continue;
-    pads.push({ id, row: 'grows', kind: 'rhythm', enrollment, name: path.name });
     const progress = pathProgress(pathInputFor(world, profile, enrollment, path, today));
+    pads.push({
+      id,
+      row: 'grows',
+      kind: 'rhythm',
+      enrollment,
+      name: path.name,
+      ...(path.kind === 'plan' ? { weeks: { n: planWeek(progress), of: planLength(path) } } : {}),
+    });
     const step = progress.current === undefined ? undefined : progress.steps[progress.current]!.step.goal;
     if (!step) continue;
     for (const s of sports) if (feedsStep(s, step)) wires.push([`sport:${s.id}`, id]);

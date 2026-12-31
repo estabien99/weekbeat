@@ -877,15 +877,24 @@ export interface Path {
   name: I18nText;
   /** One line on what the path is for. */
   summary: I18nText;
-  /** `micro`: a path of micro sessions (#107). A person walks one long and one micro path at a time. */
-  kind?: 'long' | 'micro';
+  /**
+   * `micro`: a path of micro sessions (#107); `plan`: workouts over a few weeks (#351). A person walks one of each kind
+   * at a time, side by side.
+   */
+  kind?: PathKind;
   steps: PathStep[];
 }
+
+export type PathKind = 'long' | 'micro' | 'plan';
 
 export interface PathStep {
   id: Id;
   title: I18nText;
   goal: PathStepGoal;
+  /** Plans (#351): the workout templates that take turns in this step. */
+  workouts?: Id[];
+  /** Plans: about how long a session is; a person's shorter time always goes first. */
+  minutes?: number;
   /** Knowledge rules the step is built on (rules.test.ts-style check in core/paths). */
   ruleIds: Id[];
 }

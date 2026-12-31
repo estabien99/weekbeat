@@ -92,14 +92,18 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
     case 'rhythm':
       return {
         title: pad.name[lang],
-        sub: t('mixer.routine'),
+        sub: pad.weeks
+          ? pad.weeks.n === undefined
+            ? t('plans.over')
+            : t('plans.week', { n: pad.weeks.n, count: pad.weeks.of })
+          : t('mixer.routine'),
         about: [
           rhythmLine(t, lang, { world, profile, today }, pad.enrollment)?.text,
           pad.enrollment.coopId && t('path.coop.leaveNote'),
         ]
           .filter(Boolean)
           .join(' '),
-        link: { href: RHYTHM_HASH, label: t('path.rhythm.open') },
+        link: { href: RHYTHM_HASH, label: t(pad.weeks ? 'plans.open' : 'path.rhythm.open') },
       };
     case 'goal': {
       const { goal, done } = pad.progress;

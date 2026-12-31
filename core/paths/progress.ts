@@ -35,6 +35,8 @@ export interface StepProgress {
   weeksMet?: number;
   /** Weekly goals, current step only: this week's days or minutes toward the target (co-op: the person's own). */
   thisWeek?: { done: number; target: number };
+  /** Current step only: the first day that counts for it; a plan's next step begins on a Monday (#351). */
+  opensOn?: IsoDate;
 }
 
 export interface PathProgress {
@@ -228,11 +230,12 @@ export function pathProgress(input: PathInput): PathProgress {
     }
     if (doneOn) {
       steps.push({ step, state: 'done', doneOn, weeksMet });
-      opens = addDays(doneOn, 1);
+      // The weeks of a plan are whole ones, so what is left of this week stays free.
+      opens = path.kind === 'plan' ? addDays(mondayOf(doneOn), 7) : addDays(doneOn, 1);
     } else {
       const week = mondayOf(today);
       const done = perMember[0]!.find((w) => w.week === week)?.amount ?? 0;
-      steps.push({ step, state: 'now', weeksMet, thisWeek: { done, target } });
+      steps.push({ step, state: 'now', weeksMet, thisWeek: { done, target }, opensOn: from });
       opens = undefined;
     }
   }
@@ -250,7 +253,8 @@ export function refresherOf(
   input: PathInput,
   progress: PathProgress,
 ): { step: PathStep; offered: boolean; progress?: StepProgress } | undefined {
-  if (!progress.finished) return undefined;
+  // A plan has an end; it can simply be plugged in again.
+  if (!progress.finished || input.path.kind === 'plan') return undefined;
   const weekly = input.path.steps.filter((s) => ['days', 'minutes', 'micro'].includes(s.goal.kind));
   const step = weekly.at(-1) ?? input.path.steps.at(-1);
   const finishedOn = progress.steps.at(-1)?.doneOn;

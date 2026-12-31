@@ -1,26 +1,40 @@
 import { useEffect, useState } from 'react';
 import type { Id, IsoDate, PathStepGoal, Profile } from '../core/index.ts';
 import { localDateTime } from './format.ts';
+import type { PlanTurn } from './planTurn.ts';
 import type { PathWorld } from './practiceData.ts';
-import { activitiesFor, suggestRoutineDays } from './routineDays.ts';
+import { activitiesFor, planWorkouts, standsFor, suggestPlanDays, suggestRoutineDays } from './routineDays.ts';
 import { sportDay, type SportDay } from './sportDays.ts';
 
-/** The sessions of a routine's step: the days the calendar suggests until the person picks others (#345). */
+const NONE: readonly SportDay[] = [];
+
+/** The sessions of a step: the days the calendar suggests until the person picks others (#345). */
 export function useRoutineDays(
   profile: Profile,
   today: IsoDate,
   goal: PathStepGoal | undefined,
   world: Pick<PathWorld, 'planned' | 'logs'>,
+  /** Only for a plan over a few weeks (#351): its sessions come with a workout. */
+  turn?: PlanTurn,
+  /** The person has just asked for it. */
+  asked = false,
 ) {
-  const [found, setFound] = useState<readonly SportDay[]>([]);
+  const [found, setFound] = useState<readonly SportDay[]>(NONE);
   const [on, setOn] = useState<readonly IsoDate[]>([]);
   const [touched, setTouched] = useState(false);
-  const works = !!goal && activitiesFor(goal, profile).length > 0;
+  /** The picked days with their workouts, and which days those were made for. */
+  const [mixed, setMixed] = useState<{ key: string; days: readonly SportDay[] }>({ key: '', days: NONE });
+  const works = !!goal && (turn ? !!standsFor(turn.step) : activitiesFor(goal, profile).length > 0);
   const [looking, setLooking] = useState(works);
   useEffect(() => {
     if (!goal || !works) return undefined;
     let open = true;
-    void suggestRoutineDays(profile, goal, world, today, localDateTime(new Date()))
+    const now = localDateTime(new Date());
+    void (
+      turn
+        ? suggestPlanDays(profile, turn, world, today, now, asked)
+        : suggestRoutineDays(profile, goal, world, today, now)
+    )
       .then((days) => {
         if (!open) return;
         setFound(days);
@@ -35,7 +49,7 @@ export function useRoutineDays(
   }, []);
   const activityTypeId: Id | undefined =
     found.find((d) => d.offer)?.offer?.session.activityTypeId ??
-    (goal && works ? activitiesFor(goal, profile)[0]!.id : undefined);
+    (goal && works ? (turn ? standsFor(turn.step) : activitiesFor(goal, profile)[0]!.id) : undefined);
   const missing = on.find((d) => !found.some((f) => f.on === d));
   useEffect(() => {
     if (!missing || !activityTypeId) return undefined;
@@ -47,15 +61,30 @@ export function useRoutineDays(
       open = false;
     };
   }, [missing, profile, activityTypeId]);
+  const days = found.filter((f) => on.includes(f.on)).sort((a, b) => a.on.localeCompare(b.on));
+  const key = missing === undefined ? days.map((d) => d.on).join() : '';
+  const mixes = !!turn && key !== '' && mixed.key !== key;
+  useEffect(() => {
+    if (!turn || !mixes) return undefined;
+    let open = true;
+    void planWorkouts(profile, turn, days, today, localDateTime(new Date())).then(
+      (list) => open && setMixed({ key, days: list }),
+    );
+    return () => {
+      open = false;
+    };
+    // The key says which days they are.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, mixes]);
   return {
     activityTypeId,
     on,
-    pick: (days: readonly IsoDate[]) => {
+    pick: (picked: readonly IsoDate[]) => {
       setTouched(true);
-      setOn(days);
+      setOn(picked);
     },
-    days: found.filter((f) => on.includes(f.on)).sort((a, b) => a.on.localeCompare(b.on)),
-    busy: looking || missing !== undefined,
+    days: turn ? (mixes || key === '' ? NONE : mixed.days) : days,
+    busy: looking || missing !== undefined || mixes,
     suggested: !touched && on.length > 0,
   };
 }

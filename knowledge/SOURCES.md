@@ -198,3 +198,8 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   not sourced: which exercises go together (`core/workouts/mix.ts`), that the hardest one gets the fewest repetitions,
   8 and 12 minutes for an EMOM, several exercises in one Tabata instead of one a day, "hard, but at your own pace" instead of
   "all-out", and the easier forms with the smallest numbers for beginners. The planner never plans these by itself.
+- **Workout plans over a few weeks (#351, 31.12.2026):** no new source; every step names its rules in
+  `core/paths/plans.ts`. The days are two a week (`acsm-strength-two-sessions`, `hard-sessions-two`) or one to begin with
+  (`who-start-small`), the easy week comes after five weeks of strength (`deload-strength`, expert consensus). Ours, not
+  sourced: how many weeks a plan has, 15, 25 and 40 minutes, which workouts take turns, and growing by a longer workout
+  instead of by a percentage (`progression-no-proven-cap`: there is no proven weekly limit).
