@@ -43,7 +43,7 @@ type Rest = [today: IsoDate, logs: readonly LoggedActivity[], planned: readonly 
 const activityOf = (id: string) => activityCatalogue.find((a) => a.id === id);
 
 /** What is done and what is still ahead in a week, one entry per session. */
-function entriesOf(
+export function entriesOf(
   profile: Profile,
   weekStart: IsoDate,
   today: IsoDate,
@@ -99,17 +99,6 @@ export function aimWeek(profile: Profile, weekStart: IsoDate, ...rest: Rest): Ai
   }));
 }
 
-/** What else is in the week next to the parts of the goal: there because the person likes it. */
-export function besideAim(
-  parts: readonly AimPartWeek[],
-  profile: Profile,
-  weekStart: IsoDate,
-  ...rest: Rest
-): WeekEntry[] {
-  if (parts.length === 0) return [];
-  return entriesOf(profile, weekStart, ...rest).filter((e) => !parts.some((p) => serves(p)(e)));
-}
-
 /** What counts for a goal without parts: this week's practice days of a skill, or how far a number is. */
 export type AimNow =
   | { kind: 'skill'; done: number; ahead: number; /** Taken out for now. */ rests: boolean }
@@ -122,28 +111,43 @@ export function aimNow(
   { sets, sessions, snacks, logs, runs }: AimFacts & { snacks: readonly PlannedSnack[] },
 ): AimNow | undefined {
   const { aim } = profile;
-  if (aim?.kind === 'skill') {
-    const journey = journeys.find((j) => j.id === aim.journeyId);
-    if (!journey) return undefined;
-    const steps = [...journey.steps, ...(journey.fork?.branches ?? []).flatMap((b) => b.steps)];
-    const has = (id: string | undefined) => steps.some((s) => s.exerciseId === id);
-    const week = new Set(stripDays(weekStart));
-    const inWeek = (days: readonly string[]) => days.map((d) => d.slice(0, 10)).filter((d) => week.has(d));
-    const done = new Set([
-      ...inWeek(sets.filter((s) => has(s.exerciseId)).map((s) => s.at)),
-      ...inWeek(sessions.filter((s) => s.status === 'done' && s.workout?.exerciseIds.some(has)).map((s) => s.start)),
-    ]);
-    const ahead = new Set(inWeek(snacks.filter((s) => has(s.exerciseId)).map((s) => s.on)));
-    const rests = !!runs.find((r) => r.journeyId === journey.id)?.resting;
-    return {
-      kind: 'skill',
-      rests,
-      done: done.size,
-      ahead: [...ahead].filter((d) => d >= today && !done.has(d)).length,
-    };
-  }
+  if (aim?.kind === 'skill')
+    return aim.journeyId ? skillDays(aim.journeyId, weekStart, today, { sets, sessions, snacks, runs }) : undefined;
   const goal = aim?.collectId && profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (!goal) return undefined;
   const { done } = collectProgress(goal, collectInput(profile, today, { logs, sets, blocks: [] }));
   return { kind: 'number', done, target: goal.target };
+}
+
+/** Whether an exercise is a step of the journey. */
+export const stepOf = (journeyId: Id | undefined): ((exerciseId: Id | undefined) => boolean) => {
+  const journey = journeys.find((j) => j.id === journeyId);
+  const steps = [...(journey?.steps ?? []), ...(journey?.fork?.branches ?? []).flatMap((b) => b.steps)];
+  return (id) => steps.some((s) => s.exerciseId === id);
+};
+
+/** This week's practice days of a journey. */
+export function skillDays(
+  journeyId: Id,
+  weekStart: IsoDate,
+  today: IsoDate,
+  { sets, sessions, snacks, runs }: Pick<AimFacts, 'sets' | 'sessions' | 'runs'> & { snacks: readonly PlannedSnack[] },
+): Extract<AimNow, { kind: 'skill' }> | undefined {
+  const journey = journeys.find((j) => j.id === journeyId);
+  if (!journey) return undefined;
+  const has = stepOf(journeyId);
+  const week = new Set(stripDays(weekStart));
+  const inWeek = (days: readonly string[]) => days.map((d) => d.slice(0, 10)).filter((d) => week.has(d));
+  const done = new Set([
+    ...inWeek(sets.filter((s) => has(s.exerciseId)).map((s) => s.at)),
+    ...inWeek(sessions.filter((s) => s.status === 'done' && s.workout?.exerciseIds.some(has)).map((s) => s.start)),
+  ]);
+  const ahead = new Set(inWeek(snacks.filter((s) => has(s.exerciseId)).map((s) => s.on)));
+  const rests = !!runs.find((r) => r.journeyId === journey.id)?.resting;
+  return {
+    kind: 'skill',
+    rests,
+    done: done.size,
+    ahead: [...ahead].filter((d) => d >= today && !done.has(d)).length,
+  };
 }

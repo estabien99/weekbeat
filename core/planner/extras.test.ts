@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedSession } from '../model/types.ts';
-import { extraIdeas, startsOn } from './extras.ts';
+import { extraIdeas, gapIdeas, startsOn } from './extras.ts';
 import { home, input, profile } from './fixtures.ts';
 import { planWeek } from './plan.ts';
 import type { PlanInput } from './types.ts';
@@ -75,5 +75,49 @@ describe('ideas for free days, only when asked (#332)', () => {
     expect(on('2026-11-28')).toEqual(['18:00', '11:00']);
     const daylight = ['27', '28', '29'].map((d) => ({ date: `2026-11-${d}`, sunrise: '07:50', sunset: '16:20' }));
     expect(text(full({ availability: [], daylight }, { hobbies: ['mtb'] }))).toContain('2026-11-28 mtb');
+  });
+});
+
+describe('what brings a missing part of the goal (#339)', () => {
+  const strength = { id: 'strength' as const, target: 1 };
+  const aim = { id: 'aim', kind: 'fitter' as const, since: '2026-11-16' };
+  const open = (own: object = {}, over: Partial<PlanInput> = {}) =>
+    input({
+      profiles: [profile({ hobbies: ['jogging', 'bodyweight-moderate'], aim, ...own })],
+      programmes: [],
+      places: [home],
+      anchors: [session('jogging', '2026-11-25', { status: 'done' })],
+      ...over,
+    });
+  const gap = (i: PlanInput) => gapIdeas(i, { profileId: 'p-a', now, part: strength });
+
+  it('offers only what serves the part, on free days from now on, a few to look through', () => {
+    const all = gap(open());
+    expect(all.length).toBeGreaterThan(1);
+    expect(all.length).toBeLessThanOrEqual(6);
+    for (const s of all) {
+      expect(['bodyweight-moderate', 'bodyweight-vigorous', 'weight-training', 'yoga', 'pilates']).toContain(
+        s.activityTypeId,
+      );
+      expect(s.start > now && s.start.slice(0, 10) !== '2026-11-25').toBe(true);
+      expect(s.status).toBe('proposed');
+    }
+    expect(new Set(all.map((s) => `${s.start.slice(0, 10)} ${s.activityTypeId}`)).size).toBe(all.length);
+  });
+
+  it('starts with what the plan proposes for the part', () => {
+    const planned = planWeek({ ...open(), notBefore: now }).proposals.find((p) =>
+      p.session.activityTypeId.startsWith('bodyweight'),
+    );
+    expect(planned).toBeDefined();
+    expect(gap(open())[0]).toEqual(planned!.session);
+  });
+
+  it('works without usual times, and keeps rest days and the weekly maximum', () => {
+    expect(gap(open({}, { availability: [] })).length).toBeGreaterThan(0);
+    const restDays = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
+    expect(gap(open({ restDays }))).toEqual([]);
+    expect(gap(open({ game: { enabled: true, weeklyMaxSessions: 1 } }))).toEqual([]);
+    expect(gapIdeas(open(), { profileId: 'nobody', now, part: strength })).toEqual([]);
   });
 });

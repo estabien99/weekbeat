@@ -1,86 +1,161 @@
 import { useTranslation } from 'react-i18next';
+import { lanesOf, type DayLine, type Lane } from '../lanes.ts';
+import { shortName } from '../shortName.ts';
 import { DayMark, type DayLook } from './ui/DayMark.tsx';
+import { RecordCover } from './ui/RecordCover.tsx';
 
-/** What a day of the week says: a session (then with its `name`), or what is possible. */
-export interface DayLine {
+/** What a record brings, in words; `goal`: the goal in front asks for it. */
+export interface LaneEffect {
+  id: string;
   text: string;
-  name?: string;
-  /** When and how long, or that it is done; the rest of `text` next to the name. */
-  info?: string;
-  look: DayLook;
 }
 
-/** Rows that fit on a phone; what comes after them shares the last one. */
-const MAX_ROWS = 6;
-/** Below the days, every activity has a line for its name and one for its pads. */
+/** Below the days, every record has a line for its name and one for its pads. */
 const padRow = (row: number) => row * 2 + 3;
-const ORDER: DayLook[] = ['none', 'possible', 'planned', 'open', 'done'];
+const ORDER: DayLook[] = ['none', 'missed', 'possible', 'planned', 'open', 'done'];
 
 /**
- * The week as a drum pattern: a row of pads for every activity, a column for every day. A day is one button, and says
- * the same in words as the rows of the other looks.
+ * The week as a drum pattern: a row of pads for every record, a column for every day. A day is one button, and says
+ * the same in words as the rows of the other looks. The row's name says what the record brings and how it stands.
  */
 export function WeekPads({
   days,
   selected,
   onPick,
+  effects,
+  helps,
+  onTake,
+  onDrop,
 }: {
   days: { iso: string; isToday: boolean; short: string; long: string; free: boolean; lines: DayLine[] }[];
   selected: string;
   onPick: (iso: string) => void;
+  /** What the record brings. */
+  effects: (line: DayLine) => LaneEffect[];
+  helps: (line: DayLine) => boolean;
+  /** Takes or drops everything that is only suggested in this row. */
+  onTake: (name: string) => void;
+  onDrop: (name: string) => void;
 }) {
   const { t } = useTranslation();
-  const names = [...new Set(days.flatMap((d) => d.lines.flatMap((l) => l.name ?? [])))];
-  const shared = names.length > MAX_ROWS;
-  const own = shared ? names.slice(0, MAX_ROWS - 1) : names;
-  const rows = shared ? [...own, t('week.padsMore')] : own.length > 0 ? own : [t('week.padsNone')];
-  const lookOf = (lines: DayLine[], row: number): DayLook | undefined =>
-    lines
-      .filter((l) => l.name && (row < own.length ? l.name === own[row] : !own.includes(l.name)))
-      .map((l) => l.look)
-      .sort((a, b) => ORDER.indexOf(b) - ORDER.indexOf(a))[0];
+  const more = t('week.padsMore');
+  const lanes = lanesOf(days, more);
+  const rows: Lane[] = lanes.length > 0 ? lanes : [{ name: t('week.padsNone'), lines: [] }];
+  const waiting = lanes.filter((l) => l.name !== more && l.lines.some((x) => x.look === 'possible'));
+  const lineOf = (lines: readonly DayLine[], lane: Lane): DayLine | undefined =>
+    lines.filter((l) => lane.lines.includes(l)).sort((a, b) => ORDER.indexOf(b.look) - ORDER.indexOf(a.look))[0];
+  const small = (lane: Lane) => lane.name !== more && lane.lines.length > 0 && lane.lines.every((l) => l.small);
+  const stands = (lane: Lane) => {
+    const count = (look: DayLook) => lane.lines.filter((l) => l.look === look).length;
+    return [
+      ...(count('done') > 0 ? [t('week.sum.done', { count: count('done') })] : []),
+      ...(count('planned') > 0 ? [t('week.sum.planned', { count: count('planned') })] : []),
+      ...(count('possible') > 0 ? [t('week.lane.waits', { count: count('possible') })] : []),
+      ...(count('open') > 0 ? [t('week.open')] : []),
+      ...(count('missed') === lane.lines.length && lane.lines.length > 0 ? [t('week.fellOut')] : []),
+    ].join(' · ');
+  };
+  // Only what is on screen needs explaining.
+  const looks = (['done', 'planned', 'possible', 'open', 'missed'] as const).filter((look) =>
+    lanes.some((lane) => lane.lines.some((l) => l.look === look)),
+  );
   return (
-    <ol
-      className="week-pads"
-      aria-label={t('week.days')}
-      style={{ gridTemplateRows: `auto repeat(${rows.length * 2}, auto)` }}
-    >
-      {days.map((d, col) => (
-        <li key={d.iso} className={d.isToday ? 'now' : undefined} style={{ gridColumn: col + 1 }}>
-          <button
-            type="button"
-            className={d.isToday ? 'strip-day today' : 'strip-day'}
-            aria-pressed={d.iso === selected}
-            aria-current={d.isToday ? 'date' : undefined}
-            onClick={() => onPick(d.iso)}
-          >
-            <span className="strip-name" aria-hidden="true">
-              <span>{d.short}</span>
-            </span>
-            {rows.map((_, row) => {
-              const look = lookOf(d.lines, row);
-              return look ? (
-                <span key={row} className="pad" style={{ gridRow: padRow(row) }}>
-                  <DayMark look={look} />
+    <>
+      <ol
+        className="week-pads"
+        aria-label={t('week.days')}
+        style={{ gridTemplateRows: `auto repeat(${rows.length * 2}, auto)` }}
+      >
+        {days.map((d, col) => (
+          <li key={d.iso} className={d.isToday ? 'now' : undefined} style={{ gridColumn: col + 1 }}>
+            <button
+              type="button"
+              className={d.isToday ? 'strip-day today' : 'strip-day'}
+              aria-pressed={d.iso === selected}
+              aria-current={d.isToday ? 'date' : undefined}
+              onClick={() => onPick(d.iso)}
+            >
+              <span className="strip-name" aria-hidden="true">
+                <span>{d.short}</span>
+              </span>
+              {rows.map((lane, row) => {
+                const line = lineOf(d.lines, lane);
+                return (
+                  <span key={row} className={small(lane) ? 'pad short' : 'pad'} style={{ gridRow: padRow(row) }}>
+                    {line ? (
+                      <DayMark look={line.look} />
+                    ) : (
+                      <span className={`day-mark ${d.free ? 'free' : 'off'}`} aria-hidden="true" />
+                    )}
+                  </span>
+                );
+              })}
+              <span className="sr-only">
+                {d.long}
+                {d.lines.map((l) => l.text).join(', ')}
+              </span>
+            </button>
+          </li>
+        ))}
+        {rows.map((lane, row) => {
+          const first = lane.name === more ? undefined : lane.lines[0];
+          return (
+            <li key={lane.name} className="pad-name" style={{ gridRow: padRow(row) - 1 }}>
+              {first?.cover && <RecordCover record={first.cover} />}
+              <span className="lane-name">{shortName(lane.name)}</span>
+              <span className="lane-stands">{stands(lane)}</span>
+              {first && (helps(first) || effects(first).length > 0) && (
+                <span className="lane-brings">
+                  {helps(first) && <span className="lane-goal">★ {t('week.lane.goal')}</span>}
+                  {effects(first).map((e) => (
+                    <span key={e.id} className={`lane-effect effect-${e.id}`}>
+                      {e.text}
+                    </span>
+                  ))}
                 </span>
-              ) : (
-                <span key={row} className="pad" style={{ gridRow: padRow(row) }}>
-                  <span className={`day-mark ${d.free ? 'free' : 'off'}`} aria-hidden="true" />
-                </span>
-              );
-            })}
-            <span className="sr-only">
-              {d.long}
-              {d.lines.map((l) => l.text).join(', ')}
-            </span>
-          </button>
-        </li>
-      ))}
-      {rows.map((name, row) => (
-        <li key={name} className="pad-name" aria-hidden="true" style={{ gridRow: padRow(row) - 1 }}>
-          {name}
-        </li>
-      ))}
-    </ol>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {/* Suggested records wait for a yes, below the squares: over them they would cover a day's button. */}
+      {waiting.length > 0 && (
+        <ul className="lane-waits" aria-label={t('week.lane.waiting')}>
+          {waiting.map(({ name, lines }) => (
+            <li key={name}>
+              {lines[0]!.cover && <RecordCover record={lines[0]!.cover} />}
+              <strong>{shortName(name)}</strong>
+              <span className="lane-actions">
+                <button type="button" aria-label={t('week.lane.takeLabel', { name })} onClick={() => onTake(name)}>
+                  {t('week.lane.take')}
+                </button>
+                <button
+                  type="button"
+                  className="ghost"
+                  aria-label={t('week.lane.dropLabel', { name })}
+                  onClick={() => onDrop(name)}
+                >
+                  {t('week.lane.drop')}
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {lanes.length > 0 && (
+        <ul className="pads-key small" aria-hidden="true">
+          {looks.map((look) => (
+            <li key={look}>
+              <DayMark look={look} /> {t(`week.key.${look}`)}
+            </li>
+          ))}
+          {days.some((d) => d.free) && (
+            <li>
+              <span className="day-mark free" /> {t('week.key.free')}
+            </li>
+          )}
+        </ul>
+      )}
+    </>
   );
 }

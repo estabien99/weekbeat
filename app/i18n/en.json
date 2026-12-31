@@ -37,7 +37,25 @@
     },
     "padsMore": "Others",
     "padsNone": "Still empty",
-    "open": "no answer yet"
+    "open": "no answer yet",
+    "lane": {
+      "goal": "for your goal",
+      "take": "Looks good",
+      "takeLabel": "{{name}}: Looks good",
+      "drop": "No thanks",
+      "dropLabel": "{{name}}: No thanks",
+      "waits_one": "{{count}} suggestion",
+      "waits_other": "{{count}} suggestions",
+      "waiting": "Suggestions for your week"
+    },
+    "key": {
+      "done": "done",
+      "planned": "planned",
+      "possible": "suggestion",
+      "open": "no answer yet",
+      "missed": "didn’t happen",
+      "free": "free time"
+    }
   },
   "other": {
     "title": "This week is different",
@@ -3225,13 +3243,12 @@
     "part": {
       "endurance": "Endurance",
       "strength": "Strength",
-      "open": "still open",
-      "more": "room for more",
-      "beside": "Also",
+      "mobility": "Mobility",
+      "skill": "Skill",
+      "fun": "Fun",
       "did_one": "done",
       "did_other": "done {{count}} times",
-      "full": "not this time, your week is full",
-      "place": "needs a place first"
+      "place": "Your goal still needs a place. Add it here."
     },
     "number": "{{done}} of {{target}}",
     "skill": {
@@ -3241,6 +3258,23 @@
       "ahead_other": "{{count}} planned",
       "none": "No practice day this week yet",
       "rests": "Resting right now. Plug it back in under “Discover”."
+    },
+    "bar": {
+      "done": "done",
+      "planned": "planned",
+      "missing": "still missing",
+      "open": "open",
+      "full": "not this time",
+      "extra": "extra",
+      "there": "included",
+      "count": "{{done}} done, {{planned}} planned.",
+      "asks_one": "Your goal needs {{count}} session like this.",
+      "asks_other": "Your goal needs {{count}} sessions like this.",
+      "isFull": "Your week already has all the sessions you want. That’s fine.",
+      "isExtra": "An extra: your goal doesn’t need it, but it’s nice to have.",
+      "free": "It simply counts.",
+      "skill_one": "{{count}} practice day.",
+      "skill_other": "{{count}} practice days."
     }
   },
   "challenges": {
@@ -3362,5 +3396,15 @@
       "unreachable": "Home Assistant could not be reached at this address. Is it right, and are you online?",
       "unreachableHome": "Home Assistant could not be reached. Are you in your home network, and may the browser access your local network? Otherwise an address with https:// helps."
     }
+  },
+  "gap": {
+    "title": "{{name}} is still missing",
+    "when": "{{day}}, {{time}} · {{count}} min",
+    "other": "Something else",
+    "none": "Nothing fits for this any more this week. That’s fine.",
+    "unsure": "{{activity}} on {{day}}: did it work out?",
+    "doneLabel": "{{activity}} on {{day}}: it worked out, done",
+    "missed": "No",
+    "missedLabel": "{{activity}} on {{day}}: no, what else could work?"
   }
 }

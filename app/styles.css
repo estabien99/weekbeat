@@ -596,8 +596,11 @@ button.danger {
 .plan-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 14px;
   align-items: center;
+}
+.plan-bar > .week-sum {
+  margin: 0;
 }
 /* Segmented choice: one visible group, the chosen part raised and outlined (not only coloured). */
 .segmented {
@@ -3345,34 +3348,149 @@ button.fork-choice[aria-pressed='true'] {
 /* The goal in front, on top of the three main pages (#288). */
 .aim-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   max-width: 640px;
 }
 .aim-stands {
   margin: 0;
 }
-/* What it asks of the week, and which sessions bring it (#320). */
-.aim-parts {
+/* What the week brings, one bar each, and the line of what the goal asks for (#339). */
+:root {
+  --effect-ink: #101f6b;
+}
+.effect-endurance,
+.effect-sport {
+  --effect: #ffa05c;
+}
+.effect-strength {
+  --effect: #c9b0ff;
+}
+.effect-mobility {
+  --effect: #5fd6c4;
+}
+.effect-skill {
+  --effect: #7fd0ff;
+}
+.effect-fun {
+  --effect: #ff9bb0;
+}
+.aim-bars {
+  max-width: 640px;
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.3em), 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.aim-parts li {
+.aim-bars > li {
+  min-width: 0;
+}
+.aim-bar {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.15;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.aim-parts .instrument-icon {
-  width: 28px;
-  height: 28px;
+.aim-bar[aria-expanded='true'] {
+  outline: 2px solid var(--mark);
 }
-.aim-parts strong::after {
-  content: ':';
+.aim-bar strong,
+.aim-says {
+  max-width: 100%;
+  font-size: 1rem;
+}
+.aim-says {
+  font-weight: 500;
+}
+.aim-bar.missing .aim-says {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.aim-blocks {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), 11px);
+  gap: 4px;
+  width: 36px;
+  margin-bottom: 4px;
+}
+.aim-blocks > span {
+  /* Filled from the bottom up. */
+  position: relative;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.aim-blocks .done {
+  background: var(--effect);
+  outline: 1px solid var(--effect-ink);
+}
+.aim-blocks .planned {
+  background: transparent;
+  box-shadow: inset 0 0 0 3px var(--effect);
+  outline: 1px solid var(--effect-ink);
+}
+.aim-blocks .need::after {
+  content: '';
+  position: absolute;
+  inset: -4px -7px auto;
+  height: 3px;
+  background: currentColor;
+}
+/* On the display of Entdecken its own ink counts. */
+.goal-display .aim-bar {
+  background: transparent;
+  color: inherit;
+}
+.goal-display .aim-bar.missing .aim-says {
+  color: inherit;
+}
+.aim-detail {
+  margin: 0;
+}
+.lane-effect::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border: 1px solid var(--effect-ink);
+  border-radius: 50%;
+  background: var(--effect);
+}
+/* The one thing that is missing, with one suggestion. */
+.gap-card {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 2px dashed var(--field-line);
+  border-radius: var(--r-md);
+}
+.gap-idea {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.gap-idea p {
+  display: grid;
+  gap: 2px;
 }
 .aim-line {
   max-width: 640px;

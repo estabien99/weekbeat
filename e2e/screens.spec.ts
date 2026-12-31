@@ -2776,6 +2776,13 @@ for (const lang of ['de', 'en'] as const) {
       await propose.click();
       await monday.click();
       await expect(page.locator('section.day .session').first()).toBeVisible();
+      // A suggested record is taken as a whole, below the squares (#339).
+      const waits = page.getByRole('list', { name: t.week.lane.waiting });
+      const waiting = await waits.getByRole('listitem').count();
+      await expectAccessible(page);
+      await shot(page, '43e-week-waits', info.project.name, lang);
+      await waits.getByRole('button', { name: t.week.lane.take }).first().click();
+      await expect(waits.getByRole('listitem')).toHaveCount(waiting - 1);
     });
   });
 }
@@ -5470,10 +5477,12 @@ for (const lang of ['de', 'en'] as const) {
     });
     await page.goto('/#/');
     const parts = page.getByRole('list', { name: t.aim.week });
-    const endurance = parts.getByRole('listitem').filter({ hasText: t.aim.part.endurance });
-    await expect(endurance).toContainText(lang === 'de' ? 'Wandern (Sa' : 'Hiking (Sat');
-    const strength = parts.getByRole('listitem').filter({ hasText: t.aim.part.strength });
-    await expect(strength).toContainText(t.aim.part.did_one);
+    const bar = (name: string) => parts.getByRole('button', { name: new RegExp(`^${name}`) });
+    await expect(bar(t.aim.part.endurance)).toContainText(t.aim.bar.planned);
+    await expect(bar(t.aim.part.strength)).toContainText(t.aim.bar.done);
+    // A tap says which sessions bring it.
+    await bar(t.aim.part.endurance).click();
+    await expect(page.locator('.aim-detail')).toContainText(lang === 'de' ? 'Wandern (Sa' : 'Hiking (Sat');
 
     // Three for the week, with nothing to join and nothing to lose.
     const challenges = page.getByRole('region', { name: t.challenges.title });
@@ -5495,8 +5504,57 @@ for (const lang of ['de', 'en'] as const) {
     // A goal sport without a place can't be planned: the line says so and leads to the places.
     await seed(page, { profiles: [{ ...me, aim: { ...aim, kind: 'sport', activityTypeId: 'bouldering' } }] });
     await tab(page, t.nav.today).click();
-    await parts.getByRole('link', { name: t.aim.part.place }).click();
+    await page.getByRole('link', { name: t.aim.part.place }).click();
     await expect(page).toHaveURL(/#\/orte$/);
+  });
+
+  test(`the week: one row per record, what it brings, and one gap with a suggestion (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const aim = { id: 'aim', kind: 'fitter', since: '2026-11-16' };
+    const hobbies = ['hiking', 'mtb', 'stretching', 'bodyweight-moderate'];
+    const why = { de: 'Deine Wahl.', en: 'Your choice.' };
+    const plan = { profileId: alex.id, source: 'manual', status: 'accepted', why };
+    const hike = { ...plan, id: 'h', activityTypeId: 'hiking', start: '2026-11-21T10:00', durationMin: 90 };
+    const stretch = { ...plan, id: 's', activityTypeId: 'stretching', start: '2026-11-19T18:00', durationMin: 20 };
+    const log = { id: 'l', profileId: alex.id, activityTypeId: 'mtb', start: '2026-11-17T18:00', source: 'manual' };
+    await seed(page, {
+      profiles: [{ ...alex, hobbies, goals: [{ kind: 'sessions', target: 4 }], aim }],
+      loggedActivities: [{ ...log, durationMin: 60 }],
+      plannedSessions: [hike, stretch],
+      plannedSnacks: [{ id: 'b', profileId: alex.id, on: '2026-11-20', routineId: 'brisk-walk' }],
+    });
+    await page.goto('/#/woche');
+    const parts = page.getByRole('list', { name: t.aim.week });
+    await expect(parts.getByRole('button', { name: t.aim.part.strength })).toContainText(t.aim.bar.missing);
+    const lane = (name: string) => page.locator('.pad-name').filter({ hasText: name });
+    await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(t.week.lane.goal);
+    await expect(lane(lang === 'de' ? 'Dehnen' : 'Stretching')).toContainText(t.aim.part.mobility);
+    await expect(lane(lang === 'de' ? 'Dehnen' : 'Stretching')).not.toContainText(t.week.lane.goal);
+
+    // The one thing that is missing, with one suggestion; the next tap shows another one.
+    const gap = page.locator('.gap-card');
+    await expect(gap.getByRole('heading')).toHaveText(t.gap.title.replace('{{name}}', t.aim.part.strength));
+    const idea = await gap.locator('.gap-idea').innerText();
+    await check('43c-week-gap');
+    await gap.getByRole('button', { name: t.gap.other }).click();
+    await expect(gap.locator('.gap-idea')).not.toHaveText(idea);
+    const before = (await rows(page, 'plannedSessions')).length;
+    await gap.locator('.actions button').first().click();
+    await expect(page.getByText(t.plan.accepted_one)).toBeVisible();
+    expect(await rows(page, 'plannedSessions')).toHaveLength(before + 1);
+    // The week has its four sessions: nothing is missing any more, whatever the goal could still use.
+    await expect(gap).toHaveCount(0);
+    await check('43d-week-gap-taken');
   });
 
   test(`records that fit: one in the first look, what is missing, and someone to ask (${lang})`, async ({
@@ -5944,10 +6002,10 @@ for (const lang of ['de', 'en'] as const) {
 
     // The goal is planned, so ideas come only when asked, first what is on the list and not in the week.
     const stretching = lang === 'de' ? 'Dehnen und Mobilität' : 'Stretching and mobility';
-    await expect(page.locator('.notes')).toHaveCount(0);
+    await expect(page.locator('.plan-answer')).toHaveCount(0);
     await page.getByRole('button', { name: t.plan.more, exact: true }).click();
-    await expect(page.locator('.notes')).toContainText(t.plan.ideasOpen);
-    await expect(page.locator('.notes')).toContainText(stretching);
+    await expect(page.locator('.plan-answer')).toContainText(t.plan.ideasOpen);
+    await expect(page.locator('.plan-answer')).toContainText(stretching);
     expect(await rows(page, 'plannedSessions')).toHaveLength(4);
     await check('43b-ideas');
     await page.getByRole('button', { name: new RegExp(lang === 'de' ? '^Freitag' : '^Friday') }).click();

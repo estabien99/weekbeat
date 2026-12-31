@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { shortName } from './shortName.ts';
 import {
   addHobby,
   collectProgress,
@@ -81,7 +82,7 @@ export function aimTitle(aim: Aim & Pick<PastAim, 'collectGoal'>, profile: Profi
     aim.kind === 'skill'
       ? journeys.find((j) => j.id === aim.journeyId)?.name[lang]
       : sportName(aim.activityTypeId, lang);
-  return what ? t(`aim.title.${aim.kind}`, { what }) : t(`aim.kinds.${aim.kind}.name`);
+  return what ? t(`aim.title.${aim.kind}`, { what: shortName(what) }) : t(`aim.kinds.${aim.kind}.name`);
 }
 
 /** How long it still is, until when and with whom. */
