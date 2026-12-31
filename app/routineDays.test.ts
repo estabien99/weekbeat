@@ -221,4 +221,14 @@ describe('workout plans over a few weeks (#351)', () => {
     expect(both.map((d) => d.plan!.activityTypeId)).toEqual(['amrap', 'tabata']);
     expect(both[0]!.plan!.workout.reps?.length).toBeGreaterThan(0);
   });
+
+  it('brings runs with walking breaks, three in a week and in their order (#354)', async () => {
+    const path = pathById('plan-walk-run')!;
+    const three = await days({ path, step: path.steps[3]!, from: today, since: today });
+    expect(three.map((d) => [d.plan!.activityTypeId, d.plan!.workout.run, d.plan!.minutes])).toEqual([
+      ['jogging', { week: 4, turn: 1 }, 32],
+      ['jogging', { week: 4, turn: 2 }, 29],
+      ['jogging', { week: 4, turn: 3 }, 32],
+    ]);
+  });
 });

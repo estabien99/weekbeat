@@ -1458,6 +1458,18 @@
     }
   },
   "intervals": {
+    "run": "Laufen",
+    "walk": "Gehen",
+    "runOf": "Lauf {{n}} von {{total}}",
+    "runHow": "Langsam reicht: so, dass du dich noch unterhalten kannst.",
+    "walkHow": "Zügig gehen, bis der Ton kommt.",
+    "outside": "Am besten draußen und mit dem Handy in der Hand oder am Arm. Der Bildschirm bleibt an, und ein Ton sagt dir, wann es wechselt.",
+    "before": "{{count}} Min. zügig gehen",
+    "runs_one": "{{run}} Min. laufen",
+    "runs_other": "{{count}}-mal {{run}} Min. laufen, dazwischen {{walk}} Min. gehen",
+    "after": "{{count}} Min. gehen zum Schluss",
+    "easierWeek": "Heute lieber wie in Woche {{week}}",
+    "easierSet": "Heute läufst du wie in Woche {{week}}. Der Plan bleibt, wo er ist.",
     "planTitle": "So läuft es ab",
     "hard": "Kräftig",
     "warmUp": "Aufwärmen",
@@ -3229,6 +3241,8 @@
     }
   },
   "aim": {
+    "runPlan": "Läufst du noch keine halbe Stunde am Stück?",
+    "toRunPlan": "Der Plan dafür dauert acht Wochen",
     "yours": "Dein Ziel",
     "open": "Noch offen",
     "choose": "Ziel wählen",
@@ -3451,7 +3465,7 @@
     "swim": "Das lernst du im Wasser. Darum kommt Schwimmen auf deine Liste und einmal in der Woche in die Vorschläge.",
     "ownDates": "Diesen Sport plant Weekbeat nicht von selbst. Trag deine festen Termine ein, dann zählen sie für dein Ziel.",
     "toDates": "Zu den festen Terminen",
-    "seated": "Kraft im Sitzen kann Weekbeat noch nicht vorschlagen. Trägst du eine eigene Krafteinheit ein, zählt sie mit.",
+    "seated": "Eine Krafteinheit im Sitzen kann Weekbeat noch nicht planen, aber eine eigene zählt mit. Übungen dafür hat „Stark im Sitzen“ in „Entdecken“.",
     "turn": "Ziel ändern"
   },
   "challenges": {

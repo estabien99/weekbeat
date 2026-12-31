@@ -71,8 +71,8 @@ describe('the few journeys shown first', () => {
     expect(ids(['dancing'])[0]).toBe('deep-squat');
     for (const a of activityCatalogue)
       for (const id of journeysFor([a.id])) expect(by(id), `${a.id}: ${id}`).toBeDefined();
-    // Standing on one leg is no idea for a wheelchair sport.
-    expect(journeysFor(['wheelchair-tennis'])).toEqual([]);
+    // Standing on one leg is no idea for a wheelchair sport; the skill made for sitting is (#354).
+    expect(journeysFor(['wheelchair-tennis'])).toEqual(['strong-seated']);
   });
 
   it('says what is missing at home', () => {

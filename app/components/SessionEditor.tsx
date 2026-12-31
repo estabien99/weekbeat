@@ -18,6 +18,7 @@ import {
   removeSession,
   startWorkoutWith,
   workoutOf,
+  workoutTemplate,
   type Effort,
   type Exercise,
   type Id,
@@ -149,11 +150,15 @@ export function SessionEditor({
     });
     return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, owned) : plain;
   };
-  const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
-    tpl,
-    // The session keeps its own exercises as long as the workout stays the same.
-    built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
-  })).filter((w) => !exercises || !recent || (w.built?.exerciseIds.length ?? 0) > 0);
+  // A run of a plan stays one, though nobody can pick it here (#354).
+  const planRun = session?.workout?.run && workoutTemplate(session.workout.templateId);
+  const workouts = [...(planRun ? [planRun] : []), ...WORKOUT_TEMPLATES]
+    .map((tpl) => ({
+      tpl,
+      // The session keeps its own exercises as long as the workout stays the same.
+      built: session?.workout?.templateId === tpl.id ? session.workout : build(tpl),
+    }))
+    .filter((w) => w.tpl === planRun || !exercises || !recent || (w.built?.exerciseIds.length ?? 0) > 0);
 
   // The clock decides how long a timed workout takes.
   const timedMin = (value: string) => {

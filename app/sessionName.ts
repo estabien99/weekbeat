@@ -1,4 +1,4 @@
-import { WORKOUT_TEMPLATES, type Lang, type PlannedSession } from '../core/index.ts';
+import { workoutTemplate, type Lang, type PlannedSession } from '../core/index.ts';
 import { COACH_ACTIVITY, meansOf } from '../connectors/freeletics-coach/coach.ts';
 import i18n from './i18n/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
@@ -10,7 +10,7 @@ export function sessionName(
 ): string {
   if (s.booking?.name) return s.booking.name;
   if (s.planDay) return s.planDay.name;
-  const template = s.workout && WORKOUT_TEMPLATES.find((t) => t.id === s.workout!.templateId);
+  const template = workoutTemplate(s.workout?.templateId);
   if (template) return template.name[lang];
   if (meansOf(s) === 'coach') {
     return i18n.t(s.activityTypeId === COACH_ACTIVITY.weighted ? 'means.nameWeighted' : 'means.nameBodyweight', {

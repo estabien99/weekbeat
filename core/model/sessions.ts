@@ -73,7 +73,8 @@ export type SessionMeans = { activityTypeId: Id } & (
  */
 export async function chooseMeans(db: WeekbeatDB, id: Id, means: SessionMeans): Promise<void> {
   const workout = 'workout' in means ? means.workout : undefined;
-  if (workout && workout.exerciseIds.length === 0) throw new ValidationError('workout', 'A workout needs exercises');
+  if (workout && !workout.run && workout.exerciseIds.length === 0)
+    throw new ValidationError('workout', 'A workout needs exercises');
   await db.transaction('rw', db.plannedSessions, async () => {
     const s = await db.plannedSessions.get(id);
     if (!s) throw new ValidationError('session', 'Unknown session');

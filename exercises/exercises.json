@@ -4716,5 +4716,358 @@
       ]
     },
     "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "one-knee-and-up",
+    "name": {
+      "de": "Auf ein Knie und hoch",
+      "en": "Down on one knee and up"
+    },
+    "steps": {
+      "de": [
+        "Stell dich neben einen stabilen Stuhl und halt dich an ihm fest. Leg ein Kissen auf den Boden.",
+        "Stell einen Fuß nach vorn und senk das hintere Knie langsam auf das Kissen.",
+        "Drück dich über den vorderen Fuß wieder hoch.",
+        "Wenn es leicht geht, lass das Kissen weg und dann den Stuhl los."
+      ],
+      "en": [
+        "Stand next to a sturdy chair and hold on to it. Put a cushion on the floor.",
+        "Step one foot forward and slowly lower your back knee onto the cushion.",
+        "Push through your front foot to stand up again.",
+        "Once that is easy, leave out the cushion and then let go of the chair."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["chair"],
+    "sides": "alternating",
+    "harderId": "both-knees-and-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "both-knees-and-up",
+    "name": {
+      "de": "Auf beide Knie und hoch",
+      "en": "Down on both knees and up"
+    },
+    "steps": {
+      "de": [
+        "Geh auf ein Knie. Ein stabiler Stuhl neben dir hilft, wenn du ihn brauchst.",
+        "Stell das andere Knie daneben, bis du aufrecht kniest.",
+        "Stell einen Fuß wieder nach vorn auf und drück dich hoch."
+      ],
+      "en": [
+        "Go down on one knee. A sturdy chair next to you helps if you need it.",
+        "Bring the other knee next to it until you are kneeling upright.",
+        "Put one foot in front again and push yourself up."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["chair"],
+    "sides": "alternating",
+    "easierId": "one-knee-and-up",
+    "harderId": "all-fours-and-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "all-fours-and-up",
+    "name": {
+      "de": "Auf alle viere und hoch",
+      "en": "Down on all fours and up"
+    },
+    "steps": {
+      "de": [
+        "Geh auf beide Knie.",
+        "Setz erst eine Hand auf den Boden, dann die andere.",
+        "Komm wieder ins aufrechte Knien, stell einen Fuß nach vorn auf und steh auf."
+      ],
+      "en": [
+        "Go down on both knees.",
+        "Put one hand on the floor, then the other.",
+        "Come back up to kneeling, put one foot in front and stand up."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "easierId": "both-knees-and-up",
+    "harderId": "side-sit-and-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "side-sit-and-up",
+    "name": {
+      "de": "Über den Seitsitz und hoch",
+      "en": "Down to side-sitting and up"
+    },
+    "steps": {
+      "de": [
+        "Geh auf alle viere.",
+        "Senk die Hüfte zu einer Seite, bis du seitlich auf dem Boden sitzt. Die Hände stützen.",
+        "Komm zurück auf alle viere, ins Knien und in den Stand.",
+        "Beim nächsten Mal ist die andere Seite dran."
+      ],
+      "en": [
+        "Go down on all fours.",
+        "Lower your hips to one side until you are sitting sideways on the floor. Your hands support you.",
+        "Come back to all fours, to kneeling and up to standing.",
+        "Take the other side next time."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "easierId": "all-fours-and-up",
+    "harderId": "lie-down-and-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "lie-down-and-up",
+    "name": {
+      "de": "Hinlegen und aufstehen",
+      "en": "Lie down and get up"
+    },
+    "steps": {
+      "de": [
+        "Geh über die Knie und den Seitsitz auf den Boden und leg dich auf die Seite, dann auf den Rücken.",
+        "Dreh dich wieder auf die Seite und drück dich in den Seitsitz hoch.",
+        "Komm auf alle viere, ins Knien, stell einen Fuß auf und steh auf."
+      ],
+      "en": [
+        "Go down through kneeling and side-sitting, lie on your side and then on your back.",
+        "Roll onto your side again and push yourself up to side-sitting.",
+        "Come to all fours, to kneeling, put one foot in front and stand up."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "sides": "alternating",
+    "easierId": "side-sit-and-up",
+    "harderId": "floor-get-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "floor-get-up",
+    "name": {
+      "de": "Aufstehen ohne Hände",
+      "en": "Get up without your hands"
+    },
+    "steps": {
+      "de": [
+        "Setz dich im Schneidersitz oder mit angestellten Füßen auf den Boden.",
+        "Lehn dich nach vorn und bring das Gewicht über die Füße oder auf ein Knie.",
+        "Steh auf, ohne dich mit den Händen abzustützen.",
+        "Geh genauso langsam wieder hinunter. Ein stabiler Stuhl daneben gibt dir Halt, falls du wackelst."
+      ],
+      "en": [
+        "Sit on the floor, cross-legged or with your feet flat.",
+        "Lean forward and bring your weight over your feet or onto one knee.",
+        "Stand up without pushing off with your hands.",
+        "Go back down just as slowly. A sturdy chair next to you is there if you wobble."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["none"],
+    "easierId": "lie-down-and-up",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "Kubik et al. 2025: Backward Chaining Method for Teaching Long-Term Care Residents to Stand Up from the Floor (CC BY 4.0)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12347776/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "chair-band-row",
+    "name": {
+      "de": "Rudern im Sitzen",
+      "en": "Seated row"
+    },
+    "steps": {
+      "de": [
+        "Führ das Band in Bauchhöhe um etwas, das sicher feststeht, zum Beispiel einen Pfosten oder ein Geländer.",
+        "Sitz aufrecht davor, in jeder Hand ein Ende, die Arme lang. Beim Rollstuhl sind die Bremsen fest.",
+        "Zieh die Ellbogen nah am Körper nach hinten und die Schulterblätter zusammen.",
+        "Lass die Arme langsam wieder lang werden."
+      ],
+      "en": [
+        "Loop the band at belly height around something that is firmly fixed, such as a post or a railing.",
+        "Sit tall in front of it with one end in each hand and your arms long. In a wheelchair, the brakes are on.",
+        "Pull your elbows back close to your body and draw your shoulder blades together.",
+        "Slowly let your arms go long again."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["band"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "NHS: Physical activity guidelines for wheelchair users",
+          "url": "https://www.nhs.uk/live-well/exercise/exercise-guidelines/wheelchair-users-fitness-advice/"
+        },
+        {
+          "title": "wger: Seated Band Row",
+          "url": "https://wger.de/en/exercise/2635/view/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31",
+    "harderId": "chair-band-row-turn"
+  },
+  {
+    "id": "chair-band-row-turn",
+    "name": {
+      "de": "Rudern mit Drehung im Sitzen",
+      "en": "Seated row with a turn"
+    },
+    "steps": {
+      "de": [
+        "Führ das Band in Bauchhöhe um etwas, das sicher feststeht. Sitz aufrecht davor und nimm beide Enden in eine Hand. Beim Rollstuhl sind die Bremsen fest.",
+        "Zieh den Ellbogen nach hinten und dreh den Oberkörper zu dieser Seite mit.",
+        "Dreh dich langsam zurück, bis der Arm wieder lang ist.",
+        "Dann ist die andere Seite dran."
+      ],
+      "en": [
+        "Loop the band at belly height around something that is firmly fixed. Sit tall in front of it and take both ends in one hand. In a wheelchair, the brakes are on.",
+        "Pull your elbow back and turn your upper body to that side with it.",
+        "Slowly turn back until your arm is long again.",
+        "Then do the other side."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["band"],
+    "sides": "each",
+    "easierId": "chair-band-row",
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "NHS: Physical activity guidelines for wheelchair users",
+          "url": "https://www.nhs.uk/live-well/exercise/exercise-guidelines/wheelchair-users-fitness-advice/"
+        },
+        {
+          "title": "wger: Seated Band Row",
+          "url": "https://wger.de/en/exercise/2635/view/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "chair-band-press",
+    "name": {
+      "de": "Band nach vorn drücken im Sitzen",
+      "en": "Seated band press"
+    },
+    "steps": {
+      "de": [
+        "Führ das Band in Brusthöhe um die Rückenlehne oder um deinen Rücken, in jeder Hand ein Ende.",
+        "Sitz aufrecht, die Hände neben der Brust.",
+        "Drück die Hände nach vorn, bis die Arme fast gestreckt sind.",
+        "Lass sie langsam zurückkommen."
+      ],
+      "en": [
+        "Loop the band at chest height around the backrest or around your back, with one end in each hand.",
+        "Sit tall with your hands next to your chest.",
+        "Push your hands forward until your arms are almost straight.",
+        "Slowly let them come back."
+      ]
+    },
+    "category": "strength",
+    "primary": [],
+    "secondary": [],
+    "equipment": ["band"],
+    "journeyOnly": true,
+    "source": {
+      "kind": "weekbeat",
+      "licence": "CC-BY-SA-4.0",
+      "basedOn": [
+        {
+          "title": "NHS: Physical activity guidelines for wheelchair users",
+          "url": "https://www.nhs.uk/live-well/exercise/exercise-guidelines/wheelchair-users-fitness-advice/"
+        }
+      ]
+    },
+    "lastReviewed": "2026-12-31"
   }
 ]

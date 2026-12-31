@@ -1,11 +1,21 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { phaseAt, type Exercise, type Id, type IntervalPhase, type Lang } from '../../core/index.ts';
+import {
+  phaseAt,
+  type Exercise,
+  type Id,
+  type IntervalPhase,
+  type Lang,
+  type RunWalk,
+  type WalkRunData,
+} from '../../core/index.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { clock, keepScreenOn, tone } from '../intervalClock.ts';
 
 /** Too short to walk about: a rest. */
 const isShort = (p: IntervalPhase) => p.kind === 'easy' && p.seconds < 30;
+/** What the person works on: a hard bout or a run (#354). */
+const isWork = (p: IntervalPhase) => p.kind === 'hard' || p.kind === 'run';
 const phaseKey = (p: IntervalPhase) => `intervals.${isShort(p) ? 'rest' : p.kind}`;
 
 /** A timed workout as it runs (#230): the clock moves on by itself, the person can pause it or stop. */
@@ -48,7 +58,7 @@ export function IntervalRun({
   useEffect(() => {
     if (last.current === index) return;
     last.current = index;
-    tone(kind === 'hard');
+    tone(kind === 'hard' || kind === 'run');
     if (over) onEnd();
   }, [index, kind, over, onEnd]);
 
@@ -61,8 +71,9 @@ export function IntervalRun({
         ? t('rounds.move', { count: phase.reps, name: exercise.name[lang] })
         : exercise.name[lang]
       : t(phaseKey(phase));
-  const bouts = phases.filter((p) => p.kind === 'hard').length;
-  const bout = phases.slice(0, at.index + 1).filter((p) => p.kind === 'hard').length;
+  const outside = phases.some((p) => p.kind === 'run');
+  const bouts = phases.filter(isWork).length;
+  const bout = phases.slice(0, at.index + 1).filter(isWork).length;
 
   return (
     <section aria-labelledby="workout-title" className="stack workout">
@@ -72,8 +83,11 @@ export function IntervalRun({
       <section className={`card stack interval ${phase.kind}`} aria-labelledby="interval-now">
         <div aria-live="polite" aria-atomic="true">
           <p className="muted">
-            {phase.kind === 'hard'
-              ? t(phase.reps ? 'rounds.minute' : 'intervals.bout', { n: bout, total: bouts })
+            {isWork(phase)
+              ? t(phase.kind === 'run' ? 'intervals.runOf' : phase.reps ? 'rounds.minute' : 'intervals.bout', {
+                  n: bout,
+                  total: bouts,
+                })
               : t('intervals.easyPace')}
           </p>
           <h3 id="interval-now">{title}</h3>
@@ -103,11 +117,13 @@ export function IntervalRun({
         ) : (
           <p>
             {t(
-              phase.kind === 'warmUp'
-                ? 'intervals.warmUpHow'
-                : isShort(phase)
-                  ? 'intervals.restHow'
-                  : 'intervals.easyHow',
+              outside
+                ? `intervals.${phase.kind === 'run' ? 'runHow' : 'walkHow'}`
+                : phase.kind === 'warmUp'
+                  ? 'intervals.warmUpHow'
+                  : isShort(phase)
+                    ? 'intervals.restHow'
+                    : 'intervals.easyHow',
             )}
           </p>
         )}
@@ -155,6 +171,18 @@ export function IntervalPlan({ phases, byId }: { phases: readonly IntervalPhase[
           </li>
         );
       })}
+    </ol>
+  );
+}
+
+/** What a run with walking breaks is, before it starts (#354). */
+export function RunPlan({ data, run }: { data: WalkRunData; run: RunWalk }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="run-plan">
+      <li>{t('intervals.before', { count: data.warmUpMin })}</li>
+      <li>{t('intervals.runs', { count: run.times, run: run.runMin, walk: run.walkMin })}</li>
+      <li>{t('intervals.after', { count: data.coolDownMin })}</li>
     </ol>
   );
 }

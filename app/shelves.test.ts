@@ -35,7 +35,8 @@ describe('the shelves on "Entdecken" (#342)', () => {
     const shelves = shelvesOf(input({ hobbies: ['handbike', 'wheelchair-basketball'] }));
     const ids = ROLES.flatMap((r) => shelves[r].map((x) => x.id));
     expect(ids.some((id) => /stair-snacks|mtb-balance|out-of-the-saddle/.test(id))).toBe(false);
-    expect(shelves.goal[0]!.id).toBe('journey:desk-escape');
+    // The skill made for sitting before all others (#354).
+    expect(shelves.goal.slice(0, 2).map((r) => r.id)).toEqual(['journey:strong-seated', 'journey:desk-escape']);
     expect(ids).toContain('journey:bridge');
   });
 

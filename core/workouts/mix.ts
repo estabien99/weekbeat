@@ -76,10 +76,11 @@ export function roundsOf(template: WorkoutTemplate, rules: readonly KnowledgeRul
 }
 
 /** What a session keeps of a workout: its exercises, and the repetitions of a round. */
-export const workoutOf = ({ templateId, exerciseIds, reps }: SessionWorkout): SessionWorkout => ({
+export const workoutOf = ({ templateId, exerciseIds, reps, run }: SessionWorkout): SessionWorkout => ({
   templateId,
   exerciseIds,
   ...(reps ? { reps } : {}),
+  ...(run ? { run } : {}),
 });
 
 export interface MixOptions {

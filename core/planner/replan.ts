@@ -1,5 +1,5 @@
 import { dayOf } from './ownPlan.ts';
-import { WORKOUT_TEMPLATES, gearOf, workoutOf } from '../workouts/index.ts';
+import { gearOf, workoutOf, workoutTemplate } from '../workouts/index.ts';
 import { isPaused } from '../model/health.ts';
 import { occupied } from './week.ts';
 import type { ActivityType, I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
@@ -67,7 +67,7 @@ export function optionOf(affected: PlannedSession, activity: ActivityType, input
     affected.planDay ? t.name === affected.planDay.name : t.activityTypeId === activity.id,
   );
   // A built-in workout moves with its exercises.
-  const template = WORKOUT_TEMPLATES.find((t) => t.id === affected.workout?.templateId);
+  const template = workoutTemplate(affected.workout?.templateId);
   const primary = new Map((input.exercises ?? []).map((e) => [e.id, e.primary]));
   const workout =
     affected.workout && template

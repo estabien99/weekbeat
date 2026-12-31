@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  WORKOUT_TEMPLATES,
   chooseMeans,
   completeSession,
   doseFor,
@@ -10,6 +9,11 @@ import {
   isForGoal,
   intervalMinutes,
   intervalPhases,
+  runAt,
+  runMinutes,
+  runPhases,
+  walkRunOf,
+  workoutTemplate,
   gearOf,
   intervalsOf,
   minutePhases,
@@ -29,7 +33,7 @@ import {
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID } from '../../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
-import { IntervalPlan, IntervalRun } from '../components/IntervalRun.tsx';
+import { IntervalPlan, IntervalRun, RunPlan } from '../components/IntervalRun.tsx';
 import { RoundList, RoundsRun } from '../components/RoundsRun.tsx';
 import { FreeleticsSteps, FreshGroups, SwapExercise, WorkoutChoices } from '../components/SessionMeans.tsx';
 import { LastTime, WorkoutRun, type RunStep } from '../components/WorkoutRun.tsx';
@@ -100,7 +104,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const [turn, setTurn] = useState(1);
   const means = session ? sessionMeans(session) : undefined;
   const ownDay = session ? dayTemplate(session) : undefined;
-  const template = ownDay ?? WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
+  const template = ownDay ?? workoutTemplate(session?.workout?.templateId);
   const pageName = session && means ? sessionName(session, lang) : t('workout.title');
   useEffect(() => {
     document.title = t('app.pageTitle', { page: pageName });
@@ -216,13 +220,20 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       })
     : [];
   const ids = list.map((e) => e.id);
-  const phases = intervals
-    ? intervalPhases(intervals, ids)
-    : inRounds?.clock === 'minute'
-      ? minutePhases(ids, reps, session.durationMin)
-      : undefined;
-  const againstClock = !!intervals || !!inRounds;
-  const clockRule = knowledgeRules.find((r) => r.id === (template?.timed ?? template?.rounds)?.ruleId);
+  // A run of a plan (#354).
+  const runs = template && walkRunOf(template, knowledgeRules);
+  const run = runs && (session.workout?.run ?? { week: 1, turn: 1 });
+  const phases = runs
+    ? runPhases(runs, runAt(runs, run!))
+    : intervals
+      ? intervalPhases(intervals, ids)
+      : inRounds?.clock === 'minute'
+        ? minutePhases(ids, reps, session.durationMin)
+        : undefined;
+  const againstClock = !!intervals || !!inRounds || !!runs;
+  const clockRule = knowledgeRules.find(
+    (r) => r.id === (template?.timed ?? template?.rounds ?? template?.walkRun)?.ruleId,
+  );
 
   if (mode === 'run' && inRounds?.clock === 'free') {
     return (
@@ -321,6 +332,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const choosable =
     editable &&
     !ownDay &&
+    !runs &&
     means !== 'free' &&
     (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
   // The clock decides how long a timed workout takes, a workout in rounds has its usual length unless the planned one
@@ -343,6 +355,16 @@ export function Workout({ sessionId }: { sessionId: Id }) {
     await chooseMeans(db, session.id, { activityTypeId, workout: workoutOf(built) });
     await fitLength(tpl);
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
+  };
+  /** Today a run from the week before; the plan stays where it is. */
+  const easierRun = async () => {
+    const easier = { week: run!.week - 1, turn: run!.turn };
+    await chooseMeans(db, session.id, {
+      activityTypeId: session.activityTypeId,
+      workout: { ...session.workout!, run: easier },
+    });
+    await setSessionLength(db, session.id, runMinutes(runs!, runAt(runs!, easier)));
+    setStatus(t('intervals.easierSet', { week: easier.week }));
   };
   const mixAgain = async (bare?: boolean) => {
     if (!offers || !template) return;
@@ -413,7 +435,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const suggestion = suggestions?.find((s) => s.template.id === template?.id);
   const shortRule = template?.short && knowledgeRules.find((r) => r.id === 'time-efficient-three-movements');
 
-  const why = editable && !ownDay && template && offers && (
+  const why = editable && !ownDay && !runs && template && offers && (
     <WhyMix
       history={offers.history(template)}
       list={list}
@@ -434,7 +456,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
       <p className="muted">
         {[
           t('today.minutes', { count: session.durationMin }),
-          ...(template
+          ...(template && !runs
             ? [
                 t('workout.exerciseCount', { count: list.length }),
                 equipment.length ? equipment.map((q) => t(`equipment.${q}`)).join(', ') : t('equipment.none'),
@@ -479,7 +501,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </div>
       )}
 
-      {!done && !intervals && (
+      {!done && !intervals && !runs && (
         <section className="card stack" aria-labelledby="workout-length">
           <h3 id="workout-length">{t('workout.length')}</h3>
           <Segmented
@@ -524,14 +546,35 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         <>
           <section className="card stack" aria-labelledby="workout-plan">
             <h3 id="workout-plan">{t(phases ? 'intervals.planTitle' : 'rounds.one')}</h3>
-            <p>{t(!inRounds ? 'intervals.hardHow' : phases ? 'rounds.minuteHow' : 'rounds.how')}</p>
-            {inRounds ? <RoundList list={list} reps={reps} /> : phases && <IntervalPlan phases={phases} byId={byId} />}
+            <p>
+              {t(
+                runs
+                  ? 'intervals.outside'
+                  : !inRounds
+                    ? 'intervals.hardHow'
+                    : phases
+                      ? 'rounds.minuteHow'
+                      : 'rounds.how',
+              )}
+            </p>
+            {runs ? (
+              <RunPlan data={runs} run={runAt(runs, run!)} />
+            ) : inRounds ? (
+              <RoundList list={list} reps={reps} />
+            ) : (
+              phases && <IntervalPlan phases={phases} byId={byId} />
+            )}
+            {editable && runs && run!.week > 1 && (
+              <button type="button" className="ghost" onClick={() => void easierRun()}>
+                {t('intervals.easierWeek', { week: run!.week - 1 })}
+              </button>
+            )}
             {done && session.workout?.rounds !== undefined && (
               <p className="round-count">{t('rounds.count', { count: session.workout.rounds })}</p>
             )}
             {why}
             {inRounds && !done && <p>{t('rounds.warmUp')}</p>}
-            {editable && offers && (
+            {editable && !runs && offers && (
               <MixAgain
                 onMix={() => void mixAgain()}
                 onBare={gearOf(ids, exercises).length > 0 ? () => void mixAgain(true) : undefined}

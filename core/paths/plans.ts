@@ -3,8 +3,20 @@ import type { Path } from '../model/types.ts';
 /**
  * Workout plans over a few weeks (#351): each step says on how many days, with which workouts and about how long. The
  * days and the growth keep to the named rules; the lengths, how many weeks and which workouts take turns are our own
- * pick (knowledge/SOURCES.md). No step asks for more than two days, and a missed week loses nothing.
+ * pick (knowledge/SOURCES.md). No step asks for more than two days, except for running, and a missed week loses nothing.
  */
+/** From walking to running (#354): days and minutes of every week are those of the trial. */
+const RUN_WEEKS: readonly [id: string, de: string, en: string, minutes: number][] = [
+  ['one-minute', '1 Minute laufen, 1 Minute gehen', 'Run 1 minute, walk 1 minute', 29],
+  ['two-minutes', '2 Minuten am Stück', '2 minutes at a time', 27],
+  ['four-minutes', '4 Minuten am Stück', '4 minutes at a time', 32],
+  ['six-minutes', '6 Minuten am Stück', '6 minutes at a time', 32],
+  ['nine-minutes', 'Einmal 9 Minuten am Stück', '9 minutes at a time, once', 32],
+  ['fifteen-minutes', 'Einmal 15 Minuten am Stück', '15 minutes at a time, once', 45],
+  ['ten-minutes', '10 und 15 Minuten am Stück', '10 and 15 minutes at a time', 45],
+  ['thirty-minutes', '30 Minuten am Stück', '30 minutes without a break', 45],
+];
+
 const TWO_DAYS = ['acsm-strength-two-sessions', 'acsm-bodyweight-counts'];
 
 export const PLANS: readonly Path[] = [
@@ -85,5 +97,23 @@ export const PLANS: readonly Path[] = [
         ruleIds: ['hard-sessions-two', 'emom-four-exercises', 'amrap-bodyweight', 'tabata-bodyweight'],
       },
     ],
+  },
+  {
+    id: 'plan-walk-run',
+    kind: 'plan',
+    name: { de: 'Vom Gehen zum Laufen', en: 'From walking to running' },
+    summary: {
+      de: 'In acht Wochen zu 30 Minuten Laufen ohne Pause. Dreimal pro Woche wechseln sich Laufen und Gehen ab, und die Laufstücke werden länger.',
+      en: 'Eight weeks to running for 30 minutes without a break. Three times a week you run and walk in turn, and the runs get longer.',
+    },
+    steps: RUN_WEEKS.map(([id, de, en, minutes], i) => ({
+      id,
+      title: { de, en },
+      goal: { kind: 'days', activityIds: ['jogging', 'trail-running'], days: 3, weeks: 1 },
+      workouts: ['walk-run'],
+      runWeek: i + 1,
+      minutes,
+      ruleIds: ['walk-run-novice', ...(i === 0 ? ['who-start-small'] : [])],
+    })),
   },
 ];

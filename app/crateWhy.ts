@@ -16,7 +16,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { aimWeek } from './aimWeek.ts';
 import { crateOf, type CrateInput, type CrateRecord } from './crate.ts';
 import { isPlain } from './plain.ts';
-import { journeysFor, seated } from './surpriseJourney.ts';
+import { SEATED_JOURNEY, journeysFor, seated } from './surpriseJourney.ts';
 
 /**
  * Why a record is worth a look right now (#320): what the goal still asks of this week, then what goes with the sport
@@ -82,13 +82,16 @@ export function judge({ profile, today, world }: WhyInput): (record: CrateRecord
     .sort((a, b) => a.start.localeCompare(b.start));
   const off = new Set(profile.activityMix?.flatMap((m) => (m.amount === 'off' ? [m.activityTypeId] : [])));
   const liked = profile.hobbies.filter((h) => !off.has(h)).flatMap((h) => activityOf(h) ?? []);
-  // The built-in exercises are not made for sitting; there only sports that are get a reason.
+  // Few of the built-in exercises are made for sitting; there only what is gets a reason.
   const sits = liked.some((a) => seated(a.id));
   const about = profile.aim?.activityTypeId ? activityOf(profile.aim.activityTypeId) : undefined;
 
   return (record) => {
     const found: { why: CrateWhy; score: number }[] = [];
-    if (sits && !(record.kind === 'sport' && seated(record.activity.id))) return { score: 0 };
+    const forSitting =
+      (record.kind === 'sport' && seated(record.activity.id)) ||
+      (record.kind === 'journey' && record.journey.id === SEATED_JOURNEY);
+    if (sits && !forSitting) return { score: 0 };
     if (record.kind === 'journey') {
       const { journey } = record;
       const fits = (a: ActivityType) => goes(journey, a, plain);

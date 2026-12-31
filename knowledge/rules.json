@@ -1301,5 +1301,162 @@
     "quote": "The available evidence suggests that resistance-training may be more effective than just climbing-training for improving performance outcomes.",
     "confidence": "low",
     "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "walk-run-novice",
+    "part": "walk-run",
+    "summary": {
+      "de": "In acht Wochen vom Wechsel aus einer Minute Laufen und einer Minute Gehen zu 30 Minuten Laufen am Stück, dreimal pro Woche: Mit diesem Programm bereiteten sich Menschen, die vorher nicht regelmäßig liefen, in einer Studie auf einen Lauf über vier Meilen vor.",
+      "en": "Eight weeks from one minute of running and one minute of walking in turn to running for 30 minutes at a time, three times a week: in a trial, people who had not been running regularly prepared for a four-mile run with this programme."
+    },
+    "data": {
+      "warmUpMin": 5,
+      "coolDownMin": 5,
+      "weeks": [
+        [
+          {
+            "runMin": 1,
+            "walkMin": 1,
+            "times": 10
+          },
+          {
+            "runMin": 1,
+            "walkMin": 1,
+            "times": 10
+          },
+          {
+            "runMin": 1,
+            "walkMin": 1,
+            "times": 10
+          }
+        ],
+        [
+          {
+            "runMin": 2,
+            "walkMin": 1,
+            "times": 6
+          },
+          {
+            "runMin": 2,
+            "walkMin": 1,
+            "times": 6
+          },
+          {
+            "runMin": 2,
+            "walkMin": 1,
+            "times": 6
+          }
+        ],
+        [
+          {
+            "runMin": 4,
+            "walkMin": 2,
+            "times": 3
+          },
+          {
+            "runMin": 4,
+            "walkMin": 2,
+            "times": 4
+          },
+          {
+            "runMin": 4,
+            "walkMin": 2,
+            "times": 3
+          }
+        ],
+        [
+          {
+            "runMin": 6,
+            "walkMin": 2,
+            "times": 3
+          },
+          {
+            "runMin": 5,
+            "walkMin": 2,
+            "times": 3
+          },
+          {
+            "runMin": 6,
+            "walkMin": 2,
+            "times": 3
+          }
+        ],
+        [
+          {
+            "runMin": 6,
+            "walkMin": 2,
+            "times": 3
+          },
+          {
+            "runMin": 9,
+            "walkMin": 2,
+            "times": 2
+          },
+          {
+            "runMin": 6,
+            "walkMin": 2,
+            "times": 3
+          }
+        ],
+        [
+          {
+            "runMin": 8,
+            "walkMin": 2,
+            "times": 3
+          },
+          {
+            "runMin": 15,
+            "walkMin": 0,
+            "times": 1
+          },
+          {
+            "runMin": 15,
+            "walkMin": 5,
+            "times": 2
+          }
+        ],
+        [
+          {
+            "runMin": 10,
+            "walkMin": 2,
+            "times": 2
+          },
+          {
+            "runMin": 15,
+            "walkMin": 5,
+            "times": 2
+          },
+          {
+            "runMin": 10,
+            "walkMin": 2,
+            "times": 2
+          }
+        ],
+        [
+          {
+            "runMin": 30,
+            "walkMin": 0,
+            "times": 1
+          },
+          {
+            "runMin": 15,
+            "walkMin": 5,
+            "times": 2
+          },
+          {
+            "runMin": 30,
+            "walkMin": 0,
+            "times": 1
+          }
+        ]
+      ]
+    },
+    "source": {
+      "title": "Bredeweg SW, Zijlstra S, Buist I. The GRONORUN 2 study: effectiveness of a preconditioning program on preventing running related injuries in novice runners. The design of a randomized controlled trial. BMC Musculoskelet Disord 2010;11:196. doi:10.1186/1471-2474-11-196 (CC BY 2.0)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2936887/"
+    },
+    "quote": "Participants were encouraged to run on Monday, Wednesday and Saturday or on Tuesday, Thursday and Sunday. Runners were advised to run at a comfortable pace at which they could converse without breathlessness.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
   }
 ]

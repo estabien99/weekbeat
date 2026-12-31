@@ -90,7 +90,7 @@ describe('the next step on "Entdecken" (#358)', () => {
   });
 
   it('has only sports for sitting as an idea for somebody with a wheelchair sport', () => {
-    const g = guide({ hobbies: ['handbike'] }, [], {}, ['short'])!;
+    const g = guide({ hobbies: ['handbike'] }, [], {}, ['short', 'skill'])!;
     expect(g.kind).toBe('stands');
     for (const r of g.records) expect(r.id).toMatch(/wheel/);
   });
@@ -100,9 +100,10 @@ describe('the next step on "Entdecken" (#358)', () => {
     expect(g).toMatchObject({ kind: 'stands', bar: { id: 'strength' }, records: [] });
   });
 
-  it('suggests nothing during a pause and no built-in exercise to somebody with a wheelchair sport', () => {
+  it('suggests nothing during a pause, and only the skill for sitting to somebody with a wheelchair sport', () => {
     expect(guide({ pausedUntil: '2026-11-30' })).toBeUndefined();
-    expect(guide({ hobbies: ['handbike'] })?.kind).not.toBe('skill');
+    const g = guide({ hobbies: ['handbike'] }, [], {}, ['gap', 'sport'])!;
+    expect(g.records.map((r) => r.id)).toEqual(['journey:strong-seated']);
   });
 });
 

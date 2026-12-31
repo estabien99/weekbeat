@@ -4060,6 +4060,10 @@ for (const lang of ['de', 'en'] as const) {
         await check(`5h-big-goal-way-${look.theme}`);
       }
       await seed(page, { profiles: [me] });
+      // Who runs for more than half an hour already needs no plan that leads there (#354).
+      await page.goto('/#/mein-ziel');
+      await expect(page.locator('#aim-now')).toHaveText('Seelauf');
+      await expect(page.getByRole('link', { name: t.aim.toRunPlan })).toHaveCount(0);
       await page.goto('/#/');
       await expect(page.locator('.aim-line')).toContainText('Seelauf');
       await check('5i-big-goal-today');
@@ -5455,7 +5459,7 @@ for (const lang of ['de', 'en'] as const) {
         has: page.getByText(library.find((e) => e.id === exerciseId)!.name[lang], { exact: true }),
       });
     const button = (name: string) => card.getByRole('button', { name, exact: true });
-    const all = t.journey.all.replace('{{count}}', '29');
+    const all = t.journey.all.replace('{{count}}', '31');
     await shot(page, '13r-journey-choose', project, lang);
     // "Pick one for me" shows another journey that needs nothing the household lacks.
     const shown = card.locator('h4').first();
@@ -5464,7 +5468,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.locator('.journey-few button')).toHaveCount(3);
     await expect(card).toContainText(t.journey.inWeek);
     await card.getByText(all).click();
-    await expect(card.locator('.journey-picks button')).toHaveCount(29);
+    await expect(card.locator('.journey-picks button')).toHaveCount(31);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
@@ -7181,7 +7185,7 @@ for (const lang of ['de', 'en'] as const) {
     const glide = lang === 'de' ? 'Gleiten' : 'Gliding';
     const p = t.journey.pool;
     const card = page.getByRole('region', { name: t.journey.title });
-    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '31')).click();
     await card.getByRole('button', { name: swim, exact: true }).click();
     await expect(card).toContainText(p.safe);
     await card.getByText(p.sources).click();
@@ -7235,7 +7239,7 @@ for (const lang of ['de', 'en'] as const) {
     const squat = library.find((e) => e.id === squatFile.steps[0]!.exerciseId)!;
     const name = squatFile.name[lang];
     const card = page.getByRole('region', { name: t.journey.title });
-    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '31')).click();
     await card.getByRole('button', { name, exact: true }).click();
     // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
     const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
@@ -7295,7 +7299,7 @@ for (const lang of ['de', 'en'] as const) {
     const button = (name: string) => card.getByRole('button', { name, exact: true });
     const plank = lang === 'de' ? 'Plank-Reise' : 'Plank journey';
     const catPlank = library.find((e) => e.id === 'cat-plank')!.name[lang];
-    await card.getByText(t.journey.all.replace('{{count}}', '29')).click();
+    await card.getByText(t.journey.all.replace('{{count}}', '31')).click();
     await button(plank).click();
     await button(t.journey.start.replace('{{name}}', plank)).click();
 
@@ -7435,7 +7439,7 @@ for (const lang of ['de', 'en'] as const) {
     await clear(page, 'plannedSessions');
     await page.goto('/#/pfad');
     await page.reload();
-    await expect(page.locator('[data-shelf="plan"] .crate-cover')).toHaveCount(2);
+    await expect(page.locator('[data-shelf="plan"] .crate-cover')).toHaveCount(3);
     await pullRecord(page, plan);
     // All of its weeks, and this week's days with their workout, before anything is saved.
     await expect(crate.locator('.plan-weeks > li')).toHaveCount(4);
@@ -7497,5 +7501,87 @@ for (const lang of ['de', 'en'] as const) {
     await check('45e-plan-over');
     await waits.getByRole('button', { name: t.plans.away }).click();
     await expect(waits).toHaveCount(0);
+  });
+
+  test(`from walking to running: the goal points to the plan, a run has its clock (#354) (${lang})`, async ({
+    page,
+  }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    const plan = lang === 'de' ? 'Vom Gehen zum Laufen' : 'From walking to running';
+    const crate = crateOf(page);
+    await runSetup(page, lang, [['monday', 'evening']], ['run']);
+    await clear(page, 'plannedSessions');
+    const me = await firstRow<{ id: string }>(page, 'profiles');
+    await seed(page, {
+      profiles: [{ ...me, aim: { id: 'run', kind: 'sport', activityTypeId: 'jogging', since: '2026-11-18' } }],
+    });
+    await page.goto('/#/mein-ziel');
+    await page.reload();
+    await check('48a-run-goal');
+    await page.getByRole('link', { name: t.aim.toRunPlan }).click();
+    await expect(crate.locator('.plan-weeks > li')).toHaveCount(8);
+    const plug = crate.getByRole('button', { name: t.mixer.plugIn });
+    await expect(plug).toBeEnabled();
+    await check('48b-run-plan');
+    await plug.click();
+    await expect(display(page)).toContainText(plan);
+    const planned = await rows<{ id: string; durationMin: number; workout: object }>(page, 'plannedSessions');
+    expect(planned.length).toBeGreaterThan(0);
+    expect(planned.every((s) => s.durationMin === 29)).toBe(true);
+
+    // In the fourth week: what the run is, an easier one for today, and the clock.
+    const session = {
+      ...planned[0]!,
+      durationMin: 32,
+      workout: { templateId: 'walk-run', exerciseIds: [], run: { week: 4, turn: 1 } },
+    };
+    await seed(page, { plannedSessions: [session] });
+    await page.goto(`/#/workout/${session.id}`);
+    await page.reload();
+    await expect(page.locator('.run-plan > li')).toHaveCount(3);
+    await check('48c-run-session');
+    await page.getByRole('button', { name: t.intervals.easierWeek.replace('{{week}}', '3') }).click();
+    await expect(page.getByRole('status').filter({ hasText: '3' })).toBeVisible();
+    await expect(page.locator('.run-plan')).toContainText('4');
+    await page.getByRole('button', { name: t.workout.start, exact: true }).click();
+    await expect(page.locator('#interval-now')).toHaveText(t.intervals.warmUp);
+    await page.clock.setFixedTime(new Date(2026, 10, 18, 10, 6));
+    await expect(page.locator('#interval-now')).toHaveText(t.intervals.run);
+    await check('48d-run-clock');
+  });
+
+  test(`two more skills: strong while sitting, up from the floor (#354) (${lang})`, async ({ page }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+    const me = await firstRow<{ id: string }>(page, 'profiles');
+    // Whoever does a wheelchair sport gets the skill made for sitting as the next step.
+    await seed(page, { profiles: [{ ...me, hobbies: ['handbike'] }] });
+    await page.goto('/#/pfad');
+    await page.reload();
+    const name = lang === 'de' ? 'Stark im Sitzen' : 'Strong while sitting';
+    await expect(page.locator('main')).toContainText(name);
+    await check('49a-seated-discover');
+
+    // The first step down to the floor, on the exercise page and as today's practice.
+    const since = '2026-11-18';
+    await seed(page, {
+      journeyRuns: [{ id: 'run', profileId: me.id, journeyId: 'floor-get-up', startedOn: since }],
+      profiles: [{ ...me, aim: { id: 'floor', kind: 'skill', journeyId: 'floor-get-up', since } }],
+    });
+    await page.goto('/#/heute');
+    await page.reload();
+    const first = library.find((e) => e.id === 'one-knee-and-up')!;
+    await expect(page.locator('.day-snack').getByRole('heading')).toHaveText(first.name[lang]);
+    await check('49b-floor-today');
   });
 }

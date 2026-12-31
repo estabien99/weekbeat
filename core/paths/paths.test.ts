@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import type { LoggedActivity, Path, PathEnrollment, PathStepGoal, PracticeBlock } from '../model/types.ts';
-import { WORKOUT_TEMPLATES } from '../workouts/index.ts';
+import { WALK_RUN, runMinutes, walkRunOf, workoutTemplate } from '../workouts/index.ts';
 import { profile } from '../planner/fixtures.ts';
 import { ALL_PATHS, PATHS, pathById } from './catalogue.ts';
-import { activeEnrollment, coopPartners, pathProgress, refresherOf, type PathInput } from './progress.ts';
+import {
+  activeEnrollment,
+  coopPartners,
+  matchesDaysGoal,
+  pathProgress,
+  refresherOf,
+  type PathInput,
+} from './progress.ts';
 
 describe('path catalogue', () => {
   it('has unique ids, both languages and only known rules', () => {
@@ -37,18 +44,37 @@ describe('path catalogue', () => {
     }
   });
 
-  it('gives every step of a plan workouts that count for it, never more than two days a week (#351)', () => {
+  it('gives every step of a plan workouts that count for it, never more than two days a week but for runs (#351)', () => {
     for (const p of PATHS.filter((x) => x.kind === 'plan'))
       for (const s of p.steps) {
         expect(s.minutes).toBeGreaterThan(0);
         if (s.goal.kind !== 'days') throw new Error('A plan has days');
-        expect(s.goal.days).toBeLessThanOrEqual(2);
-        const workouts = s.workouts!.map((id) => WORKOUT_TEMPLATES.find((w) => w.id === id)!);
+        expect(s.goal.days).toBeLessThanOrEqual(s.runWeek ? 3 : 2);
+        const workouts = s.workouts!.map((id) => workoutTemplate(id)!);
         // Something is there for people without any gear.
         expect(workouts.some((w) => !w.gear)).toBe(true);
         for (const w of workouts)
-          expect(s.goal.categories).toContain(activityCatalogue.find((a) => a.id === w.activityTypeId)!.category);
+          expect(
+            matchesDaysGoal(
+              activityCatalogue.find((a) => a.id === w.activityTypeId)!,
+              s.goal,
+            ),
+          ).toBe(true);
       }
+  });
+
+  it('takes the runs from the trial, one week per step (#354)', () => {
+    const { steps } = pathById('plan-walk-run')!;
+    const data = walkRunOf(WALK_RUN, knowledgeRules)!;
+    expect(steps.map((s) => s.runWeek)).toEqual(data.weeks.map((_, i) => i + 1));
+    for (const [i, s] of steps.entries()) {
+      expect(s.goal).toMatchObject({ days: data.weeks[i]!.length });
+      expect(s.minutes).toBe(Math.max(...data.weeks[i]!.map((r) => runMinutes(data, r))));
+    }
+    // Minutes of running per week, as the trial gives them.
+    expect(data.weeks.map((w) => w.reduce((n, r) => n + r.runMin * r.times, 0))).toEqual([
+      30, 36, 40, 51, 54, 69, 70, 90,
+    ]);
   });
 
   it('gives the MTB path its own steps, not the strength basics again', () => {

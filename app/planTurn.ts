@@ -1,9 +1,12 @@
 import {
-  WORKOUT_TEMPLATES,
   buildWorkout,
   recentWorkouts,
+  runAt,
+  runMinutes,
   seedOf,
+  walkRunOf,
   workoutOf,
+  workoutTemplate,
   type Equipment,
   type I18nText,
   type Id,
@@ -41,9 +44,6 @@ export interface PlannedWorkout {
   why: I18nText;
 }
 
-export const templateOf = (id: Id | undefined): WorkoutTemplate | undefined =>
-  WORKOUT_TEMPLATES.find((w) => w.id === id);
-
 /** How many weeks a plan has, and in which one the person is. */
 export const planLength = (path: Path): number =>
   path.steps.reduce((n, { goal }) => n + ('weeks' in goal ? goal.weeks : 0), 0);
@@ -59,7 +59,7 @@ export const planDays = (path: Path): number =>
 
 /** The workouts of a step the person has everything for; those that need nothing are always there. */
 export function workoutsOf(step: PathStep, gear: readonly Equipment[] = []): WorkoutTemplate[] {
-  const all = (step.workouts ?? []).flatMap((id) => templateOf(id) ?? []);
+  const all = (step.workouts ?? []).flatMap((id) => workoutTemplate(id) ?? []);
   const fits = all.filter((w) => !w.gear || gear.includes(w.gear));
   // Whoever has weights at home trains with them, and the one without takes a turn only where nothing else is left.
   const own = fits.filter((w) => w.gear);
@@ -97,6 +97,16 @@ export function withWorkouts(
   ).length;
   return days.map((day, i) => {
     const template = workouts[(had + i) % workouts.length]!;
+    const why: I18nText = { de: `Teil von „${turn.path.name.de}“.`, en: `Part of “${turn.path.name.en}”.` };
+    // A run of a sourced week is as long as it is (#354); the runs of a week come in their order.
+    const runs = walkRunOf(template, knowledgeRules);
+    if (runs) {
+      const week = turn.step.runWeek ?? 1;
+      const run = { week, turn: ((had + i) % runs.weeks[week - 1]!.length) + 1 };
+      const minutes = runMinutes(runs, runAt(runs, run));
+      const workout = { templateId: template.id, exerciseIds: [], run };
+      return { ...day, durationMin: minutes, plan: { activityTypeId: template.activityTypeId, workout, minutes, why } };
+    }
     const built = buildWorkout(template, exercises, knowledgeRules, recent, {
       seed: seedOf(`${turn.path.id} ${turn.since} ${day.on} ${had + i}`),
       level: profile.level,
@@ -116,7 +126,7 @@ export function withWorkouts(
       activityTypeId: template.activityTypeId,
       workout: workoutOf(built),
       minutes,
-      why: { de: `Teil von „${turn.path.name.de}“.`, en: `Part of “${turn.path.name.en}”.` },
+      why,
     };
     return { ...day, durationMin: minutes, plan };
   });
