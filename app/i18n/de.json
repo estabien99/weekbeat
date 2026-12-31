@@ -2127,9 +2127,11 @@
     "opened": "Neu offen: {{name}}."
   },
   "when": {
-    "title": "Wann?",
-    "text": "Ein sauberer Satz, zum Beispiel an diesen Tagen: {{name}}.",
-    "suggested": "Das ist nur ein Vorschlag. Tipp die Tage an, die dir passen.",
+    "title": "Welche Tage?",
+    "calendar": "Dein Kalender schlägt vor: {{days}}.",
+    "yours": "Deine Tage: {{days}}.",
+    "others": "Andere Tage",
+    "text": "Ein sauberer Satz: {{name}}.",
     "planned": "Eingesteckt. In deiner Woche: {{days}}.",
     "break": "Eine kurze Pause, {{min}} bis {{max}} Minuten. Sie zählt nicht als Einheit.",
     "which": "Welche Pause?",
@@ -2145,7 +2147,7 @@
     "offLabel": "Entfernen: {{name}}",
     "choose": "Tage wählen",
     "more": "Weitere Tage",
-    "sport": "Tipp die Tage an, die dir passen. Ohne Tag bleibt deine Woche, wie sie ist.",
+    "sport": "Die Zeit kannst du in deiner Woche jederzeit ändern.",
     "sportDay_one": "{{day}} um {{time}} Uhr, {{count}} Min.",
     "sportDay_other": "{{day}} um {{time}} Uhr, {{count}} Min."
   },
@@ -2965,26 +2967,37 @@
     "restsDays": "Was dafür geplant war, wird frei.",
     "freed": "Was dafür geplant war, ist wieder frei."
   },
+  "shelf": {
+    "stepTitle": "Nächster Schritt",
+    "step": "Nächster Schritt: {{name}}",
+    "big": {
+      "title": "Große Einheiten",
+      "text": "Sie tragen deine Woche."
+    },
+    "small": {
+      "title": "Kleines zwischendurch",
+      "text": "Ein paar Minuten, auch in der Pause. Sie kommen zu deinem Ziel dazu."
+    },
+    "goal": {
+      "title": "Kleine Ziele",
+      "text": "Etwas, das du Schritt für Schritt lernst."
+    },
+    "challenge": {
+      "title": "Challenges",
+      "text": "Für eine Weile, einfach zum Spaß."
+    },
+    "new": {
+      "title": "Neues",
+      "text": "Einmal ausprobieren, ganz ohne Verpflichtung."
+    }
+  },
   "crate": {
-    "title": "Plattenkiste",
-    "intro": "Worauf hast du Lust?",
     "does": "Du machst",
     "feeds": "Bringt voran",
     "opens": "Öffnet",
     "look": "„{{name}}“ ansehen",
-    "more": "Andere zeigen",
     "all": "Alle Übungen zeigen",
     "allRoutines": "Alle Routinen zeigen",
-    "moods": {
-      "you": "Für dich",
-      "sport": "Sport",
-      "short": "Kurz",
-      "outside": "Draußen",
-      "big": "Etwas Großes",
-      "together": "Zu zweit",
-      "music": "Musik",
-      "goal": "Für dein Ziel"
-    },
     "journey": {
       "pool": "{{count}} Schritte im Schwimmbad, am besten mit jemandem, der gut schwimmt",
       "does_one": "{{count}} Schritt, mit kurzen Übungstagen",
@@ -3045,9 +3058,6 @@
       "feeds": "Nichts, das ist nur zum Hören",
       "opens": "Jeder geschaffte Schritt bringt ein Instrument"
     },
-    "titlePlain": "Zum Ausprobieren",
-    "for": "Für „{{place}}“:",
-    "none": "Hier liegt gerade nichts Passendes.",
     "pick": "Probier mal",
     "needs": "braucht: {{gear}}",
     "missing": "Dafür fehlt noch: {{gear}}.",
@@ -3061,8 +3071,6 @@
     "surprise": "Überrasch mich",
     "sport": {
       "does": "Einheiten der Art „{{kind}}“, so oft du magst",
-      "feeds": "„{{place}}“",
-      "opens": "Mehr Auswahl für deine Woche",
       "amount": "Wie viel davon?",
       "amountOf": "Wie viel „{{name}}“?",
       "hint": "Weekbeat kann es ab dem nächsten Vorschlag einplanen. Deine Woche bleibt, wie sie ist.",
@@ -3095,20 +3103,22 @@
     "dayFree": "frei",
     "daySnack": "kurze Übungen",
     "dayDone": "{{name}}, geschafft",
-    "title": "Was dich dahin bringt",
+    "title": "Deine Bühne",
+    "at": "Deine Bühne: {{name}}",
     "free": "frei",
     "more": "{{name}} +{{count}}",
-    "places": {
-      "bass": "Ausdauer",
-      "drums": "Kraft",
-      "melody": "Beweglich",
-      "synth": "Spiel",
-      "percussion": "Pausen"
+    "lamps": "{{done}} von {{target}}",
+    "roles": {
+      "big": "Großes",
+      "small": "Kleines",
+      "goal": "Ziele",
+      "challenge": "Challenges",
+      "new": "Neues"
     },
     "alsoHere": "Hier ist auch",
     "opens": "Das öffnet sich",
     "needs": "Das gehört dazu",
-    "toCrate": "Zurück zur Plattenkiste",
+    "toCrate": "Zurück zu den Platten",
     "toCratePlain": "Zurück zur Auswahl",
     "listen": "Anhören",
     "stop": "Anhalten",

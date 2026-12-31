@@ -18,11 +18,16 @@ export function AimLine({
   profile,
   weekStart = mondayIso(new Date()),
   toWeek = false,
+  onBar,
+  only,
 }: {
   profile: Profile;
   weekStart?: string;
   /** Leads to the suggestion for what is missing, which stands in "Woche". */
   toWeek?: boolean;
+  onBar?: (id: string | undefined) => void;
+  /** Just the bars, where the goal stands above them already. */
+  only?: 'bars';
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -68,22 +73,27 @@ export function AimLine({
     : gap?.id;
   return (
     <div className="aim-box">
-      <div className="aim-line">
-        <p>
-          <span className="small muted">{t('aim.yours')}</span>
-          <strong>{none ? t('aim.open') : aimTitle(aim, profile, t, lang)}</strong>
-          {(due ?? when) && <span className="small">{due ? t(`aim.due.${due}`) : when}</span>}
-        </p>
-        <a
-          className={due ? 'btn' : undefined}
-          href={AIM_HASH}
-          aria-label={t(none ? 'aim.chooseLabel' : 'aim.changeLabel')}
-        >
-          {t(none ? 'aim.choose' : 'aim.change')}
-        </a>
-      </div>
-      {!due && stands && <p className="small aim-stands">{stands}</p>}
-      <AimBars bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
+      {only !== 'bars' && (
+        <>
+          {' '}
+          <div className="aim-line">
+            <p>
+              <span className="small muted">{t('aim.yours')}</span>
+              <strong>{none ? t('aim.open') : aimTitle(aim, profile, t, lang)}</strong>
+              {(due ?? when) && <span className="small">{due ? t(`aim.due.${due}`) : when}</span>}
+            </p>
+            <a
+              className={due ? 'btn' : undefined}
+              href={AIM_HASH}
+              aria-label={t(none ? 'aim.chooseLabel' : 'aim.changeLabel')}
+            >
+              {t(none ? 'aim.choose' : 'aim.change')}
+            </a>
+          </div>
+          {!due && stands && <p className="small aim-stands">{stands}</p>}
+        </>
+      )}
+      <AimBars onOpen={onBar} bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
       {toWeek && gap && missing && !calm && !homeless && (
         <p className="aim-idea">
           <a className="btn" href="#/woche">

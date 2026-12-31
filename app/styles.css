@@ -3408,6 +3408,18 @@ button.fork-choice[aria-pressed='true'] {
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+/* The words need the whole width, also inside the frame that a look gives a button. */
+:root[data-theme] button.aim-bar {
+  padding-inline: 1px;
+}
+.aim-bars:has(> :nth-child(4)) .aim-bar :is(strong, .aim-says) {
+  font-size: 0.875rem;
+}
+@media (max-width: 22.5rem) {
+  .aim-bars:has(> :nth-child(3)) .aim-bar :is(strong, .aim-says) {
+    font-size: 0.8125rem;
+  }
+}
 .aim-bar[aria-expanded='true'] {
   outline: 2px solid var(--mark);
 }

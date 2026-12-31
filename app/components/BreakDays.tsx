@@ -9,10 +9,13 @@ export function BreakDays({
   profile,
   when,
   state: { answer, setAnswer, value },
+  choose = false,
 }: {
   profile: Profile;
   when: WhenBreaks;
   state: ReturnType<typeof useBreakDays>;
+  /** Opened to choose days. */
+  choose?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -44,6 +47,7 @@ export function BreakDays({
         on={value?.on ?? []}
         onChange={(on) => setAnswer({ ...answer, on })}
         text={t('when.break', { min: MICRO_MINUTES.min, max: MICRO_MINUTES.max })}
+        choose={choose}
         suggested={!answer.on && when.suggested.length > 0}
       >
         <div className="field">

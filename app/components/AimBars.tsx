@@ -21,12 +21,15 @@ export function AimBars({
   bars,
   homeless,
   calm,
+  onOpen,
 }: {
   bars: readonly WeekBar[];
   /** The sport the goal is about has no place yet, so it can't be planned. */
   homeless: boolean;
   /** Nothing to add any more: a week that is over, or a pause. */
   calm: boolean;
+  /** The bar that is open now. */
+  onOpen?: ((id: string | undefined) => void) | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -76,7 +79,11 @@ export function AimBars({
               type="button"
               className={`aim-bar effect-${b.id} ${barState(b, gap)}`}
               aria-expanded={open === b.id}
-              onClick={() => setOpen(open === b.id ? undefined : b.id)}
+              onClick={() => {
+                const now = open === b.id ? undefined : b.id;
+                setOpen(now);
+                onOpen?.(now);
+              }}
             >
               <span className="aim-blocks" aria-hidden="true" style={{ '--rows': rows } as CSSProperties}>
                 {Array.from({ length: rows }, (_, n) => rows - 1 - n).map((i) => (

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { ActivityType, Path } from '../../../core/index.ts';
+import { activityCatalogue } from '../../../knowledge/index.ts';
 import type { CrateRecord } from '../../crate.ts';
 
 /** Simple drawings in the colours of the look; the title below says what the record is. */
@@ -33,6 +35,38 @@ const ART: Record<string, ReactNode> = {
       <path className="thin" d="M30 60C22 -6 98 -6 90 60 96 122 24 122 30 60" />
       <circle className="ink" cx="60" cy="36" r="9" />
       <path className="line" d="M60 48V74L52 92M60 74L68 92M34 60L60 54 86 60" />
+    </>
+  ),
+  // On the way, with a stick.
+  walk: (
+    <>
+      <circle className="ink" cx="56" cy="22" r="10" />
+      <path className="line" d="M56 38L52 68 66 84 70 102M52 68L42 84 34 102M56 44L72 60 84 58" />
+      <path className="thin" d="M84 52L92 104" />
+      <path className="ink" d="M0 104H120V120H0Z" />
+    </>
+  ),
+  // Both feet off the ground.
+  run: (
+    <>
+      <circle className="ink" cx="74" cy="22" r="10" />
+      <path className="line" d="M68 38L54 64 74 76 66 96M54 64L42 82 20 80M68 40L46 42 36 56M68 42L82 56 96 48" />
+      <path className="ink" d="M0 108H120V120H0Z" />
+    </>
+  ),
+  // Up the stairs.
+  stairs: (
+    <>
+      <path className="ink" d="M0 120V104H30V86H60V68H90V50H120V120Z" />
+      <circle className="ink" cx="48" cy="18" r="9" />
+      <path className="line" d="M46 32L42 54 58 60M42 54L34 78M46 36L62 42" />
+    </>
+  ),
+  // The sign for a break, on a disc.
+  pause: (
+    <>
+      <circle className="disc" cx="60" cy="60" r="46" />
+      <path className="light-fill" d="M42 38H54V82H42ZM66 38H78V82H66Z" />
     </>
   ),
   // The same groove every week.
@@ -157,6 +191,27 @@ const ART: Record<string, ReactNode> = {
   ),
   other: <path className="ink" d="M60 14L73 46 108 48 81 70 90 104 60 85 30 104 39 70 12 48 47 46Z" />,
 };
+/** Walking and running are told apart from the rest of their kind. */
+const WAYS: Record<string, string> = {
+  walk: 'brisk-walking hiking day-hike trekking nordic-walking race-walking dog-walking',
+  run: 'jogging trail-running orienteering',
+  stairs: 'stair-climbing',
+};
+function sportArt(activity: ActivityType): string {
+  const way = Object.keys(WAYS).find((w) => WAYS[w]!.split(' ').includes(activity.id));
+  return way ?? activity.category;
+}
+
+/** A routine shows what its sessions are. */
+function routineArt(path: Path): string {
+  const { goal } = path.steps[0]!;
+  if (path.kind === 'micro') return path.id === 'stair-snacks' ? 'stairs' : 'pause';
+  if (goal.kind === 'minutes') return goal.categories?.[0] ?? 'routine';
+  if (goal.kind !== 'days') return 'routine';
+  const first = activityCatalogue.find((a) => a.id === goal.activityIds?.[0]);
+  return goal.categories?.[0] ?? (first ? sportArt(first) : 'routine');
+}
+
 const GROUNDS = 3;
 
 /** `drawing`: for what is a record without its own page, like a short break. */
@@ -169,14 +224,16 @@ export function RecordCover({ record }: { record: Cover }) {
       : record.kind === 'journey'
         ? record.journey.area
         : record.kind === 'sport'
-          ? record.activity.category
-          : record.kind;
+          ? sportArt(record.activity)
+          : record.kind === 'routine'
+            ? routineArt(record.path)
+            : record.kind;
   // Always the same ground for the same record.
   const ground = [...record.id].reduce((n, c) => n + c.charCodeAt(0), 0) % GROUNDS;
   return (
     <svg className={`record-cover ground-${ground}`} viewBox="0 0 120 120" aria-hidden="true">
       <rect width="120" height="120" />
-      {ART[art]}
+      {ART[art] ?? ART.routine}
     </svg>
   );
 }

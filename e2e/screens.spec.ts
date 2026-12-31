@@ -767,13 +767,12 @@ for (const lang of ['de', 'en'] as const) {
       // Game card (this week): Alex's check-in counts toward the weekly goal; level and streak start quietly.
       await tab(page, t.nav.path).click();
       await expect(page).toHaveTitle(title(t.nav.path));
-      // The goal on top, and a place on the stage that is still free: the crate then shows what plays there.
+      // The goal on top, and a place on the stage that is still free: a tap leads to the shelf with what could play there.
       await expect(goalOf(page)).toContainText(t.mixer.week);
       await expectAccessible(page);
       await shot(page, '10-path-first', project, lang);
-      await spot(page, 'synth').click();
-      await expect(spot(page, 'synth')).toHaveAttribute('aria-pressed', 'true');
-      await expect(crateOf(page, lang)).toContainText(t.crate.for.replace('{{place}}', t.stage.places.synth));
+      await spot(page, 'new').click();
+      await expect(shelfOf(page, 'new').locator('h3')).toBeFocused();
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
@@ -791,7 +790,6 @@ for (const lang of ['de', 'en'] as const) {
 
       // "Passt zu dir": one check-in leaves a gap to the WHO strength days, so the strength path is offered with its why.
       await tab(page, t.nav.path).click();
-      await page.getByRole('button', { name: t.crate.moods.big, exact: true }).click();
       await page.getByRole('link', { name: t.crate.allRoutines }).click();
       await expect(page).toHaveTitle(title(t.path.rhythm.title));
       await expect(tab(page, t.nav.path)).toHaveAttribute('aria-current', 'page');
@@ -819,7 +817,7 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await shot(page, '10-path-quest', project, lang);
       await tab(page, t.nav.path).click();
-      await onStage(page, 'drums', lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics');
+      await onStage(page, 'big', lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics');
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       // A micro path runs next to the long one; its current step shows on the Mikro card.
       const microName = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
@@ -837,10 +835,10 @@ for (const lang of ['de', 'en'] as const) {
       await expectTextFitsAt200(page);
       await shot(page, '10-path-catalogue', project, lang);
       await page.getByRole('link', { name: `‹ ${t.track.back}` }).click();
-      await onStage(page, 'percussion', microName);
+      await onStage(page, 'small', microName);
       await expect(display(page)).toContainText(t.mixer.routine);
       await display(page).getByRole('button', { name: t.stage.toCrate }).click();
-      await openRecord(page, lang, 'big', t.practice.title);
+      await openRecord(page, lang, t.practice.title);
       await expect(page).toHaveTitle(title(t.practice.title));
       const practice = page.locator('.card.practice');
       await practice.getByRole('button', { name: T[lang].practice.start }).click();
@@ -891,7 +889,7 @@ for (const lang of ['de', 'en'] as const) {
       // Co-op: the household walks a path together; a step counts when everyone met it. Leaving ends only my row.
       const strength = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
       await tab(page, t.nav.path).click();
-      await onStage(page, 'drums', strength);
+      await onStage(page, 'big', strength);
       await page.getByRole('link', { name: t.path.rhythm.open, exact: true }).click();
       const pathNow = page.locator('.card.path');
       await pathNow.getByRole('button', { name: new RegExp(`^${strength}`) }).click();
@@ -1495,8 +1493,8 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.path).click();
       await expect(goalOf(page).getByRole('button', { name: t.mixer.aim })).toBeVisible();
       await expect(page.locator('.stage.plain')).toBeVisible();
-      await expect(page.getByRole('button', { name: t.crate.moods.short, exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: t.crate.moods.music, exact: true })).toHaveCount(0);
+      await expect(page.locator('.shelf')).toHaveCount(2);
+      await expect(page.getByRole('link', { name: t.crate.track.title })).toHaveCount(0);
       await check('5z-plain-discover');
 
       // Switching back brings everything back.
@@ -2001,12 +1999,13 @@ async function openMore(page: Page, lang: Lang) {
 /** The parts of "Entdecken": the goal's display, the crate, and the display that covers it while something is shown. */
 const goalOf = (page: Page) => page.locator('.goal-display');
 const display = (page: Page) => page.locator('.stage-display');
-const crateOf = (page: Page, lang: Lang) => page.getByRole('region', { name: T[lang].crate.title });
-const spot = (page: Page, place: keyof typeof de.stage.places) => page.locator(`[data-place="${place}"]`);
+const crateOf = (page: Page) => page.locator('.crate');
+const shelfOf = (page: Page, role: keyof typeof de.stage.roles) => page.locator(`[data-shelf="${role}"]`);
+const spot = (page: Page, place: keyof typeof de.stage.roles) => page.locator(`[data-place="${place}"]`);
 const shownPad = (page: Page, id: string) => page.locator(`[data-shown="${id}"]`);
 
 /** Opens what plays at a place of the stage, by its name. */
-async function onStage(page: Page, place: keyof typeof de.stage.places, name: string) {
+async function onStage(page: Page, place: keyof typeof de.stage.roles, name: string) {
   await spot(page, place).click();
   const heading = display(page).locator('h3');
   await expect(heading).toBeVisible();
@@ -2014,20 +2013,16 @@ async function onStage(page: Page, place: keyof typeof de.stage.places, name: st
   await expect(heading).toContainText(name);
 }
 
-/** Pulls a record out of the crate. */
-async function pullRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
-  const c = T[lang].crate;
-  const crate = crateOf(page, lang);
-  await crate.getByRole('button', { name: c.moods[mood], exact: true }).click();
-  const cover = crate.locator('.crate-cover').filter({ hasText: title });
-  for (let i = 0; i < 20 && (await cover.count()) === 0; i++) await crate.getByRole('button', { name: c.more }).click();
-  await cover.click();
+/** Pulls a record out of its shelf. */
+async function pullRecord(page: Page, title: string) {
+  const name = page.locator('strong').getByText(title, { exact: true });
+  await crateOf(page).locator('.crate-cover').filter({ has: name }).click();
 }
 
 /** Finds a record in the crate and opens its page. */
-async function openRecord(page: Page, lang: Lang, mood: keyof typeof de.crate.moods, title: string) {
-  await pullRecord(page, lang, mood, title);
-  await crateOf(page, lang)
+async function openRecord(page: Page, lang: Lang, title: string) {
+  await pullRecord(page, title);
+  await crateOf(page)
     .getByRole('link', { name: T[lang].crate.look.replace('{{name}}', title) })
     .click();
 }
@@ -3369,7 +3364,7 @@ for (const lang of ['de', 'en'] as const) {
       const sheep = lang === 'de' ? 'Dem Schaf folgen' : 'Follow the sheep';
       await quickSetup(page, lang);
       await tab(page, t.nav.path).click();
-      await openRecord(page, lang, 'big', tour);
+      await openRecord(page, lang, tour);
       await expect(page).toHaveTitle(title(t.story.title));
       await check('28a-adventure-choose');
       await page.getByRole('button', { name: t.story.start.replace('{{name}}', tour) }).click();
@@ -4014,9 +4009,7 @@ for (const lang of ['de', 'en'] as const) {
         .click();
       await expect(goalOf(page)).toContainText(lang === 'de' ? 'Mountainbiken' : 'Mountain biking');
       await expect(goalOf(page)).not.toContainText('Yoga');
-      await expect(spot(page, 'bass')).toHaveClass(/ lit/);
-      await expect(spot(page, 'melody')).not.toHaveClass(/ lit/);
-      await expect(page.locator('.stage-cables path.lit').first()).toBeAttached();
+      await expect(spot(page, 'big')).toHaveClass(/ lit/);
       await check('37d-collect-desk');
       await goalOf(page)
         .getByRole('button', { name: lang === 'de' ? '1.000 ×' : '1,000 ×' })
@@ -4619,9 +4612,6 @@ for (const lang of ['de', 'en'] as const) {
 
       // The same number on every page, and a day opens in the week (#288).
       const sum = (await week.locator('.week-sum').textContent())!;
-      await tab(page, t.nav.path).click();
-      await expect(page.locator('.stage-week .week-sum')).toHaveText(sum);
-      await page.goto('/#/');
       await page.locator('.today-more > summary').click();
       await expectTextFitsAt200(page);
       await page.locator('.today-more .week-strip [data-day="4"] a').click();
@@ -5058,7 +5048,7 @@ for (const lang of ['de', 'en'] as const) {
 
     // The Pfad shows where this journey stands and logs a set right there.
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     const here = page.getByRole('region', { name: library.find((e) => e.id === 'plank')!.name[lang], exact: true });
     await expect(here).toContainText(plank);
     await expect(here).toContainText(t.journey.firstTest);
@@ -5145,12 +5135,9 @@ for (const lang of ['de', 'en'] as const) {
     // From the crate up to the goal: the big day first, then what plays this week and what is free.
     await expect(goalOf(page).locator('h3')).toContainText('Seerunde');
     await expect(goalOf(page).locator('.lamps li').first()).toHaveClass('on');
-    await expect(spot(page, 'bass')).toContainText(ride);
-    await expect(spot(page, 'percussion')).toContainText(push);
-    await expect(spot(page, 'synth')).toContainText(t.stage.free);
-    await expect(page.locator('.week-strip .done')).toHaveCount(2);
-    await expect(page.locator('.stage-cables path:not(.tie)')).toHaveCount(2);
-    await expect(page.locator('.stage-cables .tie')).toHaveCount(1);
+    await expect(spot(page, 'big')).toContainText(ride);
+    await expect(spot(page, 'goal')).toContainText(push);
+    await expect(spot(page, 'new')).toContainText(t.stage.free);
     // The names of the places are never broken inside a word.
     const oneLine = async () => {
       const lines = await page
@@ -5159,10 +5146,13 @@ for (const lang of ['de', 'en'] as const) {
       expect(new Set(lines)).toEqual(new Set([1]));
     };
     await oneLine();
+    // The stage is the stop of the tour, with what is next.
+    await expect(page.locator('.stage-title')).toContainText(t.tour.stops.rehearsal);
+    await expect(page.locator('.stage-next')).toContainText(t.tour.stops.garage);
     await check('36a-desk');
 
     // What the person learns; with the routine it opens a new direction.
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await expect(shownPad(page, 'skill')).toHaveText(push);
     await expect(lcd).toBeInViewport();
     await expect(page.locator('.journey-now')).toBeVisible();
@@ -5174,16 +5164,13 @@ for (const lang of ['de', 'en'] as const) {
     await check('36e-desk-fork');
 
     // What the repetitions open next has a name; the skill and yoga open an extra together.
-    await lcd.getByRole('button', { name: push }).click();
-    await expect(shownPad(page, 'skill')).toBeFocused();
-    await lcd.getByRole('button', { name: t.mixer.mini }).click();
+    await onStage(page, 'small', t.mixer.mini);
     await lcd.getByRole('button', { name: t.mixer.sound }).click();
     await expect(lcd).toContainText(t.mixer.about.find.sound);
-    await onStage(page, 'melody', 'Yoga');
+    await onStage(page, 'big', 'Yoga');
     await lcd.getByRole('button', { name: t.pairs.names['strong-calm'] }).click();
     await expect(lcd).toContainText(t.pairs.how);
-    await expect(spot(page, 'melody')).toHaveClass(/ lit/);
-    await expect(spot(page, 'percussion')).toHaveClass(/ lit/);
+    for (const place of ['big', 'goal'] as const) await expect(spot(page, place)).toHaveClass(/ lit/);
     await check('36f-desk-pair');
 
     // The other goals: one tap, and it says what feeds them. Only what does is lit.
@@ -5193,31 +5180,32 @@ for (const lang of ['de', 'en'] as const) {
     await expect(goalOf(page).locator('h3')).toBeFocused();
     await expect(goalOf(page).locator('.lamps > *')).toHaveCount(2);
     await expect(goalOf(page).locator('.lamps > .on')).toHaveCount(1);
-    await expect(spot(page, 'bass')).toHaveClass(/ lit/);
-    await expect(spot(page, 'melody')).not.toHaveClass(/ lit/);
+    await expect(spot(page, 'big')).toHaveClass(/ lit/);
+    await expect(spot(page, 'goal')).not.toHaveClass(/ lit/);
     await goalOf(page).getByRole('button', { name: 'Seerunde' }).click();
     await expect(goalOf(page)).toContainText(t.mixer.from.replace('{{names}}', t.mixer.long));
 
-    // The crate: other moods, other records, each with its page.
-    const crate = crateOf(page, lang);
-    await expect(crate.locator('.crate-cover')).toHaveCount(4);
-    const before = await crate.locator('.crate-cover').allInnerTexts();
-    await crate.getByRole('button', { name: t.crate.more }).click();
-    expect(await crate.locator('.crate-cover').allInnerTexts()).not.toEqual(before);
-    await crate.getByRole('button', { name: t.crate.moods.outside, exact: true }).click();
-    await check('36c-crate-outside');
+    // The shelves: one for each place, each record once. A bar of the week puts what brings it in front.
+    const crate = crateOf(page);
+    await expect(crate.locator('.shelf')).toHaveCount(5);
+    const names = await crate.locator('.crate-cover strong').allInnerTexts();
+    expect(new Set(names).size).toBe(names.length);
+    await expect(crate.locator('.crate-cover.hit')).toHaveCount(0);
+    await goalOf(page).locator('.aim-bar.effect-strength').click();
+    await expect(shelfOf(page, 'big').locator('.crate-cover').first()).toHaveClass(/ hit/);
+    await check('36c-crate-strength');
     // The other looks draw it in their own way.
     for (const theme of ['poster', 'mixtape'] as const) {
       const me = await firstRow<object>(page, 'profiles');
       await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await spot(page, 'bass').click();
+      await spot(page, 'big').click();
       await expect(lcd).toContainText(ride);
       await oneLine();
       await check(`36d-desk-${theme}`);
       await lcd.getByRole('button', { name: t.stage.toCrate }).click();
     }
-    await openRecord(page, lang, 'short', bridge);
+    await openRecord(page, lang, bridge);
     await expect(page).toHaveTitle(title(t.journey.title));
     await expect(page.getByRole('button', { name: t.journey.start.replace('{{name}}', bridge) })).toBeVisible();
   });
@@ -5227,15 +5215,14 @@ for (const lang of ['de', 'en'] as const) {
   }, info) => {
     const project = info.project.name;
     await quickSetup(page, lang);
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     await page.goto('/#/pfad');
     // An empty week has nothing to play.
     await expect(crate.locator('.crate-cover')).not.toHaveCount(0);
     const listen = page.getByRole('button', { name: t.stage.listen, exact: true });
     await expect(listen).toHaveCount(0);
-    await crate.getByRole('button', { name: t.crate.moods.short, exact: true }).click();
-    const cover = crate.locator('.crate-cover').first();
-    const name = await cover.locator('> span:nth-child(2)').innerText();
+    const cover = shelfOf(page, 'goal').locator('.crate-cover').first();
+    const name = await cover.locator('strong').innerText();
     const stage = page.locator('.stage');
     const middle = async (of: Locator) => {
       const b = (await of.boundingBox())!;
@@ -5327,18 +5314,17 @@ for (const lang of ['de', 'en'] as const) {
       ],
     });
     await expect(listen).toBeVisible();
-    await expect(page.locator('.week-strip .lit')).toHaveCount(0);
     await listen.click();
     const stop = page.getByRole('button', { name: t.stage.stop, exact: true });
     await expect(stop).toBeFocused();
-    await expect(page.locator('.week-strip .lit')).toHaveCount(1);
+    await expect(spot(page, 'big')).toHaveClass(/ beat/);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
     await shot(page, '38h-listen', project, lang);
     await stop.click();
     await expect(listen).toBeVisible();
-    await expect(page.locator('.week-strip .lit')).toHaveCount(0);
+    await expect(page.locator('.stage-spot.beat')).toHaveCount(0);
   });
 
   test(`the goal in front: on top of every page, changed, waiting, and the questions once more (${lang})`, async ({
@@ -5493,10 +5479,10 @@ for (const lang of ['de', 'en'] as const) {
     await page.locator('.challenge-line').click();
     const challenges = page.getByRole('region', { name: t.challenges.title });
     await expect(challenges.getByRole('listitem')).toHaveCount(3);
-    const crate = crateOf(page, lang);
-    await expect(crate.getByRole('button', { name: t.crate.moods.goal, exact: true })).toBeVisible();
+    const crate = crateOf(page);
     const cover = crate.locator('.crate-cover').first();
-    await expect(cover.locator('.crate-hint.star')).not.toBeEmpty();
+    await expect(cover.locator('.brings-goal')).toBeVisible();
+    await expect(cover.locator('.crate-hint')).not.toBeEmpty();
     await check('41h-goal-fitter-discover');
     await cover.click();
     await expect(crate.locator('.crate-asked')).toContainText(t.crate.why.title);
@@ -5577,7 +5563,7 @@ for (const lang of ['de', 'en'] as const) {
       plannedSessions: [{ ...next, durationMin: 60, source: 'manual', status: 'accepted', why }],
     });
     await page.goto('/#/pfad');
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     const asked = crate.locator('.crate-asked');
 
     // In sight without scrolling: something that goes with a sport and works with what is at home.
@@ -5600,7 +5586,7 @@ for (const lang of ['de', 'en'] as const) {
     // The one for climbing stays in front and says what is missing.
     const grip = gripFile.name[lang];
     const needs = t.crate.needs.replace('{{gear}}', t.equipment.pullUpBar);
-    const first = crate.locator('.crate-cover').first();
+    const first = shelfOf(page, 'goal').locator('.crate-cover').first();
     await expect(first).toContainText(grip);
     await expect(first).toContainText(needs);
     await first.click();
@@ -5609,11 +5595,10 @@ for (const lang of ['de', 'en'] as const) {
     await asked.getByRole('link', { name: t.gear.link }).click();
     await expect(page.locator('main')).toContainText(t.gear.intro);
     await page.goBack();
-    await pullRecord(page, lang, 'short', surefooted);
+    await pullRecord(page, surefooted);
 
     // "Jemanden fragen" goes straight to the session, also in another week.
-    await crate.getByRole('button', { name: t.crate.moods.together, exact: true }).click();
-    await crate.locator('.crate-cover').first().click();
+    await pullRecord(page, t.crate.meet.title);
     await asked.getByRole('link').click();
     await expect(page.getByRole('heading', { name: t.meet.ask })).toBeFocused();
     await expect(page.locator('main')).toContainText('Boulder');
@@ -5632,13 +5617,11 @@ for (const lang of ['de', 'en'] as const) {
     };
     await quickSetup(page, lang);
     const lcd = display(page);
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     const c = t.crate.sport;
     const [yoga, tennis] = ['Yoga', 'Tennis'];
     const me = () => firstRow<{ hobbies: string[]; activityMix?: object[] }>(page, 'profiles');
     await page.goto('/#/pfad');
-    await crate.getByRole('button', { name: t.crate.moods.sport, exact: true }).click();
-    await expect(crate.locator('.crate-cover').first()).toContainText(c.tag);
     await check('39a-crate-sports');
 
     // Every sport by name. One Weekbeat never suggests says so and asks for no amount.
@@ -5654,12 +5637,14 @@ for (const lang of ['de', 'en'] as const) {
 
     // How much of it, then in; nothing is saved before that, and without a day the week stays.
     await pick(yoga);
-    const idea = crate.getByRole('group', { name: t.when.title }).getByRole('button', { pressed: true });
+    const calendar = t.when.calendar.split('{{')[0]!;
+    await expect(crate).toContainText(calendar);
+    await crate.locator('.when summary').click();
+    const idea = crate.locator('.when-days').getByRole('button', { pressed: true });
     await expect(idea).toHaveCount(1);
-    await expect(crate).toContainText(t.when.suggested);
     await idea.click();
     await expect(crate).toContainText(c.hint);
-    await expect(spot(page, 'melody')).toHaveClass(/ maybe/);
+    await expect(spot(page, 'big')).toHaveClass(/ maybe/);
     await expect(crate.getByRole('radio', { name: t.mix.normal, exact: true })).toBeChecked();
     await crate.getByRole('radio', { name: t.mix.more, exact: true }).check();
     await check('39b-sport-out');
@@ -5668,7 +5653,7 @@ for (const lang of ['de', 'en'] as const) {
     await crate.getByRole('button', { name: t.mixer.plugIn }).click();
     await expect(shownPad(page, 'sport:yoga')).toBeFocused();
     await expect(lcd).toContainText(t.mixer.plugged);
-    await expect(spot(page, 'melody')).toHaveClass(/ plays/);
+    await expect(spot(page, 'big')).toHaveClass(/ plays/);
     expect((await me()).activityMix).toEqual([{ activityTypeId: 'yoga', amount: 'more' }]);
     expect(await rows(page, 'plannedSessions')).toEqual(planned);
     await check('39c-sport-plugged');
@@ -5676,10 +5661,9 @@ for (const lang of ['de', 'en'] as const) {
     // Changed on the stage, saved at once; out, and undo brings it back as it was.
     await lcd.getByRole('radio', { name: t.mix.less, exact: true }).click();
     await expect(lcd.getByRole('radio', { name: t.mix.less, exact: true })).toBeChecked();
-    await spot(page, 'melody').click();
+    await onStage(page, 'big', yoga);
     await lcd.getByRole('button', { name: t.mixer.unplug }).click();
     await expect(lcd).toContainText(c.off.replace('{{name}}', yoga));
-    await expect(spot(page, 'melody')).toContainText(t.stage.free);
     await lcd.getByRole('button', { name: t.mixer.undo }).click();
     await expect(shownPad(page, 'sport:yoga')).toBeFocused();
     expect((await me()).activityMix).toEqual([{ activityTypeId: 'yoga', amount: 'less' }]);
@@ -5703,22 +5687,21 @@ for (const lang of ['de', 'en'] as const) {
     await expect(pairs).toHaveCount(0);
 
     // The sport says what goes with it; a tap only pulls that record out.
-    await onStage(page, 'bass', ride);
+    await onStage(page, 'big', ride);
     await lcd.getByRole('group', { name: t.stage.mates }).getByRole('button').first().click();
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     await expect(crate.locator('.crate-asked h4')).toBeFocused();
     expect(await rows(page, 'journeyRuns')).toEqual([]);
     await crate.getByRole('button', { name: t.mixer.plugIn }).click();
     await expect(shownPad(page, 'skill')).toBeFocused();
 
-    // Both are there: a line joins their places, and its name says how far they are.
+    // Both are there: its name on the stage says how far they are.
     const pair = pairs.getByRole('button', { name: t.pairs.names['trunk-wheels'] });
     await expect(pair).toBeVisible();
-    await expect(page.locator('.stage-cables .tie')).toHaveCount(1);
     await expect(lcd.getByRole('group', { name: t.stage.mates })).toHaveCount(0);
     await pair.click();
     await expect(lcd).toContainText(t.pairs.how);
-    for (const place of ['bass', 'percussion'] as const) await expect(spot(page, place)).toHaveClass(/ lit/);
+    for (const place of ['big', 'goal'] as const) await expect(spot(page, place)).toHaveClass(/ lit/);
     await check('39d-together');
   });
 
@@ -5733,32 +5716,31 @@ for (const lang of ['de', 'en'] as const) {
     await quickSetup(page, lang);
     const m = t.mixer;
     const lcd = display(page);
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     const basics = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
     const [push, bridge] = lang === 'de' ? ['Liegestütz', 'Brücke'] : ['Push-up', 'Bridge'];
     const rest = async () =>
       (await rows<{ journeyId: string; resting?: boolean }>(page, 'journeyRuns')).filter((r) => r.resting).length;
     await page.goto('/#/pfad');
 
-    // A free place shows what would play there, routines first.
-    await spot(page, 'melody').click();
-    await expect(crate).toContainText(t.crate.for.replace('{{place}}', t.stage.places.melody));
-    await expect(crate.locator('.crate-cover').first()).toContainText(t.mixer.routine);
-    await expect(crate.getByLabel(t.crate.sport.all)).toBeVisible();
+    // A free place leads to its shelf.
+    await spot(page, 'goal').click();
+    await expect(shelfOf(page, 'goal').locator('h3')).toBeFocused();
     await check('38a-free-place');
 
     // Pulled out: it says what it asks and brings along, and the stage shows where; nothing starts before the tap.
-    await pullRecord(page, lang, 'short', push!);
+    await pullRecord(page, push!);
     await expect(crate.locator('.crate-asked h4')).toBeFocused();
     await expect(crate).toContainText(t.journey.withRhythm.replace('{{name}}', basics));
-    for (const place of ['percussion', 'drums'] as const) await expect(spot(page, place)).toHaveClass(/ maybe/);
+    await expect(spot(page, 'goal')).toHaveClass(/ maybe/);
     expect(await rows(page, 'journeyRuns')).toEqual([]);
     await check('38b-record-out');
     await crate.getByRole('button', { name: t.crate.putBack }).click();
     await expect(page.locator('.stage-spot.maybe')).toHaveCount(0);
-    await pullRecord(page, lang, 'short', push!);
-    // "When?" (#288): the next seven days with a suggestion, today (Wednesday) and Friday; Friday goes, Saturday comes.
-    const when = crate.getByRole('group', { name: t.when.title });
+    await pullRecord(page, push!);
+    // The calendar suggests days (#342); who wants others opens the next seven, today (Wednesday) and Friday; Friday goes, Saturday comes.
+    await crate.locator('.when summary').click();
+    const when = crate.locator('.when-days');
     const day = (n: number) => when.getByRole('button').nth(n);
     await expect(when.getByRole('button')).toHaveCount(7);
     await expect(when.getByRole('button', { pressed: true })).toHaveCount(2);
@@ -5775,23 +5757,23 @@ for (const lang of ['de', 'en'] as const) {
     ]);
     await expect(lcd).toBeInViewport();
     await expect(crate).toBeHidden();
-    await expect(spot(page, 'percussion')).toHaveClass(/ plays/);
+    await expect(spot(page, 'goal')).toHaveClass(/ plays/);
     await check('38c-plugged');
     // Taken back at once: nothing is left in the week, and it can go in again with the suggestion.
     await lcd.getByRole('button', { name: m.undo }).click();
-    await expect(crate.locator('h3')).toBeFocused();
+    await expect(page.locator('.stage-title')).toBeFocused();
     expect(await rows(page, 'plannedSnacks')).toEqual([]);
-    await pullRecord(page, lang, 'short', push!);
+    await pullRecord(page, push!);
     await crate.getByRole('button', { name: m.plugIn }).click();
     await expect(shownPad(page, 'skill')).toBeFocused();
 
     // Out and back in: it rests and its days are free, and undo brings back what was there.
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await lcd.getByRole('button', { name: m.unplug }).click();
     await expect(lcd).toContainText(m.freed);
     expect(await rows(page, 'plannedSnacks')).toEqual([]);
     await expect(lcd.getByRole('button', { name: m.undo })).toBeFocused();
-    await expect(spot(page, 'percussion')).toContainText(t.stage.free);
+    await expect(spot(page, 'goal')).toContainText(t.stage.free);
     expect(await rest()).toBe(1);
     await check('38d-unplugged');
     await lcd.getByRole('button', { name: m.undo }).click();
@@ -5800,8 +5782,8 @@ for (const lang of ['de', 'en'] as const) {
 
     // Another one instead: it says what makes room.
     await lcd.getByRole('button', { name: t.stage.toCrate }).click();
-    await expect(crate.locator('h3')).toBeFocused();
-    await pullRecord(page, lang, 'short', bridge!);
+    await expect(page.locator('.stage-title')).toBeFocused();
+    await pullRecord(page, bridge!);
     await expect(crate).toContainText(m.rests.replace('{{name}}', push!));
     await expect(crate).toContainText(m.restsDays);
     await crate.getByRole('button', { name: m.plugIn }).click();
@@ -5809,7 +5791,7 @@ for (const lang of ['de', 'en'] as const) {
     expect(await rest()).toBe(1);
 
     // The routine goes off the same way, and comes back with its old start.
-    await onStage(page, 'drums', basics);
+    await onStage(page, 'big', basics);
     await lcd.getByRole('button', { name: m.unplug }).click();
     expect((await rows<{ endedOn?: string }>(page, 'pathEnrollments')).every((e) => e.endedOn)).toBe(true);
     await lcd.getByRole('button', { name: m.undo }).click();
@@ -5887,7 +5869,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, name, project, lang);
     };
     const [m, w, b] = [t.mixer, t.when, t.breakCard];
-    const crate = crateOf(page, lang);
+    const crate = crateOf(page);
     const lcd = display(page);
     const breaks = lang === 'de' ? 'Bewegte Pause' : 'Active breaks';
     const stretch = lang === 'de' ? 'Im Stehen dehnen' : 'Stretch standing';
@@ -5900,8 +5882,9 @@ for (const lang of ['de', 'en'] as const) {
 
     // Which break, when: the routine's first step asks for three days, so three are suggested.
     await page.goto('/#/pfad');
-    await pullRecord(page, lang, 'short', breaks);
-    const days = crate.getByRole('group', { name: w.title }).locator('.when-days');
+    await pullRecord(page, breaks);
+    await crate.locator('.when summary').click();
+    const days = crate.locator('.when-days');
     await expect(days.getByRole('button', { pressed: true })).toHaveCount(3);
     await crate.getByRole('radio', { name: stretch }).check();
     await days.getByRole('button').nth(4).click();
@@ -5941,10 +5924,10 @@ for (const lang of ['de', 'en'] as const) {
 
     // A sport comes with a free day (#332); it can be another one, and a picked one says when.
     await tab(page, t.nav.path).click();
-    await crate.getByRole('button', { name: t.crate.moods.sport, exact: true }).click();
     await crate.getByLabel(t.crate.sport.all).selectOption('yoga');
     await crate.getByRole('button', { name: t.crate.look.replace('{{name}}', 'Yoga') }).click();
     const when = crate.getByRole('group', { name: w.title });
+    await when.locator('summary').click();
     await expect(when.getByRole('button', { pressed: true })).toHaveCount(1);
     await when.getByRole('button', { pressed: true }).click();
     await when.getByRole('button').nth(3).click();
@@ -5954,7 +5937,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(lcd).toContainText(w.planned.replace('{{days}}', lang === 'de' ? 'Samstag' : 'Saturday'));
     expect(await rows(page, 'plannedSessions')).toHaveLength(sessions.length + 1);
     await lcd.getByRole('button', { name: m.undo }).click();
-    await expect(crate.locator('h3')).toBeFocused();
+    await expect(page.locator('.stage-title')).toBeFocused();
     expect(await rows(page, 'plannedSessions')).toEqual(sessions);
   });
 
@@ -6057,7 +6040,7 @@ for (const lang of ['de', 'en'] as const) {
     await shot(page, '39b-step-opened', project, lang);
     // "Entdecken" stands at the new step and says what the person can do already.
     await page.goto('/#/pfad');
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await expect(page.locator('.journey-now')).toContainText(
       t.journey.now.can.replace('{{names}}', name('incline-push-up')),
     );
@@ -6100,7 +6083,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13d-fork-hidden', project, lang);
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await expect(page.getByRole('button', { name: takeRhythm })).toBeVisible();
     await expect(page.getByRole('region', { name: f.hidden })).toContainText(f.waiting.split('„')[0]!.split('“')[0]!);
     await expectAccessible(page);
@@ -6120,7 +6103,7 @@ for (const lang of ['de', 'en'] as const) {
       pathEnrollments: [{ id: 'walk', profileId: alex.id, pathId: 'strength-basics', startedOn: '2026-11-02' }],
       loggedActivities: ['2026-11-02', '2026-11-04', '2026-11-09', '2026-11-11'].map(log),
     });
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     const found = page.getByRole('region', { name: f.discovered });
     await expect(found).toContainText(f.choose);
     await found.getByRole('link', { name: f.see }).click();
@@ -6196,7 +6179,7 @@ for (const lang of ['de', 'en'] as const) {
 
     // The Pfad's one-tap set repeats the last number and says so.
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     const here = display(page);
     await expect(here).toContainText(f.new);
     await here
@@ -6253,7 +6236,7 @@ for (const lang of ['de', 'en'] as const) {
     await seed(page, { loggedActivities: [ride('2026-11-17')] });
     await expect(pairs).toContainText(p.bell.replace('{{what}}', p.with['trunk-wheels']));
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await display(page).getByRole('button', { name: p.names['trunk-wheels'] }).click();
     await expect(display(page)).toContainText(p.new);
     await expectAccessible(page);
@@ -6303,7 +6286,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectTextFitsAt200(page);
     await shot(page, '13o-challenge', project, lang);
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await expect(page.locator('.journey-now')).toContainText(fifty);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);
@@ -6382,7 +6365,7 @@ for (const lang of ['de', 'en'] as const) {
     await page.getByRole('button', { name: plankFile.name[lang] }).click();
     await expect(parts).toHaveCount(1);
     await tab(page, t.nav.path).click();
-    await openRecord(page, lang, 'music', t.song.title);
+    await page.getByRole('link', { name: t.song.title }).click();
     await expect(page.getByRole('radio', { name: t.song.genres.house.name })).toBeChecked();
     expect(errors).toEqual([]);
   });
@@ -6413,7 +6396,7 @@ for (const lang of ['de', 'en'] as const) {
 
     await seed(page, { journeyRuns: [{ ...run, knownStepIds: steps.slice(2).map((s) => s.id) }] });
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await page.getByRole('link', { name: f.open }).click();
     const chapter = page.locator('.mix-chapter');
     await expect(chapter).toContainText(f.start);
@@ -6505,7 +6488,7 @@ for (const lang of ['de', 'en'] as const) {
       t.week.journeyDays_one.replace('{{count}}', '1'),
     );
     await tab(page, t.nav.path).click();
-    await spot(page, 'synth').click();
+    await spot(page, 'goal').click();
     await expect(display(page)).toContainText(p.today);
     await shot(page, '35c-swimming-discover', project, lang);
 
@@ -6533,7 +6516,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
     expect(await firstRow(page, 'pathEnrollments')).toMatchObject({ pathId: 'mtb-balance' });
     await tab(page, t.nav.path).click();
-    await spot(page, 'percussion').click();
+    await spot(page, 'goal').click();
     await expect(page.getByRole('region', { name: squat.name[lang], exact: true })).toContainText(balance);
     await expectAccessible(page);
     await expectNoHorizontalScroll(page);

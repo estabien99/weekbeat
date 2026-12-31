@@ -10,6 +10,7 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
+import { bringsOf } from '../brings.ts';
 import { recordText, sportRecord } from '../crate.ts';
 import { isPlain } from '../plain.ts';
 import { SPORT_AMOUNTS, amountOf, type SportAmount } from '../sport.ts';
@@ -17,6 +18,7 @@ import { localDateTime, localeOf } from '../format.ts';
 import { sportDay, suggestSportDay, type SportDay } from '../sportDays.ts';
 import { nextDays } from '../whenDays.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { Brings } from './ui/Brings.tsx';
 import { WhenDays } from './WhenDays.tsx';
 
 /** Less, normal or more of a sport. */
@@ -52,6 +54,7 @@ export function AskedSport({
   profile,
   today,
   why,
+  goal,
   onPlug,
   onBack,
 }: {
@@ -60,6 +63,8 @@ export function AskedSport({
   today: string;
   /** Why it is worth a look right now. */
   why?: string;
+  /** It helps the goal in front. */
+  goal: boolean;
   onPlug: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   onBack: () => void;
 }) {
@@ -112,6 +117,7 @@ export function AskedSport({
       <h4 className="mixer-name" tabIndex={-1} data-shown={record.id}>
         {rests ? shown.title : t('crate.with', { name: shown.title })}
       </h4>
+      <Brings effects={bringsOf(profile, activity.id)} goal={goal} />
       <dl>
         {why && (
           <div>
@@ -119,12 +125,10 @@ export function AskedSport({
             <dd>{why[0]!.toLocaleUpperCase(lang) + why.slice(1)}</dd>
           </div>
         )}
-        {(['does', 'feeds', 'opens'] as const).map((k) => (
-          <div key={k}>
-            <dt>{t(`crate.${k}`)}</dt>
-            <dd>{shown[k]}</dd>
-          </div>
-        ))}
+        <div>
+          <dt>{t('crate.does')}</dt>
+          <dd>{shown.does}</dd>
+        </div>
       </dl>
       {skill && <p>{t('crate.sport.pair', { name: skill.name[lang] })}</p>}
       {rests ? (

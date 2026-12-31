@@ -1,26 +1,65 @@
-import { INSTRUMENTS, type Instrument, type TrackNote } from '../core/index.ts';
 import type { Mixer, Pad } from './mixer.ts';
 
-/** A place on the stage under "Entdecken" (#282): one kind of movement, with everything of the person's that plays it. */
+/**
+ * The five places of the stage under "Entdecken" (#342), by the kind of activity: a week is played by big sessions,
+ * short ones in between, small goals, challenges and something new. The same places are the shelves below.
+ */
+export const ROLES = ['big', 'small', 'goal', 'challenge', 'new'] as const;
+export type Role = (typeof ROLES)[number];
+
 export interface Spot {
-  place: Instrument;
+  place: Role;
   /** Empty: the place is free. The one shown first comes first. */
   pads: Pad[];
-  /** Days of this week it plays on (0 = Monday). */
-  days: number[];
 }
 
-/** The five places. They are the same for everyone, so every sport has one; only what plays there differs. */
-export function stageOf({ pads }: Pick<Mixer, 'pads'>, notes: readonly TrackNote[]): Spot[] {
-  return INSTRUMENTS.map((place) => {
-    const own = pads.filter((p) => p.place === place && p.kind !== 'learn');
-    const days = [...new Set(notes.filter((n) => n.instrument === place).map((n) => n.day))];
+type IsFresh = (activityTypeId: string) => boolean;
+
+/** Where a pad plays; goals and what opens stand elsewhere. */
+export function roleOfPad(pad: Pad, fresh: IsFresh = () => false): Role | undefined {
+  switch (pad.kind) {
+    case 'sport':
+      return pad.activityIds?.length && pad.activityIds.every((id) => fresh(id)) ? 'new' : 'big';
+    case 'long':
+      return 'big';
+    case 'rhythm':
+      return pad.id === 'breaks' ? 'small' : 'big';
+    case 'mini':
+      return 'small';
+    case 'skill':
+    case 'block':
+      return 'goal';
+    case 'story':
+      return 'challenge';
+    default:
+      return undefined;
+  }
+}
+
+/** Who plays where. `fresh`: sports that are new to the person. */
+export function stageOf({ pads }: Pick<Mixer, 'pads'>, fresh?: IsFresh): Spot[] {
+  const lives = pads.some((p) => p.kind === 'skill' || p.id === 'breaks');
+  return ROLES.map((place) => {
+    const own = pads.filter((p) => roleOfPad(p, fresh) === place);
     // Short exercises belong to everyone; they play once there is one, or something that lives from them.
-    const plays = own.filter((p) => p.kind !== 'mini' || days.length > 0 || own.length > 1);
-    // What the person learns, then what they do or keep up, then the short ones as such.
-    const rank = (p: Pad) => (p.kind === 'skill' ? 0 : p.kind === 'mini' ? 2 : 1);
-    return { place, pads: plays.sort((a, b) => rank(a) - rank(b)), days };
+    return { place, pads: own.filter((p) => p.kind !== 'mini' || p.days > 0 || lives) };
   });
+}
+
+/** So long a sport stands under "new" after the first time. */
+const FRESH_DAYS = 28;
+
+/** Which sports are new to the person: not done before the last weeks, while others were. Who just starts has none. */
+export function freshSports(
+  logs: readonly { profileId: string; activityTypeId: string; start: string; micro?: unknown }[],
+  profileId: string,
+  today: string,
+): IsFresh {
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - FRESH_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const before = new Set(
+    logs.filter((l) => l.profileId === profileId && !l.micro && l.start < since).map((l) => l.activityTypeId),
+  );
+  return (id) => before.size > 0 && !before.has(id);
 }
 
 /** How far a goal is, as lamps for a few steps or a bar for many; nothing while it rests or without an end. */

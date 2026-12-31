@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { startOn, takeNow, timeNow, type Lang, type NowOffer, type Profile } from '../../core/index.ts';
 import { db } from '../db.ts';
@@ -51,8 +52,9 @@ export function TimeNowCard({
       const input = await loadPlanInput(weekStart, nowIso);
       setTime(startOn(input, { profileId: profile.id, date, now: nowIso }));
     }
-    setOpen(true);
-    requestAnimationFrame(() => heading.current?.focus());
+    // Drawn at once: after loading, a frame can come before the card does, and the focus would get lost.
+    flushSync(() => setOpen(true));
+    heading.current?.focus();
   };
   if (!open)
     return (

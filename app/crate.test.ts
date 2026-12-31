@@ -9,12 +9,10 @@ import en from './i18n/en.json';
 import {
   MOODS,
   crateOf,
-  crateFor,
   goalOffers,
   goesWith,
   matesOf,
   recordText,
-  stagePlaces,
   surpriseRecord,
   triedOf,
   type CrateInput,
@@ -59,25 +57,8 @@ describe('the record crate', () => {
       { journeyId: 'out-of-the-saddle', resting: true },
       { journeyId: 'evening' },
     ];
-    const offers = ids(crateFor('percussion', input({}, { runs })));
-    expect([...offers].slice(0, 2).sort()).toEqual(['journey:out-of-the-saddle', 'journey:push-up']);
-    expect(offers).not.toContain('journey:evening');
     expect(ids(crate({}, { runs }).short)).toContain('journey:push-up');
     expect(ids(crate({}, { runs }).short)).not.toContain('journey:evening');
-  });
-
-  it('knows where a record plays: a skill brings the routine of its kind along while there is none', () => {
-    const find = (id: string) => crate().short.find((r) => r.id === id)!;
-    expect(stagePlaces(find('journey:push-up'), input())).toEqual(['percussion', 'drums']);
-    const e = { id: 'e', profileId: 'p-a', pathId: 'stay-flexible', startedOn: '2026-11-02' };
-    const walking = input({}, { enrollments: [e] });
-    expect(stagePlaces(find('journey:push-up'), walking)).toEqual(['percussion']);
-    expect(stagePlaces({ id: 'big', href: '', kind: 'big' }, input())).toEqual([]);
-    // Routines first; without a routine to bring along, only they make the place play.
-    expect(ids(crateFor('drums', input()))[0]).toBe('routine:strength-basics');
-    expect(crateFor('drums', walking).some((r) => r.kind === 'journey')).toBe(false);
-    expect(ids(crateFor('bass', input()))).toContain('routine:active-150');
-    expect(ids(crateFor('synth', input()))).toContain('journey:swimming');
   });
 
   it('surprises with a skill or a routine for at home, never twice the same', () => {
@@ -104,11 +85,7 @@ describe('the record crate', () => {
     expect(ids(crate({ hobbies: ['handbike'] }).sport.slice(0, 6)).every((id) => id.includes('wheel'))).toBe(true);
   });
 
-  it('offers the sports that play at a place, after everything else', () => {
-    const offers = crateFor('bass', input());
-    expect(ids(offers)).toContain('record:jogging');
-    expect(offers.findIndex((r) => r.kind === 'sport')).toBeGreaterThan(0);
-    expect(crateFor('percussion', input()).some((r) => r.kind === 'sport')).toBe(false);
+  it('never surprises with a sport Weekbeat does not suggest', () => {
     const never = crate().sport.filter((r) => r.kind === 'sport' && r.activity.suggest === 'never');
     expect(surpriseRecord(never)).toBeUndefined();
   });

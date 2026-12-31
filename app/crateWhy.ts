@@ -51,7 +51,7 @@ const activityOf = (id: string) => activityCatalogue.find((a) => a.id === id);
 const mondayOf = (today: IsoDate) => toIsoDate(weekOf(new Date(`${today}T12:00`))[0]!);
 
 /** What the sessions a record brings are; a skill brings none. */
-function bringsOf(record: CrateRecord): ActivityType[] {
+export function sessionsOf(record: CrateRecord): ActivityType[] {
   if (record.kind === 'sport') return record.activity.suggest === 'never' ? [] : [record.activity];
   if (record.kind !== 'routine' || record.path.kind === 'micro') return [];
   const { goal } = record.path.steps[0]!;
@@ -68,7 +68,7 @@ const goes = (journey: Journey, a: ActivityType, plain: boolean) =>
   (!plain && PAIRS.some((p) => p.journeyIds.includes(journey.id) && pairHas(p, a)));
 
 /** Looks at the week once and then tells for any record. */
-function judge({ profile, today, world }: WhyInput): (record: CrateRecord) => { why?: CrateWhy; score: number } {
+export function judge({ profile, today, world }: WhyInput): (record: CrateRecord) => { why?: CrateWhy; score: number } {
   const monday = mondayOf(today);
   const parts = aimWeek(profile, monday, today, world.logs, world.planned);
   const open = openParts(parts).filter((p) => !parts.find((x) => x.id === p.id)?.full);
@@ -110,7 +110,7 @@ function judge({ profile, today, world }: WhyInput): (record: CrateRecord) => { 
       const sport = liked.find(fits);
       if (sport && !session) found.push({ why: { kind: 'goes', activity: sport, aim: false }, score: SCORE.goes });
     } else {
-      const brings = bringsOf(record);
+      const brings = sessionsOf(record);
       const serves = (p: AimPart) => brings.length > 0 && brings.every((a) => servesPart(p, a, knowledgeRules));
       const part = open.find(serves) ?? parts.find(serves);
       if (part) {

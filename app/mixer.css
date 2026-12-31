@@ -199,30 +199,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 30px;
+  gap: 8px;
   container-type: inline-size;
-}
-.stage-cables {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.stage-cables path {
-  fill: none;
-  stroke: var(--field-line);
-  stroke-width: 2;
-  opacity: 0.7;
-  /* Dark cables stay visible on the dark stage. */
-  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.8));
-}
-.stage-cables path.lit {
-  stroke: var(--mark);
-  stroke-width: 4;
-  opacity: 1;
 }
 .stage-head {
   display: flex;
@@ -352,9 +330,22 @@
     var(--stage-ground);
   --stage-curtain: #e0593a;
 }
+.stage .tour-picture {
+  --hero-chip: color-mix(in srgb, #ffffff 16%, var(--stage-ground));
+  --hero-bg: var(--stage-ground);
+  --hero-muted: #a9b0cc;
+  max-height: 104px;
+  background: none;
+}
+.stage:has(> .tour-picture) {
+  padding-top: 10px;
+}
+.stage-next {
+  margin: 6px 0 0;
+}
 .stage ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.9rem), 1fr));
   gap: 12px 0;
   margin: 0;
   padding: 0;
@@ -407,19 +398,19 @@
   height: 54px;
   color: var(--light);
 }
-:root .stage-spot.plays.bass {
+:root .stage-spot.plays.goal {
   --light: var(--track-bass);
 }
-:root .stage-spot.plays.drums {
+:root .stage-spot.plays.big {
   --light: var(--track-drums);
 }
-:root .stage-spot.plays.melody {
+:root .stage-spot.plays.new {
   --light: var(--track-melody);
 }
-:root .stage-spot.plays.synth {
+:root .stage-spot.plays.challenge {
   --light: var(--track-synth);
 }
-:root .stage-spot.plays.percussion {
+:root .stage-spot.plays.small {
   --light: var(--track-percussion);
 }
 /* A record is in the hand: this is where it goes. */
@@ -446,17 +437,6 @@
 }
 
 /* Two things that go together: a line between their places, and their name below. */
-.stage-cables path.tie {
-  stroke: #ff9a80;
-  stroke-width: 3;
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
-  opacity: 1;
-  filter: none;
-}
-.stage-cables path.tie.open {
-  stroke-dasharray: none;
-}
 .stage-ties {
   display: flex;
   flex-wrap: wrap;
@@ -606,32 +586,29 @@
   gap: 12px;
   container-type: inline-size;
 }
-.crate-moods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 8px;
-}
-:root .crate-moods button.ghost[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-:root[data-theme='drum'] .crate-moods button.ghost[aria-pressed='true'] {
-  box-shadow: 0 4px 0 var(--accent-shade);
-}
-.crate-covers {
+.shelf {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 14px;
-  margin: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+}
+/* One row to flick through; the next cover looks in, so it shows that there is more. */
+.crate-covers {
+  display: flex;
+  gap: 14px;
+  margin: 0 -4px;
+  padding: 4px 4px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
   list-style: none;
 }
-@container (min-width: 18.5rem) {
-  .crate-covers {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px 10px;
-  }
+.crate-covers > li {
+  flex: 0 0 min(8.5rem, 70%);
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-margin-inline: 4px;
 }
 :root[data-theme] button.crate-cover {
   display: grid;
@@ -698,6 +675,48 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
+}
+/* The bar the person looks at is about this one. */
+.crate-cover.hit .record-cover {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+.crate-step {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.crate-cover .brings {
+  font-size: 0.8125rem;
+}
+.shelf-music {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.shelf-music a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.spot-covers {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 58px;
+  height: 54px;
+}
+.spot-covers .record-cover {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.spot-covers .record-cover + .record-cover {
+  margin-left: -34px;
+  transform: translate(4px, 5px);
+  z-index: -1;
+}
+.stage-spot .spot-covers {
+  isolation: isolate;
 }
 .crate-hint.star {
   color: var(--accent-text);
@@ -867,4 +886,14 @@
   flex: none;
   width: 72px;
   height: 72px;
+}
+.when-says {
+  font-weight: 700;
+}
+.when summary {
+  min-height: 44px;
+  align-content: center;
+}
+.mixer-lcd .brings-goal {
+  color: inherit;
 }

@@ -70,7 +70,7 @@ export function BreakPlan({
       )}
       {open ? (
         <>
-          <BreakDays profile={profile} when={when} state={state} />
+          <BreakDays choose profile={profile} when={when} state={state} />
           <div className="mixer-acts">
             <button
               type="button"
