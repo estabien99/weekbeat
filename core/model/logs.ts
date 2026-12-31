@@ -116,6 +116,11 @@ export const sameOuting = (a: Id, b: Id): boolean => OUTINGS.some((o) => o.inclu
 
 /** A watch has one word for all climbing, so a bouldering session may be recorded as rope climbing (#303). */
 const CLIMBING: readonly Id[] = ['bouldering', 'sport-climbing'];
+/** Workouts against the clock under their different names: a watch may know only "HIIT" where the plan says AMRAP (#365). */
+export const INTERVAL_WORKOUTS: readonly Id[] = ['hiit', 'hiit-moderate', 'amrap', 'emom', 'tabata'];
+/** Two names for the same training. */
+const sameWorkout = (a: Id, b: Id): boolean =>
+  [CLIMBING, INTERVAL_WORKOUTS].some((o) => o.includes(a) && o.includes(b));
 /** So close before or after a session a short recording of the same sport is still a part of it. */
 const NEAR_MIN = 30;
 
@@ -149,7 +154,7 @@ export async function collectParts(db: WeekbeatDB, profileId: Id, day: string): 
   for (const l of alone) {
     const sameSport = (o: Pick<LoggedActivity, 'activityTypeId'>) =>
       (o.activityTypeId === l.activityTypeId && !sameOuting(o.activityTypeId, l.activityTypeId)) ||
-      (CLIMBING.includes(o.activityTypeId) && CLIMBING.includes(l.activityTypeId));
+      sameWorkout(o.activityTypeId, l.activityTypeId);
     // Made during another planned session, it belongs to that one.
     const elsewhere = (o: LoggedActivity) =>
       planned.some((s) => s.id !== o.plannedSessionId && sameSport(s) && overlapMin(s, l) > 0);
@@ -166,7 +171,7 @@ export async function collectParts(db: WeekbeatDB, profileId: Id, day: string): 
 
 /**
  * The accepted session without a place that the recording clearly is: a coach session (for a recording of one of the
- * `coachTypes`) or a ride, run or walk recorded as one. It covers most of the planned time, and no other session or
+ * `coachTypes`), an interval workout (#365) or a ride, run or walk recorded as one. It covers most of the planned time, and no other session or
  * log of the person shares as much time with it. A recording can't be corrected in the app, so an unclear one
  * completes nothing; the person is asked instead. So is one of several parts of a ride, run or walk (#303): `batch`
  * is what came with it.
@@ -187,7 +192,8 @@ async function plannedSessionOf(
     // A day of the person's own plan can be any sport; only a strength day is what the watch calls strength.
     const strength = s.planDay ? coachTypes.has(s.activityTypeId) : !!(s.programmeId || s.coachId);
     const coached = strength && coachTypes.has(l.activityTypeId);
-    if (!coached && !sameOuting(s.activityTypeId, l.activityTypeId)) return false;
+    const intervals = INTERVAL_WORKOUTS.includes(s.activityTypeId) && INTERVAL_WORKOUTS.includes(l.activityTypeId);
+    if (!coached && !intervals && !sameOuting(s.activityTypeId, l.activityTypeId)) return false;
     const otherPart = (o: LoggedActivity) =>
       o.profileId === l.profileId &&
       sameOuting(o.activityTypeId, s.activityTypeId) &&

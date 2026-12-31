@@ -17,6 +17,7 @@ import {
   setWindows,
   SHORT_VARIANT_MIN,
   startRule,
+  strengthens,
   updateProfile,
   isMix,
   type ActivityType,
@@ -592,7 +593,7 @@ export function weekSummary(
     const band = intensityOf(a.met, t);
     if (band === 'moderate') moderate += s.durationMin;
     if (band === 'vigorous') vigorous += s.durationMin;
-    if (a.category === 'strength') strength.add(s.start.slice(0, 10));
+    if (strengthens(a, rules)) strength.add(s.start.slice(0, 10));
   }
   return {
     minutes: Math.round(moderateEquivalentMinutes(moderate, vigorous, target)),

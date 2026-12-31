@@ -386,14 +386,14 @@ describe('week summary', () => {
       [
         at('2026-11-23', 'mtb', 60), // vigorous (8.5 MET): counts double
         at('2026-11-24', 'bodyweight-moderate', 30), // moderate strength
-        at('2026-11-25', 'yoga', 30), // light: doesn't count
+        at('2026-11-25', 'yoga', 30), // light: no minutes, but it strengthens
         at('2026-11-26', 'bodyweight-moderate', 30),
         at('2026-11-26', 'unknown', 30),
       ],
       activityCatalogue,
       knowledgeRules,
     );
-    expect(s).toEqual({ minutes: 180, target: 150, strengthDays: 2, strengthDaysMin: 2 });
+    expect(s).toEqual({ minutes: 180, target: 150, strengthDays: 3, strengthDaysMin: 2 });
   });
 });
 

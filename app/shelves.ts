@@ -91,7 +91,11 @@ export function helpsAim(record: CrateRecord, profile: Profile, bars: readonly W
 
 /** Whether a record is one of those a bar of the week is about. */
 export function onBar(record: CrateRecord, profile: Profile, bar: WeekBar): boolean {
-  if (bar.id !== 'sport') return effectsOf(record, profile).includes(bar.id);
+  if (bar.id !== 'sport')
+    return (
+      effectsOf(record, profile).includes(bar.id) &&
+      !(record.kind === 'sport' && record.activity.category === bar.besides)
+    );
   const part = { id: 'sport', target: 1, activityTypeId: bar.activityTypeId! } satisfies AimPart;
   return sessionsOf(record).some((a) => servesPart(part, a, knowledgeRules));
 }

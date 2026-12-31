@@ -9,7 +9,7 @@ import { sessionName } from '../sessionName.ts';
 
 /** One question when a recording or an own entry may be the planned session (#230, #288); leaving it unanswered costs nothing. */
 export function RecordedCard({
-  question: { session, recording, parts },
+  question: { session, recording, parts, ticked },
   onYes,
   onNo,
 }: {
@@ -29,7 +29,7 @@ export function RecordedCard({
   const yes = async () => {
     setBusy(true);
     try {
-      await takeRecording(db, { session, parts });
+      await takeRecording(db, { session, parts, ...(ticked ? { ticked } : {}) });
       onYes();
     } finally {
       setBusy(false);
@@ -48,7 +48,13 @@ export function RecordedCard({
               count: recording.durationMin,
             })}
       </p>
-      <p className="muted">{t('recorded.planned', { activity: sessionName(session, lang), day })}</p>
+      <p className="muted">
+        {t(ticked ? 'recorded.ticked' : 'recorded.planned', {
+          activity: sessionName(session, lang),
+          day,
+          time: session.start.slice(11, 16),
+        })}
+      </p>
       <div className="actions">
         <button type="button" disabled={busy} onClick={() => void yes()}>
           {t('recorded.yes')}

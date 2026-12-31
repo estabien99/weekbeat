@@ -338,12 +338,15 @@
   },
   {
     "id": "acsm-bodyweight-counts",
-    "part": "principle",
+    "part": "strengthening",
     "summary": {
       "de": "Training mit dem eigenen Körpergewicht zählt als Krafttraining; die Art der Ausrüstung machte keinen beständigen Unterschied.",
       "en": "Training with your own body weight counts as strength training; the type of equipment made no consistent difference."
     },
-    "data": {},
+    "data": {
+      "categories": ["strength"],
+      "activityIds": ["kettlebell", "functional-fitness"]
+    },
     "source": {
       "title": "Currier BS, D'Souza AC, Fiatarone Singh MA, et al. American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. Med Sci Sports Exerc 2026;58(4):851–872. doi:10.1249/MSS.0000000000003897",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"
@@ -707,12 +710,14 @@
   },
   {
     "id": "nhs-yoga-pilates-strengthening",
-    "part": "principle",
+    "part": "strengthening",
     "summary": {
       "de": "Yoga, Pilates und Tai-Chi zählen als muskelkräftigende Aktivität, wenn man sie so ausführt, dass man vor der Wiederholung kurz Pause braucht.",
       "en": "Yoga, pilates and tai chi count as muscle-strengthening activity when done to the point where you need a short rest before repeating."
     },
-    "data": {},
+    "data": {
+      "activityIds": ["yoga", "power-yoga", "pilates", "tai-chi"]
+    },
     "source": {
       "title": "NHS. Physical activity guidelines for adults aged 19 to 64 (page last reviewed 22 May 2024)",
       "url": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/"
@@ -720,6 +725,43 @@
     "quote": "To get health benefits from strength exercises, you should do them to the point where you need a short rest before repeating the activity. […] Examples of muscle-strengthening activities include: […] yoga […] pilates […] tai chi […] doing exercises that use your own body weight, such as push-ups and sit-ups",
     "confidence": "medium",
     "lastReviewed": "2026-12-01"
+  },
+  {
+    "id": "climbing-strengthens",
+    "part": "strengthening",
+    "summary": {
+      "de": "Klettern kräftigt: Nach 4 bis 24 Wochen schafften junge Erwachsene mehr Klimmzüge und Liegestütze und griffen fester zu. Weekbeat zählt es deshalb als Kraft. Die Studien sind klein, und wie viel die Beine davon haben, ist weniger klar.",
+      "en": "Climbing strengthens: after 4 to 24 weeks, young adults managed more pull-ups and push-ups and had a firmer grip. That is why Weekbeat counts it as strength. The studies are small, and how much the legs get from it is less clear."
+    },
+    "data": {
+      "categories": ["climbing"]
+    },
+    "source": {
+      "title": "Li L, Ru A, Liao T, Zou S, Niu XH, Wang YT. Effects of Rock Climbing Exercise on Physical Fitness among College Students: A Review Article and Meta-analysis. Iran J Public Health 2018;47(10):1440–1452",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6277736/"
+    },
+    "quote": "Rock climbing can significantly improve Handgrip strength, Lower limb pedaling power, Vertical Jump, Push-Ups, Pull-Ups, Sit-Ups and Sit-and-reach (P<0.01), and significantly increase VO2max (P<0.05), however, rock climbing did not show significant improvement on Heart rate and Body fat percentage.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "climbing-strength-support",
+    "part": "support",
+    "summary": {
+      "de": "Wer neben dem Klettern Kraft trainierte, schnitt in Klettertests besser ab als mit Klettern allein. Untersucht sind vor allem Finger- und Oberkörpertraining. Eine Einheit pro Woche, auch als Ganzkörper-Workout, ist unsere Wahl.",
+      "en": "People who did strength training next to climbing did better in climbing tests than with climbing alone. Mostly finger and upper-body training was studied. One session a week, also as a full-body workout, is our pick."
+    },
+    "data": {
+      "forActivityIds": ["bouldering", "sport-climbing"],
+      "by": "strength"
+    },
+    "source": {
+      "title": "Stien N, Riiser A, Shaw MP, Saeterbakken AH, Andersen V. Effects of climbing- and resistance-training on climbing-specific performance: a systematic review and meta-analysis. Biol Sport 2023;40(1):179–191. doi:10.5114/biolsport.2023.113295",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/"
+    },
+    "quote": "The available evidence suggests that resistance-training may be more effective than just climbing-training for improving performance outcomes. Importantly, interventional studies including climbers is limited and more research is needed to confirm these findings.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
   },
   {
     "id": "yoga-fitness-older-adults",
@@ -1066,12 +1108,14 @@
   },
   {
     "id": "bodyweight-intervals-fitness",
-    "part": "principle",
+    "part": "strengthening",
     "summary": {
       "de": "Intervalltraining mit dem eigenen Körpergewicht verbessert Ausdauer und Kraft gegenüber keinem Training. Für die Ausdauer allein bringen Laufen oder Radfahren mehr.",
       "en": "Interval training with your own body weight improves endurance and strength compared with no training. For endurance alone, running or cycling does more."
     },
-    "data": {},
+    "data": {
+      "activityIds": ["hiit", "hiit-moderate", "amrap", "emom", "tabata"]
+    },
     "source": {
       "title": "Scoubeau C, Bonnechère B, Cnop M, Faoro V, Klass M. Effectiveness of Whole-Body High-Intensity Interval Training on Health-Related Fitness: A Systematic Review and Meta-Analysis. Int J Environ Res Public Health 2022;19(15):9559. doi:10.3390/ijerph19159559",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9367756/"

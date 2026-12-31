@@ -45,8 +45,19 @@ describe('the parts of the goal in front (#320)', () => {
   });
 
   it('asks a sport for half the week, unless the person wants less of it', () => {
-    expect(parts({ aim: BOULDER })).toEqual(['sport:2']);
+    expect(parts({ aim: { ...BOULDER, activityTypeId: 'mtb' } })).toEqual(['sport:2']);
     expect(parts({ aim: BOULDER, activityMix: [{ activityTypeId: 'bouldering', amount: 'less' }] })).toEqual([]);
+  });
+
+  it('asks a climbing goal for one strength session too, where there is room (#365)', () => {
+    const of = (over: Partial<Profile>) => parts({ aim: BOULDER, ...over });
+    const sessions = (target: number) => ({ goals: [{ kind: 'sessions' as const, target }] });
+    expect(of(sessions(2))).toEqual(['sport:1']);
+    expect(of(sessions(3))).toEqual(['sport:2', 'strength:1']);
+    expect(of(sessions(6))).toEqual(['sport:3', 'strength:1']);
+    const off = (id: string) => ({ activityMix: [{ activityTypeId: id, amount: 'off' as const }] });
+    expect(of({ hobbies: [], ...off('bodyweight-circuit') })).toEqual(['sport:2']);
+    expect(of({ hobbies: [], ...off('yoga') })).toEqual(['sport:2', 'strength:1']);
   });
 
   it('asks nothing without a goal, or where the own goals say it more exactly', () => {
@@ -69,16 +80,25 @@ describe('the parts of the goal in front (#320)', () => {
     expect(both('mtb')).toEqual([true, false]);
     expect(both('weight-training')).toEqual([false, true]);
     expect(both('pilates')).toEqual([false, true]);
-    expect(both('bouldering')).toEqual([false, false]);
+    expect(both('bouldering')).toEqual([false, true]);
+    expect(both('amrap')).toEqual([true, true]);
+    expect(both('gymnastics')).toEqual([false, false]);
+    expect(both('archery')).toEqual([false, false]);
     expect(both('kettlebell')).toEqual([true, true]);
   });
 });
 
 describe('a week for the goal in front (#320)', () => {
-  it('brings strength into a week of bike, bouldering and hiking, and the own sports stay in front', () => {
-    const week = kinds(plan({ hobbies: ['mtb', 'bouldering', 'hiking'] }));
+  it('brings strength into a week of bike and hiking, and the own sports stay in front', () => {
+    const week = kinds(plan({ hobbies: ['mtb', 'hiking'] }));
     expect(week).toHaveLength(3);
     expect(week.filter((c) => c === 'strength')).toHaveLength(1);
+  });
+
+  it('puts one full-body workout next to the bouldering for a bouldering goal, within the own number (#365)', () => {
+    const week = plan({ hobbies: ['bouldering'], aim: BOULDER });
+    expect(kinds(week).sort()).toEqual(['climbing', 'climbing', 'strength']);
+    expect(week.find((s) => s.workout)?.why.de).toContain('bringt Kraft für dein Ziel');
   });
 
   it('adds nothing where the own sports bring both', () => {

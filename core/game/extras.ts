@@ -1,4 +1,4 @@
-import { matchesSuggestion } from '../knowledge.ts';
+import { matchesSuggestion, strengthens } from '../knowledge.ts';
 import type { MergedSession } from '../model/merge.ts';
 import type {
   ActivityCategory,
@@ -113,7 +113,10 @@ export function questsOf({ profile, weeks, activities, rules, today }: Ctx): Que
     const progress = weeks.filter((w) => {
       if (!w.weekStart.startsWith(month)) return false;
       const strengthDays = new Set(
-        w.counted.filter((s) => activityOf(s)?.category === 'strength').map((s) => day(s.primary.start)),
+        w.counted.flatMap((s) => {
+          const a = activityOf(s);
+          return a && strengthens(a, rules) ? [day(s.primary.start)] : [];
+        }),
       );
       return strengthDays.size >= days;
     }).length;

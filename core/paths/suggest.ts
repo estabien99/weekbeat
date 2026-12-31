@@ -4,6 +4,7 @@ import {
   intensityThresholds,
   moderateEquivalentMinutes,
   openComplements,
+  strengthens,
 } from '../knowledge.ts';
 import { isPaused } from '../model/health.ts';
 import { mergedSessions } from '../model/merge.ts';
@@ -110,8 +111,7 @@ export function suggestPaths(input: SuggestInput): PathSuggestion[] {
 
   if (target.strengthDaysMin) {
     const days = average(
-      (w) =>
-        new Set(sessions.filter((s) => s.activity.category === 'strength' && inWeek(s.day, w)).map((s) => s.day)).size,
+      (w) => new Set(sessions.filter((s) => strengthens(s.activity, rules) && inWeek(s.day, w)).map((s) => s.day)).size,
     );
     if (days < target.strengthDaysMin) {
       for (const p of free) {

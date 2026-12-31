@@ -90,6 +90,17 @@ export function weeklyAerobicStatus(
   return moderateEquivalent <= m.max ? 'in-range' : 'above';
 }
 
+/** Whether a session of the activity trains strength. Every page and the planner ask here, so all of them count alike. */
+export const strengthens = (a: Pick<ActivityType, 'id' | 'category'>, rules: readonly KnowledgeRule[]): boolean =>
+  rules.some(
+    (r) =>
+      r.part === 'strengthening' && (r.data.categories?.includes(a.category) || r.data.activityIds?.includes(a.id)),
+  );
+
+/** Whether strength training helps somebody who wants to get better at this sport. */
+export const strengthHelps = (activityId: Id, rules: readonly KnowledgeRule[]): boolean =>
+  rules.some((r) => r.part === 'support' && r.data.by === 'strength' && r.data.forActivityIds.includes(activityId));
+
 const IMPACT_ORDER: Record<Impact, number> = { low: 0, medium: 1, high: 2 };
 
 /** Whether an activity covers a complement rule's suggestion (category or minimum impact). */

@@ -860,6 +860,7 @@ export function WeekView({
     id: gap.id as AimPart['id'],
     target: gap.target!,
     ...(gap.activityTypeId ? { activityTypeId: gap.activityTypeId } : {}),
+    ...(gap.besides ? { besides: gap.besides } : {}),
   };
   const gapSport = activityCatalogue.find((a) => a.id === gap?.activityTypeId);
   const homeless = !!gapSport && !!places && ![undefined, ...places].some((p) => placeFits(gapSport, p));

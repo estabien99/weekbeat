@@ -102,6 +102,8 @@ function aimPhrase(part: AimPart, ctx: ScoreContext): I18nText {
           de: 'bringt dich deinem Ziel näher',
           en: 'brings you closer to your goal',
         };
+  if (!own && ctx.week.profile.aim?.kind === 'sport')
+    return { de: 'bringt Kraft für dein Ziel', en: 'brings strength for your goal' };
   const what = { endurance: { de: 'Ausdauer', en: 'endurance' }, strength: { de: 'Kraft', en: 'strength' } }[part.id];
   return {
     de: `bringt ${what.de} für dein Ziel „${own ?? 'Fitter werden'}“`,
@@ -180,7 +182,7 @@ function phrase(t: ScoreTerm, c: Candidate, ctx: ScoreContext, before: ProfileWe
 /** "Krafttag 1 von 2 (WHO)" while the week has fewer strength days than the WHO recommends. */
 function strengthPhrase(ctx: ScoreContext, before: ProfileWeek): I18nText | undefined {
   const min = adultWeeklyTarget(ctx.rules)?.strengthDaysMin;
-  const done = strengthDays(before);
+  const done = strengthDays(before, ctx.rules);
   if (min === undefined || done >= min) return undefined;
   return {
     de: `Krafttag ${done + 1} von ${min}, wie die WHO empfiehlt`,

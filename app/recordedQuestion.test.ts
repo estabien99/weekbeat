@@ -104,6 +104,39 @@ describe('takeRecording', () => {
     expect(taken.primary).toMatchObject({ start: '2026-12-19T14:00', durationMin: 90, activityTypeId: 'bouldering' });
   });
 
+  it('joins a later recording with a session that was only ticked off, and counts it once (#365)', async () => {
+    const db = new WeekbeatDB('ticked');
+    const s = plan('s', '2026-12-20T12:00', { activityTypeId: 'amrap', durationMin: 20, status: 'done' });
+    const tick = rec('t', s.start, { ...{ activityTypeId: 'amrap', source: 'manual' }, durationMin: 20 });
+    const own = { ...tick, plannedSessionId: 's' };
+    const hiit = rec('w', '2026-12-20T15:23', { activityTypeId: 'hiit', durationMin: 20 });
+    const q = recordedQuestion([s], [own, hiit], now)!;
+    expect([q.ticked?.id, q.recording.id]).toEqual(['t', 'w']);
+    // Told once already, told by hand, a real visit, recorded already, or a second entry by hand: nothing to ask.
+    const none = (logs: LoggedActivity[], no?: Set<string>) =>
+      expect(recordedQuestion([s], logs, now, no)).toBeUndefined();
+    none([own, hiit], new Set(answerKeys(q)));
+    none([{ ...own, start: '2026-12-20T11:40' }, hiit]);
+    none([{ ...own, placeId: 'gym' }, hiit]);
+    none([own, { ...hiit, id: 'x', start: s.start, mergedIntoId: 't' }, hiit]);
+    none([own, { ...hiit, source: 'manual' }]);
+
+    await db.plannedSessions.add(s);
+    await db.loggedActivities.bulkAdd([own, hiit]);
+    await takeRecording(db, q);
+    const all = mergedSessions(await db.loggedActivities.toArray());
+    expect(all).toHaveLength(1);
+    expect(all[0]!.logs.map((l) => l.id).sort()).toEqual(['t', 'w']);
+    expect(all[0]!.primary).toMatchObject({ start: '2026-12-20T15:23', plannedSessionId: 's' });
+    expect((await db.plannedSessions.get('s'))!.status).toBe('done');
+  });
+
+  it('asks about strength recorded for an interval workout', () => {
+    const s = plan('s', '2026-12-20T12:00', { activityTypeId: 'amrap' });
+    const strength = rec('w', '2026-12-20T15:23', { activityTypeId: 'weight-training' });
+    expect(recordedQuestion([s], [strength], now)?.recording.id).toBe('w');
+  });
+
   it('adds the kilometres of the parts up once', async () => {
     const db = new WeekbeatDB('parts-km');
     const session = plan('ride', '2026-12-19T09:00');

@@ -4803,6 +4803,56 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.week-card .week-sum')).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
     });
 
+    test(`a ticked workout recorded later counts once, and a bouldering goal wants strength (#365) (${lang})`, async ({
+      page,
+    }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const alex = await firstRow<{ id: string }>(page, 'profiles');
+      const amrap = {
+        profileId: alex.id,
+        activityTypeId: 'amrap',
+        start: '2026-11-17T12:00',
+        durationMin: 20,
+      };
+      await seed(page, {
+        plannedSessions: [{ ...amrap, id: 'amrap', status: 'done', why: { de: 'Passt.', en: 'Fits.' } }],
+        loggedActivities: [
+          { ...amrap, id: 'tick', source: 'manual', plannedSessionId: 'amrap' },
+          {
+            ...{ ...amrap, id: 'watch', activityTypeId: 'hiit', start: '2026-11-17T15:23' },
+            ...{ source: 'garmin', sourceRef: 'intervals:1', device: 'fenix 7' },
+          },
+        ],
+      });
+      const sum = page.locator('.week-card .week-sum');
+      await expect(sum).toContainText(t.week.sum.done_other.replace('{{count}}', '2'));
+      const ask = page.getByRole('region', { name: t.recorded.title });
+      await expect(ask).toContainText('15:23');
+      await expect(ask).toContainText('12:00');
+      await check('16h-today-ticked-and-recorded');
+      await ask.getByRole('button', { name: t.recorded.yes }).click();
+      await expect(ask).toHaveCount(0);
+      await expect(sum).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
+
+      const aim = { id: 'boulder', kind: 'sport', activityTypeId: 'bouldering', since: '2026-11-18' };
+      const goals = [{ kind: 'sessions', target: 3 }];
+      const me = await firstRow<object>(page, 'profiles');
+      await seed(page, { profiles: [{ ...me, aim, goals, hobbies: ['bouldering', 'jogging'] }] });
+      // The AMRAP brought the strength the goal asks for next to the bouldering.
+      const bar = page.locator('.aim-box').getByRole('button', { name: new RegExp(t.aim.part.strength) });
+      await expect(bar).toContainText('1');
+      await check('16i-today-bouldering-goal');
+      await page.goto('/#/mein-ziel');
+      await expect(page.getByText(t.aim.does.strength)).toBeVisible();
+      await check('16j-goal-bouldering');
+    });
+
     test(`Heute: the week in one number, kilometres, a short run, a recorded ride (${lang})`, async ({
       page,
     }, info) => {

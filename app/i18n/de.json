@@ -2654,6 +2654,7 @@
     "own_one": "Du hast um {{time}} {{count}} Minute eingetragen: {{activity}}.",
     "own_other": "Du hast um {{time}} {{count}} Minuten eingetragen: {{activity}}.",
     "planned": "Geplant war am {{day}}: {{activity}}.",
+    "ticked": "Abgehakt hast du am {{day}} um {{time}}: {{activity}}. Ist es dieselbe Einheit, zählt sie einmal, zur aufgezeichneten Zeit.",
     "yes": "Ja, das war sie",
     "no": "Nein, etwas anderes"
   },
@@ -3275,6 +3276,7 @@
     "does": {
       "fitter": "Dazu gehören Ausdauer und Kraft. Neue Vorschläge bringen beides in deine Woche, zuerst mit dem, was du magst. Mehr Einheiten werden es dadurch nicht.",
       "sport": "Dieser Sport bekommt in neuen Vorschlägen etwa die Hälfte deiner Einheiten, solange das Ziel vorn steht.",
+      "strength": "Ab drei Einheiten pro Woche bringt eine davon Kraft, zum Beispiel ein Ganzkörper-Workout. In Studien schnitten Kletternde mit zusätzlichem Krafttraining in Klettertests besser ab.",
       "day": "Der Tag steht oben, mit der Zeit bis dahin. Sein Sport kommt in neuen Vorschlägen mindestens einmal in der Woche dran. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
       "skill": "Die Schritte dafür stehen unter „Heute“ und „Entdecken“. Was du bisher gelernt hast, macht Platz und bleibt gespeichert.",
       "number": "Was du einträgst und abhakst, zählt mit. Geht es um einen Sport, bringen neue Vorschläge ihn so oft, wie deine Zahl es braucht, höchstens in der Hälfte deiner Einheiten.",

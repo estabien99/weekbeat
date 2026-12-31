@@ -1148,6 +1148,18 @@ export interface ComplementData {
   focusAreas?: BodyArea[];
 }
 
+/** Strengthening: activities that count as muscle-strengthening, by kind or one by one. */
+export interface StrengtheningData {
+  categories?: ActivityCategory[];
+  activityIds?: Id[];
+}
+
+/** Support: who wants to get better at one of these sports has something from another kind of training. */
+export interface SupportData {
+  forActivityIds: Id[];
+  by: 'strength';
+}
+
 /** Deload: a period of reduced training volume after a block of training in these categories. */
 export interface DeloadData {
   forCategories: ActivityCategory[];
@@ -1274,6 +1286,8 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'weekly-targets'; data: WeeklyTargetData })
   | (RuleBase & { part: 'impact'; data: ImpactData })
   | (RuleBase & { part: 'complement'; data: ComplementData })
+  | (RuleBase & { part: 'strengthening'; data: StrengtheningData })
+  | (RuleBase & { part: 'support'; data: SupportData })
   | (RuleBase & { part: 'deload'; data: DeloadData })
   | (RuleBase & { part: 'recovery'; data: RecoveryData })
   | (RuleBase & { part: 'dose'; data: DoseData })

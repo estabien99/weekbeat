@@ -1,4 +1,4 @@
-import type { Id, PlannedSession, Programme, Weekday } from '../../core/index.ts';
+import { INTERVAL_WORKOUTS, type Id, type PlannedSession, type Programme, type Weekday } from '../../core/index.ts';
 
 /**
  * Freeletics Coach (issue #9). Freeletics has no public API, so Weekbeat steers the Coach instead of reading it:
@@ -73,7 +73,7 @@ export function answersOf(p: Programme): CoachAnswers {
 const BODYWEIGHT: ReadonlySet<Id> = new Set(['bodyweight-moderate', 'bodyweight-vigorous', 'bodyweight-circuit']);
 
 /** Workouts against the clock: they ask the same question (#349). Not in `COACH_RECORDING` on their own. */
-export const AGAINST_CLOCK: ReadonlySet<Id> = new Set(['hiit', 'hiit-moderate', 'amrap', 'emom', 'tabata']);
+export const AGAINST_CLOCK: ReadonlySet<Id> = new Set(INTERVAL_WORKOUTS);
 
 /** What a watch may call a Coach session: strength training or intervals, as FIT can't tell bodyweight from weights. */
 export const COACH_RECORDING: ReadonlySet<Id> = new Set([
