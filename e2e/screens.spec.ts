@@ -269,9 +269,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(
         page.locator('.choice').filter({ hasText: t.setup.wishes.plan.self.text }).getByRole('radio'),
       ).toBeChecked();
-      await expect(
-        page.locator('.choice').filter({ hasText: t.setup.wishes.mood.play.text }).getByRole('radio'),
-      ).toBeChecked();
+      await expect(page.locator('.choice').filter({ hasText: t.mode.smart.text }).getByRole('radio')).toBeChecked();
       await expect(setupStatus(page)).toHaveText(t.setup.wishes.garmin.no);
       await check('2e-wishes');
       await next.click();
@@ -319,7 +317,7 @@ for (const lang of ['de', 'en'] as const) {
       // The settings say what is chosen; the details have a page each: sports, Coach, length and automatic proposals.
       await openSettings(page, lang);
       const setting = (part: string) => page.locator(`.link-list a[href="#/ich/${part}"]`);
-      await expect(setting('band')).toContainText(t.style.simple.name);
+      await expect(setting('band')).toContainText(t.mode.smart.name);
       await expect(setting('sportarten')).toContainText('Yoga');
       await expect(setting('einheiten')).toContainText(t.profile.sessionMinAuto);
       await expect(setting('verbindungen')).toContainText(t.me.value.notConnected);
@@ -1664,7 +1662,7 @@ for (const lang of ['de', 'en'] as const) {
       await check('5z-weeks-game');
       await weeksPage();
       await card.getByRole('link', { name: t.game.toPlain }).click();
-      const plain = page.getByRole('radio', { name: t.settings.game.plain.name });
+      const plain = page.getByRole('radio', { name: t.mode.simple.name });
       await expect(plain).not.toBeChecked();
       await plain.check();
       await check('5z-plain-choice');
@@ -1694,8 +1692,8 @@ for (const lang of ['de', 'en'] as const) {
       await check('5z-plain-discover');
 
       // Switching back brings everything back.
-      await openMe(page, lang, 'spiel');
-      await page.getByRole('radio', { name: t.settings.game.play.name }).check();
+      await openMe(page, lang, 'band');
+      await page.getByRole('radio', { name: t.mode.smart.name }).check();
       await tab(page, t.nav.me).click();
       await expect(card.getByText('XP').first()).toBeVisible();
     });
@@ -1789,7 +1787,7 @@ for (const lang of ['de', 'en'] as const) {
       await next.click();
       await answer(w.level.regular.text).check();
       await answer(w.plan.auto.text).check();
-      await answer(w.mood.plain.text).check();
+      await answer(t.mode.simple.text).check();
       await watch.getByRole('button', { name: t.common.yes }).click();
       await expect(setupStatus(page)).toHaveText(w.garmin.yes);
       await check('2f-wishes-changed');
@@ -1798,7 +1796,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.common.back }).click();
       await expect(answer(w.level.regular.text)).toBeChecked();
       await expect(answer(w.plan.auto.text)).toBeChecked();
-      await expect(answer(w.mood.plain.text)).toBeChecked();
+      await expect(answer(t.mode.simple.text)).toBeChecked();
       await next.click();
       await answerHealth(page, lang, 'no');
       await expect(page.getByRole('button', { name: t.setup.also.watch })).toHaveCount(0);
@@ -2043,11 +2041,11 @@ for (const lang of ['de', 'en'] as const) {
         ['mtb', 'yoga'],
       );
 
-      // Everyone starts simple and on Heute (#220); several goals are a choice under "Ich".
+      // Everyone starts with Weekbeat in the lead and on Heute (#220, #358); several goals are a choice under "Ich".
       await expect(page).toHaveTitle(title(t.nav.today));
       await page.goto('/#/ich/band');
-      await expect(page.getByRole('radio', { name: t.style.simple.name })).toBeChecked();
-      await page.getByRole('radio', { name: t.style.personal.name }).check();
+      await expect(page.getByRole('radio', { name: t.mode.smart.name })).toBeChecked();
+      await page.getByRole('radio', { name: t.mode.hand.name }).check();
 
       // A suggestion from what Alex likes, nothing saved yet.
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
@@ -2093,11 +2091,11 @@ for (const lang of ['de', 'en'] as const) {
 
       // Simple again: one goal; personal brings the band back.
       await openMe(page, lang, 'band');
-      await page.getByRole('radio', { name: t.style.simple.name }).check();
+      await page.getByRole('radio', { name: t.mode.simple.name }).check();
       await expect(page.getByLabel(t.profile.goalTarget)).toBeVisible();
       await expect(page.getByRole('heading', { name: t.band.members })).toHaveCount(0);
       await check('29d-simple');
-      await page.getByRole('radio', { name: t.style.personal.name }).check();
+      await page.getByRole('radio', { name: t.mode.hand.name }).check();
       await expect(field(t.band.target, mtb)).toHaveValue('40');
     });
 

@@ -107,7 +107,7 @@ export function Settings({
         <LookCard key={active.id} profile={active} />
       ) : part === 'game' ? (
         <>
-          {household && <GameSettings mode={household.gameMode} profiles={profiles} />}
+          {household && <GameSettings mode={household.gameMode} profiles={profiles} active={active} />}
           <HumourCard profiles={profiles} />
         </>
       ) : (

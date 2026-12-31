@@ -19,6 +19,7 @@ import { HealthCheck } from '../components/HealthCheck.tsx';
 import { missingIn, type AimDraft } from '../aim.ts';
 import { errorText } from '../errorText.ts';
 import { AimFields } from '../components/AimFields.tsx';
+import { ModeFields } from '../components/ModeFields.tsx';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
 import { Check } from '../components/ui/Check.tsx';
 import { SlotRow } from '../components/SlotRow.tsx';
@@ -34,7 +35,6 @@ import {
   FIRST_TILES,
   FREQUENCIES,
   LENGTHS,
-  MOOD_IDS,
   choicesOf,
   simpleGoal,
   updateSetup,
@@ -69,13 +69,13 @@ import {
   type Frequency,
   type Hours,
   type Length,
-  type Mood,
   type Part,
   type SetupChoices,
   type Slot,
   type TileId,
 } from '../setupPlan.ts';
 import { meHash } from '../mePages.ts';
+import type { Mode } from '../mode.ts';
 import { sessionName } from '../sessionName.ts';
 import { reasonText } from '../reasonText.ts';
 
@@ -134,7 +134,7 @@ export function Setup({
   const [slotsError, setSlotsError] = useState(false);
   const [regular, setRegular] = useState(was?.regular ?? false);
   const [autoPlan, setAutoPlan] = useState(was?.autoPlan ?? false);
-  const [mood, setMood] = useState<Mood>(was?.mood ?? 'play');
+  const [mode, setMode] = useState<Mode>(was?.mode ?? 'smart');
   /** Only opens the page to connect at the end; the consent is asked there. */
   const [garmin, setGarmin] = useState(false);
   /** The self-check was answered with no throughout. */
@@ -172,7 +172,7 @@ export function Setup({
       workBreak,
       regular,
       autoPlan,
-      mood,
+      mode,
     }),
     [
       lang,
@@ -189,7 +189,7 @@ export function Setup({
       workBreak,
       regular,
       autoPlan,
-      mood,
+      mode,
     ],
   );
 
@@ -357,8 +357,8 @@ export function Setup({
           onRegular={setRegular}
           autoPlan={autoPlan}
           onAutoPlan={setAutoPlan}
-          mood={mood}
-          onMood={setMood}
+          mode={mode}
+          onMode={setMode}
           garmin={garmin}
           onGarmin={setGarmin}
           onBack={() => setStage('times')}
@@ -770,11 +770,11 @@ function WishesStep({
   startsShort,
   regular,
   autoPlan,
-  mood,
+  mode,
   garmin,
   onRegular,
   onAutoPlan,
-  onMood,
+  onMode,
   onGarmin,
   again,
   error,
@@ -789,11 +789,11 @@ function WishesStep({
   error: string;
   regular: boolean;
   autoPlan: boolean;
-  mood: Mood;
+  mode: Mode;
   garmin: boolean;
   onRegular: (yes: boolean) => void;
   onAutoPlan: (on: boolean) => void;
-  onMood: (m: Mood) => void;
+  onMode: (m: Mode) => void;
   onGarmin: (yes: boolean) => void;
   onBack: () => void;
   onNext: () => void;
@@ -826,16 +826,7 @@ function WishesStep({
           value={autoPlan ? 'auto' : 'self'}
           onChange={(v) => onAutoPlan(v === 'auto')}
         />
-        <Choices
-          legend={t('setup.wishes.mood.title')}
-          options={MOOD_IDS.map((id) => ({
-            id,
-            name: t(`setup.wishes.mood.${id}.name`),
-            text: t(`setup.wishes.mood.${id}.text`),
-          }))}
-          value={mood}
-          onChange={onMood}
-        />
+        <ModeFields value={mode} onChange={onMode} />
         {CLIENT_ID && !again && (
           <div className="stack">
             <strong aria-hidden="true">{t('setup.wishes.garmin.title')}</strong>

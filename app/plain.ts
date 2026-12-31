@@ -1,5 +1,4 @@
-import { setGameEnabled, setGameMode, type GameMode, type Id, type Profile } from '../core/index.ts';
-import { db } from './db.ts';
+import { setGameEnabled, setGameMode, type GameMode, type Id, type Profile, type WeekbeatDB } from '../core/index.ts';
 
 /**
  * The plain mode (#230): the week, its goal and how the last weeks went, without points, badges, stories, songs and
@@ -13,6 +12,7 @@ export const withHousehold = (profiles: Profile[], mode: GameMode | undefined): 
 
 /** Saves one person's choice. Where the household had the game off, the others stay plain. */
 export async function choosePlain(
+  db: WeekbeatDB,
   id: Id,
   plain: boolean,
   profiles: readonly Profile[],

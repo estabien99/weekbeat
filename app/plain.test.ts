@@ -27,7 +27,7 @@ describe('plain mode (#230)', () => {
     const { profile: a } = await createHousehold(db, 'H', person('A'));
     await addProfile(db, person('B'));
     const before = await shown();
-    await choosePlain(a.id, true, before.people, before.mode);
+    await choosePlain(db, a.id, true, before.people, before.mode);
     const { people } = await shown();
     expect(people.map(isPlain)).toEqual([true, false]);
     expect(people.map(humourOf)).toEqual(['off', 'light']);
@@ -40,7 +40,7 @@ describe('plain mode (#230)', () => {
     await setGameMode(db, 'off');
     const off = await shown();
     expect(off.people.map(isPlain)).toEqual([true, true]);
-    await choosePlain(a.id, false, off.people, off.mode);
+    await choosePlain(db, a.id, false, off.people, off.mode);
     const now = await shown();
     expect(now.mode).toBe('solo');
     expect(now.people.map(isPlain)).toEqual([false, true]);
