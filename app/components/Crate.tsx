@@ -61,6 +61,8 @@ export function Crate({
   onPlug,
   onSport,
   onDrag,
+  tip,
+  learning,
 }: {
   profile: Profile;
   today: string;
@@ -76,6 +78,10 @@ export function Crate({
   onSport: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   /** A record is in the hand, maybe over the stage already. */
   onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
+  /** The record Weekbeat would take next (#358). */
+  tip?: string | undefined;
+  /** The skill that makes room for another one. */
+  learning?: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -87,6 +93,12 @@ export function Crate({
   const plain = isPlain(profile);
   const input = { profile, today, world, ...data, now: localIso(new Date()) };
   const shelves = shelvesOf(input);
+  // Several goals or minutes: then the shelf says it without a number.
+  const [only, ...others] = profile.goals;
+  const sessions =
+    only?.kind === 'sessions' && others.length === 0 && !only.categories && !only.activityTypeIds
+      ? only.target
+      : undefined;
   const tell = judge(input);
   const tried = triedOf({ profile, world, runs: data.runs });
   const pool = Object.values(shelves).flat();
@@ -116,6 +128,7 @@ export function Crate({
           <span className="sleeve" aria-hidden="true">
             <RecordCover record={r} />
           </span>
+          {tip === r.id && <span className="guide-tip">{t('guide.tip')}</span>}
           <strong>{recordText(r, t, lang).title}</strong>
           <Brings effects={effectsOf(r, profile)} goal={helpsAim(r, profile, bars)} />
           {why && <span className="crate-hint">{why}</span>}
@@ -147,29 +160,22 @@ export function Crate({
                 {t(`shelf.${role}.title`)}
               </h3>
               <p className="muted">{t(`shelf.${role}.text`)}</p>
+              <p className="shelf-rule">
+                {role === 'big' && sessions
+                  ? t('shelf.big.share', { count: sessions })
+                  : role === 'goal' && learning
+                    ? t('shelf.goal.swap', { name: learning })
+                    : t(`shelf.${role}.many`)}
+              </p>
               {role === 'challenge' && <WeekChallenges profile={profile} today={today} />}
               {sorted.length > 0 && <ul className="crate-covers">{sorted.map(cover)}</ul>}
-              {here &&
-                asked &&
-                (asked.kind === 'sport' ? (
-                  <AskedSport
-                    key={asked.id}
-                    activity={asked.activity}
-                    profile={profile}
-                    today={today}
-                    why={whyText(crateWhy(asked, input), t, lang)}
-                    goal={helpsAim(asked, profile, bars)}
-                    onPlug={onSport}
-                    onBack={() => onAsk(undefined)}
-                  />
-                ) : (
-                  <Asked
-                    key={asked.id}
-                    record={asked}
-                    {...{ profile, today, world, data, bars, onPlug }}
-                    onBack={() => onAsk(undefined)}
-                  />
-                ))}
+              {here && asked && (
+                <AskedRecord
+                  record={asked}
+                  {...{ profile, today, world, data, bars, onPlug, onSport }}
+                  onBack={() => onAsk(undefined)}
+                />
+              )}
               {role === (plain ? 'big' : 'new') && (
                 <SportPicker
                   sports={sportRecords(profile).map((r) => r.activity)}
@@ -223,6 +229,33 @@ export function Crate({
         </details>
       )}
     </div>
+  );
+}
+
+/** The record pulled out, in its shelf or below the stage where Weekbeat suggested it. */
+export function AskedRecord({
+  record,
+  onSport,
+  ...rest
+}: Omit<Parameters<typeof Asked>[0], 'record'> & {
+  record: CrateRecord;
+  onSport: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  const { profile, today, world, bars, onBack } = rest;
+  if (record.kind !== 'sport') return <Asked key={record.id} record={record} {...rest} />;
+  return (
+    <AskedSport
+      key={record.id}
+      activity={record.activity}
+      profile={profile}
+      today={today}
+      why={whyText(crateWhy(record, { profile, today, world }), t, lang)}
+      goal={helpsAim(record, profile, bars)}
+      onPlug={onSport}
+      onBack={onBack}
+    />
   );
 }
 

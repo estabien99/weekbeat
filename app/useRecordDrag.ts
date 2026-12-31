@@ -7,6 +7,13 @@ const SLACK_PX = 8;
 /** Near the upper or lower edge the page moves along, until the stage is in view. */
 const EDGE_PX = 90;
 const SCROLL_PX = 9;
+/** That is for a frame of this length; a slow phone draws fewer and must not take longer to get there. */
+const FRAME_MS = 1000 / 60;
+/** Never more than this at once, so nothing jumps past. */
+const MOST_FRAMES = 4;
+/** The way from a lower shelf is long: after each of these it goes once as fast again, up to three times. */
+const FASTER_MS = 1000;
+const FASTEST = 3;
 
 /** What a held pointer means by now. Exported for its test. */
 export function gesture(touch: boolean, moved: number, heldMs: number): 'wait' | 'lift' | 'leave' {
@@ -85,9 +92,16 @@ export function useRecordDrag<T>(target: string, onDrop: (item: T) => void) {
       setDrag((d) => (d && d.over === over ? d : { item, over }));
       place();
     };
-    const scroll = () => {
+    let last = 0;
+    /** Since when the finger is at the edge. */
+    let edge = 0;
+    const scroll = (now: number) => {
       const { y } = at.current;
-      const by = y < EDGE_PX ? -SCROLL_PX : y > window.innerHeight - EDGE_PX ? SCROLL_PX : 0;
+      const way = y < EDGE_PX ? -1 : y > window.innerHeight - EDGE_PX ? 1 : 0;
+      edge = way ? edge || now : 0;
+      const frames = last ? Math.min(MOST_FRAMES, (now - last) / FRAME_MS) : 1;
+      const by = way * SCROLL_PX * frames * Math.min(FASTEST, 1 + (now - edge) / FASTER_MS);
+      last = now;
       if (by) {
         window.scrollBy({ top: by, behavior: 'instant' });
         show();
