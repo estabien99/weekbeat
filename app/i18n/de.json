@@ -124,8 +124,6 @@
     "editPerson_self": "Angaben bearbeiten",
     "editTimes": "Zeiten von {{name}}",
     "editTimes_self": "Deine Zeiten",
-    "editPrefs": "Vorlieben von {{name}}",
-    "editPrefs_self": "Deine Vorlieben",
     "game": {
       "title": "Mit Spiel oder schlicht?",
       "how": "Wie viel Spiel magst du?",
@@ -149,7 +147,9 @@
       "why": "Dann seht ihr, wessen Woche gerade zu sehen ist.",
       "label": "Wie heißt du?"
     },
-    "newPerson": "Danach kommen dieselben Fragen wie am Anfang. Am besten antwortet die Person selbst."
+    "newPerson": "Danach kommen dieselben Fragen wie am Anfang. Am besten antwortet die Person selbst.",
+    "openPrefs": "Einstellungen von {{name}}",
+    "openPrefs_self": "Deine Einstellungen"
   },
   "pwa": {
     "update": "Eine neue Version ist da.",
@@ -305,24 +305,62 @@
     }
   },
   "me": {
+    "progress": "Fortschritt",
+    "settings": "Einstellungen",
+    "tabs": "Fortschritt oder Einstellungen",
+    "saved": "Gespeichert. Gilt für die nächsten Vorschläge.",
+    "groups": {
+      "training": "Dein Training",
+      "training_named": "Training von {{name}}",
+      "places": "Wo du trainierst",
+      "app": "So ist die App",
+      "more": "Haushalt und Hilfe"
+    },
     "links": {
       "label": "Einstellungen und mehr",
       "held": "{{name}}: Plan ruht nach dem Check",
       "held_self": "Dein Plan ruht nach dem Check",
       "paused": "{{name}}: Pause bis {{date}}",
       "paused_self": "Pause bis {{date}}",
-      "people": "Personen und Zeiten",
-      "mixText": "Wochenziele und wovon du mehr oder weniger möchtest",
-      "placesText": "Studios, Anfahrt und Mitgliedschaften",
+      "people": "Personen",
       "exercisesText": "Anleitungen zum Nachschlagen",
       "connect": "Garmin, Kalender und Wetter",
-      "connectText": "Freiwillig: passendere Vorschläge und Erinnerungen",
       "game": "Spiel und Humor",
-      "gameText": "Mit Spiel oder schlicht, zusammen spielen, Witze",
       "data": "Sprache und Daten",
-      "dataText": "Deutsch oder Englisch, sichern, übertragen, neu anfangen",
       "look": "Aussehen",
-      "lookText": "Gestaltung, Farben, dunkel oder mit viel Kontrast"
+      "aim": "Dein Ziel",
+      "mix": "Modus und Wochenziel",
+      "sports": "Sportarten",
+      "times": "Zeiten und feste Termine",
+      "sessions": "Erfahrung und Dauer",
+      "coach": "Freeletics Coach",
+      "plan": "Eigener Trainingsplan",
+      "places": "Orte und Mitgliedschaften"
+    },
+    "value": {
+      "everyDay": "Jeden Tag",
+      "noTimes": "Noch keine Zeiten",
+      "noSports": "Noch nichts ausgewählt",
+      "fixed_one": "{{count}} fester Termin",
+      "fixed_other": "{{count}} feste Termine",
+      "coach": "{{count}}-mal pro Woche",
+      "notUsed": "Nicht dabei",
+      "plan_one": "{{count}} Tag im Plan",
+      "plan_other": "{{count}} Tage im Plan",
+      "noPlan": "Noch keiner",
+      "noPlaces": "Noch keine",
+      "noGear": "Keine",
+      "humour": "Humor: {{how}}",
+      "notConnected": "Nichts verbunden",
+      "connected": {
+        "garmin": "Garmin",
+        "google": "Google Kalender",
+        "calendar": "Kalenderdatei",
+        "weather": "Wetter",
+        "home": "Home Assistant"
+      },
+      "justYou": "Nur du",
+      "more": "{{count}} weitere"
     }
   },
   "look": {
@@ -444,7 +482,7 @@
       "swap": "Anderer Sport",
       "swapped": "Jetzt {{to}} statt {{from}}.",
       "noSwap": "Für diese Zeit passt gerade nichts anderes.",
-      "needsCoach": "Freeletics fehlt noch: Trag deine Coach-Tage unter „Ich“ → „Personen und Zeiten“ ein.",
+      "needsCoach": "Freeletics fehlt noch: Trag deine Coach-Tage unter „Ich“ → „Freeletics Coach“ ein.",
       "needsPlace": "Studio, Schwimmbad oder Halle: noch ohne Anfahrt geplant. Ergänze sie unter „Ich“ → „Orte“.",
       "accept": "Passt so",
       "intro_one": "Tipp den Termin an, um ihn zu verschieben oder den Sport zu tauschen.",
@@ -547,7 +585,7 @@
       "saved": "Gespeichert. Geplantes bleibt, neue Vorschläge richten sich danach.",
       "row": "Ändern, was nicht mehr passt. Nichts wird gelöscht.",
       "rowTitle": "Fragen vom Anfang",
-      "coach": "Deine Freeletics-Tage änderst du unter „Eigener Plan“."
+      "coach": "Deine Freeletics-Tage änderst du unter „Ich“ → „Freeletics Coach“."
     },
     "person": "Fragen an {{name}}. Tipp an, was am besten passt."
   },
@@ -720,29 +758,17 @@
     "unrevoked": "Alles auf diesem Gerät ist gelöscht. intervals.icu war nicht erreichbar: Entferne Weekbeat dort unter Einstellungen → Apps."
   },
   "interview": {
-    "progress": "Frage {{n}} von {{of}}",
-    "finish": "Fertig",
     "hobbies": {
       "title": "Was machst du gern, {{name}}?",
       "title_self": "Was machst du gern?",
       "hint": "Wähle alles, was passt, auch was du ausprobieren möchtest.",
       "own": "Tageswanderungen, Trekking, Skifahren, Tennis oder Fußball planst du selbst oder trägst sie danach ein. Sie zählen genauso."
     },
-    "length": {
-      "title": "Wie lange dauert eine Einheit meistens?",
-      "hint": "In Minuten. Leer lassen: Weekbeat richtet sich nach deinem Wochenziel."
-    },
     "auto": {
       "title": "Soll Weekbeat deine Woche automatisch vorschlagen?",
       "hint": "Am Sonntag, oder sobald eine Woche noch leer ist. Du bestätigst jeden Vorschlag selbst.",
       "yes": "Ja, jede Woche automatisch vorschlagen",
       "no": "Nein, ich starte die Planung selbst"
-    },
-    "membership": {
-      "title": "Hast du eine Mitgliedschaft, {{name}}?",
-      "title_self": "Hast du eine Mitgliedschaft?",
-      "hint": "Zum Beispiel Wellpass, Urban Sports Club, Wellhub oder ein eigenes Studio. Die Orte dazu kommen danach.",
-      "none": "Keine Mitgliedschaft"
     },
     "coach": {
       "title": "Trainierst du mit dem Freeletics Coach, {{name}}?",
@@ -1369,7 +1395,6 @@
   },
   "gear": {
     "title": "Geräte zu Hause",
-    "rowText": "Für Workouts mit Band, Hanteln und Co.",
     "intro": "Tipp an, was bei euch herumliegt. Auch das Band ganz hinten im Schrank zählt.",
     "names": {
       "band": "Gummiband",
@@ -2329,7 +2354,7 @@
       "title": "{{activity}} ziehst du durch",
       "text": "{{hit}} von {{of}} abgehakt. Alles andere: {{otherHit}} von {{otherOf}}.",
       "action": "Öfter vorschlagen",
-      "used": "Gespeichert. {{activity}} kommt öfter vor, zu ändern unter „Ich“ bei „Meine Ziele“."
+      "used": "Gespeichert. {{activity}} kommt öfter vor, zu ändern unter „Ich“ → „Sportarten“."
     },
     "together": {
       "title": "Gemeinsam klappt es öfter",

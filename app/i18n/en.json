@@ -124,8 +124,6 @@
     "editPerson_self": "Edit your details",
     "editTimes": "Times of {{name}}",
     "editTimes_self": "Your times",
-    "editPrefs": "Preferences of {{name}}",
-    "editPrefs_self": "Your preferences",
     "game": {
       "title": "With the game or plain?",
       "how": "How much game do you like?",
@@ -149,7 +147,9 @@
       "why": "Then you can see whose week you are looking at.",
       "label": "What’s your name?"
     },
-    "newPerson": "Next come the same questions as at the start. It works best if they answer themselves."
+    "newPerson": "Next come the same questions as at the start. It works best if they answer themselves.",
+    "openPrefs": "{{name}}’s settings",
+    "openPrefs_self": "Your settings"
   },
   "pwa": {
     "update": "A new version is available.",
@@ -305,24 +305,62 @@
     }
   },
   "me": {
+    "progress": "Progress",
+    "settings": "Settings",
+    "tabs": "Progress or settings",
+    "saved": "Saved. Used for the next suggestions.",
+    "groups": {
+      "training": "Your training",
+      "training_named": "{{name}}’s training",
+      "places": "Where you train",
+      "app": "How the app is",
+      "more": "Household and help"
+    },
     "links": {
       "label": "Settings and more",
       "held": "{{name}}: plan rests after the check",
       "held_self": "Your plan rests after the check",
       "paused": "{{name}}: paused until {{date}}",
       "paused_self": "Break until {{date}}",
-      "people": "People and times",
-      "mixText": "Weekly goals and what you want more or less of",
-      "placesText": "Gyms, travel and memberships",
+      "people": "People",
       "exercisesText": "Instructions to look things up",
       "connect": "Garmin, calendar and weather",
-      "connectText": "Optional: better suggestions and reminders",
       "game": "Game and humour",
-      "gameText": "With the game or plain, playing together, jokes",
       "data": "Language and data",
-      "dataText": "German or English, back up, move, start over",
       "look": "Look",
-      "lookText": "Style, colours, dark or high contrast"
+      "aim": "Your goal",
+      "mix": "Mode and weekly goal",
+      "sports": "Sports",
+      "times": "Times and fixed dates",
+      "sessions": "Experience and length",
+      "coach": "Freeletics Coach",
+      "plan": "Your own training plan",
+      "places": "Places and memberships"
+    },
+    "value": {
+      "everyDay": "Every day",
+      "noTimes": "No times yet",
+      "noSports": "Nothing picked yet",
+      "fixed_one": "{{count}} fixed date",
+      "fixed_other": "{{count}} fixed dates",
+      "coach": "{{count}} times a week",
+      "notUsed": "Not used",
+      "plan_one": "{{count}} day in the plan",
+      "plan_other": "{{count}} days in the plan",
+      "noPlan": "None yet",
+      "noPlaces": "None yet",
+      "noGear": "None",
+      "humour": "Humour: {{how}}",
+      "notConnected": "Nothing connected",
+      "connected": {
+        "garmin": "Garmin",
+        "google": "Google Calendar",
+        "calendar": "Calendar file",
+        "weather": "Weather",
+        "home": "Home Assistant"
+      },
+      "justYou": "Just you",
+      "more": "{{count}} more"
     }
   },
   "look": {
@@ -444,7 +482,7 @@
       "swap": "Another sport",
       "swapped": "Now {{to}} instead of {{from}}.",
       "noSwap": "Nothing else fits this time right now.",
-      "needsCoach": "Freeletics is still missing: enter your Coach days under “Me” → “People and times”.",
+      "needsCoach": "Freeletics is still missing: enter your Coach days under “Me” → “Freeletics Coach”.",
       "needsPlace": "Gym, pool or hall: planned without travel time for now. Add it under “Me” → “Places”.",
       "accept": "Looks good",
       "intro_one": "Tap the session to move it or change the sport.",
@@ -547,7 +585,7 @@
       "saved": "Saved. What is planned stays, and new suggestions follow your answers.",
       "row": "Change what no longer fits. Nothing is deleted.",
       "rowTitle": "Questions from the start",
-      "coach": "You change your Freeletics days under “Own plan”."
+      "coach": "You change your Freeletics days under “Me” → “Freeletics Coach”."
     },
     "person": "Questions for {{name}}. Tap what fits best."
   },
@@ -720,29 +758,17 @@
     "unrevoked": "Everything on this device is deleted. intervals.icu could not be reached: remove Weekbeat there under Settings → Apps."
   },
   "interview": {
-    "progress": "Question {{n}} of {{of}}",
-    "finish": "Done",
     "hobbies": {
       "title": "What do you like to do, {{name}}?",
       "title_self": "What do you like to do?",
       "hint": "Pick everything that fits, including things you would like to try.",
       "own": "Day hikes, trekking, skiing, tennis or football are yours to plan, or to log afterwards. They count just the same."
     },
-    "length": {
-      "title": "How long is a session usually?",
-      "hint": "In minutes. Leave it empty: Weekbeat goes by your weekly goal."
-    },
     "auto": {
       "title": "Should Weekbeat propose your week automatically?",
       "hint": "On Sunday, or as soon as a week is still empty. You confirm every proposal yourself.",
       "yes": "Yes, propose every week automatically",
       "no": "No, I will start planning myself"
-    },
-    "membership": {
-      "title": "Do you have a membership, {{name}}?",
-      "title_self": "Do you have a membership?",
-      "hint": "For example Wellpass, Urban Sports Club, Wellhub or your own gym. Its places come afterwards.",
-      "none": "No membership"
     },
     "coach": {
       "title": "Do you train with the Freeletics Coach, {{name}}?",
@@ -1369,7 +1395,6 @@
   },
   "gear": {
     "title": "Gear at home",
-    "rowText": "For workouts with a band, dumbbells and the like",
     "intro": "Tap what you have lying around. The band at the back of the cupboard counts too.",
     "names": {
       "band": "Resistance band",
@@ -2329,7 +2354,7 @@
       "title": "{{activity}}: you follow through",
       "text": "{{hit}} of {{of}} ticked off. Everything else: {{otherHit}} of {{otherOf}}.",
       "action": "Suggest it more often",
-      "used": "Saved. {{activity}} will come up more often; change it under “Me”, in “My goals”."
+      "used": "Saved. {{activity}} will come up more often; change it under “Me” → “Sports”."
     },
     "together": {
       "title": "Together works more often",

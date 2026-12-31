@@ -37,7 +37,7 @@ import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibr
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { Adventure } from './pages/Adventure.tsx';
-import { ME_HASH, mePartFromHash } from './mePages.ts';
+import { ME_HASH, isSettingsHash, mePartFromHash } from './mePages.ts';
 import { PATH_HASH, isBlockHash, isJourneyHash, isPathHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
@@ -103,8 +103,6 @@ const PAGES: Record<string, Page> = {
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
   [WEEKS_HASH]: 'weeks',
-  // Older links to the settings page.
-  '#/einstellungen': 'me',
   '#/orte': 'places',
   [OWN_PLAN_HASH]: 'ownPlan',
   '#/datenschutz': 'privacy',
@@ -124,6 +122,7 @@ function pageFromHash(hash: string): Page {
   if (askFromHash(hash)) return 'week';
   if (runIdFromMixHash(hash)) return 'mix';
   if (seasonFromHash(hash)) return 'season';
+  if (isSettingsHash(hash)) return 'me';
   if (mePartFromHash(hash)) return 'settings';
   if (dayFromHash(hash)) return 'week';
   return PAGES[hash] ?? (exerciseIdFromHash(hash) ? 'exercise' : workoutIdFromHash(hash) ? 'workout' : 'today');
@@ -302,7 +301,7 @@ export function App() {
               }}
             />
           ) : page === 'me' ? (
-            <Me profiles={profiles} active={active} />
+            <Me profiles={profiles} active={active} settings={isSettingsHash(hash)} />
           ) : page === 'settings' && active ? (
             <Settings key={hash} part={mePartFromHash(hash)!} profiles={profiles} active={active} onSelect={select} />
           ) : page === 'exercises' ? (

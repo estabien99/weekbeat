@@ -131,7 +131,7 @@ function nextToShare(planned: readonly PlannedSession[], profile: Profile, today
 export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'sport' } => ({
   // Variations are one record (Freeletics is a bodyweight workout too).
   id: `record:${leadOf(activity.id)}`,
-  href: meHash('mix'),
+  href: meHash('sports'),
   kind: 'sport',
   activity,
 });

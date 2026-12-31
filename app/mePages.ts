@@ -1,20 +1,42 @@
-/** The pages behind "Ich": progress stays on top, everything to set has a page of its own (#190). */
+/** The pages behind "Ich": progress first, the settings beside it, and a page of its own for each thing to set (#190). */
 export const ME_HASH = '#/ich';
-export const ME_PARTS = ['health', 'people', 'mix', 'gear', 'connect', 'look', 'game', 'data'] as const;
+/** "Ich", opened at the settings. */
+export const SETTINGS_HASH = `${ME_HASH}/einstellungen`;
+export const ME_PARTS = [
+  'health',
+  'mix',
+  'sports',
+  'times',
+  'sessions',
+  'coach',
+  'gear',
+  'look',
+  'game',
+  'connect',
+  'data',
+  'people',
+] as const;
 export type MePart = (typeof ME_PARTS)[number];
 
 const SLUG: Record<MePart, string> = {
   health: 'gesundheit',
-  people: 'personen',
   mix: 'band',
+  sports: 'sportarten',
+  times: 'zeiten',
+  sessions: 'einheiten',
+  coach: 'freeletics',
   gear: 'geraete',
-  connect: 'verbindungen',
   look: 'aussehen',
   game: 'spiel',
+  connect: 'verbindungen',
   data: 'daten',
+  people: 'personen',
 };
 
 export const meHash = (part: MePart) => `${ME_HASH}/${SLUG[part]}`;
 export const mePartFromHash = (hash: string): MePart | undefined =>
-  // The mix had a page of its own before the band (#210); old links still lead there.
-  hash === `${ME_HASH}/mischung` ? 'mix' : ME_PARTS.find((p) => meHash(p) === hash);
+  // "Mehr oder weniger" had a page of its own before (#210); old links still lead to it.
+  hash === `${ME_HASH}/mischung` ? 'sports' : ME_PARTS.find((p) => meHash(p) === hash);
+
+/** Older links to the settings had an address of their own. */
+export const isSettingsHash = (hash: string): boolean => hash === SETTINGS_HASH || hash === '#/einstellungen';
