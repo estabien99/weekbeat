@@ -191,7 +191,6 @@
     "at": "Today, {{time}}",
     "minutes": "{{count}} min",
     "toWeek": "Go to the week",
-    "inWeek": "See it in the week",
     "doneLabel": "Mark {{activity}} as done",
     "weekNone": "Nothing is planned this week yet.",
     "restTitle": "Rest day today",
@@ -3398,6 +3397,7 @@
     }
   },
   "gap": {
+    "idea": "{{name}} is still missing: see an idea",
     "title": "{{name}} is still missing",
     "when": "{{day}}, {{time}} · {{count}} min",
     "other": "Something else",

@@ -517,8 +517,8 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.getByRole('heading', { name: t.today.hello_self })).toBeVisible();
       await expect(page.getByText(t.today.restTitle)).toBeVisible();
-      await expect(page.locator('.hero')).toHaveCount(1);
-      await expect(page.locator('.hero .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
+      await expect(page.locator('.hero')).toHaveCount(0);
+      await expect(page.locator('.next-up .eyebrow')).toContainText(t.today.next.split('{{')[0]!);
       // One number (#220); the WHO minutes are under "Ich" now.
       await expect(page.locator('.week-strip > li')).toHaveCount(7);
       await expect(page.locator('.ring')).toHaveCount(0);
@@ -4622,7 +4622,9 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.path).click();
       await expect(page.locator('.stage-week .week-sum')).toHaveText(sum);
       await page.goto('/#/');
-      await week.locator('[data-day="4"] a').click();
+      await page.locator('.today-more > summary').click();
+      await expectTextFitsAt200(page);
+      await page.locator('.today-strip [data-day="4"] a').click();
       await expect(page).toHaveTitle(title(t.nav.week));
       await expect(page.locator('.week-sum')).toHaveText(sum);
       await expect(page.locator('[aria-pressed="true"]', { hasText: '20' })).toHaveCount(1);
@@ -5485,13 +5487,12 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.locator('.aim-detail')).toContainText(lang === 'de' ? 'Wandern (Sa' : 'Hiking (Sat');
 
     // Three for the week, with nothing to join and nothing to lose.
-    const challenges = page.getByRole('region', { name: t.challenges.title });
-    await expect(challenges.getByRole('listitem')).toHaveCount(3);
     await check('41g-goal-fitter-today');
 
-    // Entdecken leads back to them, and every record in front says what it is good for.
-    await tab(page, t.nav.path).click();
-    await expect(page.locator('.challenge-line')).toHaveAttribute('href', '#/');
+    // Heute leads to them in Entdecken, and every record in front says what it is good for.
+    await page.locator('.challenge-line').click();
+    const challenges = page.getByRole('region', { name: t.challenges.title });
+    await expect(challenges.getByRole('listitem')).toHaveCount(3);
     const crate = crateOf(page, lang);
     await expect(crate.getByRole('button', { name: t.crate.moods.goal, exact: true })).toBeVisible();
     const cover = crate.locator('.crate-cover').first();

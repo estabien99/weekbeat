@@ -3463,7 +3463,34 @@ button.fork-choice[aria-pressed='true'] {
 .aim-detail {
   margin: 0;
 }
-.lane-effect::before {
+.brings {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-weight: 500;
+}
+.brings-goal {
+  color: var(--accent-text);
+}
+.session-hero .brings-goal {
+  color: inherit;
+}
+/* The next session on a day without one. */
+.next-up {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.next-up a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.next-up :is(p, h3) {
+  margin: 0;
+}
+.brings-effect::before {
   content: '';
   display: inline-block;
   width: 10px;
@@ -3709,4 +3736,45 @@ button.fork-choice[aria-pressed='true'] {
 .session-title,
 .notes li {
   overflow-wrap: anywhere;
+}
+/* Heute: the goal of the week and how far it is, in one block (#341). */
+.today-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.today-goal .week-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+.today-goal .week-sum {
+  margin: 0;
+}
+.today-goal .week-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* The session of today carries the cover it has everywhere else. */
+.hero-brings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-brings .record-cover {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-width: 1px;
+}
+.today-strip {
+  container-type: inline-size;
+}
+.aim-idea {
+  margin: 8px 0 4px;
+}
+.time-now {
+  max-width: 640px;
 }

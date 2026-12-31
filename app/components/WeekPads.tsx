@@ -1,14 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { lanesOf, type DayLine, type Lane } from '../lanes.ts';
 import { shortName } from '../shortName.ts';
+import type { Effect } from '../brings.ts';
+import { Brings } from './ui/Brings.tsx';
 import { DayMark, type DayLook } from './ui/DayMark.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
-
-/** What a record brings, in words; `goal`: the goal in front asks for it. */
-export interface LaneEffect {
-  id: string;
-  text: string;
-}
 
 /** Below the days, every record has a line for its name and one for its pads. */
 const padRow = (row: number) => row * 2 + 3;
@@ -31,7 +27,7 @@ export function WeekPads({
   selected: string;
   onPick: (iso: string) => void;
   /** What the record brings. */
-  effects: (line: DayLine) => LaneEffect[];
+  effects: (line: DayLine) => Effect[];
   helps: (line: DayLine) => boolean;
   /** Takes or drops everything that is only suggested in this row. */
   onTake: (name: string) => void;
@@ -104,16 +100,7 @@ export function WeekPads({
               {first?.cover && <RecordCover record={first.cover} />}
               <span className="lane-name">{shortName(lane.name)}</span>
               <span className="lane-stands">{stands(lane)}</span>
-              {first && (helps(first) || effects(first).length > 0) && (
-                <span className="lane-brings">
-                  {helps(first) && <span className="lane-goal">★ {t('week.lane.goal')}</span>}
-                  {effects(first).map((e) => (
-                    <span key={e.id} className={`lane-effect effect-${e.id}`}>
-                      {e.text}
-                    </span>
-                  ))}
-                </span>
-              )}
+              {first && <Brings effects={effects(first)} goal={helps(first)} />}
             </li>
           );
         })}

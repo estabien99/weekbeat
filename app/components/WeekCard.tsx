@@ -8,18 +8,20 @@ import { useTrackData } from '../trackData.ts';
 import { stripNotes, weekSum, weekSumText } from '../weekSum.ts';
 import { WeekStrip } from './WeekStrip.tsx';
 
-/** The week on Heute (#220, #288): the same line and the same seven days as on the other pages. */
+/** The week on Heute (#220, #341): how far it is, and the way into it; `strip` shows its seven days instead. */
 export function WeekCard({
   profile,
   today,
   weekStart,
   different,
+  strip = false,
 }: {
   profile: Profile;
   today: string;
   weekStart: string;
   /** Offers "This week is different" (#230); not while the plan rests. */
   different: boolean;
+  strip?: boolean;
 }) {
   const { t } = useTranslation();
   const data = useTrackData(profile, weekStart);
@@ -38,16 +40,20 @@ export function WeekCard({
   const notes = stripNotes(track, today);
   // An empty week says so further up.
   if (notes.length === 0) return null;
+  if (strip)
+    return (
+      <div className="today-strip">
+        <WeekStrip weekStart={weekStart} today={today} notes={notes} plain={isPlain(profile)} />
+      </div>
+    );
   return (
-    <section className="card week-card" aria-labelledby="week-card">
-      <h3 id="week-card">{t('stage.week')}</h3>
+    <section className="week-card" aria-labelledby="week-card">
+      <h3 id="week-card" className="sr-only">
+        {t('stage.week')}
+      </h3>
       <p className="week-sum">{weekSumText(t, weekSum(profile, weekStart, today, logs, planned))}</p>
-      <WeekStrip weekStart={weekStart} today={today} notes={notes} plain={isPlain(profile)} />
-      {different && (
-        <a className="small" href={OTHER_HASH}>
-          {t('other.title')}
-        </a>
-      )}
+      <a href="#/woche">{t('stage.openWeek')}</a>
+      {different && <a href={OTHER_HASH}>{t('other.title')}</a>}
     </section>
   );
 }

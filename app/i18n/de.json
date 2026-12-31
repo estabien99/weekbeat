@@ -191,7 +191,6 @@
     "at": "Heute, {{time}}",
     "minutes": "{{count}} Min.",
     "toWeek": "Zur Woche",
-    "inWeek": "In der Woche ansehen",
     "doneLabel": "{{activity}} als erledigt markieren",
     "weekNone": "Diese Woche ist noch nichts geplant.",
     "restTitle": "Heute ist Ruhetag",
@@ -3404,6 +3403,7 @@
     }
   },
   "gap": {
+    "idea": "{{name}} fehlt noch: Idee ansehen",
     "title": "{{name}} fehlt noch",
     "when": "{{day}}, {{time}} Uhr · {{count}} Min.",
     "other": "Etwas anderes",

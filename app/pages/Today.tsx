@@ -28,6 +28,11 @@ import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { besides } from '../aim.ts';
 import { AimLine } from '../components/AimLine.tsx';
+import { NextUp } from '../components/NextUp.tsx';
+import { RecordCover } from '../components/ui/RecordCover.tsx';
+import { sportRecord } from '../crate.ts';
+import { Brings } from '../components/ui/Brings.tsx';
+import { bringsOf, helpsGoal, weekBars } from '../brings.ts';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
 import { NewsCard } from '../components/NewsCard.tsx';
 import { hasDistance, kmText } from '../distance.ts';
@@ -52,7 +57,7 @@ import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
 import { RestartCard } from '../components/RestartCard.tsx';
-import { WeekChallenges } from '../components/WeekChallenges.tsx';
+import { ChallengeLine } from '../components/WeekChallenges.tsx';
 import { TodayPractice } from '../components/TodayPractice.tsx';
 import { SessionCard } from '../components/ui/SessionCard.tsx';
 import { TimeNowCard } from '../components/TimeNowCard.tsx';
@@ -82,8 +87,8 @@ interface Replanning {
 }
 
 /**
- * Heute (#62, #220): the next step and one number. Today's sessions as big cards (or, on a day without one, a
- * rest-day note and the next session), then how much of the week is done; everything else waits behind one line.
+ * Heute (#62, #220, #341): what today, then the goal of the week with its progress, then something short. On a day
+ * without a session a rest-day note and the next one; everything else comes after or waits behind one line.
  */
 export function Today({ profile }: { profile: Profile }) {
   const { t, i18n } = useTranslation();
@@ -225,9 +230,12 @@ export function Today({ profile }: { profile: Profile }) {
     return km === undefined ? '' : ` · ${t('distance.km', { km: kmText(km, lang) })}`;
   };
 
-  const card = (s: PlannedSession, eyebrow: string, actions: boolean) => {
+  const bars = weekBars(profile, weekStart, today, { logs, sessions: saved });
+
+  const card = (s: PlannedSession, eyebrow: string) => {
     const name = sessionName(s, lang);
     const link = pageLinkKey(s);
+    const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
     return (
       <SessionCard
         key={s.id}
@@ -241,7 +249,17 @@ export function Today({ profile }: { profile: Profile }) {
           .filter((x) => typeof x === 'string')
           .filter(Boolean)}
         minutes={s.durationMin}
-        kind={activityCatalogue.find((a) => a.id === s.activityTypeId)?.category}
+        kind={activity?.category}
+        brings={
+          <div className="hero-brings">
+            {activity && <RecordCover record={sportRecord(activity)} />}
+            <Brings
+              effects={bringsOf(profile, s.activityTypeId)}
+              goal={helpsGoal(profile, bars, s.activityTypeId)}
+              plus={s.status === 'done'}
+            />
+          </div>
+        }
         why={s.status === 'done' ? undefined : reasonText(s.why, lang)}
       >
         <MeetLine s={s} />
@@ -256,7 +274,7 @@ export function Today({ profile }: { profile: Profile }) {
             </p>
             {askKm === s.id && kmLog(s.id) && <AskKm log={kmLog(s.id)!} onDone={() => setAskKm(null)} />}
           </>
-        ) : actions ? (
+        ) : (
           <>
             {link && (
               <a className="btn" href={workoutHash(s.id)}>
@@ -292,10 +310,6 @@ export function Today({ profile }: { profile: Profile }) {
               </button>
             )}
           </>
-        ) : (
-          <a className="btn" href="#/woche">
-            {t('today.inWeek')}
-          </a>
         )}
       </SessionCard>
     );
@@ -313,8 +327,6 @@ export function Today({ profile }: { profile: Profile }) {
         <p className="eyebrow">{dayFmt.format(now)}</p>
         <h2 id="today-title">{t('today.hello', who(profile))}</h2>
       </div>
-
-      <AimLine profile={profile} />
 
       <RestBanner profile={profile} now={now} resting={resting} />
 
@@ -371,7 +383,7 @@ export function Today({ profile }: { profile: Profile }) {
         .filter((s) => s.id !== question?.session.id)
         .map((s) => (
           <div key={s.id} className="stack">
-            {card(s, t('today.at', { time: timeText(s, t) }), true)}
+            {card(s, t('today.at', { time: timeText(s, t) }))}
             {replanning?.session.id === s.id && replanPanel}
           </div>
         ))}
@@ -403,6 +415,28 @@ export function Today({ profile }: { profile: Profile }) {
         </ComingBackCard>
       )}
 
+      {next && (
+        <NextUp
+          session={next}
+          when={t('today.next', {
+            day: weekdayFmt.format(new Date(`${next.start.slice(0, 10)}T12:00`)),
+            time: timeText(next, t),
+          })}
+          effects={bringsOf(profile, next.activityTypeId)}
+          goal={helpsGoal(profile, bars, next.activityTypeId)}
+        />
+      )}
+
+      <p role="status" className="ok">
+        {message}
+      </p>
+
+      {/* The goal of the week and how far it is (#341). */}
+      <div className="card today-goal">
+        <AimLine profile={profile} toWeek />
+        <WeekCard profile={profile} today={today} weekStart={weekStart} different={!held && !pausedUntil} />
+      </div>
+
       {/* Always something short that works: the practice planned for today, or the idea of the day. */}
       {active && (
         <>
@@ -412,21 +446,7 @@ export function Today({ profile }: { profile: Profile }) {
         </>
       )}
 
-      {next &&
-        card(
-          next,
-          t('today.next', {
-            day: weekdayFmt.format(new Date(`${next.start.slice(0, 10)}T12:00`)),
-            time: timeText(next, t),
-          }),
-          false,
-        )}
-
-      {active && <WeekChallenges profile={profile} today={today} />}
-
-      <p role="status" className="ok">
-        {message}
-      </p>
+      {active && <ChallengeLine profile={profile} today={today} />}
 
       {active && !question && (
         <TimeNowCard
@@ -442,8 +462,6 @@ export function Today({ profile }: { profile: Profile }) {
 
       {active && <NewsCard key={`news ${profile.id}`} profile={profile} today={today} />}
 
-      <WeekCard profile={profile} today={today} weekStart={weekStart} different={!held && !pausedUntil} />
-
       {besides(profile) && <BigGoalLine profile={profile} />}
 
       {!sessionOpen && practice}
@@ -452,6 +470,7 @@ export function Today({ profile }: { profile: Profile }) {
         <details className="today-more">
           <summary>{t('today.more')}</summary>
           <div className="stack">
+            <WeekCard strip profile={profile} today={today} weekStart={weekStart} different={false} />
             {sessionOpen && practice}
             {active && <MicroCard profile={profile} today={today} logs={logs} />}
             {active && exercises && <SetCounterCard profile={profile} today={today} exercises={exercises} />}
