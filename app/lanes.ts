@@ -6,6 +6,8 @@ import type { Cover } from './components/ui/RecordCover.tsx';
 export interface DayLine {
   text: string;
   name?: string;
+  /** The row it stands in: all variations of a sport share one. Its `name` without it. */
+  record?: string;
   /** When and how long, or that it is done; the rest of `text` next to the name. */
   info?: string;
   look: DayLook;
@@ -32,11 +34,16 @@ const MAX_ROWS = 8;
 export function lanesOf(days: readonly { lines: DayLine[] }[], more: string): Lane[] {
   const all = days.flatMap((d) => d.lines.filter((l) => l.name));
   const sorted = [...all.filter((l) => !l.small), ...all.filter((l) => l.small)];
-  const lanes = [...new Set(sorted.map((l) => l.name!))].map((name) => ({
+  const rowOf = (l: DayLine) => l.record ?? l.name!;
+  const lanes = [...new Set(sorted.map(rowOf))].map((name) => ({
     name,
-    lines: sorted.filter((l) => l.name === name),
+    lines: sorted.filter((l) => rowOf(l) === name),
   }));
   if (lanes.length <= MAX_ROWS) return lanes;
   const own = lanes.slice(0, MAX_ROWS - 1);
   return [...own, { name: more, lines: lanes.slice(MAX_ROWS - 1).flatMap((l) => l.lines) }];
 }
+
+/** Which variations a row holds, when they say more than the row's own name. */
+export const kindsOf = (lane: Lane): string[] =>
+  [...new Set(lane.lines.map((l) => l.name!))].filter((name) => name !== lane.name);

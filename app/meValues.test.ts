@@ -23,6 +23,10 @@ describe('what stands behind the rows of the settings', () => {
       { activityTypeId: 'mtb', amount: 'off' as const },
     ];
     expect(sportsText(t, 'de', { hobbies, activityMix })).toBe('Yoga · Joggen');
+    // Variations of one sport are one name.
+    expect(sportsText(t, 'de', { hobbies: ['bodyweight-moderate', 'bodyweight-circuit'] })).toBe(
+      'Körpergewichtstraining',
+    );
     expect(sportsText(t, 'de', { hobbies: [] })).toBe('Noch nichts ausgewählt');
   });
 

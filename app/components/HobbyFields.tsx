@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ACTIVITY_CATEGORIES, type Id, type Lang } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { oneOfEach, recordName, sameFamily } from '../families.ts';
 
 const offered = activityCatalogue.filter((a) => a.suggest !== 'never');
 
@@ -19,7 +20,7 @@ export function HobbyFields({
   return (
     <>
       {ACTIVITY_CATEGORIES.filter((c) => offered.some((a) => a.category === c)).map((c) => {
-        const picked = activityCatalogue.filter((a) => a.category === c && value.includes(a.id)).length;
+        const picked = oneOfEach(activityCatalogue.filter((a) => a.category === c && value.includes(a.id))).length;
         return (
           <details key={c} className="hobby-kind">
             <summary>
@@ -28,17 +29,18 @@ export function HobbyFields({
             </summary>
             <fieldset className="choices" aria-describedby={describedBy}>
               <legend className="sr-only">{t(`activityCategories.${c}`)}</legend>
-              {offered
-                .filter((a) => a.category === c)
-                .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
+              {oneOfEach(offered.filter((a) => a.category === c))
+                .sort((a, b) => recordName(a)[lang].localeCompare(recordName(b)[lang], lang))
                 .map((a) => (
                   <label key={a.id} className="choice">
                     <input
                       type="checkbox"
-                      checked={value.includes(a.id)}
-                      onChange={(e) => onChange(e.target.checked ? [...value, a.id] : value.filter((h) => h !== a.id))}
+                      checked={value.some((h) => sameFamily(h, a.id))}
+                      onChange={(e) =>
+                        onChange(e.target.checked ? [...value, a.id] : value.filter((h) => !sameFamily(h, a.id)))
+                      }
                     />
-                    <span>{a.name[lang]}</span>
+                    <span>{recordName(a)[lang]}</span>
                   </label>
                 ))}
             </fieldset>

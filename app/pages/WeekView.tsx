@@ -91,6 +91,7 @@ import { WeekPads } from '../components/WeekPads.tsx';
 import type { DayLine } from '../lanes.ts';
 import { type Effect, bringsOf, gapOf, helpsGoal, serves, unsureOf, weekBars } from '../brings.ts';
 import { usePathWorld } from '../practiceData.ts';
+import { recordName } from '../families.ts';
 import { coverOfSession, ofRoutine, runningRoutine } from '../routineDays.ts';
 import { shortName } from '../shortName.ts';
 import { exerciseCover, isPractice } from '../snackCover.ts';
@@ -315,7 +316,13 @@ export function WeekView({
     const record = (s: Pick<PlannedSession, 'activityTypeId' | 'workout' | 'start'>) => {
       const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
       return {
-        ...(activity ? { cover: coverOfSession(routine, profile, s)!, activityTypeId: activity.id } : {}),
+        ...(activity
+          ? {
+              cover: coverOfSession(routine, profile, s)!,
+              activityTypeId: activity.id,
+              record: recordName(activity)[lang],
+            }
+          : {}),
         ...(ofRoutine(routine, s) ? { routine: routine!.path.name[lang] } : {}),
         skill: !!journey && !!s.workout?.exerciseIds.includes(journey.exerciseId),
       };
@@ -871,8 +878,13 @@ export function WeekView({
     ...(x.activityTypeId ? bringsOf(profile, x.activityTypeId) : []),
     ...(x.skill ? (['skill'] as const) : []),
   ];
+  /** The row of a session: all variations of a sport share one. */
+  const rowName = (s: PlannedSession) => {
+    const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
+    return activity ? recordName(activity)[lang] : sessionName(s, lang);
+  };
   const ofLane = (name: string) => ({
-    sessions: proposals.map((p) => p.session).filter((s) => sessionName(s, lang) === name),
+    sessions: proposals.map((p) => p.session).filter((s) => rowName(s) === name),
     snacks: snackProposals.filter((s) => snackName(s, lang) === name),
   });
   const takeLane = async (name: string) => {

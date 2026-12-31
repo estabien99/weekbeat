@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LoggedActivity, PlannedSession, Profile } from '../core/index.ts';
 import { barState, bringsOf, gapOf, helpsGoal, unsureOf, weekBars } from './brings.ts';
-import { lanesOf, type DayLine } from './lanes.ts';
+import { kindsOf, lanesOf, type DayLine } from './lanes.ts';
 
 const MON = '2026-11-23';
 const TODAY = '2026-11-25';
@@ -125,6 +125,21 @@ describe('the rows of the week (#339)', () => {
     expect(lanes.map((l) => [l.name, l.lines.length])).toEqual([
       ['Yoga', 2],
       ['Treppe', 1],
+    ]);
+  });
+
+  it('puts variations of a sport into one row and says which they are', () => {
+    const record = 'Bodyweight workout';
+    const lanes = lanesOf(
+      [
+        { lines: [line('Freeletics (bodyweight)', { record })] },
+        { lines: [line('Core round', { record }), line('Yoga')] },
+      ],
+      'More',
+    );
+    expect(lanes.map((l) => [l.name, kindsOf(l)])).toEqual([
+      [record, ['Freeletics (bodyweight)', 'Core round']],
+      ['Yoga', []],
     ]);
   });
 

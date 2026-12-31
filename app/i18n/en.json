@@ -3111,7 +3111,8 @@
       "choose": "Please choose",
       "tag": "sport",
       "rests": "resting right now",
-      "off": "“{{name}}” is unplugged. What is already in your week stays."
+      "off": "“{{name}}” is unplugged. What is already in your week stays.",
+      "kind": "Which kind?"
     },
     "tried": "Tried already",
     "triedText": "Sports, exercises and routines you have done.",

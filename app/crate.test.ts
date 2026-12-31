@@ -6,6 +6,7 @@ import { activityCatalogue } from '../knowledge/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { oneOfEach } from './families.ts';
 import {
   MOODS,
   crateOf,
@@ -75,7 +76,9 @@ describe('the record crate', () => {
       hobbies: ['mtb', 'yoga'],
       activityMix: [{ activityTypeId: 'yoga', amount: 'off' }],
     });
-    expect(sport).toHaveLength(activityCatalogue.length - 1);
+    // One of each kind; variations share a record.
+    expect(sport).toHaveLength(oneOfEach(activityCatalogue).length - 1);
+    expect(new Set(ids(sport)).size).toBe(sport.length);
     expect(ids(sport)[0]).toBe('record:yoga');
     expect(ids(sport)).not.toContain('record:mtb');
     const first = sport.slice(1, 9).map((r) => (r.kind === 'sport' ? r.activity.category : ''));

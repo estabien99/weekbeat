@@ -336,7 +336,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByRole('checkbox', { name: mtb })).toBeChecked();
       await expect(page.getByRole('checkbox', { name: 'Yoga', exact: true })).toBeChecked();
       // Every kind is folded; treks and team sports are not on the list, a note says how they count.
-      const boxing = page.getByRole('checkbox', { name: lang === 'de' ? 'Boxtraining' : 'Boxing workout' });
+      const boxing = page.getByRole('checkbox', { name: lang === 'de' ? 'Boxen' : 'Boxing', exact: true });
       await expect(boxing).toBeHidden();
       await page.locator('.hobby-kind summary', { hasText: t.activityCategories.combat }).click();
       await boxing.check();
@@ -1449,6 +1449,65 @@ for (const lang of ['de', 'en'] as const) {
       const log = await firstRow<{ id: string }>(page, 'loggedActivities');
       expect(log).toBeDefined();
     });
+    test(`variations of a sport share a row in the week and a record in the crate (${lang})`, async ({
+      page,
+    }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['home']);
+      await expect(page.locator('#today-title')).toBeVisible();
+      const { id } = await firstRow<{ id: string }>(page, 'profiles');
+      const planned = (activityTypeId: string, day: number, over = {}) => ({
+        id: `${activityTypeId}-${day}`,
+        profileId: id,
+        start: `2026-11-${day}T18:00`,
+        activityTypeId,
+        durationMin: 30,
+        status: 'accepted',
+        why: { de: 'Deine eigene Einheit', en: 'Your own session' },
+        ...over,
+      });
+      await clear(page, 'plannedSessions');
+      await seed(page, {
+        plannedSessions: [
+          planned('bodyweight-vigorous', 18, { coachId: 'coach' }),
+          planned('bodyweight-moderate', 20, { workout: { templateId: 'full-body', exerciseIds: ['push-up'] } }),
+          planned('amrap', 19),
+          planned('tabata', 21),
+        ],
+      });
+      await tab(page, t.nav.week).click();
+      await page.reload();
+      const bodyweight = lang === 'de' ? 'Körpergewichtstraining' : 'Bodyweight workout';
+      const intervals = lang === 'de' ? 'Intervall-Workout' : 'Interval workout';
+      const rows = page.locator('.week-pads > .pad-name');
+      const row = (name: string) => rows.filter({ has: page.locator('.lane-name', { hasText: name }) });
+      await expect(row(bodyweight)).toHaveCount(1);
+      await expect(row(bodyweight).locator('.lane-kinds')).toContainText('Freeletics');
+      await expect(row(bodyweight).locator('.lane-kinds > span')).toHaveCount(2);
+      await expect(row(intervals)).toHaveCount(1);
+      await expect(row(intervals).locator('.lane-kinds')).toContainText('Tabata');
+      await check('44a-one-row');
+
+      // In the crate: one record, and the kind is picked inside.
+      await tab(page, t.nav.path).click();
+      const picker = page.getByLabel(t.crate.sport.all);
+      const weights = lang === 'de' ? 'Training mit Gewichten' : 'Weight training';
+      await expect(picker.getByRole('option', { name: weights, exact: true })).toHaveCount(1);
+      await expect(picker.getByRole('option', { name: bodyweight })).toHaveCount(0);
+      await picker.selectOption({ label: weights });
+      await page.getByRole('button', { name: t.crate.look.replace('{{name}}', weights) }).click();
+      const kind = page.getByLabel(t.crate.sport.kind);
+      await expect(kind.getByRole('option')).toHaveCount(2);
+      await kind.selectOption('weight-training-vigorous');
+      await expect(kind).toHaveValue('weight-training-vigorous');
+      await check('44b-one-record');
+    });
+
     test(`an AMRAP is mixed anew, counted in rounds and kept (${lang})`, async ({ page }, info) => {
       const check = async (name: string) => {
         await expectAccessible(page);

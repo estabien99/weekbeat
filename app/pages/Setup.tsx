@@ -13,6 +13,7 @@ import {
   type Weekday,
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
+import { recordName } from '../families.ts';
 import { daylightFor, fallbackSpot } from '../daylight.ts';
 import { HealthCheck } from '../components/HealthCheck.tsx';
 import { missingIn, type AimDraft } from '../aim.ts';
@@ -40,6 +41,7 @@ import {
   withAimSport,
   type Answered,
   MORE_SPORTS,
+  moreSports,
   PART_IDS,
   TILES,
   coachDaysFit,
@@ -567,9 +569,10 @@ function LikesStep({
             <select id="setup-more-sport" value={picking} onChange={(e) => setPicking(e.target.value)}>
               <option value="">{t('setup.likes.choose')}</option>
               <ActivityOptions
-                activities={MORE_SPORTS.filter((a) => !sports.includes(a.id)).sort((a, b) =>
-                  a.name[lang].localeCompare(b.name[lang], lang),
+                activities={moreSports(sports).sort((a, b) =>
+                  recordName(a)[lang].localeCompare(recordName(b)[lang], lang),
                 )}
+                name={(a) => recordName(a)[lang]}
                 hobbies={[]}
               />
             </select>

@@ -6,6 +6,7 @@ import { ICAL_ID } from '../connectors/ical/ical.ts';
 import { INTERVALS_ID } from '../connectors/intervals-icu/intervalsIcu.ts';
 import { OPEN_METEO_ID } from '../connectors/open-meteo/openMeteo.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
+import { oneOfEach, recordName } from './families.ts';
 import { localeOf, weekdayNames } from './format.ts';
 import { shortName } from './shortName.ts';
 
@@ -33,11 +34,10 @@ export const goalText = (t: TFunction, { goals }: Pick<Profile, 'goals'>): strin
 /** What the person does, what they want more of first; what rests right now is left out. */
 export function sportsText(t: TFunction, lang: Lang, profile: Pick<Profile, 'hobbies' | 'activityMix'>): string {
   const amount = (id: string) => profile.activityMix?.find((m) => m.activityTypeId === id)?.amount;
-  const names = activityCatalogue
-    .filter((a) => profile.hobbies.includes(a.id) && amount(a.id) !== 'off')
+  const names = oneOfEach(activityCatalogue.filter((a) => profile.hobbies.includes(a.id) && amount(a.id) !== 'off'))
     .sort((a, b) => Number(amount(b.id) === 'more') - Number(amount(a.id) === 'more'))
-    .map((a) => shortName(a.name[lang]));
-  // Some names have a comma of their own ("Körpergewichtstraining, moderat").
+    .map((a) => shortName(recordName(a)[lang]));
+  // Some names have a comma of their own ("Bahnenschwimmen, locker").
   return names.length > 0 ? cutList(t, names).join(' · ') : t('me.value.noSports');
 }
 
