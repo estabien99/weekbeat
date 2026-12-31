@@ -629,7 +629,7 @@ button.danger {
 /* "Ich": progress or settings, two halves of the full width. */
 .me-tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   width: 100%;
   max-width: 640px;
 }
