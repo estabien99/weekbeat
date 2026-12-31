@@ -662,7 +662,9 @@
     "collectMany": "Mehr Sammelziele gehen nicht gleichzeitig. Beende zuerst eines.",
     "aimDay": "Bitte einen Tag wählen, der noch kommt.",
     "aimMany": "Es können höchstens sechs Ziele warten. Beende zuerst eines.",
-    "journey": "Bitte etwas zum Lernen wählen."
+    "journey": "Bitte etwas zum Lernen wählen.",
+    "song": "Bitte schreib in ein paar Worten, was es ist.",
+    "songMany": "Mehr als acht kleine Ziele gehen nicht gleichzeitig."
   },
   "data": {
     "title": "Deine Daten",
@@ -3334,7 +3336,8 @@
     "swim": "Das lernst du im Wasser. Darum kommt Schwimmen auf deine Liste und einmal in der Woche in die Vorschläge.",
     "ownDates": "Diesen Sport plant Weekbeat nicht von selbst. Trag deine festen Termine ein, dann zählen sie für dein Ziel.",
     "toDates": "Zu den festen Terminen",
-    "seated": "Kraft im Sitzen kann Weekbeat noch nicht vorschlagen. Trägst du eine eigene Krafteinheit ein, zählt sie mit."
+    "seated": "Kraft im Sitzen kann Weekbeat noch nicht vorschlagen. Trägst du eine eigene Krafteinheit ein, zählt sie mit.",
+    "turn": "Ziel ändern"
   },
   "challenges": {
     "title": "Drei Challenges für diese Woche",
@@ -3466,5 +3469,73 @@
     "doneLabel": "{{activity}} am {{day}}: Hat geklappt, erledigt",
     "missed": "Nein",
     "missedLabel": "{{activity}} am {{day}}: Nein, was geht stattdessen?"
+  },
+  "setList": {
+    "title": {
+      "plain": "Kleine Ziele",
+      "music": "Deine Setliste"
+    },
+    "how": "Eins nach dem anderen. Es zählt alles, was du seit dem Start deines Ziels gemacht hast.",
+    "suggested": {
+      "plain": "Ein Vorschlag aus deinen eigenen Zahlen. Nimm ihn so, oder ändere, was nicht passt.",
+      "music": "Dein Ziel ist das Konzert, die kleinen Ziele sind die Songs. Ein Vorschlag aus deinen eigenen Zahlen, ändere ihn, wie du magst."
+    },
+    "take": "So machen wir’s",
+    "edit": "Ändern",
+    "saved": "Gespeichert.",
+    "done": "geschafft",
+    "now": {
+      "plain": "Jetzt",
+      "music": "Läuft gerade"
+    },
+    "finale": {
+      "plain": "Und dann",
+      "music": "Finale"
+    },
+    "next": "Als Nächstes: {{day}}",
+    "toWeek": "In der Woche einplanen",
+    "tick": "Geschafft",
+    "tickLabel": "{{name}}: Geschafft",
+    "ticked": "„{{name}}“ geschafft!",
+    "all": {
+      "plain": "Alle kleinen Ziele geschafft.",
+      "music": "Alle Songs gespielt. Stark!"
+    },
+    "encore": {
+      "plain": "Weitere kleine Ziele",
+      "music": "Zugabe"
+    },
+    "offer": {
+      "plain": "Kleine Ziele auf dem Weg ansehen",
+      "music": "Deine Setliste ansehen"
+    },
+    "plays": {
+      "plain": "Kleines Ziel: {{name}}",
+      "music": "Läuft gerade: {{name}}"
+    },
+    "fresh": "Geschafft: {{name}}!",
+    "count_one": "{{done}} von {{count}} geschafft",
+    "count_other": "{{done}} von {{count}} geschafft",
+    "once": "{{km}} km {{name}} am Stück",
+    "far": "bisher {{done}} von {{target}} km",
+    "weekCount_one": "{{count}} Woche mit {{what}}",
+    "weekCount_other": "{{count}} Wochen mit je {{what}}",
+    "weeksBoth_one": "{{count}} Woche mit Ausdauer und Kraft",
+    "weeksBoth_other": "{{count}} Wochen mit Ausdauer und Kraft",
+    "weeksDone_one": "{{done}} von {{count}} Woche",
+    "weeksDone_other": "{{done}} von {{count}} Wochen",
+    "step": "Nächster Schritt",
+    "amount": "Wie viel? {{name}}",
+    "drop": "Entfernen",
+    "dropLabel": "{{name}}: Entfernen",
+    "own": "Ein eigenes kleines Ziel (optional)",
+    "add": "Hinzufügen",
+    "weeksOf_one": "{{count}} Woche mit {{name}}",
+    "weeksOf_other": "{{count}} Wochen mit {{name}}",
+    "sessions_one": "{{count}} Einheit",
+    "sessions_other": "{{count}} Einheiten",
+    "times": "{{count}}-mal {{name}}",
+    "for": "Zählt für: {{name}}",
+    "forDone": "{{name}}: {{progress}}"
   }
 }

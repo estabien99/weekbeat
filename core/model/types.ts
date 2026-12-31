@@ -189,6 +189,42 @@ export type CollectGoal = YearGoal | NumberGoal | TotalGoal;
 export const AIM_KINDS = ['fitter', 'sport', 'day', 'skill', 'number', 'week', 'open'] as const;
 export type AimKind = (typeof AIM_KINDS)[number];
 
+export const SONG_KINDS = ['total', 'once', 'weeks', 'step', 'own'] as const;
+export type SongKind = (typeof SONG_KINDS)[number];
+export const SONG_UNITS = [...YEAR_UNITS, 'reps'] as const;
+export type SongUnit = (typeof SONG_UNITS)[number];
+
+/**
+ * A small goal under the goal in front (#347), a song of its set list. It keeps its own amount, so changing the goal
+ * never undoes a song that is finished. What is done is counted from the logs since the goal was set, never stored,
+ * except for a goal in the person's own words, which they tick off.
+ */
+export interface AimSong {
+  id: Id;
+  /**
+   * `total`: so much altogether; `once`: so many kilometres in one go; `weeks`: so many weeks with `per` sessions, not
+   * necessarily in a row; `step`: a step of the skill; `own`: `text`.
+   */
+  kind: SongKind;
+  target?: number;
+  /** `total`: of what. */
+  unit?: SongUnit;
+  /** `total` in `reps`: which exercise. */
+  exerciseId?: Id;
+  /** The sport it is about; without one every session counts. */
+  activityTypeId?: Id;
+  /** `weeks`: sessions each of them has. */
+  per?: number;
+  /** `weeks`: at least one session for endurance and one for strength instead. */
+  both?: true;
+  stepId?: Id;
+  text?: string;
+  /** `own`: the day it was ticked off. */
+  doneOn?: IsoDate;
+  /** The person chose it or its amount: a new suggestion leaves it alone. */
+  mine?: true;
+}
+
 /** A goal in the person's own terms. It says what leads; it plans nothing and raises nothing by itself. */
 export interface Aim {
   id: Id;
@@ -209,6 +245,8 @@ export interface Aim {
   journeyId?: Id;
   /** `number`: which of `collectGoals`. */
   collectId?: Id;
+  /** Small goals on the way to it (#347), in the order they are played. */
+  songs?: AimSong[];
   /** `day`, only while it waits: its distance. The one in front stands in `Profile.bigGoal`, which steers the weeks. */
   bigGoal?: BigGoal;
 }

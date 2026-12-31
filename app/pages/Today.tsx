@@ -31,6 +31,7 @@ import { useAimLogs } from '../useAimLogs.ts';
 import { AimLine } from '../components/AimLine.tsx';
 import { NextUp } from '../components/NextUp.tsx';
 import { RecordCover } from '../components/ui/RecordCover.tsx';
+import { SongFor } from '../components/SongFor.tsx';
 import { Brings } from '../components/ui/Brings.tsx';
 import { bringsOf, helpsGoal, weekBars } from '../brings.ts';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
@@ -258,17 +259,20 @@ export function Today({ profile }: { profile: Profile }) {
         minutes={s.durationMin}
         kind={activity?.category}
         brings={
-          <div className="hero-brings">
-            {activity && <RecordCover record={coverOfSession(routine, profile, s)!} />}
-            <Brings
-              effects={bringsOf(profile, s.activityTypeId)}
-              goal={helpsGoal(profile, bars, s.activityTypeId)}
-              plus={s.status === 'done'}
-            />
-            {ofRoutine(routine, s) && (
-              <span className="small">{t('routine.of', { name: routine!.path.name[lang] })}</span>
-            )}
-          </div>
+          <>
+            <div className="hero-brings">
+              {activity && <RecordCover record={coverOfSession(routine, profile, s)!} />}
+              <Brings
+                effects={bringsOf(profile, s.activityTypeId)}
+                goal={helpsGoal(profile, bars, s.activityTypeId)}
+                plus={s.status === 'done'}
+              />
+              {ofRoutine(routine, s) && (
+                <span className="small">{t('routine.of', { name: routine!.path.name[lang] })}</span>
+              )}
+            </div>
+            <SongFor profile={profile} session={s} />
+          </>
         }
         why={s.status === 'done' ? undefined : reasonText(s.why, lang)}
       >
