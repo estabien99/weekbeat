@@ -5717,8 +5717,19 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.locator('.set-line')).toHaveCount(1);
     await shot(page, '41r-set-list-discover', info.project.name, lang);
 
-    // All played: an encore brings new ones.
     const me = await firstRow<{ aim: object }>(page, 'profiles');
+    for (const theme of ['poster', 'mixtape'] as const) {
+      await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+      await page.goto('/#/mein-ziel');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(list.locator('.songs > li').first()).toBeVisible();
+      await check(`41s-set-list-${theme}`);
+      await page.goto('/#/');
+      await expect(page.locator('.song-for')).toBeVisible();
+      await check(`41t-set-list-today-${theme}`);
+    }
+
+    // All played: an encore brings new ones.
     const songs = [{ id: 'x', kind: 'own', text: 'Stadtlauf', doneOn: '2026-11-17' }];
     await seed(page, { profiles: [{ ...me, aim: { ...me.aim, songs } }] });
     await page.goto('/#/mein-ziel');
@@ -5829,6 +5840,16 @@ for (const lang of ['de', 'en'] as const) {
     await expect(gap.getByRole('heading')).toHaveText(t.gap.title.replace('{{name}}', t.aim.part.strength));
     const idea = await gap.locator('.gap-idea').innerText();
     await check('43c-week-gap');
+    // The other looks have the same rows, drawn in their own way (#359).
+    const me = await firstRow<object>(page, 'profiles');
+    for (const theme of ['poster', 'mixtape'] as const) {
+      await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(t.week.lane.goal);
+      await check(`43e-week-rows-${theme}`);
+    }
+    await seed(page, { profiles: [me] });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'drum');
     await gap.getByRole('button', { name: t.gap.other }).click();
     await expect(gap.locator('.gap-idea')).not.toHaveText(idea);
     const before = (await rows(page, 'plannedSessions')).length;

@@ -158,68 +158,16 @@ a.btn.cta {
   justify-content: center;
 }
 
-/* Week strip (#65): seven day buttons; the picked day's sessions show below. */
-/* The week as seven rows (#220): what is planned, possible or done; the picked day opens below its row. */
-.week-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-  max-width: 640px;
-}
-.week-rows > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-}
+/* A day of the week (#65); its picture is in WeekPads, the picked day's sessions show below. */
 .strip-day {
   width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
-  display: grid;
-  grid-template-columns: minmax(2em, auto) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  font-weight: 400;
-  border-radius: var(--r-md);
-  border: 1px solid var(--line);
-  background: var(--surface);
   color: var(--text);
 }
 .strip-name {
-  min-width: 2.5em;
   font-weight: 700;
 }
 .strip-day.today .strip-name {
   color: var(--accent-text);
-}
-.strip-day[aria-pressed='true'] {
-  border-color: var(--mark);
-  box-shadow: inset 0 0 0 1px var(--mark);
-}
-.strip-lines {
-  display: grid;
-  gap: 6px;
-}
-.strip-line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-}
-.strip-line.none .day-mark {
-  display: none;
-}
-.strip-line.none,
-.strip-line.possible {
-  color: var(--muted);
-}
-.strip-text {
-  overflow-wrap: anywhere;
-  hyphens: auto;
 }
 
 /* Household view: everyone's week as seven cards. */

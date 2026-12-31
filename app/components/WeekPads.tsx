@@ -11,8 +11,9 @@ const padRow = (row: number) => row * 2 + 3;
 const ORDER: DayLook[] = ['none', 'missed', 'possible', 'planned', 'open', 'done'];
 
 /**
- * The week as a drum pattern: a row of pads for every record, a column for every day. A day is one button, and says
- * the same in words as the rows of the other looks. The row's name says what the record brings and how it stands.
+ * The week as a pattern: a row for every record, a column for every day. A day is one button and says all of it in
+ * words. The row's name says what the record brings and how it stands. Every look draws it its own way: pads of a drum
+ * machine, the acts of a line-up, the tracks of a mixtape (#359).
  */
 export function WeekPads({
   days,
@@ -41,6 +42,9 @@ export function WeekPads({
   const lineOf = (lines: readonly DayLine[], lane: Lane): DayLine | undefined =>
     lines.filter((l) => lane.lines.includes(l)).sort((a, b) => ORDER.indexOf(b.look) - ORDER.indexOf(a.look))[0];
   const small = (lane: Lane) => lane.name !== more && lane.lines.length > 0 && lane.lines.every((l) => l.small);
+  /** Where the sessions and the short ones begin, for the looks that part them. */
+  const firstShort = rows.findIndex(small);
+  const begins = (row: number) => (row === firstShort ? ' short-ones' : row === 0 ? ' sessions' : '');
   const stands = (lane: Lane) => {
     const count = (look: DayLook) => lane.lines.filter((l) => l.look === look).length;
     return [
@@ -99,7 +103,7 @@ export function WeekPads({
           const brings = EFFECTS.filter((e) => first && lane.lines.some((l) => effects(l).includes(e)));
           const routine = first && lane.lines.find((l) => l.routine)?.routine;
           return (
-            <li key={lane.name} className="pad-name" style={{ gridRow: padRow(row) - 1 }}>
+            <li key={lane.name} className={`pad-name${begins(row)}`} style={{ gridRow: padRow(row) - 1 }}>
               {first?.cover && <RecordCover record={first.cover} />}
               <span className="lane-name">{shortName(lane.name)}</span>
               <span className="lane-stands">{stands(lane)}</span>

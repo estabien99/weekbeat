@@ -186,62 +186,120 @@
   color: var(--on-hot);
 }
 
-/* Woche is the inlay: side A until Thursday, side B from Friday. */
-:root[data-theme='mixtape'] .week-rows {
+/* Woche is the inlay: the sessions on side A, what is short on side B, and a mark for every day a track plays. */
+:root[data-theme='mixtape'] .week-pads {
   gap: 0;
-}
-:root[data-theme='mixtape'] .week-rows > li {
-  gap: 0;
+  padding: 8px 12px 4px;
   background: var(--surface);
-  border-bottom: 2px solid var(--line);
   box-shadow: 3px 4px 0 var(--key-shade);
 }
-:root[data-theme='mixtape'] .week-rows > li:nth-child(5) {
-  margin-top: 20px;
-}
-:root[data-theme='mixtape'] .week-rows > li:is(:first-child, :nth-child(5))::before {
-  content: 'A' / '';
-  padding: 4px 14px;
-  background: var(--hot);
-  color: var(--on-hot);
-  font-size: 1.4rem;
-  font-weight: 800;
-}
-:root[data-theme='mixtape'] .week-rows > li:nth-child(5)::before {
-  content: 'B' / '';
-}
-:root[data-theme='mixtape'] .strip-day {
-  min-height: 54px;
-  border: 0;
+:root[data-theme='mixtape'] .week-pads .strip-day {
   border-radius: 0;
-  background: transparent;
 }
-:root[data-theme='mixtape'] .strip-day.today {
+:root[data-theme='mixtape'] .week-pads .strip-day.today {
   background: var(--accent-soft);
 }
-:root[data-theme='mixtape'] .strip-title {
-  margin-right: 10px;
-  font: 400 1.75rem/1.1 var(--font-name);
-  color: var(--pen);
+:root[data-theme='mixtape'] .week-pads .strip-name {
+  padding-block: 4px 8px;
+  /* The paper has a margin, so a day is a little narrower here. */
+  font-size: min(1rem, 4.5vw);
 }
-:root[data-theme='mixtape'] .strip-line.done .strip-title {
-  text-decoration: line-through 3px;
-}
-:root[data-theme='mixtape'] .strip-info {
-  display: inline-block;
-  color: var(--muted);
-}
-:root[data-theme='mixtape'] .strip-line .day-mark {
+:root[data-theme='mixtape'] .week-pads .strip-name::before {
   display: none;
 }
-:root[data-theme='mixtape'] .strip-day[aria-pressed='true'] {
-  box-shadow: inset 8px 0 0 var(--mark);
-  padding-left: 18px;
+:root[data-theme='mixtape'] .week-pads .strip-day[aria-pressed='true'] .strip-name span {
+  padding: 1px 2px;
+  outline: 0;
+  background: var(--accent);
+  color: var(--on-accent);
 }
+/* The rows lie on paper, so the marked day only shows between them. */
+:root[data-theme='mixtape'] .week-pads > .pad-name {
+  margin-inline: -12px;
+  padding: 8px 12px 6px;
+  border-top: 2px solid var(--line);
+  background: var(--surface);
+}
+:root[data-theme='mixtape'] .week-pads > .pad-name:is(.sessions, .short-ones) {
+  padding-top: 0;
+  border-top: 0;
+}
+:root[data-theme='mixtape'] .week-pads > .pad-name:is(.sessions, .short-ones)::before {
+  content: 'A' / '';
+  grid-column: 1 / -1;
+  margin: 0 -12px 6px;
+  padding: 3px 14px;
+  background: var(--hot);
+  color: var(--on-hot);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+:root[data-theme='mixtape'] .week-pads > .pad-name.short-ones::before {
+  content: 'B' / '';
+}
+:root[data-theme='mixtape'] .week-pads .lane-name {
+  font: 400 1.7rem/1.05 var(--font-name);
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .week-pads .day-mark {
+  justify-self: center;
+  width: 34px;
+  height: 34px;
+  margin: 4px auto 8px;
+}
+:root[data-theme='mixtape'] .week-pads .pad.short {
+  padding: 0;
+}
+:root[data-theme='mixtape'] .week-pads .pad.short .day-mark {
+  width: 26px;
+  height: 26px;
+}
+/* A reel for what is planned, a small dot where nothing plays. */
+:root[data-theme='mixtape'] :is(.week-pads, .pads-key) .day-mark.planned {
+  border: 0;
+  background: radial-gradient(circle, var(--surface) 24%, var(--pen) 27%);
+}
+:root[data-theme='mixtape'] .week-pads .now .day-mark.planned {
+  background: radial-gradient(circle, var(--surface) 24%, var(--hot) 27%);
+  box-shadow: 0 0 0 2px var(--text);
+}
+:root[data-theme='mixtape'] .week-pads .day-mark:is(.possible, .open) {
+  border-color: var(--pen);
+}
+:root[data-theme='mixtape'] :is(.week-pads, .pads-key) .day-mark:is(.free, .off) {
+  border: 0;
+  background: radial-gradient(circle, var(--field-line) 4px, transparent 5px);
+}
+:root[data-theme='mixtape'] .week-pads .day-mark.off {
+  background: linear-gradient(var(--line), var(--line)) center / 10px 2px no-repeat;
+}
+/* The name has the whole line; how it stands comes below. */
+:root[data-theme='mixtape'] .week-pads .lane-stands {
+  grid-column: 2 / -1;
+  max-width: none;
+  text-align: left;
+}
+:root[data-theme='mixtape'] .week-pads .record-cover {
+  grid-row: span 3;
+  align-self: start;
+}
+:root[data-theme='mixtape'] .lane-waits {
+  padding: 12px;
+  background: var(--surface);
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+
 :root[data-theme='mixtape'] section.day {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: var(--surface);
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+:root[data-theme='mixtape'] section.day .day-name {
+  font: 400 1.7rem/1.1 var(--font-name);
+  color: var(--pen);
 }
 
 :root[data-theme='mixtape'] .tabbar {
@@ -268,4 +326,59 @@
     min-height: 64px;
     border-radius: 0;
   }
+}
+
+/* Names are written by hand, also those of the goal and its songs (#359). */
+:root[data-theme='mixtape'] {
+  --effect-ink: var(--text);
+}
+:root[data-theme='mixtape'] :is(.aim-line strong, #aim-now, .gap-card h3, .next-up h3) {
+  font: 400 1.75rem/1.1 var(--font-name);
+}
+:root[data-theme='mixtape'] .songs strong {
+  font: 400 1.55rem/1.1 var(--font-name);
+}
+:root[data-theme='mixtape'] :is(.card .aim-line strong, #aim-now, .gap-card h3, .next-up h3, .songs strong) {
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .songs > .done strong {
+  text-decoration: line-through 2px;
+}
+:root[data-theme='mixtape'] .songs > .now {
+  outline: 0;
+  background: var(--accent-soft);
+}
+:root[data-theme='mixtape'] .song-pad {
+  --mark: var(--hot);
+}
+:root[data-theme='mixtape'] .gap-card {
+  background: var(--surface);
+}
+
+/* The covers as stickers in the colours of the tape. */
+:root[data-theme='mixtape'] .record-cover {
+  --sleeve-ink: var(--on-hot);
+  --sleeve-light: var(--surface);
+  border-color: var(--text);
+}
+:root[data-theme='mixtape'][data-colour='dark'] .record-cover {
+  --sleeve-light: var(--text);
+}
+:root[data-theme='mixtape'] .record-cover.ground-0 {
+  --sleeve-ground: var(--hot);
+}
+:root[data-theme='mixtape'] .record-cover.ground-1 {
+  --sleeve-ground: var(--accent-soft);
+  --sleeve-ink: var(--text);
+  --sleeve-light: var(--hot);
+}
+:root[data-theme='mixtape'] .record-cover.ground-2 {
+  --sleeve-ground: var(--tape-stripe);
+}
+:root[data-theme='mixtape'][data-colour='contrast'] .record-cover.ground-2 {
+  --sleeve-ground: var(--surface);
+  --sleeve-light: var(--hot);
+}
+:root[data-theme='mixtape'] .record-cover rect {
+  fill: var(--sleeve-ground);
 }

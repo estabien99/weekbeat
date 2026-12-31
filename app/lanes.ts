@@ -8,8 +8,6 @@ export interface DayLine {
   name?: string;
   /** The row it stands in: all variations of a sport share one. Its `name` without it. */
   record?: string;
-  /** When and how long, or that it is done; the rest of `text` next to the name. */
-  info?: string;
   look: DayLook;
   /** The same picture as everywhere else in the app (#339). */
   cover?: Cover;
