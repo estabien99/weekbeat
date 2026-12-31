@@ -31,37 +31,44 @@ export interface PathFocusInput {
  */
 export function pathFocusFor(input: PathFocusInput): PathFocus[] {
   return input.profiles.flatMap((profile) => {
-    // Only the long path: micro sessions never take a slot (#107).
-    const enrollment = activeEnrollment(input.enrollments, profile.id, (id) => pathById(id)?.kind);
-    const path = enrollment && pathById(enrollment.pathId);
-    if (!enrollment || !path) return [];
-    const progress = pathProgress({
-      enrollment,
-      path,
-      profile,
-      logs: input.logs,
-      planned: input.planned,
-      catalogue: input.catalogue,
-      blocks: input.blocks,
-      rules: input.rules,
-      today: input.today,
-      exercises: exerciseLibrary,
-    });
-    const current = progress.current;
-    const step = current === undefined ? undefined : path.steps[current];
-    if (current === undefined || !step || step.goal.kind !== 'days') return [];
-    const { categories, minImpact, activityIds, days } = step.goal;
-    return [
-      {
-        profileId: profile.id,
-        pathName: path.name,
-        step: current + 1,
-        steps: path.steps.length,
-        ...(categories ? { categories } : {}),
-        ...(minImpact ? { minImpact } : {}),
-        ...(activityIds ? { activityIds } : {}),
-        days,
-      },
-    ];
+    // A plan goes first while it runs (#351), then the long path; micro sessions never take a slot
+    // (#107).
+    for (const kind of ['plan', 'long'] as const) {
+      const focus = focusFor(input, profile, kind);
+      if (focus) return [focus];
+    }
+    return [];
   });
+}
+
+function focusFor(input: PathFocusInput, profile: Profile, kind: 'plan' | 'long'): PathFocus | undefined {
+  const enrollment = activeEnrollment(input.enrollments, profile.id, (id) => pathById(id)?.kind, kind);
+  const path = enrollment && pathById(enrollment.pathId);
+  if (!enrollment || !path) return undefined;
+  const progress = pathProgress({
+    enrollment,
+    path,
+    profile,
+    logs: input.logs,
+    planned: input.planned,
+    catalogue: input.catalogue,
+    blocks: input.blocks,
+    rules: input.rules,
+    today: input.today,
+    exercises: exerciseLibrary,
+  });
+  const current = progress.current;
+  const step = current === undefined ? undefined : path.steps[current];
+  if (current === undefined || !step || step.goal.kind !== 'days') return undefined;
+  const { categories, minImpact, activityIds, days } = step.goal;
+  return {
+    profileId: profile.id,
+    pathName: path.name,
+    step: current + 1,
+    steps: path.steps.length,
+    ...(categories ? { categories } : {}),
+    ...(minImpact ? { minImpact } : {}),
+    ...(activityIds ? { activityIds } : {}),
+    days,
+  };
 }

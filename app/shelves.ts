@@ -17,14 +17,19 @@ import { bringsOf, helpsGoal, type Effect, type WeekBar } from './brings.ts';
 import { crateOf, type CrateInput, type CrateRecord } from './crate.ts';
 import { byWhy, sessionsOf } from './crateWhy.ts';
 import { isPlain } from './plain.ts';
-import type { Role } from './stage.ts';
+import { ROLES } from './stage.ts';
 
 /** A shelf is for flicking through, not a catalogue: every sport is in the list by name. */
 const MOST = 10;
 
+/** Plans over a few weeks have a shelf of their own (#351); on the stage they play among the big sessions. */
+export const SHELVES = ['plan', ...ROLES] as const;
+export type Shelf = (typeof SHELVES)[number];
+
 /** The kind of thing a record is (#342): the place on the stage it plays at, and the shelf it stands on. */
-export function roleOf(record: CrateRecord, profile: Pick<Profile, 'hobbies'>): Role {
-  if (record.kind === 'routine') return record.path.kind === 'micro' ? 'small' : 'big';
+export function roleOf(record: CrateRecord, profile: Pick<Profile, 'hobbies'>): Shelf {
+  if (record.kind === 'routine')
+    return record.path.kind === 'plan' ? 'plan' : record.path.kind === 'micro' ? 'small' : 'big';
   if (record.kind === 'journey' || record.kind === 'number' || record.kind === 'block') return 'goal';
   if (record.kind !== 'sport') return 'challenge';
   const { category } = record.activity;
@@ -34,16 +39,17 @@ export function roleOf(record: CrateRecord, profile: Pick<Profile, 'hobbies'>): 
 const unique = (records: readonly CrateRecord[]) => [...new Map(records.map((r) => [r.id, r])).values()];
 
 /** What could still join, best reasons first; what plays already stands on the stage. */
-export function shelvesOf(input: CrateInput): Record<Role, CrateRecord[]> {
+export function shelvesOf(input: CrateInput): Record<Shelf, CrateRecord[]> {
   const { profile } = input;
   const { you, sport, short, big, together } = crateOf(input);
   const all = unique([...short, ...big, ...together, ...you]);
-  const of = (role: Role) => all.filter((r) => roleOf(r, profile) === role);
+  const of = (role: Shelf) => all.filter((r) => roleOf(r, profile) === role);
   // Those Weekbeat may suggest first; the others are for people who look for them.
   const sports = sport.filter((r) => r.kind === 'sport' && r.activity.suggest !== 'never');
   const own = sports.filter((r) => roleOf(r, profile) === 'big');
   const other = sports.filter((r) => roleOf(r, profile) === 'new');
   const shelves = {
+    plan: byWhy(of('plan'), input),
     big: byWhy([...of('big'), ...own], input),
     small: byWhy(of('small'), input),
     goal: byWhy(of('goal'), input),

@@ -34,8 +34,10 @@ import { useRecordDrag } from '../useRecordDrag.ts';
 import { sessionName } from '../sessionName.ts';
 import { whenBreaks, whenDays } from '../whenDays.ts';
 import { useBreakDays } from '../useBreakDays.ts';
+import { planStart } from '../routineDays.ts';
 import { useRoutineDays } from '../useRoutineDays.ts';
 import { BreakDays } from './BreakDays.tsx';
+import { PlanWeeks } from './PlanWeeks.tsx';
 import { RoutineSessions } from './RoutineSessions.tsx';
 import { AskedSport, SportPicker } from './SportRecord.tsx';
 import { WhenDays } from './WhenDays.tsx';
@@ -43,8 +45,7 @@ import { WeekChallenges } from './WeekChallenges.tsx';
 import { Brings } from './ui/Brings.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { SONG_HASH } from '../journeySongs.ts';
-import { effectsOf, helpsAim, nextStepOf, onBar, roleOf, shelvesOf } from '../shelves.ts';
-import { ROLES } from '../stage.ts';
+import { effectsOf, helpsAim, nextStepOf, onBar, roleOf, shelvesOf, SHELVES } from '../shelves.ts';
 import { TRACK_HASH } from '../trackData.ts';
 
 /** The shelves below the stage: one for each place, to flick through; a record that is pulled out opens in its shelf. */
@@ -126,7 +127,7 @@ export function Crate({
 
   return (
     <div className="crate" ref={area}>
-      {ROLES.map((role) => {
+      {SHELVES.map((role) => {
         const records = shelves[role];
         const here = askedRole === role;
         // What the person looks for comes first; the rest keeps its order.
@@ -240,7 +241,7 @@ function Asked({
   profile: Profile;
   today: string;
   world: PathWorld;
-  data: Awaited<ReturnType<typeof loadJourneyData>>;
+  data: Awaited<ReturnType<typeof loadJourneyData>> & Pick<CrateInput, 'gear'>;
   bars: readonly WeekBar[];
   onPlug: (record: Pluggable, when?: Practice, sessions?: Sessions) => void;
   onBack: () => void;
@@ -250,7 +251,9 @@ function Asked({
   const shown = recordText(record, t, lang);
   const why = whyText(crateWhy(record, { profile, today, world }), t, lang);
   const effects = effectsOf(record, profile);
-  const step = nextStepOf(record, data, lang);
+  const plan = record.kind === 'routine' && record.path.kind === 'plan' ? record.path : undefined;
+  // A plan shows all of its weeks.
+  const step = plan ? undefined : nextStepOf(record, data, lang);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const rests = isPaused(profile, today);
   const snacks = useLiveQuery(() => db.plannedSnacks.where('profileId').equals(profile.id).toArray(), [profile.id]);
@@ -269,6 +272,8 @@ function Asked({
     today,
     plug?.kind === 'routine' && !breaks ? plug.path.steps[0]?.goal : undefined,
     world,
+    plug?.kind === 'routine' ? planStart(plug.path, today) : undefined,
+    true,
   );
   const on = chosen ?? when?.suggested ?? [];
   const goal = goalOffers(profile, today).some((r) => r.id === record.id);
@@ -307,6 +312,12 @@ function Asked({
           </div>
         )}
       </dl>
+      {plan && (
+        <>
+          <h5>{t('plans.how')}</h5>
+          <PlanWeeks path={plan} gear={data.gear} />
+        </>
+      )}
       {record.kind === 'journey' && record.missing && (
         <p>
           {t('crate.missing', { gear: gearText(record.missing, t, lang) })}{' '}

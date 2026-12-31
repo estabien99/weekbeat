@@ -904,3 +904,26 @@
 .mixer-lcd .brings-goal {
   color: inherit;
 }
+
+/* The weeks of a workout plan (#351). */
+.plan-weeks {
+  list-style: none;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.plan-weeks li {
+  display: grid;
+  gap: 0.1rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 4px solid currentColor;
+}
+.plan-weeks li:not([aria-current]) {
+  border-inline-start-style: dotted;
+}
+
+.crate-asked h5 {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+}

@@ -17,6 +17,7 @@ import {
 } from '../core/index.ts';
 import { db } from './db.ts';
 import { loadPlanInput } from './planInput.ts';
+import type { PlannedWorkout } from './planTurn.ts';
 import { plugSport, type SportAmount } from './sport.ts';
 
 /** Longer than any usual session, so the person's own length decides. */
@@ -34,6 +35,8 @@ export interface SportDay {
   goalMet: boolean;
   /** What the planner found; without it the session stands there as one of the person's own. */
   offer?: NowOffer;
+  /** The workout of a plan over a few weeks (#351): it takes the place of what the planner put there. */
+  plan?: PlannedWorkout;
 }
 
 /** A time and length for the sport on that day, whatever the usual times are: they only steer the automatic plan. */
@@ -98,18 +101,28 @@ export async function suggestSportDay(
 /** Puts sessions on their days and returns them; they stand in the week from now on. */
 export async function putSessions(profileId: Id, activityTypeId: Id, days: readonly SportDay[]): Promise<Id[]> {
   const added: Id[] = [];
-  for (const d of days)
+  for (const d of days) {
+    const { offer, plan } = d;
+    // A plan brings a session of its own; none that stands there already moves for it.
+    const own = plan && {
+      activityTypeId: plan.activityTypeId,
+      workout: plan.workout,
+      durationMin: plan.minutes,
+      why: plan.why,
+    };
     added.push(
-      d.offer
-        ? await takeNow(db, d.offer)
+      offer && !(own && offer.moves)
+        ? await takeNow(db, own ? { session: { ...offer.session, ...own } } : offer)
         : (
             await addOwnSession(db, profileId, {
-              activityTypeId,
+              activityTypeId: plan?.activityTypeId ?? activityTypeId,
               start: `${d.on}T${d.time}`,
               durationMin: d.durationMin,
+              ...(plan ? { workout: plan.workout } : {}),
             })
           ).id,
     );
+  }
   return added;
 }
 

@@ -17,7 +17,7 @@ import {
 import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { pathGoalText } from '../pathGoal.ts';
-import { pathInputFor, usePathWorld, type PracticeData } from '../practiceData.ts';
+import { enrolledIn, pathInputFor, usePathWorld, type PracticeData } from '../practiceData.ts';
 
 /**
  * Paths (#66): themed steps toward the weekly target. The steps are the same for everyone; where you are on
@@ -40,10 +40,12 @@ export function PathCard({
   const [chosen, setChosen] = useState(startWith);
   const [picked, setPicked] = useState<string | undefined>();
   const [error, setError] = useState('');
-  const viewId = chosen ?? data.enrollment?.pathId ?? data.microEnrollment?.pathId ?? PATHS[0]!.id;
+  const viewId =
+    chosen ?? data.planEnrollment?.pathId ?? data.enrollment?.pathId ?? data.microEnrollment?.pathId ?? PATHS[0]!.id;
   const path = pathById(viewId) ?? PATHS[0]!;
-  // One long and one micro path at a time (#107): the enrollment of the viewed path's kind.
-  const enrolled = path.kind === 'micro' ? data.microEnrollment : data.enrollment;
+  // One path of each kind at a time (#107, #351): the enrollment of the viewed path's kind.
+  const enrolled = enrolledIn(data, path.kind);
+  const plan = path.kind === 'plan';
   const walking = enrolled?.pathId === path.id ? enrolled : undefined;
 
   const world = usePathWorld(profile);
@@ -72,12 +74,12 @@ export function PathCard({
   return (
     <section className="card path" aria-labelledby="paths-title">
       <h3 id="paths-title">{t('path.pathsTitle')}</h3>
-      {(['long', 'micro'] as const).map((kind) => (
+      {(['plan', 'long', 'micro'] as const).map((kind) => (
         <div key={kind} role="group" aria-labelledby={`catalogue-${kind}`} className="catalogue">
           <h4 id={`catalogue-${kind}`}>{t(`path.choose.${kind}`)}</h4>
           <ul>
             {PATHS.filter((p) => (p.kind ?? 'long') === kind).map((p) => {
-              const running = (kind === 'micro' ? data.microEnrollment : data.enrollment)?.pathId === p.id;
+              const running = enrolledIn(data, kind)?.pathId === p.id;
               return (
                 <li key={p.id}>
                   <button
@@ -141,7 +143,7 @@ export function PathCard({
           </ul>
         </div>
       )}
-      {progress?.finished && <p className="ok">{t('path.finished')}</p>}
+      {progress?.finished && <p className="ok">{t(plan ? 'plans.overText' : 'path.finished')}</p>}
       {refresher?.offered && (
         <div className="subcard">
           <h4>{t('path.refresher.title')}</h4>
@@ -187,11 +189,13 @@ export function PathCard({
       <div className="actions">
         {walking ? (
           <button type="button" className="ghost" onClick={() => void run(() => leavePath(db, walking.id, today))}>
-            {walking.coopId ? t('path.coop.leave') : t('path.leave')}
+            {walking.coopId ? t('path.coop.leave') : t(plan ? 'plans.leave' : 'path.leave')}
           </button>
         ) : (
           <button type="button" onClick={() => void run(() => enrollPath(db, profile.id, path.id, today))}>
-            {enrolled ? t('path.switchTo', { name: path.name[lang] }) : t('path.walk', { name: path.name[lang] })}
+            {enrolled
+              ? t('path.switchTo', { name: path.name[lang] })
+              : t(plan ? 'plans.walk' : 'path.walk', { name: path.name[lang] })}
           </button>
         )}
         {world.coop && !walking?.coopId && (

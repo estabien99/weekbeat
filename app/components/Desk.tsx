@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   focusRun,
+  pathById,
   gameState,
   getHousehold,
   isPaused,
@@ -50,6 +51,7 @@ import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { oneOfEach, recordName } from '../families.ts';
+import { PlanWeeks } from './PlanWeeks.tsx';
 import { RoutineWaits } from './RoutineWaits.tsx';
 import { StepSet } from './StepSet.tsx';
 import { useWeekChallenges } from '../useWeekChallenges.ts';
@@ -217,8 +219,10 @@ export function Desk({
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
   const lit = (p: Role) => stage.some((s) => s.place === p && s.pads.some((x) => on?.has(x.id)));
   const coming = drag?.item ?? asked;
-  const maybe =
+  const shelf =
     coming && (coming.kind === 'sport' ? (fresh(coming.activity.id) ? 'new' : 'big') : roleOf(coming, profile));
+  // A plan plays among the big sessions.
+  const maybe = shelf === 'plan' ? 'big' : shelf;
 
   const clear = () => {
     setOffer(undefined);
@@ -590,11 +594,18 @@ export function Desk({
                     onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
                   />
                 ))}
+                {shown.kind === 'rhythm' && shown.weeks && (
+                  <PlanWeeks
+                    path={pathById(shown.enrollment.pathId)!}
+                    now={shown.weeks.n ?? shown.weeks.of + 1}
+                    gear={data.gear}
+                  />
+                )}
                 {shown.kind === 'rhythm' && shown.id === 'breaks' && !isPaused(profile, today) && (
                   <BreakPlan profile={profile} today={today} world={world} enrollment={shown.enrollment} />
                 )}
                 {shown.kind === 'rhythm' && shown.id !== 'breaks' && !isPaused(profile, today) && (
-                  <RoutineWaits onStage profile={profile} today={today} />
+                  <RoutineWaits onStage kind={shown.id === 'plan' ? 'plan' : 'long'} profile={profile} today={today} />
                 )}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>

@@ -3,7 +3,7 @@ import { toIsoDate } from '../week.ts';
 import type { WeekbeatDB } from './db.ts';
 import { isPaused } from './health.ts';
 import { ValidationError } from './repo.ts';
-import type { Id, IsoDate, IsoDateTime, PathEnrollment, PracticeBlock, PracticeTest } from './types.ts';
+import type { Id, IsoDate, IsoDateTime, PathEnrollment, PathKind, PracticeBlock, PracticeTest } from './types.ts';
 
 /**
  * Übungsblöcke and path enrollments (#66). These writes keep the stored records valid; the day target and all
@@ -121,10 +121,9 @@ export async function removePracticeSet(db: WeekbeatDB, id: Id): Promise<void> {
   await db.practiceSets.delete(id);
 }
 
-type PathKind = 'long' | 'micro';
 const kindOf = (pathId: Id): PathKind => pathById(pathId)?.kind ?? 'long';
 
-/** The person's path of this kind right now, if any (a person walks one long and one micro path, #107). */
+/** The person's path of this kind right now, if any (a person walks one of each kind, #107, #351). */
 export async function activePathOf(
   db: WeekbeatDB,
   profileId: Id,
@@ -143,7 +142,7 @@ async function replaceActive(db: WeekbeatDB, profileId: Id, pathId: Id, on: IsoD
 }
 
 /**
- * Starts walking a path from `on`. A person walks one long and one micro path at a time: the current one of the
+ * Starts walking a path from `on`. A person walks one path of each kind at a time: the current one of the
  * same kind ends the day before (its progress stays derivable from its dates).
  */
 export async function enrollPath(db: WeekbeatDB, profileId: Id, pathId: Id, on: IsoDate): Promise<Id> {

@@ -7,6 +7,7 @@ import {
   type LoggedActivity,
   type Path,
   type PathEnrollment,
+  type PathKind,
   type PathInput,
   type PlannedSession,
   type PracticeBlock,
@@ -24,6 +25,8 @@ export interface PracticeData {
   enrollment?: PathEnrollment;
   /** The micro path the person walks now, if any: one long and one micro path at a time. */
   microEnrollment?: PathEnrollment;
+  /** The workout plan that runs, if any (#351); it goes next to both. */
+  planEnrollment?: PathEnrollment;
   /** Every path the person ever walked (suggestions skip them). */
   walkedPathIds: string[];
   /** Newest block still running on `today`. */
@@ -45,11 +48,13 @@ export function usePracticeData(profile: Profile, today: string): PracticeData |
     const finished = newest.find((b) => b.retest);
     const enrollment = activeEnrollment(enrollments, profile.id, (id) => pathById(id)?.kind);
     const microEnrollment = activeEnrollment(enrollments, profile.id, (id) => pathById(id)?.kind, 'micro');
+    const planEnrollment = activeEnrollment(enrollments, profile.id, (id) => pathById(id)?.kind, 'plan');
     return {
       blocks,
       sets,
       walkedPathIds: [...new Set(enrollments.map((e) => e.pathId))],
       ...(microEnrollment ? { microEnrollment } : {}),
+      ...(planEnrollment ? { planEnrollment } : {}),
       ...(enrollment ? { enrollment } : {}),
       ...(active ? { active } : {}),
       ...(!active && finished ? { finished } : {}),
@@ -127,3 +132,7 @@ export function pathInputFor(
     partners: coopPartners(enrollment, world.enrollments, world.profiles),
   };
 }
+
+/** The one that runs of a path's kind; a person walks one of each. */
+export const enrolledIn = (data: PracticeData, kind: PathKind = 'long'): PathEnrollment | undefined =>
+  ({ long: data.enrollment, micro: data.microEnrollment, plan: data.planEnrollment })[kind];

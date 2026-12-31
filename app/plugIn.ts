@@ -20,6 +20,7 @@ import {
   type IsoDate,
   type JourneyRun,
   type Lang,
+  type PathKind,
   type PlannedSnack,
   type Profile,
   type SnackPart,
@@ -27,6 +28,7 @@ import {
 import type { CrateRecord } from './crate.ts';
 import { db } from './db.ts';
 import type { Pad } from './mixer.ts';
+import { planDays } from './planTurn.ts';
 import type { PathWorld } from './practiceData.ts';
 import { putSessions, type SportDay } from './sportDays.ts';
 import { comingBreaks, comingSnacks } from './whenDays.ts';
@@ -120,7 +122,7 @@ export async function plugIn(
       if (breaks) freed = await freeDays(profileId, (all) => comingBreaks(all, today));
       if (when) added = await putOnDays(profileId, when);
       if (sessions) planned = await putSessions(profileId, sessions.activityTypeId, sessions.days);
-      pad = breaks ? 'breaks' : 'rhythm';
+      pad = breaks ? 'breaks' : record.path.kind === 'plan' ? 'plan' : 'rhythm';
     }
     const undo = () =>
       db.transaction('rw', tables, async () => {
@@ -159,12 +161,20 @@ export function plugNotes(
   record: Pluggable,
   { t, lang, profile, world, runs, learning, snacks, today }: PlugContext,
 ): string[] {
-  const running = (kind?: 'micro') =>
+  const running = (kind?: PathKind) =>
     pathById(activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind, kind)?.pathId ?? '');
   if (record.kind === 'routine') {
-    const now = running(record.path.kind === 'micro' ? 'micro' : undefined);
+    const now = running(record.path.kind);
+    // A plan needs the days it asks for; the weekly goal stays what it is.
+    const goal = profile.goals.find((g) => g.kind === 'sessions');
+    const needs = record.path.kind === 'plan' ? planDays(record.path) : 0;
+    const tight = goal && goal.target < needs ? [t('plans.tight', { count: needs, goal: goal.target })] : [];
     const frees = record.path.kind === 'micro' && comingBreaks(snacks, today).length > 0;
-    return [...(now ? [t('mixer.ends', { name: now.name[lang] })] : []), ...(frees ? [t('mixer.restsDays')] : [])];
+    return [
+      ...(now ? [t(now.kind === 'plan' ? 'plans.ends' : 'mixer.ends', { name: now.name[lang] })] : []),
+      ...(frees ? [t('mixer.restsDays')] : []),
+      ...tight,
+    ];
   }
   const known = runs.some((r) => r.journeyId === record.journey.id);
   const brings = !known && !running() && pathById(rhythmPathOf(record.journey));

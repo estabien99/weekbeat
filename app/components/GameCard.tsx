@@ -124,7 +124,9 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
     if (base === 'first-category') return t('game.badges.first-category', { category: t(`activityCategories.${arg}`) });
     if (base === 'pair') return t('game.badges.pair', { name: pairName(t, arg ?? '') });
     if (base === 'path-finished')
-      return t('game.badges.path-finished', { name: pathById(arg ?? '')?.name[lang] ?? arg });
+      return t(pathById(arg ?? '')?.kind === 'plan' ? 'plans.overTitle' : 'game.badges.path-finished', {
+        name: pathById(arg ?? '')?.name[lang] ?? arg,
+      });
     if (base === 'variants-tried') {
       return t('game.badges.variants-tried', { name: exerciseLibrary.find((e) => e.id === arg)?.name[lang] ?? arg });
     }

@@ -89,7 +89,7 @@ export function pathQuests(input: PathAwardInput): PathQuest[] {
   const { profile, enrollments, paths } = input;
   const kindOf = (id: Id) => paths.find((p) => p.id === id)?.kind;
   const quests: PathQuest[] = [];
-  for (const kind of ['long', 'micro'] as const) {
+  for (const kind of ['long', 'plan', 'micro'] as const) {
     const enrollment = activeEnrollment(enrollments, profile.id, kindOf, kind);
     const path = enrollment && paths.find((p) => p.id === enrollment.pathId);
     if (!enrollment || !path) continue;

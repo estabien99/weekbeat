@@ -237,6 +237,7 @@
     "intro": "Alles hier ist freiwillig. Dein Plan funktioniert auch ohne.",
     "pathsTitle": "Routinen",
     "choose": {
+      "plan": "Plan für ein paar Wochen wählen",
       "long": "Routine für die Woche wählen",
       "micro": "Routine für kurze Pausen wählen"
     },
@@ -2982,6 +2983,10 @@
   "shelf": {
     "stepTitle": "Nächster Schritt",
     "step": "Nächster Schritt: {{name}}",
+    "plan": {
+      "title": "Pläne für ein paar Wochen",
+      "text": "Du weißt jede Woche, was dran ist. Die Tage schlägt dein Kalender vor."
+    },
     "big": {
       "title": "Große Einheiten",
       "text": "Sie tragen deine Woche."
@@ -3021,7 +3026,9 @@
       "feeds": "Dein Wochenziel. Weekbeat plant passende Einheiten dafür ein.",
       "breaks": "Kurze Pausen an mehr Tagen",
       "opens": "Schritt für Schritt die nächste Stufe",
-      "fork": "Zusammen mit der passenden Übung eine neue Richtung: {{names}}"
+      "fork": "Zusammen mit der passenden Übung eine neue Richtung: {{names}}",
+      "plan": "Dein Wochenziel. Jede Einheit bringt ihr eigenes Workout mit.",
+      "planOpens": "Mit jeder geschafften Woche die nächste"
     },
     "story": {
       "does": "Deine Einheiten, so wie geplant",
@@ -3557,5 +3564,27 @@
     "times": "{{count}}-mal {{name}}",
     "for": "Zählt für: {{name}}",
     "forDone": "{{name}}: {{progress}}"
+  },
+  "plans": {
+    "how": "So läuft der Plan",
+    "one": "Woche {{from}}: {{title}}",
+    "weeks": "Woche {{from}} bis {{to}}: {{title}}",
+    "days_one": "{{count}} Tag, etwa {{minutes}} Min.:",
+    "days_other": "{{count}} Tage, je etwa {{minutes}} Min.:",
+    "week": "Plan, Woche {{n}} von {{count}}",
+    "length_one": "Plan über {{count}} Woche",
+    "length_other": "Plan über {{count}} Wochen",
+    "next": "Woche {{n}} von {{count}}: {{title}}. So könnte sie aussehen:",
+    "tight_one": "Der Plan braucht {{count}} Tag pro Woche.",
+    "tight_other": "Der Plan will {{count}} Tage pro Woche, dein Wochenziel ist {{goal}}. Es bleibt, wie es ist. Eine Planwoche zählt, wenn alle ihre Tage in einer Woche liegen.",
+    "ends": "Der Plan „{{name}}“ endet dann.",
+    "walk": "Plan „{{name}}“ starten",
+    "leave": "Plan beenden",
+    "over": "Plan geschafft",
+    "overTitle": "Plan geschafft: {{name}}",
+    "overText": "Alle Wochen sind geschafft. Magst du noch einen Plan, oder geht es erst mal ohne weiter?",
+    "more": "Nächsten Plan aussuchen",
+    "away": "Plan weglegen",
+    "open": "Plan ansehen"
   }
 }

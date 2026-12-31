@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import type { LoggedActivity, Path, PathEnrollment, PathStepGoal, PracticeBlock } from '../model/types.ts';
+import { WORKOUT_TEMPLATES } from '../workouts/index.ts';
 import { profile } from '../planner/fixtures.ts';
 import { ALL_PATHS, PATHS, pathById } from './catalogue.ts';
 import { activeEnrollment, coopPartners, pathProgress, refresherOf, type PathInput } from './progress.ts';
@@ -34,6 +35,20 @@ describe('path catalogue', () => {
       }
       if (p.kind === 'micro') for (const s of p.steps) expect(s.goal.kind).toBe('micro');
     }
+  });
+
+  it('gives every step of a plan workouts that count for it, never more than two days a week (#351)', () => {
+    for (const p of PATHS.filter((x) => x.kind === 'plan'))
+      for (const s of p.steps) {
+        expect(s.minutes).toBeGreaterThan(0);
+        if (s.goal.kind !== 'days') throw new Error('A plan has days');
+        expect(s.goal.days).toBeLessThanOrEqual(2);
+        const workouts = s.workouts!.map((id) => WORKOUT_TEMPLATES.find((w) => w.id === id)!);
+        // Something is there for people without any gear.
+        expect(workouts.some((w) => !w.gear)).toBe(true);
+        for (const w of workouts)
+          expect(s.goal.categories).toContain(activityCatalogue.find((a) => a.id === w.activityTypeId)!.category);
+      }
   });
 
   it('gives the MTB path its own steps, not the strength basics again', () => {

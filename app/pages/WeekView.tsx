@@ -92,7 +92,7 @@ import type { DayLine } from '../lanes.ts';
 import { type Effect, bringsOf, gapOf, helpsGoal, serves, unsureOf, weekBars } from '../brings.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { recordName } from '../families.ts';
-import { coverOfSession, ofRoutine, runningRoutine } from '../routineDays.ts';
+import { coverOfSession, runningAll, runningOf } from '../routineDays.ts';
 import { shortName } from '../shortName.ts';
 import { exerciseCover, isPractice } from '../snackCover.ts';
 import { useTheme } from '../look.ts';
@@ -183,9 +183,9 @@ export function WeekView({
   const sets = useLiveQuery(() => db.practiceSets.where('profileId').equals(profile.id).toArray(), [profile.id]);
   // The open step of the person's journey (#177).
   const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
-  // The routine that runs, so its sessions can say so (#345).
+  // The routine and the plan that run, so their sessions can say so (#345, #351).
   const world = usePathWorld(profile);
-  const routine = world && runningRoutine(world, profile, today);
+  const running = world ? runningAll(world, profile, today) : [];
   const snacksOn = (iso: string) =>
     (snacks ?? []).filter((s) => s.on === iso && (iso >= today || snackDone(s, logs ?? [], sets ?? [])));
   /** Steps of the skill practised without having been planned (#339). */
@@ -318,12 +318,12 @@ export function WeekView({
       return {
         ...(activity
           ? {
-              cover: coverOfSession(routine, profile, s)!,
+              cover: coverOfSession(running, profile, s)!,
               activityTypeId: activity.id,
               record: recordName(activity)[lang],
             }
           : {}),
-        ...(ofRoutine(routine, s) ? { routine: routine!.path.name[lang] } : {}),
+        ...(runningOf(running, s) ? { routine: runningOf(running, s)!.path.name[lang] } : {}),
         skill: !!journey && !!s.workout?.exerciseIds.includes(journey.exerciseId),
       };
     };

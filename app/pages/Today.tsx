@@ -73,7 +73,7 @@ import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { usePathWorld } from '../practiceData.ts';
-import { coverOfSession, ofRoutine, runningRoutine } from '../routineDays.ts';
+import { coverOfSession, runningAll, runningOf } from '../routineDays.ts';
 import { reasonText } from '../reasonText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -129,9 +129,9 @@ export function Today({ profile }: { profile: Profile }) {
   const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
   const exercises = useExercises(lang);
-  // The routine that runs, so its sessions can say so (#345).
+  // The routine and the plan that run, so their sessions can say so (#345, #351).
   const world = usePathWorld(profile);
-  const routine = world && runningRoutine(world, profile, today);
+  const running = world ? runningAll(world, profile, today) : [];
   const usualFrom = localDaysBack(now, USUAL_DAYS);
   // Reaches back past the week, so Monday still sees Sunday's session.
   const coach = useLiveQuery(async () => {
@@ -261,14 +261,14 @@ export function Today({ profile }: { profile: Profile }) {
         brings={
           <>
             <div className="hero-brings">
-              {activity && <RecordCover record={coverOfSession(routine, profile, s)!} />}
+              {activity && <RecordCover record={coverOfSession(running, profile, s)!} />}
               <Brings
                 effects={bringsOf(profile, s.activityTypeId)}
                 goal={helpsGoal(profile, bars, s.activityTypeId)}
                 plus={s.status === 'done'}
               />
-              {ofRoutine(routine, s) && (
-                <span className="small">{t('routine.of', { name: routine!.path.name[lang] })}</span>
+              {runningOf(running, s) && (
+                <span className="small">{t('routine.of', { name: runningOf(running, s)!.path.name[lang] })}</span>
               )}
             </div>
             <SongFor profile={profile} session={s} />
@@ -438,8 +438,8 @@ export function Today({ profile }: { profile: Profile }) {
           })}
           effects={bringsOf(profile, next.activityTypeId)}
           goal={helpsGoal(profile, bars, next.activityTypeId)}
-          cover={coverOfSession(routine, profile, next)}
-          routine={ofRoutine(routine, next) ? routine!.path.name[lang] : undefined}
+          cover={coverOfSession(running, profile, next)}
+          routine={runningOf(running, next)?.path.name[lang]}
         />
       )}
 

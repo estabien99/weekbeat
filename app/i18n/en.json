@@ -237,6 +237,7 @@
     "intro": "Everything here is optional. Your plan works without it.",
     "pathsTitle": "Routines",
     "choose": {
+      "plan": "Choose a plan for a few weeks",
       "long": "Choose a routine for the week",
       "micro": "Choose a routine for short breaks"
     },
@@ -2976,6 +2977,10 @@
   "shelf": {
     "stepTitle": "Next step",
     "step": "Next step: {{name}}",
+    "plan": {
+      "title": "Plans for a few weeks",
+      "text": "You know what is next every week. Your calendar suggests the days."
+    },
     "big": {
       "title": "Big sessions",
       "text": "They carry your week."
@@ -3015,7 +3020,9 @@
       "feeds": "Your weekly goal. Weekbeat plans matching sessions for it.",
       "breaks": "Short breaks on more days",
       "opens": "The next stage, step by step",
-      "fork": "Together with the matching exercise, a new direction: {{names}}"
+      "fork": "Together with the matching exercise, a new direction: {{names}}",
+      "plan": "Your weekly goal. Every session brings its own workout.",
+      "planOpens": "The next week with every week you finish"
     },
     "story": {
       "does": "Your sessions, just as planned",
@@ -3551,5 +3558,27 @@
     "times": "{{name}} {{count}} times",
     "for": "Counts for: {{name}}",
     "forDone": "{{name}}: {{progress}}"
+  },
+  "plans": {
+    "how": "How the plan goes",
+    "one": "Week {{from}}: {{title}}",
+    "weeks": "Weeks {{from}} to {{to}}: {{title}}",
+    "days_one": "{{count}} day, about {{minutes}} min:",
+    "days_other": "{{count}} days, about {{minutes}} min each:",
+    "week": "Plan, week {{n}} of {{count}}",
+    "length_one": "Plan for {{count}} week",
+    "length_other": "Plan for {{count}} weeks",
+    "next": "Week {{n}} of {{count}}: {{title}}. It could look like this:",
+    "tight_one": "The plan needs {{count}} day a week.",
+    "tight_other": "The plan asks for {{count}} days a week, your weekly goal is {{goal}}. Your goal stays as it is. A plan week counts once all its days are in one week.",
+    "ends": "The plan “{{name}}” then ends.",
+    "walk": "Start the plan “{{name}}”",
+    "leave": "End this plan",
+    "over": "Plan done",
+    "overTitle": "Plan done: {{name}}",
+    "overText": "You have done every week. Would you like another plan, or carry on without one for now?",
+    "more": "Pick the next plan",
+    "away": "Put the plan away",
+    "open": "See your plan"
   }
 }
