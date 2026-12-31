@@ -13,6 +13,8 @@ const PARTS = [
   'deload',
   'recovery',
   'principle',
+  'strengthening',
+  'support',
   'screening',
   'dose',
   'stretch',
@@ -283,6 +285,18 @@ describe('impact, complement and deload rules', () => {
       expect(a.impact).toBe(byRule.get(a.id));
       if (a.impact) expect(a.sources?.some((s) => s.url.startsWith('https://pmc.ncbi.nlm.nih.gov/'))).toBe(true);
     }
+  });
+
+  it('name catalogue kinds and sports for strength, each only once', () => {
+    const named = knowledgeRules.flatMap((r) => (r.part === 'strengthening' ? [r.data] : []));
+    const all = named.flatMap((d) => [...(d.categories ?? []), ...(d.activityIds ?? [])]);
+    expect(new Set(all).size).toBe(all.length);
+    for (const d of named) {
+      for (const c of d.categories ?? []) expect(categories).toContain(c);
+      for (const id of d.activityIds ?? []) expect(catalogueIds).toContain(id);
+    }
+    for (const r of knowledgeRules)
+      if (r.part === 'support') for (const id of r.data.forActivityIds) expect(catalogueIds).toContain(id);
   });
 
   it('have complement suggestions some catalogue activity can meet', () => {

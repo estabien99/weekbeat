@@ -1,4 +1,4 @@
-import { adultWeeklyTarget, openComplements, startRule } from '../knowledge.ts';
+import { adultWeeklyTarget, openComplements, startRule, strengthens } from '../knowledge.ts';
 import { WORKOUT_TEMPLATES, buildWorkout, gearOf, recentWorkouts, startWorkoutWith } from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { goalCovers, isMix, kmAt, sessionsAsked } from '../model/goals.ts';
@@ -317,10 +317,19 @@ export function restingIds(profile: Profile): ReadonlySet<string> {
   return new Set((profile.activityMix ?? []).filter((m) => m.amount === 'off').map((m) => m.activityTypeId));
 }
 
-/** Days of the week with a strength session (WHO: muscle strengthening on 2 or more days). */
-export function strengthDays(week: ProfileWeek): number {
-  return new Set(week.done.filter((d) => d.activity?.category === 'strength').map((d) => dayIndexOf(d.start))).size;
+/** Days of the week that trained strength (WHO: muscle strengthening on 2 or more days). */
+export function strengthDays(week: ProfileWeek, rules: readonly KnowledgeRule[]): number {
+  return daysWith(week, (a) => strengthens(a, rules));
 }
+
+/**
+ * Days with strength training itself. The WHO asks for all major muscle groups, so climbing or yoga does not keep a
+ * full-body workout from being offered.
+ */
+const trainingDays = (week: ProfileWeek): number => daysWith(week, (a) => a.category === 'strength');
+
+const daysWith = (week: ProfileWeek, fits: (a: ActivityType) => boolean): number =>
+  new Set(week.done.filter((d) => d.activity && fits(d.activity)).map((d) => dayIndexOf(d.start))).size;
 
 /**
  * Muscle groups as far as workouts are compared: the obliques count as the abs. Both are the abdomen, and a workout
@@ -343,7 +352,7 @@ export function workoutOption(
   const exercises = input.exercises ?? [];
   if (exercises.length === 0) return undefined;
   const min = adultWeeklyTarget(input.rules)?.strengthDaysMin;
-  if (!strengthNeed && !(min !== undefined && strengthDays(week) < min)) return undefined;
+  if (!strengthNeed && !(min !== undefined && trainingDays(week) < min)) return undefined;
   // Days each group was worked this week; a group wants `min` days (WHO), or one when only a complement asks.
   // A strength goal of its own (#210) may ask for more days than that.
   const asked = isMix(week.profile.goals)

@@ -1,20 +1,25 @@
 import {
   completeSession,
+  correctLog,
   distanceOf,
   mergedSessions,
   overlapMin,
+  sessionOfPlanned,
   type Id,
   type LoggedActivity,
+  type MergedSession,
   type PlannedSession,
   type WeekbeatDB,
 } from '../core/index.ts';
-import { meansOf } from '../connectors/freeletics-coach/coach.ts';
+import { AGAINST_CLOCK, COACH_RECORDING, meansOf } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { DAYS_BACK, isRecording, localDaysBack } from './coachDone.ts';
 
 /**
  * "War das deine Einheit?" (#230, #288): a watch recorded something like the planned session on the same day, or the
- * person logged it by hand, but not clearly it (another time, or at a place), so the person says. Freeletics sessions have their own question.
+ * person logged it by hand, but not clearly it (another time, or at a place), so the person says. A session that was
+ * only ticked off is asked about too (#365): the tick says that it was done, not when. Freeletics sessions have their own
+ * question.
  */
 export interface RecordedQuestion {
   session: PlannedSession;
@@ -22,6 +27,8 @@ export interface RecordedQuestion {
   recording: LoggedActivity;
   /** Everything one answer covers, by start: a watch may have recorded the session in several parts (#303). */
   parts: LoggedActivity[];
+  /** The tick of a session that is done already; yes moves it to the recorded time. */
+  ticked?: LoggedActivity;
 }
 
 const keyOf = (session: PlannedSession, l: LoggedActivity) => `${session.id}|${l.id}`;
@@ -63,12 +70,24 @@ export function spanOf(parts: readonly LoggedActivity[]): { start: string; end: 
 }
 
 const categoryOf = (id: Id) => activityCatalogue.find((a) => a.id === id)?.category;
+/** A watch often knows only "strength" or "HIIT", whichever workout it was. */
+const isWorkout = (id: Id) => COACH_RECORDING.has(id) || AGAINST_CLOCK.has(id) || categoryOf(id) === 'hiit';
 /** Close enough to ask; only the person decides. */
-const alike = (a: Id, b: Id) => a === b || (categoryOf(a) !== undefined && categoryOf(a) === categoryOf(b));
+const alike = (a: Id, b: Id) =>
+  a === b || (categoryOf(a) !== undefined && categoryOf(a) === categoryOf(b)) || (isWorkout(a) && isWorkout(b));
 
 const COUNTS = new Set<PlannedSession['status']>(['accepted', 'done']);
 
-/** The latest open session with a recording that may be it, without the pairs already answered with no. */
+/** The log of a session that was only ticked off as planned: no recording yet, no visit, nobody said when it was. */
+function tickOf(s: PlannedSession, sessions: readonly MergedSession[]): LoggedActivity | undefined {
+  const logs = s.status === 'done' ? (sessionOfPlanned(sessions, s.id)?.logs ?? []) : [];
+  const [tick] = logs;
+  return logs.length === 1 && tick!.source === 'manual' && !tick!.placeId && tick!.start === s.start.slice(0, 16)
+    ? tick
+    : undefined;
+}
+
+/** The latest open or only ticked session with a recording that may be it, without the pairs already answered with no. */
 export function recordedQuestion(
   planned: readonly PlannedSession[],
   logs: readonly LoggedActivity[],
@@ -76,20 +95,25 @@ export function recordedQuestion(
   answered: ReadonlySet<string> = new Set(),
 ): RecordedQuestion | undefined {
   const since = localDaysBack(now, DAYS_BACK);
-  const free = mergedSessions(logs)
+  const merged = mergedSessions(logs);
+  const free = merged
     .filter((m) => !m.logs.some((l) => l.plannedSessionId))
     .flatMap((m) => m.logs)
     // A check-in at a place has its own way to the plan.
     .filter((l) => !l.source.startsWith('checkin'));
   const open = planned
-    .filter((s) => s.status === 'accepted' && meansOf(s) !== 'coach' && s.start.slice(0, 10) >= since)
-    .sort((a, b) => b.start.localeCompare(a.start));
-  for (const session of open) {
+    .filter((s) => meansOf(s) !== 'coach' && s.start.slice(0, 10) >= since)
+    .map((session) => ({ session, ticked: tickOf(session, merged) }))
+    .filter(({ session, ticked }) => session.status === 'accepted' || ticked)
+    .sort((a, b) => b.session.start.localeCompare(a.session.start));
+  for (const { session, ticked } of open) {
     const maybe = free
       .filter(
         (l) =>
           l.start.slice(0, 10) === session.start.slice(0, 10) &&
           alike(l.activityTypeId, session.activityTypeId) &&
+          // Two entries by hand are two sessions.
+          (!ticked || isRecording(l)) &&
           !answered.has(keyOf(session, l)),
       )
       .sort((a, b) => b.durationMin - a.durationMin || a.id.localeCompare(b.id));
@@ -105,6 +129,7 @@ export function recordedQuestion(
         recording,
         maybe.filter((l) => !elsewhere(l)),
       ),
+      ...(ticked ? { ticked } : {}),
     };
   }
   return undefined;
@@ -116,10 +141,13 @@ export function recordedQuestion(
  */
 export async function takeRecording(
   db: WeekbeatDB,
-  { session, parts }: Pick<RecordedQuestion, 'session' | 'parts'>,
+  { session, parts, ticked }: Pick<RecordedQuestion, 'session' | 'parts' | 'ticked'>,
 ): Promise<void> {
   const { start, durationMin } = spanOf(parts);
-  await completeSession(db, session.id, { start, durationMin });
+  if (ticked) {
+    const { activityTypeId, distanceKm } = ticked;
+    await correctLog(db, ticked.id, { activityTypeId, start, durationMin, ...(distanceKm ? { distanceKm } : {}) });
+  } else await completeSession(db, session.id, { start, durationMin });
   const distanceKm = distanceOf(parts);
   if (distanceKm !== undefined)
     await db.loggedActivities

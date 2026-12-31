@@ -1,12 +1,12 @@
-import { adultWeeklyTarget } from '../knowledge.ts';
+import { adultWeeklyTarget, strengthHelps, strengthens } from '../knowledge.ts';
 import { leadsTo, trainingFor } from '../model/bigGoal.ts';
 import { isMix, sessionsAsked } from '../model/goals.ts';
-import type { ActivityType, Id, KnowledgeRule, Profile } from '../model/types.ts';
+import type { ActivityCategory, ActivityType, Id, KnowledgeRule, Profile } from '../model/types.ts';
 
 /**
  * What the goal in front asks of a week (#320), so the plan, its reasons and the pages speak about the same thing.
  * "Fitter werden" is endurance and strength, the two halves of the WHO rule; a sport to get better at is that sport
- * itself. A number about one sport asks for as many sessions as its amount needs, a big day without a distance for one,
+ * itself, and for some sports one strength session next to it (`support` rules). A number about one sport asks for as many sessions as its amount needs, a big day without a distance for one,
  * and so does a skill that is learned in the pool (#347). The parts always fit into the person's own weekly goal and
  * leave room for what they simply like.
  */
@@ -18,12 +18,14 @@ export interface AimPart {
   target: number;
   /** `sport`: which one. */
   activityTypeId?: Id;
+  /** `strength` next to a sport that trains strength too: that kind of sport is no answer to it. */
+  besides?: ActivityCategory;
 }
 
-/** Strengthening although their kind is another one: `nhs-yoga-pilates-strengthening`, and lifting a weight. */
-const ALSO_STRENGTH: ReadonlySet<Id> = new Set(['yoga', 'power-yoga', 'pilates', 'tai-chi', 'kettlebell']);
-/** Kinds that are no endurance, however hard they are. */
-const NO_ENDURANCE: ReadonlySet<string> = new Set(['strength', 'mobility', 'climbing']);
+/** Kinds and sports that are no steady movement of the large muscles, so no endurance however hard they are. */
+const NO_ENDURANCE: ReadonlySet<string> = new Set(['strength', 'mobility', 'climbing', 'gymnastics', 'archery']);
+/** From so many sessions a week there is room for one of strength next to the sport (a product choice). */
+const ROOM_FOR_SUPPORT = 3;
 
 /** Done sitting in a wheelchair: the built-in workouts and walks are not made for that. */
 export const isSeated = (activityId: Id): boolean => /wheel(chair|ing)|handbike/.test(activityId);
@@ -31,9 +33,9 @@ export const isSeated = (activityId: Id): boolean => /wheel(chair|ing)|handbike/
 /** Whether a session of the activity is one of the part. */
 export function servesPart(part: AimPart, a: ActivityType, rules: readonly KnowledgeRule[]): boolean {
   if (part.id === 'sport') return leadsTo({ activityTypeId: part.activityTypeId! }, a.id);
-  if (part.id === 'strength') return a.category === 'strength' || ALSO_STRENGTH.has(a.id);
+  if (part.id === 'strength') return a.category !== part.besides && strengthens(a, rules);
   const bands = rules.flatMap((r) => (r.part === 'intensity' ? [r.data] : []))[0];
-  return !!bands && a.met >= bands.moderateFromMet && !NO_ENDURANCE.has(a.category);
+  return !!bands && a.met >= bands.moderateFromMet && ![a.category, a.id].some((x) => NO_ENDURANCE.has(x));
 }
 
 /** The one sport the goal in front is about, and how many sessions of it a week it wants. */
@@ -63,6 +65,15 @@ export function aimParts(
   if (!aim || isMix(goals) || goals.length === 0) return [];
   const sessions = sessionsAsked(goals);
   const amount = (id: Id) => profile.activityMix?.find((m) => m.activityTypeId === id)?.amount;
+  const liked = catalogue.filter((a) => profile.hobbies.includes(a.id) && amount(a.id) !== 'off');
+  // Nobody is asked for a kind of training that is not made for them, or that they said "not right now" to. Without
+  // bouldering or yoga for a while strength training is still fine.
+  const only = liked.some((a) => isSeated(a.id));
+  const declined = (p: AimPart) =>
+    catalogue.some(
+      (a) => amount(a.id) === 'off' && servesPart(p, a, rules) && (p.id !== 'strength' || a.category === 'strength'),
+    );
+  const welcome = (p: AimPart) => liked.some((a) => servesPart(p, a, rules)) || (!only && !declined(p));
   const sport = leadingSport(profile, forNumber);
   if (sport) {
     const { id, wants } = sport;
@@ -70,22 +81,25 @@ export function aimParts(
     if (['less', 'off'].includes(amount(id) ?? '') || wants < 1) return [];
     // Weekbeat never plans a handball training: only the person's own dates bring it, so it asks for no more of them.
     const own = profile.fixedDates?.filter((f) => f.activityTypeId === id).length ?? 0;
-    const most = catalogue.find((a) => a.id === id)?.suggest === 'never' ? Math.max(1, own) : sessions;
-    return [{ id: 'sport', target: Math.min(wants, most, Math.ceil(sessions / 2)), activityTypeId: id }];
+    const activity = catalogue.find((a) => a.id === id);
+    const most = activity?.suggest === 'never' ? Math.max(1, own) : sessions;
+    const itself: AimPart = {
+      id: 'sport',
+      target: Math.min(wants, most, Math.ceil(sessions / 2)),
+      activityTypeId: id,
+    };
+    if (!activity || aim.kind !== 'sport' || sessions < ROOM_FOR_SUPPORT || !strengthHelps(id, rules)) return [itself];
+    const next: AimPart = { id: 'strength', target: 1, besides: activity.category };
+    return welcome(next) ? [itself, next] : [itself];
   }
   const days = adultWeeklyTarget(rules)?.strengthDaysMin;
   const target = Math.min(days ?? 0, Math.floor(sessions / 2));
   if (aim.kind !== 'fitter' || target === 0) return [];
-  const liked = catalogue.filter((a) => profile.hobbies.includes(a.id) && amount(a.id) !== 'off');
   const parts: AimPart[] = [
     { id: 'endurance', target },
     { id: 'strength', target },
   ];
-  // Nobody is asked for a kind of training that is not made for them, or that they said "not right now" to.
-  const only = liked.some((a) => isSeated(a.id));
-  const declined = catalogue.filter((a) => amount(a.id) === 'off');
-  const serves = (p: AimPart) => (a: ActivityType) => servesPart(p, a, rules);
-  return parts.filter((p) => liked.some(serves(p)) || (!only && !declined.some(serves(p))));
+  return parts.filter(welcome);
 }
 
 export interface AimPartState extends AimPart {

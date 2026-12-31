@@ -388,6 +388,21 @@ describe('recorded logs (device or app)', () => {
     expect(await status('ride')).toBe('missed');
   });
 
+  it('completes an interval workout that the watch calls HIIT (#365)', async () => {
+    const at = { profileId: 'p', start: '2026-11-16T18:00', durationMin: 20 };
+    await db.plannedSessions.add({
+      ...at,
+      id: 's',
+      activityTypeId: 'amrap',
+      status: 'accepted',
+      why: { de: '', en: '' },
+    });
+    const hiit = { ...at, id: 'w', activityTypeId: 'hiit', start: '2026-11-16T18:03', source: 'garmin' };
+    await addRecordedLogs(db, [hiit]);
+    expect((await db.plannedSessions.get('s'))?.status).toBe('done');
+    expect(await db.loggedActivities.get('w')).toMatchObject({ activityTypeId: 'amrap', plannedSessionId: 's' });
+  });
+
   it('leaves a coach session open when the recording may be another session', async () => {
     const plan = (id: string, start: string, durationMin: number, over = {}) => ({
       id,

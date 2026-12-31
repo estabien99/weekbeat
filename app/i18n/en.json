@@ -2659,6 +2659,7 @@
     "own_one": "You logged {{count}} minute at {{time}}: {{activity}}.",
     "own_other": "You logged {{count}} minutes at {{time}}: {{activity}}.",
     "planned": "Planned on {{day}}: {{activity}}.",
+    "ticked": "You ticked off {{activity}} on {{day}} at {{time}}. If it is the same one, it counts once, at the recorded time.",
     "yes": "Yes, that was it",
     "no": "No, something else"
   },
@@ -3269,6 +3270,7 @@
     "does": {
       "fitter": "That takes endurance and strength. New suggestions bring both into your week, starting with what you like. It does not add sessions.",
       "sport": "This sport gets about half of your sessions in new suggestions while the goal is in front.",
+      "strength": "From three sessions a week, one brings strength, for example a full-body workout. In studies, people who did strength training next to climbing did better in climbing tests.",
       "day": "The day stands on top, with the time until then. Its sport comes up at least once a week in new suggestions. With a distance, Weekbeat also plans the way there.",
       "skill": "The steps for it are on “Today” and “Discover”. What you were learning makes room and stays saved.",
       "number": "What you log and tick off is counted. If it is about one sport, new suggestions bring it as often as your number needs, in half of your sessions at most.",

@@ -1,7 +1,8 @@
+import type { TFunction } from 'i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { endAim, setAim, toIsoDate, type Aim, type Lang, type Profile } from '../../core/index.ts';
+import { endAim, setAim, strengthHelps, toIsoDate, type Aim, type Lang, type Profile } from '../../core/index.ts';
 import {
   QUESTIONS_HASH,
   aimDue,
@@ -21,11 +22,19 @@ import { AimFields } from '../components/AimFields.tsx';
 import { SetList } from '../components/SetList.tsx';
 import { SkillDays } from '../components/SkillDays.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
+import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { followGoal, hasSetList } from '../setList.ts';
 import { useDateText } from '../useDateText.ts';
+
+/** What the goal does to new suggestions, with the strength session next to a climbing goal (#365). */
+const does = ({ kind, activityTypeId }: Pick<Aim, 'kind' | 'activityTypeId'>, t: TFunction): string =>
+  t(`aim.does.${kind}`) +
+  (kind === 'sport' && activityTypeId && strengthHelps(activityTypeId, knowledgeRules)
+    ? ` ${t('aim.does.strength')}`
+    : '');
 
 /** "Dein Ziel" (#288): the one in front, those that wait, and those that are over. Changing it moves no session. */
 export function AimPage({ profile }: { profile: Profile }) {
@@ -125,7 +134,7 @@ export function AimPage({ profile }: { profile: Profile }) {
             <p key={x}>{x}</p>
           ))}
           {due && <p>{t(`aim.ask.${due}`)}</p>}
-          {!withSongs && <p className="muted">{t(`aim.does.${aim.kind}`)}</p>}
+          {!withSongs && <p className="muted">{does(aim, t)}</p>}
           {aim.kind === 'skill' && aim.journeyId && due !== 'reached' && (
             <SkillDays
               profile={profile}
@@ -147,7 +156,7 @@ export function AimPage({ profile }: { profile: Profile }) {
           <SetList key={`${aim.id} ${!!aim.songs}`} {...{ aim, profile, facts, own }} onSay={say} />
           <section className="card stack" aria-labelledby="aim-turn">
             <h3 id="aim-turn">{t('aim.turn')}</h3>
-            <p className="muted">{t(`aim.does.${aim.kind}`)}</p>
+            <p className="muted">{does(aim, t)}</p>
             {acts}
           </section>
         </>
@@ -306,7 +315,7 @@ function AimForm({
           />
         </div>
       )}
-      {draft && <p>{t(`aim.does.${draft.kind}`)}</p>}
+      {draft && <p>{does(draft, t)}</p>}
       <p className="muted small">{t('aim.stays')}</p>
       {error && !inline && (
         <p className="error" role="alert">

@@ -42,6 +42,8 @@ export interface WeekBar {
   id: Effect | 'sport';
   /** `sport`: which one. */
   activityTypeId?: Id;
+  /** `strength` next to a climbing goal: climbing itself is no answer to it. */
+  besides?: AimPart['besides'];
   done: number;
   planned: number;
   target?: number;

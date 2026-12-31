@@ -37,7 +37,8 @@ describe('what a record brings (#339)', () => {
     expect(bringsOf(me(), 'hiking')).toEqual(['endurance', 'fun']);
     expect(bringsOf(me(), 'yoga')).toEqual(['strength', 'mobility']);
     expect(bringsOf(me(), 'stretching')).toEqual(['mobility', 'fun']);
-    expect(bringsOf(me(), 'bouldering')).toEqual([]);
+    expect(bringsOf(me(), 'bouldering')).toEqual(['strength']);
+    expect(bringsOf(me(), 'amrap')).toEqual(['endurance', 'strength']);
     expect(bringsOf(me(), 'unknown')).toEqual([]);
   });
 });
@@ -81,8 +82,14 @@ describe('the bars of the week (#339)', () => {
     const all = bars(sport, [], [], { done: 1, ahead: 1 });
     expect(all.map((b) => [b.id, b.target])).toEqual([
       ['sport', 2],
+      ['strength', 1],
       ['skill', undefined],
     ]);
+    // Climbing is the sport itself, so it is no answer to the strength next to it (#365).
+    const climbed = bars(sport, [log('bouldering', '2026-11-23'), log('sport-climbing', '2026-11-24')], []);
+    expect(climbed.find((b) => b.id === 'strength')?.done).toBe(0);
+    expect(gapOf(climbed)?.id).toBe('sport');
+    expect(helpsGoal(sport, all, 'bodyweight-circuit')).toBe(true);
     expect(helpsGoal(sport, all, 'bouldering')).toBe(true);
     expect(helpsGoal(sport, all, 'hiking')).toBe(false);
     const free = bars(me({ aim: undefined } as unknown as Partial<Profile>), [log('hiking', '2026-11-24')], []);
