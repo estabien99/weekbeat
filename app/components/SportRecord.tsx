@@ -10,6 +10,7 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
+import { recordName, variationsOf } from '../families.ts';
 import { bringsOf } from '../brings.ts';
 import { recordText, sportRecord } from '../crate.ts';
 import { isPlain } from '../plain.ts';
@@ -50,7 +51,7 @@ export function Amount({
 
 /** A sport pulled out of the crate: how much of it, and what it changes; nothing is saved before the tap. */
 export function AskedSport({
-  activity,
+  activity: first,
   profile,
   today,
   why,
@@ -70,6 +71,10 @@ export function AskedSport({
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
+  /** The variation, which the person can change here. */
+  const [activity, setActivity] = useState(first);
+  const kinds = variationsOf(first.id).filter((a) => a.suggest !== 'never');
+  const kindId = useId();
   const [amount, setAmount] = useState(amountOf(profile, activity.id));
   const [on, setOn] = useState<readonly IsoDate[]>([]);
   /** The picked day is the app's idea so far (#332); one tap takes it off again. */
@@ -101,9 +106,9 @@ export function AskedSport({
     return () => {
       open = false;
     };
-    // Once when the record is pulled out: a later change of the profile must not pick days again.
+    // Once for each variation: a later change of the profile must not pick days again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activity.id]);
   const days = found.filter((f) => on.includes(f.on)).sort((a, b) => a.on.localeCompare(b.on));
   const long = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long' });
   const record = sportRecord(activity);
@@ -130,6 +135,29 @@ export function AskedSport({
           <dd>{shown.does}</dd>
         </div>
       </dl>
+      {kinds.length > 1 && !rests && (
+        <div className="field">
+          <label htmlFor={kindId}>{t('crate.sport.kind')}</label>
+          <select
+            id={kindId}
+            value={activity.id}
+            onChange={(e) => {
+              setActivity(kinds.find((a) => a.id === e.target.value)!);
+              // Its days are looked for anew.
+              setFound([]);
+              setOn([]);
+              setTouched(false);
+              setLooking(suggest);
+            }}
+          >
+            {kinds.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name[lang]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {skill && <p>{t('crate.sport.pair', { name: skill.name[lang] })}</p>}
       {rests ? (
         <p>{t('mixer.ask.rest')}</p>
@@ -195,7 +223,7 @@ export function SportPicker({
   const id = useId();
   const [picked, setPicked] = useState('');
   const activity = sports.find((a) => a.id === picked);
-  const sorted = [...sports].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+  const sorted = [...sports].sort((a, b) => recordName(a)[lang].localeCompare(recordName(b)[lang], lang));
   if (sports.length === 0) return null;
   return (
     <div className="sport-picker">
@@ -203,11 +231,11 @@ export function SportPicker({
       <div>
         <select id={id} value={activity ? picked : ''} onChange={(e) => setPicked(e.target.value)}>
           <option value="">{t('crate.sport.choose')}</option>
-          <ActivityOptions activities={sorted} hobbies={[]} />
+          <ActivityOptions activities={sorted} hobbies={[]} name={(a) => recordName(a)[lang]} />
         </select>
         {activity && (
           <button type="button" className="ghost" onClick={() => onPick(activity)}>
-            {t('crate.look', { name: activity.name[lang] })}
+            {t('crate.look', { name: recordName(activity)[lang] })}
           </button>
         )}
       </div>

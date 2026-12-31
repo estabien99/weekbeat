@@ -15,6 +15,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { leadingAim } from './aim.ts';
 import { aimWeek, entriesOf, type WeekEntry } from './aimWeek.ts';
 import { hasDistance } from './distance.ts';
+import { sameFamily } from './families.ts';
 import { restingCheck } from './resting.ts';
 
 /** What a record can bring (#339). Only the first two can be asked for by a goal, each with a source for its number. */
@@ -32,7 +33,7 @@ export function bringsOf(profile: Pick<Profile, 'hobbies'>, activityTypeId: Id):
   return EFFECTS.filter((e) => {
     if (e === 'mobility') return MOBILITY.has(activity.id);
     if (e === 'skill') return false;
-    return e === 'fun' ? profile.hobbies.includes(activity.id) : serves(e);
+    return e === 'fun' ? profile.hobbies.some((h) => sameFamily(h, activity.id)) : serves(e);
   });
 }
 

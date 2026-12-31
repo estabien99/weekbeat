@@ -48,6 +48,7 @@ import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
 import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
+import { oneOfEach, sameFamily } from './families.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
 /**
@@ -78,6 +79,11 @@ const proposed = (a: Pick<ActivityType, 'suggest'> | undefined): boolean => !!a 
 export const MORE_SPORTS: readonly ActivityType[] = activityCatalogue.filter(
   (a) => !TILES.some((t) => (t.activities as readonly string[]).includes(a.id)),
 );
+/** What the list still offers: one of each kind of sport, none that a tile or a picked one stands for. */
+export const moreSports = (picked: readonly Id[]): ActivityType[] => {
+  const there: Id[] = [...TILES.flatMap((t) => [...t.activities]), ...picked];
+  return oneOfEach(MORE_SPORTS.filter((a) => !there.some((id) => sameFamily(id, a.id))));
+};
 /** The rest waits behind "Mehr Sportarten zeigen" (#220). */
 export const FIRST_TILES = 6;
 

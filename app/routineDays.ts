@@ -18,6 +18,7 @@ import {
 } from '../core/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { routineRecord, sportRecord, type CrateRecord } from './crate.ts';
+import { sameFamily } from './families.ts';
 import { loadPlanInput } from './planInput.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { findTime, type SportDay } from './sportDays.ts';
@@ -137,7 +138,7 @@ export function coverOfSession(
 ): CrateRecord | undefined {
   const activity = activityOf(s.activityTypeId);
   if (!activity) return undefined;
-  return ofRoutine(running, s) && !profile.hobbies.includes(activity.id)
+  return ofRoutine(running, s) && !profile.hobbies.some((h) => sameFamily(h, activity.id))
     ? routineRecord(running!.path)
     : sportRecord(activity);
 }

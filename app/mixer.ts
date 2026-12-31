@@ -54,6 +54,8 @@ import { challengeOpen } from './challengeText.ts';
 import { goalOffers } from './crate.ts';
 import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
+import { recordName } from './families.ts';
+import { padOfSport } from './sport.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
 
@@ -156,7 +158,7 @@ function sportsOf({ profile, today, world }: MixerInput, monday: IsoDate): Sport
   };
   for (const id of ids) {
     const activity = activityOf(id);
-    if (activity && (!off.has(id) || inWeek.has(id))) add(activity.category === 'strength' ? 'strength' : id, activity);
+    if (activity && (!off.has(id) || inWeek.has(id))) add(padOfSport(activity), activity);
   }
   if (strengthGoal && !sports.has('strength')) add('strength');
   for (const s of sports.values()) {
@@ -226,7 +228,7 @@ export function mixerOf(input: MixerInput): Mixer {
       id: `sport:${s.id}`,
       row: 'does',
       kind: 'sport',
-      ...(s.id === 'strength' ? { strength: true as const } : { name: s.activities[0]!.name }),
+      ...(s.id === 'strength' ? { strength: true as const } : { name: recordName(s.activities[0]!) }),
       done: s.done,
       planned: s.planned,
       activityIds: s.activities.map((a) => a.id),

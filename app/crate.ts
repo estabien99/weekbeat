@@ -26,6 +26,7 @@ import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { BIG_GOAL_HASH } from './bigGoal.ts';
 import { NUMBER_HASH, YEAR_HASH } from './collect.ts';
 import { SONG_HASH } from './journeySongs.ts';
+import { leadOf, oneOfEach, recordName, sameFamily } from './families.ts';
 import type { Pad } from './mixer.ts';
 import { BLOCK_HASH, journeyHash, rhythmHash } from './pathPages.ts';
 import { meHash } from './mePages.ts';
@@ -127,7 +128,8 @@ function nextToShare(planned: readonly PlannedSession[], profile: Profile, today
 
 /** Its id differs from the pad's (`sport:…`): the page finds what to focus by it. */
 export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'sport' } => ({
-  id: `record:${activity.id}`,
+  // Variations are one record (Freeletics is a bodyweight workout too).
+  id: `record:${leadOf(activity.id)}`,
   href: meHash('mix'),
   kind: 'sport',
   activity,
@@ -142,17 +144,18 @@ export function sportRecords(profile: Profile): (CrateRecord & { kind: 'sport' }
   const known = new Set(own.map((a) => a.category));
   const sits = own.some((a) => seated(a.id));
   const turns = new Map<string, number>();
-  const ranked = activityCatalogue
-    .filter((a) => !playsSport(profile, a.id))
-    .map((activity) => {
-      const turn = turns.get(activity.category) ?? 0;
-      turns.set(activity.category, turn + 1);
-      const rests = own.includes(activity);
-      return {
-        activity,
-        rank: [rests ? 0 : 1, sits && !seated(activity.id) ? 1 : 0, turn, Number(known.has(activity.category))],
-      };
-    });
+  const plays = activityCatalogue.filter((a) => playsSport(profile, a.id));
+  const others = activityCatalogue.filter((a) => !plays.some((p) => sameFamily(p.id, a.id)));
+  // One of each kind; the variation the person had before stands for it.
+  const ranked = oneOfEach([...others.filter((a) => own.includes(a)), ...others]).map((activity) => {
+    const turn = turns.get(activity.category) ?? 0;
+    turns.set(activity.category, turn + 1);
+    const rests = own.includes(activity);
+    return {
+      activity,
+      rank: [rests ? 0 : 1, sits && !seated(activity.id) ? 1 : 0, turn, Number(known.has(activity.category))],
+    };
+  });
   const by = (a: number[], b: number[]) => a.map((x, i) => x - b[i]!).find((d) => d !== 0) ?? 0;
   return ranked.sort((a, b) => by(a.rank, b.rank)).map((r) => sportRecord(r.activity));
 }
@@ -387,7 +390,7 @@ export function recordText(record: CrateRecord, t: TFunction, lang: Lang): Recor
     }
     case 'sport':
       return {
-        title: record.activity.name[lang],
+        title: recordName(record.activity)[lang],
         does: t('crate.sport.does', { kind: t(`activityCategories.${record.activity.category}`) }),
       };
     case 'story':

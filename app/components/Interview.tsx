@@ -16,6 +16,7 @@ import {
   type Profile,
 } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { oneOfEach, recordName, sameFamily } from '../families.ts';
 import { db } from '../db.ts';
 import { draftOf, emptyDraft, membershipOf, optionalNumber, type MembershipDraft } from '../memberships.ts';
 import { COACH_ID, coachProgramme } from '../../connectors/freeletics-coach/coach.ts';
@@ -78,7 +79,10 @@ export function Interview({
     ),
   );
   const toggle = (activityId: string, on: boolean) =>
-    setPrefs((p) => ({ ...p, hobbies: on ? [...p.hobbies, activityId] : p.hobbies.filter((h) => h !== activityId) }));
+    setPrefs((p) => ({
+      ...p,
+      hobbies: on ? [...p.hobbies, activityId] : p.hobbies.filter((h) => !sameFamily(h, activityId)),
+    }));
 
   const next = async () => {
     setError(null);
@@ -159,7 +163,7 @@ export function Interview({
 
   const current = STEPS[step]!;
   const pickedIn = (cat: ActivityCategory) =>
-    activityCatalogue.filter((a) => a.category === cat && prefs.hobbies.includes(a.id)).length;
+    oneOfEach(activityCatalogue.filter((a) => a.category === cat && prefs.hobbies.includes(a.id))).length;
   return (
     <form
       className="interview"
@@ -190,17 +194,16 @@ export function Interview({
             </summary>
             <fieldset className="choices" aria-describedby={`${id}-hint`}>
               <legend className="sr-only">{t(`activityCategories.${cat}`)}</legend>
-              {activityCatalogue
-                .filter((a) => a.category === cat && a.suggest !== 'never')
-                .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang))
+              {oneOfEach(activityCatalogue.filter((a) => a.category === cat && a.suggest !== 'never'))
+                .sort((a, b) => recordName(a)[lang].localeCompare(recordName(b)[lang], lang))
                 .map((a) => (
                   <label key={a.id} className="choice">
                     <input
                       type="checkbox"
-                      checked={prefs.hobbies.includes(a.id)}
+                      checked={prefs.hobbies.some((h) => sameFamily(h, a.id))}
                       onChange={(e) => toggle(a.id, e.target.checked)}
                     />
-                    <span>{a.name[lang]}</span>
+                    <span>{recordName(a)[lang]}</span>
                   </label>
                 ))}
             </fieldset>

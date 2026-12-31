@@ -3092,7 +3092,8 @@
       "choose": "Bitte wählen",
       "tag": "Sport",
       "rests": "ruht gerade",
-      "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt."
+      "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt.",
+      "kind": "Welche Art?"
     },
     "tried": "Schon ausprobiert",
     "triedText": "Sportarten, Übungen und Routinen, die du schon gemacht hast.",
