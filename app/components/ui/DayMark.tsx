@@ -1,6 +1,6 @@
-export type DayLook = 'done' | 'planned' | 'possible' | 'open' | 'none';
+export type DayLook = 'done' | 'planned' | 'possible' | 'open' | 'missed' | 'none';
 
-/** One day's or session's mark: ticked = done, filled = planned, dashed = possible, question mark = over and not said yet. The words stand next to it. */
+/** One day's or session's mark: ticked = done, filled = planned, dashed = possible, question mark = over and not said yet, dash = did not happen. The words stand next to it. */
 export function DayMark({ look }: { look: DayLook }) {
   return (
     <span className={`day-mark ${look}`} aria-hidden="true">
@@ -10,6 +10,7 @@ export function DayMark({ look }: { look: DayLook }) {
         </svg>
       )}
       {look === 'open' && '?'}
+      {look === 'missed' && '–'}
     </span>
   );
 }

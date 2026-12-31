@@ -159,9 +159,18 @@ const ART: Record<string, ReactNode> = {
 };
 const GROUNDS = 3;
 
-export function RecordCover({ record }: { record: CrateRecord }) {
+/** `drawing`: for what is a record without its own page, like a short break. */
+export type Cover = CrateRecord | { id: string; drawing: string };
+
+export function RecordCover({ record }: { record: Cover }) {
   const art =
-    record.kind === 'journey' ? record.journey.area : record.kind === 'sport' ? record.activity.category : record.kind;
+    'drawing' in record
+      ? record.drawing
+      : record.kind === 'journey'
+        ? record.journey.area
+        : record.kind === 'sport'
+          ? record.activity.category
+          : record.kind;
   // Always the same ground for the same record.
   const ground = [...record.id].reduce((n, c) => n + c.charCodeAt(0), 0) % GROUNDS;
   return (

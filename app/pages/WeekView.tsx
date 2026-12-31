@@ -16,6 +16,8 @@ import {
   isoWeek,
   isoWeekday,
   mergedSessions,
+  placeFits,
+  type AimPart,
   distanceOf,
   sessionOfPlanned,
   planSnacks,
@@ -79,9 +81,16 @@ import { snackDone, snackName } from '../snackName.ts';
 import { meHash } from '../mePages.ts';
 import { asDone, hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
+import { stepOf } from '../aimWeek.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
-import { WeekPads, type DayLine } from '../components/WeekPads.tsx';
+import { GapCard } from '../components/GapCard.tsx';
+import { WeekPads } from '../components/WeekPads.tsx';
+import type { DayLine } from '../lanes.ts';
+import { type Effect, bringsOf, gapOf, helpsGoal, serves, unsureOf, weekBars } from '../brings.ts';
+import { sportRecord } from '../crate.ts';
+import { shortName } from '../shortName.ts';
+import { exerciseCover, isPractice } from '../snackCover.ts';
 import { useTheme } from '../look.ts';
 import { DayMark } from '../components/ui/DayMark.tsx';
 
@@ -158,18 +167,26 @@ export function WeekView({
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
-  // Exercise snacks still to come (#139); one that did not happen is simply gone.
+  // Exercise snacks (#139); a past one that did not happen is simply gone.
   const snacks = useLiveQuery(
     async () =>
       (await db.plannedSnacks.where('on').between(weekStart, weekEnd).toArray()).filter(
-        (s) => s.profileId === profile.id && s.on >= today,
+        (s) => s.profileId === profile.id,
       ),
     [profile.id, weekStart, weekEnd, today],
   );
   const sets = useLiveQuery(() => db.practiceSets.where('profileId').equals(profile.id).toArray(), [profile.id]);
   // The open step of the person's journey (#177).
   const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
-  const snacksOn = (iso: string) => (snacks ?? []).filter((s) => s.on === iso);
+  const snacksOn = (iso: string) =>
+    (snacks ?? []).filter((s) => s.on === iso && (iso >= today || snackDone(s, logs ?? [], sets ?? [])));
+  /** Steps of the skill practised without having been planned (#339). */
+  const practisedOn = (iso: string, planned: readonly PlannedSession[]): { exerciseId: string }[] => {
+    const step = stepOf(journey?.journeyId);
+    const there = [...snacksOn(iso).map((s) => s.exerciseId), ...planned.flatMap((s) => s.workout?.exerciseIds ?? [])];
+    const done = (sets ?? []).filter((s) => s.at.startsWith(iso)).flatMap((s) => s.exerciseId ?? []);
+    return [...new Set(done)].filter((id) => step(id) && !there.includes(id)).map((exerciseId) => ({ exerciseId }));
+  };
   // Logs merged into sessions (check-in + workout = combo), derived for display only.
   const logged = mergedSessions(logs ?? [], sessions ?? []);
   const memberships = useLiveQuery(() => db.memberships.toArray(), []);
@@ -280,18 +297,36 @@ export function WeekView({
     proposals: PlannedSession[];
     snacks: readonly PlannedSnack[];
     snackProposals: readonly SnackProposal[];
+    practised: readonly { exerciseId: string }[];
     rest: boolean;
     windows: TimeWindow[];
     past: boolean;
   }): DayLine[] => {
     const info = (s: PlannedSession) => `${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
     const line = (s: PlannedSession) => `${sessionName(s, lang)}, ${info(s)}`;
-    /** Exercise snacks and breaks share a row: they are small next to the sessions. */
-    const short = (list: readonly (PlannedSnack | SnackProposal)[], look: 'done' | 'planned' | 'possible'): DayLine => {
-      const names = list.map((s) => snackName(s, lang)).join(', ');
-      const says =
-        look === 'planned' ? names : `${look === 'done' ? t('today.dayState.done') : t('plan.proposed')}: ${names}`;
-      return { name: t('week.short'), info: says, text: `${t('week.short')}: ${says}`, look };
+    /** What the record of a session looks like and which sport it is (#339). */
+    const record = (s: Pick<PlannedSession, 'activityTypeId' | 'workout'>) => {
+      const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
+      return {
+        ...(activity ? { cover: sportRecord(activity), activityTypeId: activity.id } : {}),
+        skill: !!journey && !!s.workout?.exerciseIds.includes(journey.exerciseId),
+      };
+    };
+    const short = (
+      s: Pick<PlannedSnack, 'exerciseId' | 'routineId'>,
+      look: 'done' | 'planned' | 'possible',
+    ): DayLine => {
+      const name = snackName(s, lang);
+      const says = { done: t('today.dayState.done'), planned: '', possible: t('plan.proposed') }[look];
+      return {
+        name,
+        info: says || t('week.short'),
+        text: says ? `${name}: ${says}` : `${t('week.short')}: ${name}`,
+        look,
+        small: true,
+        cover: exerciseCover(s, journey),
+        skill: isPractice(s, journey),
+      };
     };
     const lines: DayLine[] = [
       ...x.sessions.map((s) =>
@@ -301,34 +336,43 @@ export function WeekView({
               info: t('today.dayState.done'),
               text: `${sessionName(s, lang)}: ${t('today.dayState.done')}`,
               look: 'done' as const,
+              ...record(s),
             }
           : s.status === 'missed'
-            ? { text: `${sessionName(s, lang)}: ${t('week.fellOut')}`, look: 'none' as const }
+            ? {
+                name: sessionName(s, lang),
+                info: t('week.fellOut'),
+                text: `${sessionName(s, lang)}: ${t('week.fellOut')}`,
+                look: 'missed' as const,
+                ...record(s),
+              }
             : x.past
               ? {
                   name: sessionName(s, lang),
                   info: t('week.open'),
                   text: `${sessionName(s, lang)}: ${t('week.open')}`,
                   look: 'open' as const,
+                  ...record(s),
                 }
-              : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const },
+              : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const, ...record(s) },
       ),
       ...x.logs.map((m) => ({
         name: sessionName(m.primary, lang),
         info: t('today.dayState.done'),
         text: `${sessionName(m.primary, lang)}: ${t('today.dayState.done')}`,
         look: 'done' as const,
+        ...record(m.primary),
       })),
       ...x.proposals.map((s) => ({
         name: sessionName(s, lang),
         info: `${t('plan.proposed')}: ${info(s)}`,
         text: `${t('plan.proposed')}: ${line(s)}`,
         look: 'possible' as const,
+        ...record(s),
       })),
-      ...(x.snacks.length > 0
-        ? [short(x.snacks, x.snacks.every((s) => snackDone(s, logs ?? [], sets ?? [])) ? 'done' : 'planned')]
-        : []),
-      ...(x.snackProposals.length > 0 ? [short(x.snackProposals, 'possible')] : []),
+      ...x.snacks.map((s) => short(s, snackDone(s, logs ?? [], sets ?? []) ? 'done' : 'planned')),
+      ...x.practised.map((s) => short(s, 'done')),
+      ...x.snackProposals.map((s) => short(s, 'possible')),
     ];
     if (lines.length > 0) return lines;
     if (x.rest) return [{ text: t('rest.is'), look: 'none' }];
@@ -493,6 +537,7 @@ export function WeekView({
       proposals: dayProposals.map((p) => p.session),
       snacks: snacksOn(iso),
       snackProposals: daySnackProposals,
+      practised: practisedOn(iso, daySessions),
       rest: restDays.has(iso),
       windows,
       past: iso < today,
@@ -802,6 +847,49 @@ export function WeekView({
   const shownDays = days.map(weekDay);
   const dayText = (d: Date) => `${dayFmt.format(d)}, ${dateFmt.format(d)}: `;
 
+  // What the goal in front asks for and the week still misses, one thing at a time (#339).
+  const bars = logs && saved ? weekBars(profile, weekStart, today, { logs, sessions: saved }) : [];
+  const gap = past || held || pausedUntil || view !== 'me' ? undefined : gapOf(bars);
+  const gapPart = gap && {
+    id: gap.id as AimPart['id'],
+    target: gap.target!,
+    ...(gap.activityTypeId ? { activityTypeId: gap.activityTypeId } : {}),
+  };
+  const gapSport = activityCatalogue.find((a) => a.id === gap?.activityTypeId);
+  const homeless = !!gapSport && !!places && ![undefined, ...places].some((p) => placeFits(gapSport, p));
+  const unsure = gap && unsureOf(gap, saved ?? [], logs ?? [], profile, weekStart, today);
+  const offered = proposals.some((p) => !!gap && serves(gap, p.session.activityTypeId));
+  const effects = (x: DayLine) =>
+    [...(x.activityTypeId ? bringsOf(profile, x.activityTypeId) : []), ...(x.skill ? (['skill'] as const) : [])].map(
+      (id) => ({ id, text: t(`aim.part.${id}`) }),
+    );
+  const ofLane = (name: string) => ({
+    sessions: proposals.map((p) => p.session).filter((s) => sessionName(s, lang) === name),
+    snacks: snackProposals.filter((s) => snackName(s, lang) === name),
+  });
+  const takeLane = async (name: string) => {
+    const lane = ofLane(name);
+    if (lane.sessions.length > 0) await accept(lane.sessions);
+    if (lane.snacks.length > 0) await acceptSnacks(lane.snacks);
+  };
+  const dropLane = (name: string) => {
+    const lane = ofLane(name);
+    setDismissed(new Set([...dismissed, ...[...lane.sessions, ...lane.snacks].map((s) => s.id)]));
+  };
+  const otherWeek = !past && !held && !pausedUntil && view === 'me' && (
+    <OtherWeekCard
+      key={key}
+      profile={profile}
+      weekStart={weekStart}
+      now={now}
+      startOpen={askDifferent}
+      onSaved={(text) => {
+        void showPlan();
+        setMessage(text);
+      }}
+    />
+  );
+
   const sum = view === 'me' && logs && saved ? weekSumText(t, weekSum(profile, weekStart, today, logs, saved)) : '';
 
   return (
@@ -838,12 +926,14 @@ export function WeekView({
 
       <AimLine profile={profile} weekStart={weekStart} />
 
-      {sum && <p className="week-sum">{sum}</p>}
-
       {past ? (
-        <p className="muted">{t('week.past')}</p>
+        <>
+          {sum && <p className="week-sum">{sum}</p>}
+          <p className="muted">{t('week.past')}</p>
+        </>
       ) : (
         <div className="plan-bar">
+          {sum && <p className="week-sum">{sum}</p>}
           {/* Planning is the main action only while the week is empty; with open proposals, accepting them is (#220). */}
           <button
             type="button"
@@ -875,19 +965,7 @@ export function WeekView({
       )}
       {isoWeekday(now) === 7 && <WeekReview profile={profile} now={now} paused={Boolean(held || pausedUntil)} />}
 
-      {!past && !held && !pausedUntil && view === 'me' && (
-        <OtherWeekCard
-          key={key}
-          profile={profile}
-          weekStart={weekStart}
-          now={now}
-          startOpen={askDifferent}
-          onSaved={(text) => {
-            void showPlan();
-            setMessage(text);
-          }}
-        />
-      )}
+      {askDifferent && otherWeek}
 
       <RestBanner profile={profile} now={now} resting={resting} />
 
@@ -895,42 +973,39 @@ export function WeekView({
         {message}
       </p>
 
-      {plan && (notes.length > 0 || offers.length > 0 || proposed === 0 || ideas.length > 0) && (
-        <div className="card notes">
-          <h3>{t('plan.notesTitle')}</h3>
-          <ul>
-            {notes.map((n) => (
-              <li key={n.kind + (n.membershipId ?? '') + n.text.en}>
-                {noteMembership(n.membershipId)}
-                {n.text[lang]}
-              </li>
-            ))}
-            {offers.map((o) => (
-              <li key={o.ruleId}>{o.text[lang]}</li>
-            ))}
-            {ideas.length > 0 && (
-              <li>
-                {t(
-                  unanswered
-                    ? 'plan.ideasOpen'
-                    : notes.some((n) => n.kind === 'goal-short')
-                      ? 'plan.ideas'
-                      : 'plan.ideasFull',
-                )}{' '}
-                {ideas
-                  .map((s) =>
-                    t('plan.idea', { day: dayName(s.start), name: sessionName(s, lang), count: s.durationMin }),
-                  )
-                  .join(' ')}
-              </li>
-            )}
-            {proposed === 0 && notes.length === 0 && (
-              <li>
-                {t(extras?.key === key && profile.game.weeklyMaxSessions === undefined ? 'plan.full' : 'plan.nothing')}
-              </li>
-            )}
-          </ul>
-        </div>
+      {/* The answer to "suggest more", where the button is; what the plan adds to say stands below the days. */}
+      {plan && (ideas.length > 0 || (proposed === 0 && notes.length === 0)) && (
+        <p className="plan-answer">
+          {ideas.length > 0
+            ? `${t(
+                unanswered
+                  ? 'plan.ideasOpen'
+                  : notes.some((n) => n.kind === 'goal-short')
+                    ? 'plan.ideas'
+                    : 'plan.ideasFull',
+              )} ${ideas
+                .map((s) => t('plan.idea', { day: dayName(s.start), name: sessionName(s, lang), count: s.durationMin }))
+                .join(' ')}`
+            : t(extras?.key === key && profile.game.weeklyMaxSessions === undefined ? 'plan.full' : 'plan.nothing')}
+        </p>
+      )}
+
+      {gap && gapPart && !homeless && !offered && (
+        <GapCard
+          key={`${key} ${gap.id}`}
+          profile={profile}
+          weekStart={weekStart}
+          nowIso={nowIso}
+          part={gapPart}
+          name={gapSport ? shortName(gapSport.name[lang]) : t(`aim.part.${gap.id as Effect}`)}
+          onTake={(session) => void accept([session])}
+          unsure={unsure}
+          onDone={(s) => void completeSession(db, s.id)}
+          onMissed={(s) => {
+            pickDay(s.start.slice(0, 10));
+            void (s.booking ? drop(s) : openReplan(s, 'missed'));
+          }}
+        />
       )}
 
       {view === 'household' ? (
@@ -943,6 +1018,12 @@ export function WeekView({
                 days={shownDays.map((x) => ({ ...x, short: shortDayFmt.format(x.d), long: dayText(x.d) }))}
                 selected={selected}
                 onPick={pickDay}
+                effects={effects}
+                helps={(x) =>
+                  x.activityTypeId ? helpsGoal(bars, x.activityTypeId) : !!x.skill && profile.aim?.kind === 'skill'
+                }
+                onTake={(name) => void takeLane(name)}
+                onDrop={dropLane}
               />
               {shownDays.find((x) => x.iso === selected)?.panel()}
             </>
@@ -984,6 +1065,25 @@ export function WeekView({
             </ol>
           )}
         </>
+      )}
+
+      {!askDifferent && otherWeek}
+
+      {plan && (notes.length > 0 || offers.length > 0) && (
+        <div className="card notes">
+          <h3>{t('plan.notesTitle')}</h3>
+          <ul>
+            {notes.map((n) => (
+              <li key={n.kind + (n.membershipId ?? '') + n.text.en}>
+                {noteMembership(n.membershipId)}
+                {n.text[lang]}
+              </li>
+            ))}
+            {offers.map((o) => (
+              <li key={o.ruleId}>{o.text[lang]}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {journey && !past && !held && !pausedUntil && (

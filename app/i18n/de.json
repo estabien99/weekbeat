@@ -37,7 +37,25 @@
     },
     "padsMore": "Weitere",
     "padsNone": "Noch leer",
-    "open": "noch ohne Antwort"
+    "open": "noch ohne Antwort",
+    "lane": {
+      "goal": "fürs Ziel",
+      "take": "Passt so",
+      "takeLabel": "{{name}}: Passt so",
+      "drop": "Doch nicht",
+      "dropLabel": "{{name}}: Doch nicht",
+      "waits_one": "{{count}} Vorschlag",
+      "waits_other": "{{count}} Vorschläge",
+      "waiting": "Vorschläge für deine Woche"
+    },
+    "key": {
+      "done": "geschafft",
+      "planned": "geplant",
+      "possible": "Vorschlag",
+      "open": "noch ohne Antwort",
+      "missed": "ausgefallen",
+      "free": "freie Zeit"
+    }
   },
   "other": {
     "title": "Diese Woche ist anders",
@@ -3231,13 +3249,12 @@
     "part": {
       "endurance": "Ausdauer",
       "strength": "Kraft",
-      "open": "noch offen",
-      "more": "noch etwas offen",
-      "beside": "Außerdem",
+      "mobility": "Beweglich",
+      "skill": "Können",
+      "fun": "Lust",
       "did_one": "geschafft",
       "did_other": "{{count}}-mal geschafft",
-      "full": "diesmal nicht, deine Woche ist voll",
-      "place": "braucht noch einen Ort"
+      "place": "Für dein Ziel fehlt noch ein Ort. Hier trägst du ihn ein."
     },
     "number": "{{done}} von {{target}}",
     "skill": {
@@ -3247,6 +3264,23 @@
       "ahead_other": "{{count}} geplant",
       "none": "Diese Woche noch kein Übungstag",
       "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein."
+    },
+    "bar": {
+      "done": "geschafft",
+      "planned": "geplant",
+      "missing": "fehlt noch",
+      "open": "offen",
+      "full": "diesmal nicht",
+      "extra": "Extra",
+      "there": "dabei",
+      "count": "{{done}} geschafft, {{planned}} geplant.",
+      "asks_one": "Dein Ziel braucht {{count}} Einheit davon.",
+      "asks_other": "Dein Ziel braucht {{count}} Einheiten davon.",
+      "isFull": "Deine Woche hat schon so viele Einheiten, wie du willst. Das passt so.",
+      "isExtra": "Ein Extra: Dein Ziel braucht es nicht, schön ist es trotzdem.",
+      "free": "Das zählt einfach mit.",
+      "skill_one": "{{count}} Übungstag.",
+      "skill_other": "{{count}} Übungstage."
     }
   },
   "challenges": {
@@ -3368,5 +3402,15 @@
       "unreachable": "Home Assistant war unter dieser Adresse nicht erreichbar. Stimmt sie, und bist du online?",
       "unreachableHome": "Home Assistant war nicht erreichbar. Bist du im Heimnetz, und darf der Browser auf dein lokales Netzwerk zugreifen? Sonst hilft eine Adresse mit https://."
     }
+  },
+  "gap": {
+    "title": "{{name}} fehlt noch",
+    "when": "{{day}}, {{time}} Uhr · {{count}} Min.",
+    "other": "Etwas anderes",
+    "none": "Diese Woche passt dafür gerade nichts mehr. Das ist in Ordnung.",
+    "unsure": "{{activity}} am {{day}}: Hat es geklappt?",
+    "doneLabel": "{{activity}} am {{day}}: Hat geklappt, erledigt",
+    "missed": "Nein",
+    "missedLabel": "{{activity}} am {{day}}: Nein, was geht stattdessen?"
   }
 }
