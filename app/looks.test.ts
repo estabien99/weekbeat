@@ -60,6 +60,8 @@ const PARTS = [
   ['focus', 'bg'],
   ['mark', 'bg'],
   ['mark', 'surface'],
+  // On the dark stage: the next place and what plays (#359).
+  ['warm', 'track-disc'],
 ] as const;
 
 describe('the colours of every look', () => {

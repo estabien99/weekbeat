@@ -377,3 +377,51 @@
 :root[data-theme='poster'] .record-cover rect {
   fill: var(--sleeve-ground);
 }
+
+/* "Entdecken" (#359): the shelves are the acts, the stage is a flat print. */
+:root[data-theme='poster'] :is(.desk .mixer-name, .guide h3, .shelf > h3) {
+  font: 400 1.7rem/1.15 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .shelf {
+  border-top-width: 6px;
+}
+:root[data-theme='poster'] .shelf > h3 {
+  font-size: 2rem;
+}
+:root[data-theme='poster'] .shelf-rule {
+  border-left: 6px solid var(--hot);
+}
+:root[data-theme='poster'] .crate-cover > strong {
+  font: 400 1.2rem/1.2 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .sleeve::before {
+  background: repeating-radial-gradient(circle, var(--line) 0 9px, var(--bg) 9px 10px);
+}
+:root[data-theme='poster'] .stage {
+  --stage-curtain: var(--hot);
+}
+:root[data-theme='poster'] .stage-spot > strong {
+  font: 400 0.9375rem/1.25 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .guide {
+  border: 4px solid var(--line);
+}
+:root[data-theme='poster'] .guide > .guide-eyebrow:first-child {
+  justify-self: start;
+  padding: 2px 10px;
+  background: var(--hot);
+  color: var(--on-hot);
+  transform: rotate(-1.5deg);
+}
+:root[data-theme='poster'] .guide-picks strong {
+  font: 400 1.25rem/1.2 var(--font-name);
+  text-transform: uppercase;
+}
+/* Beside it stands the button to listen. */
+:root[data-theme='poster'] .stage-title {
+  font: 400 1.4rem/1.15 var(--font-name);
+  text-transform: uppercase;
+}

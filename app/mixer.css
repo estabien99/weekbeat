@@ -662,6 +662,15 @@
   border: 3px solid var(--mark);
 }
 
+/* The stage is dark in every look, also where the marks of the page are: there they take the colour of the lamp. */
+.stage:not(.plain) .stage-spot {
+  --mark: var(--warm);
+}
+.stage:not(.plain) .check {
+  --accent: var(--warm);
+  --on-accent: var(--on-warm);
+}
+
 /* The record crate */
 .crate {
   display: grid;
