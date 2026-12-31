@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   focusRun,
+  gameState,
   getHousehold,
   isPaused,
   weekTrack,
@@ -13,10 +14,10 @@ import {
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
+import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { aimTitle, leadingAim } from '../aim.ts';
-import { cablePath, tiePath, type Box } from '../cables.ts';
-import { crateOf, goalOffers, matesOf, recordText, stagePlaces, type CrateRecord } from '../crate.ts';
+import { weekBars, type WeekBar } from '../brings.ts';
+import { crateOf, goalOffers, matesOf, recordText, type CrateRecord } from '../crate.ts';
 import { crateWhy, pickOfWeek } from '../crateWhy.ts';
 import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
@@ -30,7 +31,9 @@ import { isPlain } from '../plain.ts';
 import { useTrackBell } from '../pairs.ts';
 import { plugIn, unplugOf, type Pluggable, type Practice } from '../plugIn.ts';
 import { usePathWorld } from '../practiceData.ts';
-import { meterOf, stageOf } from '../stage.ts';
+import { coverOfPad } from '../padCover.ts';
+import { roleOf } from '../shelves.ts';
+import { freshSports, meterOf, stageOf, type Role } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { STEPS_PER_DAY } from '../trackSound.ts';
 import { amountOf, ownSports, restSport, setAmount } from '../sport.ts';
@@ -39,17 +42,29 @@ import { useDateText } from '../useDateText.ts';
 import { localIso } from '../otherWeek.ts';
 import { restingCheck } from '../resting.ts';
 import { useTrackPlayer } from '../useTrackPlayer.ts';
-import { stripNotes, weekSum, weekSumText } from '../weekSum.ts';
+import { stopName, tourStop } from '../tour.ts';
+import { stripNotes } from '../weekSum.ts';
 import { AimLine } from './AimLine.tsx';
 import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { StepSet } from './StepSet.tsx';
-import { WeekChallenges } from './WeekChallenges.tsx';
-import { WeekStrip } from './WeekStrip.tsx';
+import { useWeekChallenges } from '../useWeekChallenges.ts';
+import { TourPicture } from './TourCard.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { InstrumentIcon } from './ui/InstrumentIcon.tsx';
+
+/** The drawing of a place while nothing plays there. */
+const ICON: Record<Role, Instrument> = {
+  big: 'drums',
+  small: 'percussion',
+  goal: 'bass',
+  challenge: 'synth',
+  new: 'melody',
+};
+/** Covers side by side at one place; the name says how many more there are. */
+const SPOT_COVERS = 2;
 
 /** Something was just taken out, until the person goes on. */
 interface Unplugged {
@@ -88,14 +103,13 @@ export function Desk({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const dateText = useDateText();
-  const id = useId();
   /** The pad looked at last, a goal or something on the stage: its cables are lit. */
   const [lead, setLead] = useState(startWith);
   const [goalId, setGoalId] = useState(startWith);
   /** The pad in the display that covers the crate. */
   const [shownId, setShownId] = useState(startWith);
-  /** The free place the crate shows records for. */
-  const [place, setPlace] = useState<Instrument>();
+  /** The bar of the week the person looks at. */
+  const [barId, setBarId] = useState<string>();
   /** The record the person looks at in the crate. */
   const [asked, setAsked] = useState<CrateRecord>();
   const [pulled, setPulled] = useState(record === undefined);
@@ -103,6 +117,8 @@ export function Desk({
   const [offer, setOffer] = useState<string>();
   const [plugged, setPlugged] = useState<Plugged | undefined>(startWith === undefined ? undefined : { pad: startWith });
   const [unplugged, setUnplugged] = useState<Unplugged>();
+  /** Counts the ways down to a shelf. */
+  const [, setGone] = useState(0);
   /** The record in the hand, on its way to the stage. */
   const [drag, setDrag] = useState<{ item: CrateRecord; over: boolean }>();
   /** The day that is heard right now. */
@@ -115,6 +131,7 @@ export function Desk({
   );
   const monday = mondayIso(new Date(`${today}T12:00`));
   const track = useTrackData(profile, monday);
+  const challenges = useWeekChallenges(profile, today);
   const root = useRef<HTMLDivElement>(null);
   // The button that was used is gone or its effect is out of view: go on there, once it is drawn.
   const first = startWith ?? record;
@@ -158,13 +175,33 @@ export function Desk({
     catalogue: activityCatalogue,
   });
   const notes = stripNotes(week, today);
-  const sum = weekSumText(t, weekSum(profile, monday, today, track.logs, track.planned));
-  const heard = new Set(notes.filter((n) => n.day === beat).map((n) => n.instrument));
-  const stage = stageOf(mixer, notes);
+  // The stage is the stop of the tour (#205): it grows with every level and never shrinks.
+  const game = plain
+    ? null
+    : gameState({
+        profile,
+        logs: world.logs,
+        planned: world.planned,
+        catalogue: activityCatalogue,
+        rules: knowledgeRules,
+        today,
+      });
+  const heard = new Set(notes.filter((n) => n.day === beat).map((n): Role => (n.kind === 'session' ? 'big' : 'small')));
+  const fresh = freshSports(world.logs, profile.id, today);
+  const stage = stageOf(mixer, fresh).filter(
+    (s) => !plain || s.pads.length > 0 || s.place === 'big' || s.place === 'goal',
+  );
+  const bars = isPaused(profile, today)
+    ? []
+    : weekBars(profile, monday, today, { logs: track.logs, sessions: track.planned });
+  // Practice stands in no session, so its bar is known by name only.
+  const bar: WeekBar | undefined =
+    barId === 'skill' ? { id: barId, done: 0, planned: 0, full: false, by: [] } : bars.find((b) => b.id === barId);
+  const stars = challenges?.week.challenges;
   const text = (p: Pad) => padText(p, { t, lang, dateText, profile, world, today });
   const title = (p: Pad) => text(p).title;
   const from = (p: Pad) => pads.filter((x) => wires.some(([a, b]) => a === x.id && b === p.id));
-  const placeName = (p: Instrument) => t(`stage.places.${p}`);
+  const placeName = (p: Role) => t(`stage.roles.${p}`);
 
   const goals = pads.filter((p) => p.row === 'goals');
   // One goal in front (#320): the others show when somebody asks for them. What counts for it is no goal of its own.
@@ -176,16 +213,16 @@ export function Desk({
   const shown = pads.find((p) => p.id === shownId && p.row !== 'goals' && p.kind !== 'learn');
   const spot = shown && stage.find((s) => s.pads.includes(shown));
   const on = lead === undefined ? undefined : cablesOf(wires, lead).on;
-  const lit = (p: Instrument) => stage.some((s) => s.place === p && s.pads.some((x) => on?.has(x.id)));
+  const lit = (p: Role) => stage.some((s) => s.place === p && s.pads.some((x) => on?.has(x.id)));
   const coming = drag?.item ?? asked;
-  const maybe = coming ? stagePlaces(coming, { profile, today, world, ...data }) : [];
+  const maybe =
+    coming && (coming.kind === 'sport' ? (fresh(coming.activity.id) ? 'new' : 'big') : roleOf(coming, profile));
 
   const clear = () => {
     setOffer(undefined);
     setPlugged(undefined);
     setUnplugged(undefined);
     setAsked(undefined);
-    setPlace(undefined);
     setError('');
   };
   const showGoal = (padId: string) => {
@@ -205,17 +242,24 @@ export function Desk({
     show(padId);
     next.current = { to: '.stage-display [data-shown]' };
   };
-  const toCrate = (at?: Instrument) => {
+  const toCrate = () => {
     clear();
-    setPlace(at);
     setLead(undefined);
     setShownId(undefined);
   };
-  const tapSpot = (at: Instrument) => {
+  /** A free place leads to the shelf with what could play there. */
+  const toShelf = (at: Role) => {
+    toCrate();
+    look.current = `[data-shelf="${at}"]`;
+    next.current = { to: `[data-shelf="${at}"] h3` };
+    // Nothing else may change, and then nothing is drawn again.
+    setGone((n) => n + 1);
+  };
+  const tapSpot = (at: Role) => {
     const own = stage.find((s) => s.place === at)!.pads;
-    if (own.length > 0) show(own[0]!.id);
-    else toCrate(at);
-    look.current = own.length > 0 ? '.stage-display' : '.crate';
+    if (own.length === 0) return toShelf(at);
+    show(own[0]!.id);
+    look.current = '.stage-display';
   };
   const save = async (fn: () => Promise<void>) => {
     setError('');
@@ -295,7 +339,7 @@ export function Desk({
         type="button"
         onClick={() => {
           toCrate();
-          next.current = { to: '.crate h3' };
+          next.current = { to: '.stage-title' };
         }}
       >
         {t(plain ? 'stage.toCratePlain' : 'stage.toCrate')}
@@ -323,7 +367,7 @@ export function Desk({
           void save(async () => {
             await undo();
             toCrate();
-            next.current = { to: '.crate h3' };
+            next.current = { to: '.stage-title' };
           })
         }
       >
@@ -358,23 +402,19 @@ export function Desk({
 
   const goalFrom = goal ? from(goal) : [];
   const ties = pads.filter((p) => p.kind === 'pair');
-  /** The two places a pair joins; none where both halves play at the same one. */
-  const tieOf = (p: Pad) => {
-    const [a, b] = [...new Set(from(p).flatMap((x) => x.place ?? []))];
-    return a && b ? [`${a}${p.kind === 'pair' && p.state.openedOn ? '=' : '~'}${b}`] : undefined;
-  };
   const mates = shown ? matesOf(shown, pads, { profile, today, world, ...data }, learning) : [];
   const ask = (r: CrateRecord | undefined) => {
     clear();
-    setPlace(place);
     setLead(undefined);
     setAsked(r);
-    next.current = { to: r ? '.crate-asked [data-shown]' : '.crate h3' };
+    next.current = {
+      to: r ? '.crate-asked [data-shown]' : asked ? `[data-shelf="${roleOf(asked, profile)}"] h3` : '.stage-title',
+    };
   };
   const learn = pads.find((p) => p.kind === 'learn');
   // Something to try in the first look, before the week and the stage (#288).
   const pick =
-    shown || asked || place || unplugged || isPaused(profile, today)
+    shown || asked || unplugged || isPaused(profile, today)
       ? undefined
       : pickOfWeek({ profile, today, world, ...data });
   const pickHint = pick && whyText(crateWhy(pick, { profile, today, world }), t, lang);
@@ -385,7 +425,7 @@ export function Desk({
         {unplugged?.goal ? (
           undone
         ) : !goal ? (
-          <AimLine profile={profile} weekStart={monday} />
+          <AimLine profile={profile} weekStart={monday} onBar={setBarId} />
         ) : goal.kind === 'aim' ? (
           <Aim
             offers={goalOffers(profile, today)}
@@ -406,6 +446,7 @@ export function Desk({
               {link(goal)}
               {offButton(goal)}
             </div>
+            {goal === big && <AimLine profile={profile} weekStart={monday} onBar={setBarId} only="bars" />}
           </>
         )}
         {!unplugged?.goal && (
@@ -447,57 +488,54 @@ export function Desk({
         </button>
       )}
 
-      <WeekChallenges profile={profile} today={today} />
-
       <div className="stage-desk">
-        <section className="stage-week" aria-labelledby={`${id}-week`}>
-          <div className="stage-head">
-            <h3 id={`${id}-week`}>{t('stage.week')}</h3>
-            {!plain && notes.length > 0 && <Listen profile={profile} today={today} track={week} onBeat={setBeat} />}
-            <a href="#/woche">{t('stage.openWeek')}</a>
-          </div>
-          {sum && <p className="week-sum">{sum}</p>}
-          <WeekStrip
-            weekStart={monday}
-            today={today}
-            notes={notes}
-            plain={plain}
-            isLit={(day, own) => own.some((n) => lit(n.instrument)) || day === beat}
-          />
-        </section>
-        <Cables
-          ends={stage.flatMap((s) => s.days.map((day) => `${day}>${s.place}`))}
-          ties={ties.flatMap((p) => tieOf(p) ?? [])}
-          lit={lit}
-        />
+        <div className="stage-head">
+          <h3 className="stage-title" tabIndex={-1}>
+            {game ? t('stage.at', { name: stopName(t, game.level) }) : t('stage.title')}
+          </h3>
+          {!plain && notes.length > 0 && <Listen profile={profile} today={today} track={week} onBeat={setBeat} />}
+        </div>
         <section
           className={['stage', plain ? 'plain' : '', drag ? (drag.over ? 'target over' : 'target') : '']
             .filter(Boolean)
             .join(' ')}
           aria-label={t('stage.title')}
         >
+          {game && <TourPicture {...tourStop(game.level)} />}
           <ul>
             {stage.map((s) => {
               const own = s.pads.map(title);
-              const here = maybe.includes(s.place);
-              const state = here ? 'maybe' : own.length > 0 ? 'plays' : 'idle';
+              const here = maybe === s.place;
+              const lamps = s.place === 'challenge' ? stars : undefined;
+              const state = here ? 'maybe' : own.length > 0 || lamps ? 'plays' : 'idle';
               return (
                 <li key={s.place}>
                   <button
                     type="button"
                     data-place={s.place}
                     className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}${heard.has(s.place) ? ' beat' : ''}`}
-                    aria-pressed={spot === s || place === s.place}
+                    aria-pressed={spot === s}
                     onClick={() => tapSpot(s.place)}
                   >
-                    <InstrumentIcon place={s.place} plain={plain} />
+                    {s.pads.length > 0 ? (
+                      <span className="spot-covers">
+                        {s.pads.slice(0, SPOT_COVERS).map((p) => (
+                          <RecordCover key={p.id} record={coverOfPad(p)} />
+                        ))}
+                      </span>
+                    ) : (
+                      <InstrumentIcon place={ICON[s.place]} plain={plain} />
+                    )}
                     <strong>{placeName(s.place)}</strong>
                     <span>
                       {here && coming
                         ? recordText(coming, t, lang).title
                         : own.length > 1
                           ? t('stage.more', { name: own[0], count: own.length - 1 })
-                          : (own[0] ?? t('stage.free'))}
+                          : (own[0] ??
+                            (lamps
+                              ? t('stage.lamps', { done: lamps.filter((c) => c.on).length, target: lamps.length })
+                              : t('stage.free')))}
                     </span>
                   </button>
                 </li>
@@ -528,6 +566,11 @@ export function Desk({
             </div>
           )}
         </section>
+        {game && (
+          <p className="stage-next small">
+            {t('tour.next', { next: stopName(t, game.level + 1), left: game.nextLevelXp - game.xp })}
+          </p>
+        )}
       </div>
 
       {covered && (
@@ -576,13 +619,12 @@ export function Desk({
                       label={t('stage.alsoHere')}
                       pads={[
                         ...(spot?.pads.filter((p) => p !== shown) ?? []),
-                        ...(learn && spot?.place === learn.place ? [learn] : []),
+                        ...(learn && spot?.place === 'small' ? [learn] : []),
                       ]}
                       title={title}
                       onPick={(p) => {
                         if (p.kind !== 'learn') return goOn(p.id);
-                        toCrate(p.place);
-                        next.current = { to: '.crate h3' };
+                        toShelf('goal');
                       }}
                     />
                   </>
@@ -617,8 +659,8 @@ export function Desk({
           today={today}
           world={world}
           data={data}
-          place={place}
-          onPlace={setPlace}
+          bars={bars}
+          bar={bar}
           asked={asked}
           onAsk={ask}
           onPlug={(r, when) => void plug(r, when)}
@@ -789,69 +831,5 @@ function Aim({
         )}
       </div>
     </>
-  );
-}
-
-/** The cables from the stage up to the days it plays on, drawn where both really are: they grow with the text. */
-function Cables({
-  ends,
-  ties,
-  lit,
-}: {
-  ends: readonly string[];
-  /** Two places that go together: `a~b`, or `a=b` once they opened something. */
-  ties: readonly string[];
-  lit: (place: Instrument) => boolean;
-}) {
-  const svg = useRef<SVGSVGElement>(null);
-  const [cables, setCables] = useState<{ place: Instrument; key: string; d: string }[]>([]);
-  const [joins, setJoins] = useState<{ key: string; d: string }[]>([]);
-  const key = ends.join(' ');
-  const tied = ties.join(' ');
-  useLayoutEffect(() => {
-    const desk = svg.current?.parentElement;
-    if (!desk) return undefined;
-    const draw = () => {
-      const at = desk.getBoundingClientRect();
-      const boxes = (name: 'day' | 'place') =>
-        new Map(
-          [...desk.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((e): [string, Box] => {
-            const { left, right, top, bottom } = e.getBoundingClientRect();
-            const box = { left: left - at.left, right: right - at.left, top: top - at.top, bottom: bottom - at.top };
-            return [e.dataset[name]!, box];
-          }),
-        );
-      const [days, places] = [boxes('day'), boxes('place')];
-      setCables(
-        key.split(' ').flatMap((k) => {
-          const [a, b] = k.split('>') as [string, Instrument];
-          const [from, to] = [days.get(a), places.get(b)];
-          return from && to
-            ? [{ place: b, key: k, d: cablePath(from, to, [...days.values(), ...places.values()]) }]
-            : [];
-        }),
-      );
-      setJoins(
-        tied.split(' ').flatMap((k) => {
-          const [a, b] = k.split(/[~=]/).map((p) => places.get(p));
-          return a && b ? [{ key: k, d: tiePath(a, b, [...places.values()]) }] : [];
-        }),
-      );
-    };
-    const watch = new ResizeObserver(draw);
-    watch.observe(desk);
-    for (const e of desk.querySelectorAll('[data-day], [data-place]')) watch.observe(e);
-    return () => watch.disconnect();
-  }, [key, tied]);
-  const sorted = [...cables].sort((a, b) => Number(lit(a.place)) - Number(lit(b.place)));
-  return (
-    <svg ref={svg} className="stage-cables" aria-hidden="true">
-      {sorted.map((c) => (
-        <path key={c.key} d={c.d} className={lit(c.place) ? 'lit' : undefined} />
-      ))}
-      {joins.map((j) => (
-        <path key={j.key} d={j.d} className={j.key.includes('=') ? 'tie open' : 'tie'} />
-      ))}
-    </svg>
   );
 }

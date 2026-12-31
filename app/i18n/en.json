@@ -2127,9 +2127,11 @@
     "opened": "Newly open: {{name}}."
   },
   "when": {
-    "title": "When?",
-    "text": "One clean set, for example on these days: {{name}}.",
-    "suggested": "Only a suggestion. Tap the days that suit you.",
+    "title": "Which days?",
+    "calendar": "Your calendar suggests: {{days}}.",
+    "yours": "Your days: {{days}}.",
+    "others": "Other days",
+    "text": "One clean set: {{name}}.",
     "planned": "Plugged in. In your week: {{days}}.",
     "break": "A short break, {{min}} to {{max}} minutes. It does not count as a session.",
     "which": "Which break?",
@@ -2145,7 +2147,7 @@
     "offLabel": "Remove: {{name}}",
     "choose": "Choose days",
     "more": "More days",
-    "sport": "Tap the days that suit you. Without one your week stays as it is.",
+    "sport": "You can change the time in your week at any time.",
     "sportDay_one": "{{day}} at {{time}}, {{count}} min",
     "sportDay_other": "{{day}} at {{time}}, {{count}} min"
   },
@@ -2959,26 +2961,37 @@
     "restsDays": "What was planned for it becomes free.",
     "freed": "What was planned for it is free again."
   },
+  "shelf": {
+    "stepTitle": "Next step",
+    "step": "Next step: {{name}}",
+    "big": {
+      "title": "Big sessions",
+      "text": "They carry your week."
+    },
+    "small": {
+      "title": "Small things in between",
+      "text": "A few minutes, also in a break. They come on top of your goal."
+    },
+    "goal": {
+      "title": "Small goals",
+      "text": "Something you learn step by step."
+    },
+    "challenge": {
+      "title": "Challenges",
+      "text": "For a while, just for fun."
+    },
+    "new": {
+      "title": "Something new",
+      "text": "Try it once, no strings attached."
+    }
+  },
   "crate": {
-    "title": "Record crate",
-    "intro": "What do you feel like?",
     "does": "You do",
     "feeds": "Moves forward",
     "opens": "Opens",
     "look": "See “{{name}}”",
-    "more": "Show others",
     "all": "Show all exercises",
     "allRoutines": "Show all routines",
-    "moods": {
-      "you": "For you",
-      "sport": "Sports",
-      "short": "Short",
-      "outside": "Outside",
-      "big": "Something big",
-      "together": "With someone",
-      "music": "Music",
-      "goal": "For your goal"
-    },
     "journey": {
       "pool": "{{count}} steps at the pool, best with someone who swims well",
       "does_one": "{{count}} step, with short practice days",
@@ -3039,9 +3052,6 @@
       "feeds": "Nothing, this is only for listening",
       "opens": "Every finished step brings an instrument"
     },
-    "titlePlain": "To try out",
-    "for": "For “{{place}}”:",
-    "none": "There is nothing that fits here right now.",
     "pick": "Give this a try",
     "needs": "needs: {{gear}}",
     "missing": "Still missing for this: {{gear}}.",
@@ -3055,8 +3065,6 @@
     "surprise": "Surprise me",
     "sport": {
       "does": "Sessions of the kind “{{kind}}”, as often as you like",
-      "feeds": "“{{place}}”",
-      "opens": "More choice for your week",
       "amount": "How much of it?",
       "amountOf": "How much “{{name}}”?",
       "hint": "Weekbeat can plan it from the next suggestion on. Your week stays as it is.",
@@ -3089,20 +3097,22 @@
     "dayFree": "free",
     "daySnack": "short exercises",
     "dayDone": "{{name}}, done",
-    "title": "What gets you there",
+    "title": "Your stage",
+    "at": "Your stage: {{name}}",
     "free": "free",
     "more": "{{name}} +{{count}}",
-    "places": {
-      "bass": "Endurance",
-      "drums": "Strength",
-      "melody": "Flexibility",
-      "synth": "Play",
-      "percussion": "Breaks"
+    "lamps": "{{done}} of {{target}}",
+    "roles": {
+      "big": "Big",
+      "small": "Small",
+      "goal": "Goals",
+      "challenge": "Challenges",
+      "new": "New"
     },
     "alsoHere": "Also here",
     "opens": "What opens",
     "needs": "What it takes",
-    "toCrate": "Back to the record crate",
+    "toCrate": "Back to the records",
     "toCratePlain": "Back to the choices",
     "listen": "Listen",
     "stop": "Stop",

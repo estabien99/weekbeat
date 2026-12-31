@@ -31,15 +31,12 @@ import {
   type Exercise,
   type Find,
   type GoalProgress,
-  instrumentOf,
   type I18nText,
   type Id,
-  type Instrument,
   type IsoDate,
   type JourneyRun,
   type Pair,
   type PairState,
-  type Path,
   type PathEnrollment,
   type PathStepGoal,
   type PracticeBlock,
@@ -59,7 +56,6 @@ import { nextPairs, pairsOf } from './pairs.ts';
 import { isPlain } from './plain.ts';
 import { pathInputFor, type PathWorld } from './practiceData.ts';
 import { STORIES } from './stories/index.ts';
-import { poolJourney } from './surpriseJourney.ts';
 
 /**
  * What "Entdecken" is about: what the person does, what grows from it, their goals and what opens next, joined by
@@ -90,8 +86,7 @@ type Kinds =
   | { kind: 'learn' }
   | { kind: 'aim' };
 
-/** `place`: the instrument on the stage that plays it. */
-export type Pad = { id: string; row: Row; place?: Instrument } & Kinds;
+export type Pad = { id: string; row: Row } & Kinds;
 export type Wire = readonly [from: string, to: string];
 
 export interface Mixer {
@@ -121,14 +116,6 @@ interface Sport {
 
 const activityOf = (id: Id) => activityCatalogue.find((a) => a.id === id);
 const exerciseOf = (id: Id): Exercise | undefined => exerciseLibrary.find((e) => e.id === id);
-/** The instrument a routine makes play: the kind of movement its first step asks for. */
-export function placeOfPath(path: Path): Instrument {
-  const goal = path.steps[0]!.goal;
-  if (goal.kind === 'minutes') return goal.categories ? instrumentOf({ category: goal.categories[0]! }) : 'bass';
-  if (goal.kind !== 'days') return 'percussion';
-  const category = goal.categories?.[0] ?? activityOf(goal.activityIds?.[0] ?? '')?.category;
-  return category ? instrumentOf({ category }) : 'bass';
-}
 const plus = (d: IsoDate, n: number): IsoDate => {
   const x = new Date(`${d}T12:00`);
   x.setDate(x.getDate() + n);
@@ -238,7 +225,6 @@ export function mixerOf(input: MixerInput): Mixer {
     pads.push({
       id: `sport:${s.id}`,
       row: 'does',
-      place: s.id === 'strength' ? 'drums' : instrumentOf(s.activities[0]!),
       kind: 'sport',
       ...(s.id === 'strength' ? { strength: true as const } : { name: s.activities[0]!.name }),
       done: s.done,
@@ -253,18 +239,16 @@ export function mixerOf(input: MixerInput): Mixer {
       .filter(thisWeek)
       .map((at) => at.slice(0, 10)),
   );
-  pads.push({ id: 'mini', row: 'does', place: 'percussion', kind: 'mini', days: miniDays.size });
+  pads.push({ id: 'mini', row: 'does', kind: 'mini', days: miniDays.size });
 
   // What grows, and what opens from it
   const opens: Pad[] = [];
   const goal = profile.bigGoal && profile.bigGoal.date >= today ? profile.bigGoal : undefined;
   const way = goal ? wayFrom(goal, profile.id, logs, planned, today) : [];
   if (goal) {
-    const activity = activityOf(goal.activityTypeId);
     pads.push({
       id: 'long',
       row: 'grows',
-      ...(activity ? { place: instrumentOf(activity) } : {}),
       kind: 'long',
       way: way[0],
     });
@@ -289,7 +273,6 @@ export function mixerOf(input: MixerInput): Mixer {
     pads.push({
       id: 'skill',
       row: 'grows',
-      place: poolJourney(journey) ? 'synth' : 'percussion',
       kind: 'skill',
       name: exercise?.name ?? journey.name,
       ...(at === undefined ? {} : { step: at + 1 }),
@@ -384,7 +367,7 @@ export function mixerOf(input: MixerInput): Mixer {
       }
     }
   } else {
-    pads.push({ id: 'learn', row: 'grows', place: 'percussion', kind: 'learn' });
+    pads.push({ id: 'learn', row: 'grows', kind: 'learn' });
   }
 
   const block = [...blocks].sort((a, b) => b.startOn.localeCompare(a.startOn)).find((b) => blockActive(b, today));
@@ -392,7 +375,7 @@ export function mixerOf(input: MixerInput): Mixer {
     pads.push({
       id: 'block',
       row: 'grows',
-      place: 'percussion',
+
       kind: 'block',
       name: exerciseOf(block.exerciseId)?.name,
     });
@@ -404,7 +387,7 @@ export function mixerOf(input: MixerInput): Mixer {
   ] as const) {
     const path = enrollment && pathById(enrollment.pathId);
     if (!path) continue;
-    pads.push({ id, row: 'grows', place: placeOfPath(path), kind: 'rhythm', enrollment, name: path.name });
+    pads.push({ id, row: 'grows', kind: 'rhythm', enrollment, name: path.name });
     const progress = pathProgress(pathInputFor(world, profile, enrollment, path, today));
     const step = progress.current === undefined ? undefined : progress.steps[progress.current]!.step.goal;
     if (!step) continue;

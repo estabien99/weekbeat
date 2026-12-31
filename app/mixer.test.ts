@@ -67,16 +67,12 @@ describe('the mixer on "Entdecken"', () => {
     expect(ids(m)).toContain('sport:yoga');
   });
 
-  it('shows what the person did most lately first, each at its place on the stage', () => {
+  it('shows what the person did most lately first', () => {
     const m = mixer(
       { hobbies: ['mtb', 'yoga', 'jogging'] },
       { logs: [log('jogging', '10'), log('jogging', '17'), log('yoga', '12')] },
     );
-    expect(m.pads.slice(0, 3).map((p) => [p.id, p.place])).toEqual([
-      ['sport:jogging', 'bass'],
-      ['sport:yoga', 'melody'],
-      ['sport:mtb', 'bass'],
-    ]);
+    expect(m.pads.slice(0, 3).map((p) => p.id)).toEqual(['sport:jogging', 'sport:yoga', 'sport:mtb']);
     expect(m.pads[0]).toMatchObject({ done: 1, planned: 0 });
   });
 

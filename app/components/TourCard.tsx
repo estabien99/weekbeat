@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { xpForLevel, type GameState, type Profile } from '../../core/index.ts';
 import { joke } from '../humour.ts';
-import { TOUR_STOPS, tourStop, type TourStop } from '../tour.ts';
+import { TOUR_STOPS, stopName, tourStop, type TourStop } from '../tour.ts';
 
 /** What makes each stop recognisable; drawn by us, in the colours of the big session card (classes: styles.css). */
 const SCENES: Record<TourStop, ReactNode> = {
@@ -110,7 +110,7 @@ function Crowd({ index }: { index: number }) {
   ));
 }
 
-function TourPicture({ stop, index }: { stop: TourStop; index: number }) {
+export function TourPicture({ stop, index }: { stop: TourStop; index: number }) {
   return (
     <svg className="tour-picture" viewBox="0 0 320 116" aria-hidden="true" focusable="false">
       {SCENES[stop]}
@@ -123,11 +123,7 @@ function TourPicture({ stop, index }: { stop: TourStop; index: number }) {
 export function TourCard({ profile, state }: { profile: Profile; state: GameState }) {
   const { t } = useTranslation();
   const now = tourStop(state.level);
-  const nameOf = (level: number) => {
-    const { stop, concert } = tourStop(level);
-    const name = t(`tour.stops.${stop}`);
-    return concert ? t('tour.concert', { name, n: concert }) : name;
-  };
+  const nameOf = (level: number) => stopName(t, level);
   const start = xpForLevel(state.level);
   const line = joke(t, profile, 'tour', now.index);
   return (

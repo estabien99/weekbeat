@@ -1,39 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { INSTRUMENTS, type GoalProgress, type Instrument, type TrackNote } from '../core/index.ts';
+import type { GoalProgress } from '../core/index.ts';
 import type { Pad } from './mixer.ts';
-import { meterOf, stageOf } from './stage.ts';
+import { ROLES, freshSports, meterOf, stageOf, type Role } from './stage.ts';
 
-const note = (instrument: Instrument, day: number): TrackNote => ({
-  id: `${instrument}${day}`,
-  profileId: 'p-a',
-  day,
-  instrument,
-  done: true,
-  kind: 'session',
-});
-const ride: Pad = { id: 'sport:mtb', row: 'does', place: 'bass', kind: 'sport', done: 1, planned: 0 };
-const mini: Pad = { id: 'mini', row: 'does', place: 'percussion', kind: 'mini', days: 0 };
-const skill: Pad = { id: 'skill', row: 'grows', place: 'percussion', kind: 'skill', name: { de: '', en: '' }, of: 3 };
-const learn: Pad = { id: 'learn', row: 'grows', place: 'percussion', kind: 'learn' };
-const at = (place: Instrument, pads: Pad[], notes: TrackNote[] = []) => {
-  const spot = stageOf({ pads }, notes).find((s) => s.place === place)!;
-  return { ids: spot.pads.map((p) => p.id), days: spot.days };
-};
+const ride: Pad = { id: 'sport:mtb', row: 'does', kind: 'sport', done: 1, planned: 0, activityIds: ['mtb'] };
+const mini: Pad = { id: 'mini', row: 'does', kind: 'mini', days: 0 };
+const skill: Pad = { id: 'skill', row: 'grows', kind: 'skill', name: { de: '', en: '' }, of: 3 };
+const learn: Pad = { id: 'learn', row: 'grows', kind: 'learn' };
+const breaks = { id: 'breaks', row: 'grows', kind: 'rhythm', name: { de: '', en: '' } } as Pad;
+const at = (place: Role, pads: Pad[], fresh?: (id: string) => boolean) =>
+  stageOf({ pads }, fresh)
+    .find((s) => s.place === place)!
+    .pads.map((p) => p.id);
 
 describe('the stage on "Entdecken"', () => {
-  it('always has the same five places, with the days they play on', () => {
-    expect(stageOf({ pads: [] }, []).map((s) => s.place)).toEqual([...INSTRUMENTS]);
-    expect(at('bass', [ride], [note('bass', 0), note('bass', 5), note('bass', 5)])).toEqual({
-      ids: ['sport:mtb'],
-      days: [0, 5],
-    });
-    expect(at('drums', [ride])).toEqual({ ids: [], days: [] });
+  it('always has the same five places, by the kind of activity', () => {
+    expect(stageOf({ pads: [] }).map((s) => s.place)).toEqual([...ROLES]);
+    expect(at('big', [ride, skill])).toEqual(['sport:mtb']);
+    expect(at('goal', [ride, skill, learn])).toEqual(['skill']);
+    expect(at('small', [ride])).toEqual([]);
   });
 
-  it('leaves the short breaks free until there is one, or something that lives from them', () => {
-    expect(at('percussion', [mini, learn]).ids).toEqual([]);
-    expect(at('percussion', [mini, learn], [note('percussion', 2)]).ids).toEqual(['mini']);
-    expect(at('percussion', [mini, skill]).ids).toEqual(['skill', 'mini']);
+  it('leaves the short ones free until there is one, or something that lives from them', () => {
+    expect(at('small', [mini, learn])).toEqual([]);
+    expect(at('small', [{ ...mini, days: 1 } as Pad])).toEqual(['mini']);
+    expect(at('small', [mini, skill])).toEqual(['mini']);
+    expect(at('small', [mini, breaks])).toEqual(['mini', 'breaks']);
+  });
+
+  it('shows a sport as new for four weeks after the first time, but not to someone who just starts', () => {
+    const log = (activityTypeId: string, start: string, profileId = 'p') => ({ activityTypeId, start, profileId });
+    const old = log('mtb', '2026-09-01T18:00');
+    const now = log('climbing', '2026-11-10T18:00');
+    const fresh = freshSports([old, now, log('yoga', '2026-09-10T18:00', 'q')], 'p', '2026-11-18');
+    expect(['mtb', 'climbing', 'yoga'].map(fresh)).toEqual([false, true, true]);
+    expect(freshSports([now], 'p', '2026-11-18')('climbing')).toBe(false);
+    expect(at('new', [ride], (id) => id === 'mtb')).toEqual(['sport:mtb']);
+    expect(at('big', [ride], (id) => id === 'mtb')).toEqual([]);
   });
 });
 
