@@ -190,3 +190,11 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   three weeks before, not in a lighter week,
   not the day before or after another hard session, mountain climbers for the second round of high knees, and counting
   it among the at most two hard sessions a week. After 14 days or more without training it is not offered.
+- **Mixed workouts against the clock (#349, 31.12.2026):** `amrap-bodyweight`: the review (PeerJ 2023) was read in full text;
+  the 10-minute rounds of 3, 4 and 5 come from Shaw et al. 2015 (doi:10.1080/24748668.2015.11868832, twelve men who did not
+  train; only the abstract was open), the shortest workouts there took 5 minutes, "Cindy" 20. `emom-four-exercises`: methods
+  and results of the full text; two of its four exercises were done with weights, one on a bar, and its people were trained.
+  `tabata-bodyweight`: methods and results of the full text; warm-up and cool-down of a minute each are from there too. Ours,
+  not sourced: which exercises go together (`core/workouts/mix.ts`), that the hardest one gets the fewest repetitions,
+  8 and 12 minutes for an EMOM, several exercises in one Tabata instead of one a day, "hard, but at your own pace" instead of
+  "all-out", and the easier forms with the smallest numbers for beginners. The planner never plans these by itself.

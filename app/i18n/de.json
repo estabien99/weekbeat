@@ -1457,9 +1457,11 @@
     "hardHow": "Fordernd, aber in deinem Tempo: so, dass du nur noch ein paar Worte schaffst.",
     "warmUpHow": "Hampelmänner oder zügig auf der Stelle gehen.",
     "easyHow": "Geh auf der Stelle und komm wieder zu Atem.",
-    "source": "Quelle: Studie mit 19 Personen (2021)",
+    "source": "Zur Quelle",
     "pause": "Pause",
-    "resume": "Weiter"
+    "resume": "Weiter",
+    "rest": "Pause",
+    "restHow": "Kurz durchatmen, gleich geht es weiter."
   },
   "means": {
     "question": "Womit trainierst du?",
@@ -1489,7 +1491,9 @@
     "swapLabel": "{{name}} tauschen",
     "swapped": "{{to}} statt {{from}}.",
     "shortSource": "Quelle: Übersichtsarbeit zu Krafttraining mit wenig Zeit (2021)",
-    "shortNote": "Ohne Stange oder Band wird aus dem Ziehen eine Rückenübung am Boden."
+    "shortNote": "Ohne Stange oder Band wird aus dem Ziehen eine Rückenübung am Boden.",
+    "mix": "Neu mischen",
+    "mixed": "Neu gemischt."
   },
   "coachDone": {
     "title": "Freeletics: geschafft?",
@@ -3469,6 +3473,21 @@
     "doneLabel": "{{activity}} am {{day}}: Hat geklappt, erledigt",
     "missed": "Nein",
     "missedLabel": "{{activity}} am {{day}}: Nein, was geht stattdessen?"
+  },
+  "rounds": {
+    "one": "Eine Runde",
+    "times": "{{count}} ×",
+    "bothSides": "beide Seiten zusammen",
+    "move": "{{count}} × {{name}}",
+    "minute": "Minute {{n}} von {{total}}",
+    "how": "Immer wieder von vorn, bis die Zeit um ist. Pausen machst du, wann du willst.",
+    "minuteHow": "Zur vollen Minute beginnt die nächste Übung. Wer früher fertig ist, hat Pause. Zu viel? Mach weniger Wiederholungen.",
+    "warmUp": "Wärm dich vorher kurz auf: Hampelmänner oder zügig auf der Stelle gehen.",
+    "done": "Runde geschafft",
+    "back": "Eine Runde zurück",
+    "count_one": "{{count}} Runde",
+    "count_other": "{{count}} Runden",
+    "steps": "So gehen die Übungen"
   },
   "setList": {
     "title": {

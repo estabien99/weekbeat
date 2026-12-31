@@ -1,12 +1,14 @@
 import { doseFor } from '../knowledge.ts';
 import { familyLevels } from '../micro/index.ts';
 import { intervalsOf } from './intervals.ts';
+import { mixExercises, mixReps, randomFrom, roundsOf, seedOf, shuffled } from './mix.ts';
 import {
   HOME_GEAR,
   type Equipment,
   type Exercise,
   type Id,
   type KnowledgeRule,
+  type Level,
   type MuscleGroup,
   type PlannedSession,
   type WorkoutTemplate,
@@ -21,6 +23,8 @@ export function gearOf(exerciseIds: readonly Id[], exercises: readonly Exercise[
 export interface BuiltWorkout {
   templateId: Id;
   exerciseIds: Id[];
+  /** Repetitions per round, one for each exercise (workouts in rounds). */
+  reps?: number[];
   /** Template groups no usable exercise works (the screen says so instead of pretending). */
   missing: MuscleGroup[];
 }
@@ -89,7 +93,9 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
  * skipped. With `recent` workouts (latest first) each slot then goes to the exercise used longest ago (#230), never to
  * one another slot has and never away from the template's gear, so the workout keeps its length and its groups. Where
  * a main exercise fits, its variants of the same level (e.g. the wide push-up) take turns with it too (#105).
- * A timed workout has its own exercises, and none without its sourced times.
+ * A workout against the clock (timed or in rounds, #349) is mixed by the roles of its exercises, and there is none
+ * without its sourced numbers. With a `seed` any workout is mixed anew: chance decides between the exercises that fit,
+ * and the ones of the latest workout come last.
  * Taking turns is a product choice, not a training rule. Deterministic: same inputs, same workout.
  */
 export function buildWorkout(
@@ -97,11 +103,21 @@ export function buildWorkout(
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
   recent: readonly (readonly Id[])[] = [],
+  { seed, level }: { seed?: number; level?: Level | undefined } = {},
 ): BuiltWorkout {
-  if (template.timed) {
+  const { timed, rounds } = template;
+  if (timed || rounds) {
     const known = new Set(exercises.map((e) => e.id));
-    const exerciseIds = template.timed.exerciseIds.filter((id) => intervalsOf(template, rules) && known.has(id));
-    return { templateId: template.id, exerciseIds, missing: [] };
+    const numbers = rounds && roundsOf(template, rules);
+    if (!numbers && !intervalsOf(template, rules)) return { templateId: template.id, exerciseIds: [], missing: [] };
+    // Its own exercises come first; once they had their turn, it is a new mix every time.
+    const own = timed?.exerciseIds?.filter((id) => known.has(id)) ?? [];
+    if (own.length > 0 && seed === undefined && !recent.some((ids) => ids.join() === own.join()))
+      return { templateId: template.id, exerciseIds: own, missing: [] };
+    const from = seed ?? seedOf(`${template.id} ${recent.length} ${(recent[0] ?? []).join()}`);
+    const exerciseIds = mixExercises((timed ?? rounds)!.mixes, { exercises, seed: from, recent, level });
+    const reps = numbers && mixReps(numbers, exerciseIds.length, from, level);
+    return { templateId: template.id, exerciseIds, ...(reps ? { reps } : {}), missing: [] };
   }
   const { gear } = template;
   const withGear = (e: Exercise) => Number(gear !== undefined && e.equipment.includes(gear));
@@ -126,8 +142,22 @@ export function buildWorkout(
     { e, main: e },
     ...sameLevel(e, template, exercises, rules).map((v) => ({ e: v, main: e })),
   ]);
+  const inLast = (e: Exercise) => Number(recent[0]?.includes(e.id) ?? false);
+  const random = seed === undefined ? undefined : randomFrom(seed);
   groups.forEach((group, i) => {
     const current = picked[i]!;
+    if (random) {
+      const fits = shuffled(turns, random).filter(
+        ({ e, main }) =>
+          !picked.some((p, j) => j !== i && family(p) === family(e)) &&
+          main.primary.includes(group) &&
+          e.primary.includes(group) &&
+          withGear(e) === withGear(current),
+      );
+      const [next] = fits.sort((a, b) => inLast(a.e) - inLast(b.e));
+      if (next) picked[i] = next.e;
+      return;
+    }
     for (const { e, main } of turns)
       if (
         !picked.some((p, j) => p === e || (j !== i && family(p) === family(e))) &&
@@ -207,13 +237,18 @@ export function suggestWorkouts(input: {
   owned?: readonly Equipment[];
   /** The person's other workouts (`recentWorkouts`): exercises take turns. */
   recent?: readonly (readonly Id[])[];
+  level?: Level | undefined;
+  /** The session asks for a workout against the clock (an AMRAP, HIIT …, #349): those come first, its own kind before. */
+  hardKind?: Id | undefined;
 }): WorkoutSuggestion[] {
-  const { exercises, rules, worked, step, littleTime = false, owned = [], recent } = input;
+  const { exercises, rules, worked, step, littleTime = false, owned = [], recent, level, hardKind } = input;
+  const againstClock = (t: WorkoutTemplate) => Number(!!t.timed || !!t.rounds);
+  const ownKind = (t: WorkoutTemplate) => Number(t.activityTypeId === hardKind);
   const lacksGear = (t: WorkoutTemplate) => Number(t.gear !== undefined && !owned.includes(t.gear));
   const byId = new Map(exercises.map((e) => [e.id, e]));
   return input.templates
     .flatMap((template) => {
-      const plain = buildWorkout(template, exercises, rules, recent);
+      const plain = buildWorkout(template, exercises, rules, recent, { level });
       if (plain.exerciseIds.length === 0) return [];
       const built = step ? startWorkoutWith(plain, template, step, exercises, rules, owned) : plain;
       const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];
@@ -222,7 +257,8 @@ export function suggestWorkouts(input: {
     .sort(
       (a, b) =>
         lacksGear(a.template) - lacksGear(b.template) ||
-        Number(!!a.template.timed) - Number(!!b.template.timed) ||
+        (hardKind === undefined ? 1 : -1) * (againstClock(a.template) - againstClock(b.template)) ||
+        ownKind(b.template) - ownKind(a.template) ||
         Number(!!a.template.short !== littleTime) - Number(!!b.template.short !== littleTime) ||
         b.fresh.length - a.fresh.length,
     );

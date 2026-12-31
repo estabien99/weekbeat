@@ -4,6 +4,10 @@ import { phaseAt, type Exercise, type Id, type IntervalPhase, type Lang } from '
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { clock, keepScreenOn, tone } from '../intervalClock.ts';
 
+/** Too short to walk about: a rest. */
+const isShort = (p: IntervalPhase) => p.kind === 'easy' && p.seconds < 30;
+const phaseKey = (p: IntervalPhase) => `intervals.${isShort(p) ? 'rest' : p.kind}`;
+
 /** A timed workout as it runs (#230): the clock moves on by itself, the person can pause it or stop. */
 export function IntervalRun({
   name,
@@ -53,8 +57,10 @@ export function IntervalRun({
   const easier = exercise?.easierId ? byId.get(exercise.easierId) : undefined;
   const title =
     phase.kind === 'hard' && exercise
-      ? exercise.name[lang]
-      : t(`intervals.${phase.kind === 'hard' ? 'hard' : phase.kind}`);
+      ? phase.reps
+        ? t('rounds.move', { count: phase.reps, name: exercise.name[lang] })
+        : exercise.name[lang]
+      : t(phaseKey(phase));
   const bouts = phases.filter((p) => p.kind === 'hard').length;
   const bout = phases.slice(0, at.index + 1).filter((p) => p.kind === 'hard').length;
 
@@ -66,7 +72,9 @@ export function IntervalRun({
       <section className={`card stack interval ${phase.kind}`} aria-labelledby="interval-now">
         <div aria-live="polite" aria-atomic="true">
           <p className="muted">
-            {phase.kind === 'hard' ? t('intervals.bout', { n: bout, total: bouts }) : t('intervals.easyPace')}
+            {phase.kind === 'hard'
+              ? t(phase.reps ? 'rounds.minute' : 'intervals.bout', { n: bout, total: bouts })
+              : t('intervals.easyPace')}
           </p>
           <h3 id="interval-now">{title}</h3>
           {phase.kind === 'easy' && exercise && <p>{t('intervals.next', { name: exercise.name[lang] })}</p>}
@@ -91,9 +99,17 @@ export function IntervalRun({
           </button>
         </div>
         {phase.kind === 'hard' ? (
-          <p>{t('intervals.hardHow')}</p>
+          <p>{t(phase.reps ? 'rounds.minuteHow' : 'intervals.hardHow')}</p>
         ) : (
-          <p>{t(phase.kind === 'warmUp' ? 'intervals.warmUpHow' : 'intervals.easyHow')}</p>
+          <p>
+            {t(
+              phase.kind === 'warmUp'
+                ? 'intervals.warmUpHow'
+                : isShort(phase)
+                  ? 'intervals.restHow'
+                  : 'intervals.easyHow',
+            )}
+          </p>
         )}
         {(phase.kind === 'hard' || phase.kind === 'easy') && exercise && (
           <>
@@ -128,7 +144,7 @@ export function IntervalPlan({ phases, byId }: { phases: readonly IntervalPhase[
           <li key={i} className={p.kind}>
             <span className="muted small">{clock(p.seconds)}</span>
             <span>
-              {e ? <a href={exerciseHash(e.id)}>{e.name[lang]}</a> : t(`intervals.${p.kind}`)}
+              {e ? <a href={exerciseHash(e.id)}>{e.name[lang]}</a> : t(phaseKey(p))}
               {easier && (
                 <span className="muted small">
                   {' '}

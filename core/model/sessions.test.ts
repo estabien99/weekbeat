@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WeekbeatDB, exportAll, importAll } from './db.ts';
+import { WeekbeatDB, exportAll, importAll, parseExportFile } from './db.ts';
 import { mergedSessions } from './merge.ts';
 import { ValidationError, createHousehold } from './repo.ts';
 import {
@@ -17,6 +17,7 @@ import {
   editSession,
   logActivity,
   removeSession,
+  saveRounds,
   setSessionLength,
   setSessionStatus,
   setMeet,
@@ -317,6 +318,20 @@ describe('what a session is done with (#155)', () => {
     expect(await stored()).toEqual(session({ status: 'accepted', ...coach }));
     await chooseMeans(db, 's1', suggested);
     expect(await stored()).toEqual(session({ status: 'accepted', ...suggested }));
+  });
+
+  it('keeps the rounds the person counted (#349)', async () => {
+    const amrap = { templateId: 'amrap', exerciseIds: ['burpee', 'push-up', 'lunge'], reps: [3, 4, 5] };
+    await acceptSessions(db, [session({ activityTypeId: 'amrap' })]);
+    await expect(saveRounds(db, 's1', 6)).rejects.toThrow(/no workout/);
+    await chooseMeans(db, 's1', { workout: amrap, activityTypeId: 'amrap' });
+    await saveRounds(db, 's1', 6);
+    expect((await stored())?.workout).toEqual({ ...amrap, rounds: 6 });
+    const file = await exportAll(db);
+    await importAll(db, parseExportFile(JSON.stringify(file)));
+    expect((await stored())?.workout).toEqual({ ...amrap, rounds: 6 });
+    await saveRounds(db, 's1', 0);
+    expect((await stored())?.workout).toEqual(amrap);
   });
 
   it("keeps a programme's slot and needs no mark of its own there", async () => {

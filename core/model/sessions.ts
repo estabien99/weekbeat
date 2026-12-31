@@ -85,6 +85,18 @@ export async function chooseMeans(db: WeekbeatDB, id: Id, means: SessionMeans): 
   });
 }
 
+/** Keeps how many rounds the person counted in a session's workout (#349); none is not kept. */
+export async function saveRounds(db: WeekbeatDB, id: Id, rounds: number): Promise<void> {
+  await db.transaction('rw', db.plannedSessions, async () => {
+    const workout = (await db.plannedSessions.get(id))?.workout;
+    if (!workout) throw new ValidationError('workout', 'This session has no workout');
+    const kept = { ...workout };
+    delete kept.rounds;
+    if (Number.isInteger(rounds) && rounds > 0) kept.rounds = rounds;
+    await db.plannedSessions.update(id, { workout: kept });
+  });
+}
+
 /** What the person sets when adding or changing a session in the week editor. */
 export interface SessionChange {
   activityTypeId: Id;

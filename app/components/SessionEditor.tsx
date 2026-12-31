@@ -9,12 +9,14 @@ import {
   getHousehold,
   intervalMinutes,
   intervalsOf,
+  roundsOf,
   addOwnSession,
   buildWorkout,
   editSession,
   recentWorkouts,
   removeSession,
   startWorkoutWith,
+  workoutOf,
   type Effort,
   type Exercise,
   type Id,
@@ -124,7 +126,7 @@ export function SessionEditor({
   // Built-in workouts with at least one usable exercise (the library always has some; own packs may add more).
   const build = (tpl: WorkoutTemplate) => {
     if (!exercises || !recent) return undefined;
-    const plain = buildWorkout(tpl, exercises, knowledgeRules, recent);
+    const plain = buildWorkout(tpl, exercises, knowledgeRules, recent, { level: profile.level });
     return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, gear) : plain;
   };
   const workouts = WORKOUT_TEMPLATES.map((tpl) => ({
@@ -141,7 +143,8 @@ export function SessionEditor({
   };
   const pick = (value: string) => {
     setWhat(value);
-    const min = timedMin(value);
+    const tpl = WORKOUT_TEMPLATES.find((x) => WORKOUT + x.id === value);
+    const min = timedMin(value) ?? (tpl && roundsOf(tpl, knowledgeRules)?.usual);
     if (min) times.setDuration(min);
   };
 
@@ -167,7 +170,7 @@ export function SessionEditor({
       if (!w?.built) return; // still loading
       change = {
         activityTypeId: w.tpl.activityTypeId,
-        workout: { templateId: w.tpl.id, exerciseIds: w.built.exerciseIds },
+        workout: workoutOf({ ...w.built, templateId: w.tpl.id }),
       };
     } else {
       change = { activityTypeId: what.slice(ACTIVITY.length) };

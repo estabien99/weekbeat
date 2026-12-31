@@ -72,6 +72,9 @@ export function answersOf(p: Programme): CoachAnswers {
 /** Activities a person can do with Freeletics or with a built-in workout, as they like (#155). */
 const BODYWEIGHT: ReadonlySet<Id> = new Set(['bodyweight-moderate', 'bodyweight-vigorous', 'bodyweight-circuit']);
 
+/** Workouts against the clock: they ask the same question (#349). Not in `COACH_RECORDING` on their own. */
+export const AGAINST_CLOCK: ReadonlySet<Id> = new Set(['hiit', 'hiit-moderate', 'amrap', 'emom', 'tabata']);
+
 /** What a watch may call a Coach session: strength training or intervals, as FIT can't tell bodyweight from weights. */
 export const COACH_RECORDING: ReadonlySet<Id> = new Set([
   ...BODYWEIGHT,
@@ -82,7 +85,7 @@ export const COACH_RECORDING: ReadonlySet<Id> = new Set([
 
 /**
  * How a planned session is done: with a built-in workout, with Freeletics, or not chosen yet (`open`, bodyweight
- * sessions only). Undefined for every other session: there is nothing to choose.
+ * sessions and workouts against the clock only). Undefined for every other session: there is nothing to choose.
  */
 export function meansOf(
   s: Pick<PlannedSession, 'activityTypeId' | 'programmeId' | 'coachId' | 'workout' | 'planDay'>,
@@ -91,7 +94,7 @@ export function meansOf(
   // A day of the person's own plan without exercises: nothing to choose, nothing to open.
   if (s.planDay) return undefined;
   if (s.programmeId || s.coachId) return 'coach';
-  return BODYWEIGHT.has(s.activityTypeId) ? 'open' : undefined;
+  return BODYWEIGHT.has(s.activityTypeId) || AGAINST_CLOCK.has(s.activityTypeId) ? 'open' : undefined;
 }
 
 const PLANNED: ReadonlySet<string> = new Set(['proposed', 'accepted', 'done']);

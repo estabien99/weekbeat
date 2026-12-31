@@ -1,5 +1,5 @@
 import { dayOf } from './ownPlan.ts';
-import { WORKOUT_TEMPLATES, gearOf } from '../workouts/index.ts';
+import { WORKOUT_TEMPLATES, gearOf, workoutOf } from '../workouts/index.ts';
 import { isPaused } from '../model/health.ts';
 import { occupied } from './week.ts';
 import type { ActivityType, I18nText, Id, IsoDateTime, PlannedSession } from '../model/types.ts';
@@ -233,9 +233,7 @@ export function replan(raw: PlanInput, req: ReplanRequest): ReplanOffer[] {
             en: `Just ${LAST_RESORT_MIN} minutes: ${name.en}, ${where.en}. That counts too.`,
           },
           status: 'proposed',
-          ...(option?.workout
-            ? { workout: { templateId: option.workout.templateId, exerciseIds: option.workout.exerciseIds } }
-            : {}),
+          ...(option?.workout ? { workout: workoutOf(option.workout) } : {}),
         },
       });
     }

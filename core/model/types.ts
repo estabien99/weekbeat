@@ -727,6 +727,9 @@ export interface Booking {
 }
 
 /** A built-in workout template (core/workouts): which muscle groups it works and with what. */
+/** What an exercise brings to a mixed workout (#349), from its category and muscle groups (`roleOf`). */
+export type MoveRole = 'power' | 'light' | 'upper' | 'legs' | 'core';
+
 export interface WorkoutTemplate {
   id: Id;
   name: I18nText;
@@ -748,7 +751,9 @@ export interface WorkoutTemplate {
   /** Few exercises, for a day with little time. */
   short?: true;
   /** Timed instead of counted (#230): one of these exercises per hard bout, with the times of the rule `ruleId`. */
-  timed?: { ruleId: Id; exerciseIds: readonly Id[] };
+  timed?: { ruleId: Id; exerciseIds?: readonly Id[]; mixes: readonly (readonly MoveRole[])[] };
+  /** Rounds with counted repetitions (#349): one exercise per role, the lengths and repetitions of the rule `ruleId`. */
+  rounds?: { ruleId: Id; mixes: readonly (readonly MoveRole[])[] };
   /** Only the person picks it, unless it is built around gear the household has (`Household.gear`). */
   byChoice?: true;
 }
@@ -756,6 +761,10 @@ export interface WorkoutTemplate {
 export interface SessionWorkout {
   templateId: Id;
   exerciseIds: Id[];
+  /** Repetitions per round, one for each exercise (workouts in rounds, #349). */
+  reps?: number[];
+  /** Rounds the person counted. */
+  rounds?: number;
 }
 
 /**
@@ -1228,6 +1237,16 @@ export interface IntervalsData {
   coolDownSec: number;
 }
 
+/** A workout in rounds (#349). `free`: as many rounds as the time allows; `minute`: a new exercise every minute. */
+export interface RoundsData {
+  clock: 'free' | 'minute';
+  /** Whole minutes to choose from. */
+  lengths: number[];
+  usual: number;
+  /** Repetitions per exercise of a round, from the hardest exercise to the easiest; the first set is the gentlest. */
+  reps: number[][];
+}
+
 interface RuleBase {
   id: Id;
   summary: I18nText;
@@ -1256,6 +1275,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'taper'; data: TaperData })
   | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
   | (RuleBase & { part: 'intervals'; data: IntervalsData })
+  | (RuleBase & { part: 'rounds'; data: RoundsData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

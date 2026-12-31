@@ -10,18 +10,23 @@ import {
   intervalMinutes,
   intervalPhases,
   intervalsOf,
+  minutePhases,
+  roundsOf,
+  saveRounds,
+  workoutOf,
   setSessionLength,
   setsOf,
   startSets,
   type Exercise,
   type Id,
-  type IntervalsData,
   type Lang,
   type WorkoutSuggestion,
+  type WorkoutTemplate,
 } from '../../core/index.ts';
 import { COACH_ACTIVITY, COACH_ID, meansOf } from '../../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { IntervalPlan, IntervalRun } from '../components/IntervalRun.tsx';
+import { RoundList, RoundsRun } from '../components/RoundsRun.tsx';
 import { FreeleticsSteps, FreshGroups, SwapExercise, WorkoutChoices } from '../components/SessionMeans.tsx';
 import { LastTime, WorkoutRun, type RunStep } from '../components/WorkoutRun.tsx';
 import { Chips } from '../components/ui/Chips.tsx';
@@ -82,7 +87,11 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   // The planned length, kept while a timed workout with its own length is tried out.
   const lengthBefore = useRef<number>(undefined);
   const finish = useCallback(() => setMode('finished'), []);
-  const suggestions = useWorkoutSuggestions(session, exercises);
+  const offers = useWorkoutSuggestions(session, exercises);
+  const suggestions = offers?.suggestions;
+  // Counted here until the session ends, then kept with it.
+  const [rounds, setRounds] = useState(0);
+  const [turn, setTurn] = useState(1);
   const means = session ? meansOf(session) : undefined;
   const ownDay = session ? dayTemplate(session) : undefined;
   const template = ownDay ?? WORKOUT_TEMPLATES.find((w) => w.id === session?.workout?.templateId);
@@ -184,13 +193,37 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   })();
 
   const intervals = template && intervalsOf(template, knowledgeRules);
-  const phases =
-    intervals &&
-    intervalPhases(
-      intervals,
-      list.map((e) => e.id),
+  const inRounds = template && roundsOf(template, knowledgeRules);
+  // Exercises the library no longer has are left out together with their repetitions.
+  const reps = inRounds
+    ? list.map((e) => {
+        const i = exerciseIds.indexOf(e.id);
+        return session.workout?.reps?.[i] ?? inRounds.reps[0]![i] ?? 1;
+      })
+    : [];
+  const ids = list.map((e) => e.id);
+  const phases = intervals
+    ? intervalPhases(intervals, ids)
+    : inRounds?.clock === 'minute'
+      ? minutePhases(ids, reps, session.durationMin)
+      : undefined;
+  const againstClock = !!intervals || !!inRounds;
+  const clockRule = knowledgeRules.find((r) => r.id === (template?.timed ?? template?.rounds)?.ruleId);
+
+  if (mode === 'run' && inRounds?.clock === 'free') {
+    return (
+      <RoundsRun
+        name={name}
+        minutes={session.durationMin}
+        list={list}
+        reps={reps}
+        rounds={rounds}
+        onRounds={setRounds}
+        heading={heading}
+        onEnd={finish}
+      />
     );
-  const intervalRule = knowledgeRules.find((r) => r.id === template?.timed?.ruleId);
+  }
 
   if (mode === 'run' && phases) {
     return <IntervalRun name={name} phases={phases} byId={byId} heading={heading} onEnd={finish} />;
@@ -226,6 +259,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           {t('workout.finishedTitle')}
         </h2>
         <p>{t('workout.finishedText', { name })}</p>
+        {rounds > 0 && <p className="round-count">{t('rounds.count', { count: rounds })}</p>}
         {withNumbers.length > 0 && (
           <section className="card stack" aria-labelledby="workout-numbers">
             <h3 id="workout-numbers">{t('workout.numbersTitle')}</h3>
@@ -246,6 +280,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
               type="button"
               className="cta"
               onClick={async () => {
+                if (inRounds?.clock === 'free') await saveRounds(db, session.id, rounds);
                 await completeSession(db, session.id);
                 location.hash = '#/';
               }}
@@ -253,7 +288,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
               {t('workout.log')}
             </button>
           )}
-          {!done && !phases && (
+          {!done && !againstClock && (
             <button type="button" className="ghost" onClick={() => setMode('run')}>
               {t('workout.backToSets')}
             </button>
@@ -270,23 +305,31 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const editable = session.status === 'accepted';
   // A day of the own plan is what it is; the plan is where to change it.
   const choosable = editable && !ownDay && (means !== 'coach' || session.activityTypeId === COACH_ACTIVITY.bodyweight);
-  // The clock decides how long a timed workout takes; anything else gets the planned length back.
-  const fitLength = async (times?: IntervalsData) => {
-    if (times) {
-      if (!phases) lengthBefore.current = session.durationMin;
-      await setSessionLength(db, session.id, intervalMinutes(times));
-    } else if (phases && lengthBefore.current) {
-      await setSessionLength(db, session.id, lengthBefore.current);
-    }
+  // The clock decides how long a timed workout takes, a workout in rounds has its usual length unless the planned one
+  // fits; anything else gets the planned length back.
+  const fitLength = async (tpl?: WorkoutTemplate) => {
+    const times = tpl && intervalsOf(tpl, knowledgeRules);
+    const numbers = tpl && roundsOf(tpl, knowledgeRules);
+    const planned = againstClock ? (lengthBefore.current ?? session.durationMin) : session.durationMin;
+    lengthBefore.current = planned;
+    const fits = numbers && planned >= Math.min(...numbers.lengths) && planned <= Math.max(...numbers.lengths);
+    const min = times ? intervalMinutes(times) : numbers && !fits ? numbers.usual : planned;
+    if (min !== session.durationMin) await setSessionLength(db, session.id, min);
   };
   const take = async (s: WorkoutSuggestion) => {
     const { template: tpl, built } = s;
-    await chooseMeans(db, session.id, {
-      activityTypeId: tpl.activityTypeId,
-      workout: { templateId: tpl.id, exerciseIds: built.exerciseIds },
-    });
-    await fitLength(intervalsOf(tpl, knowledgeRules));
+    await chooseMeans(db, session.id, { activityTypeId: tpl.activityTypeId, workout: workoutOf(built) });
+    await fitLength(tpl);
     setStatus(t('means.chosen', { name: tpl.name[lang] }));
+  };
+  const mixAgain = async () => {
+    if (!offers || !template) return;
+    await chooseMeans(db, session.id, {
+      activityTypeId: session.activityTypeId,
+      workout: workoutOf(offers.mix(template, exerciseIds, turn)),
+    });
+    setTurn(turn + 1);
+    setStatus(t('means.mixed'));
   };
   const swap = async (from: Exercise, to: Exercise) => {
     await chooseMeans(db, session.id, {
@@ -322,7 +365,8 @@ export function Workout({ sessionId }: { sessionId: Id }) {
   const suggestion = suggestions?.find((s) => s.template.id === template?.id);
   const shortRule = template?.short && knowledgeRules.find((r) => r.id === 'time-efficient-three-movements');
 
-  const preset = LENGTH_CHOICES.find((c) => c === session.durationMin);
+  const lengths = inRounds?.lengths ?? LENGTH_CHOICES;
+  const preset = lengths.find((c) => c === session.durationMin);
   return (
     <article aria-labelledby="workout-title" className="stack workout">
       {back}
@@ -356,7 +400,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
               <a href={OWN_PLAN_HASH}>{t('ownPlan.edit')}</a>
             </p>
           )}
-          {!done && suggestion && !phases && <FreshGroups groups={suggestion.fresh} />}
+          {!done && suggestion && !againstClock && <FreshGroups groups={suggestion.fresh} />}
           {shortRule && (
             <p className="muted small">
               {shortRule.summary[lang]} {t('means.shortNote')}{' '}
@@ -376,12 +420,12 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </div>
       )}
 
-      {!done && !phases && (
+      {!done && !intervals && (
         <section className="card stack" aria-labelledby="workout-length">
           <h3 id="workout-length">{t('workout.length')}</h3>
           <Segmented
             label={t('workout.length')}
-            options={LENGTH_CHOICES.map((c) => ({ value: c, text: t('today.minutes', { count: c }) }))}
+            options={lengths.map((c) => ({ value: c, text: t('today.minutes', { count: c }) }))}
             value={preset ?? 0}
             onChange={(v) => void saveLength(v)}
           />
@@ -417,16 +461,21 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </section>
       )}
 
-      {phases && (
+      {againstClock && (
         <>
           <section className="card stack" aria-labelledby="workout-plan">
-            <h3 id="workout-plan">{t('intervals.planTitle')}</h3>
-            <p>{t('intervals.hardHow')}</p>
-            <IntervalPlan phases={phases} byId={byId} />
-            {intervalRule && (
+            <h3 id="workout-plan">{t(phases ? 'intervals.planTitle' : 'rounds.one')}</h3>
+            <p>{t(!inRounds ? 'intervals.hardHow' : phases ? 'rounds.minuteHow' : 'rounds.how')}</p>
+            {inRounds ? <RoundList list={list} reps={reps} /> : phases && <IntervalPlan phases={phases} byId={byId} />}
+            {done && session.workout?.rounds !== undefined && (
+              <p className="round-count">{t('rounds.count', { count: session.workout.rounds })}</p>
+            )}
+            {inRounds && !done && <p>{t('rounds.warmUp')}</p>}
+            {editable && offers && <MixAgain onMix={() => void mixAgain()} />}
+            {clockRule && (
               <p className="muted small">
-                {intervalRule.summary[lang]}{' '}
-                <a href={intervalRule.source.url} target="_blank" rel="noopener noreferrer">
+                {clockRule.summary[lang]}{' '}
+                <a href={clockRule.source.url} target="_blank" rel="noopener noreferrer">
                   {t('intervals.source')}
                 </a>
               </p>
@@ -435,7 +484,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
           {stopNote}
         </>
       )}
-      {template && !phases && (
+      {template && !againstClock && (
         <>
           {!ownDay && (
             <section className="card stack" aria-labelledby="workout-dose">
@@ -481,6 +530,7 @@ export function Workout({ sessionId }: { sessionId: Id }) {
                 </li>
               ))}
             </ol>
+            {editable && !ownDay && offers && <MixAgain onMix={() => void mixAgain()} />}
           </section>
 
           {stopNote}
@@ -517,5 +567,17 @@ export function Workout({ sessionId }: { sessionId: Id }) {
         </button>
       ) : null}
     </article>
+  );
+}
+
+/** The same kind of workout with other exercises (#349), as often as the person likes. */
+function MixAgain({ onMix }: { onMix: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="actions">
+      <button type="button" onClick={onMix}>
+        {t('means.mix')}
+      </button>
+    </div>
   );
 }
