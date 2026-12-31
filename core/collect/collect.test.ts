@@ -215,8 +215,8 @@ describe('saving them', () => {
     await saveCollectGoal(db, 'p-a', number(), TODAY);
     await saveCollectGoal(db, 'p-a', year({ target: 2000 }), TODAY);
     expect((await me()).collectGoals).toEqual([year({ target: 2000 }), number()]);
-    await endCollectGoal(db, 'p-a', 'y');
-    await endCollectGoal(db, 'p-a', 'n');
+    await endCollectGoal(db, 'p-a', 'y', TODAY);
+    await endCollectGoal(db, 'p-a', 'n', TODAY);
     expect(await me()).toEqual(before);
   });
 

@@ -9,9 +9,9 @@ import {
   plugInJourney,
   rejoinPath,
   removeSnack,
+  reopenCollectGoal,
   restJourneys,
   rhythmPathOf,
-  saveCollectGoal,
   setBigGoal,
   wakeJourneys,
   type I18nText,
@@ -163,6 +163,8 @@ export interface TakenOut {
   undo: () => Promise<void>;
   /** Practice days that are free again. */
   freed?: number;
+  /** It was a goal of the person's, in front or waiting, and that is over now. */
+  endedAim?: boolean;
 }
 
 /** How to take a pad off the mixer; it gives back how to undo that. Pads without one stay or have their own page. */
@@ -202,14 +204,20 @@ export function unplugOf(pad: Pad, profile: Profile, today: string): (() => Prom
       // On the day itself it could not be set again.
       return pad.goal.date > today
         ? async () => {
+            // The day in front stays, and so does what it is called.
+            const name = (profile.aim?.kind === 'day' ? profile.aim.name : undefined) ?? pad.goal.name;
             await setBigGoal(db, profile.id, undefined, today);
-            return { undo: () => setBigGoal(db, profile.id, pad.goal, today) };
+            return { undo: () => setBigGoal(db, profile.id, { ...pad.goal, name }, today) };
           }
         : undefined;
     case 'collected':
       return async () => {
-        await endCollectGoal(db, profile.id, pad.progress.goal.id);
-        return { undo: () => saveCollectGoal(db, profile.id, pad.progress.goal, today) };
+        const { goal } = pad.progress;
+        const ended = await endCollectGoal(db, profile.id, goal.id, today);
+        return {
+          endedAim: ended.front !== undefined || ended.waiting.length > 0,
+          undo: () => reopenCollectGoal(db, profile.id, goal, ended, today),
+        };
       };
     default:
       return undefined;

@@ -2705,6 +2705,7 @@
     "end": "End goal",
     "endLabel": "End goal: {{name}}",
     "endAsk": "End “{{name}}”? Your entries stay, only the counting stops.",
+    "endsAim": "It is also one of your goals. That one is then over and listed under “Earlier goals”.",
     "full": "You can have up to {{max}} of these goals at once. End one if you would like a new one.",
     "name": {
       "km": "{{target}} km",
@@ -2927,6 +2928,7 @@
     "plugged": "Plugged in. It is part of it now.",
     "unplugged": "“{{name}}” is unplugged. What you have done stays.",
     "unpluggedGoal": "“{{name}}” is unplugged. Your sessions and sets stay.",
+    "endedAim": "The goal that goes with it is over too.",
     "rests": "“{{name}}” then rests and waits for you.",
     "ends": "The routine “{{name}}” then ends.",
     "resumes": "It goes on where you stopped.",

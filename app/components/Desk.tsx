@@ -247,7 +247,7 @@ export function Desk({
     });
   const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
     save(async () => {
-      const { undo, freed } = await go();
+      const { undo, freed, endedAim } = await go();
       const isGoal = pad.row === 'goals';
       clear();
       setUnplugged({
@@ -256,6 +256,7 @@ export function Desk({
             name: title(pad),
           }),
           freed ? t('mixer.freed') : '',
+          endedAim ? t('mixer.endedAim') : '',
         ]
           .join(' ')
           .trim(),

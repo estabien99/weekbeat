@@ -1,4 +1,5 @@
 import type { WeekbeatDB } from './db.ts';
+import { dayWith } from './bigGoal.ts';
 import { ValidationError, checkBigGoal } from './repo.ts';
 import type { Aim, AimKind, BigGoal, Id, IsoDate, PastAim, Profile, RegularActivity } from './types.ts';
 
@@ -48,7 +49,7 @@ function checked(aim: Aim, profile: Profile, today: IsoDate): Aim {
 
 /** Out of the front: a big day takes its distance along. */
 function stepBack({ aim, bigGoal }: Profile): Aim | undefined {
-  return aim?.kind === 'day' && bigGoal ? { ...aim, bigGoal } : aim;
+  return aim?.kind === 'day' && bigGoal ? { ...dayWith(aim, bigGoal), bigGoal } : aim;
 }
 
 /**
@@ -87,7 +88,8 @@ export function setAim(
   before: 'waits' | 'over' = 'waits',
 ): Promise<void> {
   return change(db, id, (profile) => {
-    const { bigGoal, ...next } = checked(aim, profile, today);
+    const { bigGoal, ...rest } = checked(aim, profile, today);
+    const next = rest.kind === 'day' && bigGoal ? dayWith(rest, bigGoal) : rest;
     const same = profile.aim?.id === aim.id;
     const old = same ? undefined : stepBack(profile);
     const waiting = (profile.waitingAims ?? []).filter((a) => a.id !== aim.id);

@@ -215,6 +215,8 @@ export interface Aim {
 
 export interface PastAim extends Aim {
   endedOn: IsoDate;
+  /** `number`: what it counted, once the number itself is gone from `collectGoals` (#322). */
+  collectGoal?: CollectGoal;
 }
 
 /** Something a person does anyway, e.g. walking the dog (#288). */

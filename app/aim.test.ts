@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import type { TFunction } from 'i18next';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AIM_KINDS, createHousehold, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
+import { AIM_KINDS, createHousehold, endCollectGoal, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim } from './aim.ts';
 import { journeys } from '../exercises/journeys/index.ts';
@@ -101,6 +101,43 @@ describe('the goal in front', () => {
     await saveAim(db, id, { ...draftOf(p.aim!, p), activityTypeId: 'jogging' }, TODAY, { old: p.aim });
     p = await me();
     expect(p.bigGoal).toBeUndefined();
+  });
+
+  it('stays on the new date when the day moved on its own page (#321)', async () => {
+    const JUNE = '2027-06-26';
+    await saveAim(db, id, { kind: 'day', until: lake.date, activityTypeId: 'cycling' }, TODAY);
+    await setBigGoal(db, id, lake, TODAY);
+    await setBigGoal(db, id, { ...lake, date: JUNE }, TODAY);
+    let old = leadingAim(await me())!;
+    expect(aimDue(old, await me(), '2027-06-13', none)).toBeUndefined();
+    await saveAim(db, id, { ...draftOf(old, await me()), name: 'Seerunde' }, TODAY, { old });
+    let p = await me();
+    expect(p).toMatchObject({ aim: { until: JUNE, name: 'Seerunde' }, bigGoal: { date: JUNE, name: 'Seerunde' } });
+    // Out of step from before: the date the weeks are planned for counts, also after the next change.
+    await db.profiles.update(id, { aim: { ...p.aim!, until: lake.date } });
+    old = leadingAim(await me())!;
+    expect(old.until).toBe(JUNE);
+    await saveAim(db, id, { ...draftOf(old, await me()), with: 'Kim' }, TODAY, { old });
+    p = await me();
+    expect([p.aim!.until, p.bigGoal!.date, p.aim!.with]).toEqual([JUNE, JUNE, 'Kim']);
+  });
+
+  it('keeps the name of a big goal from before when it changes here', async () => {
+    await setBigGoal(db, id, { ...lake, name: 'Seerunde' }, TODAY);
+    const old = leadingAim(await me())!;
+    const draft = draftOf(old, await me());
+    expect(draft.name).toBe('Seerunde');
+    await saveAim(db, id, draft, TODAY, { old });
+    expect(await me()).toMatchObject({ aim: { name: 'Seerunde' }, bigGoal: { name: 'Seerunde' } });
+  });
+
+  it('still says what a goal that is over counted (#322)', async () => {
+    await saveAim(db, id, { kind: 'number', counts: 'sessions', target: '50' }, TODAY);
+    const title = aimTitle((await me()).aim!, await me(), t, 'de');
+    expect(title).toContain('50');
+    await endCollectGoal(db, id, (await me()).collectGoals![0]!.id, TODAY);
+    const p = await me();
+    expect(aimTitle(p.pastAims![0]!, p, t, 'de')).toBe(title);
   });
 
   it('knows what is still missing', () => {

@@ -5388,6 +5388,45 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.locator('#aim-now')).toHaveText(tennis);
     await expect(waiting).toContainText('50');
 
+    // Ending the number ends the goal that counts by it, and says so first (#322).
+    await page.goto('/#/sammeln');
+    await page.getByRole('button', { name: t.collect.end, exact: false }).first().click();
+    await expect(page.getByText(t.collect.endsAim)).toBeVisible();
+    await check('41e-goal-number-end');
+    await page.getByRole('button', { name: t.common.removeConfirm }).click();
+    await expect(page.getByText(t.collect.ended)).toBeVisible();
+    await page.goto('/#/mein-ziel');
+    await expect(page.locator('#aim-now')).toHaveText(tennis);
+    await expect(waiting).toHaveCount(0);
+    await page.locator('summary', { hasText: t.aim.past }).click();
+    await expect(page.locator('details', { hasText: t.aim.past })).toContainText('50');
+    await check('41e-goal-past');
+
+    // A big day that moves on its own page moves here too, and stays moved (#321).
+    await page.getByRole('button', { name: t.aim.other }).click();
+    await wish('day').check();
+    await page.getByLabel(t.aim.which.day).fill('2027-02-20');
+    await page.getByLabel(t.aim.which.dayWith).selectOption('jogging');
+    await save();
+    await page.getByRole('link', { name: t.aim.addDistance }).click();
+    await page.getByLabel(t.bigGoal.km).fill('21');
+    await page.getByLabel(t.bigGoal.fromKm).fill('10');
+    await page.getByLabel(t.bigGoal.fromMin).fill('65');
+    await save();
+    await page.getByRole('button', { name: t.bigGoal.change }).click();
+    await page.getByLabel(t.bigGoal.date).fill('2027-03-20');
+    await save();
+    await page.goto('/#/mein-ziel');
+    await expect(page.locator('#aim-now')).toBeVisible();
+    await page.getByRole('button', { name: t.aim.adjust }).click();
+    await expect(page.getByLabel(t.aim.which.day)).toHaveValue('2027-03-20');
+    await page.getByLabel(t.aim.which.name).fill('Seelauf');
+    await save();
+    const moved = await firstRow<{ aim: { until: string }; bigGoal: { date: string; name: string } }>(page, 'profiles');
+    expect([moved.aim.until, moved.bigGoal.date, moved.bigGoal.name]).toEqual(['2027-03-20', '2027-03-20', 'Seelauf']);
+    await page.getByRole('button', { name: t.aim.frontLabel.replace('{{name}}', tennis) }).click();
+    await expect(page.locator('#aim-now')).toHaveText(tennis);
+
     // The questions once more: everything filled in, and only the change is saved.
     const before = await firstRow<object>(page, 'profiles');
     await page.getByRole('link', { name: t.aim.questions }).click();

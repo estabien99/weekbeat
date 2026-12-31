@@ -1,4 +1,4 @@
-import type { BigGoal, Id, IsoDate, KnowledgeRule, LoggedActivity, PlannedSession, Profile } from './types.ts';
+import type { Aim, BigGoal, Id, IsoDate, KnowledgeRule, LoggedActivity, PlannedSession, Profile } from './types.ts';
 import { roundKm } from './goals.ts';
 import { distanceOf } from './merge.ts';
 import { toIsoDate, weekOf } from '../week.ts';
@@ -21,6 +21,18 @@ export const trainingFor = (goal: Pick<BigGoal, 'activityTypeId'>): Id => family
 /** Whether an outing counts as one toward the goal. */
 export const leadsTo = (goal: Pick<BigGoal, 'activityTypeId'>, activityTypeId: Id | undefined): boolean =>
   activityTypeId !== undefined && familyOf(goal.activityTypeId).includes(activityTypeId);
+
+/**
+ * A day together with its distance (#321): both name the date, the sport and what it is called. The distance steers the
+ * weeks, so its date and sport count; a name of the goal's own comes first.
+ */
+export function dayWith(aim: Aim, big: BigGoal): Aim {
+  const day: Aim = { ...aim, until: big.date, activityTypeId: big.activityTypeId };
+  const name = aim.name ?? big.name;
+  if (name) day.name = name;
+  else delete day.name;
+  return day;
+}
 
 const dayDate = (d: IsoDate): Date => new Date(`${d}T12:00`);
 const mondayOf = (d: IsoDate): IsoDate => toIsoDate(weekOf(dayDate(d))[0]!);

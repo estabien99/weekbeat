@@ -283,7 +283,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     collectGoals: opt(arr(collectGoal)),
     aim: opt(obj(aimShape)),
     waitingAims: opt(arr(obj(aimShape))),
-    pastAims: opt(arr(obj({ ...aimShape, endedOn: isoDate }))),
+    pastAims: opt(arr(obj({ ...aimShape, endedOn: isoDate, collectGoal: opt(collectGoal) }))),
     regulars: opt(arr(obj({ id: nonEmpty, activityTypeId: nonEmpty, days: arr(weekday), durationMin: positive }))),
     otherWeeks: opt(
       arr(

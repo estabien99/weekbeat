@@ -247,8 +247,9 @@ function GoalForm({
     const l = longestKnown(activityTypeId, known);
     return l ? { fromKm: kmText(l.km, lang), fromMin: String(l.min) } : { fromKm: '', fromMin: '' };
   };
-  // The day in front already says what, when and how it is called (#288).
-  const day = goal || profile.aim?.kind !== 'day' ? undefined : profile.aim;
+  // The day in front already says what, when and how it is called (#288); one that has passed says nothing about the next.
+  const front = profile.aim?.kind === 'day' ? profile.aim : undefined;
+  const day = goal || (front?.until && front.until < today) ? undefined : front;
   const [f, setF] = useState(() => {
     const planned = activities.find((a) => a.id === day?.activityTypeId)?.id;
     const first = goal?.activityTypeId ?? planned ?? activities.find((a) => profile.hobbies.includes(a.id))?.id ?? '';
@@ -257,7 +258,7 @@ function GoalForm({
       activityTypeId: first,
       km: goal ? kmText(goal.distanceKm, lang) : '',
       date: goal?.date ?? day?.until ?? '',
-      name: goal?.name ?? day?.name ?? '',
+      name: (goal && front?.name) ?? goal?.name ?? day?.name ?? '',
       ...(goal && !old && !own.fromKm
         ? { fromKm: kmText(goal.from.distanceKm, lang), fromMin: String(goal.from.durationMin) }
         : own),
