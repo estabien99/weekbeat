@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import {
   addHobby,
   collectProgress,
+  dayWith,
   journeyProgress,
   plugInJourney,
   rhythmPathOf,
@@ -15,6 +16,7 @@ import {
   type IsoDate,
   type Lang,
   type LoggedActivity,
+  type PastAim,
   type Profile,
   type YearUnit,
 } from '../core/index.ts';
@@ -52,15 +54,12 @@ export interface AimDraft {
 
 /**
  * The goal that leads: the one the person put in front. While there is none, or they don't know yet, a big goal from its
- * own page leads; it gets an id only when something is done with it.
+ * own page leads; it gets an id only when something is done with it. A day says what its distance says (#321).
  */
 export function leadingAim(profile: Profile): Aim | undefined {
-  const { aim } = profile;
-  if (aim && aim.kind !== 'open') return aim;
-  const big = profile.bigGoal;
-  return big
-    ? { id: 'big', kind: 'day', since: big.since, until: big.date, activityTypeId: big.activityTypeId, bigGoal: big }
-    : aim;
+  const { aim, bigGoal: big } = profile;
+  if (aim && aim.kind !== 'open') return aim.kind === 'day' && big ? dayWith(aim, big) : aim;
+  return big ? dayWith({ id: 'big', kind: 'day', since: big.since, bigGoal: big }, big) : aim;
 }
 
 /** A big goal that steers the weeks next to another goal in front. */
@@ -72,11 +71,11 @@ export const besides = (profile: Profile): Aim | undefined =>
 const sportName = (id: Id | undefined, lang: Lang) => activityCatalogue.find((a) => a.id === id)?.name[lang];
 
 /** "Seerunde", "Besser werden: Tennis", "Handstand lernen": the goal in a few words. */
-export function aimTitle(aim: Aim, profile: Profile, t: TFunction, lang: Lang): string {
+export function aimTitle(aim: Aim & Pick<PastAim, 'collectGoal'>, profile: Profile, t: TFunction, lang: Lang): string {
   if (aim.name) return aim.name;
   const big = aim.bigGoal ?? (profile.aim?.id === aim.id && aim.kind === 'day' ? profile.bigGoal : undefined);
   if (big) return goalName(big, lang);
-  const number = aim.collectId && profile.collectGoals?.find((g) => g.id === aim.collectId);
+  const number = aim.collectGoal ?? profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (number) return collectName(t, lang, number);
   const what =
     aim.kind === 'skill'
@@ -221,7 +220,7 @@ export async function saveAim(
     const big = profile.bigGoal;
     const keeps =
       adopted && kind === 'day' && big && big.activityTypeId === about && d.until !== undefined
-        ? { bigGoal: { ...big, date: d.until } }
+        ? { bigGoal: { ...big, date: d.until, name: d.name?.trim() || undefined } }
         : { bigGoal: undefined };
     await setAim(
       db,

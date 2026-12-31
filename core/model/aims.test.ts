@@ -2,8 +2,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MAX_WAITING_AIMS, endAim, setAim, setRegulars } from './aims.ts';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
-import { createHousehold, saveCollectGoal, setBigGoal } from './repo.ts';
-import type { Aim, BigGoal, RegularActivity } from './types.ts';
+import { createHousehold, endCollectGoal, reopenCollectGoal, saveCollectGoal, setBigGoal } from './repo.ts';
+import type { Aim, BigGoal, CollectGoal, RegularActivity } from './types.ts';
 
 const TODAY = '2026-12-30';
 const LATER = '2027-01-10';
@@ -39,6 +39,7 @@ describe('one goal in front (#288)', () => {
       kind: 'day',
       since: TODAY,
       until: lake.date,
+      activityTypeId: 'cycling',
       name: 'Zum See',
       with: 'Kim',
     });
@@ -155,6 +156,122 @@ describe('one goal in front (#288)', () => {
     // A file from before still comes in.
     const old = { ...file, version: 27, tables: { ...file.tables, profiles: [{ ...before, aim: undefined }] } };
     await expect(importAll(other, old)).resolves.toBeUndefined();
+  });
+});
+
+describe('a day and its distance (#321)', () => {
+  const JUNE = '2027-06-26';
+
+  it('moves the day in front along when the big goal moves', async () => {
+    await setAim(db, id, day({ name: 'Seerunde', with: 'Kim' }), TODAY);
+    await setBigGoal(db, id, { ...lake, name: 'Bergtour', activityTypeId: 'hiking', date: JUNE }, TODAY);
+    let p = await me();
+    expect(p.aim).toEqual({
+      id: 'lake',
+      kind: 'day',
+      since: TODAY,
+      until: JUNE,
+      activityTypeId: 'hiking',
+      name: 'Bergtour',
+      with: 'Kim',
+    });
+    await setBigGoal(db, id, { ...lake, date: JUNE }, TODAY);
+    p = await me();
+    expect(p.aim).not.toHaveProperty('name');
+    // Ending the distance leaves the day.
+    await setBigGoal(db, id, undefined, TODAY);
+    expect(await me()).toMatchObject({ aim: { id: 'lake', until: JUNE } });
+    expect((await me()).bigGoal).toBeUndefined();
+  });
+
+  it('leaves a goal of another kind alone', async () => {
+    await setAim(db, id, aim({ until: '2027-03-01' }), TODAY);
+    const before = (await me()).aim;
+    await setBigGoal(db, id, lake, TODAY);
+    expect((await me()).aim).toEqual(before);
+  });
+
+  it('starts a new goal once the day has passed, and keeps the old one', async () => {
+    await setAim(db, id, day({ name: 'Seerunde' }), TODAY);
+    await setBigGoal(db, id, { ...lake, date: '2027-09-04' }, '2027-06-20');
+    const p = await me();
+    expect(p.aim).toMatchObject({ kind: 'day', since: '2027-06-20', until: '2027-09-04' });
+    expect(p.aim!.id).not.toBe('lake');
+    expect(p.pastAims).toMatchObject([
+      { id: 'lake', name: 'Seerunde', until: lake.date, bigGoal: lake, endedOn: '2027-06-20' },
+    ]);
+  });
+
+  it('puts the true date with a day that was out of step, waiting and back in front', async () => {
+    await setAim(db, id, day(), TODAY);
+    await db.profiles.update(id, { bigGoal: { ...lake, date: JUNE } });
+    await setAim(db, id, aim(), TODAY);
+    expect((await me()).waitingAims).toMatchObject([{ id: 'lake', until: JUNE, bigGoal: { date: JUNE } }]);
+    // One that waited without a date of its own gets the one of its distance.
+    await db.profiles.update(id, { waitingAims: [{ id: 'old', kind: 'day', since: TODAY, bigGoal: lake }] });
+    await setAim(db, id, (await me()).waitingAims![0]!, TODAY);
+    expect((await me()).aim).toMatchObject({ id: 'old', until: lake.date, activityTypeId: 'cycling' });
+  });
+});
+
+describe('a number and its goal (#322)', () => {
+  const fifty: CollectGoal = { id: 'n', kind: 'total', unit: 'sessions', target: 50, since: TODAY };
+  const counts = (over: Partial<Aim> = {}) => aim({ id: 'fifty', kind: 'number', collectId: 'n', ...over });
+  beforeEach(() => saveCollectGoal(db, id, fifty, TODAY));
+
+  it('ends the goal in front with its number, moves none up, and takes it back', async () => {
+    await setAim(db, id, aim(), TODAY);
+    await setAim(db, id, counts(), TODAY);
+    const before = await me();
+    const ended = await endCollectGoal(db, id, 'n', LATER);
+    const p = await me();
+    expect([p.aim, p.collectGoals, p.waitingAims?.map((a) => a.id)]).toEqual([undefined, undefined, ['fit']]);
+    expect(p.pastAims).toEqual([{ ...counts(), endedOn: LATER, collectGoal: fifty }]);
+    await reopenCollectGoal(db, id, fifty, ended, LATER);
+    expect(await me()).toEqual(before);
+  });
+
+  it('ends one that waits, and puts it back in its place', async () => {
+    for (const a of [aim({ id: 'a' }), counts(), aim({ id: 'b' }), aim({ id: 'c' })]) await setAim(db, id, a, TODAY);
+    const before = await me();
+    expect(before.waitingAims?.map((a) => a.id)).toEqual(['b', 'fifty', 'a']);
+    const ended = await endCollectGoal(db, id, 'n', LATER);
+    const p = await me();
+    expect([p.aim?.id, p.waitingAims?.map((a) => a.id)]).toEqual(['c', ['b', 'a']]);
+    // The rest can still come to the front.
+    await setAim(db, id, p.waitingAims![0]!, LATER);
+    await setAim(db, id, before.aim!, LATER);
+    await reopenCollectGoal(db, id, fifty, ended, LATER);
+    expect(await me()).toEqual(before);
+  });
+
+  it('lets the goal that came to the front meanwhile stay there', async () => {
+    await setAim(db, id, counts(), TODAY);
+    const ended = await endCollectGoal(db, id, 'n', LATER);
+    await setAim(db, id, aim(), LATER);
+    await reopenCollectGoal(db, id, fifty, ended, LATER);
+    const p = await me();
+    expect([p.aim?.id, p.waitingAims?.map((a) => a.id), p.pastAims]).toEqual(['fit', ['fifty'], undefined]);
+  });
+
+  it('keeps the number with a goal that was over before, also in the export file', async () => {
+    await setAim(db, id, counts(), TODAY);
+    await endAim(db, id, 'fifty', TODAY);
+    const before = await me();
+    const ended = await endCollectGoal(db, id, 'n', LATER);
+    const after = await me();
+    expect(after.pastAims).toEqual([{ ...counts(), endedOn: TODAY, collectGoal: fifty }]);
+    const other = new WeekbeatDB('aims-number-import');
+    await importAll(other, JSON.parse(JSON.stringify(await exportAll(db))));
+    expect(await other.profiles.get(id)).toEqual(after);
+    await reopenCollectGoal(db, id, fifty, ended, LATER);
+    expect(await me()).toEqual(before);
+  });
+
+  it('changes nothing for a number that is not there', async () => {
+    const before = await me();
+    expect(await endCollectGoal(db, id, 'none', TODAY)).toEqual({ waiting: [] });
+    expect(await me()).toEqual(before);
   });
 });
 

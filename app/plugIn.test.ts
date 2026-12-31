@@ -1,6 +1,14 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createHousehold, focusRun, pathById, saveCollectGoal, setBigGoal, type Profile } from '../core/index.ts';
+import {
+  createHousehold,
+  focusRun,
+  pathById,
+  saveCollectGoal,
+  setAim,
+  setBigGoal,
+  type Profile,
+} from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import { db } from './db.ts';
@@ -154,6 +162,37 @@ describe('plugging into the mixer (#230)', () => {
       await undo();
       expect((await desk()).pad(padId)).toEqual(before.pad(padId));
     }
+  });
+
+  it('ends the goal of a number with it, says so, and brings both back (#322)', async () => {
+    await saveCollectGoal(db, id, { id: 'n', kind: 'number', exerciseId: 'push-up', target: 900, since: today }, today);
+    await setAim(db, id, { id: 'a', kind: 'number', since: today, collectId: 'n' }, today);
+    const { pad, profile } = await desk();
+    const out = await unplugOf(pad('collect:n'), profile, today)!();
+    expect(out.endedAim).toBe(true);
+    expect((await db.profiles.get(id))!.aim).toBeUndefined();
+    await out.undo();
+    expect(await db.profiles.get(id)).toEqual(profile);
+  });
+
+  it('keeps what the day in front is called when its distance goes and comes back (#321)', async () => {
+    const lake = {
+      activityTypeId: 'mtb',
+      distanceKm: 60,
+      date: '2027-02-20',
+      from: { distanceKm: 25, durationMin: 100 },
+    };
+    await setBigGoal(db, id, lake, today);
+    await setAim(
+      db,
+      id,
+      { id: 'd', kind: 'day', since: today, name: 'Seerunde', bigGoal: { ...lake, since: today } },
+      today,
+    );
+    const { pad, profile } = await desk();
+    const { undo } = await unplugOf(pad('big'), profile, today)!();
+    await undo();
+    expect((await db.profiles.get(id))!.aim).toEqual(profile.aim);
   });
 
   it('leaves the weekly goal and what the person does where they are', async () => {

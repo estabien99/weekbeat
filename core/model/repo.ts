@@ -3,6 +3,7 @@ import type {
   FixedDate,
   ActivityMix,
   Availability,
+  Aim,
   BigGoal,
   CollectGoal,
   Equipment,
@@ -20,7 +21,7 @@ import type {
   WeeklyGoal,
 } from './types.ts';
 import { goalsChanged, isMix, sessionsAsked, validDistance } from './goals.ts';
-import { MAX_WEEKS, weeksTo } from './bigGoal.ts';
+import { MAX_WEEKS, dayWith, weeksTo } from './bigGoal.ts';
 import { GENRES, HOME_GEAR, HUMOURS } from './types.ts';
 
 /**
@@ -245,12 +246,72 @@ export async function saveCollectGoal(db: WeekbeatDB, id: Id, goal: CollectGoal,
   });
 }
 
-/** Ends such a goal; sessions and sets stay. */
-export async function endCollectGoal(db: WeekbeatDB, id: Id, goalId: Id): Promise<void> {
-  await db.transaction('rw', db.profiles, async () => {
-    const left = (await db.profiles.get(id))?.collectGoals?.filter((g) => g.id !== goalId);
+/** The goals that ended together with their number, and where each one stood. */
+export interface EndedWith {
+  front?: Id;
+  waiting: { id: Id; at: number }[];
+}
+
+/**
+ * Ends such a goal; sessions and sets stay. A goal in front or waiting that counts by it is over as well (#322), and
+ * none moves up. Goals that are over keep the number, so they can still say what they were.
+ */
+export async function endCollectGoal(db: WeekbeatDB, id: Id, goalId: Id, today: IsoDate): Promise<EndedWith> {
+  return db.transaction('rw', db.profiles, async () => {
+    const profile = await db.profiles.get(id);
+    const goal = profile?.collectGoals?.find((g) => g.id === goalId);
+    if (!profile || !goal) return { waiting: [] };
+    const { aim, waitingAims = [], pastAims = [] } = profile;
+    const counts = (a: Aim | undefined): a is Aim => a?.collectId === goalId;
+    const waiting = waitingAims.flatMap((a, at) => (counts(a) ? [{ id: a.id, at }] : []));
+    const left = profile.collectGoals!.filter((g) => g.id !== goalId);
+    const still = waitingAims.filter((a) => !counts(a));
+    const past = [
+      ...pastAims.map((a) => (counts(a) ? { ...a, collectGoal: goal } : a)),
+      ...[aim, ...waitingAims].filter(counts).map((a) => ({ ...a, endedOn: today, collectGoal: goal })),
+    ];
     // Dexie removes properties updated to undefined.
-    await db.profiles.update(id, { collectGoals: left?.length ? left : undefined });
+    await db.profiles.update(id, {
+      collectGoals: left.length ? left : undefined,
+      aim: counts(aim) ? undefined : aim,
+      waitingAims: still.length ? still : undefined,
+      pastAims: past.length ? past : undefined,
+    });
+    return { ...(counts(aim) ? { front: aim.id } : {}), waiting };
+  });
+}
+
+/** Takes `endCollectGoal` back: the number counts again, and its goals stand where they stood. */
+export async function reopenCollectGoal(
+  db: WeekbeatDB,
+  id: Id,
+  goal: CollectGoal,
+  { front, waiting }: EndedWith,
+  today: IsoDate,
+): Promise<void> {
+  await db.transaction('rw', db.profiles, async () => {
+    await saveCollectGoal(db, id, goal, today);
+    const { aim, waitingAims = [], pastAims = [] } = (await db.profiles.get(id))!;
+    const back = new Map<Id, Aim>();
+    const past = pastAims.flatMap((a) => {
+      if (a.collectId !== goal.id) return [a];
+      // The number is back, so nothing has to remember it.
+      const { endedOn, ...own } = a;
+      delete own.collectGoal;
+      if (a.id !== front && !waiting.some((w) => w.id === a.id)) return [{ ...own, endedOn }];
+      back.set(a.id, own);
+      return [];
+    });
+    const first = front === undefined ? undefined : back.get(front);
+    const list = [...waitingAims];
+    for (const { id: aimId, at } of waiting) if (back.has(aimId)) list.splice(at, 0, back.get(aimId)!);
+    // Another goal went in front meanwhile: it stays there.
+    if (first && aim) list.unshift(first);
+    await db.profiles.update(id, {
+      aim: aim ?? first,
+      waitingAims: list.length ? list : undefined,
+      pastAims: past.length ? past : undefined,
+    });
   });
 }
 
@@ -265,9 +326,29 @@ export function checkBigGoal(goal: Omit<BigGoal, 'since'>, today: IsoDate): void
     throw new ValidationError('bigGoalFrom', 'The longest outing needs kilometres and whole minutes');
 }
 
+/** What a new, changed or ended distance means for the day in front. */
+function dayAlong(
+  { pastAims = [] }: Profile,
+  front: Aim,
+  old: BigGoal | undefined,
+  big: BigGoal | undefined,
+  today: IsoDate,
+): Partial<Profile> {
+  const day = old ? dayWith(front, old) : front;
+  // Without its distance the day stays.
+  if (!big) return { aim: day };
+  if (!day.until || day.until >= today) return { aim: dayWith({ ...day, name: undefined }, big) };
+  return {
+    aim: dayWith({ id: newId(), kind: 'day', since: today }, big),
+    pastAims: [...pastAims, { ...day, ...(old ? { bigGoal: old } : {}), endedOn: today }],
+  };
+}
+
 /**
  * Sets the person's big goal (#230), or ends it; what was planned and done stays as it is. `since` keeps the day of a
  * longest outing that was not entered anew, so that changing the name does not make an old number recent (#258).
+ * A day in front goes along with it (#321). Once that day has passed, the next big goal is a new one, and the old one is
+ * over.
  */
 export async function setBigGoal(
   db: WeekbeatDB,
@@ -278,17 +359,21 @@ export async function setBigGoal(
   if (goal) checkBigGoal(goal, today);
   const name = goal?.name?.trim();
   await db.transaction('rw', db.profiles, async () => {
-    if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+    const profile = await db.profiles.get(id);
+    if (!profile) throw new ValidationError('profile', 'Unknown profile');
+    const big = goal && {
+      ...(name ? { name } : {}),
+      activityTypeId: goal.activityTypeId,
+      distanceKm: goal.distanceKm,
+      date: goal.date,
+      from: goal.from,
+      since: goal.since ?? today,
+    };
+    const { aim, bigGoal: old } = profile;
     // Dexie removes properties updated to undefined.
     await db.profiles.update(id, {
-      bigGoal: goal && {
-        ...(name ? { name } : {}),
-        activityTypeId: goal.activityTypeId,
-        distanceKm: goal.distanceKm,
-        date: goal.date,
-        from: goal.from,
-        since: goal.since ?? today,
-      },
+      bigGoal: big,
+      ...(aim?.kind === 'day' ? dayAlong(profile, aim, old, big, today) : {}),
     });
   });
 }

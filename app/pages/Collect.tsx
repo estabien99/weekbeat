@@ -154,6 +154,7 @@ function GoalCard({
   const [error, setError] = useState('');
   const { goal, done, reached, state } = progress;
   const name = collectName(t, lang, goal);
+  const isAim = [profile.aim, ...(profile.waitingAims ?? [])].some((a) => a?.collectId === goal.id);
   const paused = isPaused(profile, today);
   const running = state === 'running' && !reached;
   const change = async (e: FormEvent) => {
@@ -217,10 +218,10 @@ function GoalCard({
         </form>
       ) : open === 'end' ? (
         <ConfirmRemove
-          text={t('collect.endAsk', { name })}
+          text={[t('collect.endAsk', { name }), isAim ? t('collect.endsAim') : ''].join(' ').trim()}
           onNo={() => setOpen(undefined)}
           onYes={async () => {
-            await endCollectGoal(db, profile.id, goal.id);
+            await endCollectGoal(db, profile.id, goal.id, today);
             onDone(t('collect.ended'));
           }}
         />

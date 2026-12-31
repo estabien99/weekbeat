@@ -2703,6 +2703,7 @@
     "end": "Ziel beenden",
     "endLabel": "Ziel beenden: {{name}}",
     "endAsk": "„{{name}}“ beenden? Deine Einträge bleiben, nur das Mitzählen hört auf.",
+    "endsAim": "Es ist auch eins deiner Ziele. Das ist dann vorbei und steht unter „Frühere Ziele“.",
     "full": "Mehr als {{max}} Sammelziele gehen nicht gleichzeitig. Beende eines, wenn du ein neues möchtest.",
     "name": {
       "km": "{{target}} km",
@@ -2925,6 +2926,7 @@
     "plugged": "Eingesteckt. Es ist jetzt dabei.",
     "unplugged": "„{{name}}“ ist ausgesteckt. Was du geschafft hast, bleibt.",
     "unpluggedGoal": "„{{name}}“ ist ausgesteckt. Deine Einheiten und Sätze bleiben.",
+    "endedAim": "Das Ziel dazu ist damit vorbei.",
     "rests": "„{{name}}“ ruht dann und wartet auf dich.",
     "ends": "Die Routine „{{name}}“ endet dann.",
     "resumes": "Es geht da weiter, wo du aufgehört hast.",
