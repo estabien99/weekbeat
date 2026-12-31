@@ -97,21 +97,21 @@
   font-weight: 700;
 }
 /* "When?" on a record: seven days to tap; the dot says which are picked, not only the colour. */
-.desk .when {
+.when {
   display: grid;
   gap: 8px;
 }
-.desk .when h5 {
+.when h5 {
   margin: 0;
   color: inherit;
   font-size: 1rem;
 }
 .when-days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(44px, 2.75rem), 1fr));
   gap: 4px;
 }
-:root[data-theme] .desk .mixer-lcd .when-days button {
+:root[data-theme] :is(.desk .mixer-lcd, .routine-waits) .when-days button {
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -121,6 +121,13 @@
 :root[data-theme] .desk .mixer-lcd .when-days button[aria-pressed='true'] {
   background: var(--lcd-ink);
   color: var(--lcd);
+}
+:root[data-theme] .routine-waits .when-days button[aria-pressed='true'] {
+  outline: 3px solid var(--mark);
+  outline-offset: -3px;
+}
+.when p {
+  margin: 0;
 }
 .break-days {
   list-style: none;

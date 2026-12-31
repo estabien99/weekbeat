@@ -12,6 +12,8 @@ export interface DayLine {
   /** The same picture as everywhere else in the app (#339). */
   cover?: Cover;
   activityTypeId?: Id;
+  /** The routine it belongs to (#345). */
+  routine?: string;
   /** A short exercise or break: small next to the sessions. */
   small?: boolean;
   /** Practises the skill being learned. */

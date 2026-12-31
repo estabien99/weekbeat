@@ -358,6 +358,12 @@
 .week-pads .brings {
   grid-column: 2 / -1;
 }
+.week-pads .lane-routine {
+  grid-column: 2 / -1;
+}
+.week-pads .pad-name:has(.lane-routine) .record-cover {
+  grid-row: span 3;
+}
 .week-pads .lane-stands {
   max-width: 11em;
   text-align: right;

@@ -2126,6 +2126,12 @@
     "can": "Das kannst du jetzt: {{name}}.",
     "opened": "Neu offen: {{name}}."
   },
+  "routine": {
+    "day": "{{name}} am {{day}} um {{time}} Uhr, {{count}} Min.",
+    "noDay": "Gerade passt kein Tag von selbst. Wähl einfach einen aus.",
+    "waits": "Eingesteckt, aber noch ohne Tage. So könnte es losgehen:",
+    "of": "Gehört zu: {{name}}"
+  },
   "when": {
     "title": "Welche Tage?",
     "calendar": "Dein Kalender schlägt vor: {{days}}.",

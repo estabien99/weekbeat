@@ -100,6 +100,7 @@ export function WeekPads({
               {first?.cover && <RecordCover record={first.cover} />}
               <span className="lane-name">{shortName(lane.name)}</span>
               <span className="lane-stands">{stands(lane)}</span>
+              {first?.routine && <span className="lane-routine">{t('routine.of', { name: first.routine })}</span>}
               {first && <Brings effects={effects(first)} goal={helps(first)} />}
             </li>
           );

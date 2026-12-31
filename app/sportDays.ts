@@ -12,6 +12,7 @@ import {
   type Id,
   type IsoDate,
   type NowOffer,
+  type PlanInput,
   type Profile,
 } from '../core/index.ts';
 import { db } from './db.ts';
@@ -37,7 +38,17 @@ export interface SportDay {
 
 /** A time and length for the sport on that day, whatever the usual times are: they only steer the automatic plan. */
 export async function sportDay(profile: Profile, activityTypeId: Id, on: IsoDate, now: string): Promise<SportDay> {
-  const input = await loadPlanInput(toIsoDate(weekOf(new Date(`${on}T12:00`))[0]!), now);
+  return findTime(
+    await loadPlanInput(toIsoDate(weekOf(new Date(`${on}T12:00`))[0]!), now),
+    profile,
+    activityTypeId,
+    on,
+    now,
+  );
+}
+
+/** The same in a week that is loaded already. */
+export function findTime(input: PlanInput, profile: Profile, activityTypeId: Id, on: IsoDate, now: string): SportDay {
   const times = startsOn(input, { profileId: profile.id, date: on, now });
   const found = times.map((time) =>
     timeNow(input, { profileId: profile.id, now: `${on}T${time}`, minutes: ROOM_MIN, plan: true, activityTypeId }),
@@ -84,6 +95,24 @@ export async function suggestSportDay(
   return undefined;
 }
 
+/** Puts sessions on their days and returns them; they stand in the week from now on. */
+export async function putSessions(profileId: Id, activityTypeId: Id, days: readonly SportDay[]): Promise<Id[]> {
+  const added: Id[] = [];
+  for (const d of days)
+    added.push(
+      d.offer
+        ? await takeNow(db, d.offer)
+        : (
+            await addOwnSession(db, profileId, {
+              activityTypeId,
+              start: `${d.on}T${d.time}`,
+              durationMin: d.durationMin,
+            })
+          ).id,
+    );
+  return added;
+}
+
 /** Puts a sport on the stage and on the picked days, all or nothing; undo leaves everything as it was. */
 export async function plugSportOn(
   activity: ActivityType,
@@ -94,19 +123,7 @@ export async function plugSportOn(
   return db.transaction('rw', db.profiles, db.plannedSessions, async () => {
     const before = (await db.profiles.get(profile.id))!;
     const pad = await plugSport(activity, amount, before);
-    const added: Id[] = [];
-    for (const d of days)
-      added.push(
-        d.offer
-          ? await takeNow(db, d.offer)
-          : (
-              await addOwnSession(db, profile.id, {
-                activityTypeId: activity.id,
-                start: `${d.on}T${d.time}`,
-                durationMin: d.durationMin,
-              })
-            ).id,
-      );
+    const added = await putSessions(profile.id, activity.id, days);
     const undo = () =>
       db.transaction('rw', db.profiles, db.plannedSessions, db.loggedActivities, async () => {
         for (const id of added) await removeSession(db, id);

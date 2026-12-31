@@ -29,7 +29,7 @@ import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
 import { padText } from '../mixerText.ts';
 import { isPlain } from '../plain.ts';
 import { useTrackBell } from '../pairs.ts';
-import { plugIn, unplugOf, type Pluggable, type Practice } from '../plugIn.ts';
+import { plugIn, unplugOf, type Pluggable, type Practice, type Sessions } from '../plugIn.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { coverOfPad } from '../padCover.ts';
 import { roleOf } from '../shelves.ts';
@@ -49,6 +49,7 @@ import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
+import { RoutineWaits } from './RoutineWaits.tsx';
 import { StepSet } from './StepSet.tsx';
 import { useWeekChallenges } from '../useWeekChallenges.ts';
 import { TourPicture } from './TourCard.tsx';
@@ -279,14 +280,14 @@ export function Desk({
     const names = on.map((d) => day.format(new Date(`${d}T12:00`)));
     return names.length > 0 ? { days: new Intl.ListFormat(localeOf(lang)).format(names) } : {};
   };
-  const plug = (record: Pluggable, when?: Practice) =>
+  const plug = (record: Pluggable, when?: Practice, sessions?: Sessions) =>
     save(async () => {
-      const { pad, undo } = await plugIn(record, profile.id, today, when);
+      const { pad, undo } = await plugIn(record, profile.id, today, when, sessions);
       land(pad);
       setPlugged({
         pad,
         undo,
-        ...daysText(when?.on ?? []),
+        ...daysText(when?.on ?? sessions?.days.map((d) => d.on) ?? []),
       });
     });
   const takeOut = (pad: Pad, go: NonNullable<ReturnType<typeof unplugOf>>) =>
@@ -593,6 +594,9 @@ export function Desk({
                 {shown.kind === 'rhythm' && shown.id === 'breaks' && !isPaused(profile, today) && (
                   <BreakPlan profile={profile} today={today} world={world} enrollment={shown.enrollment} />
                 )}
+                {shown.kind === 'rhythm' && shown.id !== 'breaks' && !isPaused(profile, today) && (
+                  <RoutineWaits onStage profile={profile} today={today} />
+                )}
                 {shown.kind === 'skill' ? (
                   <StepSet profile={profile} today={today}>
                     {backOut(shown)}
@@ -663,7 +667,7 @@ export function Desk({
           bar={bar}
           asked={asked}
           onAsk={ask}
-          onPlug={(r, when) => void plug(r, when)}
+          onPlug={(r, when, sessions) => void plug(r, when, sessions)}
           onSport={(activity, amount, days) =>
             void save(async () => {
               const { pad, undo } = await plugSportOn(activity, amount, profile, days);

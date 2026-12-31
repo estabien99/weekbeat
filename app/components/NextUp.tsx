@@ -1,10 +1,9 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Lang, PlannedSession } from '../../core/index.ts';
-import { activityCatalogue } from '../../knowledge/index.ts';
 import { dayHash } from '../askHash.ts';
 import type { Effect } from '../brings.ts';
-import { sportRecord } from '../crate.ts';
+import type { CrateRecord } from '../crate.ts';
 import { sessionName } from '../sessionName.ts';
 import { Brings } from './ui/Brings.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
@@ -15,19 +14,23 @@ export function NextUp({
   when,
   effects,
   goal,
+  cover,
+  routine,
 }: {
   session: PlannedSession;
   when: string;
   effects: readonly Effect[];
   goal: boolean;
+  cover?: CrateRecord | undefined;
+  /** The routine it belongs to. */
+  routine?: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
-  const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
   return (
     <section className="card next-up" aria-labelledby={id}>
-      {activity && <RecordCover record={sportRecord(activity)} />}
+      {cover && <RecordCover record={cover} />}
       <div>
         <p className="eyebrow">{when}</p>
         <h3 id={id}>
@@ -36,6 +39,7 @@ export function NextUp({
         <p>
           {t('today.minutes', { count: s.durationMin })} <Brings effects={effects} goal={goal} />
         </p>
+        {routine && <p className="small">{t('routine.of', { name: routine })}</p>}
       </div>
     </section>
   );

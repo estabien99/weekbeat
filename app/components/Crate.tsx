@@ -26,7 +26,7 @@ import { localIso } from '../otherWeek.ts';
 import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
-import { plugNotes, pluggable, type Pluggable, type Practice } from '../plugIn.ts';
+import { plugNotes, pluggable, type Pluggable, type Practice, type Sessions } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
 import type { SportAmount } from '../sport.ts';
 import type { SportDay } from '../sportDays.ts';
@@ -34,7 +34,9 @@ import { useRecordDrag } from '../useRecordDrag.ts';
 import { sessionName } from '../sessionName.ts';
 import { whenBreaks, whenDays } from '../whenDays.ts';
 import { useBreakDays } from '../useBreakDays.ts';
+import { useRoutineDays } from '../useRoutineDays.ts';
 import { BreakDays } from './BreakDays.tsx';
+import { RoutineSessions } from './RoutineSessions.tsx';
 import { AskedSport, SportPicker } from './SportRecord.tsx';
 import { WhenDays } from './WhenDays.tsx';
 import { WeekChallenges } from './WeekChallenges.tsx';
@@ -69,7 +71,7 @@ export function Crate({
   /** The record pulled out. */
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
-  onPlug: (record: Pluggable, when?: Practice) => void;
+  onPlug: (record: Pluggable, when?: Practice, sessions?: Sessions) => void;
   onSport: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   /** A record is in the hand, maybe over the stage already. */
   onDrag: (drag: { item: CrateRecord; over: boolean } | undefined) => void;
@@ -240,7 +242,7 @@ function Asked({
   world: PathWorld;
   data: Awaited<ReturnType<typeof loadJourneyData>>;
   bars: readonly WeekBar[];
-  onPlug: (record: Pluggable, when?: Practice) => void;
+  onPlug: (record: Pluggable, when?: Practice, sessions?: Sessions) => void;
   onBack: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -262,6 +264,12 @@ function Asked({
   // Breaks from before make room, so every day is free.
   const breaks = plug?.kind === 'routine' ? whenBreaks(plug.path, profile, today, []) : undefined;
   const breakState = useBreakDays(breaks);
+  const routine = useRoutineDays(
+    profile,
+    today,
+    plug?.kind === 'routine' && !breaks ? plug.path.steps[0]?.goal : undefined,
+    world,
+  );
   const on = chosen ?? when?.suggested ?? [];
   const goal = goalOffers(profile, today).some((r) => r.id === record.id);
   const askLabel = ({ session }: CrateRecord & { kind: 'meet' }) =>
@@ -317,6 +325,7 @@ function Asked({
         />
       )}
       {breaks && <BreakDays profile={profile} when={breaks} state={breakState} />}
+      <RoutineSessions profile={profile} today={today} state={routine} />
       {notes.map((n) => (
         <p key={n}>{n}</p>
       ))}
@@ -326,7 +335,16 @@ function Asked({
           <button
             type="button"
             className="main"
-            onClick={() => onPlug(plug, when ? { exerciseId: when.exercise.id, on: [...on].sort() } : breakState.value)}
+            disabled={routine.busy}
+            onClick={() =>
+              onPlug(
+                plug,
+                when ? { exerciseId: when.exercise.id, on: [...on].sort() } : breakState.value,
+                routine.activityTypeId && routine.days.length > 0
+                  ? { activityTypeId: routine.activityTypeId, days: routine.days }
+                  : undefined,
+              )
+            }
           >
             {t('mixer.plugIn')}
           </button>
