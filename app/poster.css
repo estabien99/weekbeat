@@ -167,65 +167,111 @@
   background: transparent;
 }
 
-/* Woche is the line-up: one act per line. */
-:root[data-theme='poster'] .week-rows {
-  gap: 0;
-  border-top: 5px solid var(--line);
+/* Woche is the line-up: every record an act, its days stamped below. */
+:root[data-theme='poster'] .week-pads {
+  gap: 0 4px;
 }
-:root[data-theme='poster'] .week-rows > li {
-  gap: 0;
-  border-bottom: 3px solid var(--line);
+:root[data-theme='poster'] .week-pads .strip-name {
+  font: 400 min(1.25rem, 6vw) / 1.2 var(--font-name);
+  text-transform: uppercase;
 }
-:root[data-theme='poster'] .strip-day {
-  min-height: 60px;
-  padding: 10px 6px;
-  border: 0;
+:root[data-theme='poster'] .week-pads .strip-name::before {
+  width: 100%;
+  height: 5px;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
-:root[data-theme='poster'] .strip-day .strip-name {
-  font: 400 1.35rem/1.1 var(--font-name);
-  text-transform: uppercase;
-  color: inherit;
+:root[data-theme='poster'] .week-pads .today .strip-name::before {
+  background: var(--hot);
 }
-:root[data-theme='poster'] .strip-title {
-  display: block;
-  font: 400 clamp(1.7rem, 8cqi, 2.8rem) / 1.12 var(--font-name);
+:root[data-theme='poster'] .week-pads .strip-day[aria-pressed='true'] .strip-name span {
+  padding: 1px min(6px, 0.8vw);
+  border-radius: 0;
+  outline: 0;
+}
+:root[data-theme='poster'] .week-pads .strip-day.today[aria-pressed='true'] .strip-name span {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+:root[data-theme='poster'] .week-pads > .pad-name {
+  margin-top: 6px;
+  padding: 10px 0 8px;
+  border-top: 3px solid var(--line);
+}
+:root[data-theme='poster'] .week-pads > .pad-name:is(.sessions, .short-ones) {
+  border-top-width: 6px;
+}
+:root[data-theme='poster'] .week-pads .lane-name {
+  font: 400 clamp(1.5rem, 7vw, 2.2rem) / 1.12 var(--font-name);
   text-transform: uppercase;
 }
-:root[data-theme='poster'] .strip-info {
+/* The support acts are printed smaller. */
+:root[data-theme='poster'] .week-pads > .short-ones ~ .pad-name .lane-name,
+:root[data-theme='poster'] .week-pads > .short-ones .lane-name {
+  font-size: 1.35rem;
+}
+:root[data-theme='poster'] .week-pads .lane-stands {
   font-weight: 700;
 }
-:root[data-theme='poster'] .strip-line .day-mark {
-  display: none;
+:root[data-theme='poster'] :is(.week-pads, .pads-key) .day-mark.planned {
+  border: 4px solid var(--line);
 }
-:root[data-theme='poster'] .strip-line.done .strip-info {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 1px 8px;
-  background: var(--hot);
-  color: var(--on-hot);
-  font: 400 1rem/1.4 var(--font-name);
-  text-transform: uppercase;
-  transform: rotate(-3deg);
+:root[data-theme='poster'] :is(.week-pads, .pads-key) .day-mark:is(.possible, .open) {
+  border: 3px dashed var(--line);
 }
-:root[data-theme='poster'] .strip-day.today {
-  --muted: var(--on-hot);
-  background: var(--hot);
-  color: var(--on-hot);
+:root[data-theme='poster'] :is(.week-pads, .pads-key) .day-mark.free {
+  border: 0;
+  background: var(--pad-free);
 }
-:root[data-theme='poster'] .strip-day.today .strip-line.done .strip-info {
-  background: var(--on-hot);
-  color: var(--hot);
+:root[data-theme='poster'] .week-pads .day-mark.off {
+  border: 0;
+  background: linear-gradient(var(--line), var(--line)) center / 12px 3px no-repeat;
+  opacity: 0.45;
 }
-:root[data-theme='poster'] .strip-day[aria-pressed='true'] {
-  box-shadow: inset 10px 0 0 var(--mark);
-  padding-left: 20px;
+/* Played: the stamp sits a little crooked, and still inside its day. */
+:root[data-theme='poster'] .week-pads .day-mark.done {
+  justify-self: center;
+  width: calc(100% - 8px);
+  margin-inline: auto;
+  transform: rotate(-5deg);
 }
+:root[data-theme='poster'] .week-pads .pad:not(.short) .day-mark.done svg {
+  width: 26px;
+  height: 26px;
+}
+:root[data-theme='poster'] .week-pads .now .day-mark.planned {
+  background: linear-gradient(var(--hot), var(--hot)) center / 40% 40% no-repeat;
+}
+/* The name has the whole line; how it stands comes below. */
+:root[data-theme='poster'] .week-pads .lane-stands {
+  grid-column: 2 / -1;
+  max-width: none;
+  text-align: left;
+}
+:root[data-theme='poster'] .week-pads .record-cover {
+  grid-row: span 3;
+  align-self: start;
+}
+:root[data-theme='poster'] .lane-waits {
+  padding-top: 12px;
+  border-top: 3px solid var(--line);
+}
+/* A long name takes the whole line, and the answers stand below it. */
+:root[data-theme='poster'] .lane-waits strong {
+  flex-basis: 10em;
+}
+
 :root[data-theme='poster'] section.day {
+  margin-top: 18px;
   padding: 12px 0 16px;
   border: 0;
+  border-top: 6px solid var(--line);
   background: transparent;
+}
+:root[data-theme='poster'] section.day .day-name {
+  font: 400 1.7rem/1.15 var(--font-name);
+  text-transform: uppercase;
 }
 :root[data-theme='poster'] .session {
   border: 0;
@@ -262,4 +308,72 @@
   :root[data-theme='poster'] .tabbar a {
     min-height: 64px;
   }
+}
+
+/* The goal is the headline, its bars and songs are printed blocks (#359). */
+:root[data-theme='poster'] {
+  --effect-ink: var(--line);
+}
+:root[data-theme='poster'] .aim-line strong {
+  font: 400 1.7rem/1.15 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .aim-line p > :first-child {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+:root[data-theme='poster'] .aim-bar strong {
+  font: 400 1.05rem/1.2 var(--font-name);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] :is(.aim-blocks > span, .song-pad:not(.finale), .songs > li) {
+  border-radius: 0;
+}
+:root[data-theme='poster'] .song-pad {
+  --mark: var(--hot);
+  border-width: 3px;
+}
+:root[data-theme='poster'] .songs strong {
+  font: 400 1.4rem/1.15 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .songs > .now {
+  outline: 0;
+  border-left: 10px solid var(--hot);
+  background: var(--surface-2);
+}
+:root[data-theme='poster'] :is(#aim-now, .gap-card h3, .next-up h3) {
+  font: 400 1.7rem/1.15 var(--font-name);
+  text-transform: uppercase;
+}
+:root[data-theme='poster'] .gap-card {
+  border: 3px dashed var(--line);
+}
+
+/* The covers in the inks of the poster. */
+:root[data-theme='poster'] .record-cover {
+  border-color: var(--line);
+  border-radius: 0;
+}
+:root[data-theme='poster'] .record-cover.ground-0 {
+  --sleeve-ground: var(--hot);
+  --sleeve-ink: var(--on-hot);
+  --sleeve-light: var(--hot-deep);
+}
+:root[data-theme='poster'][data-colour='dark'] .record-cover.ground-0 {
+  --sleeve-light: var(--text);
+}
+:root[data-theme='poster'] .record-cover.ground-1 {
+  --sleeve-ground: var(--text);
+  --sleeve-ink: var(--bg);
+  --sleeve-light: var(--hot);
+}
+:root[data-theme='poster'] .record-cover.ground-2 {
+  --sleeve-ground: var(--surface-2);
+  --sleeve-ink: var(--text);
+  --sleeve-light: var(--hot);
+}
+:root[data-theme='poster'] .record-cover rect {
+  fill: var(--sleeve-ground);
 }

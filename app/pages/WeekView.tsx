@@ -95,8 +95,6 @@ import { recordName } from '../families.ts';
 import { coverOfSession, runningAll, runningOf } from '../routineDays.ts';
 import { shortName } from '../shortName.ts';
 import { exerciseCover, isPractice } from '../snackCover.ts';
-import { useTheme } from '../look.ts';
-import { DayMark } from '../components/ui/DayMark.tsx';
 
 const HIDDEN = new Set(['moved', 'skipped']);
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -253,7 +251,6 @@ export function WeekView({
   );
 
   const times = windowsOfWeek(profile, availability?.windows ?? [], weekStart);
-  const theme = useTheme();
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
@@ -335,7 +332,6 @@ export function WeekView({
       const says = { done: t('today.dayState.done'), planned: '', possible: t('plan.proposed') }[look];
       return {
         name,
-        info: says || t('week.short'),
         text: says ? `${name}: ${says}` : `${t('week.short')}: ${name}`,
         look,
         small: true,
@@ -348,7 +344,6 @@ export function WeekView({
         s.status === 'done'
           ? {
               name: sessionName(s, lang),
-              info: t('today.dayState.done'),
               text: `${sessionName(s, lang)}: ${t('today.dayState.done')}`,
               look: 'done' as const,
               ...record(s),
@@ -356,7 +351,6 @@ export function WeekView({
           : s.status === 'missed'
             ? {
                 name: sessionName(s, lang),
-                info: t('week.fellOut'),
                 text: `${sessionName(s, lang)}: ${t('week.fellOut')}`,
                 look: 'missed' as const,
                 ...record(s),
@@ -364,23 +358,20 @@ export function WeekView({
             : x.past
               ? {
                   name: sessionName(s, lang),
-                  info: t('week.open'),
                   text: `${sessionName(s, lang)}: ${t('week.open')}`,
                   look: 'open' as const,
                   ...record(s),
                 }
-              : { name: sessionName(s, lang), info: info(s), text: line(s), look: 'planned' as const, ...record(s) },
+              : { name: sessionName(s, lang), text: line(s), look: 'planned' as const, ...record(s) },
       ),
       ...x.logs.map((m) => ({
         name: sessionName(m.primary, lang),
-        info: t('today.dayState.done'),
         text: `${sessionName(m.primary, lang)}: ${t('today.dayState.done')}`,
         look: 'done' as const,
         ...record(m.primary),
       })),
       ...x.proposals.map((s) => ({
         name: sessionName(s, lang),
-        info: `${t('plan.proposed')}: ${info(s)}`,
         text: `${t('plan.proposed')}: ${line(s)}`,
         look: 'possible' as const,
         ...record(s),
@@ -1036,60 +1027,18 @@ export function WeekView({
         <HouseholdWeek profile={profile} days={days} today={today} />
       ) : (
         <>
-          {theme === 'drum' ? (
-            <>
-              <WeekPads
-                days={shownDays.map((x) => ({ ...x, short: shortDayFmt.format(x.d), long: dayText(x.d) }))}
-                selected={selected}
-                onPick={pickDay}
-                effects={effects}
-                helps={(x) =>
-                  x.activityTypeId
-                    ? helpsGoal(profile, bars, x.activityTypeId)
-                    : !!x.skill && profile.aim?.kind === 'skill'
-                }
-                onTake={(name) => void takeLane(name)}
-                onDrop={dropLane}
-              />
-              {shownDays.find((x) => x.iso === selected)?.panel()}
-            </>
-          ) : (
-            <ol className="week-rows" aria-label={t('week.days')}>
-              {shownDays.map(({ d, iso, isToday, lines, panel }) => (
-                <li key={iso}>
-                  <button
-                    type="button"
-                    className={isToday ? 'strip-day today' : 'strip-day'}
-                    aria-pressed={iso === selected}
-                    aria-current={isToday ? 'date' : undefined}
-                    onClick={() => pickDay(iso)}
-                  >
-                    <span aria-hidden="true" className="strip-name">
-                      {shortDayFmt.format(d)}
-                    </span>
-                    <span className="sr-only">{dayText(d)}</span>
-                    <span className="strip-lines">
-                      {lines.map((x, n) => (
-                        <span key={n} className={`strip-line ${x.look}`}>
-                          {x.name ? (
-                            <span className="strip-text">
-                              <span className="strip-title">{x.name}</span>
-                              <span className="sr-only">, </span>
-                              <span className="strip-info">{x.info}</span>
-                            </span>
-                          ) : (
-                            <span className="strip-text">{x.text}</span>
-                          )}
-                          <DayMark look={x.look} />
-                        </span>
-                      ))}
-                    </span>
-                  </button>
-                  {iso === selected && panel()}
-                </li>
-              ))}
-            </ol>
-          )}
+          <WeekPads
+            days={shownDays.map((x) => ({ ...x, short: shortDayFmt.format(x.d), long: dayText(x.d) }))}
+            selected={selected}
+            onPick={pickDay}
+            effects={effects}
+            helps={(x) =>
+              x.activityTypeId ? helpsGoal(profile, bars, x.activityTypeId) : !!x.skill && profile.aim?.kind === 'skill'
+            }
+            onTake={(name) => void takeLane(name)}
+            onDrop={dropLane}
+          />
+          {shownDays.find((x) => x.iso === selected)?.panel()}
         </>
       )}
 
