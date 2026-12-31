@@ -626,6 +626,50 @@ button.danger {
   border-color: var(--mark);
   font-weight: 700;
 }
+/* "Ich": progress or settings, two halves of the full width. */
+.me-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  width: 100%;
+  max-width: 640px;
+}
+.me-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+.me-tabs a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--accent-text);
+  border-color: var(--mark);
+  font-weight: 700;
+}
+/* Settings: the topic small, what is chosen in the words that stand out. */
+.settings-name {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.settings-value {
+  overflow-wrap: anywhere;
+}
+.about .settings-name {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
+}
+.about .settings-value {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
 p[role='status']:empty {
   display: none;
 }

@@ -128,7 +128,7 @@ function nextToShare(planned: readonly PlannedSession[], profile: Profile, today
 /** Its id differs from the pad's (`sport:…`): the page finds what to focus by it. */
 export const sportRecord = (activity: ActivityType): CrateRecord & { kind: 'sport' } => ({
   id: `record:${activity.id}`,
-  href: meHash('mix'),
+  href: meHash('sports'),
   kind: 'sport',
   activity,
 });

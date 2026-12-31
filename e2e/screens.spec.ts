@@ -86,13 +86,33 @@ const tab = (page: Page, name: string) =>
     .or(page.getByRole('navigation', { name: en.nav.label }))
     .getByRole('link', { name, exact: true });
 
-/** A page behind "Ich", opened the way a person does: the tab, then its row. */
+/** The settings: the tab "Ich", then the settings beside the progress. */
+async function openSettings(page: Page, lang: Lang) {
+  await tab(page, T[lang].nav.me).click();
+  await page
+    .getByRole('navigation', { name: T[lang].me.tabs })
+    .getByRole('link', { name: T[lang].me.settings })
+    .click();
+}
+
+/** A page behind the settings, opened the way a person does: the settings, then its row. */
 async function openMe(
   page: Page,
   lang: Lang,
-  part: 'gesundheit' | 'personen' | 'band' | 'geraete' | 'verbindungen' | 'spiel' | 'daten',
+  part:
+    | 'gesundheit'
+    | 'band'
+    | 'sportarten'
+    | 'zeiten'
+    | 'einheiten'
+    | 'freeletics'
+    | 'geraete'
+    | 'verbindungen'
+    | 'spiel'
+    | 'daten'
+    | 'personen',
 ) {
-  await tab(page, T[lang].nav.me).click();
+  await openSettings(page, lang);
   await page.locator(`.link-list a[href="#/ich/${part}"]`).click();
 }
 
@@ -296,16 +316,26 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page).toHaveTitle(title(t.nav.today));
       await expect(page.getByRole('heading', { name: t.today.hello_self, exact: true })).toBeVisible();
 
-      // The optional details now live under "Ich": length, membership, Coach and automatic proposals.
-      await openMe(page, lang, 'personen');
-      await page.getByRole('button', { name: t.settings.editPrefs_self, exact: true }).click();
-      const q1 = t.interview.hobbies.title_self;
-      await expect(page.getByRole('heading', { name: q1 })).toBeFocused();
+      // The settings say what is chosen; the details have a page each: sports, Coach, length and automatic proposals.
+      await openSettings(page, lang);
+      const setting = (part: string) => page.locator(`.link-list a[href="#/ich/${part}"]`);
+      await expect(setting('band')).toContainText(t.style.simple.name);
+      await expect(setting('sportarten')).toContainText('Yoga');
+      await expect(setting('einheiten')).toContainText(t.profile.sessionMinAuto);
+      await expect(setting('verbindungen')).toContainText(t.me.value.notConnected);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '5-me-settings', project, lang);
+      await setting('sportarten').click();
+      await expect(page.getByRole('heading', { name: t.interview.hobbies.title_self })).toBeVisible();
       // The setup's tiles are already ticked.
       const mtb = lang === 'de' ? 'Mountainbiken' : 'Mountain biking';
+      for (const kind of ['cycling', 'mobility'] as const)
+        await page.locator('.hobby-kind summary', { hasText: t.activityCategories[kind] }).click();
       await expect(page.getByRole('checkbox', { name: mtb })).toBeChecked();
       await expect(page.getByRole('checkbox', { name: 'Yoga', exact: true })).toBeChecked();
-      // Kinds with nothing picked are folded; treks and team sports are not on the list, a note says how they count.
+      // Every kind is folded; treks and team sports are not on the list, a note says how they count.
       const boxing = page.getByRole('checkbox', { name: lang === 'de' ? 'Boxtraining' : 'Boxing workout' });
       await expect(boxing).toBeHidden();
       await page.locator('.hobby-kind summary', { hasText: t.activityCategories.combat }).click();
@@ -318,41 +348,37 @@ for (const lang of ['de', 'en'] as const) {
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
-      await shot(page, '3c-interview', project, lang);
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await expect(page.getByRole('heading', { name: t.interview.length.title })).toBeFocused();
-      // Setup leaves the length to the planner (auto length, #64).
-      await expect(page.getByLabel(t.profile.sessionMin)).toHaveValue('');
-      await page.getByLabel(t.profile.sessionMin).fill('45');
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      // Membership question: provider list with names only; details appear once a provider is chosen.
-      await expect(page.getByRole('heading', { name: t.interview.membership.title_self })).toBeFocused();
-      await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
-      await page.getByLabel(t.membership.share).fill('-3');
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await expect(page.getByRole('alert')).toHaveText(t.errors.monthlyCostShareEur);
-      await page.getByLabel(t.membership.share).fill('0');
-      await expectAccessible(page);
-      await expectNoHorizontalScroll(page);
-      await shot(page, '3d-membership', project, lang);
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await shot(page, '3c-sports', project, lang);
       // Freeletics Coach: weights need a place; there is none yet, so Alex answers "no" for now.
-      await expect(page.getByRole('heading', { name: t.interview.coach.title_self })).toBeFocused();
+      await openMe(page, lang, 'freeletics');
       await page.getByRole('radio', { name: t.coach.yes }).check();
       await page.getByLabel(t.coach.daysPerWeek).fill('2');
+      await page.getByLabel(t.coach.durationMin).fill('45');
       await page.getByRole('radio', { name: t.coach.kinds.weighted }).check();
       await expect(page.getByText(t.coach.noPlaces)).toBeVisible();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
       await expect(page.getByRole('alert')).toHaveText(t.errors.programmePlaces);
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);
       await expectTextFitsAt200(page);
       await shot(page, '3e-coach', project, lang);
       await page.getByRole('radio', { name: t.coach.no }).check();
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByText(t.me.saved)).toBeVisible();
+      // Setup leaves the length to the planner (auto length, #64). Everything here is saved at once.
+      await openMe(page, lang, 'einheiten');
+      await expect(page.getByLabel(t.profile.sessionMin)).toHaveValue('');
+      await page.getByLabel(t.profile.sessionMin).fill('0');
+      await expect(page.getByRole('alert')).toHaveText(t.errors.sessionMin);
+      await page.getByLabel(t.profile.sessionMin).fill('45');
       await page.getByRole('radio', { name: t.interview.auto.yes }).check();
       await expectAccessible(page);
-      await page.getByRole('button', { name: t.interview.finish }).click();
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '3f-sessions', project, lang);
+      await page.getByRole('link', { name: t.me.settings }).click();
+      await expect(setting('einheiten')).toContainText(t.profile.sessionMinSummary.replace('{{count}}', '45'));
+      await expect(setting('freeletics')).toContainText(t.me.value.notUsed);
       await tab(page, t.nav.week).click();
 
       // Week view shows the free windows and the first week from the setup, already accepted
@@ -667,11 +693,19 @@ for (const lang of ['de', 'en'] as const) {
         .setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
       await expect(page.getByRole('alert')).toHaveText(t.data.errors['not-weekbeat']);
 
-      // Places: Sam gets a Plus 1 linked to Alex's Wellpass, then a partner place covered by both
-      await tab(page, t.nav.me).click();
-      await page.getByRole('link', { name: t.nav.places }).click();
+      // Places: Alex's Wellpass, a Plus 1 for Sam linked to it, then a partner place covered by both
+      await openSettings(page, lang);
+      await page.getByRole('link', { name: t.me.links.places }).click();
       await expect(page).toHaveTitle(title(t.nav.places));
       await expect(page.getByRole('heading', { name: t.places.title, level: 2 })).toBeVisible();
+      await page.getByRole('button', { name: t.membership.add }).click();
+      await page.getByLabel(t.membership.owner).selectOption({ label: 'Alex' });
+      await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
+      await page.getByLabel(t.membership.share).fill('-3');
+      await page.getByRole('button', { name: t.common.save }).click();
+      await expect(page.getByRole('alert')).toHaveText(t.errors.monthlyCostShareEur);
+      await page.getByLabel(t.membership.share).fill('0');
+      await page.getByRole('button', { name: t.common.save }).click();
       await expect(page.locator('.people li')).toHaveCount(1);
       await page.getByRole('button', { name: t.membership.add }).click();
       await expect(page.getByRole('heading', { name: t.membership.add, level: 4 })).toBeFocused();
@@ -737,9 +771,7 @@ for (const lang of ['de', 'en'] as const) {
       await shot(page, '8-value', project, lang);
 
       // Alex adds the Coach plan in Settings: weights at Studio Nord, Coach set to Monday and Thursday.
-      await openMe(page, lang, 'personen');
-      await page.getByRole('button', { name: t.settings.editPrefs.replace('{{name}}', 'Alex') }).click();
-      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: t.common.next, exact: true }).click();
+      await openMe(page, lang, 'freeletics');
       await page.getByRole('radio', { name: t.coach.yes }).check();
       await expect(page.getByLabel(t.coach.durationMin)).toHaveValue('45');
       await page.getByLabel(t.coach.daysPerWeek).fill('2');
@@ -749,8 +781,8 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('checkbox', { name: mon, exact: true }).check();
       await page.getByRole('checkbox', { name: thu, exact: true }).check();
       await expectAccessible(page);
-      await page.getByRole('button', { name: t.common.next, exact: true }).click();
-      await page.getByRole('button', { name: t.interview.finish }).click();
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByText(t.me.saved)).toBeVisible();
 
       // Next week: the Coach sessions go to Studio Nord, and the card says what to set in the Coach.
       await tab(page, t.nav.week).click();
@@ -985,7 +1017,7 @@ for (const lang of ['de', 'en'] as const) {
       await expectNoHorizontalScroll(page);
       await shot(page, '13-pause', project, lang);
       // "Ich" says so in its first row.
-      await tab(page, t.nav.me).click();
+      await openSettings(page, lang);
       await expect(page.locator('a[href="#/ich/gesundheit"]')).toContainText(
         t.me.links.paused.split('{{date}}')[0]!.replace('{{name}}', 'Alex'),
       );
@@ -1104,7 +1136,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.getByRole('button', { name: t.setup.week.accept }).click();
 
       // More or less of something is set under "Ich" and saved at once.
-      await openMe(page, lang, 'band');
+      await openMe(page, lang, 'sportarten');
       const mix = page.getByRole('region', { name: t.mix.title });
       await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.less });
       await mix.getByLabel(mtb, { exact: true }).selectOption({ label: t.mix.off });
@@ -1116,8 +1148,8 @@ for (const lang of ['de', 'en'] as const) {
       await expect(mix.getByLabel(mtb, { exact: true })).toHaveValue('off');
 
       // A membership offers what it can be used for; the starter hall is completed, not added twice.
-      await tab(page, t.nav.me).click();
-      await page.getByRole('link', { name: t.nav.places }).click();
+      await openSettings(page, lang);
+      await page.getByRole('link', { name: t.me.links.places }).click();
       await expect(page.locator('.places li')).toHaveCount(1);
       await page.getByRole('button', { name: t.membership.add }).click();
       await page.getByLabel(t.membership.provider).selectOption({ label: 'Wellpass' });
@@ -1138,7 +1170,7 @@ for (const lang of ['de', 'en'] as const) {
       await uses.getByRole('button', { name: t.membership.use.pool }).click();
       await page.getByRole('button', { name: t.common.save }).click();
       await expect(page.locator('.places li')).toHaveCount(2);
-      await openMe(page, lang, 'band');
+      await openMe(page, lang, 'sportarten');
       const swim = lang === 'de' ? 'Bahnenschwimmen, locker' : 'Lap swimming, easy';
       await expect(mix.getByLabel(swim, { exact: true })).toHaveValue('normal');
     });
@@ -1783,8 +1815,7 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.today).click();
       await expect(page.getByText(lang === 'de' ? 'Trampolinspringen' : 'Trampoline').first()).toBeVisible();
       await check('1e-today-new-sport');
-      await openMe(page, lang, 'personen');
-      await page.getByRole('button', { name: t.settings.editPrefs_self, exact: true }).click();
+      await openMe(page, lang, 'sportarten');
       await expect(page.locator('.hobby-kind summary', { hasText: `${t.activityCategories.other} (1)` })).toBeVisible();
       await check('1f-likes-new-sports');
     });
@@ -1836,8 +1867,7 @@ for (const lang of ['de', 'en'] as const) {
       await check('6c-week-fixed-date');
 
       // Changed later under "Ich", saved at once.
-      await page.goto('/#/ich/personen');
-      await page.getByRole('button', { name: t.settings.editTimes_self }).click();
+      await page.goto('/#/ich/zeiten');
       await page.getByLabel(t.fixed.day, { exact: true }).selectOption('2');
       await check('33c-me-fixed-dates');
       const saved = await firstRow<{ fixedDates: object[] }>(page, 'profiles');
@@ -2158,7 +2188,7 @@ for (const lang of ['de', 'en'] as const) {
       await quickSetup(page, lang);
 
       // Ich → Übungen: the whole library, filterable.
-      await tab(page, t.nav.me).click();
+      await openSettings(page, lang);
       await page.getByRole('main').getByRole('link', { name: ex.title }).click();
       await expect(page.getByRole('heading', { name: ex.title, level: 2 })).toBeFocused();
       await expect(page).toHaveTitle(title(ex.title));
@@ -3723,8 +3753,7 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.getByText(m.already)).toBeVisible();
 
       // A fixed weekly date says who is there.
-      await page.goto('/#/ich/personen');
-      await page.getByRole('button', { name: t.settings.editTimes_self }).click();
+      await page.goto('/#/ich/zeiten');
       await page.getByRole('button', { name: t.fixed.add }).click();
       await page.getByLabel(t.fixed.with).fill('Kim und Lou');
       await check('5t-fixed-with');
@@ -4148,8 +4177,8 @@ for (const lang of ['de', 'en'] as const) {
         ['home'],
       );
       await expect(page.locator('#today-title')).toBeVisible();
-      await page.goto('/#/ich');
-      await page.getByRole('link', { name: o.title }).click();
+      await page.goto('/#/ich/einstellungen');
+      await page.getByRole('link', { name: t.me.links.plan }).click();
       await expect(page.getByRole('heading', { name: o.title, level: 2 })).toBeVisible();
       await page.getByLabel(o.addExercise).selectOption('push-up');
       await page.getByLabel(o.addExercise).selectOption('plank');
@@ -4539,7 +4568,17 @@ for (const lang of ['de', 'en'] as const) {
         // The first colour once more, on everything else.
         await page.goto('/#/ich/aussehen');
         await colours.nth(dark ? 3 : 0).click();
-        for (const where of ['pfad', 'reise', 'track', 'abenteuer', 'ich', 'ich/personen', 'ich/band', 'muster']) {
+        for (const where of [
+          'pfad',
+          'reise',
+          'track',
+          'abenteuer',
+          'ich',
+          'ich/einstellungen',
+          'ich/sportarten',
+          'ich/band',
+          'muster',
+        ]) {
           await page.goto(`/#/${where}`);
           await check(where.replace('/', '-'));
         }
@@ -4750,7 +4789,7 @@ for (const lang of ['de', 'en'] as const) {
       await usual.click();
       await expect(usual).toContainText(new RegExp(t.sunday.next.short.replace('{{count}}', '\\d+')));
       await expect(row).not.toContainText(lang === 'de' ? 'Darum diesmal' : 'this time');
-      await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/personen');
+      await expect(main.getByRole('link', { name: t.sunday.note.times })).toHaveAttribute('href', '#/ich/zeiten');
       await expect(main.getByRole('link', { name: t.sunday.note.goal })).toHaveAttribute('href', '#/ich/band');
       await expectAccessible(page);
       await expectNoHorizontalScroll(page);

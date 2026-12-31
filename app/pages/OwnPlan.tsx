@@ -22,7 +22,7 @@ import { ConfirmRemove } from '../components/ConfirmRemove.tsx';
 import { db } from '../db.ts';
 import { sortByName, useExercises } from '../exerciseLibrary.ts';
 import { weekdayNames } from '../format.ts';
-import { ME_HASH, meHash } from '../mePages.ts';
+import { SETTINGS_HASH, meHash } from '../mePages.ts';
 import { draftOf, newDay, programmeFrom, type DayDraft, type PlanDraft } from '../ownPlan.ts';
 import { SUGGEST_HASH } from '../sunday.ts';
 
@@ -44,7 +44,7 @@ export function OwnPlan({ profile }: { profile: Profile }) {
   return (
     <section className="stack" aria-labelledby="own-plan-title">
       <p>
-        <a href={ME_HASH}>‹ {t('nav.me')}</a>
+        <a href={SETTINGS_HASH}>‹ {t('me.settings')}</a>
       </p>
       <div className="page-head">
         <h2 id="own-plan-title" ref={heading} tabIndex={-1}>

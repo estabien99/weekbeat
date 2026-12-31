@@ -439,11 +439,11 @@ const NOTE_LINKS: Partial<
   'goal-short': ['times', 'goal'],
 };
 const NOTE_HREF = {
-  times: meHash('people'),
-  likes: meHash('people'),
-  length: meHash('people'),
+  times: meHash('times'),
+  likes: meHash('sports'),
+  length: meHash('sessions'),
   round: meHash('mix'),
-  lights: meHash('mix'),
+  lights: meHash('sports'),
   place: '#/orte',
   longest: BIG_GOAL_HASH,
   goal: meHash('mix'),

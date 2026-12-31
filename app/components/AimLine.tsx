@@ -10,6 +10,7 @@ import { loadJourneyData, loadJourneyFocus } from '../journeyData.ts';
 import { weekText } from '../paceText.ts';
 import { shortName } from '../shortName.ts';
 import { collectSo } from '../collect.ts';
+import { meHash } from '../mePages.ts';
 import { mondayIso } from '../trackData.ts';
 import { useDateText } from '../useDateText.ts';
 import { isPlain } from '../plain.ts';
@@ -117,7 +118,7 @@ export function AimLine({
       <AimBars onOpen={onBar} bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
       {ownDates && !calm && (
         <p className="small">
-          {t('aim.ownDates')} <a href="#/einstellungen">{t('aim.toDates')}</a>
+          {t('aim.ownDates')} <a href={meHash('times')}>{t('aim.toDates')}</a>
         </p>
       )}
       {seatedOnly && <p className="small">{t('aim.seated')}</p>}

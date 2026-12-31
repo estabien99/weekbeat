@@ -3,11 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ValidationError,
-  getAvailability,
   getHousehold,
-  isMix,
-  setFixedDates,
-  setWindows,
   toIsoDate,
   updateProfile,
   type Id,
@@ -25,26 +21,22 @@ import { GoogleCalendarCard } from '../components/GoogleCalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { LookCard } from '../components/LookCard.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
-import { FixedDates } from '../components/FixedDates.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import { GearCard } from '../components/GearCard.tsx';
-import { Interview } from '../components/Interview.tsx';
-import { AvailabilityEditor } from '../components/AvailabilityEditor.tsx';
 import { Band } from './Band.tsx';
 import { Setup } from './Setup.tsx';
+import { CoachCard, SessionsCard, SportsCard, TimesCard } from '../components/PrefCards.tsx';
 import { ProfileFields } from '../components/ProfileFields.tsx';
-import { ME_HASH, type MePart } from '../mePages.ts';
+import { SETTINGS_HASH, type MePart } from '../mePages.ts';
 import { db } from '../db.ts';
 import { LANGS, setLang } from '../i18n/index.ts';
-import { isUnnamed, who } from '../person.ts';
+import { goalText, sessionsText } from '../meValues.ts';
+import { editable, isUnnamed, who } from '../person.ts';
 
-type Editing =
-  | { kind: 'new' }
-  | { kind: 'ownName' }
-  | { kind: 'edit'; id: Id }
-  | { kind: 'times'; id: Id }
-  | { kind: 'prefs'; id: Id }
-  | null;
+type Editing = { kind: 'new' } | { kind: 'ownName' } | { kind: 'edit'; id: Id } | null;
+
+/** Pages about the person shown; with more people the heading says whose they are. */
+const ofOne: readonly MePart[] = ['mix', 'sports', 'times', 'sessions', 'coach', 'look'];
 
 /** One page behind "Ich" (#190). Cards with a title of their own need no second one on the page. */
 export function Settings({
@@ -81,17 +73,26 @@ export function Settings({
   return (
     <section aria-labelledby="settings-title" className="stack">
       <p>
-        <a href={ME_HASH}>‹ {t('nav.me')}</a>
+        <a href={SETTINGS_HASH}>‹ {t('me.settings')}</a>
       </p>
       <h2 id="settings-title" className={own ? 'sr-only' : undefined}>
-        {t(own ?? (part === 'mix' ? 'band.title' : `me.links.${part}`))}
+        {t(own ?? `me.links.${part}`)}
+        {ofOne.includes(part) && profiles.length > 1 && <span className="muted"> · {active.name}</span>}
       </h2>
       {part === 'health' ? (
         <HealthPauseCard profiles={profiles} />
       ) : part === 'people' ? (
-        <PeopleCard profiles={profiles} onJoin={setJoining} />
+        <PeopleCard profiles={profiles} onJoin={setJoining} onSelect={onSelect} />
       ) : part === 'mix' ? (
         <Band key={active.id} profile={active} />
+      ) : part === 'sports' ? (
+        <SportsCard key={active.id} profile={active} />
+      ) : part === 'times' ? (
+        <TimesCard key={active.id} profile={active} />
+      ) : part === 'sessions' ? (
+        <SessionsCard key={active.id} profile={active} />
+      ) : part === 'coach' ? (
+        <CoachCard key={active.id} profile={active} />
       ) : part === 'gear' ? (
         <GearCard />
       ) : part === 'connect' ? (
@@ -140,7 +141,15 @@ function LanguageCard() {
   );
 }
 
-function PeopleCard({ profiles, onJoin }: { profiles: Profile[]; onJoin: (name: string) => void }) {
+function PeopleCard({
+  profiles,
+  onJoin,
+  onSelect,
+}: {
+  profiles: Profile[];
+  onJoin: (name: string) => void;
+  onSelect: (id: Id) => void;
+}) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<Editing>(null);
   const unnamed = profiles.find(isUnnamed);
@@ -152,20 +161,7 @@ function PeopleCard({ profiles, onJoin }: { profiles: Profile[]; onJoin: (name: 
           <li key={p.id}>
             <div>
               <strong>{p.name}</strong>
-              <span className="muted">
-                {' · '}
-                {t(`profile.levels.${p.level}`)}
-                {isMix(p.goals)
-                  ? ` · ${t('band.summary', { count: p.goals.length })}`
-                  : p.goals[0] &&
-                    ` · ${t('profile.goalSummary', { count: p.goals[0].target, kind: t(`profile.goalKinds.${p.goals[0].kind}`) })}`}
-                {` · ${
-                  p.preferredSessionMin !== undefined
-                    ? t('profile.sessionMinSummary', { count: p.preferredSessionMin })
-                    : t('profile.sessionMinAuto')
-                }`}
-                {p.autoPlan && ` · ${t('profile.autoPlanOn')}`}
-              </span>
+              <span className="muted"> · {[goalText(t, p), sessionsText(t, p)].join(' · ')}</span>
             </div>
             <div className="actions">
               <button
@@ -179,18 +175,12 @@ function PeopleCard({ profiles, onJoin }: { profiles: Profile[]; onJoin: (name: 
               <button
                 type="button"
                 className="ghost"
-                aria-label={t('settings.editTimes', who(p))}
-                onClick={() => setEditing({ kind: 'times', id: p.id })}
+                onClick={() => {
+                  onSelect(p.id);
+                  location.hash = SETTINGS_HASH;
+                }}
               >
-                {t('settings.editTimes', who(p))}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                aria-label={t('settings.editPrefs', who(p))}
-                onClick={() => setEditing({ kind: 'prefs', id: p.id })}
-              >
-                {t('settings.editPrefs', who(p))}
+                {t('settings.openPrefs', who(p))}
               </button>
             </div>
           </li>
@@ -225,19 +215,9 @@ function PeopleCard({ profiles, onJoin }: { profiles: Profile[]; onJoin: (name: 
         />
       )}
       {editing?.kind === 'edit' && <PersonEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
-      {editing?.kind === 'times' && <TimesEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
-      {editing?.kind === 'prefs' && <PrefsEdit id={editing.id} profiles={profiles} onClose={() => setEditing(null)} />}
     </div>
   );
 }
-
-const editable = (p: Profile): NewProfile => ({
-  name: p.name,
-  lang: p.lang,
-  level: p.level,
-  goal: p.goals[0] ?? { kind: 'sessions', target: 3 },
-  sessionMin: p.preferredSessionMin,
-});
 
 /** The setup asked no name (#220); with a second person both need one, so the first is asked here too. */
 function NameForm({
@@ -310,7 +290,6 @@ function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; on
     <PersonForm
       title={t('settings.editPerson', who(p))}
       initial={editable(p)}
-      withGoal={!isMix(p.goals)}
       onCancel={onClose}
       onSubmit={async (v) => {
         await updateProfile(db, id, v, toIsoDate(new Date()));
@@ -320,62 +299,14 @@ function PersonEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; on
   );
 }
 
-function PrefsEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onClose: () => void }) {
-  const { t } = useTranslation();
-  const p = profiles.find((x) => x.id === id);
-  if (!p) return null;
-  return (
-    <div className="subcard">
-      <h4>{t('settings.editPrefs', who(p))}</h4>
-      <Interview profile={p} skipLabel={t('common.cancel')} onDone={onClose} onSkip={onClose} />
-    </div>
-  );
-}
-
-function TimesEdit({ id, profiles, onClose }: { id: Id; profiles: Profile[]; onClose: () => void }) {
-  const { t } = useTranslation();
-  const p = profiles.find((x) => x.id === id);
-  const availability = useLiveQuery(() => getAvailability(db, id), [id]);
-  if (!p || availability === undefined) return null;
-  return (
-    <div className="subcard">
-      <h4>{t('settings.editTimes', who(p))}</h4>
-      <AvailabilityEditor
-        initial={availability.windows}
-        withBreaks
-        saveLabel={t('common.save')}
-        onSave={async (w) => {
-          await setWindows(db, id, w);
-          onClose();
-        }}
-      />
-      <button type="button" className="ghost" onClick={onClose}>
-        {t('common.cancel')}
-      </button>
-      <h4>{t('fixed.title')}</h4>
-      <p className="muted small">{t('fixed.hint')}</p>
-      <FixedDates
-        names
-        value={p.fixedDates ?? []}
-        likes={p.hobbies}
-        onChange={(dates) => void setFixedDates(db, id, dates)}
-      />
-      <p className="muted small">{t('fixed.savedAtOnce')}</p>
-    </div>
-  );
-}
-
 function PersonForm({
   title,
   initial,
-  withGoal = true,
   onSubmit,
   onCancel,
 }: {
   title: string;
   initial: NewProfile;
-  /** Not with several goals (#210): those have a page of their own. */
-  withGoal?: boolean;
   onSubmit: (v: NewProfile) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -393,7 +324,7 @@ function PersonForm({
   return (
     <form className="subcard" onSubmit={(e) => void submit(e)} noValidate>
       <h4>{title}</h4>
-      <ProfileFields value={value} onChange={setValue} withGoal={withGoal} />
+      <ProfileFields value={value} onChange={setValue} />
       {error && (
         <p className="error" role="alert">
           {error}

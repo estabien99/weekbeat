@@ -1183,7 +1183,7 @@ export function WeekView({
 
           {!past && !isMix(profile.goals) && profile.hobbies.length > 0 && (
             <p className="small">
-              <a href={meHash('mix')}>{t('mix.change')}</a>
+              <a href={meHash('sports')}>{t('mix.change')}</a>
             </p>
           )}
 
