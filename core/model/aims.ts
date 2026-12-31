@@ -1,7 +1,7 @@
 import type { WeekbeatDB } from './db.ts';
 import { dayWith } from './bigGoal.ts';
-import { ValidationError, checkBigGoal } from './repo.ts';
-import type { Aim, AimKind, BigGoal, Id, IsoDate, PastAim, Profile, RegularActivity } from './types.ts';
+import { MAX_COLLECT_TARGET, ValidationError, checkBigGoal } from './repo.ts';
+import type { Aim, AimKind, AimSong, BigGoal, Id, IsoDate, PastAim, Profile, RegularActivity } from './types.ts';
 
 /**
  * The goal in front (#288, owner decision 29.12.2026): one goal leads, the others wait and keep their place. Setting,
@@ -129,6 +129,41 @@ export function endAim(db: WeekbeatDB, id: Id, aimId: Id, today: IsoDate): Promi
       ? { aim: undefined, pastAims: past, ...(aim.kind === 'day' ? { bigGoal: undefined } : {}) }
       : { waitingAims: orNone(profile.waitingAims!.filter((a) => a.id !== aimId)), pastAims: past };
   });
+}
+
+/** Songs a set list has at most: few enough to see the next one (a product choice). */
+export const MAX_SONGS = 8;
+/** A small goal in the person's own words is a line, not a note. */
+export const SONG_TEXT_MAX = 80;
+
+function checkedSong(song: AimSong): AimSong {
+  if (song.kind === 'own') {
+    const text = song.text?.trim();
+    if (!text || text.length > SONG_TEXT_MAX) throw new ValidationError('song', 'Say in a few words what it is');
+    return { ...song, text };
+  }
+  const { target } = song;
+  if (song.kind === 'step') return song;
+  const fits = target !== undefined && target > 0 && target <= MAX_COLLECT_TARGET;
+  if (!fits || (song.kind !== 'once' && !Number.isInteger(target)))
+    throw new ValidationError('collectTarget', 'The amount must be a whole number from 1');
+  return song;
+}
+
+/** The set list of a goal, in front or waiting (#347). It counts what is done and moves nothing. */
+export async function setSongs(db: WeekbeatDB, id: Id, aimId: Id, songs: readonly AimSong[]): Promise<void> {
+  const list = songs.map(checkedSong);
+  if (list.length > MAX_SONGS) throw new ValidationError('songMany', `At most ${MAX_SONGS} songs`);
+  const put = (a: Aim): Aim => {
+    if (a.id !== aimId) return a;
+    const next = { ...a, songs: list };
+    if (list.length === 0) delete (next as Aim).songs;
+    return next;
+  };
+  await change(db, id, ({ aim, waitingAims }) => ({
+    aim: aim && put(aim),
+    waitingAims: waitingAims?.map(put),
+  }));
 }
 
 /** What the person does anyway; replaces all earlier entries. */

@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_WAITING_AIMS, endAim, setAim, setRegulars } from './aims.ts';
+import { MAX_SONGS, MAX_WAITING_AIMS, endAim, setAim, setRegulars, setSongs } from './aims.ts';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import { createHousehold, endCollectGoal, reopenCollectGoal, saveCollectGoal, setBigGoal } from './repo.ts';
-import type { Aim, BigGoal, CollectGoal, RegularActivity } from './types.ts';
+import type { Aim, AimSong, BigGoal, CollectGoal, RegularActivity } from './types.ts';
 
 const TODAY = '2026-12-30';
 const LATER = '2027-01-10';
@@ -288,5 +288,44 @@ describe('what a person does anyway', () => {
     await setRegulars(db, id, [dog]);
     await setRegulars(db, id, []);
     expect('regulars' in (await me())).toBe(false);
+  });
+});
+
+describe('the set list of a goal (#347)', () => {
+  const songs: AimSong[] = [
+    { id: 'a', kind: 'total', unit: 'km', target: 10, activityTypeId: 'jogging' },
+    { id: 'b', kind: 'once', target: 7.5, activityTypeId: 'jogging', mine: true },
+    { id: 'c', kind: 'weeks', target: 3, per: 2 },
+    { id: 'd', kind: 'step', stepId: 'x' },
+    { id: 'e', kind: 'own', text: ' Zum See ', doneOn: TODAY },
+  ];
+
+  it('stays with its goal while that waits, and comes through a backup', async () => {
+    await setAim(db, id, aim(), TODAY);
+    await setSongs(db, id, 'fit', songs);
+    await setAim(db, id, day(), TODAY);
+    await setSongs(db, id, 'lake', songs.slice(0, 1));
+    const p = await me();
+    expect(p.waitingAims?.[0]?.songs?.map((s) => s.text ?? s.target)).toEqual([10, 7.5, 3, undefined, 'Zum See']);
+    expect(p.aim?.songs).toHaveLength(1);
+    const file = JSON.parse(JSON.stringify(await exportAll(db)));
+    await importAll(db, file);
+    expect(await me()).toEqual(p);
+    file.tables.profiles[0].aim.songs[0].kind = 'other';
+    await expect(importAll(db, file)).rejects.toThrow(/songs/);
+    await setSongs(db, id, 'lake', []);
+    expect((await me()).aim).not.toHaveProperty('songs');
+  });
+
+  it('refuses amounts and words that say nothing, and more than a screen holds', async () => {
+    await setAim(db, id, aim(), TODAY);
+    const put = (...list: Partial<AimSong>[]) => setSongs(db, id, 'fit', list as AimSong[]);
+    for (const target of [0, 2.5, Number.NaN, 1e12])
+      await expect(put({ ...songs[0], target })).rejects.toMatchObject({ field: 'collectTarget' });
+    for (const text of [' ', 'x'.repeat(81)])
+      await expect(put({ id: 'e', kind: 'own', text })).rejects.toMatchObject({ field: 'song' });
+    await expect(put(...Array.from({ length: MAX_SONGS + 1 }, () => songs[0]!))).rejects.toMatchObject({
+      field: 'songMany',
+    });
   });
 });

@@ -19,3 +19,4 @@ export * from './challenges.ts';
 export * from './weekChallenges.ts';
 export * from './pairs.ts';
 export * from './weeks.ts';
+export * from './setList.ts';
