@@ -382,3 +382,80 @@
 :root[data-theme='mixtape'] .record-cover rect {
   fill: var(--sleeve-ground);
 }
+
+/* "Entdecken" (#359): every shelf is a sheet of the inlay, the stage plays inside the cassette. */
+:root[data-theme='mixtape'] :is(.guide h3, .shelf > h3) {
+  font: 400 1.75rem/1.1 var(--font-name);
+}
+:root[data-theme='mixtape'] :is(.guide h3, .shelf > h3, .crate-cover > strong, .guide-picks strong) {
+  color: var(--pen);
+}
+:root[data-theme='mixtape'] .mixer-lcd {
+  border: 0;
+  border-radius: 0;
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+:root[data-theme='mixtape'] .shelf {
+  padding: 14px 16px 8px;
+  border: 0;
+  background: var(--surface);
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+/* The row runs to the edges of the sheet. */
+:root[data-theme='mixtape'] .shelf > .crate-covers {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 12px;
+}
+:root[data-theme='mixtape'] .shelf > .card {
+  padding: 12px 0;
+  border: 0;
+  border-block: 2px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-theme='mixtape'] .shelf > .mixer-lcd {
+  padding-inline: 0;
+  border-block: 2px solid var(--line);
+  box-shadow: none;
+}
+:root[data-theme='mixtape'] .shelf-rule {
+  border-left-color: var(--hot);
+}
+:root[data-theme='mixtape'] :is(.crate-cover, .guide-picks) strong {
+  font: 400 1.35rem/1.1 var(--font-name);
+}
+:root[data-theme='mixtape'] .stage {
+  --stage-curtain: var(--tape-stripe);
+}
+:root[data-theme='mixtape'] .stage:not(.plain) {
+  margin-bottom: 7px;
+  border-radius: 14px;
+  box-shadow: 0 7px 0 var(--tape-shadow);
+}
+/* The next step is a note, held by a strip of tape. */
+:root[data-theme='mixtape'] .guide {
+  margin-top: 6px;
+  padding-top: 20px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 3px 4px 0 var(--key-shade);
+}
+:root[data-theme='mixtape'] .guide::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 22px;
+  background: var(--tape-stripe);
+  transform: rotate(-2deg);
+}
+:root[data-theme='mixtape'] .guide-tip {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+/* Beside it stands the button to listen. */
+:root[data-theme='mixtape'] .stage-title {
+  font: 400 1.25rem/1.15 var(--font-name);
+}

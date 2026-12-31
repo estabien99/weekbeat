@@ -5999,6 +5999,16 @@ for (const lang of ['de', 'en'] as const) {
     await expect(heading).toHaveText(lacks);
     await expect(guide.locator('.guide-tip')).toHaveCount(1);
     await check('40d-guide-gap');
+    // The other looks draw the stage and the next step in their own way (#359).
+    const mine = await firstRow<object>(page, 'profiles');
+    for (const theme of ['poster', 'mixtape'] as const) {
+      const colour = theme === 'poster' ? 'yellow' : 'pink';
+      await seed(page, { profiles: [{ ...mine, look: { theme, colour } }] });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await check(`40d-guide-gap-${theme}`);
+    }
+    await seed(page, { profiles: [mine] });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'drum');
     // The record opens right there, and putting it back leads back.
     const top = () => page.evaluate(() => window.scrollY);
     await guide.locator('.guide-picks button').first().click();
