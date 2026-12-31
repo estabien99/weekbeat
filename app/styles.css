@@ -3562,6 +3562,20 @@ button.fork-choice[aria-pressed='true'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
   gap: 12px;
 }
+.aim-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+}
+.aim-pace {
+  display: grid;
+  gap: 8px;
+}
+.aim-pace p {
+  margin: 0;
+}
 .aim-list {
   display: grid;
   gap: 16px;

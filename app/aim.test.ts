@@ -3,8 +3,9 @@ import type { TFunction } from 'i18next';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AIM_KINDS, createHousehold, endCollectGoal, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
 import { WeekbeatDB } from '../core/model/db.ts';
-import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim } from './aim.ts';
+import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim, sportOf } from './aim.ts';
 import { journeys } from '../exercises/journeys/index.ts';
+import { poolJourney } from './surpriseJourney.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
@@ -60,6 +61,39 @@ describe('the goal in front', () => {
     expect(p.collectGoals).toHaveLength(2);
     expect(p.collectGoals![1]).toMatchObject({ unit: 'days', since: SOON });
     expect(p.waitingAims).toBeUndefined();
+  });
+
+  it('keeps a number going when its amount, sport or end changes (#347)', async () => {
+    const run = {
+      kind: 'number',
+      counts: 'km',
+      about: 'activity:jogging',
+      target: '300',
+      span: 'year',
+      year: 2027,
+    } as const;
+    await saveAim(db, id, run, TODAY);
+    let p = await me();
+    expect(p.collectGoals).toMatchObject([
+      { kind: 'year', year: 2027, unit: 'km', target: 300, activityTypeIds: ['jogging'] },
+    ]);
+    expect(p).toMatchObject({ aim: { until: '2027-12-31' }, hobbies: ['jogging'] });
+    const draft = draftOf(p.aim!, p);
+    expect(draft).toMatchObject(run);
+    await saveAim(db, id, { ...draft, target: '100', span: 'open' }, SOON, { old: p.aim! });
+    p = await me();
+    expect(p.collectGoals).toMatchObject([{ kind: 'total', target: 100, since: TODAY, activityTypeIds: ['jogging'] }]);
+    expect(p.collectGoals).toHaveLength(1);
+    expect(p.aim!.until).toBeUndefined();
+    expect(missingIn({ ...draft, span: 'day', until: undefined })).toBe('aimDay');
+  });
+
+  it('brings swimming along with a skill that is learned in the pool (#347)', async () => {
+    const pool = journeys.find((j) => poolJourney(j))!;
+    await saveAim(db, id, { kind: 'skill', journeyId: pool.id }, TODAY);
+    expect(await me()).toMatchObject({ aim: { activityTypeId: 'swimming' }, hobbies: ['swimming'] });
+    expect(sportOf({ kind: 'skill', journeyId: 'handstand' })).toBeUndefined();
+    expect(sportOf({ kind: 'number', counts: 'exercise:push-up', about: 'activity:jogging' })).toBeUndefined();
   });
 
   it('takes a big goal from before as the one in front, and lets it wait with its distance', async () => {

@@ -1,11 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AIM_KINDS, NAME_MAX, addDays, type AimKind, type Id, type Lang } from '../../core/index.ts';
+import { AIM_KINDS, NAME_MAX, addDays, type AimKind, type Id, type Lang, type Profile } from '../../core/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
-import { EXERCISE, NUMBER_UNITS, type AimDraft } from '../aim.ts';
-import { numberExercises } from '../collect.ts';
+import { NUMBER_UNITS, sportOf, type AimDraft } from '../aim.ts';
+import { typedAmount } from '../collect.ts';
 import { ActivityOptions } from './ActivityOptions.tsx';
+import { NumberFields } from './NumberFields.tsx';
 
 /** "Was willst du?" (#288): one tap says what kind of goal it is, and at most a line more what it is about. */
 export function AimFields({
@@ -15,6 +16,7 @@ export function AimFields({
   today,
   label,
   more = false,
+  profile,
   error,
 }: {
   value: AimDraft | undefined;
@@ -26,6 +28,8 @@ export function AimFields({
   label: string;
   /** Also offers until, with and a day to look again; the setup keeps it short. */
   more?: boolean;
+  /** Whose goal it is: a number then goes by what they did lately. */
+  profile?: Profile;
   error?: string;
 }) {
   const { t } = useTranslation();
@@ -34,7 +38,9 @@ export function AimFields({
     onChange({
       ...value,
       kind,
-      ...(kind === 'number' ? { counts: value?.counts ?? NUMBER_UNITS[0], target: value?.target ?? '' } : {}),
+      ...(kind === 'number'
+        ? { counts: value?.counts ?? NUMBER_UNITS[0], target: value?.target ?? '', span: value?.span ?? 'year' }
+        : {}),
     });
   return (
     <div className="stack">
@@ -49,16 +55,16 @@ export function AimFields({
               </span>
             </label>
             {value?.kind === kind && (
-              <About value={value} onChange={onChange} likes={likes} today={today} error={error} />
+              <About value={value} onChange={onChange} likes={likes} today={today} profile={profile} error={error} />
             )}
           </div>
         ))}
       </div>
       {more && value && (
         <details className="setup-hours" open={!!(value.with || value.lookAgainOn) || undefined}>
-          <summary>{t('aim.more')}</summary>
+          <summary>{t(value.kind === 'day' || value.kind === 'number' ? 'aim.moreWith' : 'aim.more')}</summary>
           <div className="stack">
-            {value.kind !== 'day' && (
+            {value.kind !== 'day' && value.kind !== 'number' && (
               <Day
                 label={t('aim.untilLabel')}
                 value={value.until}
@@ -90,13 +96,15 @@ function About({
   onChange,
   likes,
   today,
+  profile,
   error,
 }: {
   value: AimDraft;
   onChange: (draft: AimDraft) => void;
   likes: readonly Id[];
   today: string;
-  error?: string;
+  profile?: Profile | undefined;
+  error?: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -149,43 +157,27 @@ function About({
             </option>
           ))}
         </select>
+        {sportOf(value) && <p className="muted small">{t('aim.swim')}</p>}
       </div>
     ),
     number: () => (
-      <div className="aim-number">
-        <div className="field">
-          <label htmlFor={`${id}-target`}>{t('aim.which.target')}</label>
-          <input
-            id={`${id}-target`}
-            inputMode="numeric"
-            autoComplete="off"
-            value={value.target ?? ''}
-            {...bad}
-            onChange={(e) => onChange({ ...value, target: e.target.value })}
+      <NumberFields
+        value={value}
+        onChange={onChange}
+        likes={likes}
+        today={today}
+        profile={profile}
+        bad={typedAmount(value.target ?? '') >= 1 ? {} : bad}
+        day={
+          <Day
+            label={t('aim.which.day')}
+            value={value.until}
+            min={addDays(today, 1)}
+            onChange={(until) => onChange({ ...value, until })}
+            {...(typedAmount(value.target ?? '') >= 1 ? bad : {})}
           />
-        </div>
-        <div className="field">
-          <label htmlFor={`${id}-counts`}>{t('aim.which.counts')}</label>
-          <select
-            id={`${id}-counts`}
-            value={value.counts}
-            onChange={(e) => onChange({ ...value, counts: e.target.value })}
-          >
-            {NUMBER_UNITS.map((u) => (
-              <option key={u} value={u}>
-                {t(`collect.units.${u}`)}
-              </option>
-            ))}
-            <optgroup label={t('collect.kinds.number')}>
-              {byName(numberExercises()).map((e) => (
-                <option key={e.id} value={EXERCISE + e.id}>
-                  {e.name[lang]}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </div>
-      </div>
+        }
+      />
     ),
   };
   const kind = value.kind;

@@ -27,6 +27,7 @@ import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
 import { besides } from '../aim.ts';
+import { useAimLogs } from '../useAimLogs.ts';
 import { AimLine } from '../components/AimLine.tsx';
 import { NextUp } from '../components/NextUp.tsx';
 import { RecordCover } from '../components/ui/RecordCover.tsx';
@@ -120,6 +121,7 @@ export function Today({ profile }: { profile: Profile }) {
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const barLogs = useAimLogs(profile, logs);
   const rests = restingCheck(profile, today);
   const sessions = saved?.filter((s) => !rests(s));
   const storms = useStorms(sessions ?? [], weekStart, lastDay);
@@ -235,7 +237,7 @@ export function Today({ profile }: { profile: Profile }) {
     return km === undefined ? '' : ` · ${t('distance.km', { km: kmText(km, lang) })}`;
   };
 
-  const bars = weekBars(profile, weekStart, today, { logs, sessions: saved });
+  const bars = weekBars(profile, weekStart, today, { logs: barLogs ?? logs, sessions: saved });
 
   const card = (s: PlannedSession, eyebrow: string) => {
     const name = sessionName(s, lang);

@@ -12,6 +12,7 @@ import type {
   Profile,
 } from '../model/types.ts';
 import { distanceOf } from '../model/merge.ts';
+import { forNumberIn } from './pace.ts';
 import { DAY_MIN, type Interval, dayIndexOf, hhmmToMin, minuteOfWeek } from './time.ts';
 import { travelTo } from './workBreak.ts';
 import type { Candidate, PlanInput } from './types.ts';
@@ -62,6 +63,8 @@ export interface ProfileWeek {
   nextDoor: Done[];
   /** How often each activity had its turn in the last `TURN_WEEKS` weeks: done, or planned and not done. */
   turns: Map<Id, number>;
+  /** Sessions the number in front needs this week (#347). */
+  forNumber: number;
   membershipIds: Set<Id>;
   /** The person's own memberships (check-in limits). */
   memberships: Membership[];
@@ -189,6 +192,7 @@ export function buildWeek(profile: Profile, input: PlanInput): ProfileWeek {
     past,
     nextDoor,
     turns,
+    forNumber: forNumberIn(profile, weekStart, input),
     membershipIds,
     memberships,
     places,

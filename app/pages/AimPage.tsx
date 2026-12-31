@@ -17,6 +17,7 @@ import {
 } from '../aim.ts';
 import { BIG_GOAL_HASH } from '../bigGoal.ts';
 import { AimFields } from '../components/AimFields.tsx';
+import { SkillDays } from '../components/SkillDays.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
@@ -98,6 +99,14 @@ export function AimPage({ profile }: { profile: Profile }) {
           ))}
           {due && <p>{t(`aim.ask.${due}`)}</p>}
           <p className="muted">{t(`aim.does.${aim.kind}`)}</p>
+          {aim.kind === 'skill' && aim.journeyId && due !== 'reached' && (
+            <SkillDays
+              profile={profile}
+              journeyId={aim.journeyId}
+              today={today}
+              onSaved={() => say(t('aim.skill.saved'))}
+            />
+          )}
           {mayHaveDistance(aim) && (
             <p>
               <a href={BIG_GOAL_HASH}>{t(profile.bigGoal ? 'aim.toWay' : 'aim.addDistance')}</a>
@@ -262,6 +271,7 @@ function AimForm({
         today={today}
         label={`${id}-h`}
         more
+        profile={profile}
         error={inline ? error : undefined}
       />
       {front !== undefined && (

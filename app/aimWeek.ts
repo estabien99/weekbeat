@@ -1,14 +1,18 @@
 import {
   aimParts,
   collectProgress,
+  forNumberIn,
   mergedSessions,
+  numberPace,
   partStates,
   remixed,
+  roundKm,
   servesPart,
   sessionOfPlanned,
   sessionsAsked,
   type AimPart,
   type AimPartState,
+  type CollectGoal,
   type Id,
   type IsoDate,
   type LoggedActivity,
@@ -87,7 +91,9 @@ const serves = (p: AimPart) => (e: WeekEntry) => {
 
 /** What the goal in front asks of the week and how it stands (#320), counted the way the planner counts. */
 export function aimWeek(profile: Profile, weekStart: IsoDate, ...rest: Rest): AimPartWeek[] {
-  const parts = aimParts(remixed(profile, weekStart), activityCatalogue, knowledgeRules);
+  const [, logs] = rest;
+  const forNumber = forNumberIn(profile, weekStart, { logs, catalogue: activityCatalogue, rules: knowledgeRules });
+  const parts = aimParts(remixed(profile, weekStart), activityCatalogue, knowledgeRules, forNumber);
   if (parts.length === 0) return [];
   const entries = entriesOf(profile, weekStart, ...rest);
   const known = entries.map((e) => ({ activity: activityOf(e.activityTypeId), done: e.done }));
@@ -102,7 +108,15 @@ export function aimWeek(profile: Profile, weekStart: IsoDate, ...rest: Rest): Ai
 /** What counts for a goal without parts: this week's practice days of a skill, or how far a number is. */
 export type AimNow =
   | { kind: 'skill'; done: number; ahead: number; /** Taken out for now. */ rests: boolean }
-  | { kind: 'number'; done: number; target: number };
+  | {
+      kind: 'number';
+      goal: CollectGoal;
+      done: number;
+      /** What this week brought. */
+      week: number;
+      /** What each week up to its end would bring, as it stood when the week began; none without an end. */
+      perWeek?: number;
+    };
 
 export function aimNow(
   profile: Profile,
@@ -115,8 +129,21 @@ export function aimNow(
     return aim.journeyId ? skillDays(aim.journeyId, weekStart, today, { sets, sessions, snacks, runs }) : undefined;
   const goal = aim?.collectId && profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (!goal) return undefined;
-  const { done } = collectProgress(goal, collectInput(profile, today, { logs, sets, blocks: [] }));
-  return { kind: 'number', done, target: goal.target };
+  const at = (on: IsoDate, data: Pick<AimFacts, 'logs' | 'sets'>) => collectInput(profile, on, { ...data, blocks: [] });
+  const { done } = collectProgress(goal, at(today, { logs, sets }));
+  const before = {
+    logs: logs.filter((l) => l.start < weekStart),
+    sets: sets.filter((s) => s.at < weekStart),
+  };
+  const { done: earlier, state } = collectProgress(goal, at(today, before));
+  const { perWeek } = numberPace(goal, at(weekStart, before), aim.until);
+  return {
+    kind: 'number',
+    goal,
+    done,
+    week: roundKm(done - earlier),
+    ...(perWeek !== undefined && state === 'running' ? { perWeek } : {}),
+  };
 }
 
 /** Whether an exercise is a step of the journey. */

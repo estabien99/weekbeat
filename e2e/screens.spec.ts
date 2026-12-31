@@ -5391,7 +5391,7 @@ for (const lang of ['de', 'en'] as const) {
     await page.getByRole('button', { name: t.aim.other }).click();
     await wish('number').check();
     await page.getByLabel(t.aim.which.target).fill('50');
-    await page.locator('summary', { hasText: t.aim.more }).click();
+    await page.locator('summary', { hasText: t.aim.moreWith }).click();
     await page.getByLabel(t.aim.withLabel).fill('Kim');
     await check('41d-goal-form');
     await save();
@@ -5513,6 +5513,70 @@ for (const lang of ['de', 'en'] as const) {
     await tab(page, t.nav.today).click();
     await page.getByRole('link', { name: t.aim.part.place }).click();
     await expect(page).toHaveURL(/#\/orte$/);
+  });
+
+  test(`a goal in the person's own size: the amount, what it means for a week, and days for a skill (${lang})`, async ({
+    page,
+  }, info) => {
+    const project = info.project.name;
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, project, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const days = ['2026-09-30', '2026-10-07', '2026-10-14', '2026-10-21', '2026-10-28', '2026-11-04', '2026-11-11'];
+    const run = { profileId: alex.id, activityTypeId: 'jogging', durationMin: 40, distanceKm: 6, source: 'manual' };
+    await seed(page, { loggedActivities: days.map((on) => ({ ...run, id: on, start: `${on}T18:00` })) });
+    await page.goto('/#/mein-ziel');
+    const wish = (kind: keyof typeof de.aim.kinds) => page.getByRole('radio', { name: t.aim.kinds[kind].name });
+    const save = () => page.getByRole('button', { name: t.common.save, exact: true }).click();
+    await page.getByRole('button', { name: t.aim.choose, exact: true }).click();
+    await wish('number').check();
+    await page.getByLabel(t.aim.which.counts).selectOption('km');
+    await page.getByLabel(t.collect.about).selectOption('activity:jogging');
+
+    // The suggestion comes from their own weeks, and one tap takes it.
+    const target = page.getByLabel(t.aim.which.target);
+    await page.locator('.aim-offer button').click();
+    await expect(target).not.toHaveValue('');
+    await expect(page.locator('.aim-pace .actions')).toHaveCount(0);
+    // More than lately: it says so and offers two ways, and the person's number stays.
+    await target.fill('300');
+    await expect(page.locator('.aim-pace')).toContainText(t.aim.pace.more);
+    await expect(target).toHaveValue('300');
+    await check('41j-goal-own-amount');
+    await page.locator('.aim-pace .actions button').first().click();
+    await expect(page.locator('.aim-pace .actions')).toHaveCount(0);
+    await save();
+    await expect(page.locator('#aim-now')).toContainText(lang === 'de' ? 'Joggen' : 'Jogging');
+    await tab(page, t.nav.today).click();
+    await expect(page.locator('.aim-stands')).toContainText('42');
+    await check('41k-goal-number-today');
+
+    // A skill gets its days right on the goal's page.
+    const me = await firstRow<object>(page, 'profiles');
+    await page.goto('/#/mein-ziel');
+    await page.getByRole('button', { name: t.aim.other }).click();
+    await wish('skill').check();
+    await page.getByLabel(t.aim.which.skill).selectOption('push-up');
+    await save();
+    await tab(page, t.nav.today).click();
+    await page.getByRole('link', { name: t.aim.skill.days }).click();
+    await check('41l-goal-skill-days');
+    await page.getByRole('button', { name: t.aim.skill.put }).click();
+    await expect(page.getByRole('status').first()).toHaveText(t.aim.skill.saved);
+    expect(await rows(page, 'plannedSnacks')).not.toHaveLength(0);
+
+    // Only the person's own dates bring handball: no "not this time", but where to enter them.
+    await seed(page, {
+      profiles: [{ ...me, aim: { id: 'h', kind: 'sport', since: '2026-11-18', activityTypeId: 'handball' } }],
+    });
+    await tab(page, t.nav.today).click();
+    await expect(page.getByText(t.aim.ownDates)).toBeVisible();
+    await check('41m-goal-own-dates');
   });
 
   test(`the week: one row per record, what it brings, and one gap with a suggestion (${lang})`, async ({

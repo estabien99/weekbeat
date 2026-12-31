@@ -163,7 +163,10 @@ export function forYou(input: CrateInput): CrateRecord[] {
 
 /** One skill to try right away: it works with what is at home, and the best ones take turns by week. */
 export function pickOfWeek(input: CrateInput): CrateRecord | undefined {
-  if (input.profile.hobbies.some(seated)) return undefined;
+  const { aim, hobbies } = input.profile;
+  if (hobbies.some(seated)) return undefined;
+  // Only one skill is learned at a time: another one would push the chosen goal aside (#347).
+  if (aim?.kind === 'skill') return undefined;
   const { you, short } = crateOf(input);
   const tell = judge(input);
   const open = [...new Map([...you, ...short].map((r) => [r.id, r])).values()]

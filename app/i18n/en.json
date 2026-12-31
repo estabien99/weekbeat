@@ -3195,7 +3195,7 @@
       },
       "number": {
         "name": "Reach a number",
-        "text": "50 sessions, for example"
+        "text": "100 km of running in a year, for example"
       },
       "week": {
         "name": "Just my week",
@@ -3218,20 +3218,21 @@
       "dayWith": "Which sport? (optional)",
       "skill": "What would you like to be able to do?",
       "target": "How much?",
-      "counts": "Of what?"
+      "counts": "What counts?"
     },
     "pick": "Please choose",
     "noSport": "None of these",
     "more": "Until when, with whom?",
+    "moreWith": "With whom?",
     "untilLabel": "Until when? (optional)",
     "withLabel": "With whom? (optional)",
     "lookLabel": "When do you want to look at it again? (optional)",
     "does": {
       "fitter": "That takes endurance and strength. New suggestions bring both into your week, starting with what you like. It does not add sessions.",
       "sport": "This sport gets about half of your sessions in new suggestions while the goal is in front.",
-      "day": "The day stands on top, with the time until then. With a distance, Weekbeat also plans the way there.",
+      "day": "The day stands on top, with the time until then. Its sport comes up at least once a week in new suggestions. With a distance, Weekbeat also plans the way there.",
       "skill": "The steps for it are on “Today” and “Discover”. What you were learning makes room and stays saved.",
-      "number": "From today on, what you log and tick off is counted.",
+      "number": "What you log and tick off is counted. If it is about one sport, new suggestions bring it as often as your number needs, in half of your sessions at most.",
       "week": "Weekbeat suggests sessions that fit each week, nothing more.",
       "open": "You simply plan your week. When something comes to mind, tap “Pick a goal” at the top."
     },
@@ -3265,14 +3266,16 @@
       "did_other": "done {{count}} times",
       "place": "Your goal still needs a place. Add it here."
     },
-    "number": "{{done}} of {{target}}",
     "skill": {
       "done_one": "{{count}} practice day this week",
       "done_other": "{{count}} practice days this week",
       "ahead_one": "{{count}} planned",
       "ahead_other": "{{count}} planned",
       "none": "No practice day this week yet",
-      "rests": "Resting right now. Plug it back in under “Discover”."
+      "rests": "Resting right now. Plug it back in under “Discover”.",
+      "days": "Pick days to practise",
+      "put": "Put them in the week",
+      "saved": "Done. The days are in your week."
     },
     "bar": {
       "done": "done",
@@ -3290,7 +3293,42 @@
       "free": "It simply counts.",
       "skill_one": "{{count}} practice day.",
       "skill_other": "{{count}} practice days."
-    }
+    },
+    "span": {
+      "label": "Until when?",
+      "year": "In {{year}}",
+      "day": "Until a day",
+      "open": "As long as it takes"
+    },
+    "offer": {
+      "text": "This is what you would reach if you go on as you did lately:",
+      "take": "Take {{amount}}"
+    },
+    "pace": {
+      "km": "{{n}} km",
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "days_one": "{{n}} active day",
+      "days_other": "{{n}} active days",
+      "reps_one": "{{n}} repetition",
+      "reps_other": "{{n}} repetitions",
+      "week": "That is about {{amount}} a week.",
+      "month": "That is about {{amount}} a month.",
+      "open": "There is no end, so there is no pace. Every week counts.",
+      "lately": "Lately you did about {{amount}} a week.",
+      "unknown": "Weekbeat doesn’t know yet what you usually do. Feel free to start small, you can always change the number.",
+      "more": "That is more than lately. You can leave it like this, or take one of these:",
+      "less": "Only {{amount}}",
+      "time": "As long as it takes",
+      "did": "This week {{did}}.",
+      "enoughWeek": "About {{amount}} a week is enough.",
+      "enoughMonth": "About {{amount}} a month is enough.",
+      "full": "This week {{did}}, that’s enough."
+    },
+    "swim": "You learn this in the water. So swimming joins your list and comes up once a week in the suggestions.",
+    "ownDates": "Weekbeat doesn’t plan this sport by itself. Enter your fixed dates and they count for your goal.",
+    "toDates": "Go to fixed dates",
+    "seated": "Weekbeat can’t suggest strength training while sitting yet. If you log a strength session of your own, it counts."
   },
   "challenges": {
     "title": "Three challenges for this week",
