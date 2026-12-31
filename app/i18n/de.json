@@ -2985,27 +2985,36 @@
     "step": "Nächster Schritt: {{name}}",
     "plan": {
       "title": "Pläne für ein paar Wochen",
-      "text": "Du weißt jede Woche, was dran ist. Die Tage schlägt dein Kalender vor."
+      "text": "Du weißt jede Woche, was dran ist. Die Tage schlägt dein Kalender vor.",
+      "many": "Einer zur Zeit. Er macht deine Woche nicht voller, als du willst."
     },
     "big": {
-      "title": "Große Einheiten",
-      "text": "Sie tragen deine Woche."
+      "title": "Sport",
+      "text": "Ganze Einheiten: eine Sportart oder eine Wochenroutine. Sie zählen für dein Wochenziel.",
+      "many": "Mehrere passen: Sie teilen sich deine Woche.",
+      "share_one": "Mehrere passen: Sie wechseln sich bei deiner einen Einheit pro Woche ab.",
+      "share_other": "Mehrere passen: Sie teilen sich deine {{count}} Einheiten pro Woche."
     },
     "small": {
-      "title": "Kleines zwischendurch",
-      "text": "Ein paar Minuten, auch in der Pause. Sie kommen zu deinem Ziel dazu."
+      "title": "Kurz zwischendurch",
+      "text": "Ein paar Minuten, auch in der Pause. Das kommt zu deinem Ziel dazu.",
+      "many": "Eine Pausen-Routine zur Zeit. Kurze Übungen, so viele du magst."
     },
     "goal": {
-      "title": "Kleine Ziele",
-      "text": "Etwas, das du Schritt für Schritt lernst."
+      "title": "Etwas können",
+      "text": "Eine Übung, die du Schritt für Schritt lernst.",
+      "many": "Eine zur Zeit.",
+      "swap": "Eine zur Zeit: Nimmst du eine andere, ruht „{{name}}“."
     },
     "challenge": {
       "title": "Challenges",
-      "text": "Für eine Weile, einfach zum Spaß."
+      "text": "Für eine Weile, einfach zum Spaß.",
+      "many": "Reine Extras. Dein Plan braucht keins davon."
     },
     "new": {
-      "title": "Neues",
-      "text": "Einmal ausprobieren, ganz ohne Verpflichtung."
+      "title": "Etwas Neues",
+      "text": "Einmal ausprobieren, ganz ohne Verpflichtung.",
+      "many": "Reines Extra. Was du machst, zählt als Einheit."
     }
   },
   "crate": {
@@ -3077,7 +3086,6 @@
       "feeds": "Nichts, das ist nur zum Hören",
       "opens": "Jeder geschaffte Schritt bringt ein Instrument"
     },
-    "pick": "Probier mal",
     "needs": "braucht: {{gear}}",
     "missing": "Dafür fehlt noch: {{gear}}.",
     "askFor": "Für {{name}} am {{day}} fragen",
@@ -3129,9 +3137,9 @@
     "more": "{{name}} +{{count}}",
     "lamps": "{{done}} von {{target}}",
     "roles": {
-      "big": "Großes",
-      "small": "Kleines",
-      "goal": "Ziele",
+      "big": "Sport",
+      "small": "Kurzes",
+      "goal": "Können",
       "challenge": "Challenges",
       "new": "Neues"
     },
@@ -3143,7 +3151,9 @@
     "listen": "Anhören",
     "stop": "Anhalten",
     "mates": "Passt dazu",
-    "pairs": "Spielen zusammen"
+    "pairs": "Spielen zusammen",
+    "next": "als Nächstes",
+    "extra": "Extra"
   },
   "pairs": {
     "title": "Zwei Dinge zusammen",
@@ -3586,5 +3596,44 @@
     "more": "Nächsten Plan aussuchen",
     "away": "Plan weglegen",
     "open": "Plan ansehen"
+  },
+  "guide": {
+    "next": "So geht es weiter",
+    "done": "Fertig",
+    "tip": "Weekbeats Tipp",
+    "skip": "Jetzt nicht",
+    "ask": "Was würde Weekbeat nehmen?",
+    "browse": "Selbst aussuchen",
+    "on": "Weiter",
+    "gap": {
+      "title": "Deinem Ziel fehlt noch: {{name}}",
+      "text": "Eins davon genügt. Es nimmt einen Platz in deiner Woche ein, mehr wird sie nicht."
+    },
+    "week": {
+      "title": "Deinem Ziel fehlt noch: {{name}}",
+      "text": "Dein Sport bringt das schon mit. Es braucht nur noch einen Tag in deiner Woche.",
+      "go": "Zur Woche"
+    },
+    "sport": {
+      "title": "Such dir einen Sport aus",
+      "text": "Er trägt deine Woche. Einer genügt für den Anfang."
+    },
+    "skill": {
+      "title": "Lern etwas dazu",
+      "text": "Dein Sport steht. Eine Übung in kleinen Schritten passt gut daneben, wenn du magst."
+    },
+    "short": {
+      "title": "Etwas für zwischendurch",
+      "text": "Ein paar Minuten in der Pause, wenn du magst."
+    },
+    "stands": {
+      "title": "Mehr musst du nicht aussuchen",
+      "text": "Alles Weitere hier ist ein Extra, wenn du Lust hast."
+    },
+    "idea": "Lust auf etwas anderes?",
+    "later": {
+      "title": "Mehr schlägt Weekbeat gerade nicht vor",
+      "text": "{{name}} kannst du jederzeit noch dazunehmen, wenn du magst."
+    }
   }
 }

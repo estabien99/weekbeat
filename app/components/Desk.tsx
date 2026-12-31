@@ -8,6 +8,7 @@ import {
   getHousehold,
   isPaused,
   weekTrack,
+  type ActivityType,
   type Instrument,
   type Lang,
   type Profile,
@@ -17,17 +18,17 @@ import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { aimTitle, leadingAim } from '../aim.ts';
-import { weekBars, type WeekBar } from '../brings.ts';
+import { gapOf, unsureOf, weekBars, type WeekBar } from '../brings.ts';
 import { crateOf, goalOffers, matesOf, recordText, type CrateRecord } from '../crate.ts';
-import { crateWhy, pickOfWeek } from '../crateWhy.ts';
-import { whyText } from '../crateWhyText.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { errorText } from '../errorText.ts';
+import { guideOf, skippedSteps, skipStep } from '../guide.ts';
 import { localeOf } from '../format.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { cablesOf, mixerOf, type Pad } from '../mixer.ts';
 import { padText } from '../mixerText.ts';
+import { modeOf } from '../mode.ts';
 import { isPlain } from '../plain.ts';
 import { useTrackBell } from '../pairs.ts';
 import { plugIn, unplugOf, type Pluggable, type Practice, type Sessions } from '../plugIn.ts';
@@ -37,8 +38,8 @@ import { roleOf } from '../shelves.ts';
 import { freshSports, meterOf, stageOf, type Role } from '../stage.ts';
 import { mondayIso, useChallengeDays, useTrackData } from '../trackData.ts';
 import { STEPS_PER_DAY } from '../trackSound.ts';
-import { amountOf, ownSports, restSport, setAmount } from '../sport.ts';
-import { plugSportOn } from '../sportDays.ts';
+import { amountOf, ownSports, restSport, setAmount, type SportAmount } from '../sport.ts';
+import { plugSportOn, type SportDay } from '../sportDays.ts';
 import { useDateText } from '../useDateText.ts';
 import { localIso } from '../otherWeek.ts';
 import { restingCheck } from '../resting.ts';
@@ -47,7 +48,8 @@ import { stopName, tourStop } from '../tour.ts';
 import { stripNotes } from '../weekSum.ts';
 import { AimLine } from './AimLine.tsx';
 import { BreakPlan } from './BreakPlan.tsx';
-import { Crate } from './Crate.tsx';
+import { AskedRecord, Crate } from './Crate.tsx';
+import { GuideCard } from './GuideCard.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
 import { oneOfEach, recordName } from '../families.ts';
@@ -116,13 +118,19 @@ export function Desk({
   const [barId, setBarId] = useState<string>();
   /** The record the person looks at in the crate. */
   const [asked, setAsked] = useState<CrateRecord>();
+  /** It came from Weekbeat's suggestion, so it opens there. */
+  const [askedHere, setAskedHere] = useState(false);
   const [pulled, setPulled] = useState(record === undefined);
   /** The goal the person looks at in the goal's display. */
   const [offer, setOffer] = useState<string>();
   const [plugged, setPlugged] = useState<Plugged | undefined>(startWith === undefined ? undefined : { pad: startWith });
   const [unplugged, setUnplugged] = useState<Unplugged>();
-  /** Counts the ways down to a shelf. */
+  /** Counts what changes nothing that React sees: ways down to a shelf and steps passed over. */
   const [, setGone] = useState(0);
+  /** By hand Weekbeat suggests only when asked. */
+  const [wanted, setWanted] = useState(false);
+  /** The plain mode keeps the shelves closed until the person wants to look around. */
+  const [browse, setBrowse] = useState(false);
   /** The record in the hand, on its way to the stage. */
   const [drag, setDrag] = useState<{ item: CrateRecord; over: boolean }>();
   /** The day that is heard right now. */
@@ -165,6 +173,7 @@ export function Desk({
   }
 
   const plain = isPlain(profile);
+  const mode = modeOf(profile);
   const learning = focusRun({ journeys, ...data, exercises: exerciseLibrary })?.journey;
   const mixer = mixerOf({ profile, today, world, runs: data.runs, sets: data.sets, gear: data.gear });
   const { pads, wires } = mixer;
@@ -256,6 +265,7 @@ export function Desk({
   /** A free place leads to the shelf with what could play there. */
   const toShelf = (at: Role) => {
     toCrate();
+    setBrowse(true);
     look.current = `[data-shelf="${at}"]`;
     next.current = { to: `[data-shelf="${at}"] h3` };
     // Nothing else may change, and then nothing is drawn again.
@@ -263,6 +273,10 @@ export function Desk({
   };
   const tapSpot = (at: Role) => {
     const own = stage.find((s) => s.place === at)!.pads;
+    if (own.length === 0 && guide?.place === at) {
+      next.current = { to: '#guide-title' };
+      return setGone((n) => n + 1);
+    }
     if (own.length === 0) return toShelf(at);
     show(own[0]!.id);
     look.current = '.stage-display';
@@ -348,7 +362,7 @@ export function Desk({
           next.current = { to: '.stage-title' };
         }}
       >
-        {t(plain ? 'stage.toCratePlain' : 'stage.toCrate')}
+        {t(plugged ? 'guide.on' : plain ? 'stage.toCratePlain' : 'stage.toCrate')}
       </button>
     );
   }
@@ -406,24 +420,44 @@ export function Desk({
     return to && <a href={to.href}>{to.label}</a>;
   };
 
+  const onPlug = (r: Pluggable, when?: Practice, sessions?: Sessions) => void plug(r, when, sessions);
+  const onSport = (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) =>
+    void save(async () => {
+      const { pad, undo } = await plugSportOn(activity, amount, profile, days);
+      land(pad);
+      setPlugged({ pad, undo, ...daysText(days.map((d) => d.on)) });
+    });
   const goalFrom = goal ? from(goal) : [];
   const ties = pads.filter((p) => p.kind === 'pair');
   const mates = shown ? matesOf(shown, pads, { profile, today, world, ...data }, learning) : [];
-  const ask = (r: CrateRecord | undefined) => {
+  const ask = (r: CrateRecord | undefined, here = false) => {
     clear();
     setLead(undefined);
     setAsked(r);
+    setAskedHere(here);
     next.current = {
-      to: r ? '.crate-asked [data-shown]' : asked ? `[data-shelf="${roleOf(asked, profile)}"] h3` : '.stage-title',
+      to: r
+        ? '.crate-asked [data-shown]'
+        : askedHere
+          ? '#guide-title'
+          : asked
+            ? `[data-shelf="${roleOf(asked, profile)}"] h3`
+            : '.stage-title',
     };
   };
   const learn = pads.find((p) => p.kind === 'learn');
-  // Something to try in the first look, before the week and the stage (#288).
-  const pick =
-    shown || asked || unplugged || isPaused(profile, today)
+  // The one next step (#358), unless the person is looking at something.
+  const input = { profile, today, world, ...data };
+  const lack = gapOf(bars);
+  const found =
+    shown || asked || unplugged
       ? undefined
-      : pickOfWeek({ profile, today, world, ...data });
-  const pickHint = pick && whyText(crateWhy(pick, { profile, today, world }), t, lang);
+      : guideOf(input, stage, bars, {
+          skipped: skippedSteps(profile.id),
+          unsure: !!lack && !!unsureOf(lack, track.planned, track.logs, profile, monday, today),
+        });
+  const guide = mode === 'hand' && !wanted ? undefined : found;
+  const open = !plain || browse || (!!asked && !askedHere) || record !== undefined;
   const covered = !!shown || (!!unplugged && !unplugged.goal);
   return (
     <div className="desk" ref={root}>
@@ -475,25 +509,6 @@ export function Desk({
         {error && !covered && <p role="alert">{error}</p>}
       </section>
 
-      {pick && (
-        <button
-          type="button"
-          className="desk-pick"
-          onClick={() => {
-            clear();
-            setAsked(pick);
-            next.current = { to: '.crate-asked [data-shown]' };
-          }}
-        >
-          <RecordCover record={pick} />
-          <span>
-            <span className="small">{t('crate.pick')}</span>
-            <strong>{recordText(pick, t, lang).title}</strong>
-            {pickHint && <span className="small">{pickHint}</span>}
-          </span>
-        </button>
-      )}
-
       <div className="stage-desk">
         <div className="stage-head">
           <h3 className="stage-title" tabIndex={-1}>
@@ -513,13 +528,15 @@ export function Desk({
               const own = s.pads.map(title);
               const here = maybe === s.place;
               const lamps = s.place === 'challenge' ? stars : undefined;
+              const isNext = guide?.place === s.place;
+              const extra = s.place === 'challenge' || s.place === 'new';
               const state = here ? 'maybe' : own.length > 0 || lamps ? 'plays' : 'idle';
               return (
                 <li key={s.place}>
                   <button
                     type="button"
                     data-place={s.place}
-                    className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}${heard.has(s.place) ? ' beat' : ''}`}
+                    className={`stage-spot ${s.place} ${state}${lit(s.place) ? ' lit' : ''}${heard.has(s.place) ? ' beat' : ''}${isNext ? ' next' : ''}`}
                     aria-pressed={spot === s}
                     onClick={() => tapSpot(s.place)}
                   >
@@ -532,6 +549,12 @@ export function Desk({
                     ) : (
                       <InstrumentIcon place={ICON[s.place]} plain={plain} />
                     )}
+                    {own.length > 0 && (
+                      <svg className="check" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" />
+                        <path d="M4 8.5l2.8 2.8L12 5.5" />
+                      </svg>
+                    )}
                     <strong>{placeName(s.place)}</strong>
                     <span>
                       {here && coming
@@ -541,7 +564,7 @@ export function Desk({
                           : (own[0] ??
                             (lamps
                               ? t('stage.lamps', { done: lamps.filter((c) => c.on).length, target: lamps.length })
-                              : t('stage.free')))}
+                              : t(isNext ? 'stage.next' : extra ? 'stage.extra' : 'stage.free')))}
                     </span>
                   </button>
                 </li>
@@ -572,12 +595,45 @@ export function Desk({
             </div>
           )}
         </section>
-        {game && (
+        {/* One next thing at a time. */}
+        {game && (!guide || guide.kind === 'stands') && (
           <p className="stage-next small">
             {t('tour.next', { next: stopName(t, game.level + 1), left: game.nextLevelXp - game.xp })}
           </p>
         )}
       </div>
+
+      {guide && (
+        <GuideCard
+          guide={guide}
+          input={input}
+          onAsk={(r) => ask(r, true)}
+          onSkip={() => {
+            skipStep(profile.id, guide.kind);
+            next.current = { to: '#guide-title' };
+            setGone((n) => n + 1);
+          }}
+        />
+      )}
+      {asked && askedHere && !covered && (
+        <AskedRecord
+          record={asked}
+          {...{ profile, today, world, data, bars, onPlug, onSport }}
+          onBack={() => ask(undefined)}
+        />
+      )}
+      {mode === 'hand' && found && !wanted && (
+        <button
+          type="button"
+          className="ghost guide-ask"
+          onClick={() => {
+            setWanted(true);
+            next.current = { to: '#guide-title' };
+          }}
+        >
+          {t('guide.ask')}
+        </button>
+      )}
 
       {covered && (
         <section className="mixer-lcd stage-display" aria-label={spot ? placeName(spot.place) : t('stage.title')}>
@@ -667,27 +723,37 @@ export function Desk({
         </section>
       )}
       {shown?.kind === 'skill' && !unplugged && <JourneyNow profile={profile} today={today} />}
-      <div hidden={covered}>
-        <Crate
-          profile={profile}
-          today={today}
-          world={world}
-          data={data}
-          bars={bars}
-          bar={bar}
-          asked={asked}
-          onAsk={ask}
-          onPlug={(r, when, sessions) => void plug(r, when, sessions)}
-          onSport={(activity, amount, days) =>
-            void save(async () => {
-              const { pad, undo } = await plugSportOn(activity, amount, profile, days);
-              land(pad);
-              setPlugged({ pad, undo, ...daysText(days.map((d) => d.on)) });
-            })
-          }
-          onDrag={setDrag}
-        />
-      </div>
+      {!open && !covered && (
+        <button
+          type="button"
+          className="ghost guide-ask"
+          onClick={() => {
+            setBrowse(true);
+            next.current = { to: '.shelf h3' };
+          }}
+        >
+          {t('guide.browse')}
+        </button>
+      )}
+      {open && (
+        <div hidden={covered}>
+          <Crate
+            profile={profile}
+            today={today}
+            world={world}
+            data={data}
+            bars={bars}
+            bar={bar}
+            asked={askedHere ? undefined : asked}
+            onAsk={ask}
+            onPlug={onPlug}
+            onSport={onSport}
+            onDrag={setDrag}
+            tip={guide?.records[0]?.id}
+            learning={learning?.name[lang]}
+          />
+        </div>
+      )}
     </div>
   );
 }

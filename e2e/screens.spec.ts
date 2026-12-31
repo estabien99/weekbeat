@@ -1627,6 +1627,12 @@ for (const lang of ['de', 'en'] as const) {
       await tab(page, t.nav.path).click();
       await expect(goalOf(page).getByRole('button', { name: t.mixer.aim })).toBeVisible();
       await expect(page.locator('.stage.plain')).toBeVisible();
+      // Lean: the shelves wait behind a button.
+      await expect(page.locator('.shelf')).toHaveCount(0);
+      await expect(page.locator('.guide')).toBeVisible();
+      await check('5z-plain-discover-first');
+      await page.getByRole('button', { name: t.guide.browse }).click();
+      await expect(page.locator('.shelf h3').first()).toBeFocused();
       await expect(page.locator('.shelf')).toHaveCount(3);
       await expect(page.getByRole('link', { name: t.crate.track.title })).toHaveCount(0);
       await check('5z-plain-discover');
@@ -5291,7 +5297,7 @@ for (const lang of ['de', 'en'] as const) {
     await expect(goalOf(page).locator('.lamps li').first()).toHaveClass('on');
     await expect(spot(page, 'big')).toContainText(ride);
     await expect(spot(page, 'goal')).toContainText(push);
-    await expect(spot(page, 'new')).toContainText(t.stage.free);
+    await expect(spot(page, 'new')).toContainText(t.stage.extra);
     // The names of the places are never broken inside a word.
     const oneLine = async () => {
       const lines = await page
@@ -5855,28 +5861,28 @@ for (const lang of ['de', 'en'] as const) {
     const next = { ...{ id: 'next', profileId: alex.id, activityTypeId: 'bouldering' }, start: '2026-11-24T18:00' };
     const why = { de: 'Deine Wahl.', en: 'Your choice.' };
     await seed(page, {
-      profiles: [{ ...alex, style: 'personal', hobbies: ['bouldering', 'jogging'] }],
+      profiles: [{ ...alex, style: 'simple', hobbies: ['bouldering', 'jogging'] }],
       plannedSessions: [{ ...next, durationMin: 60, source: 'manual', status: 'accepted', why }],
     });
     await page.goto('/#/pfad');
-    const crate = crateOf(page);
-    const asked = crate.locator('.crate-asked');
+    const asked = page.locator('.crate-asked');
 
     // In sight without scrolling: something that goes with a sport and works with what is at home.
-    const pick = page.locator('.desk-pick');
+    const pick = page.locator('.guide-picks button').first();
     const surefooted = surefootedFile.name[lang];
-    await expect(pick).toContainText(t.crate.pick);
+    await expect(pick).toContainText(t.guide.tip);
     // The best ones take turns by week (#320); in this one it is the bridge, for the run.
     await expect(pick).toContainText(bridgeFile.name[lang]);
     await expect(pick).toContainText(lang === 'de' ? 'passt zu Joggen' : 'goes with Jogging');
-    const box = (await pick.boundingBox())!;
+    // The stage marks the place, and what is next starts in sight below it.
+    const box = (await page.locator('.guide-eyebrow').boundingBox())!;
     const bar = (await tab(page, t.nav.path).boundingBox())!;
     if (project === 'phone') expect(box.y + box.height).toBeLessThan(bar.y);
     await check('40a-first-look');
     await pick.click();
     await expect(asked.locator('h4')).toBeFocused();
     await expect(pick).toHaveCount(0);
-    await crate.getByRole('button', { name: t.crate.putBack }).click();
+    await asked.getByRole('button', { name: t.crate.putBack }).click();
     await expect(pick).toBeVisible();
 
     // The one for climbing stays in front and says what is missing.
@@ -5901,6 +5907,77 @@ for (const lang of ['de', 'en'] as const) {
     await check('40c-ask-someone');
     await page.getByRole('button', { name: t.meet.close, exact: true }).click();
     await expect(page.getByRole('heading', { name: t.meet.ask })).toHaveCount(0);
+  });
+
+  test(`the next step in Discover: what the goal lacks, one after the other, and by hand only when asked (${lang})`, async ({
+    page,
+  }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    await quickSetup(page, lang);
+    const me = await firstRow<{ id: string }>(page, 'profiles');
+    const why = { de: 'Deine Wahl.', en: 'Your choice.' };
+    await seed(page, {
+      profiles: [{ ...me, hobbies: ['mtb'], aim: { id: 'a', kind: 'fitter', since: '2026-11-16' } }],
+      plannedSessions: [
+        {
+          ...{ id: 'ride', profileId: me.id, activityTypeId: 'mtb', start: '2026-11-21T10:00', durationMin: 90 },
+          ...{ source: 'manual', status: 'accepted', why },
+        },
+      ],
+    });
+    await page.goto('/#/pfad');
+    const guide = page.locator('.guide');
+    const heading = guide.locator('h3');
+    const lacks = t.guide.gap.title.replace('{{name}}', t.aim.part.strength);
+
+    // First what the goal lacks: up to three to choose from, and the place on the stage is marked.
+    await expect(heading).toHaveText(lacks);
+    await expect(guide.locator('.guide-tip')).toHaveCount(1);
+    await check('40d-guide-gap');
+    // The record opens right there, and putting it back leads back.
+    const top = () => page.evaluate(() => window.scrollY);
+    await guide.locator('.guide-picks button').first().click();
+    const asked = page.locator('.crate-asked');
+    await expect(asked.locator('h4')).toBeFocused();
+    await expect(crateOf(page).locator('.crate-asked')).toHaveCount(0);
+    expect(await top()).toBeLessThan(900);
+    await asked.getByRole('button', { name: t.crate.putBack }).click();
+    await expect(heading).toBeFocused();
+
+    // "Not now" goes on with the next one, also after a look at another page.
+    await guide.getByRole('button', { name: t.guide.skip }).click();
+    await expect(heading).toHaveText(t.guide.skill.title);
+    await expect(heading).toBeFocused();
+    await tab(page, t.nav.week).click();
+    await expect(page.locator('.guide')).toHaveCount(0);
+    await tab(page, t.nav.path).click();
+    await expect(heading).toHaveText(t.guide.skill.title);
+    await spot(page, 'goal').click();
+    await expect(heading).toBeFocused();
+
+    // Plugged in, it is ticked off, and that is all there is to choose.
+    await guide.locator('.guide-picks button').first().click();
+    await asked.getByRole('button', { name: t.mixer.plugIn }).click();
+    await display(page).getByRole('button', { name: t.guide.on, exact: true }).click();
+    await expect(spot(page, 'goal').locator('.check')).toHaveCount(1);
+    await expect(heading).toHaveText(t.guide.later.title);
+    await check('40e-guide-done');
+
+    // By hand nothing is suggested until asked for.
+    const now = await firstRow<object>(page, 'profiles');
+    await seed(page, { profiles: [{ ...now, style: 'personal' }] });
+    await page.reload();
+    const askFor = page.getByRole('button', { name: t.guide.ask });
+    await expect(askFor).toBeVisible();
+    await expect(guide).toHaveCount(0);
+    await check('40f-by-hand');
+    await askFor.click();
+    await expect(heading).toBeFocused();
   });
 
   test(`sports in the crate: less, normal or more, and out again (${lang})`, async ({ page }, info) => {
@@ -6020,8 +6097,8 @@ for (const lang of ['de', 'en'] as const) {
     await page.goto('/#/pfad');
 
     // A free place leads to its shelf.
-    await spot(page, 'goal').click();
-    await expect(shelfOf(page, 'goal').locator('h3')).toBeFocused();
+    await spot(page, 'new').click();
+    await expect(shelfOf(page, 'new').locator('h3')).toBeFocused();
     await check('38a-free-place');
 
     // Pulled out: it says what it asks and brings along, and the stage shows where; nothing starts before the tap.

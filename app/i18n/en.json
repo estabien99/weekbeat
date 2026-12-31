@@ -2979,27 +2979,36 @@
     "step": "Next step: {{name}}",
     "plan": {
       "title": "Plans for a few weeks",
-      "text": "You know what is next every week. Your calendar suggests the days."
+      "text": "You know what is next every week. Your calendar suggests the days.",
+      "many": "One at a time. It never makes your week fuller than you want."
     },
     "big": {
-      "title": "Big sessions",
-      "text": "They carry your week."
+      "title": "Sport",
+      "text": "Whole sessions: a sport or a weekly routine. They count towards your weekly goal.",
+      "many": "Several fit: they share your week.",
+      "share_one": "Several fit: they take turns with your one session a week.",
+      "share_other": "Several fit: they share your {{count}} sessions a week."
     },
     "small": {
-      "title": "Small things in between",
-      "text": "A few minutes, also in a break. They come on top of your goal."
+      "title": "Short, in between",
+      "text": "A few minutes, also in a break. They come on top of your goal.",
+      "many": "One break routine at a time. Short exercises, as many as you like."
     },
     "goal": {
-      "title": "Small goals",
-      "text": "Something you learn step by step."
+      "title": "Learn a skill",
+      "text": "An exercise you learn step by step.",
+      "many": "One at a time.",
+      "swap": "One at a time: if you take another, “{{name}}” rests."
     },
     "challenge": {
       "title": "Challenges",
-      "text": "For a while, just for fun."
+      "text": "For a while, just for fun.",
+      "many": "Pure extras. Your plan needs none of them."
     },
     "new": {
       "title": "Something new",
-      "text": "Try it once, no strings attached."
+      "text": "Try it once, no strings attached.",
+      "many": "Pure extra. What you do counts as a session."
     }
   },
   "crate": {
@@ -3071,7 +3080,6 @@
       "feeds": "Nothing, this is only for listening",
       "opens": "Every finished step brings an instrument"
     },
-    "pick": "Give this a try",
     "needs": "needs: {{gear}}",
     "missing": "Still missing for this: {{gear}}.",
     "askFor": "Ask for {{name}} on {{day}}",
@@ -3123,9 +3131,9 @@
     "more": "{{name}} +{{count}}",
     "lamps": "{{done}} of {{target}}",
     "roles": {
-      "big": "Big",
-      "small": "Small",
-      "goal": "Goals",
+      "big": "Sport",
+      "small": "Short",
+      "goal": "Skill",
       "challenge": "Challenges",
       "new": "New"
     },
@@ -3137,7 +3145,9 @@
     "listen": "Listen",
     "stop": "Stop",
     "mates": "Goes with it",
-    "pairs": "Play together"
+    "pairs": "Play together",
+    "next": "up next",
+    "extra": "extra"
   },
   "pairs": {
     "title": "Two things together",
@@ -3580,5 +3590,44 @@
     "more": "Pick the next plan",
     "away": "Put the plan away",
     "open": "See your plan"
+  },
+  "guide": {
+    "next": "What to do next",
+    "done": "Done",
+    "tip": "Weekbeat’s tip",
+    "skip": "Not now",
+    "ask": "What would Weekbeat take?",
+    "browse": "Choose for yourself",
+    "on": "Go on",
+    "gap": {
+      "title": "Your goal still lacks: {{name}}",
+      "text": "One of these is enough. It takes a place in your week, it doesn’t make it any bigger."
+    },
+    "week": {
+      "title": "Your goal still lacks: {{name}}",
+      "text": "Your sport brings that already. It only needs a day in your week.",
+      "go": "To the week"
+    },
+    "sport": {
+      "title": "Choose a sport",
+      "text": "It carries your week. One is enough to start with."
+    },
+    "skill": {
+      "title": "Learn something on the side",
+      "text": "Your sport is set. An exercise in small steps goes well with it, if you like."
+    },
+    "short": {
+      "title": "Something in between",
+      "text": "A few minutes in a break, if you like."
+    },
+    "stands": {
+      "title": "That is all you need to choose",
+      "text": "Everything else here is an extra, if you feel like it."
+    },
+    "idea": "Fancy something different?",
+    "later": {
+      "title": "No more suggestions for now",
+      "text": "You can still add this any time, if you like: {{name}}."
+    }
   }
 }
