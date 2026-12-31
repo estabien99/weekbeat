@@ -8,6 +8,7 @@ import {
   planSnacks,
   plugInJourney,
   rejoinPath,
+  removeSession,
   removeSnack,
   reopenCollectGoal,
   restJourneys,
@@ -27,6 +28,7 @@ import type { CrateRecord } from './crate.ts';
 import { db } from './db.ts';
 import type { Pad } from './mixer.ts';
 import type { PathWorld } from './practiceData.ts';
+import { putSessions, type SportDay } from './sportDays.ts';
 import { comingBreaks, comingSnacks } from './whenDays.ts';
 
 /** Records that go onto the mixer with one tap; goals need numbers first, the rest has a page of its own. */
@@ -37,6 +39,12 @@ export const pluggable = (r: CrateRecord): r is Pluggable => r.kind === 'journey
 export type Practice = { on: IsoDate[]; part?: SnackPart } & (
   { exerciseId: Id; routineId?: undefined } | { routineId: Id; exerciseId?: undefined }
 );
+
+/** What a long routine brings into the week (#345). */
+export interface Sessions {
+  activityTypeId: Id;
+  days: readonly SportDay[];
+}
 
 const snacksOf = (profileId: Id) => db.plannedSnacks.where('profileId').equals(profileId).toArray();
 
@@ -67,7 +75,14 @@ export async function putOnDays(profileId: Id, when: Practice, journeyId?: Id): 
   );
   return (await snacksOf(profileId)).map((s) => s.id).filter((id) => !before.has(id));
 }
-const tables = [db.profiles, db.journeyRuns, db.pathEnrollments, db.plannedSnacks];
+const tables = [
+  db.profiles,
+  db.journeyRuns,
+  db.pathEnrollments,
+  db.plannedSnacks,
+  db.plannedSessions,
+  db.loggedActivities,
+];
 const awake = async (profileId: Id) =>
   (await db.journeyRuns.where('profileId').equals(profileId).toArray()).filter((r) => !r.resting);
 const walking = async (profileId: Id) =>
@@ -82,12 +97,15 @@ export async function plugIn(
   profileId: string,
   today: string,
   when?: Practice,
+  /** The sessions of a long routine (#345). */
+  sessions?: Sessions,
 ): Promise<{ pad: string; undo: () => Promise<void> }> {
   return db.transaction('rw', tables, async () => {
     const paths = await walking(profileId);
     const runs = await awake(profileId);
     let freed: PlannedSnack[] = [];
     let added: Id[] = [];
+    let planned: Id[] = [];
     let pad: string;
     if (record.kind === 'journey') {
       const journeyId = record.journey.id;
@@ -101,11 +119,13 @@ export async function plugIn(
       const breaks = record.path.kind === 'micro';
       if (breaks) freed = await freeDays(profileId, (all) => comingBreaks(all, today));
       if (when) added = await putOnDays(profileId, when);
+      if (sessions) planned = await putSessions(profileId, sessions.activityTypeId, sessions.days);
       pad = breaks ? 'breaks' : 'rhythm';
     }
     const undo = () =>
       db.transaction('rw', tables, async () => {
         for (const id of added) await removeSnack(db, id);
+        for (const id of planned) await removeSession(db, id);
         if (record.kind === 'journey') {
           await restJourneys(db, profileId);
           await wakeJourneys(

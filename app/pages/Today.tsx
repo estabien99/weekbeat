@@ -30,7 +30,6 @@ import { besides } from '../aim.ts';
 import { AimLine } from '../components/AimLine.tsx';
 import { NextUp } from '../components/NextUp.tsx';
 import { RecordCover } from '../components/ui/RecordCover.tsx';
-import { sportRecord } from '../crate.ts';
 import { Brings } from '../components/ui/Brings.tsx';
 import { bringsOf, helpsGoal, weekBars } from '../brings.ts';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
@@ -53,6 +52,7 @@ import { CoachDoneCard } from '../components/CoachDoneCard.tsx';
 import { DaySnack } from '../components/DaySnack.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
+import { RoutineWaits } from '../components/RoutineWaits.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
@@ -70,6 +70,8 @@ import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
 import { loadPlanInput } from '../planInput.ts';
+import { usePathWorld } from '../practiceData.ts';
+import { coverOfSession, ofRoutine, runningRoutine } from '../routineDays.ts';
 import { reasonText } from '../reasonText.ts';
 import { sessionName } from '../sessionName.ts';
 import { pageLinkKey, workoutHash } from '../workout.ts';
@@ -124,6 +126,9 @@ export function Today({ profile }: { profile: Profile }) {
   const household = useLiveQuery(() => db.households.get(profile.householdId), [profile.householdId]);
   const places = useLiveQuery(() => db.places.toArray(), []);
   const exercises = useExercises(lang);
+  // The routine that runs, so its sessions can say so (#345).
+  const world = usePathWorld(profile);
+  const routine = world && runningRoutine(world, profile, today);
   const usualFrom = localDaysBack(now, USUAL_DAYS);
   // Reaches back past the week, so Monday still sees Sunday's session.
   const coach = useLiveQuery(async () => {
@@ -252,12 +257,15 @@ export function Today({ profile }: { profile: Profile }) {
         kind={activity?.category}
         brings={
           <div className="hero-brings">
-            {activity && <RecordCover record={sportRecord(activity)} />}
+            {activity && <RecordCover record={coverOfSession(routine, profile, s)!} />}
             <Brings
               effects={bringsOf(profile, s.activityTypeId)}
               goal={helpsGoal(profile, bars, s.activityTypeId)}
               plus={s.status === 'done'}
             />
+            {ofRoutine(routine, s) && (
+              <span className="small">{t('routine.of', { name: routine!.path.name[lang] })}</span>
+            )}
           </div>
         }
         why={s.status === 'done' ? undefined : reasonText(s.why, lang)}
@@ -424,12 +432,16 @@ export function Today({ profile }: { profile: Profile }) {
           })}
           effects={bringsOf(profile, next.activityTypeId)}
           goal={helpsGoal(profile, bars, next.activityTypeId)}
+          cover={coverOfSession(routine, profile, next)}
+          routine={ofRoutine(routine, next) ? routine!.path.name[lang] : undefined}
         />
       )}
 
       <p role="status" className="ok">
         {message}
       </p>
+
+      {!held && !pausedUntil && <RoutineWaits profile={profile} today={today} onTaken={setMessage} />}
 
       {/* The goal of the week and how far it is (#341). */}
       <div className="card today-goal">

@@ -2019,6 +2019,26 @@ async function pullRecord(page: Page, title: string) {
   await crateOf(page).locator('.crate-cover').filter({ has: name }).click();
 }
 
+/** Empties one table, as if nothing had ever been saved there. */
+async function clear(page: Page, table: string) {
+  await page.evaluate(
+    (name) =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('weekbeat');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(name, 'readwrite');
+          tx.objectStore(name).clear();
+          tx.oncomplete = () => {
+            r.result.close();
+            res();
+          };
+          tx.onerror = () => rej(tx.error!);
+        };
+      }),
+    table,
+  );
+}
+
 /** Finds a record in the crate and opens its page. */
 async function openRecord(page: Page, lang: Lang, title: string) {
   await pullRecord(page, title);
@@ -6631,5 +6651,63 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.getByRole('region', { name: t.track.title })).toContainText(
       t.track.played.replace('{{done}}', '1').replace('{{count}}', '3'),
     );
+  });
+
+  test(`a routine goes from the shelf into the week and Heute, and waits there without days (${lang})`, async ({
+    page,
+  }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    const flexible = lang === 'de' ? 'Beweglich bleiben' : 'Stay flexible';
+    const stretching = lang === 'de' ? 'Dehnen' : 'Stretching';
+    const belongs = t.routine.of.replace('{{name}}', flexible);
+    const crate = crateOf(page);
+    await runSetup(page, lang, [['monday', 'evening']], ['run']);
+    await page.goto('/#/pfad');
+    await pullRecord(page, flexible);
+    const plug = crate.getByRole('button', { name: t.mixer.plugIn });
+    await expect(plug).toBeEnabled();
+    // It says which days before anything is saved.
+    await expect(crate.locator('.when-says')).toBeVisible();
+    await expect(crate.locator('.when [role="status"]')).toContainText(stretching);
+    expect((await rows<{ activityTypeId: string }>(page, 'plannedSessions')).length).toBe(0);
+    await check('42a-routine-out');
+    await plug.click();
+    await expect(display(page)).toContainText(t.when.planned.split('{{')[0]!);
+
+    // The same record in the week and on Heute.
+    await tab(page, t.nav.week).click();
+    await expect(page.locator('.lane-routine')).toHaveText(belongs);
+    await check('42b-routine-week');
+    await tab(page, t.nav.today).click();
+    await expect(page.locator('main')).toContainText(belongs);
+    await check('42c-routine-today');
+
+    // Plugged in earlier, without days: both pages ask, and one yes puts it there.
+    await clear(page, 'plannedSessions');
+    await page.reload();
+    const waits = page.locator('.routine-waits');
+    await expect(waits).toContainText(flexible);
+    await check('42d-routine-waits-today');
+    await tab(page, t.nav.week).click();
+    await expect(waits).toContainText(stretching);
+    await check('42e-routine-waits-week');
+    await waits.getByRole('button', { name: t.week.lane.takeLabel.replace('{{name}}', flexible) }).click();
+    await expect(waits).toHaveCount(0);
+    await expect(page.locator('.lane-routine')).toHaveText(belongs);
+
+    // Or it goes again, and nothing asks any more.
+    await clear(page, 'plannedSessions');
+    await page.reload();
+    await waits.getByRole('button', { name: t.mixer.unplug }).click();
+    await expect(waits).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: flexible })).toBeVisible();
+    await page.reload();
+    await expect(page.locator('.week-pads')).toBeVisible();
+    await expect(waits).toHaveCount(0);
   });
 }

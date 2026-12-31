@@ -85,10 +85,12 @@ import { stepOf } from '../aimWeek.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
 import { GapCard } from '../components/GapCard.tsx';
+import { RoutineWaits } from '../components/RoutineWaits.tsx';
 import { WeekPads } from '../components/WeekPads.tsx';
 import type { DayLine } from '../lanes.ts';
 import { type Effect, bringsOf, gapOf, helpsGoal, serves, unsureOf, weekBars } from '../brings.ts';
-import { sportRecord } from '../crate.ts';
+import { usePathWorld } from '../practiceData.ts';
+import { coverOfSession, ofRoutine, runningRoutine } from '../routineDays.ts';
 import { shortName } from '../shortName.ts';
 import { exerciseCover, isPractice } from '../snackCover.ts';
 import { useTheme } from '../look.ts';
@@ -178,6 +180,9 @@ export function WeekView({
   const sets = useLiveQuery(() => db.practiceSets.where('profileId').equals(profile.id).toArray(), [profile.id]);
   // The open step of the person's journey (#177).
   const journey = useLiveQuery(() => loadJourneyFocus(profile.id, today), [profile.id, today]);
+  // The routine that runs, so its sessions can say so (#345).
+  const world = usePathWorld(profile);
+  const routine = world && runningRoutine(world, profile, today);
   const snacksOn = (iso: string) =>
     (snacks ?? []).filter((s) => s.on === iso && (iso >= today || snackDone(s, logs ?? [], sets ?? [])));
   /** Steps of the skill practised without having been planned (#339). */
@@ -305,10 +310,11 @@ export function WeekView({
     const info = (s: PlannedSession) => `${timeText(s, t)} · ${t('today.minutes', { count: s.durationMin })}`;
     const line = (s: PlannedSession) => `${sessionName(s, lang)}, ${info(s)}`;
     /** What the record of a session looks like and which sport it is (#339). */
-    const record = (s: Pick<PlannedSession, 'activityTypeId' | 'workout'>) => {
+    const record = (s: Pick<PlannedSession, 'activityTypeId' | 'workout' | 'start'>) => {
       const activity = activityCatalogue.find((a) => a.id === s.activityTypeId);
       return {
-        ...(activity ? { cover: sportRecord(activity), activityTypeId: activity.id } : {}),
+        ...(activity ? { cover: coverOfSession(routine, profile, s)!, activityTypeId: activity.id } : {}),
+        ...(ofRoutine(routine, s) ? { routine: routine!.path.name[lang] } : {}),
         skill: !!journey && !!s.workout?.exerciseIds.includes(journey.exerciseId),
       };
     };
@@ -988,6 +994,10 @@ export function WeekView({
                 .join(' ')}`
             : t(extras?.key === key && profile.game.weeklyMaxSessions === undefined ? 'plan.full' : 'plan.nothing')}
         </p>
+      )}
+
+      {!past && offset <= 1 && offset >= 0 && !held && !pausedUntil && view === 'me' && (
+        <RoutineWaits key={`routine ${profile.id}`} profile={profile} today={today} onTaken={setMessage} />
       )}
 
       {gap && gapPart && !homeless && !offered && (

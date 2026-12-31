@@ -2126,6 +2126,12 @@
     "can": "You can do this now: {{name}}.",
     "opened": "Newly open: {{name}}."
   },
+  "routine": {
+    "day": "{{name}} on {{day}} at {{time}}, {{count}} min",
+    "noDay": "No day fits by itself right now. Just pick one.",
+    "waits": "Plugged in, but without days so far. It could start like this:",
+    "of": "Part of: {{name}}"
+  },
   "when": {
     "title": "Which days?",
     "calendar": "Your calendar suggests: {{days}}.",

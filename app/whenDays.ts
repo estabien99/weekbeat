@@ -34,7 +34,7 @@ const plusDays = (iso: IsoDate, n: number): IsoDate =>
 export const nextDays = (today: IsoDate): IsoDate[] => Array.from({ length: 7 }, (_, i) => plusDays(today, i));
 
 /** Every other day first, then the ones between: breaks spread out as long as there is room. */
-const SPREAD = [0, 2, 4, 6, 1, 3, 5];
+export const SPREAD = [0, 2, 4, 6, 1, 3, 5];
 
 /** Where short breaks go in the week (#288): which ones the routine is about, and as many days as its step asks for. */
 export interface WhenBreaks {
