@@ -34,7 +34,7 @@ import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { leadingAim, type AimFacts } from './aim.ts';
-import { wayFrom } from './bigGoal.ts';
+import { reachOf, wayFrom } from './bigGoal.ts';
 import { collectInput, collectName, collectSo } from './collect.ts';
 import { kmText } from './distance.ts';
 import { shortName } from './shortName.ts';
@@ -94,6 +94,7 @@ export function songBasis(aim: Aim, profile: Profile, today: IsoDate, facts: Aim
   const big = aim.bigGoal ?? (aim.kind === 'day' ? profile.bigGoal : undefined);
   const id = big?.activityTypeId ?? (goal && goal.kind !== 'number' ? goal.activityTypeIds?.[0] : aim.activityTypeId);
   const steps = stepsOf(aim, facts);
+  const reach = (big && reachOf(big, profile.id, facts, today)) ?? Infinity;
   const day = aim.until ?? big?.date;
   return {
     sessions: sessionsAsked(profile.goals),
@@ -103,7 +104,8 @@ export function songBasis(aim: Aim, profile: Profile, today: IsoDate, facts: Aim
       ? {
           way: wayFrom(big, profile.id, facts.logs, facts.sessions, today)
             .filter((w) => w.kind === 'grow')
-            .map((w) => w.km),
+            // No small goal asks for more than the free times allow (#372).
+            .map((w) => Math.min(w.km, reach)),
         }
       : {}),
     ...(steps ? { steps: steps.all.filter((s) => !steps.met.has(s)) } : {}),

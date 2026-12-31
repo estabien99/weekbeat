@@ -6,6 +6,7 @@ import {
   isPaused,
   journeyChallenges,
   pathById,
+  stepNow,
   type Lang,
   type Profile,
 } from '../../core/index.ts';
@@ -15,7 +16,7 @@ import { challengeOpen, challengeText } from '../challengeText.ts';
 import { rhythmOf } from '../forkGate.ts';
 import { loadJourneyData } from '../journeyData.ts';
 import { mixHash } from '../journeySongs.ts';
-import { stepGoal } from '../journeyText.ts';
+import { nowGoal } from '../journeyText.ts';
 import { pathGoalText } from '../pathGoal.ts';
 import { JOURNEY_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
@@ -35,7 +36,7 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
   const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
   if (!data || !focus) return null;
 
-  const sp = focus.progress.current !== undefined ? focus.progress.steps[focus.progress.current] : undefined;
+  const sp = stepNow(focus.progress);
   const exercise = sp && exerciseLibrary.find((e) => e.id === sp.step.exerciseId);
   const paused = isPaused(profile, today);
   const plain = isPlain(profile);
@@ -133,11 +134,11 @@ export function JourneyNow({ profile, today }: { profile: Profile; today: string
           </h3>
           {can.length > 0 && <p>{t('journey.now.can', { names: can.join(', ') })}</p>}
           <p className="meta">
-            {t('today.stepOf', { n: focus.progress.current! + 1, of: focus.progress.steps.length })}
+            {t('today.stepOf', { n: focus.progress.steps.indexOf(sp) + 1, of: focus.progress.steps.length })}
           </p>
         </div>
       </div>
-      <p>{paused ? t('journey.paused') : stepGoal(t, dateText, sp, exercise)}</p>
+      <p>{paused ? t('journey.paused') : nowGoal(t, dateText, focus.progress, sp, exercise)}</p>
       {wink}
       <div className="actions">
         <a className="btn" href={JOURNEY_HASH}>

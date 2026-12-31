@@ -1,25 +1,33 @@
 import type { TFunction } from 'i18next';
 import { shortName } from './shortName.ts';
 import {
+  MAX_MARK,
   addHobby,
   collectProgress,
+  addDays,
   dayWith,
   endOfNumber,
+  isMastered,
+  isPaused,
   journeyProgress,
+  markStep,
   plugInJourney,
   rhythmPathOf,
   saveCollectGoal,
   setAim,
+  setMark,
   weeksTo,
   type Aim,
   type AimKind,
   type CollectGoal,
   type Id,
   type IsoDate,
+  type JourneyRun,
   type Lang,
   type LoggedActivity,
   type PastAim,
   type Profile,
+  type TimeWindow,
   type YearUnit,
 } from '../core/index.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
@@ -67,6 +75,8 @@ export interface AimDraft {
   name?: string;
   with?: string;
   lookAgainOn?: IsoDate;
+  /** `skill`: how much in one go they want, as typed; empty for none (#372). */
+  mark?: string;
 }
 
 /**
@@ -122,16 +132,39 @@ export function aimWhen(aim: Aim, t: TFunction, today: IsoDate, date: (iso: IsoD
 
 export interface AimFacts extends JourneyData {
   logs: readonly LoggedActivity[];
+  /** Free times, where the long outing has to fit in. */
+  windows?: readonly TimeWindow[];
 }
 
-/** Whether the skill can be done: all its steps, or those before it splits into directions. */
+/** Whether the skill can be done, and as much of it as the person set out to do (#372). */
 function isLearned(aim: Aim, facts: AimFacts): boolean {
   const journey = aim.kind === 'skill' ? journeys.find((j) => j.id === aim.journeyId) : undefined;
   const run = journey && facts.runs.find((r) => r.journeyId === journey.id);
   if (!journey || !run) return false;
-  const { finished, atFork } = journeyProgress({ ...facts, journey, run, exercises: exerciseLibrary });
-  return finished || !!atFork;
+  return isMastered(journeyProgress({ ...facts, journey, run, exercises: exerciseLibrary }));
 }
+
+/** Every four weeks a goal is looked at once, and the question goes away by itself after a week (product choices, #372). */
+export const LOOK_EVERY_DAYS = 28;
+const LOOK_STAYS_DAYS = 7;
+
+/** Whether to ask if the goal still fits: from the day they set for it, then every four weeks after the last look. */
+function looksAgain({ kind, since, lookAgainOn, lookedOn }: Aim, today: IsoDate): boolean {
+  if (lookAgainOn && lookAgainOn > today) return false;
+  const daysSince = (d: IsoDate) => Math.round((Date.parse(today) - Date.parse(d)) / 86_400_000);
+  if (lookAgainOn && daysSince(lookAgainOn) < LOOK_STAYS_DAYS) return true;
+  // "Just my week" asks for nothing, so there is nothing to look at.
+  if (kind === 'open' || kind === 'week') return false;
+  const days = daysSince([since, lookAgainOn ?? '', lookedOn ?? ''].sort().at(-1)!);
+  return days >= LOOK_EVERY_DAYS && days % LOOK_EVERY_DAYS < LOOK_STAYS_DAYS;
+}
+
+/** Sessions of the last four weeks, for the look at the goal. */
+export const sessionsLately = (logs: readonly LoggedActivity[], today: IsoDate): number =>
+  logs.filter((l) => {
+    const on = l.start.slice(0, 10);
+    return !l.mergedIntoId && !l.micro && on > addDays(today, -LOOK_EVERY_DAYS) && on <= today;
+  }).length;
 
 /** Why to look at the goal again: its day is over, its number is reached or its skill learned, or the agreed day has come. Else nothing. */
 export function aimDue(
@@ -145,7 +178,7 @@ export function aimDue(
     return 'reached';
   if (isLearned(aim, facts)) return 'reached';
   if (aim.until && aim.until < today) return 'over';
-  return aim.lookAgainOn && aim.lookAgainOn <= today ? 'look' : undefined;
+  return !isPaused(profile, today) && looksAgain(aim, today) ? 'look' : undefined;
 }
 
 /** Whether a day of this sport can get a distance, which then steers the long sessions. */
@@ -153,7 +186,7 @@ export const mayHaveDistance = (aim: Aim): boolean =>
   aim.kind === 'day' && goalActivities().some((a) => a.id === aim.activityTypeId);
 
 /** What a skill learned in the pool brings into the week. */
-const POOL_SPORT: Id = 'swimming-laps';
+export const POOL_SPORT: Id = 'swimming-laps';
 
 /** The sport a draft is about: it joins what the person likes, or it could never be planned. Crawl needs swimming. */
 export function sportOf(d: AimDraft | undefined): Id | undefined {
@@ -174,14 +207,16 @@ function numberDraft(goal: CollectGoal, until: IsoDate | undefined): Partial<Aim
   return { counts: goal.unit, target, about, span, ...(goal.kind === 'year' ? { year: goal.year } : {}) };
 }
 
-/** The form filled in with a goal. */
-export function draftOf(aim: Aim, profile: Profile): AimDraft {
+/** The form filled in with a goal; `runs` know how much of a skill the person wants. */
+export function draftOf(aim: Aim, profile: Profile, runs: readonly JourneyRun[] = []): AimDraft {
   const number = profile.collectGoals?.find((g) => g.id === aim.collectId);
   const { kind, activityTypeId, journeyId, until, name, lookAgainOn, with: who } = aim;
+  const mark = runs.find((r) => r.journeyId === journeyId)?.mark;
   return {
     kind,
     ...(activityTypeId ? { activityTypeId } : {}),
     ...(journeyId ? { journeyId } : {}),
+    ...(kind === 'skill' && mark ? { mark: String(mark) } : {}),
     ...(number ? numberDraft(number, until) : {}),
     ...(until ? { until } : {}),
     ...(name ? { name } : {}),
@@ -191,9 +226,11 @@ export function draftOf(aim: Aim, profile: Profile): AimDraft {
 }
 
 /** What a draft still needs before it is a goal. */
-export function missingIn(d: AimDraft): 'activity' | 'journey' | 'collectTarget' | 'aimDay' | undefined {
+export function missingIn(d: AimDraft): 'activity' | 'journey' | 'mark' | 'collectTarget' | 'aimDay' | undefined {
   if (d.kind === 'sport' && !d.activityTypeId) return 'activity';
   if (d.kind === 'skill' && !d.journeyId) return 'journey';
+  if (d.kind === 'skill' && d.mark?.trim() && !(typedAmount(d.mark) >= 1 && typedAmount(d.mark) <= MAX_MARK))
+    return 'mark';
   if (d.kind === 'number' && !(typedAmount(d.target ?? '') >= 1)) return 'collectTarget';
   return (d.kind === 'day' || (d.kind === 'number' && d.span === 'day')) && !d.until ? 'aimDay' : undefined;
 }
@@ -264,6 +301,8 @@ export async function saveAim(
     const journey = kind === 'skill' ? journeys.find((j) => j.id === d.journeyId) : undefined;
     if (journey && old?.journeyId !== journey.id)
       await plugInJourney(db, profileId, journey.id, today, rhythmPathOf(journey));
+    if (journey && markStep(journey))
+      await setMark(db, profileId, journey.id, d.mark?.trim() ? typedAmount(d.mark) : undefined);
     const counted = profile.collectGoals?.find((g) => g.id === old?.collectId);
     const number =
       kind === 'number'
@@ -288,6 +327,9 @@ export async function saveAim(
         ...(until ? { until } : {}),
         ...(d.with ? { with: d.with } : {}),
         ...(d.lookAgainOn ? { lookAgainOn: d.lookAgainOn } : {}),
+        ...(adopted?.lookedOn ? { lookedOn: adopted.lookedOn } : {}),
+        // Another day has not happened yet.
+        ...(adopted?.went && adopted.until === until ? { went: adopted.went } : {}),
         ...(about ? { activityTypeId: about } : {}),
         ...(journey ? { journeyId: journey.id } : {}),
         ...(number ? { collectId: number.id } : {}),

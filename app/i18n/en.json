@@ -622,6 +622,7 @@
     "isWorkBreak": "Work break: only what is nearby and short enough"
   },
   "errors": {
+    "mark": "Enter a whole number from 1 to 9999 or leave the field empty.",
     "kg": "Enter a weight above 0 kg or leave the field empty.",
     "planDayName": "Every day needs a name of its own.",
     "bigGoalDate": "The day must lie ahead, within two years.",
@@ -2022,6 +2023,11 @@
     "listen": "Listen to “{{sound}}”",
     "paused": "Your plan is resting. Your exercise waits for you.",
     "finished": "All steps are free. Play with them as you like.",
+    "mark": {
+      "goal": "Your goal: {{amount}} in one go.",
+      "best": "So far: {{amount}}.",
+      "reached": "You reached your goal: {{amount}} in one go!"
+    },
     "now": {
       "finished": "Every step done",
       "chooseNext": "Choose the next exercise",
@@ -2129,7 +2135,6 @@
     "whyOwn": "Planned by you.",
     "done": "Set logged. Your track has one more beat.",
     "set": "Set done",
-    "setLabel": "Set done: {{name}}",
     "inWeek": "Quick practice: {{name}}",
     "weekIntro": "Pick what fits your week.",
     "suggested": "Because you are learning “{{journey}}”.",
@@ -2149,7 +2154,15 @@
     },
     "doneTitle": "Done for today",
     "done": "{{name}}: set logged. That is plenty.",
-    "again": "One more idea"
+    "again": "One more idea",
+    "swam": "You went swimming today. Did you practise this there?",
+    "notYet": "Can’t do it yet",
+    "leads": "This is practice for: {{name}}.",
+    "try": "Try {{name}}",
+    "stuck": {
+      "easier": "Not moving on here right now? Take an easier form today:",
+      "before": "Not moving on here right now? Take the step before it today:"
+    }
   },
   "setDone": {
     "reps": "How many did you do?",
@@ -2158,7 +2171,8 @@
     "more": "One more",
     "hint": "Only the clean ones count. You can also leave this open.",
     "can": "You can do this now: {{name}}.",
-    "opened": "Newly open: {{name}}."
+    "opened": "Newly open: {{name}}.",
+    "first": "Done for the first time: {{name}}!"
   },
   "routine": {
     "day": "{{name}} on {{day}} at {{time}}, {{count}} min",
@@ -2726,7 +2740,8 @@
       "easy": "easy",
       "brisk": "brisk"
     },
-    "freeTime": "Your free times are long enough for about {{km}} km in one go. It goes further once you have more time somewhere."
+    "freeTime": "Your free times are long enough for about {{km}} km in one go. It goes further once you have more time somewhere.",
+    "toTimes": "See free times"
   },
   "collect": {
     "title": "Goals that add up",
@@ -3218,6 +3233,7 @@
     "with": "with {{who}}",
     "due": {
       "over": "The day is over. What’s next?",
+      "went": "The day is over. How did it go?",
       "reached": "Done! What’s next?",
       "look": "Does it still fit?"
     },
@@ -3226,9 +3242,55 @@
     "ask": {
       "first": "What do you want?",
       "intro": "Tap what fits best. You can change it any time.",
-      "over": "The day is over. Pick something new, or leave it open for now.",
       "reached": "Done! Pick something new, or simply go on.",
-      "look": "You wanted to look at it again today. If it fits, everything stays."
+      "look": "Does your goal still fit?"
+    },
+    "look": {
+      "lately_one": "In the last four weeks: {{count}} session.",
+      "lately_other": "In the last four weeks: {{count}} sessions.",
+      "fits": "It fits",
+      "easierButton": "Rather easier",
+      "harderButton": "Could be more",
+      "stays": "Good, everything stays as it is.",
+      "leave": "Leave it",
+      "toWeek": "See my weekly goal",
+      "easier": {
+        "week": "Fewer sessions a week, and your goal stays the same.",
+        "day": "A later day or a shorter distance gives you more room.",
+        "skill": "A smaller number in one go, or another exercise first.",
+        "number": "A smaller number or more time. Everything you have done still counts."
+      },
+      "harder": {
+        "week": "One more session a week, if you feel like it.",
+        "day": "A longer distance. The way there still grows step by step.",
+        "skill": "A bigger number in one go.",
+        "number": "A bigger number. Everything you have done still counts."
+      }
+    },
+    "went": {
+      "ask": "How did it go?",
+      "yes": {
+        "button": "Did it",
+        "text": "You did it, great! If you like, pick something new.",
+        "short": "done"
+      },
+      "partly": {
+        "button": "In part",
+        "text": "Every part of it counts. Set a new day, or pick something else.",
+        "short": "done in part"
+      },
+      "no": {
+        "button": "Didn’t get to it",
+        "text": "That happens. Set a new day, or pick something else.",
+        "short": "didn’t get to it"
+      }
+    },
+    "mark": {
+      "reps": "{{name}}: How many in one go? (optional)",
+      "seconds": "{{name}}: How many seconds in one go? (optional)",
+      "hint": "Your own number. If you leave it empty, your goal is done once all steps are open.",
+      "set": "How many in one go? Set your own number",
+      "more": "Set a bigger number"
     },
     "kinds": {
       "fitter": {

@@ -1,6 +1,16 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AIM_KINDS, NAME_MAX, addDays, type AimKind, type Id, type Lang, type Profile } from '../../core/index.ts';
+import {
+  AIM_KINDS,
+  NAME_MAX,
+  addDays,
+  markStep,
+  type AimKind,
+  type Id,
+  type Lang,
+  type Profile,
+} from '../../core/index.ts';
+import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { NUMBER_UNITS, sportOf, type AimDraft } from '../aim.ts';
@@ -112,6 +122,9 @@ function About({
   const byName = <T extends { name: Record<Lang, string> }>(list: readonly T[]) =>
     [...list].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
   const bad = error ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : {};
+  const journey = value.kind === 'skill' ? journeys.find((j) => j.id === value.journeyId) : undefined;
+  const last = journey && markStep(journey);
+  const markOf = last && exerciseLibrary.find((e) => e.id === last.exerciseId);
   const sport = (label: string, first: string) => (
     <div className="field">
       <label htmlFor={`${id}-sport`}>{label}</label>
@@ -148,7 +161,8 @@ function About({
           id={`${id}-skill`}
           value={value.journeyId ?? ''}
           {...bad}
-          onChange={(e) => onChange({ ...value, journeyId: e.target.value || undefined })}
+          // Another skill, another number.
+          onChange={(e) => onChange({ ...value, journeyId: e.target.value || undefined, mark: undefined })}
         >
           <option value="">{t('aim.pick')}</option>
           {byName(journeys).map((j) => (
@@ -158,6 +172,22 @@ function About({
           ))}
         </select>
         {sportOf(value) && <p className="muted small">{t('aim.swim')}</p>}
+        {markOf && (
+          <>
+            <label htmlFor={`${id}-mark`}>
+              {t(markOf.hold ? 'aim.mark.seconds' : 'aim.mark.reps', { name: markOf.name[lang] })}
+            </label>
+            <input
+              id={`${id}-mark`}
+              inputMode="numeric"
+              autoComplete="off"
+              value={value.mark ?? ''}
+              {...(value.journeyId ? bad : {})}
+              onChange={(e) => onChange({ ...value, mark: e.target.value })}
+            />
+            <p className="muted small">{t('aim.mark.hint')}</p>
+          </>
+        )}
       </div>
     ),
     number: () => (

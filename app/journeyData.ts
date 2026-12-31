@@ -1,7 +1,9 @@
 import {
   blockDaysAhead,
   focusRun,
+  getAvailability,
   practisedDays,
+  stepNow,
   type JourneyFocus,
   type JourneyRun,
   type PlannedSession,
@@ -33,6 +35,17 @@ export async function loadJourneyData(profileId: string): Promise<JourneyData> {
   return { runs, sets, blocks, sessions };
 }
 
+/** What a goal is measured by: the skill, everything logged, planned practice and the free times. */
+export async function loadAimFacts(profileId: string) {
+  const [journey, logs, snacks, availability] = await Promise.all([
+    loadJourneyData(profileId),
+    db.loggedActivities.where('profileId').equals(profileId).toArray(),
+    db.plannedSnacks.where('profileId').equals(profileId).toArray(),
+    getAvailability(db, profileId),
+  ]);
+  return { ...journey, logs, snacks, windows: availability?.windows ?? [] };
+}
+
 /** The open step of the journey in focus, for the planner (#177); none at a fork, when finished or without a journey. */
 export function journeyFocusFrom(
   data: JourneyData & { snacks: readonly PlannedSnack[] },
@@ -40,7 +53,7 @@ export function journeyFocusFrom(
   today: string,
 ): JourneyFocus | undefined {
   const focus = focusRun({ journeys, ...data, exercises: exerciseLibrary });
-  const step = focus?.progress.current !== undefined ? focus.progress.steps[focus.progress.current]?.step : undefined;
+  const step = stepNow(focus?.progress)?.step;
   if (!focus || !step) return undefined;
   const days = (list: string[]) => [...new Set(list.map((x) => x.slice(0, 10)))].sort();
   return {

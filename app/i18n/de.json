@@ -622,6 +622,7 @@
     "isWorkBreak": "Arbeitspause: nur was in der Nähe geht und kurz genug ist"
   },
   "errors": {
+    "mark": "Gib eine ganze Zahl von 1 bis 9999 ein oder lass das Feld leer.",
     "kg": "Gib ein Gewicht über 0 kg ein oder lass das Feld leer.",
     "planDayName": "Jeder Tag braucht einen eigenen Namen.",
     "bigGoalDate": "Der Tag muss in der Zukunft liegen, höchstens zwei Jahre voraus.",
@@ -2022,6 +2023,11 @@
     "listen": "„{{sound}}“ anhören",
     "paused": "Dein Plan ruht gerade. Deine Übung wartet auf dich.",
     "finished": "Alle Schritte sind frei. Spiel damit, wie du magst.",
+    "mark": {
+      "goal": "Dein Ziel: {{amount}} am Stück.",
+      "best": "Bisher: {{amount}}.",
+      "reached": "Dein Ziel ist geschafft: {{amount}} am Stück!"
+    },
     "now": {
       "finished": "Alle Schritte geschafft",
       "chooseNext": "Nächste Übung wählen",
@@ -2129,7 +2135,6 @@
     "whyOwn": "Von dir eingeplant.",
     "done": "Satz drin. Dein Track hat einen Beat mehr.",
     "set": "Satz gemacht",
-    "setLabel": "Satz gemacht: {{name}}",
     "inWeek": "Kurz üben: {{name}}",
     "weekIntro": "Such dir aus, was in deine Woche passt.",
     "suggested": "Weil du gerade „{{journey}}“ lernst.",
@@ -2149,7 +2154,15 @@
     },
     "doneTitle": "Für heute geschafft",
     "done": "{{name}}: Satz drin. Mehr muss nicht sein.",
-    "again": "Noch eine Idee"
+    "again": "Noch eine Idee",
+    "swam": "Du warst heute schwimmen. Hast du das dabei geübt?",
+    "notYet": "Geht noch nicht",
+    "leads": "Damit übst du für: {{name}}.",
+    "try": "{{name}} probieren",
+    "stuck": {
+      "easier": "Geht es hier gerade nicht weiter? Nimm heute eine leichtere Form:",
+      "before": "Geht es hier gerade nicht weiter? Nimm heute den Schritt davor:"
+    }
   },
   "setDone": {
     "reps": "Wie viele waren es?",
@@ -2158,7 +2171,8 @@
     "more": "Eins mehr",
     "hint": "Nur die sauberen zählen. Du kannst das auch offen lassen.",
     "can": "Das kannst du jetzt: {{name}}.",
-    "opened": "Neu offen: {{name}}."
+    "opened": "Neu offen: {{name}}.",
+    "first": "Zum ersten Mal geschafft: {{name}}!"
   },
   "routine": {
     "day": "{{name}} am {{day}} um {{time}} Uhr, {{count}} Min.",
@@ -2732,7 +2746,8 @@
       "easy": "locker",
       "brisk": "flott"
     },
-    "freeTime": "Deine freien Zeiten reichen für etwa {{km}} km am Stück. Weiter geht es, wenn du irgendwo länger Zeit hast."
+    "freeTime": "Deine freien Zeiten reichen für etwa {{km}} km am Stück. Weiter geht es, wenn du irgendwo länger Zeit hast.",
+    "toTimes": "Freie Zeiten ansehen"
   },
   "collect": {
     "title": "Sammelziele",
@@ -3224,6 +3239,7 @@
     "with": "mit {{who}}",
     "due": {
       "over": "Der Tag ist vorbei. Wie weiter?",
+      "went": "Der Tag ist vorbei. Wie lief es?",
       "reached": "Geschafft! Wie weiter?",
       "look": "Passt es noch?"
     },
@@ -3232,9 +3248,55 @@
     "ask": {
       "first": "Was willst du?",
       "intro": "Tipp an, was am besten passt. Ändern geht jederzeit.",
-      "over": "Der Tag ist vorbei. Such dir etwas Neues aus, oder lass es erst mal offen.",
       "reached": "Geschafft! Such dir etwas Neues aus, oder mach einfach weiter.",
-      "look": "Heute wolltest du noch einmal hinsehen. Passt es, bleibt alles so."
+      "look": "Passt dein Ziel noch?"
+    },
+    "look": {
+      "lately_one": "In den letzten vier Wochen: {{count}} Einheit.",
+      "lately_other": "In den letzten vier Wochen: {{count}} Einheiten.",
+      "fits": "Passt so",
+      "easierButton": "Lieber leichter",
+      "harderButton": "Darf mehr sein",
+      "stays": "Gut, alles bleibt, wie es ist.",
+      "leave": "So lassen",
+      "toWeek": "Wochenziel ansehen",
+      "easier": {
+        "week": "Weniger Einheiten in der Woche, und dein Ziel bleibt dasselbe.",
+        "day": "Ein späterer Tag oder eine kürzere Strecke gibt dir mehr Luft.",
+        "skill": "Eine kleinere Zahl am Stück, oder erst mal eine andere Übung.",
+        "number": "Eine kleinere Zahl oder mehr Zeit. Alles, was du schon hast, zählt weiter."
+      },
+      "harder": {
+        "week": "Eine Einheit mehr in der Woche, wenn dir danach ist.",
+        "day": "Eine längere Strecke. Der Weg dorthin wächst weiter Schritt für Schritt.",
+        "skill": "Eine größere Zahl am Stück.",
+        "number": "Eine größere Zahl. Alles, was du schon hast, zählt weiter."
+      }
+    },
+    "went": {
+      "ask": "Wie lief es?",
+      "yes": {
+        "button": "Geschafft",
+        "text": "Geschafft, stark! Wenn du magst, such dir etwas Neues aus.",
+        "short": "geschafft"
+      },
+      "partly": {
+        "button": "Zum Teil",
+        "text": "Jeder Teil davon zählt. Setz einen neuen Tag, oder such dir etwas anderes aus.",
+        "short": "zum Teil geschafft"
+      },
+      "no": {
+        "button": "Kam nicht dazu",
+        "text": "Das kommt vor. Setz einen neuen Tag, oder such dir etwas anderes aus.",
+        "short": "kam nicht dazu"
+      }
+    },
+    "mark": {
+      "reps": "{{name}}: Wie viele am Stück? (optional)",
+      "seconds": "{{name}}: Wie viele Sekunden am Stück? (optional)",
+      "hint": "Deine eigene Zahl. Bleibt das Feld leer, ist dein Ziel geschafft, sobald alle Schritte offen sind.",
+      "set": "Wie viele am Stück? Eigene Zahl setzen",
+      "more": "Eine größere Zahl setzen"
     },
     "kinds": {
       "fitter": {

@@ -1,7 +1,18 @@
 import type { WeekbeatDB } from './db.ts';
 import { dayWith } from './bigGoal.ts';
 import { MAX_COLLECT_TARGET, ValidationError, checkBigGoal } from './repo.ts';
-import type { Aim, AimKind, AimSong, BigGoal, Id, IsoDate, PastAim, Profile, RegularActivity } from './types.ts';
+import type {
+  Aim,
+  AimKind,
+  AimSong,
+  AimWent,
+  BigGoal,
+  Id,
+  IsoDate,
+  PastAim,
+  Profile,
+  RegularActivity,
+} from './types.ts';
 
 /**
  * The goal in front (#288, owner decision 29.12.2026): one goal leads, the others wait and keep their place. Setting,
@@ -128,6 +139,27 @@ export function endAim(db: WeekbeatDB, id: Id, aimId: Id, today: IsoDate): Promi
     return front
       ? { aim: undefined, pastAims: past, ...(aim.kind === 'day' ? { bigGoal: undefined } : {}) }
       : { waitingAims: orNone(profile.waitingAims!.filter((a) => a.id !== aimId)), pastAims: past };
+  });
+}
+
+/**
+ * What the person says about a goal, in front or waiting (#372): that they looked at it today, or how its day went. A
+ * look answers the day they had set for it.
+ */
+export function noteOnAim(
+  db: WeekbeatDB,
+  id: Id,
+  aimId: Id,
+  note: { lookedOn: IsoDate } | { went: AimWent },
+): Promise<void> {
+  return change(db, id, ({ aim, waitingAims }) => {
+    const put = (a: Aim): Aim => {
+      if (a.id !== aimId) return a;
+      const next = { ...a, ...note };
+      if (next.lookedOn && next.lookAgainOn && next.lookAgainOn <= next.lookedOn) delete next.lookAgainOn;
+      return next;
+    };
+    return { aim: aim && put(aim), waitingAims: waitingAims?.map(put) };
   });
 }
 

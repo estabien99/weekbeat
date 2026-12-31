@@ -136,3 +136,22 @@ describe('the set list the app suggests (#347)', () => {
     expect(await save({ activityTypeId: 'yoga' })).toBeUndefined();
   });
 });
+
+describe('small goals and free time (#372)', () => {
+  it('asks for no more kilometres in one go than the free times allow', () => {
+    const bigGoal = {
+      activityTypeId: 'hiking',
+      distanceKm: 25,
+      date: '2027-04-10',
+      from: { distanceKm: 8, durationMin: 120 },
+      since: '2026-11-20',
+    };
+    const a = aim({ kind: 'day', until: bigGoal.date, activityTypeId: 'hiking' });
+    const p = me(a, { bigGoal });
+    const far = (f: AimFacts) =>
+      Math.max(...freshSongs(a, p, TODAY, f).flatMap((s) => (s.kind === 'once' ? s.target! : [])));
+    expect(far(facts())).toBeGreaterThan(12);
+    // Three hours at 15 minutes a kilometre.
+    expect(far(facts({ windows: [{ day: 6, from: '09:00', to: '12:00' }] }))).toBe(12);
+  });
+});

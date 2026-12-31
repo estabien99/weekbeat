@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_SONGS, MAX_WAITING_AIMS, endAim, setAim, setRegulars, setSongs } from './aims.ts';
+import { MAX_SONGS, MAX_WAITING_AIMS, endAim, noteOnAim, setAim, setRegulars, setSongs } from './aims.ts';
 import { WeekbeatDB, exportAll, importAll } from './db.ts';
 import { createHousehold, endCollectGoal, reopenCollectGoal, saveCollectGoal, setBigGoal } from './repo.ts';
 import type { Aim, AimSong, BigGoal, CollectGoal, RegularActivity } from './types.ts';
@@ -327,5 +327,24 @@ describe('the set list of a goal (#347)', () => {
     await expect(put(...Array.from({ length: MAX_SONGS + 1 }, () => songs[0]!))).rejects.toMatchObject({
       field: 'songMany',
     });
+  });
+});
+
+describe('what the person says about a goal (#372)', () => {
+  it('notes a look and how the day went, moves nothing, and comes through a backup', async () => {
+    await setAim(db, id, aim({ since: '2026-11-01', lookAgainOn: LATER }), TODAY);
+    await setAim(db, id, day(), TODAY);
+    await noteOnAim(db, id, 'fit', { lookedOn: TODAY });
+    // Their own day is still ahead, so it stays; once it has come, the look answers it.
+    expect((await me()).waitingAims).toMatchObject([{ id: 'fit', lookedOn: TODAY, lookAgainOn: LATER }]);
+    await noteOnAim(db, id, 'fit', { lookedOn: LATER });
+    expect((await me()).waitingAims![0]).not.toHaveProperty('lookAgainOn');
+    await noteOnAim(db, id, 'lake', { went: 'partly' });
+    expect(await me()).toMatchObject({ aim: { id: 'lake', went: 'partly' }, bigGoal: lake });
+    await endAim(db, id, 'lake', LATER);
+    const file = await exportAll(db);
+    const other = new WeekbeatDB(`aims-${n++}`);
+    await importAll(other, file);
+    expect((await other.profiles.get(id))!.pastAims).toMatchObject([{ id: 'lake', went: 'partly' }]);
   });
 });

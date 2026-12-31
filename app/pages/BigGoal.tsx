@@ -20,12 +20,15 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { ActivityOptions } from '../components/ActivityOptions.tsx';
+import { FreeTimeNote } from '../components/FreeTimeNote.tsx';
 import { WayBars } from '../components/WayBars.tsx';
-import { goalActivities, goalName, wayFrom } from '../bigGoal.ts';
+import { goalActivities, goalName, kmInOneGo, reachOf, wayFrom } from '../bigGoal.ts';
 import { db } from '../db.ts';
 import { kmText } from '../distance.ts';
 import { optionalNumber } from '../memberships.ts';
 import { PATH_HASH, padHash } from '../pathPages.ts';
+import { loadAimFacts } from '../journeyData.ts';
+import { followGoal } from '../setList.ts';
 import { SUGGEST_HASH } from '../sunday.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -126,6 +129,7 @@ function TheWay({
   onAsk,
   logs,
   sessions,
+  windows,
 }: { goal: Goal; profileId: string; onAsk: () => void } & Known) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -134,6 +138,7 @@ function TheWay({
   // No way without a start (#258): ask how far they got lately.
   const ask = way.length === 0;
   const far = furthest(way);
+  const reach = reachOf(goal, profileId, { logs, sessions, windows }, toIsoDate(new Date()));
   return (
     <article className="card" aria-labelledby="big-goal-name">
       <h3 id="big-goal-name">{goalName(goal, lang)}</h3>
@@ -156,6 +161,7 @@ function TheWay({
       {way[0]?.kind === 'less' && <p>{t('bigGoal.less', { km: kmText(way[0].km, lang) })}</p>}
       {way[0]?.kind === 'day' && <p>{t('bigGoal.dayWeek')}</p>}
       {far > 0 && <p className="muted">{farText(t, far, goal.distanceKm, lang)}</p>}
+      {reach !== undefined && <FreeTimeNote km={reach} />}
       <p className="muted small">{t('bigGoal.how')}</p>
       <div className="actions">
         {ask && (
@@ -194,13 +200,6 @@ function Afterwards({ goal, logs }: { goal: Goal } & Known) {
       </p>
     </article>
   );
-}
-
-/** How far the longest free time of the week reaches, at the pace of their longest outing; unknown without free times. */
-function kmInOneGo(from: Goal['from'], windows: readonly TimeWindow[]): number | undefined {
-  const minutes = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
-  const longest = Math.max(0, ...windows.map((w) => minutes(w.to) - minutes(w.from)));
-  return longest > 0 && from.durationMin > 0 ? Math.floor((longest / from.durationMin) * from.distanceKm) : undefined;
 }
 
 /** The longest outing of the sport in the logs of late, as the start of the form. */
@@ -290,6 +289,7 @@ function GoalForm({
     e.preventDefault();
     try {
       await setBigGoal(db, profile.id, draft, today);
+      await followGoal(db, profile.id, today, await loadAimFacts(profile.id));
       onSaved(!empty);
     } catch (err) {
       if (!(err instanceof ValidationError)) throw err;
@@ -371,7 +371,7 @@ function GoalForm({
         />
       </div>
       {far > 0 && <p>{farText(t, far, draft.distanceKm, lang)}</p>}
-      {inOneGo !== undefined && inOneGo < far && <p>{t('bigGoal.freeTime', { km: kmText(inOneGo, lang) })}</p>}
+      {inOneGo !== undefined && inOneGo < far && <FreeTimeNote km={inOneGo} />}
       {error && (
         <p className="error" role="alert" id={`${id}-error`}>
           {error.text}

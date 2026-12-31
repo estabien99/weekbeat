@@ -1,7 +1,17 @@
 import 'fake-indexeddb/auto';
 import type { TFunction } from 'i18next';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AIM_KINDS, createHousehold, endCollectGoal, setBigGoal, type Aim, type BigGoal } from '../core/index.ts';
+import {
+  AIM_KINDS,
+  createHousehold,
+  endCollectGoal,
+  noteOnAim,
+  setBigGoal,
+  type Aim,
+  type BigGoal,
+  type PracticeSet,
+  type Profile,
+} from '../core/index.ts';
 import { WeekbeatDB } from '../core/model/db.ts';
 import { aimDue, aimTitle, aimWhen, besides, draftOf, leadingAim, missingIn, saveAim, sportOf } from './aim.ts';
 import { journeys } from '../exercises/journeys/index.ts';
@@ -188,7 +198,7 @@ describe('the goal in front', () => {
 
   it('asks again only when there is a reason', async () => {
     const p = await me();
-    const aim = (over: Partial<Aim>): Aim => ({ id: 'a', kind: 'fitter', since: '2026-12-01', ...over });
+    const aim = (over: Partial<Aim>): Aim => ({ id: 'a', kind: 'fitter', since: '2026-12-10', ...over });
     const due = (over: Partial<Aim>, profile = p) => aimDue(aim(over), profile, TODAY, none);
     expect(due({})).toBeUndefined();
     expect(due({ until: TODAY, lookAgainOn: SOON })).toBeUndefined();
@@ -225,5 +235,67 @@ describe('the goal in front', () => {
     expect(when({ kind: 'day', until: TODAY })).toEqual([de.bigGoal.line.today]);
     expect(when({ until: '2026-12-01' })).toEqual([]);
     expect(Object.keys(en.aim.kinds)).toEqual([...AIM_KINDS]);
+  });
+});
+
+describe('looking at the goal again (#372)', () => {
+  const since = '2026-12-01';
+  const on = async (today: string, over: Partial<Aim> = {}, profile: Partial<Profile> = {}) =>
+    aimDue({ id: 'a', kind: 'fitter', since, ...over }, { ...(await me()), ...profile }, today, none);
+
+  it('asks once in four weeks, and lets go by itself after a week', async () => {
+    expect(await on('2026-12-28')).toBeUndefined();
+    expect(await on('2026-12-29')).toBe('look');
+    expect(await on('2027-01-04')).toBe('look');
+    expect(await on('2027-01-05')).toBeUndefined();
+    expect(await on('2027-01-26')).toBe('look');
+  });
+
+  it('is quiet after an answer, before a day of their own, in a pause and without a goal', async () => {
+    expect(await on('2026-12-30', { lookedOn: '2026-12-29' })).toBeUndefined();
+    expect(await on('2027-01-26', { lookedOn: '2026-12-29' })).toBe('look');
+    expect(await on('2026-12-30', { lookAgainOn: '2027-01-20' })).toBeUndefined();
+    expect(await on('2027-01-20', { lookAgainOn: '2027-01-20' })).toBe('look');
+    expect(await on('2026-12-30', { kind: 'week' })).toBeUndefined();
+    expect(await on('2026-12-30', {}, { pausedUntil: '2027-01-10' })).toBeUndefined();
+  });
+
+  it('keeps the look when the goal changes, and how it went only for the same day', async () => {
+    await saveAim(db, id, { kind: 'day', until: SOON }, TODAY);
+    const first = (await me()).aim!;
+    await noteOnAim(db, id, first.id, { went: 'no' });
+    await noteOnAim(db, id, first.id, { lookedOn: TODAY });
+    let old = (await me()).aim!;
+    await saveAim(db, id, { ...draftOf(old, await me()), name: 'Lauf' }, TODAY, { old });
+    old = (await me()).aim!;
+    expect(old).toMatchObject({ went: 'no', lookedOn: TODAY, name: 'Lauf' });
+    await saveAim(db, id, { ...draftOf(old, await me()), until: '2027-02-20' }, TODAY, { old });
+    expect((await me()).aim).not.toHaveProperty('went');
+  });
+});
+
+describe('how much of a skill in one go (#372)', () => {
+  it('waits for the person’s own number, and can go without one again', async () => {
+    const journey = journeys.find((j) => j.id === 'pull-up')!;
+    await saveAim(db, id, { kind: 'skill', journeyId: journey.id, mark: '5' }, TODAY);
+    const known = async () =>
+      (await db.journeyRuns.toArray()).map((r) => ({ ...r, knownStepIds: journey.steps.map((s) => s.id) }));
+    const old = (await me()).aim!;
+    const due = async (sets: PracticeSet[] = []) =>
+      aimDue(old, await me(), TODAY, { ...none, runs: await known(), sets });
+    const five = { id: 's', profileId: id, exerciseId: 'pull-up', at: `${TODAY}T08:00`, reps: 5, source: 'tap' };
+    expect(await due()).toBeUndefined();
+    expect(await due([five as PracticeSet])).toBe('reached');
+    const draft = draftOf(old, await me(), await db.journeyRuns.toArray());
+    expect(draft.mark).toBe('5');
+    await saveAim(db, id, { ...draft, mark: ' ' }, TODAY, { old });
+    expect((await db.journeyRuns.toArray())[0]).not.toHaveProperty('mark');
+    expect(await due()).toBe('reached');
+  });
+
+  it('takes whole numbers only', () => {
+    const wrong = (mark: string) => missingIn({ kind: 'skill', journeyId: 'pull-up', mark });
+    expect(['', '5'].map(wrong)).toEqual([undefined, undefined]);
+    expect(['0', 'x', '2,5', '10000'].map(wrong)).toEqual(['mark', 'mark', 'mark', 'mark']);
   });
 });

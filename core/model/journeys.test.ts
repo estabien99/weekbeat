@@ -8,6 +8,7 @@ import {
   moveSnack,
   removeSnack,
   restJourneys,
+  setMark,
   setStepKnown,
   startJourney,
   takeBranch,
@@ -74,6 +75,20 @@ describe('plugging in and out (#230)', () => {
     await importAll(db, file);
     expect(await resting()).toEqual({ plank: true });
     expect(validateRows('journeyRuns', await db.journeyRuns.toArray())).toBeNull();
+  });
+});
+
+describe('how much of a skill in one go (#372)', () => {
+  it('sets a whole number, takes it off again, and comes through a backup', async () => {
+    await startJourney(db, profileId, 'pull-up', '2026-12-23');
+    await setMark(db, profileId, 'pull-up', 5);
+    await importAll(db, await exportAll(db));
+    expect(await db.journeyRuns.toArray()).toMatchObject([{ journeyId: 'pull-up', mark: 5 }]);
+    await setMark(db, profileId, 'pull-up', undefined);
+    expect((await db.journeyRuns.toArray())[0]).not.toHaveProperty('mark');
+    for (const wrong of [0, 2.5, 10_000])
+      await expect(setMark(db, profileId, 'pull-up', wrong)).rejects.toThrow(/whole number/);
+    await expect(setMark(db, profileId, 'plank', 5)).rejects.toThrow('Unknown journey');
   });
 });
 

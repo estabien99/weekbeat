@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import {
+  furthest,
   latelyFor,
   toIsoDate,
   wayTo,
@@ -12,9 +13,11 @@ import {
   type Lang,
   type LoggedActivity,
   type PlannedSession,
+  type TimeWindow,
   type WayWeek,
 } from '../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
+import type { AimFacts } from './aim.ts';
 import { hasDistance, kmText } from './distance.ts';
 
 /** The page of the big goal (#230). */
@@ -72,4 +75,23 @@ export function goalWhen(t: TFunction, goal: BigGoal, today: IsoDate): string {
   if (goal.date === today) return t('bigGoal.line.today');
   const weeks = weeksTo(goal, today);
   return weeks === 0 ? t('bigGoal.line.thisWeek') : t('bigGoal.line.weeks', { count: weeks });
+}
+
+/** How far the longest free time of the week reaches at that pace; unknown without free times. */
+export function kmInOneGo(from: BigGoal['from'], windows: readonly TimeWindow[]): number | undefined {
+  const minutes = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+  const longest = Math.max(0, ...windows.map((w) => minutes(w.to) - minutes(w.from)));
+  return longest > 0 && from.durationMin > 0 ? Math.floor((longest / from.durationMin) * from.distanceKm) : undefined;
+}
+
+/** How far the free times reach in one go, only where the way to the goal wants to go further (#372). */
+export function reachOf(
+  goal: BigGoal,
+  profileId: Id,
+  { logs, sessions, windows = [] }: Pick<AimFacts, 'logs' | 'sessions' | 'windows'>,
+  today: IsoDate,
+): number | undefined {
+  const { pace } = latelyFor(goal, profileId, { logs, sessions }, today, knowledgeRules);
+  const km = kmInOneGo({ distanceKm: 1, durationMin: pace }, windows);
+  return km !== undefined && km < furthest(wayFrom(goal, profileId, logs, sessions, today)) ? km : undefined;
 }

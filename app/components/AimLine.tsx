@@ -94,7 +94,11 @@ export function AimLine({
             <p>
               <span className="small muted">{t('aim.yours')}</span>
               <strong>{none ? t('aim.open') : aimTitle(aim, profile, t, lang)}</strong>
-              {(due ?? when) && <span className="small">{due ? t(`aim.due.${due}`) : when}</span>}
+              {(due ?? when) && (
+                <span className="small">
+                  {due ? t(due === 'over' && !aim?.went ? 'aim.due.went' : `aim.due.${due}`) : when}
+                </span>
+              )}
             </p>
             <a
               className={due ? 'btn' : undefined}
@@ -104,14 +108,14 @@ export function AimLine({
               {t(none ? 'aim.choose' : 'aim.change')}
             </a>
           </div>
-          {!due && stands && <p className="small aim-stands">{stands}</p>}
+          {(!due || due === 'look') && stands && <p className="small aim-stands">{stands}</p>}
         </>
       )}
       {/* Nothing to play during a pause or while the self-check says no, and an old week keeps its own story. */}
       {aim &&
         facts &&
         only !== 'bars' &&
-        !due &&
+        (!due || due === 'look') &&
         !resting &&
         !healthHold(profile) &&
         weekStart >= mondayIso(new Date()) && <SetLine {...{ aim, profile, today, weekStart, facts }} offer={toWeek} />}
