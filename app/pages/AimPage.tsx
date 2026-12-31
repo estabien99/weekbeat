@@ -2,7 +2,18 @@ import type { TFunction } from 'i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { endAim, setAim, strengthHelps, toIsoDate, type Aim, type Lang, type Profile } from '../../core/index.ts';
+import {
+  endAim,
+  markStep,
+  noteOnAim,
+  setAim,
+  strengthHelps,
+  toIsoDate,
+  type Aim,
+  type Lang,
+  type Profile,
+} from '../../core/index.ts';
+import { journeys } from '../../exercises/journeys/index.ts';
 import {
   QUESTIONS_HASH,
   aimDue,
@@ -14,18 +25,21 @@ import {
   mayHaveDistance,
   missingIn,
   saveAim,
+  sessionsLately,
   type AimDraft,
   type AimFacts,
 } from '../aim.ts';
-import { BIG_GOAL_HASH } from '../bigGoal.ts';
+import { BIG_GOAL_HASH, reachOf } from '../bigGoal.ts';
 import { AimFields } from '../components/AimFields.tsx';
+import { AimLook, AimWentAsk } from '../components/AimLook.tsx';
+import { FreeTimeNote } from '../components/FreeTimeNote.tsx';
 import { SetList } from '../components/SetList.tsx';
 import { SkillDays } from '../components/SkillDays.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
-import { loadJourneyData } from '../journeyData.ts';
+import { loadAimFacts } from '../journeyData.ts';
 import { followGoal, hasSetList } from '../setList.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -46,15 +60,10 @@ export function AimPage({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState<'new' | 'change'>();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  /** The question stays open while the person reads what easier or harder could mean. */
+  const [looking, setLooking] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const facts = useLiveQuery(
-    async () => ({
-      logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
-      ...(await loadJourneyData(profile.id)),
-      snacks: await db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
-    }),
-    [profile.id],
-  );
+  const facts = useLiveQuery(() => loadAimFacts(profile.id), [profile.id]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -63,6 +72,7 @@ export function AimPage({ profile }: { profile: Profile }) {
   // The button or form that was used is gone: go on reading from the top.
   const say = (text: string) => {
     setOpen(undefined);
+    setLooking(false);
     setError('');
     setMessage(text);
     heading.current?.focus();
@@ -84,6 +94,20 @@ export function AimPage({ profile }: { profile: Profile }) {
     return next;
   };
   const due = aim && aimDue(aim, profile, today, facts);
+  const big = aim?.kind === 'day' ? profile.bigGoal : undefined;
+  const reach = big && due !== 'over' ? reachOf(big, profile.id, facts, today) : undefined;
+  const journey = aim?.kind === 'skill' ? journeys.find((j) => j.id === aim.journeyId) : undefined;
+  const marked = !!journey && facts.runs.some((r) => r.journeyId === journey.id && r.mark !== undefined);
+  const note = async (what: Parameters<typeof noteOnAim>[3]) => {
+    try {
+      await noteOnAim(db, profile.id, (await own(aim!)).id, what);
+      setError('');
+      return true;
+    } catch (e) {
+      setError(errorText(t, e));
+      return false;
+    }
+  };
   const next = besides(profile);
   const waiting = [...(next ? [next] : []), ...(profile.waitingAims ?? [])];
   const past = [...(profile.pastAims ?? [])].reverse();
@@ -133,8 +157,33 @@ export function AimPage({ profile }: { profile: Profile }) {
           {aimWhen(aim, t, today, date).map((x) => (
             <p key={x}>{x}</p>
           ))}
-          {due && <p>{t(`aim.ask.${due}`)}</p>}
-          {!withSongs && <p className="muted">{does(aim, t)}</p>}
+          {due === 'over' && <AimWentAsk aim={aim} onSay={(went) => void note({ went })} />}
+          {due === 'reached' && <p>{t('aim.ask.reached')}</p>}
+          {due === 'reached' && journey && markStep(journey) && (
+            <p>
+              <button type="button" className="ghost" onClick={() => setOpen('change')}>
+                {t(marked ? 'aim.mark.more' : 'aim.mark.set')}
+              </button>
+            </p>
+          )}
+          {(due === 'look' || looking) && (
+            <AimLook
+              aim={aim}
+              sessions={sessionsLately(facts.logs, today)}
+              hasDistance={!!big}
+              onLooked={() => {
+                setLooking(true);
+                return note({ lookedOn: today });
+              }}
+              onChange={() => {
+                setLooking(false);
+                setOpen('change');
+              }}
+              onDone={() => say(t('aim.look.stays'))}
+            />
+          )}
+          {reach !== undefined && <FreeTimeNote km={reach} />}
+          {!withSongs && due !== 'over' && <p className="muted">{does(aim, t)}</p>}
           {aim.kind === 'skill' && aim.journeyId && due !== 'reached' && (
             <SkillDays
               profile={profile}
@@ -220,7 +269,11 @@ export function AimPage({ profile }: { profile: Profile }) {
           <ul>
             {past.map((a) => (
               <li key={`${a.id}-${a.endedOn}`}>
-                {title(a)} <span className="muted small">{t('aim.until', { date: date(a.endedOn) })}</span>
+                {title(a)}{' '}
+                <span className="muted small">
+                  {t('aim.until', { date: date(a.endedOn) })}
+                  {a.went && `, ${t(`aim.went.${a.went}.short`)}`}
+                </span>
               </li>
             ))}
           </ul>
@@ -266,7 +319,7 @@ function AimForm({
   useEffect(() => {
     if (focus) heading.current?.focus();
   }, [focus]);
-  const [draft, setDraft] = useState<AimDraft | undefined>(() => old && draftOf(old, profile));
+  const [draft, setDraft] = useState<AimDraft | undefined>(() => old && draftOf(old, profile, facts.runs));
   const [before, setBefore] = useState<'waits' | 'over'>(past ? 'over' : 'waits');
   const [error, setError] = useState('');
   const save = async (e: FormEvent) => {

@@ -1,5 +1,12 @@
 import type { TFunction } from 'i18next';
-import { inPool, type Exercise, type JourneyStepProgress, type SkillTest } from '../core/index.ts';
+import {
+  inPool,
+  type Exercise,
+  type JourneyMark,
+  type JourneyProgress,
+  type JourneyStepProgress,
+  type SkillTest,
+} from '../core/index.ts';
 
 /** A test result in words: repetitions, or seconds for an exercise that is held. */
 export const testAmount = (t: TFunction, exercise: Pick<Exercise, 'hold'>, test: SkillTest) =>
@@ -24,6 +31,28 @@ export function stepGoal(
   return sp.toBeat
     ? t('journey.beat', { result: testAmount(t, exercise, sp.toBeat), date: dateText(sp.toBeat.on) })
     : t('journey.firstTest');
+}
+
+/** "Dein Ziel: 20 Wiederholungen am Stück. Bisher: 8." (#372) */
+export const markText = (t: TFunction, mark: JourneyMark, exercise: Pick<Exercise, 'hold'>): string => {
+  const amount = testAmount(t, exercise, { on: '', value: mark.value });
+  if (mark.reached) return t('journey.mark.reached', { amount });
+  return [
+    t('journey.mark.goal', { amount }),
+    ...(mark.best ? [t('journey.mark.best', { amount: testAmount(t, exercise, mark.best) })] : []),
+  ].join(' ');
+};
+
+/** What the step to practise now asks for, with the person's own number where it is the skill itself. */
+export function nowGoal(
+  t: TFunction,
+  dateText: (iso: string) => string,
+  progress: JourneyProgress,
+  sp: JourneyStepProgress,
+  exercise: Pick<Exercise, 'hold' | 'equipment'>,
+): string {
+  const mark = progress.mark && progress.steps[progress.skillAt!] === sp ? markText(t, progress.mark, exercise) : '';
+  return [sp.state === 'done' && mark ? '' : stepGoal(t, dateText, sp, exercise), mark].filter(Boolean).join(' ');
 }
 
 /** What the button for one more practice says: a set, a day in the water, or a distance swum. */

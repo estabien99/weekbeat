@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { JourneyProgress, Lang, PracticeSet } from '../../core/index.ts';
 import { errorText } from '../errorText.ts';
-import { stepGoal } from '../journeyText.ts';
+import { markText, stepGoal } from '../journeyText.ts';
 import { nameAmount, setStep } from '../setDone.ts';
 import { useDateText } from '../useDateText.ts';
 
@@ -33,7 +33,7 @@ export function SetDone({
   const step = set.exerciseId ? setStep(progress, set.exerciseId, today) : undefined;
   if (!step) return null;
 
-  const { exercise, now, opened } = step;
+  const { exercise, now, opened, mark, first } = step;
   const saved = exercise.hold ? set.seconds : set.reps;
   const text = value ?? String(saved ?? '');
   const by = (n: number) => setValue(String(Math.max(1, (Number(text) || 0) + n)));
@@ -64,7 +64,13 @@ export function SetDone({
             </strong>
           </p>
         )}
+        {first && (
+          <p>
+            <strong>{t('setDone.first', { name: exercise.name[lang] })}</strong>
+          </p>
+        )}
         {now && <p>{stepGoal(t, dateText, now, exercise)}</p>}
+        {mark && <p>{markText(t, mark, exercise)}</p>}
       </div>
       {step.counts && answered !== set.id && (
         <form className="how-many" noValidate onSubmit={(e) => void save(e)}>

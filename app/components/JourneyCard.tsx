@@ -18,6 +18,7 @@ import {
   lastAmount,
   removePracticeSet,
   setStepKnown,
+  stepNow,
   rhythmPathOf,
   startJourney,
   type Id,
@@ -28,9 +29,10 @@ import {
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
+import { easierStep } from '../easierStep.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
-import { addLabel, stepGoal, testAmount, todayText } from '../journeyText.ts';
+import { addLabel, nowGoal, testAmount, todayText } from '../journeyText.ts';
 import { isPlain } from '../plain.ts';
 import { amountOf } from '../quickSet.ts';
 import { challengeOpen } from '../challengeText.ts';
@@ -121,6 +123,7 @@ export function JourneyCard({
   const exerciseOf = (s: JourneyStepProgress) => exerciseLibrary.find((e) => e.id === s.step.exerciseId)!;
   const exercise = exerciseOf(sp);
   const paused = isPaused(profile, today);
+  const easier = run && !paused && sp === stepNow(progress) ? easierStep(progress, data.sets) : undefined;
   const milestones = (sets = data.sets) =>
     run && journeyMilestones({ journey, run, sets, sessions: data.sessions, exercises: exerciseLibrary });
   const finds = milestones();
@@ -401,11 +404,19 @@ export function JourneyCard({
               <h4>{exercise.name[lang]}</h4>
               <p>
                 {run
-                  ? stepGoal(t, dateText, sp, exercise)
+                  ? nowGoal(t, dateText, progress, sp, exercise)
                   : t(inPool(exercise) ? 'journey.pool.notStarted' : 'journey.notStarted')}
               </p>
             </div>
-            {sp.best && <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>}
+            {sp.best && !(progress.mark && index === progress.skillAt) && (
+              <p className="muted">{t('journey.best', { result: testAmount(t, exercise, sp.best) })}</p>
+            )}
+            {easier?.why === 'stuck' && (
+              <p>
+                {t(`daySnack.stuck.${easier.kind}`)}{' '}
+                <a href={exerciseHash(easier.exercise.id)}>{easier.exercise.name[lang]}</a>
+              </p>
+            )}
             <ol className="steps">
               {exercise.steps[lang].map((s) => (
                 <li key={s}>{s}</li>

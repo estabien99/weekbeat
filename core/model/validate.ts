@@ -6,6 +6,7 @@
 
 import {
   AIM_KINDS,
+  AIM_WENT,
   SONG_KINDS,
   SONG_UNITS,
   SNACK_PARTS,
@@ -248,6 +249,8 @@ const aimShape = {
   until: opt(isoDate),
   with: opt(nonEmpty),
   lookAgainOn: opt(isoDate),
+  lookedOn: opt(isoDate),
+  went: opt(oneOf(...AIM_WENT)),
   activityTypeId: opt(nonEmpty),
   journeyId: opt(nonEmpty),
   collectId: opt(nonEmpty),
@@ -524,6 +527,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     knownStepIds: opt(arr(nonEmpty)),
     branchId: opt(nonEmpty),
     resting: opt(bool),
+    mark: opt(wholeFrom1),
   }),
   plannedSnacks: (v, p) => {
     const e = obj({

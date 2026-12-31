@@ -559,7 +559,7 @@ for (const lang of ['de', 'en'] as const) {
       await snack.getByRole('button', { name: t.daySnack.other }).click();
       await expect(idea).not.toHaveText(firstIdea);
       const second = await idea.innerText();
-      await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', second) }).click();
+      await snack.getByRole('button', { name: `${t.snack.set}: ${second}` }).click();
       await expect(snack.getByRole('status')).toHaveText(t.daySnack.done.replace('{{name}}', second));
       await expectAccessible(page);
       await snack.scrollIntoViewIfNeeded();
@@ -4914,6 +4914,106 @@ for (const lang of ['de', 'en'] as const) {
       await check('16j-goal-bouldering');
     });
 
+    test(`the goal: how much in one go, stuck, a look after four weeks, a big day (#372) (${lang})`, async ({
+      page,
+    }, info) => {
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      const since = '2026-10-20';
+      const aim = { id: 'skill', kind: 'skill', journeyId: 'pull-up', since };
+      const steps = ['scapula-pull', 'inverted-row', 'jumping-pull-up', 'negative-pull-up'];
+      const run = { id: 'run', profileId: me.id, journeyId: 'pull-up', startedOn: since, knownStepIds: steps };
+      const sets = ['10', '12', '14', '16'].map((d) => ({
+        id: `set${d}`,
+        profileId: me.id,
+        exerciseId: 'pull-up',
+        at: `2026-11-${d}T08:00`,
+        reps: 1,
+        source: 'tap',
+      }));
+
+      // Not one yet: the step before it is a tap away.
+      await seed(page, { journeyRuns: [run], profiles: [{ ...me, aim }] });
+      await page.goto('/#/heute');
+      const early = page.locator('.day-snack');
+      await early.getByRole('button', { name: t.daySnack.notYet }).click();
+      const negative = library.find((e) => e.id === 'negative-pull-up')!.name[lang];
+      await expect(early.getByRole('heading')).toHaveText(negative);
+      await check('17-snack-not-yet');
+
+      // Four days with one pull-up: something easier is one tap away.
+      await seed(page, { practiceSets: sets });
+      await page.reload();
+      const snack = page.locator('.day-snack');
+      await expect(snack).toContainText(t.daySnack.stuck.before);
+      await check('17a-snack-stuck');
+
+      // A planned practice offers the same.
+      const plan = { id: 'today', profileId: me.id, exerciseId: 'pull-up', journeyId: 'pull-up', on: '2026-11-18' };
+      await seed(page, { plannedSnacks: [plan] });
+      const planned = page.locator('.snack-card');
+      await planned.getByRole('button', { name: negative }).click();
+      await expect(planned.getByRole('heading')).toHaveText(negative);
+      await check('17a-practice-easier');
+      await seed(page, { plannedSnacks: [{ ...plan, on: '2026-11-17' }] });
+
+      // The look at the goal: easier and harder say what could change, and nothing moves by itself.
+      await page.goto('/#/mein-ziel');
+      await expect(page.getByText(t.aim.ask.look)).toBeVisible();
+      await check('17b-goal-look');
+      await page.getByRole('button', { name: t.aim.look.harderButton }).click();
+      await expect(page.getByText(t.aim.look.harder.skill)).toBeVisible();
+      await check('17c-goal-harder');
+      await page.locator('.subcard').getByRole('button', { name: t.aim.adjust }).click();
+      const mark = page.getByLabel(t.aim.mark.reps.split(': ')[1]!);
+      await mark.fill('0');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByText(t.errors.mark)).toBeVisible();
+      await check('17d-goal-mark');
+      await mark.fill('5');
+      await page.getByRole('button', { name: t.common.save, exact: true }).click();
+      await expect(page.getByText(t.aim.saved)).toBeVisible();
+      await expect(page.getByText(t.aim.ask.look)).toHaveCount(0);
+
+      // More than before opens the last step, and the goal still waits for the person's own number.
+      await page.goto('/#/heute');
+      await snack.getByRole('button', { name: t.snack.set }).first().click();
+      await snack.locator('input').fill('2');
+      await snack.getByRole('button', { name: t.common.save }).click();
+      await expect(snack).toContainText(t.journey.mark.goal.split('{{')[0]!);
+      await expect(page.locator('.aim-line')).not.toContainText(t.aim.due.reached);
+      await check('17e-snack-mark');
+
+      // The day is over: one question, and a kind word for each answer.
+      const day = { id: 'day', kind: 'day', since, until: '2026-11-15', name: 'Seelauf' };
+      await seed(page, { profiles: [{ ...me, aim: day }] });
+      await expect(page.locator('.aim-line')).toContainText(t.aim.due.went);
+      await page.goto('/#/mein-ziel');
+      await check('17f-goal-day-over');
+      await page.getByRole('button', { name: t.aim.went.partly.button }).click();
+      await expect(page.getByText(t.aim.went.partly.text)).toBeVisible();
+      await check('17g-goal-day-answered');
+
+      // The way wants to go further than the free times: said, with the way to change them.
+      const bigGoal = {
+        activityTypeId: 'hiking',
+        distanceKm: 25,
+        date: '2027-04-10',
+        from: { distanceKm: 8, durationMin: 120 },
+        since: '2026-11-16',
+      };
+      const tour = { id: 'tour', kind: 'day', since: '2026-11-16', until: bigGoal.date, activityTypeId: 'hiking' };
+      await seed(page, { profiles: [{ ...me, aim: tour, bigGoal, hobbies: ['jogging', 'hiking'] }] });
+      await expect(page.getByRole('link', { name: t.bigGoal.toTimes })).toBeVisible();
+      await check('17h-goal-free-time');
+    });
+
     test(`Heute: the week in one number, kilometres, a short run, a recorded ride (${lang})`, async ({
       page,
     }, info) => {
@@ -6645,9 +6745,7 @@ for (const lang of ['de', 'en'] as const) {
     const snack = page.locator('.day-snack');
     // What is missing for the next step stands there before anything is done.
     await expect(snack).toContainText(t.journey.beat.split('{{')[0]!);
-    await snack
-      .getByRole('button', { name: new RegExp(t.snack.setLabel.replace('{{name}}', name('incline-push-up'))) })
-      .click();
+    await snack.getByRole('button', { name: new RegExp(`${t.snack.set}.*: ${name('incline-push-up')}`) }).click();
     // The set is in; the number of last time stands there, one more is a tap.
     const howMany = snack.getByLabel(t.setDone.reps);
     await expect(howMany).toHaveValue('8');
@@ -7157,7 +7255,7 @@ for (const lang of ['de', 'en'] as const) {
     await tab(page, t.nav.today).click();
     const micro = page.locator('.day-snack');
     await expect(micro).toContainText(squat.name[lang]);
-    await micro.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', squat.name[lang]) }).click();
+    await micro.getByRole('button', { name: `${t.snack.set}: ${squat.name[lang]}` }).click();
     await expect(micro).toContainText(t.daySnack.doneTitle);
     expect(await firstRow(page, 'practiceSets')).toMatchObject({ exerciseId: squat.id });
     await expectAccessible(page);
@@ -7255,7 +7353,7 @@ for (const lang of ['de', 'en'] as const) {
     await expectNoHorizontalScroll(page);
     await expectTextFitsAt200(page);
     await shot(page, '13c-today-snack', project, lang);
-    await snack.getByRole('button', { name: t.snack.setLabel.replace('{{name}}', catPlank) }).click();
+    await snack.getByRole('button', { name: `${t.snack.set}: ${catPlank}` }).click();
     await expect(snack).toContainText(t.snack.done);
     await openMore(page, lang);
     await expect(page.getByRole('region', { name: t.track.title })).toContainText(

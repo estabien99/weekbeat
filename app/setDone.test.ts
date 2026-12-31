@@ -29,6 +29,25 @@ describe('after a set of the skill (#288)', () => {
     expect(opened).toMatchObject({ counts: false, opened: { next: { id: 'knee-push-up' } } });
   });
 
+  it('says so at the first one of the skill itself, and goes on until their own number (#372)', () => {
+    const last = (mark: number | undefined, ...reps: [string, number][]) => {
+      const sets = reps.map(([on, n]) => set(`${on}T08:00`, { exerciseId: 'push-up', reps: n }));
+      const knownStepIds = journey.steps.slice(0, -1).map((s) => s.id);
+      const run = { id: 'r', profileId: 'p', journeyId: 'push-up', startedOn: '2026-11-10', knownStepIds, mark };
+      return setStep(journeyProgress({ journey, run, sets, exercises: exerciseLibrary }), 'push-up', today);
+    };
+    expect(last(undefined, [today, 1])).toMatchObject({ first: true, counts: true });
+    expect(last(undefined, ['2026-11-12', 1], [today, 1])).toMatchObject({ first: false });
+    const open: [string, number][] = [
+      ['2026-11-12', 1],
+      ['2026-11-13', 3],
+    ];
+    expect(last(undefined, ...open)).toBeUndefined();
+    expect(last(10, ...open)).toMatchObject({ counts: true, mark: { value: 10, best: { value: 3 }, reached: false } });
+    expect(last(10, ...open, [today, 12])).toMatchObject({ mark: { reached: true } });
+    expect(last(10, ...open, ['2026-11-15', 12])).toBeUndefined();
+  });
+
   it('says nothing about an exercise that is no step now', () => {
     expect(setStep(undefined, 'plank', today)).toBeUndefined();
     const done = [set('2026-11-17T08:00', { reps: 8 }), set('2026-11-18T08:00', { reps: 9 })];

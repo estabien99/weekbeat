@@ -8,6 +8,7 @@ import {
   isPaused,
   journeyMilestones,
   removePracticeSet,
+  stepNow,
   type Profile,
 } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
@@ -37,7 +38,7 @@ export function StepSet({
   const [error, setError] = useState('');
   const data = useLiveQuery(() => loadJourneyData(profile.id), [profile.id]);
   const focus = data && focusRun({ journeys, ...data, exercises: exerciseLibrary });
-  const sp = focus?.progress.current === undefined ? undefined : focus.progress.steps[focus.progress.current];
+  const sp = stepNow(focus?.progress);
   const exercise = sp && exerciseLibrary.find((e) => e.id === sp.step.exerciseId);
   if (!data || !focus || !sp || !exercise || isPaused(profile, today))
     return <div className="mixer-acts">{children}</div>;

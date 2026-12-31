@@ -36,6 +36,21 @@ export interface JourneyStepProgress {
   toBeat?: SkillTest;
   /** `practise`, current step: different days with a set so far. */
   days?: number;
+  /** `beat`, current step: different days with a set since the number to beat, none of them with more. */
+  tries?: number;
+}
+
+/** So many days without more, and an easier way is offered (#372). A product choice, not a training rule. */
+export const STUCK_TRIES = 3;
+export const isStuck = (sp: Pick<JourneyStepProgress, 'state' | 'tries'>): boolean =>
+  sp.state === 'now' && (sp.tries ?? 0) >= STUCK_TRIES;
+
+/** The person's own number for the skill itself (#372). */
+export interface JourneyMark {
+  value: number;
+  /** Their best so far, from any day. */
+  best?: SkillTest;
+  reached: boolean;
 }
 
 export interface JourneyProgress {
@@ -47,7 +62,27 @@ export interface JourneyProgress {
   branch?: JourneyBranch;
   /** Every step before the fork is met and no direction taken yet. */
   atFork?: true;
+  /** Index of the step that is the skill itself, where a number can say how much of it: the last one before a fork. */
+  skillAt?: number;
+  /** Set when the person said how much in one go they want. Steps, sounds and finds never wait for it. */
+  mark?: JourneyMark;
 }
+
+/** The step a person's own number is about: the last one before a fork, where more opens it. */
+export const markStep = (journey: Journey): JourneyStep | undefined => {
+  const last = journey.steps.at(-1);
+  return last?.goal.kind === 'beat' ? last : undefined;
+};
+
+/** The step to practise now: the open one, or the skill itself while the person's own number is still ahead. */
+export const stepNow = (progress: JourneyProgress | undefined): JourneyStepProgress | undefined => {
+  const at = progress?.current ?? (progress?.mark && !progress.mark.reached ? progress.skillAt : undefined);
+  return at === undefined ? undefined : progress!.steps[at];
+};
+
+/** Whether the skill is learned: its steps before a fork are met, and the person's own number if they set one. */
+export const isMastered = ({ finished, atFork, branch, mark }: JourneyProgress): boolean =>
+  (finished || !!atFork || !!branch) && (mark?.reached ?? true);
 
 /**
  * The direction a run follows: the one taken, else one the person already said they can do a step of (from before
@@ -107,6 +142,8 @@ function beatGoal(
   return { toBeat, ...(beaten ? { beaten } : {}) };
 }
 
+const daysOf = (ats: readonly string[]): IsoDate[] => [...new Set(ats.map((at) => at.slice(0, 10)))].sort();
+
 /** Starts of the person's finished workouts that had one of the exercises. */
 const doneWorkouts = (profileId: Id, sessions: readonly PlannedSession[] = [], exerciseIds: readonly Id[]) =>
   sessions
@@ -158,20 +195,23 @@ function walk(input: ProgressInput, opened?: JourneyProgress): JourneyProgress {
     const from: IsoDate = opens;
     let doneOn: IsoDate | undefined;
     let beat: JourneyStepProgress['beat'];
-    let now: Pick<JourneyStepProgress, 'toBeat' | 'days'>;
+    let now: Pick<JourneyStepProgress, 'toBeat' | 'days' | 'tries'>;
     if (step.goal.kind === 'beat') {
       const goal = beatGoal(tests, plain, from);
       const old = opened?.steps[steps.length];
       doneOn = goal.beaten?.on;
       if (goal.toBeat && goal.beaten) beat = { from: goal.toBeat, to: goal.beaten };
       if (old?.doneOn && (!doneOn || old.doneOn < doneOn)) [doneOn, beat] = [old.doneOn, old.beat];
-      now = goal.toBeat ? { toBeat: goal.toBeat } : {};
+      const mark = goal.toBeat;
+      const setDays = sets.filter((s) => s.profileId === run.profileId && s.exerciseId === step.exerciseId);
+      const tries = mark ? daysOf(setDays.map((s) => s.at)).filter((d) => d >= from && d > mark.on).length : 0;
+      now = { ...(mark ? { toBeat: mark } : {}), ...(tries > 0 ? { tries } : {}) };
     } else {
       const practised = [
         ...sets.filter((s) => s.profileId === run.profileId && s.exerciseId === step.exerciseId).map((s) => s.at),
         ...doneWorkouts(run.profileId, input.sessions, [step.exerciseId]),
       ];
-      const days = [...new Set(practised.map((at) => at.slice(0, 10)))].filter((d) => d >= from).sort();
+      const days = daysOf(practised).filter((d) => d >= from);
       doneOn = days[step.goal.days - 1];
       now = { days: days.length };
     }
@@ -182,14 +222,25 @@ function walk(input: ProgressInput, opened?: JourneyProgress): JourneyProgress {
   }
   const current = steps.findIndex((s) => s.state === 'now');
   const atFork = current < 0 && !!journey.fork && !branch;
+  const skillAt = markStep(journey) ? journey.steps.length - 1 : undefined;
+  const top = skillAt === undefined ? undefined : steps[skillAt]!.best;
+  const mark =
+    run.mark !== undefined && skillAt !== undefined
+      ? { value: run.mark, ...(top ? { best: top } : {}), reached: (top?.value ?? 0) >= run.mark }
+      : undefined;
   return {
     steps,
     ...(current >= 0 ? { current } : {}),
     finished: current < 0 && !atFork,
     ...(branch ? { branch } : {}),
     ...(atFork ? { atFork } : {}),
+    ...(skillAt !== undefined ? { skillAt } : {}),
+    ...(mark ? { mark } : {}),
   };
 }
+
+/** Nothing left to practise for: every step met, and the person's own number with it. */
+const isOver = (p: JourneyProgress): boolean => p.finished && !stepNow(p);
 
 /**
  * The journey in focus: of the ones still open, the one the person last practised or started. Finished journeys only
@@ -225,7 +276,7 @@ export function focusRun(input: {
   });
   const first = all.sort(
     (a, b) =>
-      Number(a.progress.finished) - Number(b.progress.finished) ||
+      Number(isOver(a.progress)) - Number(isOver(b.progress)) ||
       b.last.localeCompare(a.last) ||
       b.run.startedOn.localeCompare(a.run.startedOn) ||
       a.run.id.localeCompare(b.run.id),

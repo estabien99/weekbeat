@@ -34,6 +34,9 @@ export async function startJourney(
   });
 }
 
+/** Room for typing errors only: nobody is told how much is much. */
+export const MAX_MARK = 9999;
+
 /** Lets everything the person is learning rest, and returns what did not rest yet, to undo it. */
 export async function restJourneys(db: WeekbeatDB, profileId: Id): Promise<Id[]> {
   return db.transaction('rw', db.journeyRuns, async () => {
@@ -75,6 +78,19 @@ export async function setStepKnown(db: WeekbeatDB, runId: Id, stepId: Id, known:
     if (!run) throw new ValidationError('journey', 'Unknown journey');
     const others = (run.knownStepIds ?? []).filter((id) => id !== stepId);
     await db.journeyRuns.update(runId, { knownStepIds: known ? [...others, stepId] : others });
+  });
+}
+
+/** How much of the skill in one go the person wants (#372); nothing takes the number away again. */
+export async function setMark(db: WeekbeatDB, profileId: Id, journeyId: Id, mark: number | undefined): Promise<void> {
+  if (mark !== undefined && (!Number.isInteger(mark) || mark < 1 || mark > MAX_MARK))
+    throw new ValidationError('mark', `A whole number from 1 to ${MAX_MARK}`);
+  await db.transaction('rw', db.journeyRuns, async () => {
+    const own = await db.journeyRuns.where('profileId').equals(profileId).toArray();
+    const run = own.find((r) => r.journeyId === journeyId);
+    if (!run) throw new ValidationError('journey', 'Unknown journey');
+    // Dexie removes properties updated to undefined.
+    await db.journeyRuns.update(run.id, { mark });
   });
 }
 

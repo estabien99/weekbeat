@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, Journey, JourneyRun, PracticeBlock, PracticeSet, PlannedSession } from '../model/types.ts';
-import { focusRun, journeyProgress, skillTests } from './journeys.ts';
+import { focusRun, isMastered, isStuck, journeyProgress, skillTests, stepNow } from './journeys.ts';
 
 const text = { de: 'x', en: 'x' };
 const journey: Journey = {
@@ -270,5 +270,53 @@ describe('a beaten test', () => {
     const sets = [held('2026-11-03', 20), held('2026-11-05', 25), held('2026-11-09', 40)];
     const [done] = journeyProgress({ journey: hold, run: run(), sets, exercises }).steps;
     expect(done!.beat).toEqual({ from: { on: '2026-11-03', value: 20 }, to: { on: '2026-11-05', value: 25 } });
+  });
+});
+
+describe('the person’s own number for the skill (#372)', () => {
+  const learned = [
+    ...prepared,
+    held('2026-11-05', 20),
+    held('2026-11-06', 30),
+    set('2026-11-07', 'push-up', { reps: 1 }),
+    set('2026-11-09', 'push-up', { reps: 3 }),
+  ];
+
+  it('keeps the skill open until it is reached, and takes no step back', () => {
+    const p = progress(learned, { mark: 10 });
+    expect(p).toMatchObject({ finished: true, skillAt: 2, mark: { value: 10, best: { value: 3 }, reached: false } });
+    expect([isMastered(p), stepNow(p)?.step.id]).toEqual([false, 'push']);
+    const there = progress([...learned, set('2026-11-20', 'push-up', { reps: 10 })], { mark: 10 });
+    expect([isMastered(there), stepNow(there)]).toEqual([true, undefined]);
+  });
+
+  it('asks for nothing more without one', () => {
+    const p = progress(learned);
+    expect(p.mark).toBeUndefined();
+    expect([isMastered(p), stepNow(p)]).toEqual([true, undefined]);
+    expect(isMastered(progress(prepared))).toBe(false);
+  });
+
+  it('is not reached by an early step of the way', () => {
+    const p = progress(prepared, { mark: 1 });
+    expect([isMastered(p), stepNow(p)?.step.id]).toEqual([false, 'hold']);
+  });
+
+  it('keeps the skill in focus before one that is over', () => {
+    const other = { ...journey, id: 'k', steps: [{ ...journey.steps[0]!, exerciseId: 'bridge' }] };
+    const runs = [run({ mark: 10 }), run({ id: 'r2', journeyId: 'k' })];
+    const late = [set('2026-11-21', 'bridge'), set('2026-11-22', 'bridge')];
+    const focus = focusRun({ journeys: [journey, other], runs, sets: [...learned, ...late], exercises });
+    expect(focus?.run.id).toBe('r');
+  });
+});
+
+describe('a step that does not move on (#372)', () => {
+  it('counts the days since the number to beat, not the sets', () => {
+    const days = (...on: string[]) => progress([...prepared, ...on.map((d) => held(d, 20))]).steps[1]!;
+    expect(days('2026-11-05').tries).toBeUndefined();
+    expect(isStuck(days('2026-11-05', '2026-11-06', '2026-11-06', '2026-11-08'))).toBe(false);
+    const stuck = days('2026-11-05', '2026-11-06', '2026-11-08', '2026-11-10');
+    expect([stuck.tries, isStuck(stuck)]).toEqual([3, true]);
   });
 });

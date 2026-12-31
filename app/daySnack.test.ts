@@ -20,6 +20,13 @@ describe('the snack of the day', () => {
     expect(ids(snackIdeas(anyone, days[0]!))).toEqual(ids(snackIdeas(anyone, days[0]!)));
   });
 
+  it('puts something easier right after a step that does not move on (#372)', () => {
+    const bridge = exerciseLibrary.find((e) => e.id === 'glute-bridge')!;
+    const list = ids(snackIdeas(anyone, '2026-12-30', plank, [bridge]));
+    expect(list.slice(0, 2)).toEqual(['plank', 'glute-bridge']);
+    expect(new Set(list).size).toBe(list.length);
+  });
+
   it('puts the open step of the own skill first, and never twice', () => {
     expect(ids(snackIdeas(anyone, '2026-12-30', plank))[0]).toBe('plank');
     const bridge = exerciseLibrary.find((e) => e.id === 'glute-bridge')!;

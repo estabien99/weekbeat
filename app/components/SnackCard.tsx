@@ -6,6 +6,8 @@ import {
   addMicroSet,
   journeyProgress,
   removePracticeSet,
+  stepNow,
+  type Id,
   type Lang,
   type PlannedSet,
   type Profile,
@@ -13,10 +15,11 @@ import {
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import { db } from '../db.ts';
+import { easierStep } from '../easierStep.ts';
 import { exerciseHash } from '../exerciseLibrary.ts';
 import { localDateTime } from '../format.ts';
 import { loadJourneyData } from '../journeyData.ts';
-import { stepGoal } from '../journeyText.ts';
+import { nowGoal } from '../journeyText.ts';
 import { isPlain } from '../plain.ts';
 import { quickSet } from '../quickSet.ts';
 import { lastSetToday } from '../setDone.ts';
@@ -30,6 +33,8 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const dateText = useDateText();
   const [error, setError] = useState('');
+  /** Plans the person looks at with the other exercise than the one that stands there first. */
+  const [turned, setTurned] = useState<readonly Id[]>([]);
   const data = useLiveQuery(async () => {
     const [snacks, journey] = await Promise.all([
       db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
@@ -39,12 +44,12 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
   }, [profile.id, today]);
   if (!data || data.snacks.length === 0) return null;
 
-  const done = async (snack: PlannedSet, amount: ReturnType<typeof quickSet>['amount']) => {
+  const done = async (exerciseId: Id, amount: ReturnType<typeof quickSet>['amount']) => {
     setError('');
     try {
       await addMicroSet(db, {
         profileId: profile.id,
-        exerciseId: snack.exerciseId,
+        exerciseId,
         at: localDateTime(new Date()),
         ...amount,
         source: 'tap',
@@ -57,14 +62,24 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
   return (
     <>
       {data.snacks.map((s) => {
-        const exercise = exerciseLibrary.find((e) => e.id === s.exerciseId);
-        if (!exercise) return null;
+        const own = exerciseLibrary.find((e) => e.id === s.exerciseId);
+        if (!own) return null;
         const journey = journeys.find((j) => j.id === s.journeyId);
-        const name = exercise.name[lang];
         const run = journey && data.runs.find((r) => r.journeyId === journey.id);
         const progress = run && journeyProgress({ ...data, journey, run, exercises: exerciseLibrary });
-        const step = progress?.steps.find((x) => x.state === 'now' && x.step.exerciseId === s.exerciseId);
-        const last = lastSetToday(data.sets, [s.exerciseId], today);
+        const now = stepNow(progress);
+        const step = now?.step.exerciseId === s.exerciseId ? now : undefined;
+        // What works today, for a step that does not yet (#372).
+        const easier = step && easierStep(progress, data.sets);
+        const last = lastSetToday(data.sets, [s.exerciseId, ...(easier ? [easier.exercise.id] : [])], today);
+        const swapped = !!easier && easier.leads !== turned.includes(s.id);
+        const exercise = last
+          ? exerciseLibrary.find((e) => e.id === last.exerciseId)!
+          : swapped
+            ? easier.exercise
+            : own;
+        const name = exercise.name[lang];
+        const turn = () => setTurned(turned.includes(s.id) ? turned.filter((x) => x !== s.id) : [...turned, s.id]);
         const quick = quickSet(t, data.sets, profile.id, exercise);
         return (
           <section key={s.id} className="card stack snack-card" aria-labelledby={`snack-${s.id}`}>
@@ -73,7 +88,9 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
             <p className="muted">
               {journey ? t('snack.why', { journey: journey.name[lang] }) : t('snack.whyOwn')} {t('snack.what')}
             </p>
-            {step && !last && <p>{stepGoal(t, dateText, step, exercise)}</p>}
+            {step && !last && !swapped && <p>{nowGoal(t, dateText, progress!, step, exercise)}</p>}
+            {!last && swapped && <p>{t('daySnack.leads', { name: own.name[lang] })}</p>}
+            {!last && !swapped && easier?.why === 'stuck' && <p>{t(`daySnack.stuck.${easier.kind}`)}</p>}
             <details>
               <summary>{t('micro.how')}</summary>
               <ol className="steps">
@@ -102,12 +119,21 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
               <div className="actions">
                 <button
                   type="button"
-                  aria-label={t('snack.setLabel', { name }) + quick.suffix}
-                  onClick={() => void done(s, quick.amount)}
+                  aria-label={`${t('snack.set')}${quick.suffix}: ${name}`}
+                  onClick={() => void done(exercise.id, quick.amount)}
                 >
                   {t('snack.set')}
                   {quick.suffix}
                 </button>
+                {easier && (
+                  <button type="button" className="ghost" onClick={turn}>
+                    {swapped
+                      ? t('daySnack.try', { name: own.name[lang] })
+                      : easier.why === 'stuck'
+                        ? easier.exercise.name[lang]
+                        : t('daySnack.notYet')}
+                  </button>
+                )}
                 <MoveSnack profile={profile} snack={s} today={today} />
               </div>
             )}

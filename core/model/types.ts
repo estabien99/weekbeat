@@ -239,6 +239,10 @@ export interface Aim {
   with?: string;
   /** Day the person wants to look at it again. */
   lookAgainOn?: IsoDate;
+  /** Day they last looked whether it still fits (#372). */
+  lookedOn?: IsoDate;
+  /** How it went, once its day was over: their own answer, which moves nothing. */
+  went?: AimWent;
   /** `sport`: the sport to get better at; `day`: what happens on it. */
   activityTypeId?: Id;
   /** `skill`: the journey. */
@@ -250,6 +254,9 @@ export interface Aim {
   /** `day`, only while it waits: its distance. The one in front stands in `Profile.bigGoal`, which steers the weeks. */
   bigGoal?: BigGoal;
 }
+
+export const AIM_WENT = ['yes', 'partly', 'no'] as const;
+export type AimWent = (typeof AIM_WENT)[number];
 
 export interface PastAim extends Aim {
   endedOn: IsoDate;
@@ -1020,6 +1027,11 @@ export interface JourneyRun {
   branchId?: Id;
   /** Unplugged from the mixer: not suggested or planned until the person goes on; everything done stays. */
   resting?: boolean;
+  /**
+   * How much of the skill in one go the person wants (#372): repetitions, or seconds for a hold, of the last step before
+   * a fork. Their own number, never ours. Steps open as before; only the goal waits for it.
+   */
+  mark?: number;
 }
 
 /**
