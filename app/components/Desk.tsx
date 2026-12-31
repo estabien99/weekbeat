@@ -49,6 +49,7 @@ import { BreakPlan } from './BreakPlan.tsx';
 import { Crate } from './Crate.tsx';
 import { Amount } from './SportRecord.tsx';
 import { JourneyNow } from './JourneyNow.tsx';
+import { oneOfEach, recordName } from '../families.ts';
 import { RoutineWaits } from './RoutineWaits.tsx';
 import { StepSet } from './StepSet.tsx';
 import { useWeekChallenges } from '../useWeekChallenges.ts';
@@ -581,16 +582,14 @@ export function Desk({
               <>
                 {spot && <p className="stage-where">{placeName(spot.place)}</p>}
                 {about(shown)}
-                {ownSports(shown, profile)
-                  .filter((a) => a.suggest !== 'never')
-                  .map((a) => (
-                    <Amount
-                      key={a.id}
-                      label={t('crate.sport.amountOf', { name: a.name[lang] })}
-                      value={amountOf(profile, a.id)}
-                      onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
-                    />
-                  ))}
+                {oneOfEach(ownSports(shown, profile).filter((a) => a.suggest !== 'never')).map((a) => (
+                  <Amount
+                    key={a.id}
+                    label={t('crate.sport.amountOf', { name: recordName(a)[lang] })}
+                    value={amountOf(profile, a.id)}
+                    onChange={(amount) => void save(() => setAmount(profile, a.id, amount))}
+                  />
+                ))}
                 {shown.kind === 'rhythm' && shown.id === 'breaks' && !isPaused(profile, today) && (
                   <BreakPlan profile={profile} today={today} world={world} enrollment={shown.enrollment} />
                 )}

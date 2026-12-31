@@ -6,12 +6,15 @@ export function ActivityOptions({
   activities,
   hobbies,
   prefix = '',
+  name,
 }: {
   /** In the order they should show within their group. */
   activities: readonly ActivityType[];
   hobbies: readonly Id[];
   /** Goes in front of each value. */
   prefix?: string;
+  /** What an activity is called here; its own name without it. */
+  name?: (activity: ActivityType) => string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -29,7 +32,7 @@ export function ActivityOptions({
       <optgroup key={g.label} label={g.label}>
         {g.of.map((a) => (
           <option key={a.id} value={prefix + a.id}>
-            {a.name[lang]}
+            {name ? name(a) : a.name[lang]}
           </option>
         ))}
       </optgroup>

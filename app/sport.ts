@@ -9,6 +9,7 @@ import {
 } from '../core/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { db } from './db.ts';
+import { leadOf, sameFamily } from './families.ts';
 import type { Pad } from './mixer.ts';
 
 /** How much of a sport the person wants. The planner weighs its next suggestions by it; the week stays as it is. */
@@ -38,13 +39,21 @@ async function setAmounts(profile: Profile, to: ReadonlyMap<Id, MixAmount | 'nor
 }
 
 export const setAmount = (profile: Profile, id: Id, amount: SportAmount): Promise<void> =>
-  setAmounts(profile, new Map([[id, amount]]));
+  setAmounts(
+    profile,
+    // All variations the person picked keep the same amount.
+    new Map([id, ...profile.hobbies.filter((h) => sameFamily(h, id))].map((x) => [x, amount])),
+  );
+
+/** Strength is one pad on the stage, and so are the variations of any other sport. */
+export const padOfSport = (activity: Pick<ActivityType, 'id' | 'category'>): string =>
+  activity.category === 'strength' ? 'strength' : leadOf(activity.id);
 
 /** Puts a sport on the stage and returns its pad. */
 export async function plugSport(activity: ActivityType, amount: SportAmount, profile: Profile): Promise<string> {
   await addHobby(db, profile.id, activity.id);
   await setAmount(profile, activity.id, amount);
-  return `sport:${activity.category === 'strength' ? 'strength' : activity.id}`;
+  return `sport:${padOfSport(activity)}`;
 }
 
 /** The sports of a pad the person picked themselves. */

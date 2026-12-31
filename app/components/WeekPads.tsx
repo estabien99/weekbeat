@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { lanesOf, type DayLine, type Lane } from '../lanes.ts';
+import { kindsOf, lanesOf, type DayLine, type Lane } from '../lanes.ts';
 import { shortName } from '../shortName.ts';
-import type { Effect } from '../brings.ts';
+import { EFFECTS, type Effect } from '../brings.ts';
 import { Brings } from './ui/Brings.tsx';
 import { DayMark, type DayLook } from './ui/DayMark.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
@@ -95,13 +95,23 @@ export function WeekPads({
         ))}
         {rows.map((lane, row) => {
           const first = lane.name === more ? undefined : lane.lines[0];
+          const kinds = first ? kindsOf(lane).map(shortName) : [];
+          const brings = EFFECTS.filter((e) => first && lane.lines.some((l) => effects(l).includes(e)));
+          const routine = first && lane.lines.find((l) => l.routine)?.routine;
           return (
             <li key={lane.name} className="pad-name" style={{ gridRow: padRow(row) - 1 }}>
               {first?.cover && <RecordCover record={first.cover} />}
               <span className="lane-name">{shortName(lane.name)}</span>
               <span className="lane-stands">{stands(lane)}</span>
-              {first?.routine && <span className="lane-routine">{t('routine.of', { name: first.routine })}</span>}
-              {first && <Brings effects={effects(first)} goal={helps(first)} />}
+              {kinds.length > 0 && (
+                <span className="lane-kinds">
+                  {kinds.map((k) => (
+                    <span key={k}>{k}</span>
+                  ))}
+                </span>
+              )}
+              {routine && <span className="lane-routine">{t('routine.of', { name: routine })}</span>}
+              {first && <Brings effects={brings} goal={lane.lines.some(helps)} />}
             </li>
           );
         })}

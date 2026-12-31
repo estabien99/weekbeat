@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ActivityMix, Id, Lang, MixAmount } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
+import { oneOfEach, recordName, sameFamily } from '../families.ts';
 
 const AMOUNTS = ['more', 'normal', 'less', 'off'] as const;
 
@@ -26,14 +27,17 @@ export function MixFields({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const id = useId();
-  const activities = activityCatalogue.filter((a) => hobbies.includes(a.id));
-  const rides = activities.some((a) => a.category === 'cycling' && a.setting === 'outdoor');
+  const liked = activityCatalogue.filter((a) => hobbies.includes(a.id));
+  const activities = oneOfEach(liked);
+  /** All variations of a sport the person picked have the same amount. */
+  const family = (id: Id) => liked.flatMap((a) => (sameFamily(a.id, id) ? [a.id] : []));
+  const rides = liked.some((a) => a.category === 'cycling' && a.setting === 'outdoor');
   const set = (activityTypeId: Id, amount: MixAmount | 'normal') =>
     onChange({
       ...value,
       activityMix: [
-        ...value.activityMix.filter((m) => m.activityTypeId !== activityTypeId),
-        ...(amount === 'normal' ? [] : [{ activityTypeId, amount }]),
+        ...value.activityMix.filter((m) => !sameFamily(m.activityTypeId, activityTypeId)),
+        ...(amount === 'normal' ? [] : family(activityTypeId).map((x) => ({ activityTypeId: x, amount }))),
       ],
     });
   return (
@@ -41,7 +45,7 @@ export function MixFields({
       <ul className="mix">
         {activities.map((a) => (
           <li key={a.id}>
-            <label htmlFor={`${id}-${a.id}`}>{a.name[lang]}</label>
+            <label htmlFor={`${id}-${a.id}`}>{recordName(a)[lang]}</label>
             <select
               id={`${id}-${a.id}`}
               value={value.activityMix.find((m) => m.activityTypeId === a.id)?.amount ?? 'normal'}

@@ -358,11 +358,23 @@
 .week-pads .brings {
   grid-column: 2 / -1;
 }
-.week-pads .lane-routine {
+.week-pads :is(.lane-routine, .lane-kinds) {
   grid-column: 2 / -1;
 }
-.week-pads .pad-name:has(.lane-routine) .record-cover {
+.week-pads .lane-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  font-weight: 500;
+}
+.week-pads .lane-kinds > :not(:last-child)::after {
+  content: ' ·' / '';
+}
+.week-pads .pad-name:has(.lane-routine, .lane-kinds) .record-cover {
   grid-row: span 3;
+}
+.week-pads .pad-name:has(.lane-routine):has(.lane-kinds) .record-cover {
+  grid-row: span 4;
 }
 .week-pads .lane-stands {
   max-width: 11em;
