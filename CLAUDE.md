@@ -124,11 +124,12 @@ next starts. No dates yet. Owner decision 23.12.2026: the Android app comes befo
   on PRs from forks or other authors. The required "Owner OK" check (`.github/workflows/owner-ok.yml`) decides what
   merges without the user: only PRs whose every file is on its low-risk list (UI, UI text, styles, planner, game,
   tests) and whose changed lines name none of its sensitive calls (health clearance, consent, sharing, import/export,
-  deleting data). A new file with such a job goes on its never-auto list. Everything else waits for the user's
-  approval of the `owner-approval` environment: `.github/`, CLAUDE.md and all docs, dependencies and build config,
-  data model and storage, import/export, connectors, knowledge, exercises, privacy/Impressum/legal, update behaviour,
-  licences and any new path. Never approve the environment, never edit the gate or its lists to get a PR through,
-  never merge around it, never remove an `owner-review` label the user set.
+  deleting data). A new file with such a job goes on its never-auto list. Privacy, health, consent and legal wording
+  in `app/i18n/` is pinned by `privacy.test.ts` and `wording.test.ts` there, which are on that list too. Everything
+  else waits for the user's approval of the `owner-approval` environment: `.github/`, CLAUDE.md and all docs,
+  dependencies and build config, data model and storage, import/export, connectors, knowledge, exercises,
+  privacy/Impressum/legal, update behaviour, licences and any new path. Never approve the environment, never edit the
+  gate or its lists to get a PR through, never merge around it, never remove an `owner-review` label the user set.
 - **Approval emails (decided 01.12.2026):** each held PR sends the user one approval email, so hold as few PRs as
   possible: put all protected changes of one topic (model, storage, knowledge, docs) into one PR; don't add
   `owner-review` to a PR the gate holds anyway (it only forces a hold on low-risk PRs); don't push to a held PR

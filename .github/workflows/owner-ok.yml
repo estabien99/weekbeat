@@ -80,6 +80,8 @@ jobs:
             'app/googleCalendar.ts' 'app/components/GoogleCalendarCard.tsx' 'app/components/GoogleCalendarNote.tsx'
             # Checks the calls below against the code; its list of harmless names must not grow unseen (#285).
             'app/ownerGate.test.ts'
+            # Pin the privacy, health, consent and legal wording in app/i18n/*.json: it can't change without them.
+            'app/i18n/privacy.test.ts' 'app/i18n/wording.test.ts'
           )
           # New files with such a job are not on the list yet (#260), so a changed line that names one of these waits too.
           # app/ownerGate.test.ts fails when a module with such a job exports a name that is not covered (#285).

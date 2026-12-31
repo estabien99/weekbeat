@@ -75,6 +75,8 @@ describe('owner approval gate', () => {
     // A glob leaves out the file it stands in.
     const files = [...Object.keys(import.meta.glob('/app/**/*.{ts,tsx}')), '/app/ownerGate.test.ts'];
     expect(listed).toContain('/app/garmin.ts');
+    // Without these, privacy and health wording could change without the owner.
+    expect(listed).toEqual(expect.arrayContaining(['/app/i18n/privacy.test.ts', '/app/i18n/wording.test.ts']));
     expect(listed.filter((f) => !files.includes(f))).toEqual([]);
   });
 });
