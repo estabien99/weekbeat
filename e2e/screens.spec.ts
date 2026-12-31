@@ -5248,6 +5248,14 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page.locator('.crate-ghost')).toHaveCount(0);
     await expect(crate.locator('.crate-asked')).toHaveCount(0);
 
+    // The swipe has to end first: while the page still moves, the browser takes the next touch as a scroll too.
+    await page.evaluate(async () => {
+      let last = window.scrollY;
+      for (let still = 0; still < 10; last = window.scrollY) {
+        await new Promise(requestAnimationFrame);
+        still = window.scrollY === last ? still + 1 : 0;
+      }
+    });
     // Held, it comes out and the page stays; at the edge the page moves along until the stage is there.
     await cover.scrollIntoViewIfNeeded();
     at = await middle(cover);
