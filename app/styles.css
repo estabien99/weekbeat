@@ -3769,9 +3769,6 @@ button.fork-choice[aria-pressed='true'] {
   height: 44px;
   border-width: 1px;
 }
-.today-strip {
-  container-type: inline-size;
-}
 .aim-idea {
   margin: 8px 0 4px;
 }

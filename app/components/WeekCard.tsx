@@ -40,12 +40,7 @@ export function WeekCard({
   const notes = stripNotes(track, today);
   // An empty week says so further up.
   if (notes.length === 0) return null;
-  if (strip)
-    return (
-      <div className="today-strip">
-        <WeekStrip weekStart={weekStart} today={today} notes={notes} plain={isPlain(profile)} />
-      </div>
-    );
+  if (strip) return <WeekStrip weekStart={weekStart} today={today} notes={notes} plain={isPlain(profile)} />;
   return (
     <section className="week-card" aria-labelledby="week-card">
       <h3 id="week-card" className="sr-only">
