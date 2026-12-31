@@ -1,0 +1,87 @@
+{
+  "id": "floor-get-up",
+  "name": {
+    "de": "Vom Boden aufstehen",
+    "en": "Get up from the floor"
+  },
+  "summary": {
+    "de": "Erst auf ein Knie, dann immer tiefer. Am Ende stehst du ohne Hände auf.",
+    "en": "First down on one knee, then lower each time. In the end you get up without your hands."
+  },
+  "area": "strength",
+  "instrument": "percussion",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "one-knee-and-up",
+      "exerciseId": "one-knee-and-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Dielenknarzen",
+        "en": "Creaky floorboard"
+      }
+    },
+    {
+      "id": "both-knees-and-up",
+      "exerciseId": "both-knees-and-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Doppelschlag",
+        "en": "Double tap"
+      }
+    },
+    {
+      "id": "all-fours-and-up",
+      "exerciseId": "all-fours-and-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Pfotentrommel",
+        "en": "Paw drum"
+      }
+    },
+    {
+      "id": "side-sit-and-up",
+      "exerciseId": "side-sit-and-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Teppichklopfer",
+        "en": "Carpet beater"
+      }
+    },
+    {
+      "id": "lie-down-and-up",
+      "exerciseId": "lie-down-and-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Bodenbass",
+        "en": "Floor bass"
+      }
+    },
+    {
+      "id": "floor-get-up",
+      "exerciseId": "floor-get-up",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Trommelwirbel",
+        "en": "Drum roll"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "glute-bridge",
+    "journeyId": "sure-footed"
+  }
+}

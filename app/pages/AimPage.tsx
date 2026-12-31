@@ -33,6 +33,7 @@ import { BIG_GOAL_HASH, reachOf } from '../bigGoal.ts';
 import { AimFields } from '../components/AimFields.tsx';
 import { AimLook, AimWentAsk } from '../components/AimLook.tsx';
 import { FreeTimeNote } from '../components/FreeTimeNote.tsx';
+import { RunPlanNote } from '../components/RunPlanNote.tsx';
 import { SetList } from '../components/SetList.tsx';
 import { SkillDays } from '../components/SkillDays.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
@@ -183,6 +184,9 @@ export function AimPage({ profile }: { profile: Profile }) {
             />
           )}
           {reach !== undefined && <FreeTimeNote km={reach} />}
+          {(big ?? aim).activityTypeId === 'jogging' && due !== 'over' && (
+            <RunPlanNote profile={profile} logs={facts.logs} />
+          )}
           {!withSongs && due !== 'over' && <p className="muted">{does(aim, t)}</p>}
           {aim.kind === 'skill' && aim.journeyId && due !== 'reached' && (
             <SkillDays

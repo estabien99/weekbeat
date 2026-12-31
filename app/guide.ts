@@ -7,6 +7,7 @@ import { journeys } from '../exercises/journeys/index.ts';
 import { sameFamily } from './families.ts';
 import { onBar, shelvesOf } from './shelves.ts';
 import { playsSport } from './sport.ts';
+import { SEATED_JOURNEY } from './surpriseJourney.ts';
 import type { Role, Spot } from './stage.ts';
 
 /**
@@ -79,8 +80,13 @@ export function guideOf(
     const learns = own && input.runs.some((r) => r.journeyId === own.id && !r.resting);
     if (learns || (!own && plays('goal'))) return undefined;
     if (own) return { kind: 'skill', place: 'goal', records: [journeyRecord(own, input.gear)] };
-    // The built-in exercises are not made for sitting.
-    if (sits) return undefined;
+    // One skill is made for sitting (#354).
+    if (sits)
+      return {
+        kind: 'skill',
+        place: 'goal',
+        records: shelves.goal.filter((r) => r.kind === 'journey' && r.journey.id === SEATED_JOURNEY),
+      };
     const pick = pickOfWeek(input);
     const others = shelves.goal.filter((r) => r.kind === 'journey' && !r.missing && r.id !== pick?.id);
     return { kind: 'skill', place: 'goal', records: [...(pick ? [pick] : []), ...others] };

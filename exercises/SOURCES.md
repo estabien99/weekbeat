@@ -133,3 +133,12 @@
 - Rejected sources (licence and provenance read 02.12.2026, #105), so nobody checks them again: free-exercise-db (text
   matches bodybuilding.com, the public-domain dedication is not by the author), exercemus/exercises (wger plus the same
   text), zohar-ui/open-exercise-db (merged from those, no provenance per entry, rehab content).
+- Two skills of our own (#354, 31.12.2026). wger has no entries for them, so the steps are ours (`source.kind: "weekbeat"`):
+  - `floor-get-up`: the order (one knee, both knees, all fours, side-sitting, lying, and back up the same way) is Table 1 of
+    Kubik et al. 2025, open access, CC BY 4.0, read in full text. The trial had 26 care home residents over 65 for seven
+    weeks and found no clear gain in strength, so the app only takes the order from it and claims nothing. Ours, not sourced:
+    the chair to hold on to and getting up without hands as the last step. It is a skill for everyone, not a programme for
+    people after a fall.
+  - `strong-seated`: the NHS page for wheelchair users (reviewed 22.12.2022) names strength on two or more days, pulling
+    movements for the back and resistance bands at home, but no exercises with steps and no numbers. Ours, not sourced: which
+    exercises, their order, more pulling than pushing, the fixed anchor and the brakes.

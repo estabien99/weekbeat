@@ -763,6 +763,8 @@ export interface WorkoutTemplate {
   rounds?: { ruleId: Id; mixes: readonly (readonly MoveRole[])[] };
   /** Holds and slow moves for flexibility instead of sets for the muscles (#372), with the times of the rule `ruleId`. */
   stretches?: { ruleId: Id; moves: readonly Id[]; holds: readonly Id[]; count: number };
+  /** Running with walking breaks instead of exercises (#354), with the weeks of the rule `ruleId`. */
+  walkRun?: { ruleId: Id };
   /** Only the person picks it, unless it is built around gear the household has (`Household.gear`). */
   byChoice?: true;
 }
@@ -776,6 +778,8 @@ export interface SessionWorkout {
   rounds?: number;
   /** Exercises the person swapped for others in this session (#357). */
   swapped?: Id[];
+  /** Which run it is (#354), both from 1: the week of the rule and the run in it. */
+  run?: { week: number; turn: number };
 }
 
 /**
@@ -908,6 +912,8 @@ export interface PathStep {
   workouts?: Id[];
   /** Plans: about how long a session is; a person's shorter time always goes first. */
   minutes?: number;
+  /** Plans with runs (#354): the week of the rule, from 1. */
+  runWeek?: number;
   /** Knowledge rules the step is built on (rules.test.ts-style check in core/paths). */
   ruleIds: Id[];
 }
@@ -1282,6 +1288,20 @@ export interface IntervalsData {
   coolDownSec: number;
 }
 
+/** Running with walking breaks (#354): `times` runs of `runMin` minutes, with `walkMin` minutes of walking in between. */
+export interface RunWalk {
+  runMin: number;
+  walkMin: number;
+  times: number;
+}
+
+/** A way from walking to running (#354): for each week its runs, in this order, with brisk walking before and after. */
+export interface WalkRunData {
+  warmUpMin: number;
+  coolDownMin: number;
+  weeks: RunWalk[][];
+}
+
 /** A workout in rounds (#349). `free`: as many rounds as the time allows; `minute`: a new exercise every minute. */
 export interface RoundsData {
   clock: 'free' | 'minute';
@@ -1324,6 +1344,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'hard-sessions'; data: HardSessionsData })
   | (RuleBase & { part: 'intervals'; data: IntervalsData })
   | (RuleBase & { part: 'rounds'; data: RoundsData })
+  | (RuleBase & { part: 'walk-run'; data: WalkRunData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

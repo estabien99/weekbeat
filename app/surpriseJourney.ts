@@ -79,6 +79,9 @@ const FOR_ALL: readonly Id[] = ['evening', FIRST_JOURNEY, 'push-up', 'sure-foote
 /** Done sitting in a wheelchair. */
 export const seated = (id: Id): boolean => /wheel(chair|ing)|handbike/.test(id);
 
+/** The skill that is made for sitting (#354). */
+export const SEATED_JOURNEY = 'strong-seated';
+
 /** What goes with the person's sports: a journey made for one first, then what goes with its kind, in turns. */
 export function journeysFor(hobbies: readonly Id[]): Id[] {
   const kinds = hobbies
@@ -89,6 +92,7 @@ export function journeysFor(hobbies: readonly Id[]): Id[] {
     });
   return [
     ...new Set([
+      ...(hobbies.some(seated) ? [SEATED_JOURNEY] : []),
       ...hobbies.flatMap((h) => FOR_SPORT[h] ?? []),
       ...[0, 1].flatMap((i) => kinds.flatMap((k) => k[i] ?? [])),
     ]),

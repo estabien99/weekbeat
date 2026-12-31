@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import type { IsoDate, Lang, Profile } from '../../core/index.ts';
+import { workoutTemplate, type IsoDate, type Lang, type Profile } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { localeOf } from '../format.ts';
 import { shortName } from '../shortName.ts';
-import { templateOf } from '../planTurn.ts';
 import type { SportDay } from '../sportDays.ts';
 import type { RoutineDays } from '../useRoutineDays.ts';
 import { nextDays } from '../whenDays.ts';
@@ -18,7 +17,7 @@ export function RoutineSessions({ profile, today, state }: { profile: Profile; t
   if (!activity) return null;
   const name = shortName(activity.name[lang]);
   // A plan says which workout it is (#351).
-  const nameOf = (d: SportDay) => templateOf(d.plan?.workout.templateId)?.name[lang] ?? name;
+  const nameOf = (d: SportDay) => workoutTemplate(d.plan?.workout.templateId)?.name[lang] ?? name;
   return (
     <WhenDays
       profile={profile}

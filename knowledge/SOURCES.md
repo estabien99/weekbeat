@@ -222,3 +222,9 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   sourced repetitions after an AMRAP with one or two counted rounds. History never adds sessions, sets or repetitions.
 - **A workout for right now (#357, 31.12.2026):** ours, not sourced: which workout is offered for how many minutes. The
   lengths against the clock stay the sourced ones, and those come only where `hard-sessions-two` leaves room.
+- **From walking to running (#354, 31.12.2026):** `walk-run-novice`: the runs of weeks 1 to 8 are Table 2 of the trial design
+  (GRONORUN 2, open access, CC BY 2.0), read in full text; its ninth week holds the race. Five minutes of brisk walking before
+  and after come from the same group's first trial (doi:10.1186/1471-2474-8-24, CC BY 2.0). Both trials were about injuries;
+  neither tested whether this programme works better than another, so confidence is low, and the app makes no claim about
+  injuries. The Couch to 5K plan on the NHS Better Health site was not used: its terms reserve all rights. Ours, not sourced:
+  a week that lacks a run comes again, and a run may be taken one week easier.

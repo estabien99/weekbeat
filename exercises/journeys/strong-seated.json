@@ -1,0 +1,76 @@
+{
+  "id": "strong-seated",
+  "name": {
+    "de": "Stark im Sitzen",
+    "en": "Strong while sitting"
+  },
+  "summary": {
+    "de": "Rücken, Arme und Rumpf mit dem Band, auf dem Stuhl oder im Rollstuhl.",
+    "en": "Back, arms and trunk with a band, on a chair or in a wheelchair."
+  },
+  "area": "strength",
+  "instrument": "synth",
+  "ruleIds": ["acsm-progression-options", "acsm-progression-optional"],
+  "steps": [
+    {
+      "id": "self-resisted-curl",
+      "exerciseId": "self-resisted-curl",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Saitenspannung",
+        "en": "String tension"
+      }
+    },
+    {
+      "id": "band-pull-apart",
+      "exerciseId": "band-pull-apart",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Weiter Akkord",
+        "en": "Wide chord"
+      }
+    },
+    {
+      "id": "chair-band-row",
+      "exerciseId": "chair-band-row",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Zugposaune",
+        "en": "Slide trombone"
+      }
+    },
+    {
+      "id": "chair-band-press",
+      "exerciseId": "chair-band-press",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Druckluft",
+        "en": "Air horn"
+      }
+    },
+    {
+      "id": "chair-band-row-turn",
+      "exerciseId": "chair-band-row-turn",
+      "goal": {
+        "kind": "beat"
+      },
+      "sound": {
+        "de": "Drehorgel",
+        "en": "Barrel organ"
+      }
+    }
+  ],
+  "finds": {
+    "unit": "reps",
+    "exerciseId": "torso-rotation",
+    "journeyId": "desk-escape"
+  }
+}

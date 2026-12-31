@@ -50,7 +50,7 @@ export const PAIRS: readonly Pair[] = [
     id: 'strong-calm',
     journeyIds: [
       ...['push-up', 'push-up-mix', 'dip', 'pull-up', 'l-sit', 'handstand', 'plank', 'trunk', 'bridge', 'squat'],
-      ...['dumbbells', 'kettlebell', 'band', 'round-one'],
+      ...['dumbbells', 'kettlebell', 'band', 'round-one', 'floor-get-up', 'strong-seated'],
     ],
     categories: ['mobility'],
   },

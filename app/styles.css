@@ -1824,6 +1824,10 @@ textarea {
 .interval-plan li.hard {
   font-weight: 600;
 }
+.run-plan {
+  margin: 0;
+  padding-left: 1.4em;
+}
 .interval-plan a {
   display: inline-block;
   min-height: 24px;

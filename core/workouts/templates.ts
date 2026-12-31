@@ -1,4 +1,4 @@
-import type { SessionWorkout, WorkoutTemplate } from '../model/types.ts';
+import type { Id, SessionWorkout, WorkoutTemplate } from '../model/types.ts';
 
 /**
  * Built-in workouts (issues #64, #155). A template names only what a workout should cover; the exercises come from the
@@ -247,3 +247,25 @@ export const WORKOUT_TEMPLATES: readonly WorkoutTemplate[] = [
 const STRETCHING = new Set(WORKOUT_TEMPLATES.filter((t) => t.stretches).map((t) => t.id));
 /** Stretches work on flexibility, so their muscle groups count for no day of strength and tire nobody. */
 export const isStretching = (w: Pick<SessionWorkout, 'templateId'>): boolean => STRETCHING.has(w.templateId);
+
+/**
+ * Running with walking breaks (#354). Not among the workouts to choose from: only a plan brings it, and which run it is
+ * stands in the session (`SessionWorkout.run`).
+ */
+export const WALK_RUN: WorkoutTemplate = {
+  id: 'walk-run',
+  name: { de: 'Laufen mit Gehpausen', en: 'Run with walking breaks' },
+  summary: {
+    de: 'Lauf so langsam, dass du dich dabei noch unterhalten kannst. Die Uhr sagt dir, wann du gehst und wann du läufst.',
+    en: 'Run slowly enough to hold a conversation. The clock tells you when to walk and when to run.',
+  },
+  slots: [],
+  categories: [],
+  equipment: [],
+  activityTypeId: 'jogging',
+  walkRun: { ruleId: 'walk-run-novice' },
+};
+
+/** A workout by its id, also one that is not among those to choose from. */
+export const workoutTemplate = (id: Id | undefined): WorkoutTemplate | undefined =>
+  [...WORKOUT_TEMPLATES, WALK_RUN].find((t) => t.id === id);

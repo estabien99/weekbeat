@@ -1458,6 +1458,18 @@
     }
   },
   "intervals": {
+    "run": "Run",
+    "walk": "Walk",
+    "runOf": "Run {{n}} of {{total}}",
+    "runHow": "Slow is enough: you should still be able to hold a conversation.",
+    "walkHow": "Walk briskly until you hear the tone.",
+    "outside": "Best outside, with the phone in your hand or on your arm. The screen stays on, and a tone tells you when to change.",
+    "before": "Walk briskly for {{count}} min",
+    "runs_one": "Run for {{run}} min",
+    "runs_other": "{{count}} times {{run}} min of running, with {{walk}} min of walking in between",
+    "after": "Walk for {{count}} min at the end",
+    "easierWeek": "Take week {{week}}’s run today",
+    "easierSet": "Today you run as in week {{week}}. The plan stays where it is.",
     "planTitle": "How it goes",
     "hard": "Hard",
     "warmUp": "Warm-up",
@@ -3223,6 +3235,8 @@
     }
   },
   "aim": {
+    "runPlan": "Not running for half an hour without a break yet?",
+    "toRunPlan": "There is an eight-week plan for it",
     "yours": "Your goal",
     "open": "Still open",
     "choose": "Pick a goal",
@@ -3445,7 +3459,7 @@
     "swim": "You learn this in the water. So swimming joins your list and comes up once a week in the suggestions.",
     "ownDates": "Weekbeat doesn’t plan this sport by itself. Enter your fixed dates and they count for your goal.",
     "toDates": "Go to fixed dates",
-    "seated": "Weekbeat can’t suggest strength training while sitting yet. If you log a strength session of your own, it counts.",
+    "seated": "Weekbeat can’t plan a strength session while sitting yet, but one of your own counts. “Strong while sitting” in “Discover” has exercises for it.",
     "turn": "Change the goal"
   },
   "challenges": {

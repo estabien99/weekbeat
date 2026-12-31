@@ -176,7 +176,9 @@ export function goalOffers(profile: Profile, today: IsoDate): CrateRecord[] {
 }
 
 /** Skills for arms, shoulders and hands (a pick of ours). */
-const ARMS: ReadonlySet<string> = new Set('desk-escape shoulders-back dumbbells band hang pull-up dip'.split(' '));
+const ARMS: ReadonlySet<string> = new Set(
+  'strong-seated desk-escape shoulders-back dumbbells band hang pull-up dip'.split(' '),
+);
 
 /** The records of a mood, best fit first; what is already on the mixer is left out. */
 export function crateOf({

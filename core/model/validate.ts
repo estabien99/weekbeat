@@ -436,6 +436,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
         reps: opt(arr(wholeFrom1)),
         rounds: opt(wholeFrom1),
         swapped: opt(arr(nonEmpty)),
+        run: opt(obj({ week: wholeFrom1, turn: wholeFrom1 })),
       }),
     ),
     planDay: opt(obj({ name: nonEmpty, note: opt(nonEmpty) })),

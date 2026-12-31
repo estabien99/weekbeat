@@ -98,7 +98,7 @@ export function recentWorkouts(sessions: readonly PlannedSession[], profileId: I
         (s.status === 'done' || s.status === 'accepted' || s.status === 'proposed'),
     )
     .sort((a, b) => b.start.localeCompare(a.start) || a.id.localeCompare(b.id))
-    .flatMap((s) => (s.workout ? [s.workout.exerciseIds] : []));
+    .flatMap((s) => (s.workout && !s.workout.run ? [s.workout.exerciseIds] : []));
 }
 
 /** A third of slow moves, then holds; the ones that were longest ago come first. */
