@@ -15,8 +15,10 @@ import { errorText } from '../errorText.ts';
 import { localDateTime } from '../format.ts';
 import { amountOf } from '../quickSet.ts';
 import { useDateText } from '../useDateText.ts';
-import { numbersText } from '../workoutNumbers.ts';
+import { kgText, numbersText } from '../workoutNumbers.ts';
 import { RestClock } from './RestClock.tsx';
+
+const WITH_WEIGHT = ['dumbbell', 'kettlebell'] as const;
 
 export interface RunStep {
   index: number;
@@ -82,7 +84,9 @@ export function WorkoutRun({
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
   const [typed, setTyped] = useState<string>();
+  const [typedKg, setTypedKg] = useState<string>();
   const [error, setError] = useState('');
+  const [wrong, setWrong] = useState<'number' | 'kg'>();
   const [restSince, setRestSince] = useState<number>();
   const [busy, setBusy] = useState(false);
 
@@ -97,11 +101,24 @@ export function WorkoutRun({
   // This set's own number when it is corrected, else last time's, else the one just done.
   const filled = own ?? before ?? bySet(done, step.set - 1);
   const text = typed ?? String(filled ?? '');
+  // The weight goes on from the last set; people enter it where there is one, never because Weekbeat asks for more.
+  const weighted = WITH_WEIGHT.some((q) => current.equipment.includes(q)) || current.source.kind === 'own';
+  const kgOf = (of: readonly WorkoutSet[] | undefined, n: number) => of?.find((s) => s.set === n)?.kg;
+  const filledKg =
+    own !== undefined
+      ? kgOf(done, step.set)
+      : (kgOf(done, step.set - 1) ?? kgOf(lastTime(sets, session.id, current.id)?.sets, step.set));
+  const kgInput = typedKg ?? (filledKg === undefined ? '' : kgText(filledKg, lang));
+  /** Undefined without a weight, NaN for something that is none. */
+  const kg = kgInput.trim() === '' || !weighted ? undefined : Number(kgInput.trim().replace(',', '.'));
+  const kgWrong = kg !== undefined && !(kg > 0);
   const by = (n: number) => setTyped(String(Math.max(1, (Number(text) || 0) + n)));
 
   const go = (to: RunStep) => {
     setTyped(undefined);
+    setTypedKg(undefined);
     setError('');
+    setWrong(undefined);
     onStep(to);
   };
   const next = () => (last ? onEnd() : go({ index: step.index + 1, set: 1 }));
@@ -117,12 +134,13 @@ export function WorkoutRun({
       set: step.set,
       at: localDateTime(new Date()),
       ...amountOf(current, count),
+      ...(count !== undefined && kg !== undefined ? { kg } : {}),
     });
   /** Going on or stopping right after typing a number keeps it; one that was only filled in was not done. */
   const leave = async (then: () => void) => {
     const count = Number(typed);
     try {
-      if (typed && Number.isInteger(count) && count >= 1) await save(count);
+      if (typed && Number.isInteger(count) && count >= 1 && !kgWrong) await save(count);
       then();
     } catch (err) {
       setError(errorText(t, err));
@@ -134,6 +152,12 @@ export function WorkoutRun({
     const count = text.trim() === '' ? undefined : Number(text);
     if (count !== undefined && (!Number.isInteger(count) || count < 1)) {
       setError(t(current.hold ? 'errors.seconds' : 'errors.reps'));
+      setWrong('number');
+      return;
+    }
+    if (kgWrong || (kg !== undefined && count === undefined)) {
+      setError(t(kgWrong ? 'errors.kg' : current.hold ? 'errors.seconds' : 'errors.reps'));
+      setWrong(kgWrong ? 'kg' : 'number');
       return;
     }
     setBusy(true);
@@ -198,7 +222,7 @@ export function WorkoutRun({
               inputMode="numeric"
               min={1}
               value={text}
-              aria-invalid={error ? true : undefined}
+              aria-invalid={wrong === 'number' ? true : undefined}
               aria-describedby={error ? 'workout-number-hint workout-number-error' : 'workout-number-hint'}
               onChange={(e) => setTyped(e.target.value)}
             />
@@ -209,6 +233,21 @@ export function WorkoutRun({
           <p className="muted small" id="workout-number-hint">
             {t(own === undefined && before !== undefined ? 'workout.numberFromLast' : 'workout.numberHint')}
           </p>
+          {weighted && (
+            <>
+              <label htmlFor="workout-kg">{t('workout.kg')}</label>
+              <input
+                id="workout-kg"
+                className="kg"
+                inputMode="decimal"
+                autoComplete="off"
+                value={kgInput}
+                aria-invalid={wrong === 'kg' ? true : undefined}
+                aria-describedby={wrong === 'kg' ? 'workout-number-error' : undefined}
+                onChange={(e) => setTypedKg(e.target.value)}
+              />
+            </>
+          )}
         </div>
         {error && (
           <p id="workout-number-error" role="alert" className="error">

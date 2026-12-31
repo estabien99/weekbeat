@@ -275,6 +275,7 @@ describe('taking turns (#230)', () => {
       'full-body': 7,
       'upper-core': 6,
       'legs-glutes': 5,
+      'mobility-round': 6,
       'short-three': 3,
       'no-equipment': 6,
     });

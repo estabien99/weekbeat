@@ -67,6 +67,8 @@ export interface PlanInput {
   pathFocus?: PathFocus[];
   /** Per person, the open step of the journey in focus (#177). */
   journeyFocus?: JourneyFocus[];
+  /** Per person, the muscle groups for the goal in front (#372): built-in workouts bring exercises for them. */
+  goalFocus?: { profileId: Id; muscles: readonly MuscleGroup[] }[];
   /** Per person, the exercises they keep swapping or leaving out (#357): built-in workouts bring them last. */
   putOff?: { profileId: Id; exerciseIds: ReadonlySet<Id> }[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
@@ -179,7 +181,13 @@ export interface Candidate {
   /** A day of the person's own plan (#230). */
   planDay?: PlannedDay;
   /** Built-in workouts: the template and the exercises picked for this week. */
-  workout?: SessionWorkout & { template: WorkoutTemplate; worked: MuscleGroup[]; step?: JourneyFocus };
+  workout?: SessionWorkout & {
+    template: WorkoutTemplate;
+    worked: MuscleGroup[];
+    step?: JourneyFocus;
+    /** How many of its exercises are for the goal in front (#372). */
+    forGoal?: number;
+  };
 }
 
 /** A day of an own plan as it goes into the week; `worked` are the muscle groups of its exercises. */

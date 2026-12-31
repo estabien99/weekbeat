@@ -505,6 +505,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
       at: isoDateTime,
       reps: opt(wholeFrom1),
       seconds: opt(wholeFrom1),
+      kg: opt(positive),
     })(v, p) ?? workoutSetShape(v as Record<string, unknown>, p),
   pathEnrollments: obj({
     id: nonEmpty,

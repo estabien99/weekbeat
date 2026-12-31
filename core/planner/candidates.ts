@@ -1,5 +1,12 @@
 import { adultWeeklyTarget, openComplements, startRule, strengthens } from '../knowledge.ts';
-import { WORKOUT_TEMPLATES, buildWorkout, gearOf, recentWorkouts, startWorkoutWith } from '../workouts/index.ts';
+import {
+  WORKOUT_TEMPLATES,
+  buildWorkout,
+  gearOf,
+  goalCount,
+  recentWorkouts,
+  startWorkoutWith,
+} from '../workouts/index.ts';
 import type { ActivityType, KnowledgeRule, LoggedActivity, Place, Profile, Programme } from '../model/types.ts';
 import { goalCovers, isMix, kmAt, sessionsAsked } from '../model/goals.ts';
 import { dayOf, nextDay } from './ownPlan.ts';
@@ -342,7 +349,7 @@ const regions = (groups: readonly string[]) => new Set(groups.map((g) => (g === 
  * strength (e.g. next to MTB). Each muscle group wants the WHO strength days (all major groups on 2 days), or one day
  * when only a complement asks. Of the templates, the one whose groups miss the most days per group, then in total,
  * then template order; none when its groups miss nothing. Between equals per group, one with the household's own gear
- * comes first; templates with gear it does not have are left to the person.
+ * comes first, then one with more exercises for the goal; templates with gear it does not have are left to the person.
  */
 export function workoutOption(
   week: ProfileWeek,
@@ -372,12 +379,18 @@ export function workoutOption(
     ...recentWorkouts(input.anchors, week.profile.id),
   ];
   const putOff = input.putOff?.find((p) => p.profileId === week.profile.id)?.exerciseIds;
-  let best: { option: Omit<Option, 'durationMin'>; perGroup: number; total: number; own: number } | undefined;
+  const goal = input.goalFocus?.find((f) => f.profileId === week.profile.id)?.muscles ?? [];
+  let best:
+    { option: Omit<Option, 'durationMin'>; perGroup: number; total: number; own: number; aim: number } | undefined;
   for (const template of WORKOUT_TEMPLATES) {
     const own = Number(template.gear !== undefined && owned.includes(template.gear));
     if ((template.byChoice && !own) || resting.has(template.activityTypeId)) continue;
     const activity = input.catalogue.find((a) => a.id === template.activityTypeId);
-    const plain = buildWorkout(template, exercises, input.rules, recent, { history: { putOff } });
+    const plain = buildWorkout(template, exercises, input.rules, recent, {
+      history: { putOff },
+      level: week.profile.level,
+      goal,
+    });
     // Starts with the open step of the person's journey where it fits (#177).
     const built = step ? startWorkoutWith(plain, template, step, exercises, input.rules, owned) : plain;
     if (!activity || built.exerciseIds.length === 0) continue;
@@ -385,8 +398,13 @@ export function workoutOption(
     const compared = [...regions(groups)];
     const total = compared.reduce((sum, g) => sum + Math.max(0, want - (days.get(g) ?? 0)), 0);
     const perGroup = total / compared.length;
-    if (best && (perGroup - best.perGroup || own - best.own || total - best.total) <= 0) continue;
+    const aim = goalCount(
+      built.exerciseIds.flatMap((id) => byId.get(id) ?? []),
+      goal,
+    );
+    if (best && (perGroup - best.perGroup || own - best.own || aim - best.aim || total - best.total) <= 0) continue;
     best = {
+      aim,
       perGroup,
       total,
       own,
@@ -400,6 +418,7 @@ export function workoutOption(
           exerciseIds: built.exerciseIds,
           template,
           worked: groups,
+          ...(aim > 0 ? { forGoal: aim } : {}),
           ...(focus && built.exerciseIds[0] === focus.exerciseId ? { step: focus } : {}),
         },
       },

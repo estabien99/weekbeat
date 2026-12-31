@@ -1139,5 +1139,167 @@
     "quote": "Post-travel […] Training on arrival […] At low to moderate intensity",
     "confidence": "low",
     "lastReviewed": "2026-12-29"
+  },
+  {
+    "id": "running-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Läuferinnen und Läufer, die ihre Beine mit schweren Gewichten oder Sprüngen trainierten, liefen danach sparsamer. Mit leichteren Gewichten zeigte sich das nicht. Beinübungen mit dem eigenen Körper sind unsere Wahl für den Anfang.",
+      "en": "Runners who trained their legs with heavy weights or jumps ran more economically afterwards. With lighter weights this did not show. Leg exercises with your own body are our pick to begin with."
+    },
+    "data": {
+      "forActivityIds": ["jogging", "trail-running"],
+      "muscles": ["quads", "glutes", "hamstrings", "calves"]
+    },
+    "source": {
+      "title": "Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E. Effect of Strength Training Programs in Middle- and Long-Distance Runners' Economy at Different Running Speeds: A Systematic Review with Meta-analysis. Sports Med 2024;54(4):895–932. doi:10.1007/s40279-023-01978-y",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/"
+    },
+    "quote": "Compared to a control condition, strength training with high loads, plyometric training, and a combination of strength training methods may improve running economy in middle- and long-distance runners.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "cycling-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Wer neben dem Radfahren die Beine mit schweren Gewichten trainierte, fuhr in Tests besser. Die Belege sind schwach. Übungen mit dem eigenen Körper oder leichten Gewichten sind unsere Wahl.",
+      "en": "Cyclists who also trained their legs with heavy weights did better in tests. The evidence is weak. Exercises with your own body or light weights are our pick."
+    },
+    "data": {
+      "forActivityIds": ["mtb", "cycling", "cycling-easy", "indoor-cycling-class", "stationary-bike", "e-bike"],
+      "muscles": ["quads", "glutes", "hamstrings", "calves"]
+    },
+    "source": {
+      "title": "Llanos-Lagos C, Ramirez-Campillo R, Sáez de Villarreal E. Heavy strength training effects on physiological determinants of endurance cyclist performance: a systematic review with meta-analysis. Eur J Appl Physiol 2025;126(1):193–222. doi:10.1007/s00421-025-05883-2",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12881108/"
+    },
+    "quote": "Heavy strength training can improve cycling performance (i.e., time to exhaustion; time trial) in endurance cyclist.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "hiking-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Bergauf arbeiten Hüfte, Oberschenkel und Waden stärker als in der Ebene, bergab vor allem die Vorderseite der Oberschenkel. Dass Übungen dafür das Wandern leichter machen, ist unsere Annahme.",
+      "en": "Uphill your hips, thighs and calves work harder than on the flat, downhill mostly the front of your thighs. That exercises for them make hiking easier is our assumption."
+    },
+    "data": {
+      "forActivityIds": ["hiking", "day-hike", "trekking", "nordic-walking", "snowshoeing", "stair-climbing"],
+      "muscles": ["glutes", "quads", "calves", "hamstrings"]
+    },
+    "source": {
+      "title": "Franz JR, Kram R. The effects of grade and speed on leg muscle activations during walking. Gait Posture 2012;35(1):143–147. doi:10.1016/j.gaitpost.2011.08.025",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3262943/"
+    },
+    "quote": "distinct uphill (hip, knee, and ankle extensors) and downhill (knee extensors) muscle recruitment strategies",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "swimming-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Wettkampfschwimmer, die zusätzlich Kraft trainierten, hatten danach stärkere Arme und schwammen schneller Kraul. Bei Hobbyschwimmern ist das nicht untersucht.",
+      "en": "Competitive swimmers who also did strength training had stronger upper limbs afterwards and swam front crawl faster. It has not been studied in people who swim for fun."
+    },
+    "data": {
+      "forActivityIds": ["swimming-laps", "swimming-open-water"],
+      "muscles": ["upperBack", "chest", "arms"]
+    },
+    "source": {
+      "title": "Jin G, Jin Y, Zhang H, Fu X, Yang Y, Lin SC. The methodology of resistance training is crucial for improving short-medium distance front crawl performance in competitive swimmers: a systematic review and meta-analysis. Front Physiol 2024;15:1406518. doi:10.3389/fphys.2024.1406518",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11310150/"
+    },
+    "quote": "Resistance training significantly enhances competitive swimmers' upper limb strength and front crawl performance",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "ball-sports-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Wer in den Beinen stärker wurde, wurde im Sprint schneller. Untersucht ist das mit schweren Kniebeugen. Dass leichtere Beinübungen auch im Spiel helfen, ist unsere Annahme.",
+      "en": "People whose legs got stronger also got faster in sprints. This was studied with heavy squats. That lighter leg exercises help in a game too is our assumption."
+    },
+    "data": {
+      "forActivityIds": [
+        "football",
+        "basketball",
+        "handball",
+        "volleyball",
+        "beach-volleyball",
+        "rugby",
+        "field-hockey",
+        "floorball",
+        "ultimate-frisbee"
+      ],
+      "muscles": ["quads", "glutes", "calves", "hamstrings"]
+    },
+    "source": {
+      "title": "Seitz LB, Reyes A, Tran TT, Sáez de Villarreal E, Haff GG. Increases in lower-body strength transfer positively to sprint performance: a systematic review with meta-analysis. Sports Med 2014;44(12):1693–1702. doi:10.1007/s40279-014-0227-1",
+      "url": "https://link.springer.com/article/10.1007/s40279-014-0227-1"
+    },
+    "quote": "there is a transfer between increases in lower-body strength and sprint performance",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "racket-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Tennisspieler, die zusätzlich Kraft trainierten, schlugen schneller auf. Dabei ging es um Beine und Schultern. Für andere Schlägersportarten übertragen wir das.",
+      "en": "Tennis players who also did strength training served faster. Their training was for legs and shoulders. For other racket sports we carry this over."
+    },
+    "data": {
+      "forActivityIds": ["tennis", "padel", "squash", "badminton"],
+      "muscles": ["quads", "glutes", "shoulders", "calves"]
+    },
+    "source": {
+      "title": "Deng N, Soh KG, Xu F, Yang X. The effects of strength and conditioning interventions on serve speed in tennis players: a systematic review and meta-analysis. Front Physiol 2025;15:1469965. doi:10.3389/fphys.2024.1469965",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11747802/"
+    },
+    "quote": "The findings suggested that S&C interventions, including resistance and multimodal training, were beneficial for increasing serve speed in tennis players",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "rowing-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Junge Leistungsruderinnen wurden mit Krafttraining für Rücken, Beine und Brust auf dem Ergometer schneller. Für Hobbyruderer übertragen wir das.",
+      "en": "Young elite rowers got faster on the ergometer with strength training for back, legs and chest. For people who row for fun we carry this over."
+    },
+    "data": {
+      "forActivityIds": ["rowing", "rowing-machine"],
+      "muscles": ["upperBack", "quads", "hamstrings"]
+    },
+    "source": {
+      "title": "Thiele D, Prieske O, Lesinski M, Granacher U. Effects of equal volume heavy-resistance strength training versus strength endurance training on physical fitness and sport-specific performance in young elite female rowers. Front Physiol 2020;11:888. doi:10.3389/fphys.2020.00888",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7396593/"
+    },
+    "quote": "strength training is effective to improve rowing performance",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "climbing-focus",
+    "part": "focus",
+    "summary": {
+      "de": "Beim Klettern sind vor allem Finger- und Zugkraft untersucht: Wer sie zusätzlich trainierte, schnitt in Klettertests besser ab. Rückenübungen am Boden sind unsere Wahl, wenn keine Stange da ist.",
+      "en": "For climbing, mostly finger and pulling strength were studied: people who trained them as well did better in climbing tests. Back exercises on the floor are our pick when there is no bar."
+    },
+    "data": {
+      "forActivityIds": ["bouldering", "sport-climbing"],
+      "muscles": ["upperBack"]
+    },
+    "source": {
+      "title": "Stien N, Riiser A, Shaw MP, Saeterbakken AH, Andersen V. Effects of climbing- and resistance-training on climbing-specific performance: a systematic review and meta-analysis. Biol Sport 2023;40(1):179–191. doi:10.5114/biolsport.2023.113295",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/"
+    },
+    "quote": "The available evidence suggests that resistance-training may be more effective than just climbing-training for improving performance outcomes.",
+    "confidence": "low",
+    "lastReviewed": "2026-12-31"
   }
 ]

@@ -19,6 +19,7 @@ import {
 } from '../core/index.ts';
 import { knowledgeRules } from '../knowledge/index.ts';
 import { historyFor } from './workoutHistory.ts';
+import { goalFocus } from './goalFocus.ts';
 import { gearAt } from './gearAt.ts';
 import type { SportDay } from './sportDays.ts';
 
@@ -106,6 +107,7 @@ export function withWorkouts(
         { sessions: anchors, logs, putOff: known },
         exercises,
       )(template),
+      goal: goalFocus(profile),
     });
     if (built.exerciseIds.length === 0) return day;
     recent.unshift(built.exerciseIds);

@@ -12,6 +12,7 @@ import type {
   Intensity,
   IntensityThresholdsData,
   KnowledgeRule,
+  MuscleGroup,
   StartData,
   WeeklyTargetData,
 } from './model/types.ts';
@@ -101,6 +102,13 @@ export const strengthens = (a: Pick<ActivityType, 'id' | 'category'>, rules: rea
 export const strengthHelps = (activityId: Id, rules: readonly KnowledgeRule[]): boolean =>
   rules.some((r) => r.part === 'support' && r.data.by === 'strength' && r.data.forActivityIds.includes(activityId));
 
+/** The muscle groups to train for a sport, the most important first; none without a sourced `focus` rule. */
+export const musclesFor = (activityId: Id, rules: readonly KnowledgeRule[]): MuscleGroup[] => [
+  ...new Set(
+    rules.flatMap((r) => (r.part === 'focus' && r.data.forActivityIds.includes(activityId) ? r.data.muscles : [])),
+  ),
+];
+
 const IMPACT_ORDER: Record<Impact, number> = { low: 0, medium: 1, high: 2 };
 
 /** Whether an activity covers a complement rule's suggestion (category or minimum impact). */
@@ -172,6 +180,12 @@ export function doseFor(
   }
   return out.ruleIds.length > 0 ? out : undefined;
 }
+
+/** How long and how often to hold a stretch, by the rule a round of stretches names. */
+export const stretchDose = (ruleId: Id, rules: readonly KnowledgeRule[]) => {
+  const rule = rules.find((r) => r.id === ruleId);
+  return rule?.part === 'stretch' ? { ...rule.data, source: rule.source } : undefined;
+};
 
 /**
  * Whether a deload may be offered after this many consecutive training weeks. An offer only: the planner

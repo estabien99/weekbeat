@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  HOME_GEAR,
   WORKOUT_TEMPLATES,
   buildWorkout,
   getHousehold,
+  isStretching,
   putOffBy,
   recentWorkouts,
   seedOf,
@@ -11,6 +13,7 @@ import {
   toIsoDate,
   weekOf,
   type BuiltWorkout,
+  type Equipment,
   type Exercise,
   type Id,
   type MixHistory,
@@ -22,9 +25,10 @@ import {
 import { AGAINST_CLOCK } from '../connectors/freeletics-coach/coach.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { db } from './db.ts';
+import { goalFocus } from './goalFocus.ts';
 import { gearAt } from './gearAt.ts';
 import { loadJourneyFocus } from './journeyData.ts';
-import { LENGTH_CHOICES } from './workout.ts';
+import { LENGTH_CHOICES, gearFor, hasIdeas, templatesFor } from './workout.ts';
 import { historyFor } from './workoutHistory.ts';
 
 export interface WorkoutOffers {
@@ -36,6 +40,10 @@ export interface WorkoutOffers {
   history: (template: WorkoutTemplate) => MixHistory;
   /** Nobody has said yet what is at home, so a workout in rounds may ask for it (#357). */
   asksGear: boolean;
+  /** Muscle groups for the goal in front (#372). */
+  goal: readonly MuscleGroup[];
+  /** The open step of the person's skill needs gear that is not here, so no workout can hold it. */
+  stepNeeds?: { step: Exercise; gear: Equipment[] };
 }
 
 /** What this session can be done with; undefined while loading. */
@@ -72,9 +80,14 @@ export function useWorkoutSuggestions(
     return {
       others: [...others, ...logs.filter((l) => !l.plannedSessionId && !l.mergedIntoId)],
       focus,
-      owned: gearAt(session, household?.gear, places, profile),
+      owned: gearFor(
+        session.activityTypeId,
+        places.find((p) => p.id === session.placeId)?.kind,
+        gearAt(session, household?.gear, places, profile),
+      ),
       asksGear: !household?.gear?.length && profile?.level !== 'beginner',
       level: profile?.level,
+      goal: profile ? goalFocus(profile) : [],
       past: { sessions: all, logs: earlier, putOff: putOffBy(session.profileId, all, sets) },
       recent: recentWorkouts(all, session.profileId, session.id),
     };
@@ -83,17 +96,19 @@ export function useWorkoutSuggestions(
   const byId = new Map(exercises.map((e) => [e.id, e]));
   const worked = new Set<MuscleGroup>(
     week.others.flatMap((s) =>
-      'workout' in s && s.workout
+      'workout' in s && s.workout && !isStretching(s.workout)
         ? s.workout.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? [])
         : ((activityCatalogue.find((a) => a.id === s.activityTypeId)?.muscleGroups ?? []) as MuscleGroup[]),
     ),
   );
   const step = week.focus && byId.get(week.focus.exerciseId);
-  const { owned, recent, level } = week;
+  const { owned, recent, level, goal } = week;
+  const lacking = step?.equipment.filter((q) => (HOME_GEAR as readonly string[]).includes(q) && !owned.includes(q));
   const history = historyFor(session, week.past, exercises);
   return {
     suggestions: suggestWorkouts({
-      templates: WORKOUT_TEMPLATES,
+      templates: templatesFor(session.activityTypeId, WORKOUT_TEMPLATES),
+      inOrder: hasIdeas(session.activityTypeId),
       exercises,
       rules: knowledgeRules,
       worked,
@@ -103,16 +118,20 @@ export function useWorkoutSuggestions(
       recent,
       level,
       historyFor: history,
+      goal,
       hardKind: AGAINST_CLOCK.has(session.activityTypeId) ? session.activityTypeId : undefined,
     }),
     history,
     asksGear: week.asksGear,
+    goal,
+    ...(step && lacking?.length ? { stepNeeds: { step, gear: lacking } } : {}),
     mix: (template, now, turn, bare) => {
       const mixed = buildWorkout(template, exercises, knowledgeRules, [now, ...recent], {
         seed: seedOf(`${session.id} ${now.join()} ${turn}`),
         level,
         owned: bare ? [] : owned,
         history: history(template),
+        goal,
       });
       // The open step of the journey stays in front, as in the suggestion.
       return step && now[0] === step.id

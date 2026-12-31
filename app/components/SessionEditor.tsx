@@ -29,6 +29,7 @@ import {
 } from '../../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
+import { goalFocus } from '../goalFocus.ts';
 import { gearAt } from '../gearAt.ts';
 import { historyFor } from '../workoutHistory.ts';
 import { useExercises } from '../exerciseLibrary.ts';
@@ -144,6 +145,7 @@ export function SessionEditor({
         past,
         exercises,
       )(tpl),
+      goal: goalFocus(profile),
     });
     return startWith ? startWorkoutWith(plain, tpl, startWith, exercises, knowledgeRules, owned) : plain;
   };
