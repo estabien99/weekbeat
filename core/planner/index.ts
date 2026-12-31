@@ -38,3 +38,13 @@ export {
   type AimPartId,
   type AimPartState,
 } from './aimParts.ts';
+export {
+  amountThatFits,
+  asksMore,
+  endOfNumber,
+  forNumberIn,
+  numberPace,
+  roundPace,
+  sessionsForNumber,
+  type NumberPace,
+} from './pace.ts';

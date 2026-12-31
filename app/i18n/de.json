@@ -3201,7 +3201,7 @@
       },
       "number": {
         "name": "Eine Zahl schaffen",
-        "text": "Zum Beispiel 50 Einheiten"
+        "text": "Zum Beispiel 100 km Laufen in einem Jahr"
       },
       "week": {
         "name": "Einfach meine Woche",
@@ -3224,20 +3224,21 @@
       "dayWith": "Welcher Sport? (optional)",
       "skill": "Was möchtest du können?",
       "target": "Wie viel?",
-      "counts": "Wovon?"
+      "counts": "Was zählt?"
     },
     "pick": "Bitte wählen",
     "noSport": "Keiner davon",
     "more": "Bis wann, mit wem?",
+    "moreWith": "Mit wem?",
     "untilLabel": "Bis wann? (optional)",
     "withLabel": "Mit wem? (optional)",
     "lookLabel": "Wann willst du noch einmal hinsehen? (optional)",
     "does": {
       "fitter": "Dazu gehören Ausdauer und Kraft. Neue Vorschläge bringen beides in deine Woche, zuerst mit dem, was du magst. Mehr Einheiten werden es dadurch nicht.",
       "sport": "Dieser Sport bekommt in neuen Vorschlägen etwa die Hälfte deiner Einheiten, solange das Ziel vorn steht.",
-      "day": "Der Tag steht oben, mit der Zeit bis dahin. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
+      "day": "Der Tag steht oben, mit der Zeit bis dahin. Sein Sport kommt in neuen Vorschlägen mindestens einmal in der Woche dran. Mit einer Strecke plant Weekbeat auch den Weg dorthin.",
       "skill": "Die Schritte dafür stehen unter „Heute“ und „Entdecken“. Was du bisher gelernt hast, macht Platz und bleibt gespeichert.",
-      "number": "Ab heute zählt mit, was du einträgst und abhakst.",
+      "number": "Was du einträgst und abhakst, zählt mit. Geht es um einen Sport, bringen neue Vorschläge ihn so oft, wie deine Zahl es braucht, höchstens in der Hälfte deiner Einheiten.",
       "week": "Weekbeat schlägt dir jede Woche passende Einheiten vor, mehr nicht.",
       "open": "Du planst einfach deine Woche. Wenn dir etwas einfällt, tippst du oben auf „Ziel wählen“."
     },
@@ -3271,14 +3272,16 @@
       "did_other": "{{count}}-mal geschafft",
       "place": "Für dein Ziel fehlt noch ein Ort. Hier trägst du ihn ein."
     },
-    "number": "{{done}} von {{target}}",
     "skill": {
       "done_one": "Diese Woche {{count}} Übungstag",
       "done_other": "Diese Woche {{count}} Übungstage",
       "ahead_one": "{{count}} geplant",
       "ahead_other": "{{count}} geplant",
       "none": "Diese Woche noch kein Übungstag",
-      "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein."
+      "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein.",
+      "days": "Tage zum Üben aussuchen",
+      "put": "In die Woche eintragen",
+      "saved": "Eingetragen. Die Tage stehen in deiner Woche."
     },
     "bar": {
       "done": "geschafft",
@@ -3296,7 +3299,42 @@
       "free": "Das zählt einfach mit.",
       "skill_one": "{{count}} Übungstag.",
       "skill_other": "{{count}} Übungstage."
-    }
+    },
+    "span": {
+      "label": "Bis wann?",
+      "year": "Im Jahr {{year}}",
+      "day": "Bis zu einem Tag",
+      "open": "So lange es dauert"
+    },
+    "offer": {
+      "text": "So viel käme zusammen, wenn du weitermachst wie zuletzt:",
+      "take": "{{amount}} nehmen"
+    },
+    "pace": {
+      "km": "{{n}} km",
+      "sessions_one": "{{n}} Einheit",
+      "sessions_other": "{{n}} Einheiten",
+      "days_one": "{{n}} aktiver Tag",
+      "days_other": "{{n}} aktive Tage",
+      "reps_one": "{{n}} Wiederholung",
+      "reps_other": "{{n}} Wiederholungen",
+      "week": "Das sind etwa {{amount}} in der Woche.",
+      "month": "Das sind etwa {{amount}} im Monat.",
+      "open": "Es gibt kein Ende, also auch kein Tempo. Jede Woche zählt mit.",
+      "lately": "Zuletzt waren es bei dir etwa {{amount}} in der Woche.",
+      "unknown": "Was du sonst machst, weiß Weekbeat noch nicht. Fang ruhig klein an, die Zahl kannst du immer ändern.",
+      "more": "Das ist mehr als zuletzt. Du kannst es so lassen, oder du nimmst eins davon:",
+      "less": "Nur {{amount}}",
+      "time": "So lange es dauert",
+      "did": "Diese Woche {{did}}.",
+      "enoughWeek": "Etwa {{amount}} in der Woche reichen.",
+      "enoughMonth": "Etwa {{amount}} im Monat reichen.",
+      "full": "Diese Woche {{did}}, das reicht."
+    },
+    "swim": "Das lernst du im Wasser. Darum kommt Schwimmen auf deine Liste und einmal in der Woche in die Vorschläge.",
+    "ownDates": "Diesen Sport plant Weekbeat nicht von selbst. Trag deine festen Termine ein, dann zählen sie für dein Ziel.",
+    "toDates": "Zu den festen Terminen",
+    "seated": "Kraft im Sitzen kann Weekbeat noch nicht vorschlagen. Trägst du eine eigene Krafteinheit ein, zählt sie mit."
   },
   "challenges": {
     "title": "Drei Challenges für diese Woche",

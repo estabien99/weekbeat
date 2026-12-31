@@ -111,7 +111,7 @@
   grid-template-columns: repeat(auto-fit, minmax(max(44px, 2.75rem), 1fr));
   gap: 4px;
 }
-:root[data-theme] :is(.desk .mixer-lcd, .routine-waits) .when-days button {
+:root[data-theme] :is(.desk .mixer-lcd, .routine-waits, .aim-days) .when-days button {
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -122,7 +122,7 @@
   background: var(--lcd-ink);
   color: var(--lcd);
 }
-:root[data-theme] .routine-waits .when-days button[aria-pressed='true'] {
+:root[data-theme] :is(.routine-waits, .aim-days) .when-days button[aria-pressed='true'] {
   outline: 3px solid var(--mark);
   outline-offset: -3px;
 }

@@ -1,13 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { healthHold, isPaused, placeFits, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
+import { healthHold, isPaused, isSeated, placeFits, toIsoDate, type Lang, type Profile } from '../../core/index.ts';
 import { aimNow, skillDays } from '../aimWeek.ts';
 import { AIM_HASH, aimDue, aimTitle, aimWhen, leadingAim } from '../aim.ts';
 import { type Effect, gapOf, unsureOf, weekBars } from '../brings.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { loadJourneyData, loadJourneyFocus } from '../journeyData.ts';
+import { weekText } from '../paceText.ts';
 import { shortName } from '../shortName.ts';
+import { collectSo } from '../collect.ts';
 import { mondayIso } from '../trackData.ts';
 import { useDateText } from '../useDateText.ts';
 import { isPlain } from '../plain.ts';
@@ -60,13 +62,23 @@ export function AimLine({
   const now = facts && !resting ? aimNow(profile, weekStart, today, facts) : undefined;
   const stands =
     now?.kind === 'number'
-      ? t('aim.number', { done: now.done.toLocaleString(lang), target: now.target.toLocaleString(lang) })
+      ? [collectSo(t, lang, now.goal, now.done), weekText(t, lang, now)].filter(Boolean).join('. ')
       : now
         ? [
             ...(now.done > 0 ? [t('aim.skill.done', { count: now.done })] : []),
             ...(now.ahead > 0 ? [t('aim.skill.ahead', { count: now.ahead })] : []),
           ].join(' · ') || t(now.rests ? 'aim.skill.rests' : 'aim.skill.none')
         : '';
+  // Only the person's own dates bring a sport Weekbeat never plans, so it says where those go (#347).
+  const ownDates =
+    gap?.id === 'sport' && activityCatalogue.find((a) => a.id === gap.activityTypeId)?.suggest === 'never';
+  // The built-in strength workouts are not made for sitting. Better said than left out without a word (#347).
+  const seatedOnly =
+    aim?.kind === 'fitter' &&
+    bars.some((b) => b.target !== undefined) &&
+    !bars.some((b) => b.id === 'strength' && b.target !== undefined) &&
+    profile.hobbies.some(isSeated);
+  const daysFor = now?.kind === 'skill' && !now.rests && now.done + now.ahead === 0;
   const calm = !!unsure || !!healthHold(profile) || weekStart < mondayIso(new Date());
   const missing = gap?.activityTypeId
     ? activityCatalogue.find((a) => a.id === gap.activityTypeId)?.name[lang]
@@ -94,7 +106,20 @@ export function AimLine({
         </>
       )}
       <AimBars onOpen={onBar} bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
-      {toWeek && gap && missing && !calm && !homeless && (
+      {ownDates && !calm && (
+        <p className="small">
+          {t('aim.ownDates')} <a href="#/einstellungen">{t('aim.toDates')}</a>
+        </p>
+      )}
+      {seatedOnly && <p className="small">{t('aim.seated')}</p>}
+      {daysFor && !due && !calm && (
+        <p className="aim-idea">
+          <a className="btn" href={AIM_HASH}>
+            {t('aim.skill.days')}
+          </a>
+        </p>
+      )}
+      {toWeek && gap && missing && !calm && !homeless && !ownDates && (
         <p className="aim-idea">
           <a className="btn" href="#/woche">
             {t('gap.idea', { name: gap.activityTypeId ? shortName(missing) : t(`aim.part.${gap.id as Effect}`) })}

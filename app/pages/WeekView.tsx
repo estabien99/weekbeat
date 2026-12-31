@@ -82,6 +82,7 @@ import { meHash } from '../mePages.ts';
 import { asDone, hasSetTime, timeText } from '../plannedTime.ts';
 import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from '../recordedQuestion.ts';
 import { stepOf } from '../aimWeek.ts';
+import { useAimLogs } from '../useAimLogs.ts';
 import { restingCheck } from '../resting.ts';
 import { PART_IDS, partsOfWindow } from '../setupPlan.ts';
 import { GapCard } from '../components/GapCard.tsx';
@@ -169,6 +170,7 @@ export function WeekView({
       db.loggedActivities.where('[profileId+start]').between([profile.id, weekStart], [profile.id, weekEnd]).toArray(),
     [profile.id, weekStart, weekEnd],
   );
+  const barLogs = useAimLogs(profile, logs);
   // Exercise snacks (#139); a past one that did not happen is simply gone.
   const snacks = useLiveQuery(
     async () =>
@@ -854,7 +856,7 @@ export function WeekView({
   const dayText = (d: Date) => `${dayFmt.format(d)}, ${dateFmt.format(d)}: `;
 
   // What the goal in front asks for and the week still misses, one thing at a time (#339).
-  const bars = logs && saved ? weekBars(profile, weekStart, today, { logs, sessions: saved }) : [];
+  const bars = barLogs && saved ? weekBars(profile, weekStart, today, { logs: barLogs, sessions: saved }) : [];
   const gap = past || held || pausedUntil || view !== 'me' ? undefined : gapOf(bars);
   const gapPart = gap && {
     id: gap.id as AimPart['id'],

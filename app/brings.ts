@@ -1,5 +1,6 @@
 import {
   goalCovers,
+  leadsTo,
   mergedSessions,
   sessionOfPlanned,
   servesPart,
@@ -98,6 +99,9 @@ export const serves = (b: WeekBar, activityTypeId: Id): boolean => {
   );
 };
 
+/** Hikes lead to a tour, and rides at every pace to a ride. */
+const isWay = (to: Id | undefined, activityTypeId: Id) => !!to && leadsTo({ activityTypeId: to }, activityTypeId);
+
 /**
  * Whether a session of the activity helps the goal in front: what a bar asks for, the sport of the big day, or what a
  * number counts.
@@ -105,7 +109,7 @@ export const serves = (b: WeekBar, activityTypeId: Id): boolean => {
 export function helpsGoal(profile: Profile, bars: readonly WeekBar[], activityTypeId: Id): boolean {
   if (bars.some((b) => serves(b, activityTypeId))) return true;
   const aim = leadingAim(profile);
-  if (aim?.kind === 'day') return (aim.bigGoal?.activityTypeId ?? aim.activityTypeId) === activityTypeId;
+  if (aim?.kind === 'day') return isWay(aim.bigGoal?.activityTypeId ?? aim.activityTypeId, activityTypeId);
   const number = aim?.kind === 'number' && profile.collectGoals?.find((g) => g.id === aim.collectId);
   if (!number || number.kind === 'number') return false;
   return (

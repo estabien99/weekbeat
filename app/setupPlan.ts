@@ -43,7 +43,7 @@ import {
   type WeeklyGoal,
   type WeeklyTargetData,
 } from '../core/index.ts';
-import { saveAim, type AimDraft } from './aim.ts';
+import { saveAim, sportOf, type AimDraft } from './aim.ts';
 import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
 import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
@@ -355,6 +355,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   const { sessions } = setupGoal(c, rules);
   const length = lengthOf(c);
   const mood = MOODS[c.mood ?? 'play'];
+  const sport = sportOf(c.aim);
   return {
     id: DRAFT_ID,
     householdId: DRAFT_ID,
@@ -372,11 +373,9 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     ...(mood.humour ? { humour: mood.humour } : {}),
     autoPlan: c.autoPlan ?? false,
     // The goal in front shapes the first week already (#288, #320).
-    ...(c.aim?.kind === 'sport'
-      ? { aim: { id: DRAFT_ID, kind: 'sport', since: '', activityTypeId: c.aim.activityTypeId } }
-      : c.aim?.kind === 'fitter'
-        ? { aim: { id: DRAFT_ID, kind: 'fitter', since: '' } }
-        : {}),
+    ...(c.aim && ['sport', 'day', 'skill', 'fitter'].includes(c.aim.kind)
+      ? { aim: { id: DRAFT_ID, kind: c.aim.kind, since: '', ...(sport ? { activityTypeId: sport } : {}) } }
+      : {}),
   };
 }
 
@@ -386,7 +385,7 @@ export function withAimSport(
   tiles: readonly TileId[],
   sports: readonly Id[],
 ): { tiles: TileId[]; sports: Id[] } {
-  const id = aim?.kind === 'sport' || aim?.kind === 'day' ? aim.activityTypeId : undefined;
+  const id = sportOf(aim);
   const same = { tiles: [...tiles], sports: [...sports] };
   if (!id) return same;
   const tile = TILES.find((t) => (t.activities as readonly string[]).includes(id))?.id;

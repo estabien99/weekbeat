@@ -1,8 +1,8 @@
 import { openComplements, type OpenComplement } from '../knowledge.ts';
 import { goalAmount, goalCovers, isMix, isNamed, roundAmount, sessionsAsked } from '../model/goals.ts';
 import { TOGETHER_PATTERN, dayPartOf, followedPatterns, slotPatternId } from '../model/patterns.ts';
-import type { ActivityType, Id, KnowledgeRule, MixAmount, Profile, Weekday, WeeklyGoal } from '../model/types.ts';
-import { aimParts, openParts, partStates, servesPart, type AimPartState } from './aimParts.ts';
+import type { ActivityType, Id, KnowledgeRule, MixAmount, Weekday, WeeklyGoal } from '../model/types.ts';
+import { aimParts, leadingSport, openParts, partStates, servesPart, type AimPartState } from './aimParts.ts';
 import { addsFocusDay, focusDays } from './path.ts';
 import { DAY_MIN, WEEK_MIN, dayIndexOf } from './time.ts';
 import { type Candidate, type PathFocus, type ScoreTerm, type ScoringWeights, TERMS, type Term } from './types.ts';
@@ -56,7 +56,7 @@ export const openAim = ({
 }: Pick<ScoreContext, 'week' | 'catalogue' | 'rules'>): AimPartState[] =>
   openParts(
     partStates(
-      aimParts(week.profile, catalogue, rules),
+      aimParts(week.profile, catalogue, rules, week.forNumber),
       week.done.map((d) => ({ activity: d.activity, done: false })),
       rules,
     ),
@@ -93,10 +93,15 @@ function alreadyThere(week: ProfileWeek, activity: ActivityType): number {
     .length;
 }
 
-/** What the person chose for an activity; the sport of the goal in front counts as "more" unless they said otherwise (#288). */
-const amountOf = (profile: Profile, activityId: string): MixAmount | undefined =>
-  profile.activityMix?.find((m) => m.activityTypeId === activityId)?.amount ??
-  (profile.aim?.kind === 'sport' && profile.aim.activityTypeId === activityId ? 'more' : undefined);
+/**
+ * What the person chose for an activity; the sport of the goal in front counts as "more" unless they said otherwise
+ * (#288), as long as the goal wants it more than once a week (#347).
+ */
+function amountOf({ profile, forNumber }: ProfileWeek, activityId: string): MixAmount | undefined {
+  const own = profile.activityMix?.find((m) => m.activityTypeId === activityId)?.amount;
+  const lead = leadingSport(profile, forNumber);
+  return own ?? (lead?.id === activityId && lead.wants > 1 ? 'more' : undefined);
+}
 
 /**
  * How far an activity is ahead of the others (#134): 1 for the one whose turn it is, less the more sessions it already
@@ -107,7 +112,7 @@ const amountOf = (profile: Profile, activityId: string): MixAmount | undefined =
 export function balance(week: ProfileWeek, activity: ActivityType, rivals: readonly ActivityType[]): number {
   const liked = (a: ActivityType) => week.profile.hobbies.includes(a.id);
   const turn = (a: ActivityType, earlier: number) => {
-    const amount = amountOf(week.profile, a.id);
+    const amount = amountOf(week, a.id);
     return (alreadyThere(week, a) + 1 + earlier) / (amount ? MIX_SHARE[amount] : 1);
   };
   // Earlier weeks only count among the person's own activities; what Weekbeat adds is weighed by this week alone.
@@ -123,11 +128,11 @@ export function balance(week: ProfileWeek, activity: ActivityType, rivals: reado
  * What the person chose themselves: a hobby, their own programme, or an activity they want more of. An activity they
  * want less of does not go first, even when it is a hobby.
  */
-function chosen(profile: Profile, activityId: string | undefined, programmeId: string | undefined): boolean {
+function chosen(week: ProfileWeek, activityId: string | undefined, programmeId: string | undefined): boolean {
   if (programmeId) return true;
-  const amount = activityId === undefined ? undefined : amountOf(profile, activityId);
+  const amount = activityId === undefined ? undefined : amountOf(week, activityId);
   if (amount) return amount === 'more';
-  return activityId !== undefined && profile.hobbies.includes(activityId);
+  return activityId !== undefined && week.profile.hobbies.includes(activityId);
 }
 
 /**
@@ -138,14 +143,13 @@ function chosen(profile: Profile, activityId: string | undefined, programmeId: s
  */
 function ownTurn(c: Candidate, ctx: ScoreContext): boolean {
   const { week, rivals = [] } = ctx;
-  if (chosen(week.profile, c.activity.id, c.programme?.id)) return true;
+  if (chosen(week, c.activity.id, c.programme?.id)) return true;
   // A goal of its own (#210) is the person's choice too.
   if (week.profile.goals.some((g) => isNamed(g) && counts(g, c.activity))) return true;
-  const waits = (a: ActivityType) =>
-    chosen(week.profile, a.id, undefined) && !week.done.some((d) => d.activity?.id === a.id);
+  const waits = (a: ActivityType) => chosen(week, a.id, undefined) && !week.done.some((d) => d.activity?.id === a.id);
   // What the goal in front still lacks need not wait for the last of six sports (#320).
   if (rivals.some(waits) && !fillsAim(c.activity, ctx)) return false;
-  const own = week.done.filter((d) => chosen(week.profile, d.activity?.id, d.programmeId)).length;
+  const own = week.done.filter((d) => chosen(week, d.activity?.id, d.programmeId)).length;
   return week.done.length - own < own;
 }
 

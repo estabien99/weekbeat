@@ -4,6 +4,7 @@ import {
   addHobby,
   collectProgress,
   dayWith,
+  endOfNumber,
   journeyProgress,
   plugInJourney,
   rhythmPathOf,
@@ -27,7 +28,9 @@ import { journeys } from '../exercises/journeys/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 import { goalActivities, goalName } from './bigGoal.ts';
 import type { JourneyData } from './journeyData.ts';
-import { collectInput, collectName, typedAmount } from './collect.ts';
+import { ACTIVITY, CATEGORY } from './band.ts';
+import { collectInput, collectName, typedAmount, yearFilter } from './collect.ts';
+import { poolJourney } from './surpriseJourney.ts';
 
 /** The page of the goal in front (#288), and the questions of the setup once more. */
 export const AIM_HASH = '#/mein-ziel';
@@ -38,6 +41,14 @@ export const NUMBER_UNITS: readonly YearUnit[] = ['sessions', 'days', 'km'];
 /** Marks an exercise in the choice of what a number counts. */
 export const EXERCISE = 'exercise:';
 
+export const NUMBER_SPANS = ['year', 'day', 'open'] as const;
+export type NumberSpan = (typeof NUMBER_SPANS)[number];
+/** From this month on a new goal for a year is about the next one. */
+const NEXT_YEAR_FROM = 12;
+/** The year a new number is for. */
+export const numberYear = (today: IsoDate): number =>
+  Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= NEXT_YEAR_FROM ? 1 : 0);
+
 /** The answers to "Was willst du?" as the form holds them. */
 export interface AimDraft {
   kind: AimKind;
@@ -46,6 +57,11 @@ export interface AimDraft {
   /** One of `NUMBER_UNITS`, or `EXERCISE` and its id. */
   counts?: string;
   target?: string;
+  /** What of it: "" for everything, or a kind or an activity as in `yearFilter`. */
+  about?: string;
+  /** How long a number has: its `year`, until `until`, or as long as it takes. */
+  span?: NumberSpan;
+  year?: number;
   /** `day`: the day itself; otherwise "until …". */
   until?: IsoDate;
   name?: string;
@@ -136,6 +152,25 @@ export function aimDue(
 export const mayHaveDistance = (aim: Aim): boolean =>
   aim.kind === 'day' && goalActivities().some((a) => a.id === aim.activityTypeId);
 
+/** The sport a draft is about: it joins what the person likes, or it could never be planned. Crawl needs swimming. */
+export function sportOf(d: AimDraft | undefined): Id | undefined {
+  if (d?.kind === 'sport' || d?.kind === 'day') return d.activityTypeId;
+  if (d?.kind === 'number' && !d.counts?.startsWith(EXERCISE) && d.about?.startsWith(ACTIVITY))
+    return d.about.slice(ACTIVITY.length);
+  const journey = d?.kind === 'skill' ? journeys.find((j) => j.id === d.journeyId) : undefined;
+  return journey && poolJourney(journey) ? 'swimming' : undefined;
+}
+
+/** What a number counts, how much and how long, as the form holds it. */
+function numberDraft(goal: CollectGoal, until: IsoDate | undefined): Partial<AimDraft> {
+  const target = String(goal.target);
+  const span = goal.kind === 'year' ? 'year' : until ? 'day' : 'open';
+  if (goal.kind === 'number') return { counts: EXERCISE + goal.exerciseId, target, span };
+  const [activity, category] = [goal.activityTypeIds?.[0], goal.categories?.[0]];
+  const about = activity ? ACTIVITY + activity : category ? CATEGORY + category : '';
+  return { counts: goal.unit, target, about, span, ...(goal.kind === 'year' ? { year: goal.year } : {}) };
+}
+
 /** The form filled in with a goal. */
 export function draftOf(aim: Aim, profile: Profile): AimDraft {
   const number = profile.collectGoals?.find((g) => g.id === aim.collectId);
@@ -144,9 +179,7 @@ export function draftOf(aim: Aim, profile: Profile): AimDraft {
     kind,
     ...(activityTypeId ? { activityTypeId } : {}),
     ...(journeyId ? { journeyId } : {}),
-    ...(number
-      ? { counts: number.kind === 'number' ? EXERCISE + number.exerciseId : number.unit, target: String(number.target) }
-      : {}),
+    ...(number ? numberDraft(number, until) : {}),
     ...(until ? { until } : {}),
     ...(name ? { name } : {}),
     ...(lookAgainOn ? { lookAgainOn } : {}),
@@ -159,28 +192,41 @@ export function missingIn(d: AimDraft): 'activity' | 'journey' | 'collectTarget'
   if (d.kind === 'sport' && !d.activityTypeId) return 'activity';
   if (d.kind === 'skill' && !d.journeyId) return 'journey';
   if (d.kind === 'number' && !(typedAmount(d.target ?? '') >= 1)) return 'collectTarget';
-  return d.kind === 'day' && !d.until ? 'aimDay' : undefined;
+  return (d.kind === 'day' || (d.kind === 'number' && d.span === 'day')) && !d.until ? 'aimDay' : undefined;
 }
 
-/** A number the person typed counts from today; one that is unchanged keeps what it has. */
+/** What a draft counts, as a goal that adds up; `target` is 0 until there is a whole amount. */
+export function numberOf(d: AimDraft, today: IsoDate, { id, since }: { id: Id; since: IsoDate }): CollectGoal {
+  const typed = typedAmount(d.target ?? '');
+  const target = typed >= 1 ? typed : 0;
+  const counts = d.counts ?? NUMBER_UNITS[0]!;
+  if (counts.startsWith(EXERCISE))
+    return { id, kind: 'number', exerciseId: counts.slice(EXERCISE.length), target, since };
+  const what = { id, unit: counts as YearUnit, target, ...yearFilter(d.about ?? '') };
+  return d.span === 'year'
+    ? { ...what, kind: 'year', year: d.year ?? numberYear(today) }
+    : { ...what, kind: 'total', since };
+}
+
+/**
+ * Saves what the goal counts. A new number counts from today, or its whole year. One that is changed goes on, whatever
+ * its new amount, sport or end, so what the person did stays; only another unit starts anew.
+ */
 async function numberFor(
   db: WeekbeatDB,
   profile: Profile,
   d: AimDraft,
   today: IsoDate,
-  old: CollectGoal | undefined,
-): Promise<Id> {
-  const target = typedAmount(d.target ?? '');
+  old: { goal: CollectGoal; since: IsoDate } | undefined,
+): Promise<CollectGoal> {
   const counts = d.counts ?? NUMBER_UNITS[0]!;
-  const same = old && draftOf({ id: '', kind: 'number', since: today, collectId: old.id }, profile).counts === counts;
-  const id = same ? old.id : crypto.randomUUID();
-  const goal: CollectGoal = same
-    ? { ...old, target }
-    : counts.startsWith(EXERCISE)
-      ? { id, kind: 'number', exerciseId: counts.slice(EXERCISE.length), target, since: today }
-      : { id, kind: 'total', unit: counts as YearUnit, target, since: today };
+  const same = old && numberDraft(old.goal, undefined).counts === counts ? old : undefined;
+  const goal = numberOf(d, today, {
+    id: same?.goal.id ?? crypto.randomUUID(),
+    since: !same ? today : same.goal.kind === 'year' ? same.since : same.goal.since,
+  });
   await saveCollectGoal(db, profile.id, goal, today);
-  return id;
+  return goal;
 }
 
 /**
@@ -202,21 +248,19 @@ export async function saveAim(
     if (front?.id === 'big')
       await setAim(db, profileId, { ...front, id: old ? adopted!.id : crypto.randomUUID() }, today);
     const kind = d.kind;
-    const about = kind === 'sport' || kind === 'day' ? d.activityTypeId : undefined;
-    if (about) await addHobby(db, profileId, about);
+    const about = kind === 'number' ? undefined : sportOf(d);
+    const sport = sportOf(d);
+    if (sport) await addHobby(db, profileId, sport);
     const journey = kind === 'skill' ? journeys.find((j) => j.id === d.journeyId) : undefined;
     if (journey && old?.journeyId !== journey.id)
       await plugInJourney(db, profileId, journey.id, today, rhythmPathOf(journey));
-    const collectId =
+    const counted = profile.collectGoals?.find((g) => g.id === old?.collectId);
+    const number =
       kind === 'number'
-        ? await numberFor(
-            db,
-            profile,
-            d,
-            today,
-            profile.collectGoals?.find((g) => g.id === old?.collectId),
-          )
+        ? await numberFor(db, profile, d, today, counted && { goal: counted, since: adopted!.since })
         : undefined;
+    // A number for a year ends with it; one without an end has none.
+    const until = !number ? d.until : d.span === 'open' ? undefined : endOfNumber(number, d.until);
     // The distance belongs to one sport and one day; only with both unchanged it stays as it is.
     const big = profile.bigGoal;
     const keeps =
@@ -231,12 +275,12 @@ export async function saveAim(
         kind,
         since: adopted?.since ?? today,
         ...(d.name ? { name: d.name } : {}),
-        ...(d.until ? { until: d.until } : {}),
+        ...(until ? { until } : {}),
         ...(d.with ? { with: d.with } : {}),
         ...(d.lookAgainOn ? { lookAgainOn: d.lookAgainOn } : {}),
         ...(about ? { activityTypeId: about } : {}),
         ...(journey ? { journeyId: journey.id } : {}),
-        ...(collectId ? { collectId } : {}),
+        ...(number ? { collectId: number.id } : {}),
         ...(kind === 'day' ? keeps : {}),
       },
       today,
