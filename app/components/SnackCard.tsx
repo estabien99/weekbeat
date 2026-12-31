@@ -74,14 +74,17 @@ export function SnackCard({ profile, today }: { profile: Profile; today: string 
               {journey ? t('snack.why', { journey: journey.name[lang] }) : t('snack.whyOwn')} {t('snack.what')}
             </p>
             {step && !last && <p>{stepGoal(t, dateText, step, exercise)}</p>}
-            <ol className="steps">
-              {exercise.steps[lang].map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ol>
-            <p>
-              <a href={exerciseHash(exercise.id)}>{t('journey.details')}</a>
-            </p>
+            <details>
+              <summary>{t('micro.how')}</summary>
+              <ol className="steps">
+                {exercise.steps[lang].map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ol>
+              <p>
+                <a href={exerciseHash(exercise.id)}>{t('journey.details')}</a>
+              </p>
+            </details>
             <div role="status">
               {last && <p className="ok">{t(isPlain(profile) ? 'snack.donePlain' : 'snack.done')}</p>}
             </div>

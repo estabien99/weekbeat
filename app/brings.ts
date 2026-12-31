@@ -1,4 +1,5 @@
 import {
+  goalCovers,
   mergedSessions,
   sessionOfPlanned,
   servesPart,
@@ -10,7 +11,9 @@ import {
   type Profile,
 } from '../core/index.ts';
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
+import { leadingAim } from './aim.ts';
 import { aimWeek, entriesOf, type WeekEntry } from './aimWeek.ts';
+import { hasDistance } from './distance.ts';
 import { restingCheck } from './resting.ts';
 
 /** What a record can bring (#339). Only the first two can be asked for by a goal, each with a source for its number. */
@@ -95,9 +98,24 @@ export const serves = (b: WeekBar, activityTypeId: Id): boolean => {
   );
 };
 
-/** Whether a session of the activity helps what the goal in front asks for. */
-export const helpsGoal = (bars: readonly WeekBar[], activityTypeId: Id): boolean =>
-  bars.some((b) => serves(b, activityTypeId));
+/**
+ * Whether a session of the activity helps the goal in front: what a bar asks for, the sport of the big day, or what a
+ * number counts.
+ */
+export function helpsGoal(profile: Profile, bars: readonly WeekBar[], activityTypeId: Id): boolean {
+  if (bars.some((b) => serves(b, activityTypeId))) return true;
+  const aim = leadingAim(profile);
+  if (aim?.kind === 'day') return (aim.bigGoal?.activityTypeId ?? aim.activityTypeId) === activityTypeId;
+  const number = aim?.kind === 'number' && profile.collectGoals?.find((g) => g.id === aim.collectId);
+  if (!number || number.kind === 'number') return false;
+  return (
+    goalCovers(
+      number,
+      activityCatalogue.find((a) => a.id === activityTypeId),
+    ) &&
+    (number.unit !== 'km' || hasDistance(activityTypeId))
+  );
+}
 
 /** Perhaps it is not missing at all: a session of the week that is over, would fill the gap and has no answer yet. */
 export function unsureOf(

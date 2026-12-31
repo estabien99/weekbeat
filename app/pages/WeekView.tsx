@@ -859,10 +859,10 @@ export function WeekView({
   const homeless = !!gapSport && !!places && ![undefined, ...places].some((p) => placeFits(gapSport, p));
   const unsure = gap && unsureOf(gap, saved ?? [], logs ?? [], profile, weekStart, today);
   const offered = proposals.some((p) => !!gap && serves(gap, p.session.activityTypeId));
-  const effects = (x: DayLine) =>
-    [...(x.activityTypeId ? bringsOf(profile, x.activityTypeId) : []), ...(x.skill ? (['skill'] as const) : [])].map(
-      (id) => ({ id, text: t(`aim.part.${id}`) }),
-    );
+  const effects = (x: DayLine): Effect[] => [
+    ...(x.activityTypeId ? bringsOf(profile, x.activityTypeId) : []),
+    ...(x.skill ? (['skill'] as const) : []),
+  ];
   const ofLane = (name: string) => ({
     sessions: proposals.map((p) => p.session).filter((s) => sessionName(s, lang) === name),
     snacks: snackProposals.filter((s) => snackName(s, lang) === name),
@@ -1020,7 +1020,9 @@ export function WeekView({
                 onPick={pickDay}
                 effects={effects}
                 helps={(x) =>
-                  x.activityTypeId ? helpsGoal(bars, x.activityTypeId) : !!x.skill && profile.aim?.kind === 'skill'
+                  x.activityTypeId
+                    ? helpsGoal(profile, bars, x.activityTypeId)
+                    : !!x.skill && profile.aim?.kind === 'skill'
                 }
                 onTake={(name) => void takeLane(name)}
                 onDrop={dropLane}

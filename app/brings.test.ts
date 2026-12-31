@@ -83,11 +83,31 @@ describe('the bars of the week (#339)', () => {
       ['sport', 2],
       ['skill', undefined],
     ]);
-    expect(helpsGoal(all, 'bouldering')).toBe(true);
-    expect(helpsGoal(all, 'hiking')).toBe(false);
+    expect(helpsGoal(sport, all, 'bouldering')).toBe(true);
+    expect(helpsGoal(sport, all, 'hiking')).toBe(false);
     const free = bars(me({ aim: undefined } as unknown as Partial<Profile>), [log('hiking', '2026-11-24')], []);
     expect(free.every((b) => b.target === undefined)).toBe(true);
-    expect(helpsGoal(free, 'hiking')).toBe(false);
+    expect(helpsGoal(me({ aim: undefined } as unknown as Partial<Profile>), free, 'hiking')).toBe(false);
+  });
+
+  it('counts the sport of the big day, and what a number counts (#341)', () => {
+    const big = { activityTypeId: 'mtb', distanceKm: 100, date: '2027-05-16', since: MON };
+    const day = me({
+      aim: { id: 'a', kind: 'day', since: MON },
+      bigGoal: big as Profile['bigGoal'],
+    } as Partial<Profile>);
+    expect(helpsGoal(day, [], 'mtb')).toBe(true);
+    expect(helpsGoal(day, [], 'yoga')).toBe(false);
+    const number = (over: object) =>
+      me({
+        aim: { id: 'a', kind: 'number', collectId: 'n', since: MON },
+        collectGoals: [{ id: 'n', kind: 'total', unit: 'sessions', target: 500, since: MON, ...over }] as never,
+      });
+    expect(helpsGoal(number({}), [], 'yoga')).toBe(true);
+    expect(helpsGoal(number({ activityTypeIds: ['mtb'] }), [], 'yoga')).toBe(false);
+    expect(helpsGoal(number({ unit: 'km' }), [], 'yoga')).toBe(false);
+    expect(helpsGoal(number({ unit: 'km' }), [], 'mtb')).toBe(true);
+    expect(helpsGoal(number({ kind: 'number', exerciseId: 'push-up' }), [], 'yoga')).toBe(false);
   });
 });
 

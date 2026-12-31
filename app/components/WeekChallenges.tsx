@@ -78,7 +78,7 @@ export function WeekChallenges({ profile, today }: { profile: Profile; today: st
   );
 }
 
-/** One line on "Entdecken" that leads to them. */
+/** One line on "Heute" that leads to them. */
 export function ChallengeLine({ profile, today }: { profile: Profile; today: string }) {
   const { t } = useTranslation();
   const now = useWeekChallenges(profile, today);
@@ -86,7 +86,7 @@ export function ChallengeLine({ profile, today }: { profile: Profile; today: str
   const { challenges } = now.week;
   const done = challenges.filter((c) => c.on).length;
   return (
-    <a className="challenge-line" href="#/">
+    <a className="challenge-line" href="#/pfad">
       <span className="stars-row">
         {challenges.map((c) => (
           <Star key={c.key} on={!!c.on} />

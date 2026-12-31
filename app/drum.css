@@ -355,15 +355,8 @@
   font-size: 1.1rem;
   line-height: 1.15;
 }
-.week-pads .lane-brings {
+.week-pads .brings {
   grid-column: 2 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  font-weight: 500;
-}
-.week-pads .lane-goal {
-  color: var(--accent-text);
 }
 .week-pads .lane-stands {
   max-width: 11em;

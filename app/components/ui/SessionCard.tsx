@@ -24,6 +24,7 @@ export function SessionCard({
   meta = [],
   chips = [],
   why,
+  brings,
   minutes,
   kind,
   children,
@@ -34,6 +35,8 @@ export function SessionCard({
   meta?: string[];
   chips?: string[];
   why?: string;
+  /** What it brings (#341). */
+  brings?: ReactNode;
   minutes: number;
   /** The kind of activity, for the picture on the poster. */
   kind?: ActivityCategory;
@@ -84,6 +87,7 @@ export function SessionCard({
         </div>
       )}
       <Chips items={chips.map((text) => ({ text }))} />
+      {brings}
       {why && <p className="why">{why}</p>}
       {children && <div className="actions">{children}</div>}
     </article>

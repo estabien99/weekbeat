@@ -241,7 +241,8 @@
 }
 .week-strip {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* Seven in a row; with very large letters the names of the days need two. */
+  grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr));
   gap: 5px;
   margin: 0;
   padding: 0;
@@ -268,12 +269,6 @@
   font-size: 0.875rem;
   line-height: 1.2;
   text-align: center;
-}
-/* With very large letters the names of the days need two rows. */
-@container (max-width: 13rem) {
-  .week-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 .stage-day {
   position: relative;
