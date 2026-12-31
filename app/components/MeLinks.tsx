@@ -6,7 +6,6 @@ import {
   OWN_PLAN,
   getAvailability,
   healthHold,
-  isMix,
   toIsoDate,
   type Lang,
   type Profile,
@@ -18,10 +17,10 @@ import { EXERCISES_HASH } from '../exerciseLibrary.ts';
 import { humourOf } from '../humour.ts';
 import { meHash } from '../mePages.ts';
 import { providerName } from '../memberships.ts';
+import { modeOf } from '../mode.ts';
 import { connectedText, goalText, listText, sessionsText, sportsText, timesText } from '../meValues.ts';
 import { OWN_PLAN_HASH } from '../ownPlan.ts';
 import { isUnnamed, who } from '../person.ts';
-import { isPlain } from '../plain.ts';
 import { useDateText } from '../useDateText.ts';
 
 interface Row {
@@ -59,12 +58,10 @@ export function MeLinks({ profile, profiles }: { profile: Profile; profiles: Pro
       : [];
   });
   const aim = leadingAim(profile);
-  const style = profile.style ?? (isMix(profile.goals) ? 'personal' : 'simple');
   const coach = data.programmes.find((p) => p.connectorId === COACH_ID);
   const plan = data.programmes.find((p) => p.connectorId === OWN_PLAN);
   const gear = HOME_GEAR.filter((g) => data.household?.gear?.includes(g));
   const look = profile.look ?? DEFAULT_LOOK;
-  const plain = isPlain(profile);
 
   const groups: { id: string; title?: string; rows: Row[] }[] = [
     {
@@ -89,7 +86,7 @@ export function MeLinks({ profile, profiles }: { profile: Profile; profiles: Pro
         {
           href: meHash('mix'),
           title: t('me.links.mix'),
-          value: `${t(`style.${style}.name`)} · ${goalText(t, profile)}`,
+          value: `${t(`mode.${modeOf(profile)}.name`)} · ${goalText(t, profile)}`,
         },
         { href: meHash('sports'), title: t('me.links.sports'), value: sportsText(t, lang, profile) },
         {
@@ -151,9 +148,7 @@ export function MeLinks({ profile, profiles }: { profile: Profile; profiles: Pro
         {
           href: meHash('game'),
           title: t('me.links.game'),
-          value: plain
-            ? t('settings.game.plain.name')
-            : `${t('settings.game.play.name')} · ${t('me.value.humour', { how: t(`humour.${humourOf(profile)}`) })}`,
+          value: t('me.value.humour', { how: t(`humour.${humourOf(profile)}`) }),
         },
         {
           href: meHash('connect'),

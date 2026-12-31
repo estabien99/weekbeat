@@ -21,9 +21,10 @@ const activities = (style: PlanStyle | undefined, hobbies: string[], goal: Parti
 };
 
 describe('the simple style (#210)', () => {
-  it('plans only what the person chose; the other styles still balance it', () => {
+  it('plans only what the person chose, also by hand (#358); the other styles still balance it', () => {
     expect(activities('simple', ['cycling'])).toEqual(['cycling', 'cycling', 'cycling', 'cycling']);
-    for (const style of [undefined, 'adventure', 'personal'] as const)
+    expect(activities('personal', ['cycling'])).toEqual(['cycling', 'cycling', 'cycling', 'cycling']);
+    for (const style of [undefined, 'adventure'] as const)
       expect(new Set(activities(style, ['cycling'])).size).toBeGreaterThan(1);
   });
 

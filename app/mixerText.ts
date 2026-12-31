@@ -183,7 +183,7 @@ export function padText(pad: Pad, { t, lang, dateText, profile, world, today }: 
         title: pad.name[lang],
         sub: t('story.episode', { n: pad.episode, of: pad.of }),
         about: t(pad.ready ? 'mixer.about.storyReady' : 'mixer.about.story', { max: GAME_TUNING.storyScenesPerWeek }),
-        link: { href: ADVENTURE_HASH, label: t('style.toStory') },
+        link: { href: ADVENTURE_HASH, label: t('mode.toStory') },
       };
     case 'learn':
       return { title: t('mixer.learn') };

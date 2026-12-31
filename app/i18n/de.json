@@ -125,16 +125,10 @@
     "editTimes": "Zeiten von {{name}}",
     "editTimes_self": "Deine Zeiten",
     "game": {
-      "title": "Mit Spiel oder schlicht?",
-      "how": "Wie viel Spiel magst du?",
-      "play": {
-        "name": "Mit Spiel",
-        "text": "Punkte, Abzeichen, Aufgaben, Geschichten und Musik zu deiner Woche."
-      },
-      "plain": {
-        "name": "Schlicht",
-        "text": "Nur dein Plan, dein Wochenziel und wie die letzten Wochen liefen."
-      },
+      "title": "Spiel",
+      "on": "Punkte, Geschichten und Musik gehören zu deinem Modus „{{mode}}“.",
+      "off": "In deinem Modus „{{mode}}“ gibt es keine Punkte, Geschichten und Musik.",
+      "toMode": "Modus ändern",
       "mode": "Wie wird gespielt?",
       "modes": {
         "solo": "Jede Person für sich",
@@ -554,21 +548,6 @@
         "auto": {
           "name": "Weekbeat",
           "text": "Der Vorschlag steht schon da. Geplant ist nur, was du bestätigst."
-        }
-      },
-      "mood": {
-        "title": "Wie verspielt darf es sein?",
-        "plain": {
-          "name": "Schlicht",
-          "text": "Dein Plan und dein Wochenziel, sonst nichts"
-        },
-        "play": {
-          "name": "Mit Spiel",
-          "text": "Dazu Punkte, Geschichten, Musik und mal ein Scherz"
-        },
-        "cheeky": {
-          "name": "Mit Spiel und frech",
-          "text": "Dazu freche Sprüche, nie über deinen Körper"
         }
       },
       "garmin": {
@@ -2607,21 +2586,22 @@
       "sessions_other": "{{done}} von {{target}} Einheiten"
     }
   },
-  "style": {
-    "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
+  "mode": {
+    "title": "Wie viel soll Weekbeat übernehmen?",
     "simple": {
       "name": "Einfach",
-      "text": "Ein Wochenziel und das, was du dir aussuchst. Fehlt deinem Ziel „Fitter werden“ Ausdauer oder Kraft, kommt sie dazu."
+      "text": "Deine Woche, dein Ziel und ein Vorschlag. Ohne Punkte, Geschichten und Musik."
     },
-    "adventure": {
-      "name": "Mit Geschichte",
-      "text": "Ein Ziel für die Woche, und deine Einheiten erzählen eine Geschichte."
+    "smart": {
+      "name": "Smart",
+      "text": "Weekbeat führt dich Schritt für Schritt, mit Bühne, Punkten, Geschichten und Musik."
     },
-    "personal": {
-      "name": "Mehrere Ziele",
-      "text": "Mehrere Aktivitäten, jede mit eigenem Wochenziel."
+    "hand": {
+      "name": "Von Hand",
+      "text": "Du stellst alles selbst zusammen, auch mit mehreren Wochenzielen. Neues schlägt Weekbeat nur vor, wenn du fragst."
     },
-    "use": "Wie möchtest du Weekbeat nutzen?",
+    "keeps": "Jederzeit änderbar. Deine Ziele und Einträge bleiben erhalten.",
+    "keepsGoals": "Jederzeit änderbar. Mehrere Wochenziele gibt es nur „Von Hand“: Wechselst du, gilt ein Ziel für die ganze Woche, und deine anderen sind wieder da, wenn du zurückkommst.",
     "toStory": "Zur Geschichte"
   },
   "story": {

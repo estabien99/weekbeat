@@ -223,7 +223,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput, spare?: number):
   };
   const hobbies = [...profile.hobbies].sort().flatMap((id) => byId.get(id) ?? []);
   const weekIds = [...profile.hobbies, ...week.done.flatMap((d) => (d.activity ? [d.activity.id] : []))];
-  // "Simple" (#210): what the person chose and nothing on top, except where none of it can meet a goal of theirs, the
+  // "Simple" (#210) and by hand (#358): what the person chose and nothing on top, except where none of it can meet a goal of theirs, the
   // one in front included (#320).
   const chosen = [
     ...hobbies,
@@ -239,7 +239,7 @@ export function optionsFor(week: ProfileWeek, input: PlanInput, spare?: number):
     (p) => !hobbies.some((h) => plannable(h) && servesPart(p, h, input.rules)),
   );
   const welcome = (a: ActivityType) =>
-    profile.style !== 'simple' ||
+    (profile.style !== 'simple' && profile.style !== 'personal') ||
     unserved.some((g) => goalCovers(g, a)) ||
     lacks.some((p) => servesPart(p, a, input.rules));
   const complements = openComplements(weekIds, input.catalogue, input.rules)

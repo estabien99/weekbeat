@@ -125,16 +125,10 @@
     "editTimes": "Times of {{name}}",
     "editTimes_self": "Your times",
     "game": {
-      "title": "With the game or plain?",
-      "how": "How much game do you like?",
-      "play": {
-        "name": "With the game",
-        "text": "Points, badges, quests, stories and music for your week."
-      },
-      "plain": {
-        "name": "Plain",
-        "text": "Just your plan, your weekly goal and how the last weeks went."
-      },
+      "title": "Game",
+      "on": "Points, stories and music are part of your mode “{{mode}}”.",
+      "off": "Your mode “{{mode}}” has no points, stories or music.",
+      "toMode": "Change mode",
       "mode": "How do you play?",
       "modes": {
         "solo": "Everyone on their own",
@@ -554,21 +548,6 @@
         "auto": {
           "name": "Weekbeat",
           "text": "The suggestion is there already. Only what you confirm is planned."
-        }
-      },
-      "mood": {
-        "title": "How playful may it be?",
-        "plain": {
-          "name": "Plain",
-          "text": "Your plan and your weekly goal, nothing else"
-        },
-        "play": {
-          "name": "With the game",
-          "text": "Plus points, stories, music and a joke now and then"
-        },
-        "cheeky": {
-          "name": "With the game, and cheeky",
-          "text": "Plus cheeky lines, never about your body"
         }
       },
       "garmin": {
@@ -2601,21 +2580,22 @@
       "sessions_other": "{{done}} of {{target}} sessions"
     }
   },
-  "style": {
-    "keeps": "Change it any time. Your goals and entries stay.",
+  "mode": {
+    "title": "How much should Weekbeat take over?",
     "simple": {
       "name": "Simple",
-      "text": "One weekly goal and what you pick yourself. If your goal “Get fitter” lacks endurance or strength, it is added."
+      "text": "Your week, your goal and one suggestion. No points, stories or music."
     },
-    "adventure": {
-      "name": "With a story",
-      "text": "One goal for the week, and your sessions tell a story."
+    "smart": {
+      "name": "Smart",
+      "text": "Weekbeat leads you step by step, with the stage, points, stories and music."
     },
-    "personal": {
-      "name": "Several goals",
-      "text": "Several activities, each with its own weekly goal."
+    "hand": {
+      "name": "By hand",
+      "text": "You put everything together yourself, with several weekly goals if you like. Weekbeat suggests new things only when you ask."
     },
-    "use": "How would you like to use Weekbeat?",
+    "keeps": "Change it any time. Your goals and entries stay.",
+    "keepsGoals": "Change it any time. Several weekly goals exist only “By hand”: if you switch, one goal counts for the whole week, and the others are there again when you come back.",
     "toStory": "To the story"
   },
   "story": {

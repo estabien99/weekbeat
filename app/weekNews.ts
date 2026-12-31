@@ -12,6 +12,7 @@ import {
 import { activityCatalogue, knowledgeRules } from '../knowledge/index.ts';
 import { crateOf, type CrateInput, type CrateRecord } from './crate.ts';
 import { byWhy } from './crateWhy.ts';
+import { modeOf } from './mode.ts';
 import { padHash } from './pathPages.ts';
 import { isPlain } from './plain.ts';
 import { mondayIso } from './trackData.ts';
@@ -62,6 +63,8 @@ function newLevel({ profile, gameMode, world, today }: NewsInput, weekStart: str
 
 /** One thing to try, the same all week: the kinds take turns, and what is already going on is left out. */
 export function toTry(input: CrateInput, week: number): CrateRecord | undefined {
+  // By hand Weekbeat suggests only when asked (#358).
+  if (modeOf(input.profile) === 'hand') return undefined;
   const { you, sport, short, big } = crateOf(input);
   const { profile, world, runs, today } = input;
   const learning = runs.some((r) => !r.resting);
@@ -74,7 +77,7 @@ export function toTry(input: CrateInput, week: number): CrateRecord | undefined 
     meet: you.filter((r) => r.kind === 'meet' && r.session && r.session.start.slice(0, 10) > today),
     // Who likes it simple has their sport.
     sport:
-      profile.style === 'simple'
+      modeOf(profile) === 'simple'
         ? []
         : byWhy(
             sport.filter((r) => r.kind === 'sport' && r.activity.suggest !== 'never'),

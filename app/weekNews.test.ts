@@ -89,7 +89,11 @@ describe('something new every week', () => {
     // Who learns something already is not offered another skill, and simple means no new sports.
     const learning = { runs: [{ journeyId: 'push-up' }] };
     expect([44, 45, 46, 47].map((w) => at(w, learning).kind)).not.toContain('journey');
-    expect([44, 45, 46, 47].map((w) => at(w, { p: { style: 'simple' } }).kind)).not.toContain('sport');
+    const mode = (p: Partial<Profile>) => [44, 45, 46, 47].map((w) => toTry(input('2026-11-19', LAST, { p }), w)?.kind);
+    expect(mode({ style: 'simple', game: { enabled: false } })).not.toContain('sport');
+    expect(mode({ style: 'simple' })).toContain('sport');
+    // By hand Weekbeat waits to be asked (#358).
+    expect(mode({ style: 'personal' })).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   it('opens its record on "Entdecken"', () => {

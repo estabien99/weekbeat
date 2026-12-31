@@ -246,7 +246,7 @@ export function GameCard({ profile, today }: { profile: Profile; today: IsoDate 
         </>
       )}
       <p className="muted small">{t('game.hint')}</p>
-      <a className="small" href={meHash('game')}>
+      <a className="small" href={meHash('mix')}>
         {t('game.toPlain')}
       </a>
     </section>

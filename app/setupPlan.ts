@@ -14,9 +14,6 @@ import {
   savePreferences,
   saveProgramme,
   setFixedDates,
-  setGameEnabled,
-  setHumour,
-  setStyle,
   setWindows,
   SHORT_VARIANT_MIN,
   startRule,
@@ -25,7 +22,6 @@ import {
   type ActivityType,
   type Daylight,
   type FixedDate,
-  type Humour,
   type Id,
   type IsoDate,
   type IsoDateTime,
@@ -45,6 +41,7 @@ import {
 } from '../core/index.ts';
 import { saveAim, sportOf, type AimDraft } from './aim.ts';
 import { coachProgramme } from '../connectors/freeletics-coach/coach.ts';
+import { modeOf, saveMode, styleFor, type Mode } from './mode.ts';
 import { UNNAMED } from './person.ts';
 import type { WeekbeatDB } from '../core/model/db.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
@@ -128,18 +125,6 @@ const AUTO_MOST = 3;
 /** ... and starts here, also with one free day (owner decision 30.12.2026); "1×" is there for whom one is enough. */
 const AUTO_LEAST = 2;
 
-/**
- * How playful the app is; both parts can be changed under "Ich". The first two bring no tone of their own: without one,
- * jokes are off in the plain mode and light otherwise (`humourOf`), also when the person switches later.
- */
-export const MOOD_IDS = ['plain', 'play', 'cheeky'] as const;
-export type Mood = (typeof MOOD_IDS)[number];
-const MOODS: Record<Mood, { game: boolean; humour?: Humour }> = {
-  plain: { game: false },
-  play: { game: true },
-  cheeky: { game: true, humour: 'cheeky' },
-};
-
 export interface SetupChoices {
   lang: Lang;
   /** Somebody who joins the household (#288); the first person is not asked for a name. */
@@ -164,7 +149,8 @@ export interface SetupChoices {
   autoPlan?: boolean;
   /** Trains regularly already: the planner then mixes in something brisk where its rules allow it. */
   regular?: boolean;
-  mood?: Mood;
+  /** How much Weekbeat does (#358); it leads until the person says otherwise. */
+  mode?: Mode;
 }
 
 /**
@@ -360,7 +346,7 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
   // Without a length the planner's auto length shares the WHO minimum over the sessions (issue #64).
   const { sessions } = setupGoal(c, rules);
   const length = lengthOf(c);
-  const mood = MOODS[c.mood ?? 'play'];
+  const mode = c.mode ?? 'smart';
   const sport = sportOf(c.aim);
   return {
     id: DRAFT_ID,
@@ -372,11 +358,9 @@ export function draftProfile(c: SetupChoices, rules: readonly KnowledgeRule[]): 
     hobbies: hobbiesOf(c.tiles, coachDaysOf(c), c.sports),
     ...(length === undefined ? {} : { preferredSessionMin: length }),
     ...(c.fixedDates?.length ? { fixedDates: c.fixedDates } : {}),
-    // Everyone starts simple (owner decision 26.12.2026, #220); the rest is under "Ich" when they want it.
-    style: 'simple',
+    style: styleFor(mode),
     limitations: [],
-    game: { enabled: mood.game },
-    ...(mood.humour ? { humour: mood.humour } : {}),
+    game: { enabled: mode !== 'simple' },
     autoPlan: c.autoPlan ?? false,
     // The goal in front shapes the first week already (#288, #320).
     ...(c.aim && ['sport', 'day', 'skill', 'fitter'].includes(c.aim.kind)
@@ -646,8 +630,6 @@ export async function saveSetup(
         sessionMin: draft.preferredSessionMin,
         autoPlan: draft.autoPlan ?? false,
       });
-      await setGameEnabled(db, profile.id, draft.game.enabled);
-      if (draft.humour) await setHumour(db, profile.id, draft.humour);
       if (c.fixedDates?.length) await setFixedDates(db, profile.id, c.fixedDates);
       const placeIds = new Map<Id, Id>();
       const shared = await db.places.toArray();
@@ -671,7 +653,7 @@ export async function saveSetup(
           })),
         );
       }
-      await setStyle(db, profile.id, 'simple', health.today);
+      await saveMode(db, profile.id, c.mode ?? 'smart', health.today);
       await saveAim(db, profile.id, c.aim ?? { kind: 'open' }, health.today);
       return profile.id;
     },
@@ -732,7 +714,7 @@ export function choicesOf({ profile, windows, coached }: Answered): SetupChoices
     workBreak: windows.some((w) => w.workBreak),
     autoPlan: profile.autoPlan ?? false,
     regular: profile.level !== 'beginner',
-    mood: !profile.game.enabled ? 'plain' : profile.humour === 'cheeky' ? 'cheeky' : 'play',
+    mode: modeOf(profile),
   };
 }
 
@@ -812,12 +794,7 @@ export async function updateSetup(
           },
           today,
         );
-      if (before.mood !== after.mood) {
-        const mood = MOODS[after.mood ?? 'play'];
-        await setGameEnabled(db, id, mood.game);
-        if (mood.humour) await setHumour(db, id, mood.humour);
-        else if (profile.humour === 'cheeky' && mood.game) await setHumour(db, id, 'light');
-      }
+      if (after.mode && before.mode !== after.mode) await saveMode(db, id, after.mode, today);
       if (!same(before.fixedDates, after.fixedDates)) await setFixedDates(db, id, after.fixedDates ?? []);
       // A new sport that needs a place gets one to start with, unless there is one already.
       const covered = new Set(known.places.flatMap((p) => p.categories));

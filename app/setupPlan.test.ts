@@ -441,10 +441,10 @@ describe('saveSetup', () => {
     expect(usual).toMatchObject({ level: 'beginner', autoPlan: false, game: { enabled: true } });
     expect(usual.humour).toBeUndefined();
     expect((await saved({ regular: true })).level).toBe('intermediate');
-    const plain = await saved({ autoPlan: true, mood: 'plain' });
+    const plain = await saved({ autoPlan: true, mode: 'simple' });
     expect(plain).toMatchObject({ autoPlan: true, game: { enabled: false } });
     expect(humourOf(plain)).toBe('off');
-    expect(await saved({ mood: 'cheeky' })).toMatchObject({ game: { enabled: true }, humour: 'cheeky' });
+    expect(await saved({ mode: 'hand' })).toMatchObject({ game: { enabled: true }, style: 'personal' });
   });
 
   it('stores the Coach plan and ties its sessions to it', async () => {
@@ -537,7 +537,7 @@ describe('the questions once more (#288)', () => {
 
   it('starts from the answers of today', async () => {
     const c = choicesOf(await known(await start()));
-    expect(c).toMatchObject({ tiles: ['mtb', 'run'], sports: ['handball'], length: 45, frequency: 3, mood: 'play' });
+    expect(c).toMatchObject({ tiles: ['mtb', 'run'], sports: ['handball'], length: 45, frequency: 3, mode: 'smart' });
     expect([...c.slots].sort()).toEqual([...first.slots].sort());
     expect(c.hours).toEqual({});
   });
@@ -575,7 +575,7 @@ describe('the questions once more (#288)', () => {
         tiles: ['run', 'boulder'],
         frequency: 4,
         regular: true,
-        mood: 'plain',
+        mode: 'simple',
         aim: { kind: 'sport', activityTypeId: 'bouldering' },
       },
       knowledgeRules,

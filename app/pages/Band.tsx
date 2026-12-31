@@ -1,38 +1,38 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isMix, setStyle, toIsoDate, type PlanStyle, type Profile } from '../../core/index.ts';
+import { isMix, toIsoDate, type Profile } from '../../core/index.ts';
 import { BandCard } from '../components/BandCard.tsx';
-import { StyleFields } from '../components/StyleFields.tsx';
+import { ModeFields } from '../components/ModeFields.tsx';
 import { WeekGoalCard } from '../components/WeekGoalCard.tsx';
 import { db } from '../db.ts';
+import { modeOf, saveMode, styleOf, type Mode } from '../mode.ts';
 import { RHYTHM_HASH } from '../pathPages.ts';
 import { ADVENTURE_HASH } from '../storyData.ts';
 
-/** "Deine Band" under Ich (#210): how much of Weekbeat it should be and the weekly goals, in one place. */
+/** "Modus und Wochenziel" under Ich (#210, #358): how much Weekbeat does and the weekly goals, in one place. */
 export function Band({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
   // Shown at once; the saved value follows through the live query.
-  const [picked, setPicked] = useState<PlanStyle | null>(null);
-  const style = picked ?? profile.style ?? (isMix(profile.goals) ? 'personal' : 'simple');
-  const band = style === 'personal';
-  // Changing the style swaps the goals: the form starts from them once that is saved.
-  const settled = picked === null || profile.style === picked;
+  const [picked, setPicked] = useState<Mode | null>(null);
+  const mode = picked ?? modeOf(profile);
+  // Changing the mode swaps the goals: the form starts from them once that is saved.
+  const settled = picked === null || modeOf(profile) === picked;
+  const band = styleOf(profile) === 'personal';
   return (
     <>
       <div className="card">
-        <StyleFields
-          legend={t('style.use')}
-          value={style}
-          onChange={(s) => {
-            setPicked(s);
-            void setStyle(db, profile.id, s, toIsoDate(new Date()));
+        <ModeFields
+          value={mode}
+          onChange={(m) => {
+            setPicked(m);
+            void saveMode(db, profile.id, m, toIsoDate(new Date()));
           }}
         />
-        <p className="muted small">{t('style.keeps')}</p>
-        {style === 'adventure' && (
+        <p className="muted small">{t(mode === 'hand' && isMix(profile.goals) ? 'mode.keepsGoals' : 'mode.keeps')}</p>
+        {mode === 'smart' && (
           <div className="actions">
             <a className="btn" href={ADVENTURE_HASH}>
-              {t('style.toStory')}
+              {t('mode.toStory')}
             </a>
           </div>
         )}
