@@ -4624,7 +4624,7 @@ for (const lang of ['de', 'en'] as const) {
       await page.goto('/#/');
       await page.locator('.today-more > summary').click();
       await expectTextFitsAt200(page);
-      await page.locator('.today-strip [data-day="4"] a').click();
+      await page.locator('.today-more .week-strip [data-day="4"] a').click();
       await expect(page).toHaveTitle(title(t.nav.week));
       await expect(page.locator('.week-sum')).toHaveText(sum);
       await expect(page.locator('[aria-pressed="true"]', { hasText: '20' })).toHaveCount(1);
