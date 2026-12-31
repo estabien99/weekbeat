@@ -1519,7 +1519,16 @@
     "shortSource": "Source: review of strength training with little time (2021)",
     "shortNote": "Without a bar or a band, the pull becomes a back exercise on the floor.",
     "mix": "Mix again",
-    "mixed": "Mixed again."
+    "mixed": "Mixed again.",
+    "why": {
+      "title": "Why like this?",
+      "tired": "Already at work shortly before: {{list}}. Other muscles work here.",
+      "small": "Small numbers, so that more rounds fit in.",
+      "putOff": "Comes less often because you swapped it or left it out lately: {{list}}."
+    },
+    "gearNote": "Adding gear is Weekbeat’s own idea, not from the source.",
+    "mixBare": "Mix without gear",
+    "askGear": "Dumbbells, a kettlebell or a band at home? Tell Weekbeat and it mixes them in."
   },
   "coachDone": {
     "title": "Freeletics: done?",
@@ -2905,6 +2914,7 @@
     "ask": "How many minutes do you have?",
     "min": "{{count}} min",
     "pick": "Pick something",
+    "ready": "Workout: {{name}}, {{count}} min",
     "titleOf": "{{name}}, {{count}} min",
     "moves": "Planned for {{day}}, {{count}} min. You bring it forward.",
     "movesToday": "Planned for {{time}}, {{count}} min. You bring it forward.",

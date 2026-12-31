@@ -1,6 +1,7 @@
 import { doseFor } from '../knowledge.ts';
 import { familyLevels } from '../micro/index.ts';
 import { intervalsOf } from './intervals.ts';
+import type { MixHistory } from './history.ts';
 import { mixExercises, mixReps, randomFrom, roundsOf, seedOf, shuffled } from './mix.ts';
 import {
   HOME_GEAR,
@@ -18,6 +19,16 @@ import {
 export function gearOf(exerciseIds: readonly Id[], exercises: readonly Exercise[]): Equipment[] {
   const used = new Set(exercises.filter((e) => exerciseIds.includes(e.id)).flatMap((e) => e.equipment));
   return HOME_GEAR.filter((g) => used.has(g));
+}
+
+export interface BuildOptions {
+  /** Mixes the workout anew. */
+  seed?: number;
+  level?: Level | undefined;
+  /** The gear at home, for workouts in rounds (#357). */
+  owned?: readonly Equipment[] | undefined;
+  /** What the person did before (#357). */
+  history?: MixHistory | undefined;
 }
 
 export interface BuiltWorkout {
@@ -103,7 +114,7 @@ export function buildWorkout(
   exercises: readonly Exercise[],
   rules: readonly KnowledgeRule[],
   recent: readonly (readonly Id[])[] = [],
-  { seed, level }: { seed?: number; level?: Level | undefined } = {},
+  { seed, level, owned, history }: BuildOptions = {},
 ): BuiltWorkout {
   const { timed, rounds } = template;
   if (timed || rounds) {
@@ -115,8 +126,16 @@ export function buildWorkout(
     if (own.length > 0 && seed === undefined && !recent.some((ids) => ids.join() === own.join()))
       return { templateId: template.id, exerciseIds: own, missing: [] };
     const from = seed ?? seedOf(`${template.id} ${recent.length} ${(recent[0] ?? []).join()}`);
-    const exerciseIds = mixExercises((timed ?? rounds)!.mixes, { exercises, seed: from, recent, level });
-    const reps = numbers && mixReps(numbers, exerciseIds.length, from, level);
+    const exerciseIds = mixExercises((timed ?? rounds)!.mixes, {
+      exercises,
+      seed: from,
+      recent,
+      level,
+      // No source for going all-out with weights, so the timed ones stay without (#357).
+      owned: rounds ? owned : [],
+      history,
+    });
+    const reps = numbers && mixReps(numbers, exerciseIds.length, from, level, history?.small);
     return { templateId: template.id, exerciseIds, ...(reps ? { reps } : {}), missing: [] };
   }
   const { gear } = template;
@@ -124,10 +143,13 @@ export function buildWorkout(
   const pool = usableExercises(template, exercises, rules).sort(
     (a, b) => withGear(b) - withGear(a) || a.primary.length - b.primary.length || a.id.localeCompare(b.id),
   );
+  /** What the person keeps swapping or leaving out comes only where nothing else fits. */
+  const off = (e: Exercise) => Number(history?.putOff?.has(e.id) ?? false);
   const picked: Exercise[] = [];
   const groups: MuscleGroup[] = [];
   for (const group of template.slots) {
-    const next = pool.find((e) => !picked.includes(e) && e.primary.includes(group));
+    const fits = pool.filter((e) => !picked.includes(e) && e.primary.includes(group));
+    const next = fits.find((e) => !off(e)) ?? fits[0];
     if (!next) continue;
     picked.push(next);
     groups.push(group);
@@ -154,7 +176,7 @@ export function buildWorkout(
           e.primary.includes(group) &&
           withGear(e) === withGear(current),
       );
-      const [next] = fits.sort((a, b) => inLast(a.e) - inLast(b.e));
+      const [next] = fits.sort((a, b) => off(a.e) - off(b.e) || inLast(a.e) - inLast(b.e));
       if (next) picked[i] = next.e;
       return;
     }
@@ -164,7 +186,7 @@ export function buildWorkout(
         main.primary.includes(group) &&
         e.primary.includes(group) &&
         withGear(e) === withGear(current) &&
-        ago(e) > ago(picked[i]!)
+        (off(e) < off(picked[i]!) || (off(e) === off(picked[i]!) && ago(e) > ago(picked[i]!)))
       )
         picked[i] = e;
   });
@@ -240,6 +262,8 @@ export function suggestWorkouts(input: {
   level?: Level | undefined;
   /** The session asks for a workout against the clock (an AMRAP, HIIT …, #349): those come first, its own kind before. */
   hardKind?: Id | undefined;
+  /** What the person did before, for each workout (#357). */
+  historyFor?: (template: WorkoutTemplate) => MixHistory | undefined;
 }): WorkoutSuggestion[] {
   const { exercises, rules, worked, step, littleTime = false, owned = [], recent, level, hardKind } = input;
   const againstClock = (t: WorkoutTemplate) => Number(!!t.timed || !!t.rounds);
@@ -248,7 +272,11 @@ export function suggestWorkouts(input: {
   const byId = new Map(exercises.map((e) => [e.id, e]));
   return input.templates
     .flatMap((template) => {
-      const plain = buildWorkout(template, exercises, rules, recent, { level });
+      const plain = buildWorkout(template, exercises, rules, recent, {
+        level,
+        owned,
+        history: input.historyFor?.(template),
+      });
       if (plain.exerciseIds.length === 0) return [];
       const built = step ? startWorkoutWith(plain, template, step, exercises, rules, owned) : plain;
       const groups = [...new Set(built.exerciseIds.flatMap((id) => byId.get(id)?.primary ?? []))];

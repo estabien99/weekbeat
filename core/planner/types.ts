@@ -67,6 +67,8 @@ export interface PlanInput {
   pathFocus?: PathFocus[];
   /** Per person, the open step of the journey in focus (#177). */
   journeyFocus?: JourneyFocus[];
+  /** Per person, the exercises they keep swapping or leaving out (#357): built-in workouts bring them last. */
+  putOff?: { profileId: Id; exerciseIds: ReadonlySet<Id> }[];
   /** Engine tuning; defaults to DEFAULT_WEIGHTS. */
   weights?: ScoringWeights;
 }

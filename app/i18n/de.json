@@ -1519,7 +1519,16 @@
     "shortSource": "Quelle: Übersichtsarbeit zu Krafttraining mit wenig Zeit (2021)",
     "shortNote": "Ohne Stange oder Band wird aus dem Ziehen eine Rückenübung am Boden.",
     "mix": "Neu mischen",
-    "mixed": "Neu gemischt."
+    "mixed": "Neu gemischt.",
+    "why": {
+      "title": "Warum so?",
+      "tired": "Kurz davor sind schon dran: {{list}}. Hier arbeiten andere Muskeln.",
+      "small": "Kleine Zahlen, damit mehr Runden hineinpassen.",
+      "putOff": "Kommt seltener, weil du es zuletzt getauscht oder ausgelassen hast: {{list}}."
+    },
+    "gearNote": "Das Gerät dazu ist eine Idee von Weekbeat, nicht aus der Quelle.",
+    "mixBare": "Ohne Geräte mischen",
+    "askGear": "Hanteln, Kettlebell oder Band zu Hause? Sag es Weekbeat, dann mischt es sie mit hinein."
   },
   "coachDone": {
     "title": "Freeletics: geschafft?",
@@ -2911,6 +2920,7 @@
     "ask": "Wie viele Minuten hast du?",
     "min": "{{count}} Min.",
     "pick": "Such dir etwas aus",
+    "ready": "Workout: {{name}}, {{count}} Min.",
     "titleOf": "{{name}}, {{count}} Min.",
     "moves": "Geplant für {{day}}, {{count}} Min. Du ziehst es vor.",
     "movesToday": "Geplant für {{time}} Uhr, {{count}} Min. Du ziehst es vor.",

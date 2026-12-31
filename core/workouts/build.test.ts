@@ -1,3 +1,4 @@
+import { gearOf } from './build.ts';
 import { describe, expect, it } from 'vitest';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
@@ -401,6 +402,23 @@ describe('mixed workouts (#349)', () => {
           expect(e.equipment.every((q) => q === 'none' || q === 'mat')).toBe(true);
         }
       }
+  });
+
+  it('use what is at home, one kind at a time and never for beginners or all-out bouts (#357)', () => {
+    const own = ['kettlebell', 'dumbbell', 'band'] as const;
+    const geared = (id: string, seed: number, level?: 'beginner' | 'advanced') => {
+      const { exerciseIds } = buildWorkout(byId(id), exerciseLibrary, knowledgeRules, [], { seed, level, owned: own });
+      return gearOf(exerciseIds, exerciseLibrary);
+    };
+    for (const id of ['amrap', 'emom']) {
+      const used = seeds.map((s) => geared(id, s));
+      expect(Math.max(...used.map((g) => g.length))).toBe(1);
+      expect(new Set(used.flat())).toEqual(new Set(own));
+      // Some still need nothing.
+      expect(used.some((g) => g.length === 0)).toBe(true);
+      expect(seeds.every((s) => geared(id, s, 'beginner').length === 0)).toBe(true);
+    }
+    expect(seeds.every((s) => geared('tabata', s).length === 0)).toBe(true);
   });
 
   it('take their repetitions from the sourced rule, the gentlest set for beginners', () => {

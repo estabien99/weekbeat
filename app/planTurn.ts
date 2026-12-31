@@ -18,6 +18,8 @@ import {
   type WorkoutTemplate,
 } from '../core/index.ts';
 import { knowledgeRules } from '../knowledge/index.ts';
+import { historyFor } from './workoutHistory.ts';
+import { gearAt } from './gearAt.ts';
 import type { SportDay } from './sportDays.ts';
 
 /** Where the person is in a plan over a few weeks (#351): the open step and when it began. */
@@ -71,11 +73,19 @@ export function withWorkouts(
   days: readonly SportDay[],
   turn: PlanTurn,
   profile: Profile,
-  { anchors, gear, exercises = [] }: Pick<PlanInput, 'anchors' | 'gear' | 'exercises'>,
+  {
+    anchors,
+    gear,
+    places = [],
+    logs = [],
+    putOff,
+    exercises = [],
+  }: Pick<PlanInput, 'anchors' | 'gear' | 'putOff' | 'exercises'> & Partial<Pick<PlanInput, 'places' | 'logs'>>,
 ): SportDay[] {
   const workouts = workoutsOf(turn.step, gear);
   if (workouts.length === 0) return [...days];
   const recent = recentWorkouts(anchors, profile.id);
+  const known = putOff?.find((p) => p.profileId === profile.id)?.exerciseIds ?? new Set<Id>();
   // Those of this step the person has already, done or planned.
   const had = anchors.filter(
     (s: PlannedSession) =>
@@ -89,6 +99,13 @@ export function withWorkouts(
     const built = buildWorkout(template, exercises, knowledgeRules, recent, {
       seed: seedOf(`${turn.path.id} ${turn.since} ${day.on} ${had + i}`),
       level: profile.level,
+      // Without a place in it, a day found here is at home; on a day away nothing is to hand.
+      owned: gearAt({ start: day.on, placeId: day.offer?.session.placeId }, gear, places, profile),
+      history: historyFor(
+        { profileId: profile.id, start: `${day.on}T${day.time}` },
+        { sessions: anchors, logs, putOff: known },
+        exercises,
+      )(template),
     });
     if (built.exerciseIds.length === 0) return day;
     recent.unshift(built.exerciseIds);

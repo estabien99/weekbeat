@@ -765,6 +765,8 @@ export interface SessionWorkout {
   reps?: number[];
   /** Rounds the person counted. */
   rounds?: number;
+  /** Exercises the person swapped for others in this session (#357). */
+  swapped?: Id[];
 }
 
 /**

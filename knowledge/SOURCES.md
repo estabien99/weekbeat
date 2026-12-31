@@ -203,3 +203,12 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   (`who-start-small`), the easy week comes after five weeks of strength (`deload-strength`, expert consensus). Ours, not
   sourced: how many weeks a plan has, 15, 25 and 40 minutes, which workouts take turns, and growing by a longer workout
   instead of by a percentage (`progression-no-proven-cap`: there is no proven weekly limit).
+- **Gear in workouts against the clock (#357, 31.12.2026):** the EMOM study did two of its four exercises with weights
+  (`emom-four-exercises`); no source found gives repetitions for an AMRAP with a kettlebell, dumbbells or a band. Ours, not
+  sourced: using them there with the same small numbers, one kind of gear at a time, none for beginners, and none in Tabata
+  and other bouts done as hard as possible.
+- **History in the mix (#357, 31.12.2026):** ours, not sourced: other muscles first against the clock after a workout or a
+  vigorous activity the day before; exercises swapped or left out twice come last until they are done again; the smallest
+  sourced repetitions after an AMRAP with one or two counted rounds. History never adds sessions, sets or repetitions.
+- **A workout for right now (#357, 31.12.2026):** ours, not sourced: which workout is offered for how many minutes. The
+  lengths against the clock stay the sourced ones, and those come only where `hard-sessions-two` leaves room.
