@@ -229,6 +229,13 @@ async function numberFor(
   return goal;
 }
 
+/** Whether the set list still belongs to the goal after a change. */
+const keepsSongs = (old: Aim | undefined, d: AimDraft): boolean =>
+  !!old?.songs &&
+  old.kind === d.kind &&
+  (d.kind !== 'skill' || old.journeyId === d.journeyId) &&
+  ((d.kind !== 'sport' && d.kind !== 'day') || old.activityTypeId === d.activityTypeId);
+
 /**
  * Puts what the form says in front: a new goal, or changes to `old`. A sport joins what the person likes, a skill starts
  * its steps, a number starts to count. No session moves, and the weekly goal stays.
@@ -281,6 +288,8 @@ export async function saveAim(
         ...(about ? { activityTypeId: about } : {}),
         ...(journey ? { journeyId: journey.id } : {}),
         ...(number ? { collectId: number.id } : {}),
+        // Another kind of goal, sport or skill needs other songs; a new amount keeps those that are done (#347).
+        ...(keepsSongs(adopted, d) ? { songs: adopted!.songs! } : {}),
         ...(kind === 'day' ? keeps : {}),
       },
       today,

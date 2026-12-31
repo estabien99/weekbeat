@@ -14,6 +14,7 @@ import { mondayIso } from '../trackData.ts';
 import { useDateText } from '../useDateText.ts';
 import { isPlain } from '../plain.ts';
 import { AimBars } from './AimBars.tsx';
+import { SetLine } from './SetLine.tsx';
 
 /** The goal in front, on top of "Heute", "Woche" and "Entdecken" (#288): one line, one tap to change it. */
 export function AimLine({
@@ -105,6 +106,14 @@ export function AimLine({
           {!due && stands && <p className="small aim-stands">{stands}</p>}
         </>
       )}
+      {/* Nothing to play during a pause or while the self-check says no, and an old week keeps its own story. */}
+      {aim &&
+        facts &&
+        only !== 'bars' &&
+        !due &&
+        !resting &&
+        !healthHold(profile) &&
+        weekStart >= mondayIso(new Date()) && <SetLine {...{ aim, profile, today, weekStart, facts }} offer={toWeek} />}
       <AimBars onOpen={onBar} bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
       {ownDates && !calm && (
         <p className="small">

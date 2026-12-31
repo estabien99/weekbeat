@@ -6,6 +6,8 @@
 
 import {
   AIM_KINDS,
+  SONG_KINDS,
+  SONG_UNITS,
   SNACK_PARTS,
   EFFORTS,
   ACTIVITY_CATEGORIES,
@@ -211,6 +213,33 @@ const bigGoal = obj({
   from: obj({ distanceKm: positive, durationMin: positive }),
   since: isoDate,
 });
+const songBase = { id: nonEmpty, kind: str, mine: opt(isTrue) };
+/** A small goal of a set list (#347): the check picks the schema by `kind`. */
+const songs: Record<string, Check> = {
+  total: obj({
+    ...songBase,
+    target: wholeFrom1,
+    unit: oneOf(...SONG_UNITS),
+    exerciseId: opt(nonEmpty),
+    activityTypeId: opt(nonEmpty),
+  }),
+  once: obj({ ...songBase, target: positive, activityTypeId: nonEmpty }),
+  weeks: obj({
+    ...songBase,
+    target: wholeFrom1,
+    per: opt(wholeFrom1),
+    both: opt(isTrue),
+    activityTypeId: opt(nonEmpty),
+  }),
+  step: obj({ ...songBase, stepId: nonEmpty }),
+  own: obj({ ...songBase, text: nonEmpty, doneOn: opt(isoDate) }),
+};
+const song: Check = (v, p) => {
+  const kind = v && typeof v === 'object' ? (v as Record<string, unknown>).kind : undefined;
+  const check = typeof kind === 'string' && Object.hasOwn(songs, kind) ? songs[kind] : undefined;
+  return check ? check(v, p) : fail(`${p}.kind`, `expected one of ${SONG_KINDS.join(', ')}`);
+};
+
 const aimShape = {
   id: nonEmpty,
   kind: oneOf(...AIM_KINDS),
@@ -222,6 +251,7 @@ const aimShape = {
   activityTypeId: opt(nonEmpty),
   journeyId: opt(nonEmpty),
   collectId: opt(nonEmpty),
+  songs: opt(arr(song)),
   bigGoal: opt(bigGoal),
 };
 

@@ -14,14 +14,17 @@ import {
   missingIn,
   saveAim,
   type AimDraft,
+  type AimFacts,
 } from '../aim.ts';
 import { BIG_GOAL_HASH } from '../bigGoal.ts';
 import { AimFields } from '../components/AimFields.tsx';
+import { SetList } from '../components/SetList.tsx';
 import { SkillDays } from '../components/SkillDays.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { db } from '../db.ts';
 import { errorText } from '../errorText.ts';
 import { loadJourneyData } from '../journeyData.ts';
+import { followGoal, hasSetList } from '../setList.ts';
 import { useDateText } from '../useDateText.ts';
 
 /** "Dein Ziel" (#288): the one in front, those that wait, and those that are over. Changing it moves no session. */
@@ -39,6 +42,7 @@ export function AimPage({ profile }: { profile: Profile }) {
     async () => ({
       logs: await db.loggedActivities.where('profileId').equals(profile.id).toArray(),
       ...(await loadJourneyData(profile.id)),
+      snacks: await db.plannedSnacks.where('profileId').equals(profile.id).toArray(),
     }),
     [profile.id],
   );
@@ -75,6 +79,29 @@ export function AimPage({ profile }: { profile: Profile }) {
   const waiting = [...(next ? [next] : []), ...(profile.waitingAims ?? [])];
   const past = [...(profile.pastAims ?? [])].reverse();
   const asks = !aim || open;
+  /** The small goals come first; changing the goal itself waits below them. */
+  const withSongs = !open && hasSetList(aim) && due !== 'over' && due !== 'reached';
+  const acts = aim && (
+    <div className="actions">
+      <button type="button" className={withSongs ? 'ghost' : 'cta'} onClick={() => setOpen('new')}>
+        {t(aim.kind === 'open' ? 'aim.choose' : 'aim.other')}
+      </button>
+      {aim.kind !== 'open' && (
+        <>
+          <button type="button" className="ghost" onClick={() => setOpen('change')}>
+            {t('aim.adjust')}
+          </button>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => void act(async () => endAim(db, profile.id, (await own(aim)).id, today), t('aim.ended'))}
+          >
+            {t('aim.end')}
+          </button>
+        </>
+      )}
+    </div>
+  );
   return (
     <section className="stack" aria-labelledby="aim-title">
       <div className="page-head">
@@ -98,7 +125,7 @@ export function AimPage({ profile }: { profile: Profile }) {
             <p key={x}>{x}</p>
           ))}
           {due && <p>{t(`aim.ask.${due}`)}</p>}
-          <p className="muted">{t(`aim.does.${aim.kind}`)}</p>
+          {!withSongs && <p className="muted">{t(`aim.does.${aim.kind}`)}</p>}
           {aim.kind === 'skill' && aim.journeyId && due !== 'reached' && (
             <SkillDays
               profile={profile}
@@ -112,33 +139,24 @@ export function AimPage({ profile }: { profile: Profile }) {
               <a href={BIG_GOAL_HASH}>{t(profile.bigGoal ? 'aim.toWay' : 'aim.addDistance')}</a>
             </p>
           )}
-          <div className="actions">
-            <button type="button" className="cta" onClick={() => setOpen('new')}>
-              {t(aim.kind === 'open' ? 'aim.choose' : 'aim.other')}
-            </button>
-            {aim.kind !== 'open' && (
-              <>
-                <button type="button" className="ghost" onClick={() => setOpen('change')}>
-                  {t('aim.adjust')}
-                </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  onClick={() =>
-                    void act(async () => endAim(db, profile.id, (await own(aim)).id, today), t('aim.ended'))
-                  }
-                >
-                  {t('aim.end')}
-                </button>
-              </>
-            )}
-          </div>
+          {!withSongs && acts}
         </article>
+      )}
+      {withSongs && (
+        <>
+          <SetList key={`${aim.id} ${!!aim.songs}`} {...{ aim, profile, facts, own }} onSay={say} />
+          <section className="card stack" aria-labelledby="aim-turn">
+            <h3 id="aim-turn">{t('aim.turn')}</h3>
+            <p className="muted">{t(`aim.does.${aim.kind}`)}</p>
+            {acts}
+          </section>
+        </>
       )}
       {asks && (
         <AimForm
           key={open ?? 'first'}
           profile={profile}
+          facts={facts}
           today={today}
           old={open === 'change' ? aim : undefined}
           front={open === 'new' && aim && aim.kind !== 'open' ? title(aim) : undefined}
@@ -210,6 +228,7 @@ export function AimPage({ profile }: { profile: Profile }) {
 
 function AimForm({
   profile,
+  facts,
   today,
   old,
   front,
@@ -219,6 +238,7 @@ function AimForm({
   onCancel,
 }: {
   profile: Profile;
+  facts: AimFacts;
   today: string;
   /** The goal that is changed; without one it is a new one. */
   old?: Aim;
@@ -250,6 +270,7 @@ function AimForm({
     }
     try {
       await saveAim(db, profile.id, draft, today, { old, before });
+      if (old) await followGoal(db, profile.id, today, facts);
       onSaved();
     } catch (err) {
       setError(errorText(t, err));

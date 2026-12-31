@@ -3562,6 +3562,104 @@ button.fork-choice[aria-pressed='true'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
   gap: 12px;
 }
+.songs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.songs > li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 6px;
+}
+.songs > li > div {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.songs > .now {
+  outline: 2px solid var(--mark);
+}
+.songs .song-now {
+  font-weight: 700;
+}
+/* One pad per small goal, filled from the bottom as it gets done; the words beside it say the same. */
+.song-pad {
+  width: 44px;
+  height: 44px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  background: linear-gradient(to top, var(--mark) calc(var(--part, 0) * 100%), transparent 0);
+}
+.song-pad.later {
+  border-style: dashed;
+}
+.song-pad.finale {
+  border-radius: 50%;
+}
+.songs.editing > li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.songs.editing input {
+  max-width: 8em;
+}
+.song-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.song-add input {
+  flex: 1 1 10em;
+  min-width: 0;
+}
+.set-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 44px;
+}
+.set-line > span:last-child {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.set-pads {
+  display: flex;
+  gap: 4px;
+}
+.set-pads .song-pad {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+.set-line .set-fresh {
+  text-decoration: none;
+}
+.song-for {
+  margin: 0;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .songs .song-pad.done {
+    animation: star-pop 0.5s ease-out;
+  }
+}
+.set-offer {
+  margin: 0;
+}
+.set-offer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .aim-offer {
   display: flex;
   flex-wrap: wrap;

@@ -5515,6 +5515,84 @@ for (const lang of ['de', 'en'] as const) {
     await expect(page).toHaveURL(/#\/orte$/);
   });
 
+  test(`a set list on the way to the goal: suggested, taken, changed, played and an encore (${lang})`, async ({
+    page,
+  }, info) => {
+    const check = async (name: string) => {
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, name, info.project.name, lang);
+    };
+    await quickSetup(page, lang);
+    const alex = await firstRow<{ id: string }>(page, 'profiles');
+    const run = { profileId: alex.id, activityTypeId: 'jogging', durationMin: 40, distanceKm: 6, source: 'manual' };
+    const runs = (days: string[]) => days.map((on) => ({ ...run, id: on, start: `${on}T18:00` }));
+    await seed(page, {
+      profiles: [
+        {
+          ...alex,
+          hobbies: ['jogging', 'weight-training'],
+          aim: { id: 'n', kind: 'number', since: '2026-11-02', collectId: 'c' },
+          collectGoals: [
+            { id: 'c', kind: 'total', unit: 'km', target: 100, since: '2026-11-02', activityTypeIds: ['jogging'] },
+          ],
+        },
+      ],
+      loggedActivities: runs(['2026-11-10', '2026-11-12']),
+    });
+
+    // Heute leads to the suggestion; nothing counts before it is taken.
+    await tab(page, t.nav.today).click();
+    await page.getByRole('link', { name: t.setList.offer.music }).click();
+    const list = page.locator('.set-list');
+    await expect(list.getByRole('heading', { name: t.setList.title.music })).toBeVisible();
+    await check('41m-set-list-offer');
+    await list.getByRole('button', { name: t.setList.take }).click();
+    await expect(list.locator('.songs > .now')).toHaveCount(1);
+
+    // Another amount and one in their own words.
+    await list.getByRole('button', { name: t.setList.edit, exact: true }).click();
+    await list.locator('.songs input').first().fill('0');
+    await list.getByRole('button', { name: t.common.save, exact: true }).click();
+    await expect(list.getByRole('alert')).toHaveText(t.errors.collectTarget);
+    await list.locator('.songs input').first().fill('12');
+    await list.getByLabel(t.setList.own).fill('Stadtlauf');
+    await check('41n-set-list-edit');
+    await list.getByRole('button', { name: t.common.save, exact: true }).click();
+    await expect(list.locator('.songs > li').first()).toContainText('12');
+    await list.getByRole('button', { name: t.setList.tickLabel.replace('{{name}}', 'Stadtlauf') }).click();
+    await expect(list.getByRole('button', { name: /Stadtlauf/ })).toHaveCount(0);
+    await check('41o-set-list');
+
+    // A run this week finishes the first song; every page says so in the same line.
+    const planned = { profileId: alex.id, activityTypeId: 'jogging', durationMin: 40, status: 'accepted' };
+    await seed(page, {
+      loggedActivities: runs(['2026-11-16']),
+      plannedSessions: [{ ...planned, id: 'w', start: '2026-11-18T18:00', why: { de: 'x', en: 'x' } }],
+    });
+    await tab(page, t.nav.today).click();
+    // Today's session says which small goal it counts for.
+    await expect(page.locator('.song-for')).toContainText(lang === 'de' ? '3 Wochen mit Joggen' : '3 weeks with');
+    await expect(page.locator('.set-line .set-fresh').first()).toContainText('Stadtlauf');
+    await check('41p-set-list-today');
+    await tab(page, t.nav.week).click();
+    await expect(page.locator('.set-line')).toHaveCount(1);
+    await shot(page, '41q-set-list-week', info.project.name, lang);
+    await tab(page, t.nav.path).click();
+    await expect(page.locator('.set-line')).toHaveCount(1);
+    await shot(page, '41r-set-list-discover', info.project.name, lang);
+
+    // All played: an encore brings new ones.
+    const me = await firstRow<{ aim: object }>(page, 'profiles');
+    const songs = [{ id: 'x', kind: 'own', text: 'Stadtlauf', doneOn: '2026-11-17' }];
+    await seed(page, { profiles: [{ ...me, aim: { ...me.aim, songs } }] });
+    await page.goto('/#/mein-ziel');
+    await expect(list).toContainText(t.setList.all.music);
+    await list.getByRole('button', { name: t.setList.encore.music }).click();
+    await expect(list.locator('.songs > .now')).toHaveCount(1);
+  });
+
   test(`a goal in the person's own size: the amount, what it means for a week, and days for a skill (${lang})`, async ({
     page,
   }, info) => {
