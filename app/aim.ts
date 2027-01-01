@@ -300,7 +300,7 @@ export async function saveAim(
     if (sport) await addHobby(db, profileId, sport);
     const journey = kind === 'skill' ? journeys.find((j) => j.id === d.journeyId) : undefined;
     if (journey && old?.journeyId !== journey.id)
-      await plugInJourney(db, profileId, journey.id, today, rhythmPathOf(journey));
+      await plugInJourney(db, profileId, journey.id, today, rhythmPathOf(journey, profile.hobbies));
     if (journey && markStep(journey))
       await setMark(db, profileId, journey.id, d.mark?.trim() ? typedAmount(d.mark) : undefined);
     const counted = profile.collectGoals?.find((g) => g.id === old?.collectId);

@@ -334,6 +334,27 @@ describe('pathProgress: harder variants, chosen exercises and activities', () =>
     });
   });
 
+  it('meets a block step by its weeks as well, whichever comes first (#398)', () => {
+    const path = onePath({
+      kind: 'block',
+      exerciseIds: ['glute-bridge'],
+      or: { kind: 'days', categories: ['strength'], days: 1, weeks: 2 },
+    });
+    const one = entry({ start: '2026-12-01T18:00', activityTypeId: 'bodyweight-moderate' });
+    const two = entry({ start: '2026-12-09T18:00', activityTypeId: 'bodyweight-moderate' });
+    expect(runPath(path, [one], '2026-12-10').steps[0]).toMatchObject({
+      state: 'now',
+      weeksMet: 1,
+      thisWeek: { done: 0, target: 1 },
+    });
+    expect(runPath(path, [one, two], '2026-12-10').steps[0]).toMatchObject({ state: 'done', doneOn: '2026-12-09' });
+    const bridge = block({ id: 'g', exerciseId: 'glute-bridge', retest: { on: '2026-12-03', reps: 7 } });
+    expect(runPath(path, [one, two], '2026-12-10', { blocks: [bridge] }).steps[0]).toMatchObject({
+      state: 'done',
+      doneOn: '2026-12-03',
+    });
+  });
+
   it('counts only the named activities for a days goal with activityIds', () => {
     const path = onePath({ kind: 'days', activityIds: ['yoga'], days: 1, weeks: 1 });
     // Stretching is mobility too, but not yoga; a yoga day in the week before the enrollment does not count.

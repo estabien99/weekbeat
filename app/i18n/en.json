@@ -248,6 +248,7 @@
       "skill": "In a retest of “{{exercise}}” (or a harder variant), do one clean repetition more than in the start test.",
       "blockWith": "Finish one practice block with one of these exercises: {{exercises}}. Test at the start, retest after 2–4 weeks.",
       "or": " or ",
+      "orWeeks": "Or this way:",
       "impact": "an activity with impact",
       "minutesOf": "Reach {{minutes}} minutes of {{what}} a week (moderate counts once, vigorous twice), in {{weeks}}."
     },

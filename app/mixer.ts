@@ -44,6 +44,7 @@ import {
   type Profile,
   type WayWeek,
   type YearGoal,
+  weeklyGoalOf,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 import { journeys } from '../exercises/journeys/index.ts';
@@ -407,7 +408,8 @@ export function mixerOf(input: MixerInput): Mixer {
       name: path.name,
       ...(path.kind === 'plan' ? { weeks: { n: planWeek(progress), of: planLength(path) } } : {}),
     });
-    const step = progress.current === undefined ? undefined : progress.steps[progress.current]!.step.goal;
+    const open = progress.current === undefined ? undefined : progress.steps[progress.current]!.step.goal;
+    const step = open && (weeklyGoalOf(open) ?? open);
     if (!step) continue;
     for (const s of sports) if (feedsStep(s, step)) wires.push([`sport:${s.id}`, id]);
     if (step.kind === 'micro') wires.push(['mini', id]);

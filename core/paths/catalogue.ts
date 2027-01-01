@@ -24,7 +24,8 @@ export const PATHS: readonly Path[] = [
       {
         id: 'first-block',
         title: { de: 'Ein Übungsblock', en: 'One practice block' },
-        goal: { kind: 'block' },
+        // Two weeks with one strength day do as well: weeks of our own on the way to the two days (knowledge/SOURCES.md).
+        goal: { kind: 'block', or: { kind: 'days', categories: ['strength'], days: 1, weeks: 2 } },
         ruleIds: ['acsm-sets-per-exercise', 'acsm-effort-reps-in-reserve'],
       },
       {
@@ -63,6 +64,7 @@ export const PATHS: readonly Path[] = [
         goal: {
           kind: 'block',
           exerciseIds: ['glute-bridge', 'bird-dog', 'superman', 'lunge', 'reverse-lunge', 'prisoner-squat'],
+          or: { kind: 'days', categories: ['strength'], days: 1, weeks: 2 },
         },
         ruleIds: ['complement-mtb-overuse', 'acsm-sets-per-exercise', 'acsm-effort-reps-in-reserve'],
       },

@@ -111,7 +111,8 @@ export async function plugIn(
     let pad: string;
     if (record.kind === 'journey') {
       const journeyId = record.journey.id;
-      await plugInJourney(db, profileId, journeyId, today, rhythmPathOf(record.journey));
+      const hobbies = (await db.profiles.get(profileId))?.hobbies ?? [];
+      await plugInJourney(db, profileId, journeyId, today, rhythmPathOf(record.journey, hobbies));
       const others = runs.map((r) => r.journeyId).filter((id) => id !== journeyId);
       freed = await freeDays(profileId, (all) => others.flatMap((id) => comingSnacks(all, id, today)));
       if (when) added = await putOnDays(profileId, when, journeyId);
@@ -177,7 +178,7 @@ export function plugNotes(
     ];
   }
   const known = runs.some((r) => r.journeyId === record.journey.id);
-  const brings = !known && !running() && pathById(rhythmPathOf(record.journey));
+  const brings = !known && !running() && pathById(rhythmPathOf(record.journey, profile.hobbies) ?? '');
   const rests = learning && learning.id !== record.journey.id ? learning : undefined;
   return [
     ...(known ? [t('mixer.resumes')] : []),

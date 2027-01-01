@@ -4,11 +4,13 @@ import { exerciseLibrary } from '../exercises/index.ts';
 import { activityCatalogue } from '../knowledge/index.ts';
 
 /** What a path's step asks for, in one sentence. */
-export function pathGoalText(t: TFunction, lang: Lang, { goal: g }: PathStep): string {
+export function pathGoalText(t: TFunction, lang: Lang, { goal: g }: Pick<PathStep, 'goal'>): string {
   const exerciseName = (id: string) => exerciseLibrary.find((e) => e.id === id)?.name[lang] ?? id;
   if (g.kind === 'block') {
-    if (!g.exerciseIds?.length) return t('path.goal.block');
-    return t('path.goal.blockWith', { exercises: g.exerciseIds.map(exerciseName).join(', ') });
+    const block = g.exerciseIds?.length
+      ? t('path.goal.blockWith', { exercises: g.exerciseIds.map(exerciseName).join(', ') })
+      : t('path.goal.block');
+    return g.or ? `${block} ${t('path.goal.orWeeks')} ${pathGoalText(t, lang, { goal: g.or })}` : block;
   }
   if (g.kind === 'skill') {
     return t('path.goal.skill', { exercise: exerciseName(g.exerciseId) });

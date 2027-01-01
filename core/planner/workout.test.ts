@@ -39,6 +39,23 @@ describe('built-in workouts in the plan', () => {
     expect(new Set(c)).not.toEqual(new Set(b));
   });
 
+  it('plans no standing workout for people with a wheelchair sport, also on a strength path (#398)', () => {
+    const sits = profile({ hobbies: ['wheeling'], goals: [{ kind: 'sessions', target: 3 }] });
+    const pathFocus = [
+      {
+        profileId: sits.id,
+        pathName: { de: 'x', en: 'x' },
+        step: 1,
+        steps: 4,
+        categories: ['strength' as const],
+        days: 2,
+      },
+    ];
+    const plan = planWeek(input({ ...base, profiles: [sits], pathFocus }));
+    expect(plan.proposals.length).toBeGreaterThan(0);
+    expect(new Set(plan.proposals.map((x) => x.session.activityTypeId))).toEqual(new Set(['wheeling']));
+  });
+
   it('names the workout and the WHO strength day in the why line', () => {
     const [first, second] = workouts(planWeek(input({ ...base, profiles: [plain] })));
     expect(first!.session.why.de).toMatch(/^Ganzkörper-Kraft am Montag: Krafttag 1 von 2, wie die WHO empfiehlt/);

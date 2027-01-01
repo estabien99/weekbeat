@@ -248,6 +248,7 @@
       "skill": "Schaffe beim Wiedertest von „{{exercise}}“ (oder einer schwereren Variante) eine saubere Wiederholung mehr als beim Starttest.",
       "blockWith": "Mache einen Übungsblock mit einer dieser Übungen fertig: {{exercises}}. Test am Anfang, Wiedertest nach 2–4 Wochen.",
       "or": " oder ",
+      "orWeeks": "Oder so:",
       "impact": "eine Aktivität mit Stoßbelastung",
       "minutesOf": "Komme auf {{minutes}} Minuten {{what}} pro Woche (mittel zählt einfach, intensiv doppelt), in {{weeks}}."
     },

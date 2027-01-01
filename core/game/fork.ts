@@ -28,16 +28,21 @@ export function forkRhythm(
   const path = paths.find((p) => p.id === journey.fork?.rhythm.pathId);
   const step = path?.steps.find((s) => s.id === journey.fork?.rhythm.stepId);
   if (!path || !step || !('weeks' in step.goal)) return undefined;
-  const own = enrollments.filter((e) => e.profileId === input.profile.id && e.pathId === path.id);
+  // Another path with the very same step keeps its weeks too, such as the one for mountain bikers (#398).
+  const same = (p: Path) =>
+    p.steps.some((s) => s.id === step.id && JSON.stringify(s.goal) === JSON.stringify(step.goal));
+  const holds = new Map(paths.filter(same).map((p) => [p.id, p]));
+  const own = enrollments.filter((e) => e.profileId === input.profile.id && holds.has(e.pathId));
+  const walked = own.find((e) => !e.endedOn);
   const kept = own.map(
     (enrollment) =>
       pathProgress({ ...rest, enrollment, path: { ...path, steps: [step] }, blocks: [] }).steps[0]?.weeksMet ?? 0,
   );
   const weeksMet = Math.max(0, ...kept);
   return {
-    path,
+    path: (walked && holds.get(walked.pathId)) ?? path,
     step,
-    walking: own.some((e) => !e.endedOn),
+    walking: !!walked,
     weeksMet,
     weeks: step.goal.weeks,
     met: weeksMet >= step.goal.weeks,

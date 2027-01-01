@@ -839,6 +839,10 @@ for (const lang of ['de', 'en'] as const) {
         })
         .click();
       await expect(pathCard.locator('.node.now')).toHaveCount(1);
+      // Two weeks with a strength day meet the block step as well (#398).
+      await pathCard.getByRole('button', { name: lang === 'de' ? 'Ein Übungsblock' : 'One practice block' }).click();
+      await expect(pathCard).toContainText(t.path.goal.orWeeks);
+      await shot(page, '10-path-block-step', project, lang);
       // The current step is the week's quest on the game card (no points for it).
       await tab(page, t.nav.me).click();
       await expect(page.locator('.card.game')).toContainText(
@@ -7488,11 +7492,11 @@ for (const lang of ['de', 'en'] as const) {
     await card.getByText(t.journey.all.replace('{{count}}', '31')).click();
     await card.getByRole('button', { name, exact: true }).click();
     // The matching weekly rhythm comes with the journey; the Pfad shows both as one.
-    const balance = lang === 'de' ? 'Ausgleich zum MTB' : 'Balance for mountain biking';
+    const balance = lang === 'de' ? 'Kraft-Grundlagen' : 'Strength basics';
     await expect(card).toContainText(t.journey.withRhythm.replace('{{name}}', balance));
     await card.getByRole('button', { name: t.journey.start.replace('{{name}}', name), exact: true }).click();
     await expect(card.getByRole('button', { name: t.snack.plan, exact: true })).toBeVisible();
-    expect(await firstRow(page, 'pathEnrollments')).toMatchObject({ pathId: 'mtb-balance' });
+    expect(await firstRow(page, 'pathEnrollments')).toMatchObject({ pathId: 'strength-basics' });
     await tab(page, t.nav.path).click();
     await showSkill(page);
     await expect(page.getByRole('region', { name: squat.name[lang], exact: true })).toContainText(balance);

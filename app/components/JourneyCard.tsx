@@ -102,6 +102,7 @@ export function JourneyCard({
   const world = usePathWorld(profile);
   if (!data || !world) return null;
   const walking = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind);
+  const brings = pathById(rhythmPathOf(journey, profile.hobbies) ?? '');
 
   const run = data.runs.find((r) => r.journeyId === journey.id);
   // Before the start the map shows where it would begin.
@@ -526,8 +527,8 @@ export function JourneyCard({
                 blocks={data.blocks}
               />
             )}
-            {!run && !paused && !walking && (
-              <p className="muted">{t('journey.withRhythm', { name: pathById(rhythmPathOf(journey))?.name[lang] })}</p>
+            {!run && !paused && !walking && brings && (
+              <p className="muted">{t('journey.withRhythm', { name: brings.name[lang] })}</p>
             )}
             {run?.resting && !paused && <p className="muted">{t('journey.resting')}</p>}
             {run && paused && <p className="muted">{t('journey.paused')}</p>}
@@ -541,7 +542,9 @@ export function JourneyCard({
                 <button
                   type="button"
                   onClick={() =>
-                    void save(() => startJourney(db, profile.id, journey.id, today, rhythmPathOf(journey)))
+                    void save(() =>
+                      startJourney(db, profile.id, journey.id, today, rhythmPathOf(journey, profile.hobbies)),
+                    )
                   }
                 >
                   {t('journey.start', { name: journey.name[lang] })}

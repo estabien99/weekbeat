@@ -79,6 +79,15 @@ describe('forkRhythm', () => {
     expect(left).toMatchObject({ walking: true, met: true });
   });
 
+  it('keeps the weeks of the MTB path, which ends with the same step (#398)', () => {
+    expect(rhythm([walk({ pathId: 'mtb-balance' })], twoWeeks)).toMatchObject({
+      path: { id: 'mtb-balance' },
+      walking: true,
+      met: true,
+    });
+    expect(rhythm([walk({ pathId: 'stay-flexible' })], twoWeeks)).toMatchObject({ walking: false, met: false });
+  });
+
   it("ignores other people's training", () => {
     expect(
       rhythm(
