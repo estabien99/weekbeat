@@ -2,6 +2,8 @@
 export const ME_HASH = '#/ich';
 /** "Ich", opened at the settings. */
 export const SETTINGS_HASH = `${ME_HASH}/einstellungen`;
+/** "Ich", opened at the audience (#395). */
+export const AUDIENCE_HASH = `${ME_HASH}/publikum`;
 export const ME_PARTS = [
   'health',
   'mix',

@@ -511,6 +511,12 @@ export async function setHumour(db: WeekbeatDB, id: Id, humour: Humour): Promise
   await db.profiles.update(id, { humour });
 }
 
+/** Whether the person wants an audience (#395); what it has seen stays, so it is the same one when it comes back. */
+export async function setAudience(db: WeekbeatDB, id: Id, on: boolean): Promise<void> {
+  if (!(await db.profiles.get(id))) throw new ValidationError('profile', 'Unknown profile');
+  await db.profiles.update(id, { audience: on ? undefined : false });
+}
+
 /** The genre of the person's journey song; it changes only how the song sounds. */
 export async function setGenre(db: WeekbeatDB, id: Id, genre: Genre): Promise<void> {
   if (!GENRES.includes(genre)) throw new ValidationError('genre', 'Unknown genre');

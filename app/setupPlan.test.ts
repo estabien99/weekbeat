@@ -443,7 +443,7 @@ describe('saveSetup', () => {
     expect((await saved({ regular: true })).level).toBe('intermediate');
     const plain = await saved({ autoPlan: true, mode: 'simple' });
     expect(plain).toMatchObject({ autoPlan: true, game: { enabled: false } });
-    expect(humourOf(plain)).toBe('off');
+    expect(humourOf(plain)).toBe('light');
     expect(await saved({ mode: 'hand' })).toMatchObject({ game: { enabled: true }, style: 'personal' });
   });
 

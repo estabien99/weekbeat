@@ -20,6 +20,7 @@ import { HomeAssistantCard } from '../components/HomeAssistantCard.tsx';
 import { GoogleCalendarCard } from '../components/GoogleCalendarCard.tsx';
 import { GarminCard } from '../components/GarminCard.tsx';
 import { LookCard } from '../components/LookCard.tsx';
+import { AudienceSwitch } from '../components/AudienceSwitch.tsx';
 import { HumourCard } from '../components/HumourCard.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import { GearCard } from '../components/GearCard.tsx';
@@ -109,6 +110,7 @@ export function Settings({
         <>
           {household && <GameSettings mode={household.gameMode} profiles={profiles} active={active} />}
           <HumourCard profiles={profiles} />
+          <AudienceSwitch profiles={profiles} />
         </>
       ) : (
         <>

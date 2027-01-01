@@ -182,9 +182,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 34: workouts of planned sessions may carry `swapped` (#357).
  * 35: profiles may carry `hobbyHistory` (#373).
  * 36: profiles may carry `sickSince` (#388).
+ * 37: profiles may carry `audience` (#395).
  * Older files still import.
  */
-export const EXPORT_VERSION = 36;
+export const EXPORT_VERSION = 37;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { toIsoDate, type Profile } from '../../core/index.ts';
+import { AudienceCard } from '../components/AudienceCard.tsx';
 import { GameCard } from '../components/GameCard.tsx';
 import { MovementCard } from '../components/MovementCard.tsx';
 import { MeLinks } from '../components/MeLinks.tsx';
@@ -35,7 +36,10 @@ export function Me({ profiles, active, settings }: { profiles: Profile[]; active
             {isPlain(active) ? (
               <PlainProgress profile={active} today={today} />
             ) : (
-              <GameCard profile={active} today={today} />
+              <>
+                <GameCard profile={active} today={today} />
+                <AudienceCard profile={active} today={today} />
+              </>
             )}
             <MovementCard profile={active} now={new Date()} />
           </>

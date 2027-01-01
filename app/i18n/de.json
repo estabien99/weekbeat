@@ -2601,10 +2601,25 @@
       "cheeky": ["Ohne Pause wäre es nur Lärm."]
     },
     "rest": {
-      "light": ["Heute spielt das Sofa die Hauptrolle.", "Stille ist auch ein Takt."],
+      "light": [
+        "Heute spielt das Sofa die Hauptrolle.",
+        "Stille ist auch ein Takt.",
+        "Heute ist Umbaupause auf der Bühne.",
+        "Die Instrumente schlafen noch.",
+        "Schön leise hier.",
+        "Heute gibt es nur ein Solo: für die Kaffeemaschine.",
+        "Der Vorhang bleibt zu. Dahinter liegt jemand.",
+        "Die Verstärker sind aus. Das Brummen bin ich."
+      ],
       "cheeky": [
         "Heutiges Workout: Fernbedienung, drei Sätze.",
-        "Bitte nicht stören, hier wird professionell nichts getan."
+        "Bitte nicht stören, hier wird professionell nichts getan.",
+        "Endlich. Ich habe dir die Mitte freigehalten.",
+        "Ich habe heute viel vor. Nichts davon im Stehen.",
+        "Liegen bleiben. Das ist ein Profi am Werk.",
+        "Das Sofa hat angerufen. Es hat dich vermisst.",
+        "Heute führt die Decke Regie.",
+        "Ich übe heute den langen Ton: Chrrr."
       ]
     },
     "sunday": {
@@ -3976,5 +3991,202 @@
     "tap": "Tipp auf den Sport, dann steht er in deiner Woche. Die Zeit kannst du danach ändern.",
     "tapDone": "Tipp auf den Sport, dann zählt er. Die Zeit kannst du danach ändern.",
     "gone": "Wieder rausgenommen."
+  },
+  "fans": {
+    "title": "Dein Publikum",
+    "text": "Für jede aktive Woche kommt ein Fan dazu, manche auch zu besonderen Anlässen. Niemand geht wieder.",
+    "count_one": "{{count}} Fan",
+    "count_other": "{{count}} Fans",
+    "waiting": "Noch unterwegs",
+    "goal": "Wochenziel geschafft!",
+    "applause": "Applaus!",
+    "says": "{{name}}, {{kind}}",
+    "new": "Neu im Publikum",
+    "badge": "Neues Abzeichen",
+    "open": "Publikum ansehen",
+    "off": "Publikum ausschalten",
+    "setting": {
+      "title": "Publikum",
+      "hint": "Fans kommen dazu und sagen etwas nach deinen Einheiten und an Ruhetagen. Wenn du es ausschaltest, sind sie weg. Schaltest du es wieder ein, sind alle noch da.",
+      "hintPlain": "Nach einer Einheit und an Ruhetagen sagt die Zimmerpflanze einen Satz. Gesammelt wird nichts.",
+      "on": "An",
+      "off": "Aus",
+      "silent": "Die Fans bleiben gerade still, weil der Humor aus ist."
+    },
+    "who": {
+      "gerda": {
+        "name": "Gerda",
+        "kind": "Zimmerpflanze",
+        "about": "War von Anfang an da. Kann auch nicht weg."
+      },
+      "kalle": {
+        "name": "Kalle",
+        "kind": "Möwe",
+        "about": "Hat die Setlist gefressen. Fand sie gut."
+      },
+      "toni": {
+        "name": "Toni",
+        "kind": "Specht",
+        "about": "Hält sich für deinen Schlagzeuger."
+      },
+      "heidi": {
+        "name": "Heidi",
+        "kind": "Regenwolke",
+        "about": "Bei jedem Open Air in Reihe eins."
+      },
+      "uschi": {
+        "name": "Uschi",
+        "kind": "Schnecke",
+        "about": "Ist zu deinem ersten Konzert losgekrochen. Gerade angekommen."
+      },
+      "horst": {
+        "name": "Horst",
+        "kind": "Gartenzwerg",
+        "about": "Bewacht den Bühneneingang. Mit Angel."
+      },
+      "rolf": {
+        "name": "Rolf",
+        "kind": "Rasenmäher",
+        "about": "Wollte nie Vorband sein. Jetzt ist er Fan."
+      },
+      "knut": {
+        "name": "Knut",
+        "kind": "Sofakissen",
+        "about": "Kam am ersten Tag ohne Einheit. Aus Prinzip."
+      },
+      "erna": {
+        "name": "Erna",
+        "kind": "Ente",
+        "about": "Kommt, sobald es nass wird. Textsicher."
+      },
+      "olga": {
+        "name": "Olga",
+        "kind": "Krake",
+        "about": "Probiert alles aus. Am liebsten gleichzeitig."
+      },
+      "pingu": {
+        "name": "Piet und Paul",
+        "kind": "Pinguine",
+        "about": "Kommen nur zu zweit."
+      },
+      "bruno": {
+        "name": "Bruno",
+        "kind": "Bär",
+        "about": "Hat auch lange Pause gemacht. Nennt es Winterschlaf."
+      }
+    },
+    "hints": {
+      "next": "Kommt in deiner nächsten aktiven Woche.",
+      "knut": "Kommt nach einem Tag ohne Einheit.",
+      "erna": "Mag alles, was mit Wasser zu tun hat.",
+      "olga": "Kommt, wenn du etwas Neues probierst.",
+      "pingu": "Kommen, wenn du nicht allein unterwegs bist.",
+      "bruno": "Taucht nach einer langen Pause auf."
+    },
+    "lines": {
+      "gerda": {
+        "light": [
+          "{{activity}}, erledigt. Ich habe mitgewippt. Ein Blatt.",
+          "Von mir gibt es stehende Ovationen. Immer."
+        ],
+        "cheeky": [
+          "Ich habe dich gedeckt. Die anderen Pflanzen wissen von nichts.",
+          "Großartig. Und jetzt gieß uns beide."
+        ]
+      },
+      "kalle": {
+        "light": [
+          "Ich bin nur wegen der Pommes hier. Aber das war gut.",
+          "{{activity}} schmeckt mir. Also, als Programm."
+        ],
+        "cheeky": ["Ich habe alles gesehen und danach das Programmheft gegessen.", "Stark. Isst du das noch?"]
+      },
+      "toni": {
+        "light": [
+          "{{activity}}? Ganz ohne Schlagzeug? Na gut. War schön.",
+          "Ich habe den Takt mitgeklopft. Der Baum sagt Danke."
+        ],
+        "cheeky": [
+          "Ohne mein Solo in der Mitte wäre das nichts geworden.",
+          "Ich hätte mehr geklopft. Aber ich klopfe ja immer mehr."
+        ]
+      },
+      "heidi": {
+        "light": ["Ich habe vor Freude ein bisschen getröpfelt.", "Schönes Konzert. Ich habe extra nicht geregnet."],
+        "cheeky": [
+          "Das waren Freudentränen. Nimm trotzdem einen Schirm.",
+          "Ich wollte nur kurz vorbeiziehen. Jetzt hänge ich hier."
+        ]
+      },
+      "uschi": {
+        "light": ["Moment, war das schon? Ich klatsche noch für letzte Woche.", "Sehr schön. Und gar nicht gehetzt."],
+        "cheeky": ["Ich wohne backstage. Ich habe es ja immer dabei.", "Für mich war das Lichtgeschwindigkeit."]
+      },
+      "horst": {
+        "light": [
+          "Alles ruhig am Bühneneingang. Du darfst dich feiern.",
+          "Ich verziehe keine Miene. Innerlich tanze ich."
+        ],
+        "cheeky": [
+          "Ohne Bändchen kommt hier keiner rein. Du schon.",
+          "Ich habe gelächelt. Das war schon vorher aufgemalt."
+        ]
+      },
+      "rolf": {
+        "light": ["Brumm. Das heißt: Bravo.", "Ich bin sonntags still. Für dich mache ich kurz eine Ausnahme."],
+        "cheeky": [
+          "Ich wollte mitsingen. Die Nachbarn waren dagegen.",
+          "Ich habe einen Gang hochgeschaltet. Ich habe nur einen."
+        ]
+      },
+      "knut": {
+        "light": ["Gut gemacht. Ich halte dir die Mitte frei.", "Ich war dabei. Im Liegen, aber dabei."],
+        "cheeky": [
+          "Ich habe sehr laut geschnarcht. Das ist bei mir Applaus.",
+          "Aufregend. Ich musste mich gleich hinlegen."
+        ]
+      },
+      "erna": {
+        "light": ["Quak. Das war ein Kompliment.", "Ich konnte jede Zeile mitschnattern."],
+        "cheeky": [
+          "Ich habe überall Autogramme von dir verteilt. Auf Brot.",
+          "Ich war die mit den nassen Füßen in Reihe eins."
+        ]
+      },
+      "olga": {
+        "light": ["Achtmal Applaus. Ich habe ja genug Arme.", "{{activity}}? Davon hätte ich gern acht Karten."],
+        "cheeky": [
+          "Ich winke. Und winke. Und winke. Und bin noch nicht durch.",
+          "Eine Hand fürs Popcorn, sieben für dich."
+        ]
+      },
+      "pingu": {
+        "light": ["Wir fanden es beide gut. Das ist selten.", "Wir haben uns extra schick gemacht."],
+        "cheeky": ["Paul hat geweint. Piet sagt, es war Piet.", "Wir tragen immer Frack. Aber heute mit Absicht."]
+      },
+      "bruno": {
+        "light": ["Schön, hier zu sein. Habe ich etwas verpasst?", "Ich bin extra dafür aufgewacht."],
+        "cheeky": [
+          "Ich habe drei Monate vorgeschlafen. Ich bleibe bis zur Zugabe.",
+          "Erst das Konzert, dann Honig. Oder andersherum."
+        ]
+      }
+    },
+    "plain": {
+      "light": [
+        "{{activity}}, erledigt. Das Sofa gehört dir.",
+        "Geschafft. Ich habe ein Blatt für dich gehoben.",
+        "Das war schön. Ich bin ein bisschen gewachsen.",
+        "Fertig. Jetzt ist Feierabend, auch für mich.",
+        "{{activity}} steht im Kasten."
+      ],
+      "cheeky": [
+        "Fertig, bevor die Ausrede geladen hat.",
+        "{{activity}}, erledigt. Das Sofa tut überrascht.",
+        "Ich habe zugesehen. Anstrengend, so von hier aus.",
+        "Erledigt. Und jetzt Wasser. Für uns beide.",
+        "Applaus von der Fensterbank. Die Kakteen klatschen vorsichtig."
+      ]
+    }
   }
 }

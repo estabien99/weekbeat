@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  isoWeekday,
   applyReplan,
   completeSession,
   dropBooked,
@@ -63,6 +62,8 @@ import { SickButton, SickDay } from '../components/SickCard.tsx';
 import { SpontaneousCard } from '../components/SpontaneousCard.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
+import { Applause, RestFan } from '../components/Applause.tsx';
+import { dayNumber, fansTalk } from '../audience.ts';
 import { Joke } from '../components/ui/Joke.tsx';
 import { RestartCard } from '../components/RestartCard.tsx';
 import { WeekChallenges } from '../components/WeekChallenges.tsx';
@@ -347,6 +348,7 @@ export function Today({ profile }: { profile: Profile }) {
   };
 
   const active = !held && !pausedUntil;
+  const talks = fansTalk(profile);
   const track = household && gameEnabled(profile, household.gameMode) && <TrackCard profile={profile} now={now} />;
   // One next step: an exercise to learn comes into sight once no session is left today.
   const practice = <TodayPractice profile={profile} today={today} />;
@@ -460,6 +462,8 @@ export function Today({ profile }: { profile: Profile }) {
           </div>
         ))}
 
+      {active && <Applause key={`fans ${profile.id}`} profile={profile} today={today} />}
+
       {todays.length === 0 && !held && !pausedUntil && (
         <ComingBackCard key={profile.id} profile={profile} now={now} placeName={placeName} onSaved={setMessage}>
           {planned.length > 0 ? (
@@ -471,8 +475,9 @@ export function Today({ profile }: { profile: Profile }) {
               <div>
                 <strong>{t('today.restTitle')}</strong>
                 <span className="muted">{t('today.restText')}</span>
-                <Joke text={joke(t, profile, 'rest', isoWeekday(now))} />
+                {!talks && <Joke text={joke(t, profile, 'rest', dayNumber(today))} />}
               </div>
+              {talks && <RestFan profile={profile} today={today} />}
             </div>
           ) : (
             <div className="card">

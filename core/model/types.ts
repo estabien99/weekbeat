@@ -141,6 +141,8 @@ export interface Profile {
   genre?: Genre;
   /** How much the app jokes with the person (#138); without one it is `light`. */
   humour?: Humour;
+  /** Whether fans talk and can be collected (#395); without it they are there, `false` turns them off. */
+  audience?: boolean;
   /** How the app looks for the person; without one it is `DEFAULT_LOOK`. */
   look?: Look;
   /** What the person said to patterns in their weeks (#138). The patterns themselves are derived, never stored. */

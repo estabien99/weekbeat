@@ -339,6 +339,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     health: opt(obj({ checkedOn: isoDate, flagged: bool, clearedOn: opt(isoDate) })),
     genre: opt(oneOf(...GENRES)),
     humour: opt(oneOf(...HUMOURS)),
+    audience: opt(bool),
     look: opt(look),
     patternAnswers: opt(arr(obj({ id: nonEmpty, answer: oneOf('use', 'no') }))),
     remixes: opt(
