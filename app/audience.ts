@@ -34,6 +34,9 @@ const turn = (t: TFunction, key: string, n: number, values: Record<string, unkno
   return lines[n % lines.length]!;
 };
 
+/** "Körpergewichtstraining, moderat" as somebody would say it: without what stands behind a comma or in brackets. */
+export const spoken = (name: string): string => name.replace(/\s*[,(].*$/u, '');
+
 /** Who speaks after the `n`th session, and what: every fan has a turn before one speaks again, with another line. */
 export function comment(
   t: TFunction,
@@ -44,9 +47,10 @@ export function comment(
 ): { id: FanId; text: string } | undefined {
   if (!fansTalk(profile)) return undefined;
   const tone = humourOf(profile);
-  if (isPlain(profile)) return { id: 'gerda', text: turn(t, `fans.plain.${tone}`, n, { activity }) };
+  const values = { activity: spoken(activity) };
+  if (isPlain(profile)) return { id: 'gerda', text: turn(t, `fans.plain.${tone}`, n, values) };
   const { id } = fans[n % fans.length]!;
-  return { id, text: turn(t, `fans.lines.${id}.${tone}`, Math.floor(n / fans.length), { activity }) };
+  return { id, text: turn(t, `fans.lines.${id}.${tone}`, Math.floor(n / fans.length), values) };
 }
 
 export interface News {

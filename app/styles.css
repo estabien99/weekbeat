@@ -3954,6 +3954,12 @@ button.fork-choice[aria-pressed='true'] {
   width: 3.5rem;
   height: 3.5rem;
 }
+.fan-says,
+.fan-line p,
+.applause-news p {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 /* Flat and grey: only the outline of somebody still on the way. */
 .hidden-fan {
   filter: brightness(0) invert(0.5);

@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import { FANS, OCCASION_FANS, type Fan, type LoggedActivity, type Profile } from '../core/index.ts';
 import { profile } from '../core/planner/fixtures.ts';
-import { comment, dayNumber, fansTalk, hasAudience, newsOfToday } from './audience.ts';
+import { comment, dayNumber, fansTalk, hasAudience, newsOfToday, spoken } from './audience.ts';
 import type { BadgeData } from './badges.ts';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -62,6 +62,12 @@ describe('who speaks (#395)', () => {
     const six = [0, 1, 2, 3, 4, 5].map((n) => comment(t, person(), fans, n, 'Yoga')!);
     expect(six.slice(0, 3).map((c) => c.id)).toEqual(['gerda', 'kalle', 'toni']);
     expect(new Set(six.map((c) => c.text)).size).toBe(6);
+  });
+
+  it('says the activity the way people do', () => {
+    expect(spoken('Körpergewichtstraining, moderat')).toBe('Körpergewichtstraining');
+    expect(spoken('Tanzen (z. B. Salsa, Swing)')).toBe('Tanzen');
+    expect(spoken('Yoga')).toBe('Yoga');
   });
 
   it('lets only the houseplant speak in the plain mode', () => {
