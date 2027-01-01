@@ -1,5 +1,6 @@
 import { intensityOf, intensityThresholds, matchesSuggestion } from '../knowledge.ts';
 import { goalAmount, goalCovers, goalsOfWeek, isMix, roundAmount } from '../model/goals.ts';
+import { hobbiesOfWeek } from '../model/hobbies.ts';
 import { healthHold } from '../model/health.ts';
 import { type MergedSession, distanceOf, mergedSessions } from '../model/merge.ts';
 import { gameGoals } from '../model/remix.ts';
@@ -151,10 +152,15 @@ function derive(input: GameInput) {
   const pauses = pausePeriods(profile, today);
   const pausedDay = (d: IsoDate) => pauses.some((p) => p.from <= d && d <= p.to);
 
-  // Complement rules that apply to this person's hobbies, for the complement bonus.
-  const complements = input.rules.flatMap((r) =>
-    r.part === 'complement' && r.data.forActivityIds.some((id) => profile.hobbies.includes(id)) ? [r.data] : [],
-  );
+  // Complement rules for the hobbies of a week, for the complement bonus. In the week of a change either hobbies count.
+  const complementsOf = (w: IsoDate) => {
+    const { began, ended } = hobbiesOfWeek(profile, w);
+    return input.rules.flatMap((r) =>
+      r.part === 'complement' && r.data.forActivityIds.some((id) => began.includes(id) || ended.includes(id))
+        ? [r.data]
+        : [],
+    );
+  };
 
   const sessions = mergedSessions(
     input.logs.filter((l) => l.profileId === profile.id),
@@ -228,6 +234,7 @@ function derive(input: GameInput) {
       minutes += minutesOf(s);
     }
 
+    const complements = complementsOf(w);
     let weekXp = 0;
     counted.forEach((s, i) => {
       const activity = activityOf(s);

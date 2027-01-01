@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
-import type { LoggedActivity, PlannedSession, Profile } from '../model/types.ts';
+import type { HobbyChange, LoggedActivity, PlannedSession, Profile } from '../model/types.ts';
 import { levelOf, xpForLevel } from './level.ts';
 import { type GameInput, gameState, weekHistory } from './state.ts';
 
@@ -210,6 +210,20 @@ describe('gameState', () => {
     expect(reasons(run.id)).toEqual(['base', 'variety', 'complement']);
     expect(s.xp).toBe(90 + 20 + 20 + 90 + 20 + 20);
     expect(week(s, '2026-11-23').counted).toHaveLength(2); // merged logs count once
+  });
+
+  it('keeps the complement bonus of past weeks when a hobby comes or goes', () => {
+    const logs = ['2026-11-11', '2026-11-18', '2026-11-25'].map((d) =>
+      log(`${d}T18:00`, { activityTypeId: 'jogging', durationMin: 30 }),
+    );
+    const bonus = (hobbies: string[], hobbyHistory?: HobbyChange[]) =>
+      gameState(input({ logs, profile: profile({ hobbies, ...(hobbyHistory ? { hobbyHistory } : {}) }) }))!
+        .events.filter((e) => e.reason === 'complement')
+        .map((e) => e.at.slice(0, 10));
+    expect(bonus(['cycling'])).toEqual(['2026-11-11', '2026-11-18', '2026-11-25']);
+    // Removed on the 18th: that week keeps it, the next one has none.
+    expect(bonus([], [{ week: '2026-11-16', before: ['cycling'] }])).toEqual(['2026-11-11', '2026-11-18']);
+    expect(bonus(['cycling'], [{ week: '2026-11-16', before: [] }])).toEqual(['2026-11-18', '2026-11-25']);
   });
 
   it('ignores other people and is deterministic', () => {
