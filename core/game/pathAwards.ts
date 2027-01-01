@@ -1,4 +1,11 @@
-import { activeEnrollment, coopPartners, pathProgress, refresherOf, type PathInput } from '../paths/progress.ts';
+import {
+  activeEnrollment,
+  coopPartners,
+  pathProgress,
+  refresherOf,
+  weeklyGoalOf,
+  type PathInput,
+} from '../paths/progress.ts';
 import type { Badge, Exercise, Id, Path, PathEnrollment, PracticeBlock, PracticeSet, Profile } from '../model/types.ts';
 
 /**
@@ -106,7 +113,7 @@ export function pathQuests(input: PathAwardInput): PathQuest[] {
       refresher: boolean,
       p?: (typeof progress.steps)[number],
     ) => {
-      const weekly = step.goal.kind === 'days' || step.goal.kind === 'minutes' || step.goal.kind === 'micro';
+      const weekly = weeklyGoalOf(step.goal);
       quests.push({
         pathId: path.id,
         stepId: step.id,
@@ -114,9 +121,7 @@ export function pathQuests(input: PathAwardInput): PathQuest[] {
         total: path.steps.length,
         refresher,
         ...(weekly && p?.thisWeek ? { thisWeek: p.thisWeek } : {}),
-        ...(weekly && p
-          ? { weeksMet: p.weeksMet ?? 0, weeks: 'weeks' in step.goal ? step.goal.weeks : undefined }
-          : {}),
+        ...(weekly && p ? { weeksMet: p.weeksMet ?? 0, weeks: weekly.weeks } : {}),
       });
     };
     if (progress.current !== undefined) {

@@ -932,11 +932,21 @@ export interface PathStep {
   ruleIds: Id[];
 }
 
+export interface DaysGoal {
+  kind: 'days';
+  categories?: ActivityCategory[];
+  minImpact?: Impact;
+  activityIds?: Id[];
+  days: number;
+  weeks: number;
+}
+
 /**
  * `days`: on at least `days` days of a week, a logged session that matches (`categories`, `minImpact` or
  * `activityIds`, any one is enough, as in a complement rule's `suggest`), in `weeks` weeks since the step opened (not
  * necessarily in a row: a missed week loses nothing). Micro sessions never count here. `block`: an Übungsblock
- * finished with a retest; with `exerciseIds`, a block of one of those exercises.
+ * finished with a retest; with `exerciseIds`, a block of one of those exercises. `or`: weeks that meet it as well, so
+ * nobody stays on the step who trains but never starts a block (#398).
  * `minutes`: at least `minutes` moderate-equivalent minutes (vigorous counts double, WHO) of matching sessions in a
  * week, micro sessions included, in `weeks` weeks. `micro`: micro sessions (with `activityIds`, of those activities) on at least
  * `days` days of a week, in `weeks` weeks. `skill`: an Übungsblock of `exerciseId`, or of a harder variant along its `harderId` chain, whose
@@ -944,15 +954,8 @@ export interface PathStep {
  * person's own test; the chain lets people who are past the step's exercise walk on with their own variant).
  */
 export type PathStepGoal =
-  | {
-      kind: 'days';
-      categories?: ActivityCategory[];
-      minImpact?: Impact;
-      activityIds?: Id[];
-      days: number;
-      weeks: number;
-    }
-  | { kind: 'block'; exerciseIds?: Id[] }
+  | DaysGoal
+  | { kind: 'block'; exerciseIds?: Id[]; or?: DaysGoal }
   | { kind: 'minutes'; categories?: ActivityCategory[]; minutes: number; weeks: number }
   | { kind: 'micro'; activityIds?: Id[]; days: number; weeks: number }
   | { kind: 'skill'; exerciseId: Id };

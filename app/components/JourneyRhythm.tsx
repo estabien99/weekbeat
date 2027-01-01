@@ -21,7 +21,8 @@ export function JourneyRhythm({ profile, today, journey }: { profile: Profile; t
   if (!world) return null;
   const enrollment = activeEnrollment(world.enrollments, profile.id, (id) => pathById(id)?.kind);
   const line = rhythmLine(t, lang, { world, profile, today }, enrollment);
-  if (!line && (!journey || isPaused(profile, today))) return null;
+  const fits = journey && rhythmPathOf(journey, profile.hobbies);
+  if (!line && (!fits || isPaused(profile, today))) return null;
   return (
     <div className="journey-rhythm">
       <p>
@@ -40,7 +41,7 @@ export function JourneyRhythm({ profile, today, journey }: { profile: Profile; t
           {t('path.rhythm.open')}
         </a>
       ) : (
-        <TakeRhythm profile={profile} today={today} pathId={rhythmPathOf(journey!)} switches={false} />
+        <TakeRhythm profile={profile} today={today} pathId={fits!} switches={false} />
       )}
     </div>
   );

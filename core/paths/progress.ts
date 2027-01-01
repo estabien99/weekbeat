@@ -97,6 +97,10 @@ export const mondayOf = (d: IsoDate): IsoDate => {
 
 type WeeklyGoal = Extract<PathStepGoal, { kind: 'days' | 'minutes' | 'micro' }>;
 
+/** What a step asks of a week; for a block the weeks that do as well, if it has any. */
+export const weeklyGoalOf = (goal: PathStepGoal): WeeklyGoal | undefined =>
+  goal.kind === 'block' ? goal.or : goal.kind === 'skill' ? undefined : goal;
+
 interface Member {
   /** Week (Monday) → amount toward a weekly goal from `from` on; per goal, from the member's history. */
   weekly: (goal: WeeklyGoal, from: IsoDate) => { week: IsoDate; amount: number; reachedOn?: IsoDate }[];
@@ -212,22 +216,26 @@ export function pathProgress(input: PathInput): PathProgress {
     }
     const from: IsoDate = opens;
     const goal = step.goal;
-    if (goal.kind === 'block' || goal.kind === 'skill') {
-      const doneOn = all.map((m) => m.test(goal, from)).reduce(latest);
-      steps.push(doneOn ? { step, state: 'done', doneOn } : { step, state: 'now' });
-      opens = doneOn ? addDays(doneOn, 1) : undefined;
+    const weekly = weeklyGoalOf(goal);
+    const tested =
+      goal.kind === 'block' || goal.kind === 'skill' ? all.map((m) => m.test(goal, from)).reduce(latest) : undefined;
+    if (!weekly) {
+      steps.push(tested ? { step, state: 'done', doneOn: tested } : { step, state: 'now' });
+      opens = tested ? addDays(tested, 1) : undefined;
       continue;
     }
-    const target = goal.kind === 'minutes' ? goal.minutes : goal.days;
-    const perMember = all.map((m) => m.weekly(goal, from));
+    const target = weekly.kind === 'minutes' ? weekly.minutes : weekly.days;
+    const perMember = all.map((m) => m.weekly(weekly, from));
     let weeksMet = 0;
     let doneOn: IsoDate | undefined;
     for (let i = 0; i < perMember[0]!.length && !doneOn; i++) {
       const reached = perMember.map((weeks) => weeks[i]?.reachedOn).reduce(latest);
       if (!reached) continue;
       weeksMet += 1;
-      if (weeksMet >= goal.weeks) doneOn = reached;
+      if (weeksMet >= weekly.weeks) doneOn = reached;
     }
+    // A block or its weeks, whichever came first.
+    if (tested && (!doneOn || tested < doneOn)) doneOn = tested;
     if (doneOn) {
       steps.push({ step, state: 'done', doneOn, weeksMet });
       // The weeks of a plan are whole ones, so what is left of this week stays free.

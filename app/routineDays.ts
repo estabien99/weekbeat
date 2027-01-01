@@ -5,6 +5,7 @@ import {
   pathProgress,
   toIsoDate,
   weekOf,
+  weeklyGoalOf,
   type ActivityType,
   type Id,
   type IsoDate,
@@ -203,7 +204,7 @@ export function runningRoutine(
     enrollment,
     path,
     progress,
-    ...(now ? { goal: now.step.goal } : {}),
+    ...(now ? { goal: weeklyGoalOf(now.step.goal) ?? now.step.goal } : {}),
     ...(now && kind === 'plan'
       ? { turn: { path, step: now.step, from: now.opensOn ?? startedOn, since: startedOn } }
       : {}),

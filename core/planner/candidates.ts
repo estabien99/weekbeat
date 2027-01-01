@@ -257,10 +257,14 @@ export function optionsFor(week: ProfileWeek, input: PlanInput, spare?: number):
   const walk = input.catalogue.filter(
     (a) => a.id === 'brisk-walking' && lacks.some((p) => p.id === 'endurance') && !hobbies.some((h) => isSeated(h.id)),
   );
-  // The open step of the person's path (#107): activities that match it, like complement options.
+  // The open step of the person's path (#107): activities that match it, like complement options. With a wheelchair
+  // sport only their own ones (#398).
+  const sits = hobbies.some((h) => isSeated(h.id));
   const focus = openFocus(week, input);
   const pathActivities = focus
-    ? input.catalogue.filter((a) => matchesFocus(focus, a)).sort((a, b) => a.id.localeCompare(b.id))
+    ? input.catalogue
+        .filter((a) => matchesFocus(focus, a) && (!sits || hobbies.includes(a)))
+        .sort((a, b) => a.id.localeCompare(b.id))
     : [];
   // A goal for a kind of sport without a hobby in it takes what Weekbeat suggests by itself anyway.
   const asked = open
@@ -357,7 +361,8 @@ export function workoutOption(
   strengthNeed: boolean,
 ): Omit<Option, 'durationMin'> | undefined {
   const exercises = input.exercises ?? [];
-  if (exercises.length === 0) return undefined;
+  // They are made for standing; a sport of their own stays as it is (#398).
+  if (exercises.length === 0 || week.profile.hobbies.some(isSeated)) return undefined;
   const min = adultWeeklyTarget(input.rules)?.strengthDaysMin;
   if (!strengthNeed && !(min !== undefined && trainingDays(week) < min)) return undefined;
   // Days each group was worked this week; a group wants `min` days (WHO), or one when only a complement asks.

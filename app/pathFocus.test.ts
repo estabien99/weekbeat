@@ -47,7 +47,7 @@ describe('pathFocusFor', () => {
     ]);
   });
 
-  it('adds nothing on a block step', () => {
+  it('asks for a strength day on a block step too, which two such weeks meet as well (#398)', () => {
     const log: LoggedActivity = {
       id: 'l1',
       profileId: 'p-a',
@@ -56,7 +56,7 @@ describe('pathFocusFor', () => {
       durationMin: 30,
       source: 'manual',
     };
-    expect(focus([enrolled()], [log])).toEqual([]);
+    expect(focus([enrolled()], [log])).toMatchObject([{ step: 2, categories: ['strength'], days: 1 }]);
   });
 
   it('adds nothing without an active enrollment', () => {

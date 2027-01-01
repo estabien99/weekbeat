@@ -137,6 +137,8 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
     prisoner squat); that choice is ours (owner decision 01.12.2026, confidence low). wger lists no low-back
     muscles, so the match is by the exercises' description, not their muscle data. Neck and hand/wrist get no step:
     nothing in the library works them and no source names an exercise.
+  - _The block step of both strength paths (#398):_ two weeks with one strength day each meet it as well, so nobody
+    who trains stays on it. The two weeks are our own small step toward the WHO's two days, not a sourced number.
   - _Beweglich bleiben:_ 2 → 3 → 5 days of mobility a week, toward "ideally daily" (`stretch-flexibility-dose`);
     the path is about flexibility only (`stretch-no-injury-claim`).
   - _Yoga-Routine:_ a weekly yoga day as in Csala 2021 (`yoga-weekly-beginners`, low), then two days of yoga or

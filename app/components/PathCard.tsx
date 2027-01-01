@@ -10,6 +10,7 @@ import {
   pathById,
   pathProgress,
   refresherOf,
+  weeklyGoalOf,
   startRefresher,
   type Lang,
   type Profile,
@@ -69,7 +70,7 @@ export function PathCard({
     }
   };
   const detailProgress = progress?.steps.find((s) => s.step.id === detail?.id);
-  const weeklyGoal = detail && detail.goal.kind !== 'block' && detail.goal.kind !== 'skill' ? detail.goal : undefined;
+  const weeklyGoal = detail && weeklyGoalOf(detail.goal);
 
   return (
     <section className="card path" aria-labelledby="paths-title">

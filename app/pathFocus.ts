@@ -11,6 +11,7 @@ import {
   activeEnrollment,
   pathById,
   pathProgress,
+  weeklyGoalOf,
 } from '../core/index.ts';
 import { exerciseLibrary } from '../exercises/index.ts';
 
@@ -27,7 +28,7 @@ export interface PathFocusInput {
 
 /**
  * The planner's path preference (#107): per person with an active enrollment, the current step when it asks for
- * days of activity. Block steps and finished paths add nothing.
+ * days of activity, also as the other way to meet a block. Finished paths add nothing.
  */
 export function pathFocusFor(input: PathFocusInput): PathFocus[] {
   return input.profiles.flatMap((profile) => {
@@ -59,8 +60,9 @@ function focusFor(input: PathFocusInput, profile: Profile, kind: 'plan' | 'long'
   });
   const current = progress.current;
   const step = current === undefined ? undefined : path.steps[current];
-  if (current === undefined || !step || step.goal.kind !== 'days') return undefined;
-  const { categories, minImpact, activityIds, days } = step.goal;
+  const weekly = step && weeklyGoalOf(step.goal);
+  if (current === undefined || weekly?.kind !== 'days') return undefined;
+  const { categories, minImpact, activityIds, days } = weekly;
   return {
     profileId: profile.id,
     pathName: path.name,
