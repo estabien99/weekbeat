@@ -33,6 +33,7 @@ export * from './model/programmes.ts';
 export * from './model/merge.ts';
 export * from './model/logs.ts';
 export * from './model/health.ts';
+export * from './model/sick.ts';
 export * from './model/exercises.ts';
 export * from './model/practice.ts';
 export * from './model/micro.ts';

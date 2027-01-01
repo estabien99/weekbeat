@@ -228,3 +228,10 @@ checked. Last full check: 2026-11-22; CDC lightning (weather) added 2026-12-04; 
   neither tested whether this programme works better than another, so confidence is low, and the app makes no claim about
   injuries. The Couch to 5K plan on the NHS Better Health site was not used: its terms reserve all rights. Ours, not sourced:
   a week that lacks a run comes again, and a run may be taken one week easier.
+- **Sick mode (#388, 01.01.2027):** `sick-rest`, `sick-return` and `sick-warning-signs` come from two open-access articles of
+  one Finnish group (Sports Med 2022, J Sport Health Sci 2024), read in full text. They are about respiratory infections in
+  athletes and rest on expert opinion, so confidence is low for the days. They disagree in tone: the later one finds no proof
+  that sport during a common cold does harm and lets athletes decide with their medical team, the earlier one wants the "neck
+  check" abandoned. Weekbeat has no medical team and asks for no symptoms, so it suggests rest for everyone. Ours, not
+  sourced: 2 days out of "1 day up to 1 week", and the smaller week after it (the steps of the gentle restart). The pages of
+  the Deutsche Herzstiftung and the IOC consensus (Br J Sports Med 2022) could not be opened from here.

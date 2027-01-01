@@ -128,6 +128,11 @@ export interface Profile {
    */
   pauses?: { from: IsoDate; to: IsoDate }[];
   /**
+   * Sick mode (#388): the day the person said they are sick, only while it lasts. The plan, goals and streaks rest
+   * until they feel well; then this goes and a pause without a reason stays in `pauses`.
+   */
+  sickSince?: IsoDate;
+  /**
    * Result of the health self-check (issue #4). Only the outcome is stored, never the answers. While `flagged`
    * and not `clearedOn`, the plan rests and the game treats the days from `checkedOn` as paused.
    */
@@ -1125,6 +1130,11 @@ export interface XPEvent {
   reason: string;
 }
 
+/** Days of rest between feeling well again and the first session (#388); `suggested` lies inside the sourced range. */
+export interface SickData {
+  restDays: { min: number; max: number; suggested: number };
+}
+
 /**
  * Self-check question (issue #4), our own wording based on a published screening criterion. `history`: a known
  * condition; `symptom`: a sign or symptom. Any yes pauses the plan until a doctor says the person may train.
@@ -1354,6 +1364,7 @@ export type KnowledgeRule =
   | (RuleBase & { part: 'intervals'; data: IntervalsData })
   | (RuleBase & { part: 'rounds'; data: RoundsData })
   | (RuleBase & { part: 'walk-run'; data: WalkRunData })
+  | (RuleBase & { part: 'sick'; data: SickData })
   | (RuleBase & { part: 'principle'; data: Record<string, never> });
 
 /** Weather in the core's own words; connectors map their provider's codes to these (no provider vocabulary). */

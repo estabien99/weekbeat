@@ -1458,5 +1458,59 @@
     "quote": "Participants were encouraged to run on Monday, Wednesday and Saturday or on Tuesday, Thursday and Sunday. Runners were advised to run at a comfortable pace at which they could converse without breathlessness.",
     "confidence": "low",
     "lastReviewed": "2026-12-31"
+  },
+  {
+    "id": "sick-rest",
+    "part": "principle",
+    "summary": {
+      "de": "Wer krank ist, ruht sich aus: Weekbeat schlägt dann gar kein Training vor. Das ist bewusst vorsichtig. Bei einer leichten Erkältung ist nicht belegt, dass Sport schadet, aber auch die verbreitete Regel „nur Beschwerden oberhalb des Halses, dann ist Sport in Ordnung“ ist nicht belegt.",
+      "en": "When you are sick, you rest: Weekbeat then suggests no training at all. That is cautious on purpose. For a light cold there is no proof that sport does harm, but the common rule “only symptoms above the neck, so sport is fine” is not proven either."
+    },
+    "data": {},
+    "source": {
+      "title": "Ruuskanen O, Luoto R, Valtonen M, Heinonen OJ, Waris M. Respiratory viral infections in athletes: many unanswered questions. Sports Med 2022;52(9):2013–2021. doi:10.1007/s40279-022-01660-9",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8965548/"
+    },
+    "quote": "According to “a neck-check rule”, exercise is allowed if symptoms are limited to the upper respiratory system [70]. This rule lacks supporting scientific evidence, may even be hazardous, and should be abandoned.",
+    "confidence": "low",
+    "lastReviewed": "2027-01-01"
+  },
+  {
+    "id": "sick-return",
+    "part": "sick",
+    "summary": {
+      "de": "Nach einer Krankheit mit Fieber raten Fachleute zu 1 Tag bis 1 Woche Ruhe, danach zu langsam mehr. Weekbeat schlägt 2 Tage vor, an denen du dich gesund fühlst, dann eine kleinere Woche. Die 2 Tage sind unsere Wahl in dieser Spanne.",
+      "en": "After an illness with fever, experts advise 1 day to 1 week of rest, then slowly more. Weekbeat suggests 2 days of feeling well, then a smaller week. The 2 days are our choice within that range."
+    },
+    "data": {
+      "restDays": {
+        "min": 1,
+        "max": 7,
+        "suggested": 2
+      }
+    },
+    "source": {
+      "title": "Ruuskanen O, Luoto R, Valtonen M, Heinonen OJ, Waris M. Respiratory viral infections in athletes: many unanswered questions. Sports Med 2022;52(9):2013–2021. doi:10.1007/s40279-022-01660-9",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8965548/"
+    },
+    "quote": "Athletes are advised to rest for a period from 1 day up to 1 week after a febrile illness. […] Decisions about the amount of time necessary to avoid sports practice should be based on common sense, the individual, the symptoms, and the response to a gradually increased exercise regimen.",
+    "confidence": "low",
+    "lastReviewed": "2027-01-01"
+  },
+  {
+    "id": "sick-warning-signs",
+    "part": "principle",
+    "summary": {
+      "de": "Schmerzen in der Brust, Ohnmacht, Atemnot oder Herzrasen und Herzstolpern rund um eine Krankheit: kein Sport und ärztlich abklären lassen.",
+      "en": "Chest pain, fainting, shortness of breath or a racing or stumbling heart around an illness: no sport, and see a doctor."
+    },
+    "data": {},
+    "source": {
+      "title": "Ruuskanen O, Valtonen M, Waris M, Luoto R, Heinonen OJ. Sport and exercise during viral acute respiratory illness—Time to revisit. J Sport Health Sci 2024;13(5):663–665. doi:10.1016/j.jshs.2023.12.002",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11282332/"
+    },
+    "quote": "However, symptoms of cardiac involvement i.e., chest pain, syncope, shortness of breath, and palpitations are absolute contraindications for exercise and indications for cardiologic investigations.",
+    "confidence": "medium",
+    "lastReviewed": "2027-01-01"
   }
 ]

@@ -11,6 +11,7 @@ import {
   gameEnabled,
   getAvailability,
   healthHold,
+  restsOpenly,
   mergedSessions,
   otherDays,
   replan,
@@ -58,6 +59,7 @@ import { DaySnack } from '../components/DaySnack.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { RoutineWaits } from '../components/RoutineWaits.tsx';
+import { SickButton, SickDay } from '../components/SickCard.tsx';
 import { SpontaneousCard } from '../components/SpontaneousCard.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
@@ -175,7 +177,7 @@ export function Today({ profile }: { profile: Profile }) {
   const planned = sessions.filter((s) => COUNTED.has(s.status)).sort((a, b) => a.start.localeCompare(b.start));
   const todays = planned.filter((s) => s.start.startsWith(today));
   const next = todays.length === 0 ? planned.find((s) => s.status === 'accepted' && s.start > nowIso) : undefined;
-  const held = healthHold(profile);
+  const held = restsOpenly(profile);
   const resting = saved.filter((s) => rests(s) && s.start >= today).length;
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const question =
@@ -350,6 +352,31 @@ export function Today({ profile }: { profile: Profile }) {
   const practice = <TodayPractice profile={profile} today={today} />;
   const sessionOpen = todays.some((s) => s.status === 'accepted');
 
+  // While somebody is sick, "Heute" holds nothing else (#388).
+  if (profile.sickSince)
+    return (
+      <section aria-labelledby="today-title" className="stack">
+        <SickDay
+          key={profile.id}
+          profile={profile}
+          now={now}
+          head={(title) => (
+            <>
+              <div className="page-head">
+                <p className="eyebrow">{dayFmt.format(now)}</p>
+                <h2 id="today-title">{title}</h2>
+              </div>
+              {healthHold(profile) && <RestBanner profile={profile} now={now} resting={0} />}
+              <p role="status" className="ok">
+                {message}
+              </p>
+            </>
+          )}
+          onSaved={setMessage}
+        />
+      </section>
+    );
+
   return (
     <section aria-labelledby="today-title" className="stack">
       <div className="page-head">
@@ -489,6 +516,8 @@ export function Today({ profile }: { profile: Profile }) {
           }}
         />
       )}
+
+      {active && <SickButton profile={profile} today={today} onTap={() => setMessage('')} />}
 
       <p role="status" className="ok">
         {message}

@@ -53,6 +53,8 @@ export function MeLinks({ profile, profiles }: { profile: Profile; profiles: Pro
 
   const resting = profiles.flatMap((p) => {
     if (healthHold(p)) return [t('me.links.held', who(p))];
+    // Others in the household see the same page, so it does not say why.
+    if (p.sickSince) return [t('me.links.rests', who(p))];
     return p.pausedUntil && p.pausedUntil >= today
       ? [t('me.links.paused', { ...who(p), date: date(p.pausedUntil) })]
       : [];

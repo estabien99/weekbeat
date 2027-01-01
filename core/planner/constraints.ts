@@ -1,5 +1,5 @@
 import { intensityOf } from '../knowledge.ts';
-import { healthHold } from '../model/health.ts';
+import { restsOpenly } from '../model/health.ts';
 import type {
   ActivityType,
   Intensity,
@@ -61,7 +61,7 @@ export function notDeclined(c: Candidate, ctx: ConstraintContext): boolean {
 }
 
 export function notPaused(c: Candidate, ctx: ConstraintContext): boolean {
-  if (healthHold(ctx.week.profile)) return false;
+  if (restsOpenly(ctx.week.profile)) return false;
   const through = pausedThroughDay(ctx.week.profile, ctx.weekStart);
   return through === undefined || dayIndexOf(c.start) > through;
 }

@@ -26,8 +26,10 @@ const addDays = (d: IsoDate, n: number): IsoDate => {
 };
 const mondayOf = (d: IsoDate): IsoDate => toIsoDate(weekOf(new Date(`${d}T12:00`))[0]!);
 
+export type LighterWeek = Required<Pick<OtherWeek, 'week' | 'lighter'>>;
+
 /** The weeks of a restart that begins today. */
-export function restartWeeks(today: IsoDate): Required<Pick<OtherWeek, 'week' | 'lighter'>>[] {
+export function restartWeeks(today: IsoDate): LighterWeek[] {
   const monday = mondayOf(today);
   const half = addDays(today, ENOUGH_DAYS - 1) < addDays(monday, 7) ? [0] : [0, 1];
   return [
@@ -62,6 +64,19 @@ export function breakSince(
   return goals?.some((g) => lessOf(g, true).target < g.target) ? last : undefined;
 }
 
+/** The person's different weeks with these made smaller, where that is less at all. */
+export function withSmaller(p: Profile, smaller: readonly LighterWeek[]): OtherWeek[] {
+  const others = p.otherWeeks ?? [];
+  const weeks = smaller
+    .filter((w) => goalsOfWeek(p, w.week)[0]!.some((g) => lessOf(g, w.lighter).target < g.target))
+    .map((w): OtherWeek => {
+      const own = others.find((o) => o.week === w.week);
+      return { days: [], ...own, week: w.week, lighter: own?.lighter ?? w.lighter };
+    });
+  const rest = others.filter((o) => !weeks.some((w) => w.week === o.week));
+  return [...rest, ...weeks].sort((a, b) => a.week.localeCompare(b.week));
+}
+
 /**
  * Makes the coming weeks smaller, where that is less at all (three quarters of three is three). Times and days away
  * that were said about them stay.
@@ -70,16 +85,6 @@ export async function startRestart(db: WeekbeatDB, id: Id, today: IsoDate): Prom
   await db.transaction('rw', db.profiles, async () => {
     const p = await db.profiles.get(id);
     if (!p) throw new ValidationError('profile', 'Unknown profile');
-    const others = p.otherWeeks ?? [];
-    const smaller = (w: ReturnType<typeof restartWeeks>[number]) =>
-      goalsOfWeek(p, w.week)[0]!.some((g) => lessOf(g, w.lighter).target < g.target);
-    const weeks = restartWeeks(today)
-      .filter(smaller)
-      .map((w): OtherWeek => {
-        const own = others.find((o) => o.week === w.week);
-        return { days: [], ...own, week: w.week, lighter: own?.lighter ?? w.lighter };
-      });
-    const rest = others.filter((o) => !weeks.some((w) => w.week === o.week));
-    await db.profiles.update(id, { otherWeeks: [...rest, ...weeks].sort((a, b) => a.week.localeCompare(b.week)) });
+    await db.profiles.update(id, { otherWeeks: withSmaller(p, restartWeeks(today)) });
   });
 }

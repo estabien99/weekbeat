@@ -13,7 +13,7 @@ import {
   dropBooked,
   extraIdeas,
   getAvailability,
-  healthHold,
+  restsOpenly,
   isoWeek,
   isoWeekday,
   mergedSessions,
@@ -258,7 +258,7 @@ export function WeekView({
   );
 
   const times = windowsOfWeek(profile, availability?.windows ?? [], weekStart);
-  const held = healthHold(profile);
+  const held = restsOpenly(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
   const restDays = new Set(profile.restDays ?? []);
   const challengeDays = useChallengeDays(profile, today);

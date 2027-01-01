@@ -96,7 +96,11 @@ function PersonHealth({ profile: p }: { profile: Profile }) {
         </div>
       )}
 
-      <p>{paused ? t('health.pausedUntil', { date: date(p.pausedUntil!) }) : t('health.notPaused')}</p>
+      <p>
+        {paused
+          ? t('health.pausedUntil', { date: date(p.pausedUntil!) })
+          : t(p.sickSince ? 'me.links.rests' : 'health.notPaused', who(p))}
+      </p>
       <div className="field">
         <label htmlFor={`${id}-until`}>{t('health.pauseUntil')}</label>
         <input

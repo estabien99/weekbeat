@@ -202,3 +202,7 @@ export function screeningQuestions(
   const qs = rules.flatMap((r) => (r.part === 'screening' ? [{ id: r.id, ...r.data }] : []));
   return [...qs.filter((q) => q.kind === 'history'), ...qs.filter((q) => q.kind === 'symptom')];
 }
+
+/** Days of rest to suggest between feeling well again and the first session (#388). */
+export const sickRestDays = (rules: readonly KnowledgeRule[]): number =>
+  rules.flatMap((r) => (r.part === 'sick' ? [r.data.restDays.suggested] : []))[0] ?? 0;
