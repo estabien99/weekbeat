@@ -20,13 +20,14 @@ const STATE: Record<string, string> = {
   meet: '053c5e715c1fdc87',
   practice: '78f8e248bc2b11b4',
   setup: '7124a5a396074291',
+  sick: '2d2f437bb68dc318',
   startOver: '0d4baa0d166e5b29',
   weather: '838a289a77d663b5',
 };
 
 /** Sections and single texts that always count: health, legal, deleting, and what is stored or leaves the device. */
 const ALWAYS = [
-  ...['health', 'imprint', 'startOver', 'footer.disclaimer', 'practice.endHint'],
+  ...['health', 'sick', 'imprint', 'startOver', 'footer.disclaimer', 'practice.endHint'],
   ...['garmin.kept', 'garmin.auto', 'weather.sendsMore', 'weather.townHint', 'calendar.kept', 'calendar.secret'],
   ...['google.how', 'homeAssistant.sendsMore', 'homeAssistant.kept', 'meet.linkHint', 'meet.whoHint'],
 ];

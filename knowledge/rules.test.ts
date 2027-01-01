@@ -28,6 +28,7 @@ const PARTS = [
   'intervals',
   'rounds',
   'walk-run',
+  'sick',
 ];
 const today = Date.now();
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;

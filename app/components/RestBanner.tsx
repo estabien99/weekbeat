@@ -14,6 +14,13 @@ export function RestBanner({ profile, now, resting }: { profile: Profile; now: D
   const today = toIsoDate(now);
   const held = healthHold(profile);
   const pausedUntil = profile.pausedUntil && profile.pausedUntil >= today ? profile.pausedUntil : undefined;
+  if (!held && profile.sickSince)
+    return (
+      <div className="card pause-banner">
+        <p>{t('sick.banner')}</p>
+        <a href="#/">{t('sick.toToday')}</a>
+      </div>
+    );
   if (!held && !pausedUntil) return null;
   const allowed = async () => {
     await clearHealthHold(db, profile.id, today);

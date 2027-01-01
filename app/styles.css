@@ -883,6 +883,49 @@ label.inline input {
   justify-self: start;
   margin-top: 10px;
 }
+.sick h3,
+.sick p,
+.sick ul {
+  margin: 0;
+}
+.sick {
+  display: grid;
+  gap: 12px;
+}
+.sick ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.sick-list li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+}
+.sick-list .good svg {
+  color: var(--accent);
+}
+.sick-days li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.sick-days strong {
+  flex: 0 0 7rem;
+}
+.sick-days span {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+.sick-date {
+  display: grid;
+  gap: 10px;
+}
+.sick-date + .sick-date {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
 .rest-day {
   font-size: 0.875rem;
   margin: 4px 0;

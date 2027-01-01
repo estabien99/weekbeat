@@ -318,6 +318,8 @@
       "held_self": "Dein Plan ruht nach dem Check",
       "paused": "{{name}}: Pause bis {{date}}",
       "paused_self": "Pause bis {{date}}",
+      "rests": "{{name}}: Plan ruht",
+      "rests_self": "Dein Plan ruht",
       "people": "Personen",
       "exercisesText": "Anleitungen zum Nachschlagen",
       "connect": "Garmin, Kalender und Wetter",
@@ -1122,6 +1124,63 @@
       "resting_other": "{{count}} geplante Einheiten ruhen solange. Geht es früher weiter, stehen die kommenden wieder da."
     }
   },
+  "sick": {
+    "open": "Ich bin krank",
+    "title": "Gute Besserung",
+    "rests": "Dein Plan ruht mit dir",
+    "onHold": "{{name}}: ruht",
+    "waits": "Ziele und Serie warten auf dich. Es geht erst weiter, wenn du dich wieder gesund fühlst.",
+    "dates": "Das kannst du absagen",
+    "write": "Absage schreiben",
+    "writeLabel": "Absage schreiben: {{name}}",
+    "message": "Hi! Bei mir klappt es leider nicht: {{name}}, {{when}}. Lass uns einen neuen Termin finden.",
+    "cancelled": "{{name}} ist abgesagt.",
+    "good": "Heute gut",
+    "do": {
+      "rest": "Ausruhen. Das ist heute der ganze Plan.",
+      "plan": "Dir Zeit lassen, so viele Tage du brauchst."
+    },
+    "not": "Heute lieber nicht",
+    "dont": {
+      "training": "Kein Training, auch kein kurzes",
+      "fever": "Mit Fieber nie Sport",
+      "catchUp": "Später nichts nachholen"
+    },
+    "why": "Warum Ruhe für alle?",
+    "source": "Quelle (Englisch)",
+    "doctor": {
+      "title": "Wann du ärztlichen Rat brauchst",
+      "signs": "Schmerzen in der Brust, Atemnot, Herzrasen oder Herzstolpern, Schwindel oder Ohnmacht: Sprich bitte sofort mit einer Ärztin oder einem Arzt. Im Notfall ruf 112 an.",
+      "more": "Auch wenn es schlimmer wird oder du unsicher bist. Weekbeat kann nicht einschätzen, wie krank du bist."
+    },
+    "well": "Ich bin wieder gesund",
+    "undo": "Doch nicht krank",
+    "undone": "Dein Plan ist wieder da.",
+    "since": {
+      "title": "Seit wann fühlst du dich gesund?",
+      "today": "Seit heute",
+      "yesterday": "Seit gestern",
+      "days": "Seit {{count}} Tagen oder länger"
+    },
+    "back": {
+      "hello": "Schön, dass es dir besser geht",
+      "title": "Dein angepasster Plan",
+      "until": "Bis {{day}}",
+      "rest": "Noch ausruhen",
+      "easy": "{{name}}, ganz locker",
+      "less": "Weniger als sonst, nichts Hartes",
+      "sessions_one": "{{count}} Einheit statt {{usual}}, nichts Hartes",
+      "sessions_other": "{{count}} Einheiten statt {{usual}}, nichts Hartes",
+      "usual": "Wie gewohnt",
+      "doctor": "Nach Fieber, Grippe oder Corona: Frag zuerst ärztlich nach, wann du wieder anfangen kannst.",
+      "take": "Plan übernehmen",
+      "own": "Ich entscheide selbst",
+      "ownSaved": "Schön, dass du wieder da bist! Dein Plan läuft wie vorher."
+    },
+    "taken": "Schön, dass du wieder da bist! Dein Plan ist angepasst.",
+    "banner": "Dein Plan ruht, bis du dich wieder gesund fühlst.",
+    "toToday": "Zu „Heute“"
+  },
   "rest": {
     "plan": "Ruhetag planen",
     "planLabel": "Ruhetag planen: {{day}}",
@@ -1172,7 +1231,7 @@
     },
     "device": {
       "title": "Was auf deinem Gerät gespeichert wird",
-      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum), welche Neuigkeiten auf „Heute“ du schon geöffnet oder weggelegt hast (mit der Woche) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
+      "text": "Haushalt, Personen, Zeiten, Orte, Mitgliedschaften, Pläne, erfasste Aktivitäten und das Ergebnis des Gesundheits-Checks (nicht deine Antworten) liegen im Speicher dieses Browsers (IndexedDB). Tippst du auf „Ich bin krank“, kommt der Tag dazu, an dem das war; sobald du wieder gesund bist, löscht die App ihn und behält nur eine Pause ohne Grund. Sprache, gewählte Person, deine Wahl für die Kalender-Erinnerung, das zuletzt gezeigte Aussehen, ob du nach einer Trainingspause oder Reise einen sanften Wiedereinstieg abgelehnt hast (mit dem Datum), welche Neuigkeiten auf „Heute“ du schon geöffnet oder weggelegt hast (mit der Woche) und deine letzten Antworten „Nein, etwas anderes“ auf die Frage, ob eine Aufzeichnung deine geplante Einheit war, liegen im lokalen Speicher. Damit die App offline läuft, speichert der Browser ihre Dateien auf dem Gerät. Diese Speicherung ist nötig, damit die App für dich funktioniert; deshalb fragt sie nicht extra um Zustimmung. Bilder, die du zu einer Reise hinzufügst, verkleinert die App auf deinem Gerät; Angaben wie der Aufnahmeort fallen dabei weg. Die Bilder bleiben auf diesem Gerät und sind nicht im Export; du kannst jedes einzeln entfernen."
     },
     "none": {
       "title": "Keine Cookies, kein Tracking",
@@ -1201,7 +1260,7 @@
       "text": "Schaltest du unter „Ich“ → „Garmin, Kalender und Wetter“ einen Ort ein, fragt die App direkt von deinem Gerät aus bei Open-Meteo an (OpenMeteo GmbH, Bürglen, Schweiz). Bei der Ortssuche geht der eingegebene Name mit der App-Sprache an geocoding-api.open-meteo.com. Für die Vorhersage gehen die Koordinaten des gewählten Orts, auf etwa 10 km gerundet, an api.open-meteo.com. Dabei sieht Open-Meteo, wie bei jedem Abruf, deine IP-Adresse. Nach eigenen Angaben speichert Open-Meteo Server-Protokolle, die auch Koordinaten enthalten können, gibt sie nicht weiter und löscht sie nach 90 Tagen. Namen, Pläne und Gesundheitsangaben werden nicht gesendet. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Einschalten gibst; du widerrufst sie, indem du das Wetter ausschaltest. Der Ort und die Vorhersage bleiben auf diesem Gerät und sind nicht im Export.",
       "terms": "Open-Meteo: Nutzungsbedingungen und Datenschutz (Englisch)"
     },
-    "updated": "Stand: 30. Dezember 2026",
+    "updated": "Stand: 1. Januar 2027",
     "back": "Zurück zur App",
     "link": "Datenschutz",
     "calendar": {

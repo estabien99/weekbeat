@@ -51,7 +51,8 @@ export interface RestartStep {
   sessions?: number;
 }
 
-const single = (profile: Profile, week: IsoDate) => {
+/** The week's goal, where it is one goal in sessions. */
+export const single = (profile: Profile, week: IsoDate) => {
   const [goals] = gameGoals(profile, week);
   return goals && !isMix(goals) && goals[0]?.kind === 'sessions' ? goals[0] : undefined;
 };

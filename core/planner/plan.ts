@@ -460,6 +460,17 @@ function planProfile(profile: Profile, input: PlanInput, plan: Plan): void {
     });
     return;
   }
+  if (profile.sickSince) {
+    plan.notes.push({
+      kind: 'paused',
+      profileId: profile.id,
+      text: {
+        de: 'Dein Plan ruht, bis du dich wieder gesund fühlst. So lange plant Weekbeat nichts.',
+        en: 'Your plan rests until you feel well again. Weekbeat plans nothing until then.',
+      },
+    });
+    return;
+  }
   const week = buildWeek(profile, input);
   const paused = pausedThroughDay(profile, input.weekStart);
   if (paused !== undefined && paused >= 0) {

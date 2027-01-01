@@ -318,6 +318,8 @@
       "held_self": "Your plan rests after the check",
       "paused": "{{name}}: paused until {{date}}",
       "paused_self": "Break until {{date}}",
+      "rests": "{{name}}: plan rests",
+      "rests_self": "Your plan rests",
       "people": "People",
       "exercisesText": "Instructions to look things up",
       "connect": "Garmin, calendar and weather",
@@ -1122,6 +1124,63 @@
       "resting_other": "{{count}} planned sessions rest too. If you carry on sooner, the ones still to come are back."
     }
   },
+  "sick": {
+    "open": "I'm sick",
+    "title": "Get well soon",
+    "rests": "Your plan rests with you",
+    "onHold": "{{name}}: on hold",
+    "waits": "Goals and streak wait for you. It only goes on when you feel well again.",
+    "dates": "You can cancel these",
+    "write": "Write a message",
+    "writeLabel": "Write a message to cancel: {{name}}",
+    "message": "Hi! Sorry, I can't make it: {{name}}, {{when}}. Let's find a new date.",
+    "cancelled": "{{name}} is cancelled.",
+    "good": "Good today",
+    "do": {
+      "rest": "Rest. That is the whole plan for today.",
+      "plan": "Take your time, as many days as you need."
+    },
+    "not": "Better not today",
+    "dont": {
+      "training": "No training, not even a short one",
+      "fever": "Never do sport with a fever",
+      "catchUp": "Nothing to catch up on later"
+    },
+    "why": "Why rest for everyone?",
+    "source": "Source",
+    "doctor": {
+      "title": "When to ask a doctor",
+      "signs": "Chest pain, shortness of breath, a racing or stumbling heart, dizziness or fainting: please talk to a doctor right away. In an emergency call 112.",
+      "more": "Also if it gets worse or you are unsure. Weekbeat can't judge how ill you are."
+    },
+    "well": "I feel well again",
+    "undo": "Not sick after all",
+    "undone": "Your plan is back.",
+    "since": {
+      "title": "Since when have you felt well?",
+      "today": "Since today",
+      "yesterday": "Since yesterday",
+      "days": "For {{count}} days or longer"
+    },
+    "back": {
+      "hello": "Good to hear you feel better",
+      "title": "Your adjusted plan",
+      "until": "Until {{day}}",
+      "rest": "Keep resting",
+      "easy": "{{name}}, nice and easy",
+      "less": "Less than usual, nothing hard",
+      "sessions_one": "{{count}} session instead of {{usual}}, nothing hard",
+      "sessions_other": "{{count}} sessions instead of {{usual}}, nothing hard",
+      "usual": "As usual",
+      "doctor": "After a fever, flu or Covid: ask a doctor first when you can start again.",
+      "take": "Take this plan",
+      "own": "I decide myself",
+      "ownSaved": "Good to have you back! Your plan runs as before."
+    },
+    "taken": "Good to have you back! Your plan is adjusted.",
+    "banner": "Your plan rests until you feel well again.",
+    "toToday": "To “Today”"
+  },
   "rest": {
     "plan": "Plan a rest day",
     "planLabel": "Plan a rest day: {{day}}",
@@ -1172,7 +1231,7 @@
     },
     "device": {
       "title": "What is stored on your device",
-      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date), which news on “Today” you have opened or put away (with its week) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
+      "text": "Household, people, times, places, memberships, plans, logged activities and the result of the health self-check (not your answers) are kept in this browser's storage (IndexedDB). If you tap “I'm sick”, the day you did so is added; once you are well again, the app deletes it and keeps only a pause without a reason. Language, the selected person, your calendar reminder choice, the look shown last, whether you turned down a gentle restart after a training break or trip (with its date), which news on “Today” you have opened or put away (with its week) and your latest “No, something else” answers to whether a recording was your planned session are kept in local storage. So that the app works offline, the browser stores its files on the device. This storage is needed for the app to work for you, so it does not ask for separate consent. Pictures you add to a journey are made smaller on your device; details such as the place they were taken are left out. The pictures stay on this device and are not in the export; you can remove each one."
     },
     "none": {
       "title": "No cookies, no tracking",
@@ -1201,7 +1260,7 @@
       "text": "If you turn on a place under “Me” → “Garmin, calendar and weather”, the app asks Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland) directly from your device. When you search a place, the name you type and the app language go to geocoding-api.open-meteo.com. For the forecast, the coordinates of the chosen place, rounded to about 10 km, go to api.open-meteo.com. As with any request, Open-Meteo sees your IP address. Open-Meteo states that it keeps server logs, which may include coordinates, shares them with no one and deletes them after 90 days. Names, plans and health information are not sent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by turning it on; you withdraw it by turning weather off. The place and the forecast stay on this device and are not in the export.",
       "terms": "Open-Meteo: terms and privacy"
     },
-    "updated": "Last updated: 30 December 2026",
+    "updated": "Last updated: 1 January 2027",
     "back": "Back to the app",
     "link": "Privacy",
     "calendar": {

@@ -334,6 +334,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     restSec: opt(wholeFrom1),
     autoPlan: opt(bool),
     pausedUntil: opt(isoDate),
+    sickSince: opt(isoDate),
     pauses: opt(arr(obj({ from: isoDate, to: isoDate }))),
     health: opt(obj({ checkedOn: isoDate, flagged: bool, clearedOn: opt(isoDate) })),
     genre: opt(oneOf(...GENRES)),

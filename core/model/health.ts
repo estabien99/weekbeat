@@ -23,9 +23,14 @@ export function healthHold(profile: Profile): boolean {
   return !!profile.health?.flagged && !profile.health.clearedOn;
 }
 
-/** Whether the person is paused today or later (pause mode or a health hold). */
+/** The plan rests with no end yet: a health hold, or the person is sick (#388). */
+export function restsOpenly(profile: Profile): boolean {
+  return healthHold(profile) || !!profile.sickSince;
+}
+
+/** Whether the person is paused today or later (pause mode, sick mode or a health hold). */
 export function isPaused(profile: Profile, today: IsoDate): boolean {
-  return healthHold(profile) || (!!profile.pausedUntil && profile.pausedUntil >= today);
+  return restsOpenly(profile) || (!!profile.pausedUntil && profile.pausedUntil >= today);
 }
 
 /** Index in `pauses` of the pause that runs today (the one ending on `pausedUntil`), or -1. */

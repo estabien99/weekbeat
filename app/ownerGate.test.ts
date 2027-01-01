@@ -39,7 +39,7 @@ const HARMLESS = [
     'haPlans',
     'useUnrevoked',
   ],
-  ...['inviteFromHash', 'inviteInText', 'healthHold', 'isPaused'],
+  ...['inviteFromHash', 'inviteInText', 'healthHold', 'isPaused', 'restsOpenly'],
   // The person's own pause, rest days and answers to "what was this?"; none of them ends a health hold.
   ...['pauseUntil', 'pauseEnded', 'setPause', 'endPause', 'restDayToggled', 'toggleRestDay', 'sortRecording'],
   // Google Calendar: the client id, reading the state, and the reminder the person picks.

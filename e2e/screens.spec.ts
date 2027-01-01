@@ -1254,6 +1254,84 @@ for (const lang of ['de', 'en'] as const) {
       await expect(today).toBeVisible();
     });
 
+    test(`sick: everything rests, then a smaller way back that is taken by hand (${lang})`, async ({ page }, info) => {
+      test.setTimeout(60_000);
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, info.project.name, lang);
+      };
+      await runSetup(page, lang, [['wednesday', 'evening']], ['yoga']);
+      const me = await firstRow<{ id: string }>(page, 'profiles');
+      const planned = (start: string, over = {}) => ({
+        id: `x-${start}`,
+        profileId: me.id,
+        start,
+        activityTypeId: 'yoga',
+        durationMin: 45,
+        status: 'accepted',
+        why: { de: 'Passt.', en: 'Fits.' },
+        ...over,
+      });
+      await seed(page, {
+        plannedSessions: [
+          planned('2026-11-19T07:00'),
+          planned('2026-11-22T10:00', { activityTypeId: 'mtb', meet: { with: 'Jonas' } }),
+          planned('2026-11-24T07:00'),
+          planned('2026-11-26T07:00'),
+        ],
+      });
+      await tab(page, t.nav.today).click();
+      const open = page.getByRole('button', { name: t.sick.open });
+      await expect(open).toBeVisible();
+      await shot(page, '14d-sick-button', info.project.name, lang);
+
+      // Tapped by mistake: nothing of it stays.
+      await open.click();
+      await page.getByRole('button', { name: t.sick.undo }).click();
+      await expect(page.getByText(t.sick.undone)).toBeVisible();
+      await open.click();
+      await expect(page.getByText(t.sick.undone)).toHaveCount(0);
+
+      // No training, no snack and no question about symptoms; a date with somebody can be cancelled.
+      await expect(page.getByRole('heading', { name: t.sick.title })).toBeVisible();
+      await expect(page.locator('main button.cta')).toHaveCount(0);
+      await expect(page.locator('.day-snack')).toHaveCount(0);
+      await expect(page.locator('main input')).toHaveCount(0);
+      const dates = page.getByRole('region', { name: t.sick.dates });
+      await expect(dates).toContainText('Jonas');
+      await check('14e-sick-today');
+      await dates.getByRole('button', { name: t.booking.cancelled }).click();
+      await expect(dates).toHaveCount(0);
+
+      await tab(page, t.nav.week).click();
+      await expect(page.locator('.pause-banner')).toContainText(t.sick.banner);
+      await expect(page.locator('.strip-day .day-mark.planned')).toHaveCount(0);
+      await check('14f-sick-week');
+
+      // Friday: well since yesterday. The plan is only a suggestion until it is taken.
+      await page.clock.setFixedTime(new Date(2026, 10, 20, 10, 0));
+      await page.goto('/#/heute');
+      await page.reload();
+      await expect(page.getByRole('button', { name: t.sick.undo })).toHaveCount(0);
+      await page.getByRole('button', { name: t.sick.well }).click();
+      await expect(page.getByRole('heading', { name: t.sick.since.title })).toBeFocused();
+      const plan = page.getByRole('region', { name: t.sick.back.title });
+      await page.getByRole('radio', { name: t.sick.since.yesterday }).check();
+      await expect(plan).toContainText(t.restart.next);
+      await check('14g-sick-back');
+      await page.getByRole('button', { name: t.sick.back.take }).click();
+      // What no longer fits is shown, and the person decides.
+      await check('14h-sick-out');
+      await page.locator('.other-week .actions button').first().click();
+      await expect(page.getByText(t.sick.taken)).toBeVisible();
+      await expect(page.locator('.pause-banner')).toBeVisible();
+      const row = await firstRow<{ sickSince?: string; pausedUntil?: string }>(page, 'profiles');
+      expect(row).toMatchObject({ pausedUntil: '2026-11-20' });
+      expect(row.sickSince).toBeUndefined();
+    });
+
     test(`back after a break: start small, take out what is too much, or go on as usual (${lang})`, async ({
       page,
     }, info) => {
