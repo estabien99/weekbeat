@@ -25,7 +25,9 @@ start makes no diagnosis._
 - The weekly planner is the core; everything else (connectors, memberships, gamification) is optional.
 - Provider-agnostic: Wellpass first; Urban Sports Club, Wellhub, a single gym or none work the same way.
 - Training rules are sourced data with a review date, not invented on the fly.
-- Local-first and private: data stays on the device; export/import as JSON.
+- Local-first and private: data stays on the device unless you connect a service; export/import as JSON. If you
+  connect them, Google Calendar and your own Home Assistant receive your planned sessions (name, time, place). Every
+  connection is off by default; [SECURITY.md](SECURITY.md) lists what each one sends.
 - Healthy motivation: rewards consistency, variety and recovery; no guilt, no loss mechanics.
 
 ## Development
@@ -46,7 +48,7 @@ npm run android:apk   # android/app/build/outputs/apk/debug/app-debug.apk ("Week
 ```
 
 The test build installs next to a real one and has its own data. The app asks for internet access only (weather,
-intervals.icu), takes no part in Android's cloud backup, and exports through the share sheet.
+intervals.icu, Home Assistant), takes no part in Android's cloud backup, and exports through the share sheet.
 
 Stack: Vite, React, TypeScript, PWA (vite-plugin-pwa), Dexie (IndexedDB), i18next (de/en), Vitest, Playwright.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the folder layout and rules.
