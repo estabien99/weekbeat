@@ -73,10 +73,11 @@ export function songInput(aim: Aim, profile: Profile, today: IsoDate, facts: Aim
 
 /** How far each song of the goal is. */
 export const songsOf = (aim: Aim, profile: Profile, today: IsoDate, facts: AimFacts): SongState[] =>
-  songStates(
-    // Whoever lowers the weekly goal is never asked for the old number of sessions by a song.
-    (aim.songs ?? []).map((s) => (s.per ? { ...s, per: Math.min(s.per, sessionsAsked(profile.goals)) } : s)),
-    songInput(aim, profile, today, facts),
+  songStates(aim.songs ?? [], songInput(aim, profile, today, facts)).map((s) =>
+    // Whoever lowers the weekly goal is never asked for the old number of sessions by a song that is still open.
+    s.song.per && !s.finished
+      ? { ...s, song: { ...s.song, per: Math.min(s.song.per, sessionsAsked(profile.goals)) } }
+      : s,
   );
 
 /** What the suggestions go by: the weekly goal, the amount, the way to the day and the steps, all the person's own. */

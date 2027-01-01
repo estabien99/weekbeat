@@ -74,6 +74,23 @@ describe('the set list the app suggests (#347)', () => {
     expect(songsOf(a, less, TODAY, facts({ logs }))[0]?.finished).toBe(true);
   });
 
+  it('keeps a finished song finished when the weekly goal goes up again (#374)', () => {
+    const a = aim({ songs: [{ id: 's', kind: 'weeks', target: 1, per: 3 }] });
+    const g = (target: number) => [{ kind: 'sessions' as const, target }];
+    const song = (over: Partial<Profile>, logs: LoggedActivity[]) =>
+      songsOf(a, me(a, over), '2026-12-09', facts({ logs }))[0]!;
+    const two = (...on: string[]) => on.map((d) => log(d));
+    // Three sessions a week, two from the 23rd of November, three again from the 7th of December.
+    const lowered = [{ week: '2026-11-23', before: g(3) }];
+    const raised = [...lowered, { week: '2026-12-07', before: g(2) }];
+    const during = two('2026-12-01', '2026-12-03');
+    expect(song({ goals: g(2), goalHistory: lowered }, during).finished).toBe(true);
+    expect(song({ goals: g(3), goalHistory: raised }, during).finished).toBe(true);
+    // Weeks that asked for three are not finished later by a lower goal.
+    const earlier = song({ goals: g(2), goalHistory: lowered }, two('2026-11-10', '2026-11-12'));
+    expect(earlier).toMatchObject({ finished: false, song: { per: 2 } });
+  });
+
   it('says what plays, what was finished this week and when the next one is', () => {
     const a = aim({
       songs: [

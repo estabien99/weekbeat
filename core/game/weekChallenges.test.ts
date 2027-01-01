@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hobbiesChanged } from '../model/hobbies.ts';
 import type { LoggedActivity, PracticeSet, Profile } from '../model/types.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { activityCatalogue, knowledgeRules } from '../../knowledge/index.ts';
@@ -145,6 +146,39 @@ describe('three small challenges a week (#320)', () => {
     expect(starBadges('p-a', stars).map((b) => b.key)).toContain('stars:5');
     const later = weeks(day(41), { sets, p: { goals: [{ kind: 'sessions', target: 3 }], hobbies: ['yoga'] } });
     expect(later).toEqual(stars);
+  });
+
+  it('keeps past weeks when a wheelchair sport comes later (#373)', () => {
+    // Twelve weeks with a run, strength training and yoga each.
+    const logs = Array.from({ length: 12 }, (_, i) => 7 * i).flatMap((w) => [
+      log(w, 'jogging'),
+      log(w + 2, 'weight-training'),
+      log(w + 4, 'yoga'),
+    ]);
+    const today = day(7 * 12 + 2);
+    const before = weeks(today, { logs, p: { hobbies: ['jogging'] } });
+    expect(starsOf(before)).toBeGreaterThan(5);
+    const hobbyHistory = hobbiesChanged({ hobbies: ['jogging'] }, ['handbike', 'jogging'], today);
+    for (const after of [
+      weeks(today, { logs, p: { hobbies: ['handbike', 'jogging'], hobbyHistory } }),
+      weeks(today, { logs: [...logs, log(7 * 12 + 1, 'handbike')], p: { hobbies: ['jogging'] } }),
+    ])
+      expect(after.slice(0, -1)).toEqual(before.slice(0, -1));
+  });
+
+  it('asks for nothing unsuitable from the day of the change, keeps what was reached, and says the same later', () => {
+    const w = turn('stretch');
+    const hobbyHistory = [{ week: day(w), before: ['jogging'] }];
+    const p = { hobbies: ['wheeling'], hobbyHistory };
+    const keys = (list: ChallengeWeek[]) => list.at(-1)!.challenges.map((c) => c.key);
+    expect(keys(weeks(day(w + 1), { p }))).not.toContain('stretch');
+    const logs = [log(w, 'yoga')];
+    expect(get(weeks(day(w + 1), { p, logs }), 'stretch').on).toBe(day(w));
+    // The sport is a hobby only, never logged, and leaves again weeks later.
+    const gone = { hobbies: [], hobbyHistory: [...hobbyHistory, { week: day(w + 14), before: ['wheeling'] }] };
+    const then = weeks(day(w + 6), { p, logs }).at(-1);
+    for (const x of [p, gone])
+      expect(weeks(day(w + 15), { p: x, logs }).find((c) => c.weekStart === day(w))).toEqual(then);
   });
 
   it('asks nobody in a wheelchair for what is not made for them', () => {

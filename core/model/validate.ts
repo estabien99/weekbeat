@@ -294,6 +294,7 @@ export const TABLE_SCHEMAS: Record<string, Check> = {
     goalHistory: opt(arr(obj({ week: isoDate, before: arr(goal) }))),
     parkedGoals: opt(arr(goal)),
     hobbies: arr(nonEmpty),
+    hobbyHistory: opt(arr(obj({ week: isoDate, before: arr(nonEmpty) }))),
     activityMix: opt(arr(obj({ activityTypeId: nonEmpty, amount: oneOf(...MIX_AMOUNTS) }))),
     ridesInDark: opt(bool),
     style: opt(oneOf(...PLAN_STYLES)),
