@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusRun, isPaused, type ActivityType, type Lang, type Profile } from '../../core/index.ts';
 import { exerciseLibrary } from '../../exercises/index.ts';
 import { journeys } from '../../exercises/journeys/index.ts';
 import type { WeekBar } from '../brings.ts';
+import type { Place, PlaceId } from '../concert.ts';
 import {
   goalOffers,
   gearText,
@@ -26,6 +27,8 @@ import { localIso } from '../otherWeek.ts';
 import { meHash } from '../mePages.ts';
 import { JOURNEY_HASH, RHYTHM_HASH } from '../pathPages.ts';
 import { isPlain } from '../plain.ts';
+import { activityCatalogue } from '../../knowledge/index.ts';
+import { shortName } from '../shortName.ts';
 import { plugNotes, pluggable, type Pluggable, type Practice, type Sessions } from '../plugIn.ts';
 import type { PathWorld } from '../practiceData.ts';
 import type { SportAmount } from '../sport.ts';
@@ -41,11 +44,10 @@ import { PlanWeeks } from './PlanWeeks.tsx';
 import { RoutineSessions } from './RoutineSessions.tsx';
 import { AskedSport, SportPicker } from './SportRecord.tsx';
 import { WhenDays } from './WhenDays.tsx';
-import { WeekChallenges } from './WeekChallenges.tsx';
 import { Brings } from './ui/Brings.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
 import { SONG_HASH } from '../journeySongs.ts';
-import { effectsOf, helpsAim, nextStepOf, onBar, roleOf, shelvesOf, SHELVES } from '../shelves.ts';
+import { effectsOf, helpsAim, nextStepOf, roleOf, shelvesOf, SHELVES } from '../shelves.ts';
 import { TRACK_HASH } from '../trackData.ts';
 
 /** The shelves below the stage: one for each place, to flick through; a record that is pulled out opens in its shelf. */
@@ -55,7 +57,10 @@ export function Crate({
   world,
   data,
   bars,
-  bar,
+  only,
+  onAll,
+  placeOf,
+  hear,
   asked,
   onAsk,
   onPlug,
@@ -69,8 +74,14 @@ export function Crate({
   world: PathWorld;
   data: Awaited<ReturnType<typeof loadJourneyData>> & Pick<CrateInput, 'gear'>;
   bars: readonly WeekBar[];
-  /** The bar of the week the person looks at: what brings it comes first and is marked. */
-  bar?: WeekBar | undefined;
+  /** The instrument the person looks at: only its records stand here. */
+  only?: { id: PlaceId; name: string; has: (record: CrateRecord) => boolean } | undefined;
+  /** Back to all records. */
+  onAll: () => void;
+  /** Where a record would play. */
+  placeOf: (record: CrateRecord) => Place | undefined;
+  /** Hears the record that is pulled out with the others. */
+  hear?: ReactNode;
   /** The record pulled out. */
   asked?: CrateRecord;
   onAsk: (record: CrateRecord | undefined) => void;
@@ -94,10 +105,10 @@ export function Crate({
   const input = { profile, today, world, ...data, now: localIso(new Date()) };
   const shelves = shelvesOf(input);
   // Several goals or minutes: then the shelf says it without a number.
-  const [only, ...others] = profile.goals;
+  const [weekly, ...others] = profile.goals;
   const sessions =
-    only?.kind === 'sessions' && others.length === 0 && !only.categories && !only.activityTypeIds
-      ? only.target
+    weekly?.kind === 'sessions' && others.length === 0 && !weekly.categories && !weekly.activityTypeIds
+      ? weekly.target
       : undefined;
   const tell = judge(input);
   const tried = triedOf({ profile, world, runs: data.runs });
@@ -109,19 +120,29 @@ export function Crate({
     onAsk(pick);
   };
   const askedRole = asked && (shelves.new.length === 0 && asked.kind === 'sport' ? 'big' : roleOf(asked, profile));
-  const hits = (r: CrateRecord) => !!bar && onBar(r, profile, bar);
+  /** What it is for: what the goal needs, the skill, a break, or just for fun. */
+  const isFor = (r: CrateRecord) => {
+    const place = placeOf(r);
+    if (!place) return undefined;
+    return place.bar
+      ? t('crate.for.goal', {
+          name: place.activityTypeId ? sportText(place.activityTypeId) : t(`stage.place.${place.id}`),
+        })
+      : t(`crate.for.${place.id}`);
+  };
+  const sportText = (activityId: string) => shortName(activityCatalogue.find((a) => a.id === activityId)!.name[lang]);
   const cover = (r: CrateRecord) => {
     const hint = recordHint(r, profile, t, lang);
     const lacks = r.kind === 'journey' && r.missing && hint?.text;
-    const why = lacks || whyText(tell(r).why, t, lang);
+    const reason = tell(r).why;
+    // That it brings a part of the goal stands above already.
+    const why = lacks || (reason?.kind === 'goes' ? whyText(reason, t, lang) : undefined);
     const step = nextStepOf(r, data, lang);
     return (
       <li key={r.id}>
         <button
           type="button"
-          className={['crate-cover', drag?.item.id === r.id ? 'out' : '', hits(r) ? 'hit' : '']
-            .filter(Boolean)
-            .join(' ')}
+          className={`crate-cover${drag?.item.id === r.id ? ' out' : ''}`}
           onPointerDown={(e) => onPointerDown(e, r)}
           onClick={(e) => isTap(e) && onAsk(r)}
         >
@@ -130,7 +151,7 @@ export function Crate({
           </span>
           {tip === r.id && <span className="guide-tip">{t('guide.tip')}</span>}
           <strong>{recordText(r, t, lang).title}</strong>
-          <Brings effects={effectsOf(r, profile)} goal={helpsAim(r, profile, bars)} />
+          <span className="crate-for">{isFor(r)}</span>
           {why && <span className="crate-hint">{why}</span>}
           {step && <span className="crate-step">{t('shelf.step', { name: step })}</span>}
         </button>
@@ -138,14 +159,55 @@ export function Crate({
     );
   };
 
+  const ghosted = drag && (
+    <div ref={ghost} className="crate-ghost" aria-hidden="true">
+      <RecordCover record={drag.item} />
+    </div>
+  );
+  const pulled = asked && (
+    <AskedRecord
+      record={asked}
+      {...{ profile, today, world, data, bars, onPlug, onSport, hear }}
+      onBack={() => onAsk(undefined)}
+    />
+  );
+  if (only) {
+    // For a guest something new to try comes first.
+    const first = only.id === 'guest' ? shelves.new : [];
+    const own = [...first, ...pool.filter((r) => !first.includes(r))].filter(only.has);
+    return (
+      <div className="crate" ref={area}>
+        <section className="shelf" data-shelf="only" aria-labelledby={`${id}-only`}>
+          <h3 id={`${id}-only`} tabIndex={-1}>
+            {t(plain ? 'crate.only.plain' : 'crate.only.music', { name: only.name })}
+          </h3>
+          {own.length > 0 ? <ul className="crate-covers">{own.map(cover)}</ul> : <p>{t('crate.only.none')}</p>}
+          {pulled}
+          {only.id === 'guest' && (
+            <SportPicker sports={sportRecords(profile).map((r) => r.activity)} onPick={(a) => onAsk(sportRecord(a))} />
+          )}
+          <div className="actions">
+            <button type="button" className="ghost" onClick={onAll}>
+              {t(plain ? 'crate.only.allPlain' : 'crate.only.all')}
+            </button>
+          </div>
+        </section>
+        {ghosted}
+      </div>
+    );
+  }
   return (
     <div className="crate" ref={area}>
+      {!plain && (
+        <div className="crate-head">
+          <h3>{t('crate.title')}</h3>
+          <p className="muted">{t('crate.intro')}</p>
+        </div>
+      )}
       {SHELVES.map((role) => {
         const records = shelves[role];
         const here = askedRole === role;
-        // What the person looks for comes first; the rest keeps its order.
-        const sorted = bar ? [...records.filter(hits), ...records.filter((r) => !hits(r))] : records;
-        if (records.length === 0 && !here && role !== 'challenge') return null;
+        if (records.length === 0 && !here) return null;
         const title = `${id}-${role}`;
         const more =
           role === 'goal'
@@ -154,49 +216,36 @@ export function Crate({
               ? { to: RHYTHM_HASH, text: 'crate.allRoutines' }
               : undefined;
         return (
-          (records.length > 0 || here || !plain) && (
-            <section key={role} className="shelf" data-shelf={role} aria-labelledby={title}>
-              <h3 id={title} tabIndex={-1}>
-                {t(`shelf.${role}.title`)}
-              </h3>
-              <p className="muted">{t(`shelf.${role}.text`)}</p>
-              <p className="shelf-rule">
-                {role === 'big' && sessions
-                  ? t('shelf.big.share', { count: sessions })
-                  : role === 'goal' && learning
-                    ? t('shelf.goal.swap', { name: learning })
-                    : t(`shelf.${role}.many`)}
+          <section key={role} className="shelf" data-shelf={role} aria-labelledby={title}>
+            <h3 id={title} tabIndex={-1}>
+              {t(`shelf.${role}.title`)}
+            </h3>
+            <p className="muted">{t(`shelf.${role}.text`)}</p>
+            <p className="shelf-rule">
+              {role === 'big' && sessions
+                ? t('shelf.big.share', { count: sessions })
+                : role === 'goal' && learning
+                  ? t('shelf.goal.swap', { name: learning })
+                  : t(`shelf.${role}.many`)}
+            </p>
+            {records.length > 0 && <ul className="crate-covers">{records.map(cover)}</ul>}
+            {here && pulled}
+            {role === (plain ? 'big' : 'new') && (
+              <SportPicker
+                sports={sportRecords(profile).map((r) => r.activity)}
+                onPick={(a) => onAsk(sportRecord(a))}
+              />
+            )}
+            {more && (
+              <p>
+                <a href={more.to}>{t(more.text)}</a>
               </p>
-              {role === 'challenge' && <WeekChallenges profile={profile} today={today} />}
-              {sorted.length > 0 && <ul className="crate-covers">{sorted.map(cover)}</ul>}
-              {here && asked && (
-                <AskedRecord
-                  record={asked}
-                  {...{ profile, today, world, data, bars, onPlug, onSport }}
-                  onBack={() => onAsk(undefined)}
-                />
-              )}
-              {role === (plain ? 'big' : 'new') && (
-                <SportPicker
-                  sports={sportRecords(profile).map((r) => r.activity)}
-                  onPick={(a) => onAsk(sportRecord(a))}
-                />
-              )}
-              {more && (
-                <p>
-                  <a href={more.to}>{t(more.text)}</a>
-                </p>
-              )}
-            </section>
-          )
+            )}
+          </section>
         );
       })}
       {!plain && <p className="muted">{t('crate.drag')}</p>}
-      {drag && (
-        <div ref={ghost} className="crate-ghost" aria-hidden="true">
-          <RecordCover record={drag.item} />
-        </div>
-      )}
+      {ghosted}
       {!isPaused(profile, today) && surpriseRecord(pool) && (
         <div className="actions">
           <button type="button" className="ghost" onClick={surprise}>
@@ -243,7 +292,7 @@ export function AskedRecord({
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
-  const { profile, today, world, bars, onBack } = rest;
+  const { profile, today, world, bars, onBack, hear } = rest;
   if (record.kind !== 'sport') return <Asked key={record.id} record={record} {...rest} />;
   return (
     <AskedSport
@@ -255,6 +304,7 @@ export function AskedRecord({
       goal={helpsAim(record, profile, bars)}
       onPlug={onSport}
       onBack={onBack}
+      hear={hear}
     />
   );
 }
@@ -269,6 +319,7 @@ function Asked({
   bars,
   onPlug,
   onBack,
+  hear,
 }: {
   record: CrateRecord;
   profile: Profile;
@@ -278,6 +329,8 @@ function Asked({
   bars: readonly WeekBar[];
   onPlug: (record: Pluggable, when?: Practice, sessions?: Sessions) => void;
   onBack: () => void;
+  /** Hears it with what plays already. */
+  hear?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -390,9 +443,10 @@ function Asked({
               )
             }
           >
-            {t('mixer.plugIn')}
+            {t(isPlain(profile) ? 'mixer.plugInPlain' : 'mixer.plugIn')}
           </button>
         )}
+        {hear}
         <button type="button" onClick={onBack}>
           {t('crate.putBack')}
         </button>

@@ -329,42 +329,85 @@
   --icon-hole: var(--stage-ground);
   --stage-ground: var(--track-disc);
   position: relative;
-  padding: 44px 2px 8px;
-  border-radius: var(--r-lg);
+  padding: 14px 6px 10px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
   background:
     linear-gradient(100deg, var(--stage-curtain) 0 14px, transparent 15px) 0 0 / 50% 100% no-repeat,
     linear-gradient(-100deg, var(--stage-curtain) 0 14px, transparent 15px) 100% 0 / 50% 100% no-repeat,
     var(--stage-ground);
   --stage-curtain: #e0593a;
 }
-.stage .tour-picture {
-  --hero-chip: color-mix(in srgb, #ffffff 16%, var(--stage-ground));
-  --hero-bg: var(--stage-ground);
-  --hero-muted: #a9b0cc;
-  max-height: 104px;
-  background: none;
+/* The goal on a sign between the curtains, and a light for every room. */
+.stage .stage-sign {
+  display: grid;
+  justify-items: center;
+  margin: 0 18px;
+  padding: 8px 12px 10px;
+  border-radius: var(--r-sm);
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
-.stage:has(> .tour-picture) {
-  padding-top: 10px;
+.stage-sign > span {
+  font-size: 0.875rem;
+  font-weight: 600;
 }
-.stage-next {
-  margin: 6px 0 0;
+.stage-sign > strong {
+  font: 400 1.6rem/1.1 var(--font-name);
+}
+.stage-lights {
+  display: flex;
+  justify-content: space-around;
+  height: 24px;
+  margin: 0 32px;
+}
+.stage-lights i {
+  position: relative;
+  width: 2px;
+  height: 10px;
+  background: #a9b0cc;
+}
+.stage-lights i::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #5b638a;
+}
+.stage-lights i.on::after {
+  background: var(--warm);
+}
+.stage .stage-group {
+  margin: 8px 0 2px;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
 }
 .stage ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.9rem), 1fr));
-  gap: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@container (min-width: 18.5rem) {
-  .stage ul {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
 .stage li {
+  flex: 0 1 calc((100% - 8px) / 3);
+  min-width: min(100%, 5.25rem);
+  max-width: 9rem;
   display: grid;
+}
+/* Two in a row have more room for their names. */
+.stage li:nth-last-child(2):first-child,
+.stage li:nth-last-child(2):first-child + li {
+  flex-basis: calc(50% - 2px);
 }
 :root[data-theme] button.stage-spot {
   --light: #a9b0cc;
@@ -385,6 +428,7 @@
   line-height: 1.15;
   text-align: center;
   overflow-wrap: anywhere;
+  letter-spacing: 0;
   hyphens: auto;
 }
 .stage-spot > * {
@@ -405,19 +449,19 @@
   height: 54px;
   color: var(--light);
 }
-:root .stage-spot.plays.goal {
+:root .stage-spot.plays.strength {
   --light: var(--track-bass);
 }
-:root .stage-spot.plays.big {
+:root .stage-spot.plays:is(.sport, .endurance) {
   --light: var(--track-drums);
 }
-:root .stage-spot.plays.new {
+:root .stage-spot.plays.skill {
   --light: var(--track-melody);
 }
-:root .stage-spot.plays.challenge {
+:root .stage-spot.plays.guest {
   --light: var(--track-synth);
 }
-:root .stage-spot.plays.small {
+:root .stage-spot.plays.short {
   --light: var(--track-percussion);
 }
 /* A record is in the hand: this is where it goes. */
@@ -433,7 +477,6 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-left: auto;
   padding: 4px 12px;
   border: 2px solid var(--field-line);
   border-radius: var(--r-md);
@@ -489,8 +532,15 @@
 .stage-spot.maybe .instrument-icon {
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.22), transparent);
 }
-:root[data-theme] button.stage-spot.idle .instrument-icon {
-  opacity: 0.6;
+/* Nobody plays yet: a dashed outline. Each shape covers the one below it, as in the full drawing. */
+.stage-spot.idle .instrument-icon > :not(.line) {
+  fill: color-mix(in srgb, currentColor 14%, var(--stage-ground));
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+.stage-spot.idle .instrument-icon .line {
+  stroke-width: 3;
 }
 :root[data-theme] button.stage-spot.lit {
   border-color: var(--light);
@@ -540,6 +590,9 @@
 }
 .stage.plain ul {
   gap: 8px 6px;
+}
+.plain .stage-group {
+  color: inherit;
 }
 :root[data-theme] .plain button.stage-spot,
 :root[data-theme] .plain button.stage-spot.lit {
@@ -640,23 +693,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
-/* What plays is ticked off, and the place that comes next is lit. */
-.stage-spot {
-  position: relative;
-}
-.stage-spot .check {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 18px;
-  height: 18px;
-  fill: var(--accent);
-}
-.stage-spot .check path {
-  fill: none;
-  stroke: var(--on-accent);
-  stroke-width: 2.2;
-}
+/* The place that comes next is lit. */
 :root[data-theme] button.stage-spot.next,
 :root[data-theme] .plain button.stage-spot.next {
   border: 3px solid var(--mark);
@@ -666,9 +703,130 @@
 .stage:not(.plain) .stage-spot {
   --mark: var(--warm);
 }
-.stage:not(.plain) .check {
-  --accent: var(--warm);
-  --on-accent: var(--on-warm);
+
+/* Where the person is on the way, right below the stage it belongs to. */
+.stage-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.stage + .stage-room {
+  margin-top: -8px;
+}
+.stage-room :is(p, h4) {
+  margin: 0;
+}
+.stage-room h4 {
+  font: 400 1.5rem/1.1 var(--font-name);
+}
+.stage-room .lamps,
+.stage-room .lamp-bar {
+  --lcd-ink: var(--text);
+  --lcd: var(--surface);
+}
+.stage-room > a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+}
+.room-now {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+@container (max-width: 16rem) {
+  .room-now {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-now > svg {
+    max-width: 10rem;
+  }
+}
+.room-now > div {
+  display: grid;
+  gap: 4px;
+}
+.room-fresh {
+  font-weight: 700;
+}
+.room-way ol {
+  display: grid;
+  gap: 0;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.room-way li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.room-way li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: var(--field-line);
+}
+.room-way li > :first-child {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.room-way li.now > :first-child {
+  border: 3px solid var(--mark);
+}
+.room-way li.done > :first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.room-way li > :last-child {
+  display: grid;
+}
+.stage-how {
+  flex: 1 1 14rem;
+}
+.stage-how[open] {
+  flex-basis: 100%;
+}
+.stage-how dl {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.stage-how dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.stage-how dt {
+  font-weight: 700;
+}
+.stage-how dd {
+  margin: 0;
+}
+/* A source within its sentence. */
+.stage-display p > a {
+  display: inline;
+}
+.crate-head > * {
+  margin: 0;
 }
 
 /* The record crate */
@@ -763,16 +921,16 @@
 .sleeve .record-cover {
   position: relative;
 }
+.crate-for {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .crate-hint {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
 }
 /* The bar the person looks at is about this one. */
-.crate-cover.hit .record-cover {
-  outline: 3px solid var(--mark);
-  outline-offset: 2px;
-}
 .crate-step {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -789,26 +947,6 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-.spot-covers {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 58px;
-  height: 54px;
-}
-.spot-covers .record-cover {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.spot-covers .record-cover + .record-cover {
-  margin-left: -34px;
-  transform: translate(4px, 5px);
-  z-index: -1;
-}
-.stage-spot .spot-covers {
-  isolation: isolate;
 }
 .crate-hint.star {
   color: var(--accent-text);

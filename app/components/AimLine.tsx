@@ -17,21 +17,16 @@ import { isPlain } from '../plain.ts';
 import { AimBars } from './AimBars.tsx';
 import { SetLine } from './SetLine.tsx';
 
-/** The goal in front, on top of "Heute", "Woche" and "Entdecken" (#288): one line, one tap to change it. */
+/** The goal in front, on top of "Heute" and "Woche" (#288): one line, one tap to change it. */
 export function AimLine({
   profile,
   weekStart = mondayIso(new Date()),
   toWeek = false,
-  onBar,
-  only,
 }: {
   profile: Profile;
   weekStart?: string;
   /** Leads to the suggestion for what is missing, which stands in "Woche". */
   toWeek?: boolean;
-  onBar?: (id: string | undefined) => void;
-  /** Just the bars, where the goal stands above them already. */
-  only?: 'bars';
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -87,39 +82,33 @@ export function AimLine({
     : gap?.id;
   return (
     <div className="aim-box">
-      {only !== 'bars' && (
-        <>
-          {' '}
-          <div className="aim-line">
-            <p>
-              <span className="small muted">{t('aim.yours')}</span>
-              <strong>{none ? t('aim.open') : aimTitle(aim, profile, t, lang)}</strong>
-              {(due ?? when) && (
-                <span className="small">
-                  {due ? t(due === 'over' && !aim?.went ? 'aim.due.went' : `aim.due.${due}`) : when}
-                </span>
-              )}
-            </p>
-            <a
-              className={due ? 'btn' : undefined}
-              href={AIM_HASH}
-              aria-label={t(none ? 'aim.chooseLabel' : 'aim.changeLabel')}
-            >
-              {t(none ? 'aim.choose' : 'aim.change')}
-            </a>
-          </div>
-          {(!due || due === 'look') && stands && <p className="small aim-stands">{stands}</p>}
-        </>
-      )}
+      <div className="aim-line">
+        <p>
+          <span className="small muted">{t('aim.yours')}</span>
+          <strong>{none ? t('aim.open') : aimTitle(aim, profile, t, lang)}</strong>
+          {(due ?? when) && (
+            <span className="small">
+              {due ? t(due === 'over' && !aim?.went ? 'aim.due.went' : `aim.due.${due}`) : when}
+            </span>
+          )}
+        </p>
+        <a
+          className={due ? 'btn' : undefined}
+          href={AIM_HASH}
+          aria-label={t(none ? 'aim.chooseLabel' : 'aim.changeLabel')}
+        >
+          {t(none ? 'aim.choose' : 'aim.change')}
+        </a>
+      </div>
+      {(!due || due === 'look') && stands && <p className="small aim-stands">{stands}</p>}
       {/* Nothing to play during a pause or while the self-check says no, and an old week keeps its own story. */}
       {aim &&
         facts &&
-        only !== 'bars' &&
         (!due || due === 'look') &&
         !resting &&
         !healthHold(profile) &&
         weekStart >= mondayIso(new Date()) && <SetLine {...{ aim, profile, today, weekStart, facts }} offer={toWeek} />}
-      <AimBars onOpen={onBar} bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
+      <AimBars bars={bars} homeless={homeless && bars.length > 0} calm={calm} />
       {ownDates && !calm && (
         <p className="small">
           {t('aim.ownDates')} <a href={meHash('times')}>{t('aim.toDates')}</a>

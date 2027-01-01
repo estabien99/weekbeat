@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   PAIRS,
@@ -58,6 +58,7 @@ export function AskedSport({
   goal,
   onPlug,
   onBack,
+  hear,
 }: {
   activity: ActivityType;
   profile: Profile;
@@ -68,6 +69,8 @@ export function AskedSport({
   goal: boolean;
   onPlug: (activity: ActivityType, amount: SportAmount, days: readonly SportDay[]) => void;
   onBack: () => void;
+  /** Hears it with what plays already. */
+  hear?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? 'de') as Lang;
@@ -199,9 +202,10 @@ export function AskedSport({
             disabled={looking || missing !== undefined}
             onClick={() => onPlug(activity, never ? 'normal' : amount, days)}
           >
-            {t('mixer.plugIn')}
+            {t(isPlain(profile) ? 'mixer.plugInPlain' : 'mixer.plugIn')}
           </button>
         )}
+        {hear}
         <button type="button" onClick={onBack}>
           {t('crate.putBack')}
         </button>

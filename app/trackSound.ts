@@ -273,7 +273,7 @@ export interface Heard {
   late?: number;
 }
 
-/** The player behind all of them: loops over a week's 28 steps, or plays steps `from` to `once` and stops. */
+/** The player behind all of them: loops over `loop` steps (a week's 28), or plays steps `from` to `once` and stops. */
 export function play(
   heardAt: (step: number) => Heard,
   {
@@ -281,7 +281,8 @@ export function play(
     onEnd = () => {},
     once,
     from = 0,
-  }: { onStep?: (step: number) => void; onEnd?: () => void; once?: number; from?: number } = {},
+    loop = STEPS,
+  }: { onStep?: (step: number) => void; onEnd?: () => void; once?: number; from?: number; loop?: number } = {},
 ): TrackPlayer {
   running?.stop();
   const { ac, out } = audio();
@@ -314,7 +315,7 @@ export function play(
         Math.max(0, (next - ac.currentTime) * 1000),
       );
       shown.add(id);
-      step = once === undefined ? (step + 1) % STEPS : step + 1;
+      step = once === undefined ? (step + 1) % loop : step + 1;
       next += seconds;
     }
   }, 25);
