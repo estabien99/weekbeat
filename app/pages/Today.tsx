@@ -33,6 +33,7 @@ import { AimLine } from '../components/AimLine.tsx';
 import { NextUp } from '../components/NextUp.tsx';
 import { RecordCover } from '../components/ui/RecordCover.tsx';
 import { SongFor } from '../components/SongFor.tsx';
+import { forLine } from '../forLine.ts';
 import { Brings } from '../components/ui/Brings.tsx';
 import { bringsOf, helpsGoal, weekBars } from '../brings.ts';
 import { BigGoalLine } from '../components/BigGoalLine.tsx';
@@ -278,6 +279,7 @@ export function Today({ profile }: { profile: Profile }) {
               <Brings
                 effects={bringsOf(profile, s.activityTypeId)}
                 goal={helpsGoal(profile, bars, s.activityTypeId)}
+                line={s.status === 'done' ? undefined : forLine(profile, bars, s, t, lang)}
                 plus={s.status === 'done'}
               />
               {runningOf(running, s) && (
@@ -467,6 +469,7 @@ export function Today({ profile }: { profile: Profile }) {
           })}
           effects={bringsOf(profile, next.activityTypeId)}
           goal={helpsGoal(profile, bars, next.activityTypeId)}
+          line={forLine(profile, bars, next, t, lang)}
           cover={coverOfSession(running, profile, next)}
           routine={runningOf(running, next)?.path.name[lang]}
         />

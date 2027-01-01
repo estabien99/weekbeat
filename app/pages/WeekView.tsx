@@ -94,6 +94,8 @@ import { type Effect, bringsOf, gapOf, helpsGoal, serves, unsureOf, weekBars } f
 import { usePathWorld } from '../practiceData.ts';
 import { recordName } from '../families.ts';
 import { coverOfSession, runningAll, runningOf } from '../routineDays.ts';
+import { isPlain } from '../plain.ts';
+import { forLine, instrumentOf } from '../forLine.ts';
 import { shortName } from '../shortName.ts';
 import { exerciseCover, isPractice } from '../snackCover.ts';
 
@@ -1042,6 +1044,9 @@ export function WeekView({
             helps={(x) =>
               x.activityTypeId ? helpsGoal(profile, bars, x.activityTypeId) : !!x.skill && profile.aim?.kind === 'skill'
             }
+            line={(x) => forLine(profile, bars, x, t, lang)}
+            part={(x) => instrumentOf(profile, bars, x)}
+            silent={isPlain(profile)}
             onTake={(name) => void takeLane(name)}
             onDrop={dropLane}
           />

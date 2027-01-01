@@ -55,7 +55,9 @@
       "open": "noch ohne Antwort",
       "missed": "ausgefallen",
       "free": "freie Zeit"
-    }
+    },
+    "play": "Meine Woche abspielen",
+    "playHow": "Geschafftes klingt laut, Geplantes leise."
   },
   "other": {
     "title": "Diese Woche ist anders",
@@ -3458,13 +3460,13 @@
       "missing": "fehlt noch",
       "open": "offen",
       "full": "diesmal nicht",
-      "extra": "Extra",
+      "extra": "für dich",
       "there": "dabei",
       "count": "{{done}} geschafft, {{planned}} geplant.",
       "asks_one": "Dein Ziel braucht {{count}} Einheit davon.",
       "asks_other": "Dein Ziel braucht {{count}} Einheiten davon.",
       "isFull": "Deine Woche hat schon so viele Einheiten, wie du willst. Das passt so.",
-      "isExtra": "Ein Extra: Dein Ziel braucht es nicht, schön ist es trotzdem.",
+      "isExtra": "Das machst du für dich. Dein Ziel braucht es nicht, für deine Woche zählt es.",
       "free": "Das zählt einfach mit.",
       "skill_one": "{{count}} Übungstag.",
       "skill_other": "{{count}} Übungstage."

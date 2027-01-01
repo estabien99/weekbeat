@@ -434,3 +434,23 @@
   border-radius: 5px;
   box-shadow: none;
 }
+
+/* The week is heard (#384): the day that sounds, and what plays there. */
+.week-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.week-play p {
+  margin: 0;
+}
+.week-pads > .beat .strip-name {
+  outline: 3px solid var(--mark);
+  outline-offset: -1px;
+  border-radius: var(--r-sm);
+}
+.week-pads > .beat .day-mark:is(.done, .planned) {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
