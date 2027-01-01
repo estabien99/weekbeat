@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ValidationError, logActivity, toIsoDate, weekOf, type Lang, type Profile } from '../../core/index.ts';
+import { ValidationError, logActivity, toIsoDate, weekOf, type Id, type Lang, type Profile } from '../../core/index.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { db } from '../db.ts';
 import { localeOf } from '../format.ts';
@@ -29,7 +29,8 @@ export function ManualLogForm({
   days?: readonly string[];
   /** The day picked first; default today (or the last of `days`). */
   day?: string;
-  onDone: (text: string) => void;
+  /** `id` is the new log. */
+  onDone: (text: string, id: Id) => void;
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -67,14 +68,14 @@ export function ManualLogForm({
       return;
     }
     try {
-      await logActivity(db, {
+      const log = await logActivity(db, {
         profileId: profile.id,
         activityTypeId: activity,
         start,
         durationMin: optionalNumber(duration) ?? Number.NaN,
         ...(withKm && km.trim() ? { distanceKm: optionalNumber(km) } : {}),
       });
-      onDone(t('manualLog.done'));
+      onDone(t('manualLog.done'), log.id);
     } catch (err) {
       setError(err instanceof ValidationError ? t(`errors.${err.field}`, { defaultValue: err.message }) : String(err));
     }

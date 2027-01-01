@@ -1,3 +1,4 @@
+import { FitInCard } from '../components/FitInCard.tsx';
 import { AimLine } from '../components/AimLine.tsx';
 import { reasonText } from '../reasonText.ts';
 import { localIso } from '../otherWeek.ts';
@@ -231,6 +232,10 @@ export function WeekView({
   const [correcting, setCorrecting] = useState<string | null>(null);
   const [view, setView] = useState<'me' | 'household'>('me');
   const [message, setMessage] = useState('');
+  /** What the person just added on top of the plan: the week may make room for it (#381). */
+  const [justAdded, setJustAdded] = useState<{ profileId: string; id: string | undefined }>();
+  const fitting = justAdded?.profileId === profile.id ? justAdded.id : undefined;
+  const setFitting = (id: string | undefined) => setJustAdded({ profileId: profile.id, id });
   // Which week the proposal is shown for. Automatic (interview setting) when the week has nothing planned yet;
   // set while rendering, React's pattern for state derived from props (no effect, no extra render pass).
   const [shownFor, setShownFor] = useState<string | null>(suggest ? key : null);
@@ -474,7 +479,8 @@ export function WeekView({
   };
   // The friend only knows what the person tells them.
   const andTell = (text: string, s: PlannedSession | undefined) => (s?.meet ? `${text} ${t('meet.tell')}` : text);
-  const closeEditor = (text: string) => {
+  const closeEditor = (text: string, added?: string) => {
+    setFitting(added);
     setMessage(andTell(text, editing === 'new' || !editing ? undefined : editing));
     setEditing(null);
   };
@@ -1097,6 +1103,16 @@ export function WeekView({
           }}
         />
       )}
+      {fitting && !maybePlanned && !past && !held && !pausedUntil && (
+        <FitInCard
+          key={fitting}
+          profile={profile}
+          addedId={fitting}
+          nowIso={nowIso}
+          quiet
+          onClose={() => setFitting(undefined)}
+        />
+      )}
       {!logging && (
         <div className="plan-bar">
           <button type="button" className="ghost" onClick={openLog}>
@@ -1110,8 +1126,9 @@ export function WeekView({
           days={logDays.length > 0 ? logDays : [today]}
           day={logDays.includes(selected) ? selected : logDays.at(-1)}
           onCancel={() => setLogging(false)}
-          onDone={(text) => {
+          onDone={(text, id) => {
             setLogging(false);
+            setFitting(id);
             setMessage(text);
             setJustLogged(new Set(readAnswers()));
           }}

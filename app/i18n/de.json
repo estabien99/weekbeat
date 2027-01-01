@@ -3742,5 +3742,70 @@
       "title": "Mehr schlägt Weekbeat gerade nicht vor",
       "text": "{{name}} kannst du jederzeit noch dazunehmen, wenn du magst."
     }
+  },
+  "fit": {
+    "open": "Spontan etwas vor?",
+    "title": "Was hast du vor?",
+    "other": "Anderer Sport",
+    "pick": "Sport auswählen",
+    "when": "Wann?",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "done": "Schon gemacht",
+    "save": "Eintragen",
+    "saved": "{{name}} steht in deiner Woche ({{day}}).",
+    "logged": "{{name}} ist eingetragen und zählt.",
+    "ontop": "Das kommt obendrauf. Der Rest deiner Woche bleibt, wie er ist.",
+    "fits": "Das passt. Der Rest deiner Woche bleibt, wie er ist.",
+    "count": "Damit hast du diese Woche {{count}} Einheiten, dein Ziel sind {{goal}}.",
+    "ask": {
+      "instead": "Soll {{name}} am {{day}} dafür ausfallen?",
+      "move": "{{name}} auf {{day}} verschieben?",
+      "swap": "{{name}} stattdessen am {{to}} machen?"
+    },
+    "why": {
+      "same": "Das hast du damit einfach vorgezogen.",
+      "part": {
+        "strength": "{{added}} bringt auch Kraft.",
+        "endurance": "{{added}} bringt auch Ausdauer.",
+        "sport": "{{added}} hilft deinem Ziel genauso."
+      },
+      "day": "Dann hat der Tag eine Einheit.",
+      "goal": "Dann bist du wieder bei deinem eigenen Wochenziel.",
+      "costs": "Diese Einheit ist für dein Ziel.",
+      "swap": "{{added}} war für den Tag geplant und hatte dann schon seinen Auftritt.",
+      "move": "Nichts fällt aus. Der Tag ist noch frei.",
+      "needed": "Dein Ziel braucht diese Einheit noch, und der Tag ist frei.",
+      "twin": "Das hattest du für den Tag schon geplant."
+    },
+    "keepsGoal": "Dein Ziel bekommt trotzdem alles, was es braucht.",
+    "yes": "Ja, fällt aus",
+    "yesMove": "Ja, verschieben",
+    "yesSwap": "Ja, tauschen",
+    "keep": "Alles so lassen",
+    "adjust": "Woche anpassen",
+    "choose": "Was soll Platz machen?",
+    "option": {
+      "instead": "{{name}} am {{day}} ausfallen lassen",
+      "move": "{{name}} auf {{day}}, {{time}} verschieben",
+      "swap": "{{name}} stattdessen am {{day}}, {{time}}"
+    },
+    "did": {
+      "instead": "{{name}} am {{day}} fällt aus. Nachholen musst du nichts.",
+      "move": "{{name}} ist jetzt am {{day}}, {{time}}."
+    },
+    "undo": "Rückgängig",
+    "undone": "Alles ist wieder wie vorher.",
+    "ok": "Okay",
+    "at": "{{from}} bis {{to}} Uhr, {{count}} Min.",
+    "time": "Zeit ändern",
+    "out": "Wieder rausnehmen",
+    "recorded": "{{name}} am {{day}} war nicht geplant und zählt.",
+    "ticked": "{{name}} war für heute geplant und ist jetzt abgehakt.",
+    "already": "{{name}} steht {{when}} schon in deiner Woche, um {{time}} Uhr.",
+    "again": "Noch eine eintragen",
+    "tap": "Tipp auf den Sport, dann steht er in deiner Woche. Die Zeit kannst du danach ändern.",
+    "tapDone": "Tipp auf den Sport, dann zählt er. Die Zeit kannst du danach ändern.",
+    "gone": "Wieder rausgenommen."
   }
 }

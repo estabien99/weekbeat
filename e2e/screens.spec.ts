@@ -4807,6 +4807,136 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.week-card .week-sum')).toContainText(t.week.sum.done_one.replace('{{count}}', '1'));
     });
 
+    test(`something spontaneous: in with a tap, the week makes room, in every mode (#381) (${lang})`, async ({
+      page,
+    }, info) => {
+      const project = info.project.name;
+      const check = async (name: string) => {
+        await expectAccessible(page);
+        await expectNoHorizontalScroll(page);
+        await expectTextFitsAt200(page);
+        await shot(page, name, project, lang);
+      };
+      test.setTimeout(90_000);
+      await runSetup(page, lang, [['wednesday', 'evening']], ['run']);
+      const alex = await firstRow<{ id: string; goals: object[] }>(page, 'profiles');
+      // Today is Wednesday 18 November: one done, three ahead, and the person wants four a week.
+      const plan = (id: string, activityTypeId: string, start: string, status = 'accepted') => ({
+        id,
+        profileId: alex.id,
+        activityTypeId,
+        start,
+        durationMin: 45,
+        status,
+        why: { de: 'Passt.', en: 'Fits.' },
+      });
+      const week = [
+        plan('mon', 'yoga', '2026-11-16T18:00', 'done'),
+        plan('thu', 'pilates', '2026-11-19T18:00'),
+        plan('fri', 'yoga', '2026-11-20T18:00'),
+        plan('sat', 'pilates', '2026-11-21T10:00'),
+      ];
+      const person = {
+        ...alex,
+        hobbies: ['bouldering', 'yoga'],
+        goals: [{ kind: 'sessions', target: 4 }],
+        preferredSessionMin: 45,
+      };
+      const reset = async (over: object, logs: object[] = []) => {
+        await clear(page, 'plannedSessions');
+        await clear(page, 'loggedActivities');
+        await seed(page, { profiles: [{ ...person, ...over }], plannedSessions: week, loggedActivities: logs });
+      };
+      const sport = lang === 'de' ? 'Bouldern' : 'Bouldering';
+      const card = page.locator('.fit-card');
+      const button = (name: string) => card.getByRole('button', { name, exact: true });
+      const addTomorrow = async () => {
+        await page.getByRole('button', { name: t.fit.open }).click();
+        await button(t.fit.tomorrow).click();
+        await button(sport).click();
+        await expect(page.locator('#fit-title')).toBeFocused();
+      };
+      const status = async (id: string) =>
+        (await rows<{ id: string; status: string }>(page, 'plannedSessions')).find((s) => s.id === id)?.status;
+
+      // Smart: the suggestion first, with its reason; taken, undone, and the time changed.
+      await page.goto('/#/');
+      await reset({ style: 'simple', game: { enabled: true } });
+      await page.getByRole('button', { name: t.fit.open }).click();
+      await expect(button(sport)).toBeVisible();
+      await check('66a-spontaneous-open');
+      await button(t.common.cancel).click();
+      await addTomorrow();
+      await check('66b-spontaneous-smart');
+      await card.locator('.offers button').first().click();
+      await expect.poll(() => status('thu')).toBe('skipped');
+      await button(t.fit.undo).click();
+      await expect.poll(() => status('thu')).toBe('accepted');
+      await button(t.fit.time).click();
+      await card.getByLabel(t.logEditor.start).fill('20:30');
+      await button(t.common.save).click();
+      await expect(card).toContainText('20:30');
+      // Out again: the week is as it was.
+      await button(t.fit.out).click();
+      await expect(card).toHaveCount(0);
+      await expect(page.getByText(t.fit.gone)).toBeVisible();
+      expect(await rows(page, 'plannedSessions')).toHaveLength(week.length);
+
+      // Simple: one question.
+      await reset({ style: 'simple', game: { enabled: false } });
+      await addTomorrow();
+      await expect(card.locator('.offers')).toHaveCount(0);
+      await check('66c-spontaneous-simple');
+      await button(t.fit.yes).click();
+      await expect.poll(() => status('thu')).toBe('skipped');
+      await button(t.fit.ok).click();
+      // The same again is in the plan already.
+      await page.getByRole('button', { name: t.fit.open }).click();
+      await button(t.fit.tomorrow).click();
+      await button(sport).click();
+      await expect(button(t.fit.again)).toBeVisible();
+
+      // By hand: where the week stands, and offers only when asked for.
+      await reset({ style: 'personal', game: { enabled: true } });
+      await addTomorrow();
+      await expect(card.locator('.offers')).toHaveCount(0);
+      await check('66d-spontaneous-hand');
+      await button(t.fit.adjust).click();
+      await expect(card.locator('.offers li')).not.toHaveCount(0);
+      await button(t.fit.keep).click();
+      await expect.poll(() => status('thu')).toBe('accepted');
+
+      // A recording nobody planned asks once.
+      await reset({ style: 'simple', game: { enabled: true } }, [
+        {
+          id: 'watch',
+          profileId: alex.id,
+          activityTypeId: 'bouldering',
+          start: '2026-11-17T18:00',
+          durationMin: 60,
+          source: 'garmin',
+          sourceRef: 'intervals:1',
+          device: 'fenix 7',
+        },
+      ]);
+      await expect(card).toContainText('Garmin fenix 7');
+      await check('66e-spontaneous-recorded');
+      await button(t.fit.keep).click();
+      await expect(card).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('.week-card').first()).toBeVisible();
+      await expect(card).toHaveCount(0);
+
+      // Logged in the week: the same card there.
+      await reset({ style: 'simple', game: { enabled: true } });
+      await page.goto('/#/woche');
+      await page.getByRole('button', { name: t.manualLog.open }).click();
+      await page.getByLabel(t.manualLog.activity).selectOption('bouldering');
+      await page.getByRole('button', { name: t.manualLog.save }).click();
+      await expect(card.locator('.offers button').first()).toBeVisible();
+      await check('66f-spontaneous-week');
+    });
+
     test(`exercises for the goal, in a kettlebell session and for yoga (#372) (${lang})`, async ({ page }, info) => {
       test.setTimeout(90_000);
       const [m, w] = [t.means, t.workout];
