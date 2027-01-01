@@ -55,7 +55,9 @@
       "open": "no answer yet",
       "missed": "didn’t happen",
       "free": "free time"
-    }
+    },
+    "play": "Play my week",
+    "playHow": "What you have done plays loud, what is planned plays softly."
   },
   "other": {
     "title": "This week is different",
@@ -3452,13 +3454,13 @@
       "missing": "still missing",
       "open": "open",
       "full": "not this time",
-      "extra": "extra",
+      "extra": "for you",
       "there": "included",
       "count": "{{done}} done, {{planned}} planned.",
       "asks_one": "Your goal needs {{count}} session like this.",
       "asks_other": "Your goal needs {{count}} sessions like this.",
       "isFull": "Your week already has all the sessions you want. That’s fine.",
-      "isExtra": "An extra: your goal doesn’t need it, but it’s nice to have.",
+      "isExtra": "You do this for yourself. Your goal doesn’t need it, but it counts for your week.",
       "free": "It simply counts.",
       "skill_one": "{{count}} practice day.",
       "skill_other": "{{count}} practice days."

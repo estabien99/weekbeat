@@ -6321,9 +6321,18 @@ for (const lang of ['de', 'en'] as const) {
     const parts = page.getByRole('list', { name: t.aim.week });
     await expect(parts.getByRole('button', { name: t.aim.part.strength })).toContainText(t.aim.bar.missing);
     const lane = (name: string) => page.locator('.pad-name').filter({ hasText: name });
-    await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(t.week.lane.goal);
-    await expect(lane(lang === 'de' ? 'Dehnen' : 'Stretching')).toContainText(t.aim.part.mobility);
-    await expect(lane(lang === 'de' ? 'Dehnen' : 'Stretching')).not.toContainText(t.week.lane.goal);
+    const forGoal = t.crate.for.goal.replace('{{name}}', t.aim.part.endurance);
+    await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(forGoal);
+    await expect(lane(lang === 'de' ? 'Dehnen' : 'Stretching')).toContainText(t.crate.for.guest);
+
+    // The week is heard day by day, and nothing stays lit after it stops (#384).
+    await page.getByRole('button', { name: t.week.play }).click();
+    const stop = page.getByRole('button', { name: t.stage.stop, exact: true });
+    await expect(stop).toBeFocused();
+    await expect(page.locator('.week-pads .beat')).toHaveCount(1);
+    await check('43f-week-plays');
+    await stop.click();
+    await expect(page.locator('.week-pads .beat')).toHaveCount(0);
 
     // The one thing that is missing, with one suggestion; the next tap shows another one.
     const gap = page.locator('.gap-card');
@@ -6335,7 +6344,7 @@ for (const lang of ['de', 'en'] as const) {
     for (const theme of ['poster', 'mixtape'] as const) {
       await seed(page, { profiles: [{ ...me, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(t.week.lane.goal);
+      await expect(lane(lang === 'de' ? 'Wandern' : 'Hiking')).toContainText(forGoal);
       await check(`43e-week-rows-${theme}`);
     }
     await seed(page, { profiles: [me] });

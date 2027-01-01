@@ -87,6 +87,31 @@ export const stageAt = (instruments: readonly Instrument[], rooms: number, step:
   seconds: stepSeconds(118),
 });
 
+/** What sounds on a day of the week, and how loud. */
+export interface DayPart {
+  instrument: Instrument;
+  volume: number;
+}
+/** Planned is clearly there, clearly quieter than done. */
+export const PLANNED = 0.4;
+export const WEEK_STEPS = 7 * BAR;
+
+/** The week as a drum machine (#384): a bar for every day, and every record that stands there plays its part. */
+export const weekAt = (days: readonly (readonly DayPart[])[], step: number): Heard => {
+  const [s, day] = [step % BAR, Math.floor(step / BAR)];
+  const loudest = new Map<Instrument, number>();
+  for (const { instrument, volume } of days[day] ?? [])
+    loudest.set(instrument, Math.max(volume, loudest.get(instrument) ?? 0));
+  return {
+    voices: [
+      // A quiet pulse marks each day, so a day off is part of the beat.
+      ...(s === 0 ? [{ kind: 'kick', gain: 0.14 } as const] : []),
+      ...[...loudest].flatMap(([instrument, volume]) => partVoices(instrument, s, day, volume)),
+    ],
+    seconds: stepSeconds(118),
+  };
+};
+
 /** Who is heard with a clear note at a step, so it can move with it; the hi-hat alone does not count. */
 export const hits = (instrument: Instrument, step: number): boolean =>
   partVoices(instrument, step % BAR, Math.floor(step / BAR)).some((v) => v.kind !== 'noise' || v.length > 0.05);

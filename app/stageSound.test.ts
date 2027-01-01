@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS } from '../core/index.ts';
-import { STAGE_STEPS, hits, partVoices, stageAt } from './stageSound.ts';
+import { BAR, PLANNED, STAGE_STEPS, WEEK_STEPS, hits, partVoices, stageAt, weekAt } from './stageSound.ts';
 
 const steps = Array.from({ length: STAGE_STEPS }, (_, i) => i);
 const count = (who: Parameters<typeof stageAt>[0], rooms = 0) =>
@@ -31,5 +31,18 @@ describe('the sound of the stage (#384)', () => {
   it('plays softly what is only planned', () => {
     const gains = (volume: number) => partVoices('bass', 0, 0, volume).map((v) => v.gain);
     expect(gains(0.5)[0]).toBeCloseTo(gains(1)[0]! / 2);
+  });
+
+  it('plays the week day by day: only what stands there, once per instrument, and a pulse on every day', () => {
+    const bass = (volume: number) => ({ instrument: 'bass' as const, volume });
+    const days = [[bass(1)], [], [bass(PLANNED), bass(1)], [bass(PLANNED)], [], [], []];
+    const gain = (day: number) => weekAt(days, day * BAR).voices.flatMap((v) => (v.kind === 'tone' ? [v.gain] : []));
+    expect(gain(1)).toEqual([]);
+    expect(gain(2)).toEqual(gain(0));
+    expect(gain(3)[0]).toBeCloseTo(gain(0)[0]! * PLANNED);
+    const pulses = Array.from({ length: WEEK_STEPS }, (_, i) => weekAt(days, i).voices).filter((v) =>
+      v.some((x) => x.kind === 'kick'),
+    );
+    expect(pulses).toHaveLength(7);
   });
 });

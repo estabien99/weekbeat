@@ -14,6 +14,7 @@ export function NextUp({
   when,
   effects,
   goal,
+  line,
   cover,
   routine,
 }: {
@@ -21,6 +22,8 @@ export function NextUp({
   when: string;
   effects: readonly Effect[];
   goal: boolean;
+  /** What it is for, in one line. */
+  line?: { text: string; goal: boolean } | undefined;
   cover?: CrateRecord | undefined;
   /** The routine it belongs to. */
   routine?: string | undefined;
@@ -37,7 +40,7 @@ export function NextUp({
           <a href={dayHash(s.start.slice(0, 10))}>{sessionName(s, lang)}</a>
         </h3>
         <p>
-          {t('today.minutes', { count: s.durationMin })} <Brings effects={effects} goal={goal} />
+          {t('today.minutes', { count: s.durationMin })} <Brings effects={effects} goal={goal} line={line} />
         </p>
         {routine && <p className="small">{t('routine.of', { name: routine })}</p>}
       </div>

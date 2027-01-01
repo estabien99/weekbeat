@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Instrument } from '../../core/index.ts';
 import { kindsOf, lanesOf, type DayLine, type Lane } from '../lanes.ts';
 import { shortName } from '../shortName.ts';
 import { EFFECTS, type Effect } from '../brings.ts';
+import { BAR, PLANNED, WEEK_STEPS, weekAt } from '../stageSound.ts';
+import { useLoop } from '../useLoop.ts';
 import { Brings } from './ui/Brings.tsx';
 import { DayMark, type DayLook } from './ui/DayMark.tsx';
 import { RecordCover } from './ui/RecordCover.tsx';
@@ -21,6 +25,9 @@ export function WeekPads({
   onPick,
   effects,
   helps,
+  line,
+  part,
+  silent,
   onTake,
   onDrop,
 }: {
@@ -30,11 +37,26 @@ export function WeekPads({
   /** What the record brings. */
   effects: (line: DayLine) => Effect[];
   helps: (line: DayLine) => boolean;
+  /** What a record is for, in one line; none without a goal. */
+  line: (line: DayLine) => { text: string; goal: boolean } | undefined;
+  /** The instrument it plays, the same as on the stage. */
+  part: (line: DayLine) => Instrument;
+  /** The plain mode has no sound. */
+  silent: boolean;
   /** Takes or drops everything that is only suggested in this row. */
   onTake: (name: string) => void;
   onDrop: (name: string) => void;
 }) {
   const { t } = useTranslation();
+  const loop = useLoop();
+  /** The day that is heard right now. */
+  const [beat, setBeat] = useState<number>();
+  const sounds = days.map((d) =>
+    d.lines
+      .filter((l) => l.look === 'done' || l.look === 'planned')
+      .map((l) => ({ instrument: part(l), volume: l.look === 'done' ? 1 : PLANNED })),
+  );
+  const playing = loop.playing !== undefined;
   const more = t('week.padsMore');
   const lanes = lanesOf(days, more);
   const rows: Lane[] = lanes.length > 0 ? lanes : [{ name: t('week.padsNone'), lines: [] }];
@@ -67,7 +89,13 @@ export function WeekPads({
         style={{ gridTemplateRows: `auto repeat(${rows.length * 2}, auto)` }}
       >
         {days.map((d, col) => (
-          <li key={d.iso} className={d.isToday ? 'now' : undefined} style={{ gridColumn: col + 1 }}>
+          <li
+            key={d.iso}
+            className={
+              [d.isToday ? 'now' : '', playing && beat === col ? 'beat' : ''].filter(Boolean).join(' ') || undefined
+            }
+            style={{ gridColumn: col + 1 }}
+          >
             <button
               type="button"
               className={d.isToday ? 'strip-day today' : 'strip-day'}
@@ -115,11 +143,35 @@ export function WeekPads({
                 </span>
               )}
               {routine && <span className="lane-routine">{t('routine.of', { name: routine })}</span>}
-              {first && <Brings effects={brings} goal={lane.lines.some(helps)} />}
+              {first && <Brings effects={brings} goal={lane.lines.some(helps)} line={line(first)} />}
             </li>
           );
         })}
       </ol>
+      {!silent && sounds.some((d) => d.length > 0) && (
+        <div className="week-play">
+          <button
+            type="button"
+            className="stage-listen"
+            onClick={() =>
+              playing
+                ? loop.stop()
+                : loop.start(
+                    'week',
+                    WEEK_STEPS,
+                    (step) => weekAt(sounds, step),
+                    (step) => setBeat(Math.floor(step / BAR)),
+                  )
+            }
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d={playing ? 'M4 3h4v12H4zM10 3h4v12h-4z' : 'M4 2l11 7-11 7z'} fill="currentColor" />
+            </svg>
+            {t(playing ? 'stage.stop' : 'week.play')}
+          </button>
+          <p className="small">{t('week.playHow')}</p>
+        </div>
+      )}
       {/* Suggested records wait for a yes, below the squares: over them they would cover a day's button. */}
       {waiting.length > 0 && (
         <ul className="lane-waits" aria-label={t('week.lane.waiting')}>
