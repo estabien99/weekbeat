@@ -21,8 +21,10 @@ import type {
   WeeklyGoal,
 } from './types.ts';
 import { goalsChanged, isMix, sessionsAsked, validDistance } from './goals.ts';
+import { hobbiesChanged } from './hobbies.ts';
 import { MAX_WEEKS, dayWith, weeksTo } from './bigGoal.ts';
 import { GENRES, HOME_GEAR, HUMOURS } from './types.ts';
+import { toIsoDate } from '../week.ts';
 
 /**
  * Household, profile and availability operations. All writes go through here so that
@@ -436,7 +438,12 @@ export async function setWindows(db: WeekbeatDB, profileId: Id, windows: TimeWin
 }
 
 /** Saves the interview answers; an empty length clears it (Dexie removes properties updated to undefined). */
-export async function savePreferences(db: WeekbeatDB, id: Id, prefs: Preferences): Promise<void> {
+export async function savePreferences(
+  db: WeekbeatDB,
+  id: Id,
+  prefs: Preferences,
+  today: IsoDate = toIsoDate(new Date()),
+): Promise<void> {
   validateSessionMin(prefs.sessionMin);
   if (prefs.hobbies.some((h) => typeof h !== 'string' || h.trim() === '')) {
     throw new ValidationError('hobbies', 'Hobbies must be activity ids');
@@ -444,8 +451,10 @@ export async function savePreferences(db: WeekbeatDB, id: Id, prefs: Preferences
   const existing = await db.profiles.get(id);
   if (!existing) throw new ValidationError('profile', 'Unknown profile');
   const mix = existing.activityMix?.filter((m) => prefs.hobbies.includes(m.activityTypeId));
+  const hobbies = [...new Set(prefs.hobbies)].sort();
   await db.profiles.update(id, {
-    hobbies: [...new Set(prefs.hobbies)].sort(),
+    hobbies,
+    hobbyHistory: hobbiesChanged(existing, hobbies, today),
     // What is no longer liked has no amount either.
     activityMix: mix?.length ? mix : undefined,
     preferredSessionMin: prefs.sessionMin,
@@ -481,11 +490,17 @@ export async function saveActivityMix(
 }
 
 /** Adds an activity to what the person likes (e.g. bouldering once there is a place for it). */
-export async function addHobby(db: WeekbeatDB, id: Id, activityTypeId: Id): Promise<void> {
+export async function addHobby(
+  db: WeekbeatDB,
+  id: Id,
+  activityTypeId: Id,
+  today: IsoDate = toIsoDate(new Date()),
+): Promise<void> {
   await db.transaction('rw', db.profiles, async () => {
     const existing = await db.profiles.get(id);
     if (!existing) throw new ValidationError('profile', 'Unknown profile');
-    await db.profiles.update(id, { hobbies: [...new Set([...existing.hobbies, activityTypeId])].sort() });
+    const hobbies = [...new Set([...existing.hobbies, activityTypeId])].sort();
+    await db.profiles.update(id, { hobbies, hobbyHistory: hobbiesChanged(existing, hobbies, today) });
   });
 }
 

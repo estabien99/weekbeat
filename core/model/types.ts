@@ -55,6 +55,13 @@ export interface GoalChange {
   before: WeeklyGoal[];
 }
 
+export interface HobbyChange {
+  /** Monday of the week in which the hobbies changed. */
+  week: IsoDate;
+  /** The hobbies up to then. */
+  before: Id[];
+}
+
 export interface Profile {
   id: Id;
   householdId: Id;
@@ -71,6 +78,8 @@ export interface Profile {
   parkedGoals?: WeeklyGoal[];
   /** ActivityType ids the person already does (MTB, Freeletics, …). */
   hobbies: Id[];
+  /** Earlier hobbies, oldest first (#373): past weeks keep those they had. See `core/model/hobbies.ts`. */
+  hobbyHistory?: HobbyChange[];
   /**
    * How much of an activity the person wants right now (#134); an activity without an entry is "normal". `off` rests
    * it: the planner suggests none of it until the person changes that.

@@ -1,6 +1,6 @@
 import { collectProgress, type CollectInput } from '../collect/index.ts';
 import { trainingFor, leadsTo } from '../model/bigGoal.ts';
-import { roundKm } from '../model/goals.ts';
+import { goalsOfWeek, roundKm, sessionsAsked } from '../model/goals.ts';
 import { distanceOf, mergedSessions, type MergedSession } from '../model/merge.ts';
 import type { AimSong, CollectGoal, Id, IsoDate } from '../model/types.ts';
 import { servesPart } from '../planner/aimParts.ts';
@@ -60,8 +60,11 @@ export function songStates(songs: readonly AimSong[], input: SongInput): SongSta
         const a = activity(s);
         return !!a && servesPart({ id, target: 1 }, a, rules);
       });
-    return [...byWeek.values()].filter((list) =>
-      song.both ? has(list, 'endurance') && has(list, 'strength') : list.length >= (song.per ?? 1),
+    // No week asks for more than its own weekly goal did; a goal changed later leaves it alone (#374).
+    const per = (week: IsoDate) =>
+      Math.min(song.per ?? 1, ...goalsOfWeek(profile, week).map((g) => Math.max(1, sessionsAsked(g))));
+    return [...byWeek].filter(([week, list]) =>
+      song.both ? has(list, 'endurance') && has(list, 'strength') : list.length >= per(week),
     ).length;
   };
   return songs.map((song) => {

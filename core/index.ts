@@ -15,6 +15,7 @@ export {
 export * from './model/repo.ts';
 export * from './model/patterns.ts';
 export * from './model/goals.ts';
+export * from './model/hobbies.ts';
 export * from './model/bigGoal.ts';
 export * from './model/aims.ts';
 export * from './model/remix.ts';

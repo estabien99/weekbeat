@@ -140,7 +140,7 @@ export async function plugSportOn(
     const undo = () =>
       db.transaction('rw', db.profiles, db.plannedSessions, db.loggedActivities, async () => {
         for (const id of added) await removeSession(db, id);
-        await db.profiles.update(profile.id, { hobbies: before.hobbies });
+        await db.profiles.update(profile.id, { hobbies: before.hobbies, hobbyHistory: before.hobbyHistory });
         await saveActivityMix(db, profile.id, {
           activityMix: before.activityMix ?? [],
           ridesInDark: before.ridesInDark ?? false,

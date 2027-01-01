@@ -1,5 +1,6 @@
 import type { MergedSession } from '../model/merge.ts';
 import { goalsOfWeek, sessionsAsked } from '../model/goals.ts';
+import { hobbiesOfWeek } from '../model/hobbies.ts';
 import type { Badge, Exercise, Id, IsoDate, PracticeSet } from '../model/types.ts';
 import { isSeated, servesPart } from '../planner/aimParts.ts';
 import { toIsoDate } from '../week.ts';
@@ -83,7 +84,11 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
   const sets = input.sets
     .filter((s) => s.profileId === profile.id && !s.test && !paused(dayOf(s.at)))
     .sort((a, b) => a.at.localeCompare(b.at));
-  const seated = [...profile.hobbies, ...logs.map((l) => l.activityTypeId)].some(isSeated);
+  /** From the first wheelchair sport on, or while one is among the hobbies; weeks before stay as they were (#373). */
+  const firstSeated = logs
+    .flatMap((l) => (isSeated(l.activityTypeId) ? [dayOf(l.start)] : []))
+    .sort()
+    .at(0);
   const activityOf = (s: MergedSession) => activities.get(s.primary.activityTypeId);
   const on = (s: MergedSession) => dayOf(s.primary.start);
 
@@ -113,13 +118,17 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
     const recent = weeks.filter((w) => w.weekStart < weekStart).slice(-WEEK_CHALLENGE_TUNING.recentWeeks);
     const known = recent.flatMap((w) => w.counted).flatMap((s) => activityOf(s) ?? []);
     const did = (id: 'endurance' | 'strength') => known.some((a) => servesPart({ id, target: 1 }, a, rules));
-    const fits: Partial<Record<WeekChallengeKey, boolean>> = {
+    const fitsFor = (seated: boolean): Partial<Record<WeekChallengeKey, boolean>> => ({
       parts: asked >= 2 && !seated && did('endurance') && did('strength'),
       kinds: asked >= 2 && new Set(known.map((a) => a.category)).size >= 2,
       outside: known.some((a) => a.setting === 'outdoor'),
       again: resting.size > 0,
       stretch: !seated,
-    };
+    });
+    const hobbies = hobbiesOfWeek(profile, weekStart);
+    const seatedBy = (d: IsoDate, ids: readonly Id[]) =>
+      (firstSeated !== undefined && firstSeated < d) || ids.some(isSeated);
+    const [began, now] = [fitsFor(seatedBy(weekStart, hobbies.began)), fitsFor(seatedBy(end, hobbies.ended))];
     const state = (key: WeekChallengeKey): Pick<WeekChallenge, 'done' | 'target' | 'on'> => {
       const { targets } = WEEK_CHALLENGE_TUNING;
       switch (key) {
@@ -199,11 +208,16 @@ export function weekChallenges(input: WeekChallengeInput): ChallengeWeek[] {
     };
     const full = week.status === 'met';
     const challenges = (Object.keys(WEEK_CHALLENGES) as WeekChallengeKind[]).map((kind, i): WeekChallenge => {
-      const pool = (WEEK_CHALLENGES[kind] as readonly WeekChallengeKey[]).filter((k) => fits[k] !== false);
-      const key = pool[(weekNo(weekStart) + i) % pool.length]!;
-      const now = state(key);
-      const takes = kind === 'session' || key === 'again';
-      return { key, kind, ...now, ...(full && takes && !now.on ? { rests: true } : {}) };
+      const turn = (fits: typeof now) => {
+        const pool = (WEEK_CHALLENGES[kind] as readonly WeekChallengeKey[]).filter((k) => fits[k] !== false);
+        const key = pool[(weekNo(weekStart) + i) % pool.length]!;
+        return { key, ...state(key) };
+      };
+      // When a wheelchair sport comes or goes in the middle of a week, what was reached by then stays reached.
+      const turns = [turn(began), turn(now)];
+      const own = turns.filter((c) => c.on).sort((a, b) => a.on!.localeCompare(b.on!))[0] ?? turns[1]!;
+      const takes = kind === 'session' || own.key === 'again';
+      return { kind, ...own, ...(full && takes && !own.on ? { rests: true } : {}) };
     });
     return [{ weekStart, challenges }];
   });
