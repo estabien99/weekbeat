@@ -3736,5 +3736,70 @@
       "title": "No more suggestions for now",
       "text": "You can still add this any time, if you like: {{name}}."
     }
+  },
+  "fit": {
+    "open": "Something spontaneous?",
+    "title": "What are you up to?",
+    "other": "Another sport",
+    "pick": "Pick a sport",
+    "when": "When?",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "done": "Just did it",
+    "save": "Put it in",
+    "saved": "{{name}} is in your week ({{day}}).",
+    "logged": "{{name}} is logged and counts.",
+    "ontop": "It comes on top. The rest of your week stays as it is.",
+    "fits": "It fits. The rest of your week stays as it is.",
+    "count": "With it you have {{count}} sessions this week, your goal is {{goal}}.",
+    "ask": {
+      "instead": "Let {{name}} on {{day}} go instead?",
+      "move": "Move {{name}} to {{day}}?",
+      "swap": "Do {{name}} on {{to}} instead?"
+    },
+    "why": {
+      "same": "You have just moved this one forward.",
+      "part": {
+        "strength": "{{added}} brings strength too.",
+        "endurance": "{{added}} brings endurance too.",
+        "sport": "{{added}} helps your goal just as much."
+      },
+      "day": "Then that day has one session.",
+      "goal": "Then you are back at your own weekly goal.",
+      "costs": "This one is for your goal.",
+      "swap": "{{added}} was planned for that day and has already had its turn.",
+      "move": "Nothing is dropped. The day is still free.",
+      "needed": "Your goal still needs this one, and that day is free.",
+      "twin": "You had it planned for that day already."
+    },
+    "keepsGoal": "Your goal still gets everything it needs.",
+    "yes": "Yes, let it go",
+    "yesMove": "Yes, move it",
+    "yesSwap": "Yes, swap",
+    "keep": "Leave everything as it is",
+    "adjust": "Adjust the week",
+    "choose": "What should make room?",
+    "option": {
+      "instead": "Let {{name}} on {{day}} go",
+      "move": "Move {{name}} to {{day}}, {{time}}",
+      "swap": "{{name}} on {{day}}, {{time}} instead"
+    },
+    "did": {
+      "instead": "{{name}} on {{day}} is out. No need to catch up.",
+      "move": "{{name}} is now on {{day}}, {{time}}."
+    },
+    "undo": "Undo",
+    "undone": "Everything is as it was.",
+    "ok": "Okay",
+    "at": "{{from}} to {{to}}, {{count}} min",
+    "time": "Change the time",
+    "out": "Take it out again",
+    "recorded": "{{name}} on {{day}} wasn’t planned and counts.",
+    "ticked": "{{name}} was planned for today and is now ticked off.",
+    "already": "{{name}} is in your week {{when}} already, at {{time}}.",
+    "again": "Put in another one",
+    "tap": "Tap the sport and it is in your week. You can change the time afterwards.",
+    "tapDone": "Tap the sport and it counts. You can change the time afterwards.",
+    "gone": "Taken out again."
   }
 }

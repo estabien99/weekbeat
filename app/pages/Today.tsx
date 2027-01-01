@@ -23,6 +23,7 @@ import {
   type Profile,
   type ReplanOffer,
 } from '../../core/index.ts';
+import { GARMIN_SOURCE, garminAttribution } from '../../connectors/intervals-icu/intervalsIcu.ts';
 import { activityCatalogue } from '../../knowledge/index.ts';
 import { useFreshWeather, useStorms } from '../storms.ts';
 import { RestBanner } from '../components/RestBanner.tsx';
@@ -46,6 +47,7 @@ import { answerKey, answerKeys, readAnswers, recordedQuestion, rememberNo } from
 import { restingCheck } from '../resting.ts';
 import { BookingDeadlines } from '../components/BookingDeadlines.tsx';
 import { GoogleCalendarNote } from '../components/GoogleCalendarNote.tsx';
+import { FitInCard } from '../components/FitInCard.tsx';
 import { GarminNews } from '../components/GarminNews.tsx';
 import { MeetLine } from '../components/AskAlong.tsx';
 import { BreakCard } from '../components/BreakCard.tsx';
@@ -55,6 +57,7 @@ import { DaySnack } from '../components/DaySnack.tsx';
 import { MicroCard } from '../components/MicroCard.tsx';
 import { ReplanPanel } from '../components/ReplanPanel.tsx';
 import { RoutineWaits } from '../components/RoutineWaits.tsx';
+import { SpontaneousCard } from '../components/SpontaneousCard.tsx';
 import { SnackCard } from '../components/SnackCard.tsx';
 import { SetCounterCard } from '../components/SetCounterCard.tsx';
 import { Joke } from '../components/ui/Joke.tsx';
@@ -71,6 +74,8 @@ import { useExercises } from '../exerciseLibrary.ts';
 import { localeOf } from '../format.ts';
 import { garminStateId } from '../garmin.ts';
 import { joke } from '../humour.ts';
+import { modeOf } from '../mode.ts';
+import { fitKey, unplannedRecording } from '../spontaneous.ts';
 import { loadPlanInput } from '../planInput.ts';
 import { usePathWorld } from '../practiceData.ts';
 import { coverOfSession, runningAll, runningOf } from '../routineDays.ts';
@@ -110,6 +115,10 @@ export function Today({ profile }: { profile: Profile }) {
   const [message, setMessage] = useState('');
   /** The session just ticked off that is asked for its kilometres. */
   const [askKm, setAskKm] = useState<string | null>(null);
+  /** Just put in on the card below, which has its own question. */
+  const [justAdded, setJustAdded] = useState<{ profileId: string; id: string | undefined }>();
+  const fitting = justAdded?.profileId === profile.id ? justAdded.id : undefined;
+  const setFitting = (id: string | undefined) => setJustAdded({ profileId: profile.id, id });
   const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set(readAnswers()));
 
   const saved = useLiveQuery(
@@ -181,12 +190,16 @@ export function Today({ profile }: { profile: Profile }) {
       ? undefined
       : recordedQuestion(
           coach.planned.filter((s) => !rests(s)),
-          coach.logged,
+          coach.logged.filter((l) => l.id !== fitting),
           now,
           answered,
         );
   // Older ones wait on the Garmin card; here only what is fresh in memory.
   const unsorted = question || recorded ? undefined : coach.unsorted.find((r) => r.start >= weekStart);
+  const unplanned =
+    held || pausedUntil || question || recorded || unsorted || fitting || modeOf(profile) === 'hand'
+      ? undefined
+      : unplannedRecording(coach.logged, weekStart, now, answered);
   const placeName = (id?: string) => places?.find((p) => p.id === id)?.name;
   const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
@@ -388,6 +401,22 @@ export function Today({ profile }: { profile: Profile }) {
         />
       )}
 
+      {unplanned && (
+        <FitInCard
+          key={unplanned.id}
+          profile={profile}
+          addedId={unplanned.id}
+          nowIso={nowIso}
+          recordedBy={unplanned.source === GARMIN_SOURCE ? garminAttribution(unplanned.device) : unplanned.source}
+          quiet
+          onTaken={() => rememberNo([fitKey(unplanned.id)])}
+          onClose={() => {
+            rememberNo([fitKey(unplanned.id)]);
+            setAnswered(new Set([...answered, fitKey(unplanned.id)]));
+          }}
+        />
+      )}
+
       {!question && !recorded && !unsorted && <GarminNews profile={profile} state={coach.state} />}
       <GoogleCalendarNote key={`google-${profile.id}`} profile={profile} onlyWaiting />
 
@@ -440,6 +469,21 @@ export function Today({ profile }: { profile: Profile }) {
           goal={helpsGoal(profile, bars, next.activityTypeId)}
           cover={coverOfSession(running, profile, next)}
           routine={runningOf(running, next)?.path.name[lang]}
+        />
+      )}
+
+      {active && (
+        <SpontaneousCard
+          key={`fit ${profile.id}`}
+          profile={profile}
+          nowIso={nowIso}
+          onAdded={setFitting}
+          onAnswered={(id) => {
+            // What the plan had for that day was settled on the card, so it is not asked about once more.
+            const keys = coach.planned.filter((s) => s.start.startsWith(today)).map((s) => `${s.id}|${id}`);
+            rememberNo(keys);
+            setAnswered(new Set([...answered, ...keys]));
+          }}
         />
       )}
 

@@ -38,6 +38,7 @@ import { localeOf } from '../format.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import { ActivityOptions } from './ActivityOptions.tsx';
 import { StartEnd } from './StartEnd.tsx';
+import { usualLength } from '../usualLength.ts';
 import { useStartEnd } from '../useStartEnd.ts';
 
 const WORKOUT = 'workout:';
@@ -80,7 +81,8 @@ export function SessionEditor({
   own?: boolean;
   /** The activity offered first for a new session. */
   activityId?: Id;
-  onDone: (text: string) => void;
+  /** `added` is the new session, none after a change. */
+  onDone: (text: string, added?: Id) => void;
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -120,7 +122,7 @@ export function SessionEditor({
   const [date, setDate] = useState(session ? session.start.slice(0, 10) : day);
   const times = useStartEnd(
     session ? session.start.slice(11, 16) : defaultTime,
-    session?.durationMin ?? profile.preferredSessionMin,
+    session?.durationMin ?? profile.preferredSessionMin ?? usualLength(profile, activityId ?? '', [], []),
   );
   const [effort, setEffort] = useState<Effort | ''>(session?.effort ?? '');
   const [booked, setBooked] = useState(!!session?.booking);
@@ -210,9 +212,9 @@ export function SessionEditor({
         : {}),
     };
     try {
+      const added = session ? undefined : await addOwnSession(db, profile.id, full);
       if (session) await editSession(db, session.id, full);
-      else await addOwnSession(db, profile.id, full);
-      onDone(t(session ? 'editor.changed' : 'editor.added'));
+      onDone(t(session ? 'editor.changed' : 'editor.added'), added?.id);
     } catch (err) {
       setError(err instanceof ValidationError ? t(`errors.${err.field}`, { defaultValue: err.message }) : String(err));
     }

@@ -24,6 +24,7 @@ export {
   type ReplanRequest,
 } from './replan.ts';
 export { startOn, timeNow, type NowOffer } from './now.ts';
+export { fitIn, type FitIn, type FitOffer, type FitReason } from './fitIn.ts';
 export { extraIdeas, gapIdeas, startsOn } from './extras.ts';
 export { usualRound, type Round } from './mix.ts';
 export { hasRideKinds, isHard as isHardSession } from './rides.ts';
