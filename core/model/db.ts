@@ -64,7 +64,9 @@ export class WeekbeatDB extends Dexie {
   weather!: EntityTable<StoredWeather, 'date'>;
 
   constructor(name = 'weekbeat') {
-    super(name);
+    // Dexie's query cache now and then kept an old answer when two saves followed each other: the short exercise
+    // just accepted stayed a proposal (#397). Live queries read the database itself instead.
+    super(name, { cache: 'disabled' });
     this.version(1).stores({
       households: 'id',
       profiles: 'id, householdId',
