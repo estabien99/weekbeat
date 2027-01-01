@@ -1061,10 +1061,10 @@
     }
   },
   "tour": {
-    "level": "Level {{level}} of your tour",
-    "next": "Up next: {{next}}, {{left}} XP to go",
-    "progress": "On the way to: {{next}}",
-    "plan": "Played so far",
+    "level": "Level {{level}}",
+    "next": "{{left}} XP to level {{next}}",
+    "progress": "On the way to level {{next}}",
+    "plan": "Pictures so far",
     "concert": "{{name}}, concert {{n}}",
     "stops": {
       "rehearsal": "Rehearsal room",
@@ -2189,7 +2189,7 @@
   "routine": {
     "day": "{{name}} on {{day}} at {{time}}, {{count}} min",
     "noDay": "No day fits by itself right now. Just pick one.",
-    "waits": "Plugged in, but without days so far. It could start like this:",
+    "waits": "Added, but without days so far. It could start like this:",
     "of": "Part of: {{name}}"
   },
   "when": {
@@ -2198,7 +2198,6 @@
     "yours": "Your days: {{days}}.",
     "others": "Other days",
     "text": "One clean set: {{name}}.",
-    "planned": "Plugged in. In your week: {{days}}.",
     "break": "A short break, {{min}} to {{max}} minutes. It does not count as a session.",
     "which": "Which break?",
     "part": "When in the day?",
@@ -3009,14 +3008,14 @@
       "seconds": "{{done}} of {{target}} sec",
       "days": "{{done}} of {{target}} days"
     },
-    "plugIn": "Plug in",
-    "unplug": "Unplug",
+    "plugIn": "Put it on",
+    "unplug": "Take it off",
     "others": "Show others",
     "setUp": "Set it up",
     "undo": "Undo",
-    "plugged": "Plugged in. It is part of it now.",
-    "unplugged": "“{{name}}” is unplugged. What you have done stays.",
-    "unpluggedGoal": "“{{name}}” is unplugged. Your sessions and sets stay.",
+    "plugged": "It is part of it now.",
+    "unplugged": "“{{name}}” is taken off. What you have done stays.",
+    "unpluggedGoal": "“{{name}}” is taken off. Your sessions and sets stay.",
     "endedAim": "The goal that goes with it is over too.",
     "rests": "“{{name}}” then rests and waits for you.",
     "ends": "The routine “{{name}}” then ends.",
@@ -3025,11 +3024,12 @@
     "ask": {
       "aim": "Which goal?",
       "aimText": "It sits next to your week and does not make it bigger.",
-      "rest": "Your plan is resting. After that you can plug something in here."
+      "rest": "Your plan is resting. After that you can add something here."
     },
-    "restsGoal": "“{{name}}” is your goal. It then rests until you plug it in again.",
+    "restsGoal": "“{{name}}” is your goal. It then rests until you add it again.",
     "restsDays": "What was planned for it becomes free.",
-    "freed": "What was planned for it is free again."
+    "freed": "What was planned for it is free again.",
+    "plugInPlain": "Add it"
   },
   "shelf": {
     "stepTitle": "Next step",
@@ -3158,7 +3158,7 @@
       "choose": "Please choose",
       "tag": "sport",
       "rests": "resting right now",
-      "off": "“{{name}}” is unplugged. What is already in your week stays.",
+      "off": "“{{name}}” is taken off. What is already in your week stays.",
       "kind": "Which kind?"
     },
     "tried": "Tried already",
@@ -3170,6 +3170,22 @@
       "trains": "practises {{part}} for your goal",
       "aim": "goes with your goal: {{name}}",
       "planned": "goes with {{name}} on {{day}}"
+    },
+    "title": "Your record crate",
+    "intro": "Put a record on and its instrument plays. Tap an instrument above to see only its records.",
+    "only": {
+      "music": "Records for: {{name}}",
+      "plain": "To choose from: {{name}}",
+      "none": "Nothing more in the crate for this right now.",
+      "all": "Show all records",
+      "allPlain": "Show everything"
+    },
+    "for": {
+      "goal": "For your goal: {{name}}",
+      "sport": "For your week",
+      "skill": "For your skill",
+      "short": "For in between",
+      "guest": "Just for you"
     }
   },
   "stage": {
@@ -3183,28 +3199,50 @@
     "daySnack": "short exercises",
     "dayDone": "{{name}}, done",
     "title": "Your stage",
-    "at": "Your stage: {{name}}",
     "free": "free",
     "more": "{{name}} +{{count}}",
-    "lamps": "{{done}} of {{target}}",
-    "roles": {
-      "big": "Sport",
-      "small": "Short",
-      "goal": "Skill",
-      "challenge": "Challenges",
-      "new": "New"
-    },
     "alsoHere": "Also here",
     "opens": "What opens",
     "needs": "What it takes",
     "toCrate": "Back to the records",
     "toCratePlain": "Back to the choices",
-    "listen": "Listen",
+    "listen": "Hear how you sound now",
     "stop": "Stop",
     "mates": "Goes with it",
     "pairs": "Play together",
-    "next": "up next",
-    "extra": "extra"
+    "titlePlain": "What belongs to your goal",
+    "sign": "Your goal is the concert",
+    "forGoal": "For your goal",
+    "onTop": "On top, if you like",
+    "place": {
+      "sport": "Your sport",
+      "endurance": "Endurance",
+      "strength": "Strength",
+      "skill": "Skill",
+      "short": "Short",
+      "guest": "Guests"
+    },
+    "quiet": "still quiet",
+    "missing": "still open",
+    "plays": "plays",
+    "hearOnly": "Hear only this",
+    "hearWith": "Hear it with the others",
+    "joins": "{{name}} plays along now.",
+    "onDays": "In your week: {{days}}.",
+    "toWeek": "See my week",
+    "playsHere": "Part of it",
+    "why": {
+      "title": "For your goal: {{name}}",
+      "sport": "This is the sport your goal is about.",
+      "own": "What you like doing carries your week.",
+      "skillGoal": "This is what you want to learn. Step by step, in short practice days.",
+      "skill": "Something you can’t do yet. It is our suggestion, not a must. One at a time.",
+      "short": "A few minutes in between. Your goal doesn’t need it, it comes on top of your week.",
+      "guest": "You do this because you like it. Every session counts for your week, even if your goal doesn’t need it.",
+      "strength": "This belongs to your goal.",
+      "endurance": "This belongs to your goal."
+    },
+    "forWeek": "In your week"
   },
   "pairs": {
     "title": "Two things together",
@@ -3403,7 +3441,7 @@
       "ahead_one": "{{count}} planned",
       "ahead_other": "{{count}} planned",
       "none": "No practice day this week yet",
-      "rests": "Resting right now. Plug it back in under “Discover”.",
+      "rests": "Resting right now. Add it again under “Discover”.",
       "days": "Pick days to practise",
       "put": "Put them in the week",
       "saved": "Done. The days are in your week."
@@ -3463,7 +3501,6 @@
     "turn": "Change the goal"
   },
   "challenges": {
-    "title": "Three challenges for this week",
     "stars_one": "{{count}} star",
     "stars_other": "{{count}} stars",
     "done": "done",
@@ -3728,13 +3765,84 @@
       "text": "A few minutes in a break, if you like."
     },
     "stands": {
-      "title": "That is all you need to choose",
-      "text": "Everything else here is an extra, if you feel like it."
+      "title": "Your goal has all it needs",
+      "text": "Nothing more to choose. The rest happens in your week."
     },
     "idea": "Fancy something different?",
     "later": {
       "title": "No more suggestions for now",
       "text": "You can still add this any time, if you like: {{name}}."
+    },
+    "quiet": {
+      "title": "{{name}} is still quiet",
+      "text": "It belongs to your goal. Pick a record and it plays along. Your week doesn’t get any fuller."
+    }
+  },
+  "room": {
+    "here": "You are in:",
+    "task": {
+      "music": "“{{name}}” opens: {{room}}.",
+      "last": "“{{name}}” is the last song before your concert.",
+      "plain": "Next step: {{name}}."
+    },
+    "fresh": {
+      "music": "“{{name}}”: done! You play here now, and your song has a new voice.",
+      "plain": "“{{name}}”: done!"
+    },
+    "none": {
+      "music": "Pick a goal. It becomes your concert, and the stage shows what it needs.",
+      "plain": "Pick a goal. Then you see here what belongs to it."
+    },
+    "noSongs": {
+      "music": "Small goals open the next rooms, up to your concert.",
+      "plain": "Small goals show you the way there."
+    },
+    "toGoal": "To your goal",
+    "way": "See the whole way",
+    "in": "plays here: {{room}}",
+    "end": {
+      "music": "Your concert",
+      "plain": "Your goal"
+    },
+    "change": "Change the goal and the small goals"
+  },
+  "how": {
+    "title": "How does this work?",
+    "music": {
+      "concert": {
+        "name": "The concert",
+        "text": "is your goal."
+      },
+      "rooms": {
+        "name": "The rooms",
+        "text": "are the way there. A small goal opens the next one."
+      },
+      "instruments": {
+        "name": "The instruments",
+        "text": "are what your goal needs. Tap one to see why."
+      },
+      "records": {
+        "name": "The records",
+        "text": "are sports, plans and skills. Put one on and its instrument plays."
+      },
+      "week": {
+        "name": "Your week",
+        "text": "is where you play. That is where the days are."
+      }
+    },
+    "plain": {
+      "instruments": {
+        "name": "At the top",
+        "text": "you see what belongs to your goal. Tap something to see why."
+      },
+      "records": {
+        "name": "Below",
+        "text": "you choose how you want to do it."
+      },
+      "week": {
+        "name": "In your week",
+        "text": "are the days for it."
+      }
     }
   }
 }

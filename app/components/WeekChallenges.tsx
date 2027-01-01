@@ -16,7 +16,10 @@ function Star({ on, fresh }: { on: boolean; fresh?: boolean }) {
   );
 }
 
-/** Three small challenges for the week (#320): what they ask, how far they are and where they already are in the plan. */
+/**
+ * Three small challenges for the week (#320), one line on "Heute" that opens (#384): what they ask, how far they are and
+ * where they already are in the plan.
+ */
 export function WeekChallenges({ profile, today }: { profile: Profile; today: string }) {
   const { t } = useTranslation();
   const now = useWeekChallenges(profile, today);
@@ -32,12 +35,17 @@ export function WeekChallenges({ profile, today }: { profile: Profile; today: st
             ...(c.done > 0 ? [t('challenges.so', { done: c.done, target: c.target })] : []),
             t(coming.has(c.key) ? 'challenges.coming' : `challenges.how.${c.key}`),
           ].join(' · ');
+  const done = week.challenges.filter((c) => c.on).length;
   return (
-    <section className="card week-challenges" aria-labelledby="week-challenges">
-      <div className="challenges-head">
-        <h3 id="week-challenges">{t('challenges.title')}</h3>
-        {stars > 0 && <p className="stars-sum">{t('challenges.stars', { count: stars })}</p>}
-      </div>
+    <details className="week-challenges">
+      <summary>
+        <span className="stars-row">
+          {week.challenges.map((c) => (
+            <Star key={c.key} on={!!c.on} />
+          ))}
+        </span>
+        {t('challenges.line', { done, target: week.challenges.length })}
+      </summary>
       <ul>
         {week.challenges.map((c) => (
           <li key={c.key} className={c.on ? 'met' : undefined}>
@@ -49,26 +57,8 @@ export function WeekChallenges({ profile, today }: { profile: Profile; today: st
           </li>
         ))}
       </ul>
+      {stars > 0 && <p className="stars-sum">{t('challenges.stars', { count: stars })}</p>}
       <p className="muted small">{t(all ? 'challenges.all' : 'challenges.free')}</p>
-    </section>
-  );
-}
-
-/** One line on "Heute" that leads to them. */
-export function ChallengeLine({ profile, today }: { profile: Profile; today: string }) {
-  const { t } = useTranslation();
-  const now = useWeekChallenges(profile, today);
-  if (!now) return null;
-  const { challenges } = now.week;
-  const done = challenges.filter((c) => c.on).length;
-  return (
-    <a className="challenge-line" href="#/pfad">
-      <span className="stars-row">
-        {challenges.map((c) => (
-          <Star key={c.key} on={!!c.on} />
-        ))}
-      </span>
-      <span>{t('challenges.line', { done, target: challenges.length })}</span>
-    </a>
+    </details>
   );
 }

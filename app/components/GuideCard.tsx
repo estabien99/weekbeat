@@ -14,11 +14,14 @@ import { RecordCover } from './ui/RecordCover.tsx';
 export function GuideCard({
   guide,
   input,
+  quiet,
   onAsk,
   onSkip,
 }: {
   guide: Guide;
   input: CrateInput & { profile: Profile };
+  /** Nobody plays yet what the goal lacks. */
+  quiet: boolean;
   onAsk: (record: CrateRecord) => void;
   onSkip: () => void;
 }) {
@@ -27,7 +30,7 @@ export function GuideCard({
   const { kind, bar, records } = guide;
   const sport = bar?.activityTypeId && activityCatalogue.find((a) => a.id === bar.activityTypeId);
   // They said "not now" to what the goal lacks: that is fine, but not "done".
-  const words = kind === 'stands' && bar ? 'later' : kind;
+  const words = kind === 'stands' && bar ? 'later' : kind === 'gap' && quiet ? 'quiet' : kind;
   const lacks = bar && (sport ? recordName(sport)[lang] : t(`aim.part.${bar.id as 'strength'}`));
   return (
     <section className={`guide ${kind}`} aria-labelledby="guide-title">
@@ -60,6 +63,13 @@ export function GuideCard({
             );
           })}
         </ul>
+      )}
+      {words === 'stands' && (
+        <div className="mixer-acts">
+          <a className="main" href="#/woche">
+            {t('stage.toWeek')}
+          </a>
+        </div>
       )}
       {kind !== 'stands' && (
         <div className="mixer-acts">

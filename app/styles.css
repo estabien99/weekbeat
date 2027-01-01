@@ -3269,19 +3269,12 @@ button.fork-choice[aria-pressed='true'] {
 }
 
 /* Three small challenges a week (#320). */
-.week-challenges {
-  display: grid;
-  gap: 8px;
+.week-challenges > summary {
+  min-height: 44px;
 }
-.challenges-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
-}
-.challenges-head :is(h3, p) {
-  margin: 0;
+.week-challenges .stars-row {
+  margin-right: 8px;
+  vertical-align: middle;
 }
 .stars-sum {
   font-weight: 700;
@@ -3328,13 +3321,6 @@ button.fork-choice[aria-pressed='true'] {
   100% {
     transform: none;
   }
-}
-.challenge-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-height: 44px;
 }
 .stars-row {
   display: inline-flex;
@@ -3459,14 +3445,6 @@ button.fork-choice[aria-pressed='true'] {
   inset: -4px -7px auto;
   height: 3px;
   background: currentColor;
-}
-/* On the display of Entdecken its own ink counts. */
-.goal-display .aim-bar {
-  background: transparent;
-  color: inherit;
-}
-.goal-display .aim-bar.missing .aim-says {
-  color: inherit;
 }
 .aim-detail {
   margin: 0;

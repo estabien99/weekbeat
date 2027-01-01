@@ -1061,10 +1061,10 @@
     }
   },
   "tour": {
-    "level": "Level {{level}} deiner Tour",
-    "next": "Als Nächstes: {{next}}, noch {{left}} XP",
-    "progress": "Weg bis: {{next}}",
-    "plan": "Bisher gespielt",
+    "level": "Level {{level}}",
+    "next": "Noch {{left}} XP bis Level {{next}}",
+    "progress": "Weg bis Level {{next}}",
+    "plan": "Bisherige Bilder",
     "concert": "{{name}}, Konzert {{n}}",
     "stops": {
       "rehearsal": "Proberaum",
@@ -2189,7 +2189,7 @@
   "routine": {
     "day": "{{name}} am {{day}} um {{time}} Uhr, {{count}} Min.",
     "noDay": "Gerade passt kein Tag von selbst. Wähl einfach einen aus.",
-    "waits": "Eingesteckt, aber noch ohne Tage. So könnte es losgehen:",
+    "waits": "Dabei, aber noch ohne Tage. So könnte es losgehen:",
     "of": "Gehört zu: {{name}}"
   },
   "when": {
@@ -2198,7 +2198,6 @@
     "yours": "Deine Tage: {{days}}.",
     "others": "Andere Tage",
     "text": "Ein sauberer Satz: {{name}}.",
-    "planned": "Eingesteckt. In deiner Woche: {{days}}.",
     "break": "Eine kurze Pause, {{min}} bis {{max}} Minuten. Sie zählt nicht als Einheit.",
     "which": "Welche Pause?",
     "part": "Wann am Tag?",
@@ -3015,14 +3014,14 @@
       "seconds": "{{done}} von {{target}} Sek.",
       "days": "{{done}} von {{target}} Tagen"
     },
-    "plugIn": "Einstecken",
-    "unplug": "Ausstecken",
+    "plugIn": "Auflegen",
+    "unplug": "Herausnehmen",
     "others": "Andere zeigen",
     "setUp": "Einrichten",
     "undo": "Rückgängig",
-    "plugged": "Eingesteckt. Es ist jetzt dabei.",
-    "unplugged": "„{{name}}“ ist ausgesteckt. Was du geschafft hast, bleibt.",
-    "unpluggedGoal": "„{{name}}“ ist ausgesteckt. Deine Einheiten und Sätze bleiben.",
+    "plugged": "Ist jetzt dabei.",
+    "unplugged": "„{{name}}“ ist herausgenommen. Was du geschafft hast, bleibt.",
+    "unpluggedGoal": "„{{name}}“ ist herausgenommen. Deine Einheiten und Sätze bleiben.",
     "endedAim": "Das Ziel dazu ist damit vorbei.",
     "rests": "„{{name}}“ ruht dann und wartet auf dich.",
     "ends": "Die Routine „{{name}}“ endet dann.",
@@ -3031,11 +3030,12 @@
     "ask": {
       "aim": "Welches Ziel?",
       "aimText": "Es liegt neben deiner Woche und macht sie nicht größer.",
-      "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas einstecken."
+      "rest": "Dein Plan ruht gerade. Danach kannst du hier etwas dazunehmen."
     },
-    "restsGoal": "„{{name}}“ ist dein Ziel. Es ruht dann, bis du es wieder einsteckst.",
+    "restsGoal": "„{{name}}“ ist dein Ziel. Es ruht dann, bis du es wieder dazunimmst.",
     "restsDays": "Was dafür geplant war, wird frei.",
-    "freed": "Was dafür geplant war, ist wieder frei."
+    "freed": "Was dafür geplant war, ist wieder frei.",
+    "plugInPlain": "Dazunehmen"
   },
   "shelf": {
     "stepTitle": "Nächster Schritt",
@@ -3164,7 +3164,7 @@
       "choose": "Bitte wählen",
       "tag": "Sport",
       "rests": "ruht gerade",
-      "off": "„{{name}}“ ist ausgesteckt. Was schon in deiner Woche steht, bleibt.",
+      "off": "„{{name}}“ ist herausgenommen. Was schon in deiner Woche steht, bleibt.",
       "kind": "Welche Art?"
     },
     "tried": "Schon ausprobiert",
@@ -3176,6 +3176,22 @@
       "trains": "übt {{part}} für dein Ziel",
       "aim": "passt zu deinem Ziel: {{name}}",
       "planned": "passt zu {{name}} am {{day}}"
+    },
+    "title": "Deine Plattenkiste",
+    "intro": "Leg eine Platte auf, und ihr Instrument spielt. Tippst du oben ein Instrument an, siehst du nur seine Platten.",
+    "only": {
+      "music": "Platten für: {{name}}",
+      "plain": "Zur Auswahl: {{name}}",
+      "none": "Hier ist gerade nichts weiter in der Kiste.",
+      "all": "Alle Platten zeigen",
+      "allPlain": "Alles zeigen"
+    },
+    "for": {
+      "goal": "Für dein Ziel: {{name}}",
+      "sport": "Für deine Woche",
+      "skill": "Für dein Können",
+      "short": "Für zwischendurch",
+      "guest": "Einfach für dich"
     }
   },
   "stage": {
@@ -3189,28 +3205,50 @@
     "daySnack": "kurze Übungen",
     "dayDone": "{{name}}, geschafft",
     "title": "Deine Bühne",
-    "at": "Deine Bühne: {{name}}",
     "free": "frei",
     "more": "{{name}} +{{count}}",
-    "lamps": "{{done}} von {{target}}",
-    "roles": {
-      "big": "Sport",
-      "small": "Kurzes",
-      "goal": "Können",
-      "challenge": "Challenges",
-      "new": "Neues"
-    },
     "alsoHere": "Hier ist auch",
     "opens": "Das öffnet sich",
     "needs": "Das gehört dazu",
     "toCrate": "Zurück zu den Platten",
     "toCratePlain": "Zurück zur Auswahl",
-    "listen": "Anhören",
+    "listen": "So klingst du gerade",
     "stop": "Anhalten",
     "mates": "Passt dazu",
     "pairs": "Spielen zusammen",
-    "next": "als Nächstes",
-    "extra": "Extra"
+    "titlePlain": "Was zu deinem Ziel gehört",
+    "sign": "Dein Ziel ist das Konzert",
+    "forGoal": "Für dein Ziel",
+    "onTop": "Dazu, wenn du magst",
+    "place": {
+      "sport": "Dein Sport",
+      "endurance": "Ausdauer",
+      "strength": "Kraft",
+      "skill": "Können",
+      "short": "Kurzes",
+      "guest": "Gäste"
+    },
+    "quiet": "noch still",
+    "missing": "noch offen",
+    "plays": "spielt",
+    "hearOnly": "Nur das anhören",
+    "hearWith": "Mit den anderen anhören",
+    "joins": "{{name}} spielt jetzt mit.",
+    "onDays": "In deiner Woche: {{days}}.",
+    "toWeek": "Meine Woche ansehen",
+    "playsHere": "Hier dabei",
+    "why": {
+      "title": "Für dein Ziel: {{name}}",
+      "sport": "Um diesen Sport geht es bei deinem Ziel.",
+      "own": "Was du gern machst, trägt deine Woche.",
+      "skillGoal": "Genau das willst du lernen, Schritt für Schritt und mit kurzen Übungstagen.",
+      "skill": "Etwas, das du noch nicht kannst. Das ist unser Vorschlag, kein Muss. Eins zur Zeit.",
+      "short": "Ein paar Minuten zwischendurch. Dein Ziel braucht das nicht, es kommt zu deiner Woche dazu.",
+      "guest": "Das machst du, weil du Lust darauf hast. Jede Einheit zählt für deine Woche, auch wenn dein Ziel sie nicht braucht.",
+      "strength": "Das gehört zu deinem Ziel.",
+      "endurance": "Das gehört zu deinem Ziel."
+    },
+    "forWeek": "In deiner Woche"
   },
   "pairs": {
     "title": "Zwei Dinge zusammen",
@@ -3409,7 +3447,7 @@
       "ahead_one": "{{count}} geplant",
       "ahead_other": "{{count}} geplant",
       "none": "Diese Woche noch kein Übungstag",
-      "rests": "Ruht gerade. In „Entdecken“ steckst du es wieder ein.",
+      "rests": "Ruht gerade. In „Entdecken“ nimmst du es wieder dazu.",
       "days": "Tage zum Üben aussuchen",
       "put": "In die Woche eintragen",
       "saved": "Eingetragen. Die Tage stehen in deiner Woche."
@@ -3469,7 +3507,6 @@
     "turn": "Ziel ändern"
   },
   "challenges": {
-    "title": "Drei Challenges für diese Woche",
     "stars_one": "{{count}} Stern",
     "stars_other": "{{count}} Sterne",
     "done": "geschafft",
@@ -3734,13 +3771,84 @@
       "text": "Ein paar Minuten in der Pause, wenn du magst."
     },
     "stands": {
-      "title": "Mehr musst du nicht aussuchen",
-      "text": "Alles Weitere hier ist ein Extra, wenn du Lust hast."
+      "title": "Dein Ziel hat alles, was es braucht",
+      "text": "Mehr musst du nicht aussuchen. Der Rest passiert in deiner Woche."
     },
     "idea": "Lust auf etwas anderes?",
     "later": {
       "title": "Mehr schlägt Weekbeat gerade nicht vor",
       "text": "{{name}} kannst du jederzeit noch dazunehmen, wenn du magst."
+    },
+    "quiet": {
+      "title": "{{name}} ist noch still",
+      "text": "Das gehört zu deinem Ziel. Nimm eine Platte, dann spielt es mit. Deine Woche wird davon nicht voller."
+    }
+  },
+  "room": {
+    "here": "Du bist hier:",
+    "task": {
+      "music": "„{{name}}“ öffnet: {{room}}.",
+      "last": "„{{name}}“ ist der letzte Song vor deinem Konzert.",
+      "plain": "Nächster Schritt: {{name}}."
+    },
+    "fresh": {
+      "music": "„{{name}}“ geschafft! Du spielst jetzt hier, und dein Song hat eine neue Stimme.",
+      "plain": "„{{name}}“ geschafft!"
+    },
+    "none": {
+      "music": "Such dir ein Ziel aus. Es wird dein Konzert, und die Bühne zeigt, was es dafür braucht.",
+      "plain": "Such dir ein Ziel aus. Dann steht hier, was dazu gehört."
+    },
+    "noSongs": {
+      "music": "Kleine Ziele öffnen die nächsten Räume, bis zu deinem Konzert.",
+      "plain": "Kleine Ziele zeigen dir den Weg dorthin."
+    },
+    "toGoal": "Zu deinem Ziel",
+    "way": "Den ganzen Weg ansehen",
+    "in": "spielt hier: {{room}}",
+    "end": {
+      "music": "Dein Konzert",
+      "plain": "Dein Ziel"
+    },
+    "change": "Ziel und kleine Ziele ändern"
+  },
+  "how": {
+    "title": "Wie funktioniert das?",
+    "music": {
+      "concert": {
+        "name": "Das Konzert",
+        "text": "ist dein Ziel."
+      },
+      "rooms": {
+        "name": "Die Räume",
+        "text": "sind der Weg dorthin. Ein kleines Ziel öffnet den nächsten."
+      },
+      "instruments": {
+        "name": "Die Instrumente",
+        "text": "sind das, was dein Ziel braucht. Tipp eins an, und du siehst, warum."
+      },
+      "records": {
+        "name": "Die Platten",
+        "text": "sind Sport, Pläne und Übungen. Leg eine auf, und ihr Instrument spielt."
+      },
+      "week": {
+        "name": "Deine Woche",
+        "text": "ist da, wo du spielst. Dort stehen die Tage."
+      }
+    },
+    "plain": {
+      "instruments": {
+        "name": "Oben",
+        "text": "steht, was zu deinem Ziel gehört. Tipp etwas an, und du siehst, warum."
+      },
+      "records": {
+        "name": "Darunter",
+        "text": "suchst du aus, womit du das machst."
+      },
+      "week": {
+        "name": "In deiner Woche",
+        "text": "stehen die Tage dafür."
+      }
     }
   }
 }

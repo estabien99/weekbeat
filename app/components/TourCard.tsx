@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { xpForLevel, type GameState, type Profile } from '../../core/index.ts';
 import { joke } from '../humour.ts';
-import { TOUR_STOPS, stopName, tourStop, type TourStop } from '../tour.ts';
+import { TOUR_STOPS, tourStop, type TourStop } from '../tour.ts';
 
 /** What makes each stop recognisable; drawn by us, in the colours of the big session card (classes: styles.css). */
 const SCENES: Record<TourStop, ReactNode> = {
@@ -119,25 +119,23 @@ export function TourPicture({ stop, index }: { stop: TourStop; index: number }) 
   );
 }
 
-/** The current level as a stop of the tour (#205): where you are, what comes next, and the stops played so far. */
+/**
+ * The level in points (#205) with a picture of its own, and the pictures so far. The rooms on "Entdecken" follow the
+ * goal (#384), so a level names none.
+ */
 export function TourCard({ profile, state }: { profile: Profile; state: GameState }) {
   const { t } = useTranslation();
   const now = tourStop(state.level);
-  const nameOf = (level: number) => stopName(t, level);
   const start = xpForLevel(state.level);
   const line = joke(t, profile, 'tour', now.index);
+  const next = state.level + 1;
   return (
     <div className="tour">
       <TourPicture stop={now.stop} index={now.index} />
-      <h4>{nameOf(state.level)}</h4>
-      <p className="muted small">{t('tour.level', { level: state.level })}</p>
+      <h4>{t('tour.level', { level: state.level })}</h4>
       {line && <p className="joke">{line}</p>}
-      <progress
-        aria-label={t('tour.progress', { next: nameOf(state.level + 1) })}
-        value={state.xp - start}
-        max={state.nextLevelXp - start}
-      />
-      <p>{t('tour.next', { next: nameOf(state.level + 1), left: state.nextLevelXp - state.xp })}</p>
+      <progress aria-label={t('tour.progress', { next })} value={state.xp - start} max={state.nextLevelXp - start} />
+      <p>{t('tour.next', { next, left: state.nextLevelXp - state.xp })}</p>
       {now.index > 0 && (
         <details>
           <summary>{t('tour.plan')}</summary>
@@ -145,7 +143,7 @@ export function TourCard({ profile, state }: { profile: Profile; state: GameStat
             {TOUR_STOPS.slice(0, now.index).map((stop, index) => (
               <li key={stop}>
                 <TourPicture stop={stop} index={index} />
-                {t(`tour.stops.${stop}`)}
+                {t('tour.level', { level: index + 1 })}
               </li>
             ))}
           </ol>
