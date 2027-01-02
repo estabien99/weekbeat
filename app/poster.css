@@ -425,3 +425,10 @@
   font: 400 1.4rem/1.15 var(--font-name);
   text-transform: uppercase;
 }
+/* The fans (#395) have colours of their own; on paper in the same colour some of them would vanish. */
+:root[data-theme='poster'] :is(.fan:not(.hidden-fan), .applause .crowd) {
+  background: var(--hero-text);
+}
+:root[data-theme='poster'] .fan:not(.hidden-fan) {
+  border-radius: var(--r-sm);
+}

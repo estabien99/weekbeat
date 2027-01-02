@@ -1,8 +1,7 @@
 import { setGameEnabled, setGameMode, type GameMode, type Id, type Profile, type WeekbeatDB } from '../core/index.ts';
 
 /**
- * The plain mode (#230): the week, its goal and how the last weeks went, without points, badges, stories, songs and
- * jokes. The person shown already carries the household's switch (`withHousehold`), so one look at them is enough.
+ * The plain mode (#230): the week, its goal and how the last weeks went, without points, badges, stories and songs. The person shown already carries the household's switch (`withHousehold`), so one look at them is enough.
  */
 export const isPlain = (profile: Pick<Profile, 'game'>): boolean => !profile.game.enabled;
 

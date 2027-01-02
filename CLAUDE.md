@@ -239,3 +239,5 @@ next starts. No dates yet. Owner decision 23.12.2026: the Android app comes befo
   in older export files (forks, 23.12.2026).
 - Game state is derived again each time, so a rule for past weeks must not read a setting as it is today: raising the
   weekly goal wiped old streaks until goals got a history (25.12.2026). Check new settings for the same trap.
+- Dexie's query cache can keep an old answer when two saves follow each other (an accepted exercise stayed a proposal in
+  about 1 of 12 slowed-down runs), so it is off in `core/model/db.ts`; keep it off (PR #397, 02.01.2027).

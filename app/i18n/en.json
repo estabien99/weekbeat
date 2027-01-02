@@ -2599,8 +2599,26 @@
       "cheeky": ["Without the pause it would just be noise."]
     },
     "rest": {
-      "light": ["Today the sofa has the lead.", "Silence is a beat too."],
-      "cheeky": ["Today's workout: remote control, three sets.", "Do not disturb: professional nothing in progress."]
+      "light": [
+        "The sofa has the leading role today.",
+        "Silence is a beat too.",
+        "The stage is being set up again today.",
+        "The instruments are still asleep.",
+        "Nice and quiet here.",
+        "Only one solo today: the coffee machine.",
+        "The curtain stays closed. Somebody is lying behind it.",
+        "The amps are off. The humming is me."
+      ],
+      "cheeky": [
+        "Today’s workout: remote control, three sets.",
+        "Please do not disturb, professional nothing in progress.",
+        "Finally. I saved you the middle seat.",
+        "I have big plans today. None of them standing up.",
+        "Stay where you are. A professional is at work.",
+        "The sofa called. It missed you.",
+        "The blanket is in charge today.",
+        "I am practising the long note today: zzz."
+      ]
     },
     "sunday": {
       "light": ["That’s a wrap, feet up.", "One minute. The coffee is still warm."],
@@ -3971,5 +3989,178 @@
     "tap": "Tap the sport and it is in your week. You can change the time afterwards.",
     "tapDone": "Tap the sport and it counts. You can change the time afterwards.",
     "gone": "Taken out again."
+  },
+  "fans": {
+    "title": "Your audience",
+    "text": "One fan joins for every active week, and some for special occasions. Nobody ever leaves.",
+    "count_one": "{{count}} fan",
+    "count_other": "{{count}} fans",
+    "waiting": "Still on the way",
+    "goal": "Weekly goal reached!",
+    "applause": "Applause!",
+    "says": "{{name}}, {{kind}}",
+    "new": "New in your audience",
+    "badge": "New badge",
+    "open": "See your audience",
+    "off": "Turn the audience off",
+    "setting": {
+      "title": "Audience",
+      "hint": "Fans join and say something after your sessions and on rest days. If you turn this off, they are gone. Turn it on again and everyone is still there.",
+      "hintPlain": "After a session and on rest days the houseplant says one sentence. There is nothing to collect.",
+      "on": "On",
+      "off": "Off",
+      "silent": "The fans are quiet at the moment because humour is off."
+    },
+    "who": {
+      "gerda": {
+        "name": "Gerda",
+        "kind": "houseplant",
+        "about": "There from day one. Can’t really leave."
+      },
+      "kalle": {
+        "name": "Kalle",
+        "kind": "gull",
+        "about": "Ate the set list. Liked it."
+      },
+      "toni": {
+        "name": "Toni",
+        "kind": "woodpecker",
+        "about": "Thinks he’s your drummer."
+      },
+      "heidi": {
+        "name": "Heidi",
+        "kind": "rain cloud",
+        "about": "Front row at every open-air show."
+      },
+      "uschi": {
+        "name": "Uschi",
+        "kind": "snail",
+        "about": "Set off for your first concert. Just got here."
+      },
+      "horst": {
+        "name": "Horst",
+        "kind": "garden gnome",
+        "about": "Guards the stage door. With a fishing rod."
+      },
+      "rolf": {
+        "name": "Rolf",
+        "kind": "lawnmower",
+        "about": "Never wanted to be the support act. Now a fan."
+      },
+      "knut": {
+        "name": "Knut",
+        "kind": "cushion",
+        "about": "Came on the first day without a session. On principle."
+      },
+      "erna": {
+        "name": "Erna",
+        "kind": "duck",
+        "about": "Shows up once it gets wet. Knows all the words."
+      },
+      "olga": {
+        "name": "Olga",
+        "kind": "octopus",
+        "about": "Tries everything. Preferably all at once."
+      },
+      "pingu": {
+        "name": "Piet and Paul",
+        "kind": "penguins",
+        "about": "Only come as a pair."
+      },
+      "bruno": {
+        "name": "Bruno",
+        "kind": "bear",
+        "about": "Had a long break too. Calls it hibernation."
+      }
+    },
+    "hints": {
+      "next": "Comes in your next active week.",
+      "knut": "Comes after a day without a session.",
+      "erna": "Likes anything to do with water.",
+      "olga": "Comes when you try something new.",
+      "pingu": "Come when you are not on your own.",
+      "bruno": "Turns up after a long break."
+    },
+    "lines": {
+      "gerda": {
+        "light": ["{{activity}}, done. I swayed along. One leaf.", "You get a standing ovation from me. Every time."],
+        "cheeky": ["I covered for you. The other plants know nothing.", "Magnificent. Now water us both."]
+      },
+      "kalle": {
+        "light": [
+          "I only came for the chips. But that was good.",
+          "{{activity}} tastes great. As a programme, I mean."
+        ],
+        "cheeky": ["I saw everything and then ate the programme.", "Strong. Are you going to eat that?"]
+      },
+      "toni": {
+        "light": [
+          "{{activity}}? With no drums at all? Fine. It was lovely.",
+          "I tapped along. The tree says thank you."
+        ],
+        "cheeky": [
+          "That would have been nothing without my solo in the middle.",
+          "I would have added more drumming. But I always do."
+        ]
+      },
+      "heidi": {
+        "light": ["I was so happy that I drizzled a little.", "Lovely concert. I held the rain back specially."],
+        "cheeky": ["Those were tears of joy. Take an umbrella anyway.", "I was only drifting by. Now I’m hooked."]
+      },
+      "uschi": {
+        "light": ["Wait, was that it? I’m still clapping for last week.", "Very nice. And no rush at all."],
+        "cheeky": ["I live backstage. I always carry it with me.", "That was the speed of light to me."]
+      },
+      "horst": {
+        "light": ["All quiet at the stage door. You may celebrate.", "I keep a straight face. Inside I’m dancing."],
+        "cheeky": [
+          "Nobody gets in without a wristband. Except you.",
+          "I smiled. The smile was there before, but still."
+        ]
+      },
+      "rolf": {
+        "light": ["Brrrm. That means bravo.", "I keep quiet on Sundays. For you I’ll make a short exception."],
+        "cheeky": ["I wanted to sing along. The neighbours objected.", "I went up a gear. I only have one."]
+      },
+      "knut": {
+        "light": ["Well done. I’m saving you the middle seat.", "I was there. Lying down, but there."],
+        "cheeky": ["I snored very loudly. That is how I applaud.", "How exciting. I had to lie down at once."]
+      },
+      "erna": {
+        "light": ["Quack. That was a compliment.", "I could quack along to every line."],
+        "cheeky": ["I handed out your autograph everywhere. On bread.", "I was the one with wet feet in the front row."]
+      },
+      "olga": {
+        "light": ["Eight times applause. I have the arms for it.", "{{activity}}? Eight tickets for that, please."],
+        "cheeky": ["I’m waving. And waving. And waving. Still not done.", "One arm for the popcorn, seven for you."]
+      },
+      "pingu": {
+        "light": ["We both liked it. That is rare.", "We dressed up for this."],
+        "cheeky": ["Paul cried. Piet says it was Piet.", "We always wear tails. But today we meant it."]
+      },
+      "bruno": {
+        "light": ["Good to be here. Did I miss anything?", "I woke up just for this."],
+        "cheeky": [
+          "I slept three months ahead. I’m staying for the encore.",
+          "First the concert, then honey. Or the other way round."
+        ]
+      }
+    },
+    "plain": {
+      "light": [
+        "{{activity}}, done. The sofa is all yours.",
+        "Done. I raised a leaf for you.",
+        "That was lovely. I grew a little.",
+        "Finished. Time to call it a day, for me too.",
+        "{{activity}} is in the can."
+      ],
+      "cheeky": [
+        "Done before the excuse had loaded.",
+        "{{activity}}, done. The sofa acts surprised.",
+        "I watched. Exhausting, from up here.",
+        "Done. And now water. For both of us.",
+        "Applause from the windowsill. The cacti clap with care."
+      ]
+    }
   }
 }

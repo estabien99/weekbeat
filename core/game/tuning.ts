@@ -79,6 +79,9 @@ export const CHALLENGE_TUNING = {
  */
 export const PAIR_TUNING = { steps: 2, weeks: 4 } as const;
 
+/** The audience (#395): after so many days without anything, coming back brings a fan. A game value, no fitness claim. */
+export const FAN_TUNING = { backAfterDays: 21 } as const;
+
 /** "Your track" (#138): how the week sounds. Design values, no fitness claim: MET only sets the mood of the loop. */
 export const TRACK_TUNING = {
   bpm: { min: 72, max: 112, base: 66, perMet: 6 },

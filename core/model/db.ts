@@ -64,7 +64,9 @@ export class WeekbeatDB extends Dexie {
   weather!: EntityTable<StoredWeather, 'date'>;
 
   constructor(name = 'weekbeat') {
-    super(name);
+    // Dexie's query cache now and then kept an old answer when two saves followed each other: the short exercise
+    // just accepted stayed a proposal (#397). Live queries read the database itself instead.
+    super(name, { cache: 'disabled' });
     this.version(1).stores({
       households: 'id',
       profiles: 'id, householdId',
@@ -182,9 +184,10 @@ export const EXPORT_FORMAT = 'weekbeat-export';
  * 34: workouts of planned sessions may carry `swapped` (#357).
  * 35: profiles may carry `hobbyHistory` (#373).
  * 36: profiles may carry `sickSince` (#388).
+ * 37: profiles may carry `audience` (#395).
  * Older files still import.
  */
-export const EXPORT_VERSION = 36;
+export const EXPORT_VERSION = 37;
 
 /**
  * The only tables that go into an export file. Explicit on purpose: a new table (e.g. connector settings with

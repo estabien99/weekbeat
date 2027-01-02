@@ -12,7 +12,7 @@ import {
   remixed,
   undoRemix,
 } from './remix.ts';
-import { ValidationError, createHousehold, setHumour } from './repo.ts';
+import { ValidationError, createHousehold, setAudience, setHumour } from './repo.ts';
 import type { Profile, Remix } from './types.ts';
 import { validateRows } from './validate.ts';
 
@@ -111,6 +111,18 @@ describe('answers to patterns and the humour setting', () => {
     expect((await now()).patternAnswers).toBeUndefined();
     await expect(answerPattern(db, 'nobody', slot, 'use')).rejects.toThrow(ValidationError);
     await expect(forgetPattern(db, 'nobody', slot)).rejects.toThrow(ValidationError);
+  });
+
+  it('turns the audience off and on again, also over an export (#395)', async () => {
+    await setAudience(db, id, false);
+    const off = await now();
+    expect(off.audience).toBe(false);
+    await importAll(db, await exportAll(db));
+    expect(await now()).toEqual(off);
+    await setAudience(db, id, true);
+    expect((await now()).audience).toBeUndefined();
+    await expect(setAudience(db, 'nobody', false)).rejects.toThrow(ValidationError);
+    expect(validateRows('profiles', [{ ...off, audience: 'no' }])).toContain('audience');
   });
 
   it('exports and imports all three, and refuses wrong values', async () => {

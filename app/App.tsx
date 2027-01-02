@@ -37,7 +37,7 @@ import { EXERCISES_HASH, SOURCES_HASH, exerciseIdFromHash } from './exerciseLibr
 import { SONG_HASH, runIdFromMixHash } from './journeySongs.ts';
 import { ADVENTURE_HASH } from './storyData.ts';
 import { Adventure } from './pages/Adventure.tsx';
-import { ME_HASH, isSettingsHash, mePartFromHash } from './mePages.ts';
+import { AUDIENCE_HASH, ME_HASH, isSettingsHash, mePartFromHash } from './mePages.ts';
 import { PATH_HASH, isBlockHash, isJourneyHash, isPathHash, isRhythmHash, pathIdFromHash } from './pathPages.ts';
 import { PATTERNS_HASH, REMIX_HASH } from './patternText.ts';
 import { seasonFromHash } from './seasonMix.ts';
@@ -102,6 +102,7 @@ const PAGES: Record<string, Page> = {
   [NUMBER_HASH]: 'collect',
   [ADVENTURE_HASH]: 'adventure',
   [ME_HASH]: 'me',
+  [AUDIENCE_HASH]: 'me',
   [WEEKS_HASH]: 'weeks',
   '#/orte': 'places',
   [OWN_PLAN_HASH]: 'ownPlan',

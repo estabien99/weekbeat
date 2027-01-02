@@ -30,7 +30,7 @@ describe('plain mode (#230)', () => {
     await choosePlain(db, a.id, true, before.people, before.mode);
     const { people } = await shown();
     expect(people.map(isPlain)).toEqual([true, false]);
-    expect(people.map(humourOf)).toEqual(['off', 'light']);
+    expect(people.map(humourOf)).toEqual(['light', 'light']);
     expect(humourOf({ ...people[0]!, humour: 'cheeky' })).toBe('cheeky');
   });
 

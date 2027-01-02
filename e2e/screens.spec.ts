@@ -4690,6 +4690,87 @@ for (const lang of ['de', 'en'] as const) {
       await expect(page.locator('.joke')).toHaveCount(0);
     });
 
+    test(`the audience: after a session, under "Ich", switched off and in the plain mode (${lang})`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(90_000);
+      const project = info.project.name;
+      await quickSetup(page, lang);
+      const alex = await firstRow<{ id: string; game: object }>(page, 'profiles');
+      // Today is Wednesday, 18 November 2026. Seven active weeks, one of them after a long break.
+      const log = (on: string, activityTypeId: string) => ({
+        id: on,
+        profileId: alex.id,
+        start: `${on}T08:00`,
+        activityTypeId,
+        durationMin: 45,
+        source: 'manual',
+      });
+      const applause = page.locator('.applause');
+      await expect(applause).toHaveCount(0);
+      await seed(page, {
+        loggedActivities: [
+          ...['2026-09-01', '2026-09-08', '2026-09-15', '2026-10-13', '2026-10-20'].map((d) => log(d, 'jogging')),
+          log('2026-11-18', 'swimming-laps'),
+        ],
+      });
+      await page.reload();
+      await expect(applause.locator('.fan-says')).toBeVisible();
+      await expect(applause).toContainText(t.fans.who.erna.about);
+      await expect(applause).toContainText(t.fans.badge);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12j-applause', project, lang);
+
+      await applause.getByRole('link', { name: t.fans.open }).click();
+      const audience = page.getByRole('region', { name: t.fans.title });
+      await expect(audience.getByRole('heading', { name: t.fans.title })).toBeFocused();
+      await expect(audience).toContainText(t.fans.who.bruno.about);
+      await expect(audience).toContainText(t.fans.hints.pingu);
+      await expectAccessible(page);
+      await expectNoHorizontalScroll(page);
+      await expectTextFitsAt200(page);
+      await shot(page, '12k-audience', project, lang);
+      // The other looks draw cards and colours of their own.
+      for (const theme of ['poster', 'mixtape']) {
+        await seed(page, { profiles: [{ ...alex, look: { theme, colour: theme === 'poster' ? 'yellow' : 'pink' } }] });
+        for (const hash of ['#/', '#/ich/publikum']) {
+          await page.goto(`/${hash}`);
+          await expect(hash === '#/' ? applause : audience).toBeVisible();
+          await expectAccessible(page);
+          await expectNoHorizontalScroll(page);
+          await shot(page, `12${hash === '#/' ? 'j-applause' : 'k-audience'}-${theme}`, project, lang);
+        }
+      }
+
+      // Off: no fans anywhere, the badges are still said.
+      await page.goto('/#/ich/spiel');
+      const onOff = page.getByRole('group', { name: t.fans.setting.title });
+      await onOff.getByRole('button', { name: t.fans.setting.off, exact: true }).click();
+      await expectAccessible(page);
+      await shot(page, '12l-audience-off', project, lang);
+      await page.goto('/#/');
+      await expect(applause).toContainText(t.fans.badge);
+      await expect(page.locator('.fan')).toHaveCount(0);
+      await page.goto('/#/ich');
+      await expect(page.locator('#game-title')).toBeVisible();
+      await expect(audience).toHaveCount(0);
+
+      // Plain: one line from the houseplant; with humour off not even that.
+      await seed(page, { profiles: [{ ...alex, game: { enabled: false } }] });
+      await page.goto('/#/');
+      await page.reload();
+      await expect(page.locator('.fan-line')).toBeVisible();
+      await expect(applause).toHaveCount(0);
+      await expectAccessible(page);
+      await shot(page, '12m-plain-line', project, lang);
+      await seed(page, { profiles: [{ ...alex, game: { enabled: false }, humour: 'off' }] });
+      await page.reload();
+      await expect(page.locator('.week-goal, .today-goal').first()).toBeVisible();
+      await expect(page.locator('.fan')).toHaveCount(0);
+    });
+
     test(`look: five colours, follows the device, each person has their own (${lang})`, async ({ page }, info) => {
       test.setTimeout(60_000);
       const project = info.project.name;
